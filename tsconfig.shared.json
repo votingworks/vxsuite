@@ -48,6 +48,11 @@
     // Node ESM/CJS module semantics; frontends override with `esnext`/`bundler`.
     "module": "node20",
 
+    // Import TypeScript files by their real extension; emit rewrites them to
+    // `.js`.
+    "allowImportingTsExtensions": true,
+    "rewriteRelativeImportExtensions": true,
+
     // Allow importing JSON files.
     "resolveJsonModule": true,
 

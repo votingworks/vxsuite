@@ -1,8 +1,5 @@
 {
   "extends": "../tsconfig.shared.json",
-  "compilerOptions": {
-    "allowImportingTsExtensions": true
-  },
   "include": ["src"],
   "references": [
     { "path": "../libs/basics/tsconfig.build.json" },
