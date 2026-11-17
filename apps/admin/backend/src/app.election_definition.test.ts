@@ -16,6 +16,7 @@ import {
   DateWithoutTime,
   deferred,
   err,
+  find,
   ok,
 } from '@votingworks/basics';
 import {
@@ -27,7 +28,11 @@ import {
   stateFeatureConfigs,
 } from '@votingworks/election-definition-backend';
 import { describeElectionDefinitionMethods } from '@votingworks/election-definition-backend/test-utils';
-import { readElectionGeneralDefinition } from '@votingworks/fixtures';
+import {
+  electionCombinedBallotPrimaryFixtures,
+  electionStraightPartyFixtures,
+  readElectionGeneralDefinition,
+} from '@votingworks/fixtures';
 import {
   closedPrimaryConfig,
   generateBallotStyles,
@@ -41,12 +46,16 @@ import {
   BallotType,
   type CandidateContest,
   type Contest,
+  DEFAULT_SYSTEM_SETTINGS,
+  type Election,
+  hasSplits,
   HmpbBallotPaperSize,
   LanguageCode,
   type Party,
   type PollingPlace,
   type Precinct,
   type StraightPartyContest,
+  type SystemSettings,
   type YesNoContest,
 } from '@votingworks/types';
 import { suppressingConsoleOutput } from '@votingworks/test-utils';
@@ -2408,4 +2417,497 @@ test('getElectionPackageRenderingStatus reports whether the built ballot files a
   expect(await api.getElectionPackageRenderingStatus({ electionId })).toEqual(
     expect.objectContaining({ ballotFilesAvailable: true })
   );
+});
+
+describe('createInProgressElectionFromFile', () => {
+  const customSystemSettings: SystemSettings = {
+    ...DEFAULT_SYSTEM_SETTINGS,
+    enableEarlyVoting: true,
+  };
+
+  async function savePackage(): Promise<string> {
+    return saveTmpFile(
+      await createElectionPackageZipArchive({
+        electionDefinition,
+        systemSettings: customSystemSettings,
+      }),
+      '.zip'
+    );
+  }
+
+  test('clones an election package with new IDs and its system settings', async () => {
+    const {
+      electionDefinitionApiClient: api,
+      auth,
+      logger,
+      workspace,
+    } = buildTestEnvironment();
+    mockSystemAdministratorAuth(auth);
+    const { election } = electionDefinition;
+    const filePath = await savePackage();
+
+    const electionId = (
+      await api.createInProgressElectionFromFile({ filePath })
+    ).unsafeUnwrap();
+    expect(logger.logAsCurrentRole).toHaveBeenLastCalledWith(
+      LogEventId.ElectionDefinitionCreated,
+      {
+        message: `Created election definition ${electionId} from ${filePath}.`,
+        disposition: 'success',
+      }
+    );
+    expect(electionId).not.toEqual(election.id);
+    expect(await api.getElectionInfo({ electionId })).toEqual({
+      electionId,
+      type: election.type,
+      isMiCombinedBallotPrimary: false,
+      date: election.date,
+      title: election.title,
+      state: election.state,
+      jurisdictionName: election.jurisdiction.name,
+      seal: election.seal,
+      languageCodes: [LanguageCode.ENGLISH],
+    });
+    expect(
+      workspace.store.electionDefinition.getSystemSettings(electionId)
+    ).toEqual(customSystemSettings);
+    expect(
+      workspace.store.electionDefinition.getBallotTemplateId(electionId)
+    ).toEqual('VxDefaultBallot');
+
+    const districts = await api.listDistricts({ electionId });
+    expect(districts.map((d) => d.name).sort()).toEqual(
+      election.districts.map((d) => d.name).sort()
+    );
+    expect(districts.map((d) => d.id)).not.toContain(election.districts[0]!.id);
+    expect(await api.listPrecincts({ electionId })).toHaveLength(
+      election.precincts.length
+    );
+    expect(await api.listParties({ electionId })).toHaveLength(
+      election.parties.length
+    );
+    const contests = await api.listContests({ electionId });
+    expect(contests.map((c) => c.title).sort()).toEqual(
+      election.contests.map((c) => c.title).sort()
+    );
+    expect(await api.listPollingPlaces({ electionId })).toHaveLength(
+      election.pollingPlaces.length
+    );
+    expect(await api.getBallotLayoutSettings({ electionId })).toEqual({
+      paperSize: election.ballotLayout.paperSize,
+      compact: false,
+    });
+    expect(await api.listBallotStyles({ electionId })).not.toHaveLength(0);
+  });
+
+  test('clones an election file with signature and the state default system settings', async () => {
+    const {
+      electionDefinitionApiClient: api,
+      auth,
+      workspace,
+    } = buildTestEnvironment();
+    mockSystemAdministratorAuth(auth);
+    const election: Election = {
+      ...electionDefinition.election,
+      signature: { image: '<svg>signature</svg>', caption: 'Clerk' },
+    };
+    const filePath = saveTmpFile(JSON.stringify(election), '.json');
+
+    const electionId = (
+      await api.createInProgressElectionFromFile({ filePath })
+    ).unsafeUnwrap();
+    expect(await api.getElectionInfo({ electionId })).toMatchObject({
+      signatureImage: '<svg>signature</svg>',
+      signatureCaption: 'Clerk',
+    });
+    expect(
+      workspace.store.electionDefinition.getSystemSettings(electionId)
+    ).toEqual(stateDefaultSystemSettings('DEMO'));
+  });
+
+  test('keeps the source order of each contest type, with candidate contests first', async () => {
+    const { electionDefinitionApiClient: api, auth } = buildTestEnvironment();
+    mockSystemAdministratorAuth(auth);
+    const { election } = electionDefinition;
+    const ballotMeasure = find(election.contests, (c) => c.type === 'yesno');
+    const measureFirstElection: Election = {
+      ...election,
+      contests: [
+        ballotMeasure,
+        ...election.contests.filter((c) => c !== ballotMeasure),
+      ],
+    };
+
+    const electionId = (
+      await api.createInProgressElectionFromFile({
+        filePath: saveTmpFile(JSON.stringify(measureFirstElection), '.json'),
+      })
+    ).unsafeUnwrap();
+    expect(
+      (await api.listContests({ electionId })).map((contest) => contest.title)
+    ).toEqual(
+      [
+        ...measureFirstElection.contests.filter((c) => c.type === 'candidate'),
+        ...measureFirstElection.contests.filter((c) => c.type !== 'candidate'),
+      ].map((contest) => contest.title)
+    );
+  });
+
+  test('drops straight party contests, which are generated from the state instead', async () => {
+    const { electionDefinitionApiClient: api, auth } = buildTestEnvironment();
+    mockSystemAdministratorAuth(auth);
+    const { election } = electionStraightPartyFixtures.readElectionDefinition();
+
+    const electionId = (
+      await api.createInProgressElectionFromFile({
+        filePath: saveTmpFile(JSON.stringify(election), '.json'),
+      })
+    ).unsafeUnwrap();
+    expect(await api.listContests({ electionId })).toHaveLength(
+      election.contests.filter((contest) => contest.type !== 'straight-party')
+        .length
+    );
+  });
+
+  test('duplicates a combined ballot primary when the state supports it', async () => {
+    vi.mocked(getStateFeaturesConfig).mockReturnValue({
+      ...stateFeatureConfigs.DEMO,
+      COMBINED_BALLOT_PRIMARIES: true,
+    });
+    const { electionDefinitionApiClient: api, auth } = buildTestEnvironment();
+    mockSystemAdministratorAuth(auth);
+
+    const electionId = (
+      await api.createInProgressElectionFromFile({
+        filePath: saveTmpFile(
+          electionCombinedBallotPrimaryFixtures.readElectionDefinition()
+            .electionData,
+          '.json'
+        ),
+      })
+    ).unsafeUnwrap();
+    expect(await api.getElectionInfo({ electionId })).toMatchObject({
+      type: 'primary',
+      isMiCombinedBallotPrimary: true,
+    });
+  });
+
+  test('rejects invalid and unsupported files without creating an election definition', async () => {
+    const {
+      electionDefinitionApiClient: api,
+      auth,
+      logger,
+    } = buildTestEnvironment();
+    mockSystemAdministratorAuth(auth);
+
+    const badJsonPath = saveTmpFile('{', '.json');
+    expect(
+      await api.createInProgressElectionFromFile({ filePath: badJsonPath })
+    ).toEqual(err({ type: 'invalid-election-file' }));
+    expect(logger.logAsCurrentRole).toHaveBeenLastCalledWith(
+      LogEventId.ElectionDefinitionCreated,
+      {
+        message: `Error creating an election definition from ${badJsonPath}: invalid election definition file`,
+        disposition: 'failure',
+      }
+    );
+
+    const missingJsonPath = join(dirname(badJsonPath), 'missing.json');
+    expect(
+      await api.createInProgressElectionFromFile({ filePath: missingJsonPath })
+    ).toEqual(err({ type: 'invalid-election-file' }));
+    expect(logger.logAsCurrentRole).toHaveBeenLastCalledWith(
+      LogEventId.ElectionDefinitionCreated,
+      {
+        message: `Error creating an election definition from ${missingJsonPath}: invalid election definition file`,
+        disposition: 'failure',
+      }
+    );
+
+    const badZipPath = saveTmpFile('not a zip', '.zip');
+    expect(
+      await api.createInProgressElectionFromFile({ filePath: badZipPath })
+    ).toEqual(
+      err({
+        type: 'invalid-package',
+        error: expect.objectContaining({ type: 'invalid-zip' }),
+      })
+    );
+    expect(logger.logAsCurrentRole).toHaveBeenLastCalledWith(
+      LogEventId.ElectionDefinitionCreated,
+      {
+        message: `Error creating an election definition from ${badZipPath}: invalid election package (invalid-zip)`,
+        disposition: 'failure',
+      }
+    );
+
+    await suppressingConsoleOutput(() =>
+      expect(
+        api.createInProgressElectionFromFile({
+          filePath: saveTmpFile('text', '.txt'),
+        })
+      ).rejects.toThrow(
+        'Only election package (.zip) and election (.json) files can be cloned'
+      )
+    );
+
+    expect(
+      await api.createInProgressElectionFromFile({
+        filePath: saveTmpFile(
+          electionCombinedBallotPrimaryFixtures.readElectionDefinition()
+            .electionData,
+          '.json'
+        ),
+      })
+    ).toEqual(
+      err({
+        type: 'unsupported-election',
+        message: 'Combined ballot primaries are not supported in this state.',
+      })
+    );
+
+    expect(await api.getCurrentInProgressElection()).toEqual(null);
+  });
+
+  test.each<{
+    description: string;
+    edit: (election: Election) => Election;
+    message: string;
+  }>([
+    {
+      description: 'duplicate district names',
+      edit: (election) => ({
+        ...election,
+        districts: election.districts.map((district, i) =>
+          i === 1
+            ? { ...district, name: election.districts[0]!.name }
+            : district
+        ),
+      }),
+      message: 'The election has more than one district named "District 1".',
+    },
+    {
+      description: 'duplicate party names',
+      edit: (election) => ({
+        ...election,
+        parties: election.parties.map((party, i) =>
+          i === 1 ? { ...party, name: 'Federalist' } : party
+        ),
+      }),
+      message: 'The election has more than one party named "Federalist".',
+    },
+    {
+      description: 'duplicate party full names',
+      edit: (election) => ({
+        ...election,
+        parties: election.parties.map((party, i) =>
+          i === 1 ? { ...party, fullName: 'Federalist Party' } : party
+        ),
+      }),
+      message:
+        'The election has more than one party with the full name "Federalist Party".',
+    },
+    {
+      description: 'duplicate party abbreviations',
+      edit: (election) => ({
+        ...election,
+        parties: election.parties.map((party, i) =>
+          i === 1 ? { ...party, abbrev: 'F' } : party
+        ),
+      }),
+      message:
+        'The election has more than one party with the abbreviation "F".',
+    },
+    {
+      description: 'duplicate precinct names',
+      edit: (election) => ({
+        ...election,
+        precincts: election.precincts.map((precinct, i) =>
+          i === 2 ? { ...precinct, name: 'Center Springfield' } : precinct
+        ),
+      }),
+      message:
+        'The election has more than one precinct named "Center Springfield".',
+    },
+    {
+      description: 'duplicate split names',
+      edit: (election) => ({
+        ...election,
+        precincts: election.precincts.map((precinct) => {
+          if (!hasSplits(precinct)) return precinct;
+          const [first, second, ...rest] = precinct.splits;
+          return {
+            ...precinct,
+            splits: [first!, { ...second!, name: first!.name }, ...rest],
+          };
+        }),
+      }),
+      message:
+        'Precinct "North Springfield" has more than one split with the same name.',
+    },
+    {
+      description: 'splits with the same districts',
+      edit: (election) => ({
+        ...election,
+        precincts: [
+          ...election.precincts,
+          {
+            id: 'precinct-without-ballot-style',
+            name: 'East Springfield',
+            splits: [
+              { id: 'split-1', name: 'East 1', districtIds: ['district-1'] },
+              { id: 'split-2', name: 'East 2', districtIds: ['district-1'] },
+            ],
+          },
+        ],
+      }),
+      message:
+        'Precinct "East Springfield" has more than one split with the same districts.',
+    },
+    {
+      description: 'duplicate contests',
+      edit: (election) => {
+        const [first, second, ...rest] = election.contests;
+        assert(first?.type === 'candidate' && second?.type === 'candidate');
+        return {
+          ...election,
+          contests: [
+            first,
+            { ...first, id: second.id, candidates: second.candidates },
+            ...rest,
+          ],
+        };
+      },
+      message:
+        'The election has more than one contest titled "President and Vice-President" in the same district.',
+    },
+    {
+      description: 'duplicate candidates',
+      edit: (election) => {
+        const [first, ...rest] = election.contests;
+        assert(first?.type === 'candidate');
+        const [candidate, other, ...otherCandidates] = first.candidates;
+        return {
+          ...election,
+          contests: [
+            {
+              ...first,
+              candidates: [
+                candidate!,
+                { ...other!, name: candidate!.name },
+                ...otherCandidates,
+              ],
+            },
+            ...rest,
+          ],
+        };
+      },
+      message:
+        'Contest "President and Vice-President" has more than one candidate with the same name.',
+    },
+    {
+      description: 'duplicate ballot measure options',
+      edit: (election) => ({
+        ...election,
+        contests: election.contests.map((contest) =>
+          contest.id === 'judicial-robert-demergue' && contest.type === 'yesno'
+            ? {
+                ...contest,
+                options: [
+                  contest.options[0],
+                  { ...contest.options[1], label: contest.options[0].label },
+                ],
+              }
+            : contest
+        ),
+      }),
+      message:
+        'Ballot measure "Retain Robert Demergue as Chief Justice?" has more than one option with the same label.',
+    },
+    {
+      description: 'duplicate polling place names',
+      edit: (election) => ({
+        ...election,
+        pollingPlaces: election.pollingPlaces.map((place, i) =>
+          i === 1 ? { ...place, name: 'Center Springfield' } : place
+        ),
+      }),
+      message:
+        'The election has more than one polling place named "Center Springfield".',
+    },
+    {
+      description: 'a polling place that covers part of a precinct',
+      edit: (election) => ({
+        ...election,
+        pollingPlaces: election.pollingPlaces.map((place, i) =>
+          i === 1
+            ? {
+                ...place,
+                precincts: { '21': { type: 'partial', splitIds: ['21-1'] } },
+              }
+            : place
+        ),
+      }),
+      message:
+        'Polling place "North Springfield" covers only part of a precinct, which VxAdmin doesn\'t support yet.',
+    },
+  ])(
+    'rejects an election with $description without creating an election definition',
+    async ({ edit, message }) => {
+      const { electionDefinitionApiClient: api, auth } = buildTestEnvironment();
+      mockSystemAdministratorAuth(auth);
+      expect(
+        await api.createInProgressElectionFromFile({
+          filePath: saveTmpFile(
+            JSON.stringify(edit(electionDefinition.election)),
+            '.json'
+          ),
+        })
+      ).toEqual(err({ type: 'invalid-election', message }));
+      expect(await api.getCurrentInProgressElection()).toEqual(null);
+    }
+  );
+
+  test('requires removable media in production, no election definition and no configured election', async () => {
+    const {
+      apiClient,
+      electionDefinitionApiClient: api,
+      auth,
+    } = buildTestEnvironment();
+    mockSystemAdministratorAuth(auth);
+    const filePath = saveTmpFile(
+      JSON.stringify(electionDefinition.election),
+      '.json'
+    );
+
+    vi.stubEnv('NODE_ENV', 'production');
+    await suppressingConsoleOutput(() =>
+      expect(
+        api.createInProgressElectionFromFile({ filePath })
+      ).rejects.toThrow(
+        'Can only clone elections from removable media in production'
+      )
+    );
+    vi.stubEnv('NODE_ENV', 'test');
+
+    await api.createInProgressElection();
+    await suppressingConsoleOutput(() =>
+      expect(
+        api.createInProgressElectionFromFile({ filePath })
+      ).rejects.toThrow('An election definition already exists.')
+    );
+    const electionInfo = assertDefined(
+      await api.getCurrentInProgressElection()
+    );
+    await api.deleteElection({ electionId: electionInfo.electionId });
+
+    await configureMachine(apiClient, auth, electionDefinition);
+    await suppressingConsoleOutput(() =>
+      expect(
+        api.createInProgressElectionFromFile({ filePath })
+      ).rejects.toThrow(
+        'Cannot create an election definition while an election is configured.'
+      )
+    );
+  });
 });

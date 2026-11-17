@@ -95,6 +95,18 @@ export interface ElectionPackageProgress {
   total: number;
 }
 
+/** Why a whole election could not be added to the store. */
+export type ElectionWriteError =
+  | { type: 'district'; error: DuplicateDistrictError }
+  | { type: 'party'; error: DuplicatePartyError }
+  | { type: 'precinct'; precinctId: PrecinctId; error: DuplicatePrecinctError }
+  | { type: 'contest'; contestId: ContestId; error: DuplicateContestError }
+  | {
+      type: 'polling-place';
+      pollingPlaceId: PollingPlace['id'];
+      error: SetPollingPlaceError;
+    };
+
 /** The election package of a finalized election definition. */
 export type ElectionDefinitionPackage =
   | { status: 'running'; progress?: ElectionPackageProgress }
@@ -541,6 +553,96 @@ export class ElectionDefinitionStore {
       'Election not found'
     );
     return ballotTemplateId;
+  }
+
+  /**
+   * Adds a whole election as the in-progress election definition, all or
+   * nothing.
+   */
+  createInProgressElectionFromElection({
+    electionInfo,
+    election,
+    systemSettings,
+    ballotTemplateId,
+  }: {
+    electionInfo: ElectionInfoUpdate;
+    election: Election;
+    systemSettings: SystemSettings;
+    ballotTemplateId: BallotTemplateId;
+  }): Result<void, ElectionWriteError> {
+    const { electionId } = electionInfo;
+    return this.client.transaction(
+      (): Result<void, ElectionWriteError> => {
+        assert(
+          this.getElectionInfo() === undefined,
+          'An election definition already exists.'
+        );
+        const { currentElectionId } = this.client.one(
+          'select current_election_id as currentElectionId from settings'
+        ) as { currentElectionId: string | null };
+        assert(
+          currentElectionId === null,
+          'Cannot create an election definition while an election is configured.'
+        );
+        this.createInProgressElection(
+          electionInfo,
+          systemSettings,
+          ballotTemplateId
+        );
+        for (const district of election.districts) {
+          const result = this.insertDistrict(electionId, district);
+          if (result.isErr()) {
+            return err({ type: 'district', error: result.err() });
+          }
+        }
+        for (const party of election.parties) {
+          const result = this.insertParty(electionId, party);
+          if (result.isErr()) {
+            return err({ type: 'party', error: result.err() });
+          }
+        }
+        for (const precinct of election.precincts) {
+          const result = this.writePrecinct(electionId, precinct);
+          if (result.isErr()) {
+            return err({
+              type: 'precinct',
+              precinctId: precinct.id,
+              error: result.err(),
+            });
+          }
+        }
+        for (const contest of election.contests) {
+          const result = this.insertContest(electionId, contest);
+          if (result.isErr()) {
+            return err({
+              type: 'contest',
+              contestId: contest.id,
+              error: result.err(),
+            });
+          }
+        }
+        for (const place of election.pollingPlaces) {
+          const result = this.writePollingPlace(
+            electionId,
+            unsafeParse(PollingPlaceSchema, place)
+          );
+          if (result.isErr()) {
+            return err({
+              type: 'polling-place',
+              pollingPlaceId: place.id,
+              error: result.err(),
+            });
+          }
+        }
+        this.updateBallotLayoutSettings({
+          electionId,
+          paperSize: election.ballotLayout.paperSize,
+          compact: false,
+        });
+        return ok();
+      },
+      (result) => result.isOk()
+    );
   }
 
   createInProgressElection(

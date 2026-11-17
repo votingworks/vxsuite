@@ -2,6 +2,10 @@ import { beforeAll, beforeEach, describe, expect, test, vi } from 'vitest';
 import { readdirSync, readFileSync } from 'node:fs';
 import { Buffer } from 'node:buffer';
 import {
+  type ElectionInfoUpdate,
+  splitCandidateNames,
+} from '@votingworks/election-definition-backend';
+import {
   electionFamousNames2021Fixtures,
   electionPrimaryPrecinctSplitsFixtures,
   electionTwoPartyPrimaryFixtures,
@@ -2771,6 +2775,49 @@ test('design election round trip', () => {
 
   store.electionDefinition.deleteInProgressElection();
   expect(store.electionDefinition.getElectionInfo()).toEqual(undefined);
+});
+
+test('createInProgressElectionFromElection requires no election definition and no configured election', async () => {
+  const store = Store.memoryStore(makeTemporaryDirectory());
+  const electionDefinition =
+    electionTwoPartyPrimaryFixtures.readElectionDefinition();
+  const election: Election = {
+    ...electionDefinition.election,
+    contests: splitCandidateNames(electionDefinition.election.contests),
+  };
+  const electionInfo: ElectionInfoUpdate = {
+    electionId: election.id,
+    type: election.type,
+    date: election.date,
+    title: election.title,
+    state: election.state,
+    jurisdictionName: election.jurisdiction.name,
+    seal: election.seal,
+    languageCodes: [LanguageCode.ENGLISH],
+  };
+  function createFromElection() {
+    return store.electionDefinition.createInProgressElectionFromElection({
+      electionInfo,
+      election,
+      systemSettings: DEFAULT_SYSTEM_SETTINGS,
+      ballotTemplateId: 'VxDefaultBallot',
+    });
+  }
+
+  const { electionId } = (
+    await store.importElectionPackage({
+      packagePath: await writeTempElectionZip({ electionDefinition }),
+    })
+  ).unsafeUnwrap();
+  store.setCurrentElectionId(electionId);
+  expect(createFromElection).toThrow(
+    'Cannot create an election definition while an election is configured.'
+  );
+  expect(store.electionDefinition.getElectionInfo()).toEqual(undefined);
+
+  store.setCurrentElectionId(undefined);
+  expect(createFromElection()).toEqual(ok());
+  expect(createFromElection).toThrow('An election definition already exists.');
 });
 
 test('only one design election can exist', () => {
