@@ -94,7 +94,9 @@ import {
   type PrecinctCreate,
   type PrecinctDelete,
   type PrecinctUpdate,
+  regenerateElectionIds,
   type SetPollingPlaceError,
+  splitCandidateName,
   type StateFeaturesConfig,
 } from '@votingworks/election-definition-backend';
 import type {
@@ -129,11 +131,7 @@ import {
   DEPLOY_ENV,
   authEnabled,
 } from './globals.ts';
-import {
-  regenerateElectionIds,
-  splitCandidateName,
-  userCanAccessJurisdiction,
-} from './utils.ts';
+import { userCanAccessJurisdiction } from './utils.ts';
 import { getUserFeaturesConfig, type UserFeaturesConfig } from './features.ts';
 import { QaConfig } from './qa_config.ts';
 import { rootDebug } from './debug.ts';
