@@ -4,6 +4,7 @@ export type {
 } from './election_definition_methods.js';
 export * from './ballot_templates.js';
 export * from './contests.js';
+export * from './election_import.js';
 export * from './election_package/ballot_pdfs.js';
 export * from './election_package/election_export.js';
 export * from './election_package/file_storage_client.js';
