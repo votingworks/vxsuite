@@ -24,7 +24,7 @@ export function CreateNewElectionButton({
         })
       }
     >
-      Create New Election
+      Create New Election…
     </Button>
   );
 }
