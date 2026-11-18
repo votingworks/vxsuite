@@ -117,7 +117,8 @@ export type ElectionDefinitionPackage =
       sampleBallotsPath?: string;
       testBallotsPath?: string;
     }
-  | { status: 'failed'; error: string };
+  | { status: 'failed'; error: string }
+  | { status: 'loaded' };
 
 const NATURAL_SORT_COLLATOR = new Intl.Collator('en', { numeric: true });
 const ALPHABETICAL_SORT_COLLATOR = new Intl.Collator('en');
@@ -557,18 +558,21 @@ export class ElectionDefinitionStore {
 
   /**
    * Adds a whole election as the in-progress election definition, all or
-   * nothing.
+   * nothing. With `loadedFromConfiguredElection`, it is the election VxAdmin
+   * was configured with, added as loaded.
    */
   createInProgressElectionFromElection({
     electionInfo,
     election,
     systemSettings,
     ballotTemplateId,
+    loadedFromConfiguredElection,
   }: {
     electionInfo: ElectionInfoUpdate;
     election: Election;
     systemSettings: SystemSettings;
     ballotTemplateId: BallotTemplateId;
+    loadedFromConfiguredElection: boolean;
   }): Result<void, ElectionWriteError> {
     const { electionId } = electionInfo;
     return this.client.transaction(
@@ -581,8 +585,10 @@ export class ElectionDefinitionStore {
           'select current_election_id as currentElectionId from settings'
         ) as { currentElectionId: string | null };
         assert(
-          currentElectionId === null,
-          'Cannot create an election definition while an election is configured.'
+          loadedFromConfiguredElection === (currentElectionId !== null),
+          loadedFromConfiguredElection
+            ? 'A loaded election definition needs a configured election.'
+            : 'Cannot create an election definition while an election is configured.'
         );
         this.createInProgressElection(
           electionInfo,
@@ -639,6 +645,9 @@ export class ElectionDefinitionStore {
           paperSize: election.ballotLayout.paperSize,
           compact: false,
         });
+        if (loadedFromConfiguredElection) {
+          this.markElectionFinalized(electionId, 'loaded');
+        }
         return ok();
       },
       (result) => result.isOk()
@@ -751,10 +760,18 @@ export class ElectionDefinitionStore {
   }
 
   finalizeElection(electionId: ElectionId): void {
-    this.client.transaction(() => {
-      assert(
-        this.client.one(
-          `
+    this.client.transaction(() =>
+      this.markElectionFinalized(electionId, 'building')
+    );
+  }
+
+  private markElectionFinalized(
+    electionId: ElectionId,
+    packageStatus: 'building' | 'loaded'
+  ): void {
+    assert(
+      this.client.one(
+        `
           update design_elections
           set
             status = 'finalized',
@@ -762,22 +779,22 @@ export class ElectionDefinitionStore {
           where id = ? and status = 'in_progress'
           returning id
         `,
-          electionId
-        ),
-        'Election is not in progress'
-      );
-      this.client.run(
-        'delete from design_election_packages where election_id = ?',
         electionId
-      );
-      this.client.run(
-        `
-        insert into design_election_packages (election_id)
-        values (?)
+      ),
+      'Election is not in progress'
+    );
+    this.client.run(
+      'delete from design_election_packages where election_id = ?',
+      electionId
+    );
+    this.client.run(
+      `
+        insert into design_election_packages (election_id, status)
+        values (?, ?)
       `,
-        electionId
-      );
-    });
+      electionId,
+      packageStatus
+    );
   }
 
   getElectionPackage(
@@ -838,6 +855,8 @@ export class ElectionDefinitionStore {
         };
       case 'failed':
         return { status: 'failed', error: assertDefined(row.error) };
+      case 'loaded':
+        return { status: 'loaded' };
       default:
         throwIllegalValue(row.status);
     }

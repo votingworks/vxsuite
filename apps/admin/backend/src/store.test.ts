@@ -2795,14 +2795,19 @@ test('createInProgressElectionFromElection requires no election definition and n
     seal: election.seal,
     languageCodes: [LanguageCode.ENGLISH],
   };
-  function createFromElection() {
+  function createFromElection(loadedFromConfiguredElection = false) {
     return store.electionDefinition.createInProgressElectionFromElection({
       electionInfo,
       election,
       systemSettings: DEFAULT_SYSTEM_SETTINGS,
       ballotTemplateId: 'VxDefaultBallot',
+      loadedFromConfiguredElection,
     });
   }
+
+  expect(() => createFromElection(true)).toThrow(
+    'A loaded election definition needs a configured election.'
+  );
 
   const { electionId } = (
     await store.importElectionPackage({

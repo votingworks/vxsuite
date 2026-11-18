@@ -584,7 +584,7 @@ create table design_translations (
 create table design_election_packages (
   election_id text primary key,
   status text not null default 'building'
-    check (status in ('building', 'succeeded', 'failed')),
+    check (status in ('building', 'succeeded', 'failed', 'loaded')),
   progress_label text,
   progress integer,
   progress_total integer,
