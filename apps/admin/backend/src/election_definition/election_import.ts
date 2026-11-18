@@ -16,6 +16,7 @@ import {
   defaultBallotTemplate,
   type ElectionInfoUpdate,
   prepareElectionForEditing,
+  splitCandidateNames,
   type StateCode,
   type StateFeaturesConfig,
   stateDefaultSystemSettings,
@@ -293,4 +294,36 @@ export async function createElectionDefinitionFromFile({
     return err({ type: 'invalid-election', message: writeResult.err() });
   }
   return ok(newId);
+}
+
+/**
+ * Adds the election VxAdmin was configured with to the election definition
+ * store, read-only and with its own IDs, so it can be viewed.
+ */
+export function importConfiguredElection({
+  store,
+  election,
+  systemSettings,
+  stateCode,
+}: {
+  store: ElectionDefinitionStore;
+  election: Election;
+  systemSettings: SystemSettings;
+  stateCode: StateCode;
+}): Result<void, string> {
+  if (election.contests.some((contest) => contest.type === 'straight-party')) {
+    return err('Straight party contests are not supported.');
+  }
+  const writeResult = writeImportedElection(
+    store,
+    { ...election, contests: splitCandidateNames(election.contests) },
+    isCombinedBallotPrimary(election),
+    systemSettings,
+    defaultBallotTemplate(stateCode)
+  );
+  if (writeResult.isErr()) {
+    return writeResult;
+  }
+  store.markElectionLoaded(election.id);
+  return ok();
 }
