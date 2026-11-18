@@ -873,6 +873,7 @@ export const configure = {
     return useMutation(apiClient.configure, {
       async onSuccess() {
         await invalidateConfiguredElectionPackageQueries(queryClient);
+        await invalidateElectionListQueries(queryClient);
       },
     });
   },

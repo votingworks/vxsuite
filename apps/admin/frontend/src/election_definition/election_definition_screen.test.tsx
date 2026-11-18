@@ -1543,3 +1543,32 @@ test('Create Election From Existing… is offered next to Create New Election…
   await screen.findButton('Create New Election…');
   screen.getButton('Create Election From Existing…');
 });
+
+test('an election loaded from a USB drive shows only its read-only definition', async () => {
+  expectCurrentInProgressElection(generalElectionInfo);
+  expectElectionInfoQueries(
+    generalElectionInfo,
+    { BALLOT_LANGUAGE_CONFIG: true },
+    { status: 'loaded' }
+  );
+  renderScreen(routerPaths.electionDefinitionInfo(electionId));
+  expect(await screen.findButton('Edit')).toBeDisabled();
+  expect(getNavItems()).toEqual(['Back', 'Definition']);
+});
+
+test.each([
+  routerPaths.translationsForElection(electionId),
+  routerPaths.proofBallotsBallotStyles(electionId),
+  routerPaths.finalizeForElection(electionId),
+])(
+  '%s opens the definition for an election loaded from a USB drive',
+  async (path) => {
+    expectCurrentInProgressElection(generalElectionInfo);
+    expectElectionInfoQueries(generalElectionInfo, {}, { status: 'loaded' });
+    const history = renderScreen(path);
+    await screen.findButton('Edit');
+    expect(history.location.pathname).toEqual(
+      routerPaths.electionDefinitionInfo(electionId)
+    );
+  }
+);

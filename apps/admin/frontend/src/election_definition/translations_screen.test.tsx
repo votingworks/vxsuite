@@ -60,6 +60,9 @@ function renderScreen(
   apiMock.electionDefinitionApiClient.getStateFeatures
     .expectCallWith({ electionId })
     .resolves({ BALLOT_LANGUAGE_CONFIG: true });
+  apiMock.electionDefinitionApiClient.getElectionPackageRenderingStatus
+    .expectCallWith({ electionId })
+    .resolves(null);
   renderInAppContext(<TranslationsScreen />, {
     apiMock,
     auth: systemAdministratorAuth,

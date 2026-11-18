@@ -13,7 +13,11 @@ import {
   generateFileTimeSuffix,
   SECTION_SEPARATOR,
 } from '@votingworks/utils';
-import { getCurrentInProgressElection, saveTranslationsFile } from '../api.ts';
+import {
+  getCurrentInProgressElection,
+  getElectionPackageRenderingStatus,
+  saveTranslationsFile,
+} from '../api.ts';
 import { SaveBackendFileModal } from '../components/save_backend_file_modal.tsx';
 import { routerPaths } from '../router_paths.ts';
 import { ElectionDefinitionNavigationScreen } from './election_definition_navigation_screen.tsx';
@@ -106,13 +110,23 @@ function TranslationsContent({
   electionInfo,
 }: {
   electionInfo: ElectionInfo;
-}): JSX.Element {
+}): JSX.Element | null {
   const { electionId } = electionInfo;
+  const getElectionPackageQuery =
+    getElectionPackageRenderingStatus.usePollingQuery(electionId);
   const languageCodes = Object.values(LanguageCode).filter(
     (code): code is NonEnglishLanguageCode =>
       code !== LanguageCode.ENGLISH && electionInfo.languageCodes.includes(code)
   );
   const [defaultLanguageCode] = languageCodes;
+
+  if (!getElectionPackageQuery.isSuccess) {
+    return null;
+  }
+  if (getElectionPackageQuery.data?.status === 'loaded') {
+    return <Redirect to={routerPaths.electionDefinitionInfo(electionId)} />;
+  }
+
   return (
     <ElectionDefinitionNavigationScreen
       electionId={electionId}

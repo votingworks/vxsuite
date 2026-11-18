@@ -110,6 +110,9 @@ function ProofBallotsTabs({
     return null;
   }
   const electionPackage = getElectionPackageQuery.data;
+  if (electionPackage?.status === 'loaded') {
+    return <Redirect to={routerPaths.electionDefinitionInfo(electionId)} />;
+  }
   const isLocked = !!electionPackage && electionPackage.status !== 'failed';
 
   return (

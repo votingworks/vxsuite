@@ -1,7 +1,11 @@
 import type React from 'react';
+import type { ElectionPackageRenderingStatus } from '@votingworks/admin-backend';
 import type { StateFeaturesConfig } from '@votingworks/election-definition-backend';
 import type { ElectionId } from '@votingworks/types';
-import { electionDefinitionApi } from '../api.ts';
+import {
+  electionDefinitionApi,
+  getElectionPackageRenderingStatus,
+} from '../api.ts';
 import {
   NavigationScreen,
   NavScreenLite,
@@ -11,13 +15,18 @@ import { routerPaths } from '../router_paths.ts';
 
 function getNavItems(
   electionId: ElectionId,
-  features: StateFeaturesConfig
+  features: StateFeaturesConfig,
+  electionPackage: ElectionPackageRenderingStatus | null
 ): NavItem[] {
+  const definitionItem: NavItem = {
+    label: 'Definition',
+    routerPath: routerPaths.electionDefinitionForElection(electionId),
+  };
+  if (electionPackage?.status === 'loaded') {
+    return [definitionItem];
+  }
   return [
-    {
-      label: 'Definition',
-      routerPath: routerPaths.electionDefinitionForElection(electionId),
-    },
+    definitionItem,
     ...(features.BALLOT_LANGUAGE_CONFIG
       ? [
           {
@@ -48,11 +57,17 @@ export function ElectionDefinitionNavigationScreen({
 }): JSX.Element | null {
   const getStateFeaturesQuery =
     electionDefinitionApi.getStateFeatures.useQuery(electionId);
+  const getElectionPackageQuery =
+    getElectionPackageRenderingStatus.usePollingQuery(electionId);
 
-  if (!getStateFeaturesQuery.isSuccess) {
+  if (!getStateFeaturesQuery.isSuccess || !getElectionPackageQuery.isSuccess) {
     return null;
   }
-  const navItems = getNavItems(electionId, getStateFeaturesQuery.data);
+  const navItems = getNavItems(
+    electionId,
+    getStateFeaturesQuery.data,
+    getElectionPackageQuery.data
+  );
 
   if (!title) {
     return (
