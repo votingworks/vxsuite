@@ -14,11 +14,10 @@ import {
   UsbDriveImage,
 } from '@votingworks/ui';
 import type { FileSystemEntry } from '@votingworks/fs';
-import { assertDefined, throwIllegalValue } from '@votingworks/basics';
+import { assertDefined } from '@votingworks/basics';
 import {
   BooleanEnvironmentVariableName,
   isFeatureFlagEnabled,
-  systemLimitViolationToString,
 } from '@votingworks/utils';
 import { NavigationScreen } from '../components/navigation_screen.js';
 import {
@@ -30,8 +29,10 @@ import {
 import { AppContext } from '../contexts/app_context.js';
 import { TIME_FORMAT } from '../config/globals.js';
 import { CreateNewElectionButton } from '../election_definition/create_new_election_button.js';
+import { CloneElectionButton } from '../election_definition/clone_election_button.js';
 import { ElectionCardLink } from '../components/election_card.js';
 import { routerPaths } from '../router_paths.js';
+import { electionPackageErrorMessage } from '../utils/election_package_error.js';
 
 const Heading = styled(H2)`
   margin-bottom: 1rem;
@@ -106,26 +107,7 @@ function SelectElectionPackage({
           <Card color="danger">
             <div style={{ display: 'flex', gap: '0.5rem' }}>
               <Icons.Danger color="danger" />
-              {(() => {
-                // @coverage-defer
-                switch (configureError.type) {
-                  case 'invalid-zip':
-                    return 'Invalid election package zip file.';
-                  case 'invalid-election':
-                    return 'Invalid election definition file.';
-                  case 'invalid-system-settings':
-                    return 'Invalid system settings file.';
-                  case 'invalid-metadata':
-                    return 'Invalid metadata file.';
-                  case 'system-limit-violation':
-                    return systemLimitViolationToString(
-                      configureError.violation
-                    );
-                  default: {
-                    throwIllegalValue(configureError, 'type');
-                  }
-                }
-              })()}
+              {electionPackageErrorMessage(configureError)}
             </div>
           </Card>
         )}
@@ -190,6 +172,9 @@ function SelectElectionPackage({
           <RebootInRestoreModeButton disabled={configureMutation.isLoading} />
           {canCreateNewElection && (
             <CreateNewElectionButton disabled={configureMutation.isLoading} />
+          )}
+          {canCreateNewElection && (
+            <CloneElectionButton disabled={configureMutation.isLoading} />
           )}
         </div>
       </div>
@@ -314,6 +299,7 @@ export function UnconfiguredScreen(): JSX.Element {
           >
             <RebootInRestoreModeButton />
             {isElectionDefinitionEnabled && <CreateNewElectionButton />}
+            {isElectionDefinitionEnabled && <CloneElectionButton />}
           </div>
         </FullScreenMessage>
       ) : (

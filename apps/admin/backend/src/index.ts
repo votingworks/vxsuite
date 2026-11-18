@@ -20,6 +20,7 @@ export type {
   ElectionDefinitionPackage,
   ElectionPackageProgress,
 } from './election_definition/store.js';
+export type { ElectionImportError } from './election_definition/election_import.js';
 export type {
   BackupListing,
   AvailableBackup,
