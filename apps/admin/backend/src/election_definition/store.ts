@@ -77,6 +77,7 @@ import {
   PrecinctSchema,
   type PrecinctSplit,
   type PrecinctSplitId,
+  type StraightPartyContest,
   type SystemSettings,
   SystemSettingsSchema,
   unsafeParse,
@@ -260,7 +261,7 @@ function catchDuplicateContestErrors(
 interface ContestRow {
   id: ContestId;
   title: string;
-  type: 'candidate' | 'yesno';
+  type: Contest['type'];
   districtId: DistrictId;
   seats: number | null;
   allowWriteIns: number | null;
@@ -272,6 +273,7 @@ interface ContestRow {
   noOptionId: string | null;
   noOptionLabel: string | null;
   additionalOptions: string | null;
+  optionIds: string | null;
 }
 
 interface CandidateRow {
@@ -434,7 +436,9 @@ export class ElectionDefinitionStore {
     const parties = this.listParties(electionId);
     const contests = this.listContests(electionId);
     const straightPartyContest =
-      straightPartyVoting && electionInfo.type === 'general'
+      straightPartyVoting &&
+      electionInfo.type === 'general' &&
+      !contests.some((contest) => contest.type === 'straight-party')
         ? generateStraightPartyContest({
             electionId,
             districts,
@@ -532,7 +536,9 @@ export class ElectionDefinitionStore {
       ballotLanguageConfigs: electionInfo.languageCodes.map((languageCode) => ({
         languages: [languageCode],
       })),
-      contests: this.listContests(electionId),
+      contests: this.listContests(electionId).filter(
+        (contest) => contest.type !== 'straight-party'
+      ),
       election: makeElectionTypeConfig({
         election: electionInfo,
         isCombinedPrimary: !!electionInfo.isMiCombinedBallotPrimary,
@@ -618,6 +624,10 @@ export class ElectionDefinitionStore {
           }
         }
         for (const contest of election.contests) {
+          if (contest.type === 'straight-party') {
+            this.createStraightPartyContest(electionId, contest);
+            continue;
+          }
           const result = this.insertContest(electionId, contest);
           if (result.isErr()) {
             return err({
@@ -1159,7 +1169,8 @@ export class ElectionDefinitionStore {
         yes_option_label as yesOptionLabel,
         no_option_id as noOptionId,
         no_option_label as noOptionLabel,
-        additional_options as additionalOptions
+        additional_options as additionalOptions,
+        option_ids as optionIds
       from design_contests
       where election_id = ?
       order by ballot_order
@@ -1260,6 +1271,17 @@ export class ElectionDefinitionStore {
               ),
             ],
           };
+        case 'straight-party':
+          return {
+            id: row.id,
+            title: row.title,
+            type: row.type,
+            districtId: row.districtId,
+            optionIds: unsafeParseJson(
+              assertDefined(row.optionIds),
+              z.array(z.string())
+            ),
+          };
         default:
           return throwIllegalValue(row.type);
       }
@@ -1278,10 +1300,7 @@ export class ElectionDefinitionStore {
     newContest: Contest
   ): Result<void, DuplicateContestError> {
     return this.writeContest(newContest, (contest) => {
-      const { ballotOrder } = this.client.one(
-        'select ifnull(max(ballot_order) + 1, 0) as ballotOrder from design_contests where election_id = ?',
-        electionId
-      ) as { ballotOrder: number };
+      const ballotOrder = this.nextContestBallotOrder(electionId);
       this.client.run(
         `
         insert into design_contests (
@@ -1310,6 +1329,44 @@ export class ElectionDefinitionStore {
       );
       this.reorderContestsAfterInsertion(electionId, contest);
     });
+  }
+
+  private nextContestBallotOrder(electionId: ElectionId): number {
+    const { ballotOrder } = this.client.one(
+      'select ifnull(max(ballot_order) + 1, 0) as ballotOrder from design_contests where election_id = ?',
+      electionId
+    ) as { ballotOrder: number };
+    return ballotOrder;
+  }
+
+  /**
+   * Only for an election loaded from a USB drive, which keeps its own straight
+   * party contest. An editable election's is generated, never stored.
+   */
+  private createStraightPartyContest(
+    electionId: ElectionId,
+    contest: StraightPartyContest
+  ): void {
+    this.client.run(
+      `
+      insert into design_contests (
+        id,
+        election_id,
+        ballot_order,
+        title,
+        type,
+        district_id,
+        option_ids
+      ) values (?, ?, ?, ?, ?, ?, ?)
+    `,
+      contest.id,
+      electionId,
+      this.nextContestBallotOrder(electionId),
+      contest.title,
+      contest.type,
+      contest.districtId,
+      JSON.stringify(contest.optionIds)
+    );
   }
 
   /**

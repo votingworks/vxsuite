@@ -431,7 +431,7 @@ create table design_contests (
   id text primary key,
   election_id text not null,
   title text not null,
-  type text not null check (type in ('candidate', 'yesno')),
+  type text not null check (type in ('candidate', 'yesno', 'straight-party')),
   district_id text not null,
   seats integer,
   allow_write_ins integer,
@@ -443,6 +443,7 @@ create table design_contests (
   no_option_id text,
   no_option_label text,
   additional_options text,
+  option_ids text,
   ballot_order integer not null,
   foreign key (election_id) references design_elections(id)
     on delete cascade,

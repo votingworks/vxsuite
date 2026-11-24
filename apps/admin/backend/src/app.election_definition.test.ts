@@ -2987,12 +2987,31 @@ describe('viewing a configured election', () => {
     ).toMatchObject({ type: 'primary', isMiCombinedBallotPrimary: true });
   });
 
+  test('a configured election keeps its straight party contest instead of generating one', async () => {
+    vi.mocked(getStateFeaturesConfig).mockReturnValue({
+      ...stateFeatureConfigs.DEMO,
+      STRAIGHT_PARTY_VOTING: true,
+    });
+    const {
+      apiClient,
+      electionDefinitionApiClient: api,
+      auth,
+    } = buildTestEnvironment();
+    const loadedElectionDefinition =
+      electionStraightPartyFixtures.readElectionDefinition();
+    const { election } = loadedElectionDefinition;
+    await configureMachine(apiClient, auth, loadedElectionDefinition);
+    const straightPartyContest = assertDefined(
+      election.contests.find((contest) => contest.type === 'straight-party')
+    );
+    expect(
+      (await api.listContests({ electionId: election.id })).filter(
+        (contest) => contest.type === 'straight-party'
+      )
+    ).toEqual([straightPartyContest]);
+  });
+
   test.each<{ description: string; election: Election; message: string }>([
-    {
-      description: 'unsupported contests',
-      election: electionStraightPartyFixtures.readElection(),
-      message: 'Straight party contests are not supported.',
-    },
     {
       description: 'duplicate district names',
       election: {

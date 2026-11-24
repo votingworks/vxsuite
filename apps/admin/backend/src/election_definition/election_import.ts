@@ -309,9 +309,6 @@ export function importConfiguredElection({
   systemSettings: SystemSettings;
   stateCode: StateCode;
 }): Result<void, string> {
-  if (election.contests.some((contest) => contest.type === 'straight-party')) {
-    return err('Straight party contests are not supported.');
-  }
   return writeImportedElection({
     store,
     election: {
