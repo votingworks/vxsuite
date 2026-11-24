@@ -199,6 +199,10 @@ function writeImportedElection(
       }
     }),
     ...election.contests.map((newContest) => () => {
+      if (newContest.type === 'straight-party') {
+        store.createStraightPartyContest(electionId, newContest);
+        return undefined;
+      }
       const result = store.createContest({ electionId, newContest });
       if (result.isOk()) return undefined;
       const error = result.err();
@@ -311,9 +315,6 @@ export function importConfiguredElection({
   systemSettings: SystemSettings;
   stateCode: StateCode;
 }): Result<void, string> {
-  if (election.contests.some((contest) => contest.type === 'straight-party')) {
-    return err('Straight party contests are not supported.');
-  }
   const writeResult = writeImportedElection(
     store,
     { ...election, contests: splitCandidateNames(election.contests) },

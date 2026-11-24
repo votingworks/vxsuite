@@ -73,6 +73,7 @@ import {
   PrecinctSchema,
   type PrecinctSplit,
   type PrecinctSplitId,
+  type StraightPartyContest,
   type SystemSettings,
   SystemSettingsSchema,
   unsafeParse,
@@ -243,7 +244,7 @@ function catchDuplicateContestErrors(
 interface ContestRow {
   id: ContestId;
   title: string;
-  type: 'candidate' | 'yesno';
+  type: Contest['type'];
   districtId: DistrictId;
   seats: number | null;
   allowWriteIns: number | null;
@@ -255,6 +256,7 @@ interface ContestRow {
   noOptionId: string | null;
   noOptionLabel: string | null;
   additionalOptions: string | null;
+  optionIds: string | null;
 }
 
 interface CandidateRow {
@@ -417,7 +419,9 @@ export class ElectionDefinitionStore {
     const parties = this.listParties(electionId);
     const contests = this.listContests(electionId);
     const straightPartyContest =
-      straightPartyVoting && electionInfo.type === 'general'
+      straightPartyVoting &&
+      electionInfo.type === 'general' &&
+      !contests.some((contest) => contest.type === 'straight-party')
         ? generateStraightPartyContest({
             electionId,
             districts,
@@ -512,7 +516,9 @@ export class ElectionDefinitionStore {
       ballotLanguageConfigs: electionInfo.languageCodes.map((languageCode) => ({
         languages: [languageCode],
       })),
-      contests: this.listContests(electionId),
+      contests: this.listContests(electionId).filter(
+        (contest) => contest.type !== 'straight-party'
+      ),
       electionType: electionInfo.type,
       isMiCombinedBallotPrimary: !!electionInfo.isMiCombinedBallotPrimary,
       parties: this.listParties(electionId),
@@ -1032,7 +1038,8 @@ export class ElectionDefinitionStore {
         yes_option_label as yesOptionLabel,
         no_option_id as noOptionId,
         no_option_label as noOptionLabel,
-        additional_options as additionalOptions
+        additional_options as additionalOptions,
+        option_ids as optionIds
       from design_contests
       where election_id = ?
       order by ballot_order
@@ -1133,6 +1140,17 @@ export class ElectionDefinitionStore {
               ),
             ],
           };
+        case 'straight-party':
+          return {
+            id: row.id,
+            title: row.title,
+            type: row.type,
+            districtId: row.districtId,
+            optionIds: unsafeParseJson(
+              assertDefined(row.optionIds),
+              z.array(z.string())
+            ),
+          };
         default:
           return throwIllegalValue(row.type);
       }
@@ -1174,6 +1192,44 @@ export class ElectionDefinitionStore {
       );
       this.reorderContestsAfterInsertion(electionId, contest);
     });
+  }
+
+  createStraightPartyContest(
+    electionId: ElectionId,
+    contest: StraightPartyContest
+  ): void {
+    this.client.run(
+      `
+      insert into design_contests (
+        id,
+        election_id,
+        ballot_order,
+        title,
+        type,
+        district_id,
+        option_ids
+      ) values (
+        ?,
+        ?,
+        (
+          select ifnull(max(ballot_order) + 1, 0)
+          from design_contests
+          where election_id = ?
+        ),
+        ?,
+        ?,
+        ?,
+        ?
+      )
+    `,
+      contest.id,
+      electionId,
+      electionId,
+      contest.title,
+      contest.type,
+      contest.districtId,
+      JSON.stringify(contest.optionIds)
+    );
   }
 
   /**
