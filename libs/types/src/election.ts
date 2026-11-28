@@ -930,6 +930,46 @@ export const ElectionSchema = z
       }
     }
 
+    for (const [placeIndex, place] of election.pollingPlaces.entries()) {
+      for (const [precinctId, member] of Object.entries(place.precincts)) {
+        const path = ['pollingPlaces', placeIndex, 'precincts', precinctId];
+        const precinct = precinctsById.get(precinctId);
+        if (!precinct) {
+          ctx.issues.push({
+            code: 'custom',
+            path,
+            message: `Polling place '${place.id}' has precinct '${precinctId}', but no such precinct is defined.`,
+            input: election,
+          });
+          continue;
+        }
+
+        if (member.type !== 'partial') continue;
+
+        if (!hasSplits(precinct)) {
+          ctx.issues.push({
+            code: 'custom',
+            path,
+            message: `Polling place '${place.id}' partially covers precinct '${precinctId}', but the precinct has no splits.`,
+            input: election,
+          });
+          continue;
+        }
+
+        const splitIds = new Set(precinct.splits.map((s) => s.id));
+        for (const [splitIndex, splitId] of member.splitIds.entries()) {
+          if (!splitIds.has(splitId)) {
+            ctx.issues.push({
+              code: 'custom',
+              path: [...path, 'splitIds', splitIndex],
+              message: `Polling place '${place.id}' has split '${splitId}' of precinct '${precinctId}', but no such split is defined.`,
+              input: election,
+            });
+          }
+        }
+      }
+    }
+
     for (const [index, bs] of election.ballotStyles.entries()) {
       if (!bs.orderedCandidatesByContest) continue;
 
