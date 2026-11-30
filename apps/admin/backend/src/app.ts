@@ -22,13 +22,11 @@ import {
 import {
   assert,
   assertDefined,
-  deferred,
   type Err,
   err,
   ok,
   type Optional,
   type Result,
-  timeout,
 } from '@votingworks/basics';
 import express, { type Application } from 'express';
 import {
@@ -58,7 +56,10 @@ import {
 import {
   type ElectionPackageError,
   type ExportDataError,
+  createStatusUpdates,
   createSystemCallApi,
+  polledStatus,
+  pushedStatus,
   getNodeEnv,
   reboot,
 } from '@votingworks/backend';
@@ -140,7 +141,6 @@ import {
   generateAdminLiveResultsReportingUrls,
   getLiveReportsPollingPlaces,
 } from './live_results_reporting.js';
-import { USB_DRIVE_CHANGE_LONG_POLL_TIMEOUT_MS } from './globals.js';
 import {
   exportWriteInAdjudicationReportPdf,
   generateWriteInAdjudicationReportPreview,
@@ -235,18 +235,16 @@ function buildApi({
   );
   let currentBackup: BackupController | undefined;
 
-  // Backs the `waitForUsbDriveChange` long-poll. `usbDriveChangeSeq` is a
-  // monotonic counter bumped on every change; `nextUsbDriveChange` resolves to
-  // wake any parked long-polls. The counter makes the long-poll level-triggered
-  // rather than edge-triggered: a client passes the last sequence it saw, so a
-  // change that fires between two long-polls is reported on the next one
-  // instead of being lost.
-  let usbDriveChangeSeq = 0;
-  let nextUsbDriveChange = deferred<void>();
-  multiUsbDrive.addListener(() => {
-    usbDriveChangeSeq += 1;
-    nextUsbDriveChange.resolve();
-    nextUsbDriveChange = deferred<void>();
+  function getAuthStatus(): Promise<DippedSmartCardAuth.AuthStatus> {
+    return auth.getAuthStatus(constructAuthMachineState(workspace.store));
+  }
+
+  const statusUpdates = createStatusUpdates({
+    usbDrive: pushedStatus(
+      () => usbDriveAdapter.status(),
+      (listener) => multiUsbDrive.addListener(listener)
+    ),
+    auth: polledStatus(getAuthStatus),
   });
 
   return grout.createApi({
@@ -366,9 +364,7 @@ function buildApi({
       });
     },
 
-    getAuthStatus(): Promise<DippedSmartCardAuth.AuthStatus> {
-      return auth.getAuthStatus(constructAuthMachineState(workspace.store));
-    },
+    getAuthStatus,
 
     checkPin(input: { pin: string }) {
       return auth.checkPin(constructAuthMachineState(workspace.store), input);
@@ -420,30 +416,8 @@ function buildApi({
       return usbDriveAdapter.status();
     },
 
-    /**
-     * Long-polls for a USB drive change. The caller passes the last change
-     * sequence it observed; this resolves with the current sequence once it is
-     * ahead of `lastSeq` (i.e. a change has happened), or after
-     * {@link USB_DRIVE_CHANGE_LONG_POLL_TIMEOUT_MS} with the sequence
-     * unchanged. Comparing sequences lets the caller
-     * detect a change that occurred between polls, so none are missed.
-     */
-    async waitForUsbDriveChange({
-      lastSeq,
-    }: {
-      lastSeq: number;
-    }): Promise<number> {
-      if (usbDriveChangeSeq > lastSeq) {
-        return usbDriveChangeSeq;
-      }
-      // Bound the wait so the held-open connection is recycled rather than
-      // lingering indefinitely; on timeout the sequence is unchanged and the
-      // caller simply polls again.
-      await timeout(
-        USB_DRIVE_CHANGE_LONG_POLL_TIMEOUT_MS,
-        nextUsbDriveChange.promise
-      );
-      return usbDriveChangeSeq;
+    getStatusUpdate(input: { since?: number }) {
+      return statusUpdates.next(input.since);
     },
 
     async ejectUsbDrive(): Promise<void> {

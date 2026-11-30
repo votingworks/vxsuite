@@ -4,7 +4,7 @@ import { getAuthStatus, getPrinterStatus } from '../api.js';
 
 export function PrinterAlertWrapper(): JSX.Element | null {
   const printerStatusQuery = getPrinterStatus.usePollingQuery();
-  const authStatusQuery = getAuthStatus.usePollingQuery();
+  const authStatusQuery = getAuthStatus.useQuery();
 
   const printerStatus = printerStatusQuery.data;
 

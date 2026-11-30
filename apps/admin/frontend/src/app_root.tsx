@@ -9,13 +9,15 @@ import {
   getAuthStatus,
   getCurrentElectionMetadata,
   getMachineConfig,
+  getUsbDriveStatus,
   isElectionDefinitionEnabled,
+  useAdminStatusUpdates,
 } from './api.js';
-import { useWatchUsbDriveStatus } from './hooks/use_watch_usb_drive_status.js';
 
 export function AppRoot(): JSX.Element | null {
-  const authStatusQuery = getAuthStatus.usePollingQuery();
-  const usbDriveStatusQuery = useWatchUsbDriveStatus();
+  useAdminStatusUpdates();
+  const authStatusQuery = getAuthStatus.useQuery();
+  const usbDriveStatusQuery = getUsbDriveStatus.useQuery();
   const getMachineConfigQuery = getMachineConfig.useQuery();
   const currentElectionMetadataQuery = getCurrentElectionMetadata.useQuery();
   const isElectionDefinitionFlagEnabled = isFeatureFlagEnabled(

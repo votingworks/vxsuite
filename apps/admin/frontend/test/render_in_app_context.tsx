@@ -33,6 +33,7 @@ import {
   ApiClientContext,
   createQueryClient,
   ElectionDefinitionApiClientContext,
+  useAdminStatusUpdates,
 } from '../src/api.js';
 import type { ApiMock } from './helpers/mock_api_client.js';
 import { SharedApiClientContext, systemCallApi } from '../src/shared_api.js';
@@ -53,6 +54,11 @@ export interface RenderInAppContextParams {
   isElectionDefinitionEnabled?: boolean;
   apiMock?: ApiMock;
   queryClient?: QueryClient;
+}
+
+function StatusUpdates(): null {
+  useAdminStatusUpdates();
+  return null;
 }
 
 export function renderRootElement(
@@ -80,6 +86,7 @@ export function renderRootElement(
           <SharedApiClientContext.Provider value={apiClient}>
             <QueryClientProvider client={queryClient}>
               <SystemCallContextProvider api={systemCallApi}>
+                {apiMock && <StatusUpdates />}
                 {component}
               </SystemCallContextProvider>
             </QueryClientProvider>

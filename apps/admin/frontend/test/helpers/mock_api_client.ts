@@ -25,7 +25,7 @@ import type {
 import type { BatteryInfo } from '@votingworks/backend';
 import type { DiskSpaceSummary } from '@votingworks/utils';
 import { type FileSystemEntry, FileSystemEntryType } from '@votingworks/fs';
-import { type Deferred, type Result, deferred, ok } from '@votingworks/basics';
+import { type Result, deferred, ok } from '@votingworks/basics';
 import {
   createMockClient,
   type MockClient,
@@ -58,7 +58,7 @@ import {
   type CandidateOrderings,
   TEST_JURISDICTION,
 } from '@votingworks/types';
-import { mockUsbDriveStatus } from '@votingworks/ui';
+import { createMockStatusUpdates, mockUsbDriveStatus } from '@votingworks/ui';
 import type { UsbDriveStatus } from '@votingworks/usb-drive';
 import { type Mock, vi } from 'vitest';
 
@@ -79,7 +79,9 @@ type MockApiClient = Omit<
   | 'isMultiStationAdjudicationEnabled'
   | 'getCastVoteRecordsDataVersion'
   | 'getBackupStatus'
-  | 'waitForUsbDriveChange'
+  | 'getStatusUpdate'
+  | 'getAuthStatus'
+  | 'getUsbDriveStatus'
   | 'getCandidateOrderings'
   | 'getMaxSheetsPerBallot'
 > & {
@@ -93,7 +95,9 @@ type MockApiClient = Omit<
   // Polled continuously by the tally screen's CvrDataRefresher, so a
   // standard vitest mock avoids forcing every test to set an expectation.
   getCastVoteRecordsDataVersion: Mock;
-  waitForUsbDriveChange: Mock;
+  getStatusUpdate: Mock;
+  getAuthStatus: Mock;
+  getUsbDriveStatus: Mock;
   getBackupStatus: Mock;
   getCandidateOrderings: Mock<
     (p: { ballotStyleGroupId: string }) => Promise<CandidateOrderings | null>
@@ -116,12 +120,11 @@ export function createMockApiClient(): MockApiClient {
   );
   mockApiClient.getCastVoteRecordsDataVersion = vi.fn(() => Promise.resolve(0));
   mockApiClient.getBackupStatus = vi.fn(() => Promise.resolve(null));
-  // The USB drive watcher long-polls this continuously. Default it to a
-  // never-resolving promise; `createApiMock` replaces it with a controllable
-  // version that reports a change whenever the expected status is updated.
-  mockApiClient.waitForUsbDriveChange = vi.fn(
-    () => new Promise<number>(() => {})
-  );
+  // Long-polled continuously at the app root. Default it to a never-resolving
+  // promise; `createApiMock` replaces it with one that reports status changes.
+  mockApiClient.getStatusUpdate = vi.fn(() => new Promise(() => {}));
+  mockApiClient.getAuthStatus = vi.fn(() => new Promise(() => {}));
+  mockApiClient.getUsbDriveStatus = vi.fn(() => new Promise(() => {}));
 
   mockApiClient.getCandidateOrderings = vi.fn(() => Promise.resolve(null));
 
@@ -183,29 +186,17 @@ export function createApiMock(
 ) {
   const electionDefinitionApiClient = createMockClient<ElectionDefinitionApi>();
 
-  // Emulates the backend's sequence-based `waitForUsbDriveChange` long-poll:
-  // each expected status change bumps the sequence, so the watcher refetches
-  // `getUsbDriveStatus` once (rather than idly polling). Comparing against
-  // `lastSeq` covers the case where a change is reported before the watcher
-  // has re-issued its long-poll — it simply returns the new sequence at once.
-  let usbDriveChangeSeq = 0;
-  let usbDriveChangeWaiter: Deferred<number> | undefined;
-  apiClient.waitForUsbDriveChange.mockImplementation(
-    ({ lastSeq }: { lastSeq: number }) => {
-      if (usbDriveChangeSeq > lastSeq) {
-        return Promise.resolve(usbDriveChangeSeq);
-      }
-      usbDriveChangeWaiter = deferred<number>();
-      return usbDriveChangeWaiter.promise;
-    }
+  const statusUpdates = createMockStatusUpdates<{
+    usbDrive: UsbDriveStatus;
+    auth: DippedSmartCardAuth.AuthStatus;
+  }>();
+  apiClient.getStatusUpdate.mockImplementation(statusUpdates.getStatusUpdate);
+  apiClient.getAuthStatus.mockImplementation(() => statusUpdates.get('auth'));
+  apiClient.getUsbDriveStatus.mockImplementation(() =>
+    statusUpdates.get('usbDrive')
   );
-  function reportUsbDriveChange(): void {
-    usbDriveChangeSeq += 1;
-    if (usbDriveChangeWaiter) {
-      const waiter = usbDriveChangeWaiter;
-      usbDriveChangeWaiter = undefined;
-      waiter.resolve(usbDriveChangeSeq);
-    }
+  function reportUsbDriveStatus(usbDrive: UsbDriveStatus): void {
+    statusUpdates.set('usbDrive', usbDrive);
   }
 
   function setPrinterStatus(printerStatus: Partial<PrinterStatus> = {}): void {
@@ -227,7 +218,7 @@ export function createApiMock(
     },
 
     setAuthStatus(authStatus: DippedSmartCardAuth.AuthStatus) {
-      apiClient.getAuthStatus.expectRepeatedCallsWith().resolves(authStatus);
+      statusUpdates.set('auth', authStatus);
     },
 
     setPrinterStatus,
@@ -322,10 +313,7 @@ export function createApiMock(
     },
 
     expectGetUsbDriveStatus(status: UsbDriveStatus['status']): void {
-      apiClient.getUsbDriveStatus
-        .expectRepeatedCallsWith()
-        .resolves(mockUsbDriveStatus(status));
-      reportUsbDriveChange();
+      reportUsbDriveStatus(mockUsbDriveStatus(status));
     },
 
     expectEjectUsbDrive(): void {

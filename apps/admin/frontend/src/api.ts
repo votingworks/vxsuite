@@ -1,9 +1,9 @@
 import React from 'react';
-import { assertDefined, deepEqual, fail } from '@votingworks/basics';
+import { assertDefined, fail } from '@votingworks/basics';
 import type { Api, ElectionDefinitionApi } from '@votingworks/admin-backend';
 import {
-  AUTH_STATUS_POLLING_INTERVAL_MS,
   QUERY_CLIENT_DEFAULT_OPTIONS,
+  createStatusQueries,
   usePollingQuery,
 } from '@votingworks/ui';
 import {
@@ -157,31 +157,17 @@ export const setIsClientAdjudicationEnabled = {
 
 // Auth
 
-export const getAuthStatus = {
-  queryKeyPrefix: 'getAuthStatus',
-  queryKey(): QueryKey {
-    return [this.queryKeyPrefix];
-  },
-  usePollingQuery() {
-    const apiClient = useApiClient();
-    return usePollingQuery(
-      this.queryKey(),
-      () => apiClient.getAuthStatus(),
-      AUTH_STATUS_POLLING_INTERVAL_MS,
-      {
-        structuralSharing(oldData, newData) {
-          if (!oldData) {
-            return newData;
-          }
+const statusQueries = createStatusQueries(useApiClient);
 
-          // Prevent infinite re-renders of the app tree:
-          const isUnchanged = deepEqual(oldData, newData);
-          return isUnchanged ? oldData : newData;
-        },
-      }
-    );
-  },
-} as const;
+export const getAuthStatus = statusQueries.query('auth', 'getAuthStatus');
+
+export const getUsbDriveStatus = statusQueries.query(
+  'usbDrive',
+  'getUsbDriveStatus'
+);
+
+/** Long-polls the backend for status changes. Mount once, at the app root. */
+export const useAdminStatusUpdates = statusQueries.useStatusUpdates;
 
 export const checkPin = {
   useMutation() {
@@ -241,26 +227,6 @@ export const getPrinterStatus = {
 } as const;
 
 // USB
-
-export const getUsbDriveStatus = {
-  queryKey(): QueryKey {
-    return ['getUsbDriveStatus'];
-  },
-  useQuery() {
-    const apiClient = useApiClient();
-    return useQuery(this.queryKey(), () => apiClient.getUsbDriveStatus(), {
-      structuralSharing(oldData, newData) {
-        if (!oldData) {
-          return newData;
-        }
-
-        // Prevent unnecessary re-renders of dependent components
-        const isUnchanged = deepEqual(oldData, newData);
-        return isUnchanged ? oldData : newData;
-      },
-    });
-  },
-} as const;
 
 export const ejectUsbDrive = {
   useMutation() {

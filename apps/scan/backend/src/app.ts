@@ -20,6 +20,9 @@ import {
   Exporter,
   type ExportDataResult,
   getScanAllowedExportPatterns,
+  createStatusUpdates,
+  polledStatus,
+  pushedStatus,
 } from '@votingworks/backend';
 import {
   assert,
@@ -44,6 +47,7 @@ import type {
   PrecinctScannerStateMachine,
   PrecinctScannerConfig,
   PrecinctScannerPollsInfo,
+  PrecinctScannerStatus,
 } from './types.js';
 import { constructAuthMachineState } from './util/auth.js';
 import type { Workspace } from './util/workspace.js';
@@ -73,7 +77,6 @@ import {
 import { saveReadinessReport } from './printing/readiness_report.js';
 import type { AudioPlayer, SoundName } from './audio/audio.js';
 import { getScannerResultsByPrecinctMemoized } from './util/results.js';
-import { createStatusUpdates, type StatusUpdate } from './status_updates.js';
 
 export const BALLOT_AUDIT_ID_FILE_NAME = 'ballot-audit-id-secret-key.txt';
 
@@ -97,16 +100,22 @@ export function buildApi({
 }) {
   const { store } = workspace;
 
+  function getAuthStatus(): Promise<InsertedSmartCardAuth.AuthStatus> {
+    return auth.getAuthStatus(constructAuthMachineState(workspace.store));
+  }
+
   const statusUpdates = createStatusUpdates({
-    getStatuses: async () => ({ scanner: await machine.scannerStatus() }),
-    subscribe: machine.subscribe,
+    scanner: pushedStatus(() => machine.scannerStatus(), machine.subscribe),
+    auth: polledStatus(getAuthStatus),
   });
 
   return grout.createApi({
     getMachineConfig,
 
-    getAuthStatus(): Promise<InsertedSmartCardAuth.AuthStatus> {
-      return auth.getAuthStatus(constructAuthMachineState(workspace.store));
+    getAuthStatus,
+
+    getScannerStatus(): Promise<PrecinctScannerStatus> {
+      return machine.scannerStatus();
     },
 
     checkPin(input: { pin: string }) {
@@ -444,7 +453,7 @@ export function buildApi({
      * `revision` from the previous update as `since` to wait for the next
      * change; omit it to get the current statuses immediately.
      */
-    getStatusUpdate(input: { since?: number }): Promise<StatusUpdate> {
+    getStatusUpdate(input: { since?: number }) {
       return statusUpdates.next(input.since);
     },
 
