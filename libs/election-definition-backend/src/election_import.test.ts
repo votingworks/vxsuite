@@ -140,6 +140,17 @@ test('prepareElectionForEditing', () => {
     middleName: 'Brewster',
     lastName: 'Hopper',
   };
+  const hubCandidate: Candidate = {
+    id: 'hub-candidate',
+    name: 'Mary Ann Van Buren',
+    firstName: 'Mary Ann',
+    lastName: 'Van Buren',
+  };
+  const partialCandidate: Candidate = {
+    id: 'partial-candidate',
+    name: 'Jane Doe',
+    firstName: 'Jane',
+  };
   const election: Election = {
     ...generalElection,
     contests: [
@@ -147,6 +158,8 @@ test('prepareElectionForEditing', () => {
         ...firstContest,
         candidates: [
           splitCandidate,
+          hubCandidate,
+          partialCandidate,
           { id: 'unsplit-candidate', name: 'Alan Mathison Turing' },
         ],
       },
@@ -171,6 +184,14 @@ test('prepareElectionForEditing', () => {
   assert(preparedContest?.type === 'candidate');
   expect(preparedContest.candidates).toEqual([
     { ...splitCandidate, id: expect.any(String) },
+    { ...hubCandidate, id: expect.any(String) },
+    {
+      id: expect.any(String),
+      name: 'Jane Doe',
+      firstName: 'Jane',
+      middleName: '',
+      lastName: 'Doe',
+    },
     {
       id: expect.any(String),
       name: 'Alan Mathison Turing',

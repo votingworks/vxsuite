@@ -159,8 +159,8 @@ export function splitCandidateName(
 }
 
 /**
- * Splits candidate names into first, middle, and last names, if they are not
- * already split.
+ * Splits candidate names into first, middle, and last names, unless all of
+ * those parts are set or the parts that are set make up the full name.
  */
 export function splitCandidateNames(contests: readonly Contest[]): Contest[] {
   return contests.map((contest) => {
@@ -168,10 +168,14 @@ export function splitCandidateNames(contests: readonly Contest[]): Contest[] {
     return {
       ...contest,
       candidates: contest.candidates.map((candidate) => {
+        const parts = [
+          candidate.firstName,
+          candidate.middleName,
+          candidate.lastName,
+        ];
         if (
-          candidate.firstName !== undefined &&
-          candidate.middleName !== undefined &&
-          candidate.lastName !== undefined
+          parts.every((part) => part !== undefined) ||
+          parts.filter(Boolean).join(' ') === candidate.name
         ) {
           return candidate;
         }
