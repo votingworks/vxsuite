@@ -41,7 +41,6 @@
     "@types/w3c-web-usb": "1.0.8",
     "@vitest/coverage-istanbul": "5.0.2",
     "@votingworks/coverage-check": "workspace:*",
-    "@votingworks/test-utils": "workspace:*",
     "esbuild": "0.28.1",
     "eslint-plugin-vx": "workspace:*",
     "vitest": "5.0.2"

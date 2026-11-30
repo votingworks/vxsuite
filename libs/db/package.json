@@ -36,12 +36,10 @@
     "@types/better-sqlite3": "9.6.0",
     "@types/debug": "4.1.12",
     "@types/node": "24.19.2",
-    "@types/tmp": "0.2.4",
     "@vitest/coverage-istanbul": "5.0.2",
     "@votingworks/coverage-check": "workspace:*",
     "@votingworks/fixtures": "workspace:*",
     "eslint-plugin-vx": "workspace:*",
-    "tmp": "^0.2.6",
     "vitest": "5.0.2"
   },
   "packageManager": "pnpm@12.16.1"
