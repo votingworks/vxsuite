@@ -1,11 +1,14 @@
 import { expect, test } from 'vitest';
 import {
   ElectionRegisteredVoterCountsByPartySchema,
+  ElectionRegisteredVoterCountsSchema,
+  fromTotalRegisteredVoterCounts,
   hasPartialRegisteredVoterCounts,
   isPrecinctCount,
   isSplitCounts,
   listRegisteredVoterCounts,
   toTotalRegisteredVoterCounts,
+  type ElectionRegisteredVoterCounts,
   type ElectionRegisteredVoterCountsByParty,
   type PrecinctRegisteredVoterCountByPartyEntry,
 } from './registered_voter_counts.ts';
@@ -82,16 +85,34 @@ test('ElectionRegisteredVoterCountsByPartySchema accepts valid counts', () => {
   );
 });
 
-test('ElectionRegisteredVoterCountsByPartySchema reads plain numbers as totals', () => {
-  expect(
-    ElectionRegisteredVoterCountsByPartySchema.parse({
-      p1: 100,
-      ps: { splits: { s1: 200, s2: { total: 300 } } },
-    })
-  ).toEqual({
-    p1: { total: 100 },
-    ps: { splits: { s1: { total: 200 }, s2: { total: 300 } } },
-  });
+test('ElectionRegisteredVoterCountsByPartySchema rejects plain numbers', () => {
+  for (const plain of [{ p1: 100 }, { ps: { splits: { s1: 200 } } }]) {
+    expect(
+      ElectionRegisteredVoterCountsByPartySchema.safeParse(plain).success
+    ).toEqual(false);
+  }
+});
+
+test('ElectionRegisteredVoterCountsSchema accepts plain numbers', () => {
+  const counts: ElectionRegisteredVoterCounts = {
+    p1: 100,
+    ps: { splits: { s1: 200, s2: 0 } },
+  };
+  expect(ElectionRegisteredVoterCountsSchema.parse(counts)).toEqual(counts);
+});
+
+test('ElectionRegisteredVoterCountsSchema rejects invalid counts', () => {
+  for (const invalid of [
+    { p1: -1 },
+    { p1: 1.5 },
+    { p1: { total: 100 } },
+    { ps: { splits: { s1: { total: 200 } } } },
+    { ps: { splits: { s1: -1 } } },
+  ]) {
+    expect(
+      ElectionRegisteredVoterCountsSchema.safeParse(invalid).success
+    ).toEqual(false);
+  }
 });
 
 test('toTotalRegisteredVoterCounts', () => {
@@ -107,6 +128,19 @@ test('toTotalRegisteredVoterCounts', () => {
       },
     })
   ).toEqual({ p1: 500, p2: 100, ps: { splits: { s1: 500, s2: 350 } } });
+});
+
+test('fromTotalRegisteredVoterCounts', () => {
+  const totals: ElectionRegisteredVoterCounts = {
+    p1: 500,
+    ps: { splits: { s1: 500, s2: 350 } },
+  };
+  const counts = fromTotalRegisteredVoterCounts(totals);
+  expect(counts).toEqual({
+    p1: { total: 500 },
+    ps: { splits: { s1: { total: 500 }, s2: { total: 350 } } },
+  });
+  expect(toTotalRegisteredVoterCounts(counts)).toEqual(totals);
 });
 
 test('ElectionRegisteredVoterCountsByPartySchema rejects invalid counts', () => {

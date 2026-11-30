@@ -37,7 +37,7 @@ import {
   safeParseJson,
   pollingPlacesGenerateFromPrecincts,
   type PrecinctWithSplits,
-  type ElectionRegisteredVoterCountsByParty,
+  type ElectionRegisteredVoterCounts,
   ElectionPackageFileName,
   safeParseElectionV4p0,
   LATEST_SOFTWARE_VERSION,
@@ -568,15 +568,12 @@ test('Election package and ballots export', async () => {
     })
   ).unsafeUnwrap();
 
-  const expectedRegisteredVoterCounts: ElectionRegisteredVoterCountsByParty = {
+  const expectedRegisteredVoterCounts: ElectionRegisteredVoterCounts = {
     ...Object.fromEntries(
-      precincts.filter((p) => !hasSplits(p)).map((p) => [p.id, { total: 1000 }])
+      precincts.filter((p) => !hasSplits(p)).map((p) => [p.id, 1000])
     ),
     [splitPrecinctId]: {
-      splits: {
-        [splitFirstId]: { total: 500 },
-        [splitSecondId]: { total: 300 },
-      },
+      splits: { [splitFirstId]: 500, [splitSecondId]: 300 },
     },
   };
 
@@ -618,20 +615,6 @@ test('Election package and ballots export', async () => {
   assert(systemSettings !== undefined);
 
   expect(registeredVoterCounts).toEqual(expectedRegisteredVoterCounts);
-  const registeredVoterCountsJson = await readTextEntry(
-    getFileByName(
-      getEntries(await openZip(electionPackageContents)),
-      ElectionPackageFileName.REGISTERED_VOTER_COUNTS
-    )
-  );
-  expect(JSON.parse(registeredVoterCountsJson)).toEqual({
-    ...Object.fromEntries(
-      precincts.filter((p) => !hasSplits(p)).map((p) => [p.id, 1000])
-    ),
-    [splitPrecinctId]: {
-      splits: { [splitFirstId]: 500, [splitSecondId]: 300 },
-    },
-  });
   assert(uiStringAudioIds !== undefined);
   assert(uiStrings !== undefined);
 

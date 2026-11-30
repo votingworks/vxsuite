@@ -56,6 +56,7 @@ import {
   type ElectionId,
   type ElectionRegisteredVoterCountsByParty,
   ElectionRegisteredVoterCountsByPartySchema,
+  fromTotalRegisteredVoterCounts,
   isPrecinctCount,
   isSplitCounts,
   type UserRole,
@@ -902,7 +903,7 @@ export class Store implements BaseStore {
     if (electionPackage.registeredVoterCounts) {
       this.setRegisteredVoterCounts(
         electionId,
-        electionPackage.registeredVoterCounts
+        fromTotalRegisteredVoterCounts(electionPackage.registeredVoterCounts)
       );
     }
   }
