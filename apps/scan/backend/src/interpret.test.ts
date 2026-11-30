@@ -5,7 +5,7 @@ import {
   DEFAULT_FAMOUS_NAMES_VOTES,
   renderBmdBallotFixture,
 } from '@votingworks/bmd-ballot-fixtures';
-import { vxFamousNamesFixtures } from '@votingworks/hmpb';
+import { vxFamousNamesFixtures } from '@votingworks/hmpb/fixtures';
 import { pdfToImages } from '@votingworks/image-utils/pdf';
 import {
   AdjudicationReason,

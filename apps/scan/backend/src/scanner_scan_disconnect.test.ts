@@ -1,6 +1,6 @@
 import { buildMockInsertedSmartCardAuth } from '@votingworks/auth';
 import { type Result, deferred, err, ok, typedAs } from '@votingworks/basics';
-import { vxFamousNamesFixtures } from '@votingworks/hmpb';
+import { vxFamousNamesFixtures } from '@votingworks/hmpb/fixtures';
 import { mockBaseLogger } from '@votingworks/logging';
 import { type ScannerError, mockScannerStatus } from '@votingworks/pdi-scanner';
 import {

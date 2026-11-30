@@ -297,7 +297,11 @@ export async function* checkTaskDelegation({
   }
 }
 
-const DEV_ONLY_PACKAGES: readonly string[] = ['@votingworks/test-utils'];
+const DEV_ONLY_PACKAGES: readonly string[] = [
+  '@votingworks/bmd-ballot-fixtures',
+  '@votingworks/fixtures',
+  '@votingworks/test-utils',
+];
 
 const PRODUCTION_ROOT_PATTERN = /^apps\/[^/]+\/(frontend|backend)$/;
 

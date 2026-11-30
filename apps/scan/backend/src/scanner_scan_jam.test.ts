@@ -1,5 +1,5 @@
 import { deferred, ok, type Result, typedAs } from '@votingworks/basics';
-import { vxFamousNamesFixtures } from '@votingworks/hmpb';
+import { vxFamousNamesFixtures } from '@votingworks/hmpb/fixtures';
 import { mockScannerStatus, type ScannerError } from '@votingworks/pdi-scanner';
 import {
   AdjudicationReason,

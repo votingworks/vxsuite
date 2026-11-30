@@ -8,10 +8,12 @@ import {
   ballotTemplates,
   createPlaywrightRendererPool,
   layOutBallotsAndCreateElectionDefinition,
+} from '@votingworks/hmpb';
+import {
   vxFamousNamesFixtures,
   vxGeneralElectionFixtures,
   vxPrimaryElectionFixtures,
-} from '@votingworks/hmpb';
+} from '@votingworks/hmpb/fixtures';
 import { assert, iter } from '@votingworks/basics';
 import {
   CachedElectionLookups,

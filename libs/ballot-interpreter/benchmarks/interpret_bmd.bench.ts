@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, test } from 'vitest';
 import { assertDefined } from '@votingworks/basics';
-import { vxFamousNamesFixtures } from '@votingworks/hmpb';
+import { vxFamousNamesFixtures } from '@votingworks/hmpb/fixtures';
 import { asSheet, DEFAULT_MARK_THRESHOLDS } from '@votingworks/types';
 import {
   DEFAULT_FAMOUS_NAMES_BALLOT_STYLE_ID,

@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
 import { assertDefined } from '@votingworks/basics';
-import { vxFamousNamesFixtures } from '@votingworks/hmpb';
+import { vxFamousNamesFixtures } from '@votingworks/hmpb/fixtures';
 import { electionCombinedBallotPrimaryFixtures } from '@votingworks/fixtures';
 import {
   AdjudicationReason,

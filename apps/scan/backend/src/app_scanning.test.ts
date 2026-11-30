@@ -1,5 +1,5 @@
 import { iter } from '@votingworks/basics';
-import { vxFamousNamesFixtures } from '@votingworks/hmpb';
+import { vxFamousNamesFixtures } from '@votingworks/hmpb/fixtures';
 import { pdfToImages } from '@votingworks/image-utils/pdf';
 import { asSheet, DEFAULT_SYSTEM_SETTINGS } from '@votingworks/types';
 import {

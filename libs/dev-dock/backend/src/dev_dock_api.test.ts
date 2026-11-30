@@ -7,7 +7,7 @@ import * as grout from '@votingworks/grout';
 import {
   vxFamousNamesFixtures,
   vxGeneralElectionFixtures,
-} from '@votingworks/hmpb';
+} from '@votingworks/hmpb/fixtures';
 import {
   BooleanEnvironmentVariableName,
   CONFIGURATION_PACKAGE_FOLDER,

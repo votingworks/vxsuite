@@ -1,5 +1,5 @@
 import { mockScannerStatus } from '@votingworks/pdi-scanner';
-import { vxFamousNamesFixtures } from '@votingworks/hmpb';
+import { vxFamousNamesFixtures } from '@votingworks/hmpb/fixtures';
 import type { SheetInterpretation } from '@votingworks/types';
 import {
   BooleanEnvironmentVariableName,

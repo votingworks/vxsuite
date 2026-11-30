@@ -1,4 +1,4 @@
-import { timingMarkPaperFixtures } from '@votingworks/hmpb';
+import { timingMarkPaperFixtures } from '@votingworks/hmpb/fixtures';
 import { HmpbBallotPaperSize } from '@votingworks/types';
 import { readFile } from 'node:fs/promises';
 import { expect, test } from 'vitest';

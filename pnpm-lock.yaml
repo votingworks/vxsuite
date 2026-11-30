@@ -1208,9 +1208,6 @@ importers:
       '@votingworks/basics':
         specifier: workspace:*
         version: link:../../../libs/basics
-      '@votingworks/bmd-ballot-fixtures':
-        specifier: workspace:*
-        version: link:../../../libs/bmd-ballot-fixtures
       '@votingworks/custom-paper-handler':
         specifier: workspace:*
         version: link:../../../libs/custom-paper-handler
@@ -1308,6 +1305,9 @@ importers:
       '@vitest/coverage-istanbul':
         specifier: 5.0.2
         version: 5.0.2(vitest@5.0.2)
+      '@votingworks/bmd-ballot-fixtures':
+        specifier: workspace:*
+        version: link:../../../libs/bmd-ballot-fixtures
       '@votingworks/coverage-check':
         specifier: workspace:*
         version: link:../../../libs/coverage-check
@@ -2433,9 +2433,6 @@ importers:
       '@votingworks/basics':
         specifier: workspace:*
         version: link:../../../libs/basics
-      '@votingworks/bmd-ballot-fixtures':
-        specifier: workspace:*
-        version: link:../../../libs/bmd-ballot-fixtures
       '@votingworks/db':
         specifier: workspace:*
         version: link:../../../libs/db
@@ -2521,6 +2518,9 @@ importers:
       '@vitest/coverage-istanbul':
         specifier: 5.0.2
         version: 5.0.2(vitest@5.0.2)
+      '@votingworks/bmd-ballot-fixtures':
+        specifier: workspace:*
+        version: link:../../../libs/bmd-ballot-fixtures
       '@votingworks/coverage-check':
         specifier: workspace:*
         version: link:../../../libs/coverage-check
@@ -4118,9 +4118,6 @@ importers:
       '@votingworks/basics':
         specifier: workspace:*
         version: link:../basics
-      '@votingworks/fixtures':
-        specifier: workspace:*
-        version: link:../fixtures
       '@votingworks/fs':
         specifier: workspace:*
         version: link:../fs
@@ -4194,6 +4191,9 @@ importers:
       '@votingworks/coverage-check':
         specifier: workspace:*
         version: link:../coverage-check
+      '@votingworks/fixtures':
+        specifier: workspace:*
+        version: link:../fixtures
       '@votingworks/monorepo-utils':
         specifier: workspace:*
         version: link:../monorepo-utils

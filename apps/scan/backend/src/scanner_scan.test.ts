@@ -5,7 +5,7 @@ import {
   electionGeneralFixtures,
   electionGridLayoutNewHampshireTestBallotFixtures,
 } from '@votingworks/fixtures';
-import { vxFamousNamesFixtures } from '@votingworks/hmpb';
+import { vxFamousNamesFixtures } from '@votingworks/hmpb/fixtures';
 import { mockScannerStatus } from '@votingworks/pdi-scanner';
 import {
   AdjudicationReason,

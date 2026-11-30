@@ -6,7 +6,7 @@ import {
   readElectionGeneralDefinition,
   readElectionTwoPartyPrimaryDefinition,
 } from '@votingworks/fixtures';
-import { vxFamousNamesFixtures } from '@votingworks/hmpb';
+import { vxFamousNamesFixtures } from '@votingworks/hmpb/fixtures';
 import { LogEventId } from '@votingworks/logging';
 import {
   asStoredElectionDefinition,

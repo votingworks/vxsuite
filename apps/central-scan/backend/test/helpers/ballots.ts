@@ -6,7 +6,7 @@ import {
   renderBmdBallotFixture,
 } from '@votingworks/bmd-ballot-fixtures';
 import { getTemporaryRootDir } from '@votingworks/fixtures';
-import { vxFamousNamesFixtures } from '@votingworks/hmpb';
+import { vxFamousNamesFixtures } from '@votingworks/hmpb/fixtures';
 import { writeImageData } from '@votingworks/image-utils';
 import { pdfToImages } from '@votingworks/image-utils/pdf';
 import {

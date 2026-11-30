@@ -5,7 +5,7 @@ import {
   electionFamousNames2021Fixtures,
   electionGeneralFixtures,
 } from '@votingworks/fixtures';
-import { nhStateGeneralElectionFixtures } from '@votingworks/hmpb';
+import { nhStateGeneralElectionFixtures } from '@votingworks/hmpb/fixtures';
 import {
   type Election,
   hasSplits,

@@ -11,7 +11,7 @@ import {
   electionFamousNames2021Fixtures,
   makeTemporaryDirectory,
 } from '@votingworks/fixtures';
-import { vxFamousNamesFixtures } from '@votingworks/hmpb';
+import { vxFamousNamesFixtures } from '@votingworks/hmpb/fixtures';
 import { BLANK_PAGE_IMAGE_DATA, loadImageData } from '@votingworks/image-utils';
 import {
   type BallotImageBitDepth,
