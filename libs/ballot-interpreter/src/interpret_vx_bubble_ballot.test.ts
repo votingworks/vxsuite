@@ -4,11 +4,6 @@ import { sliceBallotHashForEncoding } from '@votingworks/ballot-encoder';
 import { assert, assertDefined, find, iter } from '@votingworks/basics';
 import { readElection } from '@votingworks/fs';
 import {
-  vxFamousNamesFixtures,
-  vxGeneralElectionFixtures,
-  nhGeneralElectionFixtures,
-  vxPrimaryElectionFixtures,
-  miGeneralElectionFixtures,
   allBaseBallotProps,
   ballotTemplates,
   renderAllBallotPdfsAndCreateElectionDefinition,
@@ -19,6 +14,13 @@ import {
   createPlaywrightRendererPool,
   type ScratchDir,
 } from '@votingworks/hmpb';
+import {
+  vxFamousNamesFixtures,
+  vxGeneralElectionFixtures,
+  nhGeneralElectionFixtures,
+  vxPrimaryElectionFixtures,
+  miGeneralElectionFixtures,
+} from '@votingworks/hmpb/fixtures';
 import {
   AdjudicationReason,
   asSheet,

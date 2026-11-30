@@ -1,4 +1,4 @@
-import { vxFamousNamesFixtures } from '@votingworks/hmpb';
+import { vxFamousNamesFixtures } from '@votingworks/hmpb/fixtures';
 import {
   DEFAULT_SYSTEM_SETTINGS,
   type SheetInterpretation,

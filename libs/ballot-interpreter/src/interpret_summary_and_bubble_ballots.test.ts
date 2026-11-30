@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
 import { renderBmdBallotFixture } from '@votingworks/bmd-ballot-fixtures';
-import { vxFamousNamesFixtures } from '@votingworks/hmpb';
+import { vxFamousNamesFixtures } from '@votingworks/hmpb/fixtures';
 import {
   type CandidateContest,
   DEFAULT_MARK_THRESHOLDS,

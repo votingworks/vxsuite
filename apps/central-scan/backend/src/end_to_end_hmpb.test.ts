@@ -5,7 +5,7 @@ import {
 } from '@votingworks/backend/test-utils';
 import { asStoredElectionDefinition } from '@votingworks/test-utils';
 import { iter, ok } from '@votingworks/basics';
-import { vxFamousNamesFixtures } from '@votingworks/hmpb';
+import { vxFamousNamesFixtures } from '@votingworks/hmpb/fixtures';
 import { writeImageData } from '@votingworks/image-utils';
 import { pdfToImages } from '@votingworks/image-utils/pdf';
 import {

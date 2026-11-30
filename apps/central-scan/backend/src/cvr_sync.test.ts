@@ -16,7 +16,7 @@ import {
 } from '@votingworks/networking';
 import { getEntries, openZip } from '@votingworks/utils';
 import { LogEventId, mockBaseLogger } from '@votingworks/logging';
-import { vxFamousNamesFixtures } from '@votingworks/hmpb';
+import { vxFamousNamesFixtures } from '@votingworks/hmpb/fixtures';
 import {
   type BallotMetadata,
   BallotType,

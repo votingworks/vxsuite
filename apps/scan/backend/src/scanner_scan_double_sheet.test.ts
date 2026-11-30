@@ -1,5 +1,5 @@
 import { typedAs } from '@votingworks/basics';
-import { vxFamousNamesFixtures } from '@votingworks/hmpb';
+import { vxFamousNamesFixtures } from '@votingworks/hmpb/fixtures';
 import { LogEventId } from '@votingworks/logging';
 import { mockScannerStatus } from '@votingworks/pdi-scanner';
 import {

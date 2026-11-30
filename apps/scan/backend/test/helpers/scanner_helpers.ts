@@ -20,7 +20,7 @@ import {
   createMockFujitsuPrinterHandler,
 } from '@votingworks/fujitsu-thermal-printer';
 import * as grout from '@votingworks/grout';
-import { vxFamousNamesFixtures } from '@votingworks/hmpb';
+import { vxFamousNamesFixtures } from '@votingworks/hmpb/fixtures';
 import {
   createGrayImageData,
   RGBA_CHANNEL_COUNT,

@@ -1,6 +1,6 @@
 import { test } from 'vitest';
 import { writeImageData } from '@votingworks/image-utils';
-import { vxFamousNamesFixtures } from '@votingworks/hmpb';
+import { vxFamousNamesFixtures } from '@votingworks/hmpb/fixtures';
 import { join } from 'node:path';
 import assert from 'node:assert';
 import { makeTemporaryDirectory } from '@votingworks/fixtures';

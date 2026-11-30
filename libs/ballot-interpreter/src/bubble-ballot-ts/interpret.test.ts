@@ -3,7 +3,7 @@ import {
   electionGridLayoutNewHampshireTestBallotFixtures,
   makeTemporaryFileAsync,
 } from '@votingworks/fixtures';
-import { vxFamousNamesFixtures } from '@votingworks/hmpb';
+import { vxFamousNamesFixtures } from '@votingworks/hmpb/fixtures';
 import { toImageBuffer, writeImageData } from '@votingworks/image-utils';
 import {
   asSheet,

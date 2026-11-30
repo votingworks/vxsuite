@@ -5,7 +5,7 @@ import {
   renderToPdf,
   SummaryBallotLayoutRenderer,
 } from '@votingworks/printing';
-import { vxFamousNamesFixtures } from '@votingworks/hmpb';
+import { vxFamousNamesFixtures } from '@votingworks/hmpb/fixtures';
 import { concatenatePdfs } from '@votingworks/image-utils/pdf';
 import {
   createElectionDefinition,

@@ -9,6 +9,10 @@
       "types": "./build/index.d.ts",
       "default": "./build/index.js"
     },
+    "./fixtures": {
+      "types": "./build/fixtures.d.ts",
+      "default": "./build/fixtures.js"
+    },
     "./package.json": "./package.json"
   },
   "files": [
@@ -39,7 +43,6 @@
     "@votingworks/backend": "workspace:*",
     "@votingworks/ballot-encoder": "workspace:*",
     "@votingworks/basics": "workspace:*",
-    "@votingworks/fixtures": "workspace:*",
     "@votingworks/fs": "workspace:*",
     "@votingworks/image-utils": "workspace:*",
     "@votingworks/types": "workspace:*",
@@ -66,6 +69,7 @@
     "@types/tmp": "0.2.4",
     "@vitest/coverage-istanbul": "5.0.2",
     "@votingworks/coverage-check": "workspace:*",
+    "@votingworks/fixtures": "workspace:*",
     "@votingworks/monorepo-utils": "workspace:*",
     "@votingworks/test-utils": "workspace:*",
     "esbuild": "0.28.1",

@@ -1,8 +1,6 @@
 import { afterEach, beforeAll, beforeEach, expect, test, vi } from 'vitest';
-import {
-  generateMarkOverlay,
-  msGeneralElectionFixtures,
-} from '@votingworks/hmpb';
+import { generateMarkOverlay } from '@votingworks/hmpb';
+import { msGeneralElectionFixtures } from '@votingworks/hmpb/fixtures';
 import { assert, assertDefined, err, ok, sleep } from '@votingworks/basics';
 import { Buffer } from 'node:buffer';
 import { createHash } from 'node:crypto';
