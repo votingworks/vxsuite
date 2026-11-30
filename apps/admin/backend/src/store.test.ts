@@ -18,7 +18,6 @@ import {
   type Id,
   type Election,
   type ElectionRegisteredVoterCountsByParty,
-  toTotalRegisteredVoterCounts,
   type Party,
   type PollingPlace,
   type Precinct,
@@ -791,12 +790,33 @@ test('setRegisteredVoterCounts and getRegisteredVoterCounts with split precinct 
     packagePath: await writeTempElectionZip({
       electionDefinition,
       systemSettings,
-      registeredVoterCounts: toTotalRegisteredVoterCounts(counts),
+      registeredVoterCountsByParty: counts,
     }),
   });
   const { electionId } = importResult.unsafeUnwrap();
 
   expect(store.getRegisteredVoterCounts(electionId)).toEqual(counts);
+});
+
+test('importElectionPackage prefers registered voter counts broken out by party', async () => {
+  const store = Store.memoryStore(makeTemporaryDirectory());
+
+  const electionDefinition =
+    electionTwoPartyPrimaryFixtures.readElectionDefinition();
+
+  const importResult = await store.importElectionPackage({
+    packagePath: await writeTempElectionZip({
+      electionDefinition,
+      systemSettings,
+      registeredVoterCounts: { 'precinct-1': 500 },
+      registeredVoterCountsByParty: { 'precinct-1': { total: 400 } },
+    }),
+  });
+  const { electionId } = importResult.unsafeUnwrap();
+
+  expect(store.getRegisteredVoterCounts(electionId)).toEqual({
+    'precinct-1': { total: 400 },
+  });
 });
 
 test('assert election exists', () => {

@@ -39,6 +39,7 @@ import {
   type PrecinctWithSplits,
   type ElectionRegisteredVoterCounts,
   ElectionPackageFileName,
+  fromTotalRegisteredVoterCounts,
   safeParseElectionV4p0,
   LATEST_SOFTWARE_VERSION,
   convertLatestElectionToV4p0,
@@ -603,6 +604,7 @@ test('Election package and ballots export', async () => {
     electionDefinition,
     metadata,
     registeredVoterCounts,
+    registeredVoterCountsByParty,
     systemSettings,
     uiStringAudioIds,
     uiStrings,
@@ -615,6 +617,9 @@ test('Election package and ballots export', async () => {
   assert(systemSettings !== undefined);
 
   expect(registeredVoterCounts).toEqual(expectedRegisteredVoterCounts);
+  expect(registeredVoterCountsByParty).toEqual(
+    fromTotalRegisteredVoterCounts(expectedRegisteredVoterCounts)
+  );
   assert(uiStringAudioIds !== undefined);
   assert(uiStrings !== undefined);
 
