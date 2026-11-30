@@ -151,6 +151,12 @@ const STATE_ROW: CsvRow = {
   English: 'State of Hamilton',
   Translation: '',
 };
+const UNKNOWN_ROW: CsvRow = {
+  ID: 'contestTitle:no-such-contest',
+  Context: 'Contest Title',
+  English: 'Mayor',
+  Translation: 'Alcalde',
+};
 
 describe('exportTranslations', () => {
   test('writes a BOM, a header, and a row per string with its context', async () => {
@@ -209,7 +215,7 @@ describe('exportTranslations', () => {
       English: 'Franklin, "The Big" County\nEast',
     });
     expect(rows[2]).toEqual({ ...TITLE_ROW, English: ' General Election ' });
-    expect((await importCsv(store, filePath)).ok()).toEqual(undefined);
+    expect((await importCsv(store, filePath)).ok()).toEqual([]);
   });
 });
 
@@ -226,7 +232,7 @@ describe('importTranslations', () => {
         number0: 'cero',
       })
     );
-    expect((await importCsv(store, filePath)).ok()).toEqual(undefined);
+    expect((await importCsv(store, filePath)).ok()).toEqual([]);
 
     const { rows: exportedRows } = await exportCsv(store, usbDrive);
     expect(exportedRows.slice(0, 4)).toEqual([
@@ -259,7 +265,7 @@ describe('importTranslations', () => {
       }))
     );
 
-    expect((await importCsv(store, filePath)).ok()).toEqual(undefined);
+    expect((await importCsv(store, filePath)).ok()).toEqual([]);
     expect(savedTranslations(store).get('electionTitle')).toEqual(
       'Elección General'
     );
@@ -276,7 +282,7 @@ describe('importTranslations', () => {
         stateName: ' Estado de  Hamilton\n',
       })
     );
-    expect((await importCsv(store, filePath)).ok()).toEqual(undefined);
+    expect((await importCsv(store, filePath)).ok()).toEqual([]);
 
     const saved = savedTranslations(store);
     expect(saved.get('electionTitle')).toEqual(undefined);
@@ -342,33 +348,19 @@ describe('importTranslations', () => {
     error: TranslationsImportError;
   }> = [
     {
-      name: 'an unknown ID',
-      edit: (rows) => [
-        { ...assertDefined(rows[0]), ID: 'contestTitle:no-such-contest' },
-        ...rows.slice(1),
-      ],
-      error: { type: 'InvalidKey', key: 'contestTitle:no-such-contest' },
-    },
-    {
       name: 'a repeated ID',
       edit: (rows) => [...rows, assertDefined(rows[2])],
       error: { type: 'DuplicateKey', key: 'electionTitle' },
     },
     {
-      name: 'changed English',
-      edit: (rows) =>
-        rows.map((row) =>
-          row.ID === 'electionTitle'
-            ? { ...row, English: 'General Election ' }
-            : row
-        ),
-      error: { type: 'EnglishTextMismatch', key: 'electionTitle' },
+      name: 'a repeated unknown ID',
+      edit: (rows) => [...rows, UNKNOWN_ROW, UNKNOWN_ROW],
+      error: { type: 'DuplicateKey', key: 'contestTitle:no-such-contest' },
     },
     {
-      name: 'absent rows',
-      edit: (rows) =>
-        rows.filter((row) => row.ID !== 'stateName' && row.ID !== 'number0'),
-      error: { type: 'MissingKeys', keys: ['stateName', 'number0'] },
+      name: 'a repeated ID with changed English',
+      edit: (rows) => [...rows, { ...TITLE_ROW, English: 'Special Election' }],
+      error: { type: 'DuplicateKey', key: 'electionTitle' },
     },
   ];
 
@@ -387,7 +379,7 @@ describe('importTranslations', () => {
             )
           )
         ).ok()
-      ).toEqual(undefined);
+      ).toEqual([]);
 
       const result = await importCsv(
         store,
@@ -400,6 +392,114 @@ describe('importTranslations', () => {
       expect(saved.get('stateName')).toEqual(undefined);
     }
   );
+
+  test('skips rows for retired strings and changed English in an outdated file', async () => {
+    const store = setupStore();
+    const usbDrive = setupUsbDrive();
+    const { rows } = await exportCsv(store, usbDrive);
+
+    store.updateInProgressElectionInfo({
+      ...ELECTION_INFO,
+      title: 'Special Election',
+    });
+    store
+      .updateDistricts({
+        electionId: ELECTION_ID,
+        deletedDistrictIds: [DISTRICT.id],
+      })
+      .unsafeUnwrap();
+
+    const result = await importCsv(
+      store,
+      writeCsv([
+        ...withTranslations(rows, {
+          jurisdictionName: 'Condado de Franklin',
+          'districtName:district-1': 'Distrito 1',
+          electionTitle: 'Elección General',
+          stateName: 'Estado de Hamilton',
+        }),
+        UNKNOWN_ROW,
+      ])
+    );
+
+    expect(result.ok()).toEqual([
+      { type: 'InvalidKey', key: 'districtName:district-1' },
+      { type: 'EnglishTextMismatch', key: 'electionTitle' },
+      { type: 'InvalidKey', key: 'contestTitle:no-such-contest' },
+    ]);
+    const saved = savedTranslations(store);
+    expect(saved.get('jurisdictionName')).toEqual('Condado de Franklin');
+    expect(saved.get('stateName')).toEqual('Estado de Hamilton');
+    expect(saved.get('electionTitle')).toEqual(undefined);
+    expect(saved.has('districtName:district-1')).toEqual(false);
+    expect(saved.has('contestTitle:no-such-contest')).toEqual(false);
+  });
+
+  test('keeps the saved translation for a row whose English does not match', async () => {
+    const store = setupStore();
+    const usbDrive = setupUsbDrive();
+    const { rows } = await exportCsv(store, usbDrive);
+    expect(
+      (
+        await importCsv(
+          store,
+          writeCsv(
+            withTranslations(rows, { electionTitle: 'Elección General' })
+          )
+        )
+      ).ok()
+    ).toEqual([]);
+
+    const result = await importCsv(
+      store,
+      writeCsv([
+        {
+          ...TITLE_ROW,
+          English: 'General Election ',
+          Translation: 'Elección Especial',
+        },
+      ])
+    );
+
+    expect(result.ok()).toEqual([
+      { type: 'EnglishTextMismatch', key: 'electionTitle' },
+    ]);
+    expect(savedTranslations(store).get('electionTitle')).toEqual(
+      'Elección General'
+    );
+  });
+
+  test('updates only the rows in the file and clears blank ones', async () => {
+    const store = setupStore();
+    const usbDrive = setupUsbDrive();
+    const { rows } = await exportCsv(store, usbDrive);
+    expect(
+      (
+        await importCsv(
+          store,
+          writeCsv(
+            withTranslations(rows, {
+              jurisdictionName: 'Condado de Franklin',
+              electionTitle: 'Elección General',
+              stateName: 'Estado',
+            })
+          )
+        )
+      ).ok()
+    ).toEqual([]);
+
+    const result = await importCsv(
+      store,
+      writeCsv([TITLE_ROW, { ...STATE_ROW, Translation: 'Estado de Hamilton' }])
+    );
+
+    expect(result.ok()).toEqual([]);
+    const saved = savedTranslations(store);
+    expect(saved.size).toEqual(rows.length);
+    expect(saved.get('jurisdictionName')).toEqual('Condado de Franklin');
+    expect(saved.get('electionTitle')).toEqual(undefined);
+    expect(saved.get('stateName')).toEqual('Estado de Hamilton');
+  });
 
   test('keeps languages independent', async () => {
     const store = setupStore({
@@ -417,7 +517,7 @@ describe('importTranslations', () => {
           )
         )
       ).ok()
-    ).toEqual(undefined);
+    ).toEqual([]);
 
     expect(savedTranslations(store, CHINESE).size).toEqual(0);
     const { rows: chineseRows } = await exportCsv(store, usbDrive, CHINESE);
@@ -440,7 +540,7 @@ describe('importTranslations', () => {
           )
         )
       ).ok()
-    ).toEqual(undefined);
+    ).toEqual([]);
 
     store.updateInProgressElectionInfo({
       ...ELECTION_INFO,
@@ -462,7 +562,7 @@ describe('importTranslations', () => {
     const store = setupStore();
     const usbDrive = setupUsbDrive();
     const { rows } = await exportCsv(store, usbDrive);
-    expect((await importCsv(store, writeCsv(rows))).ok()).toEqual(undefined);
+    expect((await importCsv(store, writeCsv(rows))).ok()).toEqual([]);
     expect(savedTranslations(store).has('districtName:district-1')).toEqual(
       true
     );
@@ -476,7 +576,7 @@ describe('importTranslations', () => {
     const { rows: rowsAfterDelete } = await exportCsv(store, usbDrive);
     expect(rowsAfterDelete).toHaveLength(rows.length - 1);
     expect((await importCsv(store, writeCsv(rowsAfterDelete))).ok()).toEqual(
-      undefined
+      []
     );
 
     const saved = savedTranslations(store);
@@ -488,7 +588,7 @@ describe('importTranslations', () => {
     const store = setupStore();
     const usbDrive = setupUsbDrive();
     const { rows } = await exportCsv(store, usbDrive);
-    expect((await importCsv(store, writeCsv(rows))).ok()).toEqual(undefined);
+    expect((await importCsv(store, writeCsv(rows))).ok()).toEqual([]);
     expect(savedTranslations(store).size).toEqual(rows.length);
 
     store.deleteInProgressElection();
