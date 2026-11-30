@@ -20,7 +20,10 @@ import {
   electionPrimaryPrecinctSplitsFixtures,
   readElectionGeneral,
 } from '@votingworks/fixtures';
-import { generateBallotStyles } from '@votingworks/hmpb';
+import {
+  generateBallotStyles,
+  makeElectionTypeConfig,
+} from '@votingworks/hmpb';
 import { generateId } from '@votingworks/utils';
 
 function splitCandidateName(candidate: Candidate): Candidate {
@@ -61,8 +64,11 @@ export function makeElectionRecord(
   const { ballotStyles } = generateBallotStyles({
     ballotLanguageConfigs,
     contests,
-    electionType: baseElection.type,
-    isMiCombinedBallotPrimary: isCombinedBallotPrimary(baseElection),
+    election: makeElectionTypeConfig({
+      election: baseElection,
+      isCombinedPrimary: isCombinedBallotPrimary(baseElection),
+      withNonPartisanPrimaryBallots: false,
+    }),
     parties: baseElection.parties,
     precincts: [...baseElection.precincts],
     ballotTemplateId: 'VxDefaultBallot',
