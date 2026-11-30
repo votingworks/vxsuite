@@ -1,13 +1,13 @@
 import { expect, test } from 'vitest';
 import {
-  ElectionRegisteredVoterCountsSchema,
+  ElectionRegisteredVoterCountsByPartySchema,
   hasPartialRegisteredVoterCounts,
   isPrecinctCount,
   isSplitCounts,
   listRegisteredVoterCounts,
   toTotalRegisteredVoterCounts,
-  type ElectionRegisteredVoterCounts,
-  type PrecinctRegisteredVoterCountEntry,
+  type ElectionRegisteredVoterCountsByParty,
+  type PrecinctRegisteredVoterCountByPartyEntry,
 } from './registered_voter_counts.ts';
 import type { Precinct, PrecinctWithSplits } from './election.ts';
 
@@ -22,13 +22,13 @@ const pSplit: PrecinctWithSplits = {
   ],
 };
 
-const totalOnly: PrecinctRegisteredVoterCountEntry = { total: 500 };
-const byParty: PrecinctRegisteredVoterCountEntry = {
+const totalOnly: PrecinctRegisteredVoterCountByPartyEntry = { total: 500 };
+const byParty: PrecinctRegisteredVoterCountByPartyEntry = {
   total: 350,
   byParty: { DEM: 100, REP: 200 },
   nonpartisan: 50,
 };
-const splits: PrecinctRegisteredVoterCountEntry = {
+const splits: PrecinctRegisteredVoterCountByPartyEntry = {
   splits: { s1: { total: 100 } },
 };
 
@@ -64,8 +64,8 @@ test('listRegisteredVoterCounts', () => {
   ]);
 });
 
-test('ElectionRegisteredVoterCountsSchema accepts valid counts', () => {
-  const counts: ElectionRegisteredVoterCounts = {
+test('ElectionRegisteredVoterCountsByPartySchema accepts valid counts', () => {
+  const counts: ElectionRegisteredVoterCountsByParty = {
     p1: { total: 35, byParty: { DEM: 10, REP: 20 }, nonpartisan: 5 },
     p2: { total: 10, byParty: { DEM: 10 } },
     p3: { total: 40 },
@@ -77,12 +77,14 @@ test('ElectionRegisteredVoterCountsSchema accepts valid counts', () => {
       },
     },
   };
-  expect(ElectionRegisteredVoterCountsSchema.parse(counts)).toEqual(counts);
+  expect(ElectionRegisteredVoterCountsByPartySchema.parse(counts)).toEqual(
+    counts
+  );
 });
 
-test('ElectionRegisteredVoterCountsSchema reads plain numbers as totals', () => {
+test('ElectionRegisteredVoterCountsByPartySchema reads plain numbers as totals', () => {
   expect(
-    ElectionRegisteredVoterCountsSchema.parse({
+    ElectionRegisteredVoterCountsByPartySchema.parse({
       p1: 100,
       ps: { splits: { s1: 200, s2: { total: 300 } } },
     })
@@ -107,7 +109,7 @@ test('toTotalRegisteredVoterCounts', () => {
   ).toEqual({ p1: 500, p2: 100, ps: { splits: { s1: 500, s2: 350 } } });
 });
 
-test('ElectionRegisteredVoterCountsSchema rejects invalid counts', () => {
+test('ElectionRegisteredVoterCountsByPartySchema rejects invalid counts', () => {
   for (const invalid of [
     { p1: -1 },
     { p1: 1.5 },
@@ -124,7 +126,7 @@ test('ElectionRegisteredVoterCountsSchema rejects invalid counts', () => {
     { p1: { total: 10, extra: 1 } },
   ]) {
     expect(
-      ElectionRegisteredVoterCountsSchema.safeParse(invalid).success
+      ElectionRegisteredVoterCountsByPartySchema.safeParse(invalid).success
     ).toEqual(false);
   }
 });
@@ -134,7 +136,7 @@ test('hasPartialRegisteredVoterCounts - no precincts', () => {
 });
 
 test('hasPartialRegisteredVoterCounts - all non-split precincts have counts', () => {
-  const counts: ElectionRegisteredVoterCounts = {
+  const counts: ElectionRegisteredVoterCountsByParty = {
     p1: { total: 100 },
     p2: { total: 200 },
   };
@@ -146,12 +148,12 @@ test('hasPartialRegisteredVoterCounts - no non-split precincts have counts', () 
 });
 
 test('hasPartialRegisteredVoterCounts - some non-split precincts have counts', () => {
-  const counts: ElectionRegisteredVoterCounts = { p1: { total: 100 } };
+  const counts: ElectionRegisteredVoterCountsByParty = { p1: { total: 100 } };
   expect(hasPartialRegisteredVoterCounts([p1, p2], counts)).toEqual(true);
 });
 
 test('hasPartialRegisteredVoterCounts - all splits have counts', () => {
-  const counts: ElectionRegisteredVoterCounts = {
+  const counts: ElectionRegisteredVoterCountsByParty = {
     ps: { splits: { s1: { total: 100 }, s2: { total: 200 } } },
   };
   expect(hasPartialRegisteredVoterCounts([pSplit], counts)).toEqual(false);
@@ -162,7 +164,7 @@ test('hasPartialRegisteredVoterCounts - no splits have counts', () => {
 });
 
 test('hasPartialRegisteredVoterCounts - some splits have counts', () => {
-  const counts: ElectionRegisteredVoterCounts = {
+  const counts: ElectionRegisteredVoterCountsByParty = {
     ps: { splits: { s1: { total: 100 } } },
   };
   expect(hasPartialRegisteredVoterCounts([pSplit], counts)).toEqual(true);
@@ -170,14 +172,14 @@ test('hasPartialRegisteredVoterCounts - some splits have counts', () => {
 
 test('hasPartialRegisteredVoterCounts - split precinct entry present but no split counts', () => {
   // precinctEntry is defined but isSplitCounts branch has no matching splits
-  const counts: ElectionRegisteredVoterCounts = {
+  const counts: ElectionRegisteredVoterCountsByParty = {
     ps: { total: 500 },
   };
   expect(hasPartialRegisteredVoterCounts([pSplit], counts)).toEqual(false);
 });
 
 test('hasPartialRegisteredVoterCounts - mixed non-split and split precincts, all have counts', () => {
-  const counts: ElectionRegisteredVoterCounts = {
+  const counts: ElectionRegisteredVoterCountsByParty = {
     p1: { total: 100 },
     ps: { splits: { s1: { total: 100 }, s2: { total: 200 } } },
   };
@@ -186,12 +188,12 @@ test('hasPartialRegisteredVoterCounts - mixed non-split and split precincts, all
 
 test('hasPartialRegisteredVoterCounts - mixed non-split and split precincts, partial counts', () => {
   // p1 has a count but pSplit splits do not
-  const counts: ElectionRegisteredVoterCounts = { p1: { total: 100 } };
+  const counts: ElectionRegisteredVoterCountsByParty = { p1: { total: 100 } };
   expect(hasPartialRegisteredVoterCounts([p1, pSplit], counts)).toEqual(true);
 });
 
 test('hasPartialRegisteredVoterCounts - all precincts and splits have party breakdowns', () => {
-  const counts: ElectionRegisteredVoterCounts = {
+  const counts: ElectionRegisteredVoterCountsByParty = {
     p1: { total: 35, byParty: { DEM: 10, REP: 20 }, nonpartisan: 5 },
     ps: {
       splits: {
@@ -204,7 +206,7 @@ test('hasPartialRegisteredVoterCounts - all precincts and splits have party brea
 });
 
 test('hasPartialRegisteredVoterCounts - all counts are totals', () => {
-  const counts: ElectionRegisteredVoterCounts = {
+  const counts: ElectionRegisteredVoterCountsByParty = {
     p1: { total: 100 },
     ps: { splits: { s1: { total: 30 }, s2: { total: 40 } } },
   };
@@ -212,14 +214,14 @@ test('hasPartialRegisteredVoterCounts - all counts are totals', () => {
 });
 
 test('hasPartialRegisteredVoterCounts - some precincts have party breakdowns', () => {
-  const counts: ElectionRegisteredVoterCounts = {
+  const counts: ElectionRegisteredVoterCountsByParty = {
     p1: { total: 30, byParty: { DEM: 10, REP: 20 } },
   };
   expect(hasPartialRegisteredVoterCounts([p1, p2], counts)).toEqual(true);
 });
 
 test('hasPartialRegisteredVoterCounts - totals mixed with party breakdowns across precincts', () => {
-  const counts: ElectionRegisteredVoterCounts = {
+  const counts: ElectionRegisteredVoterCountsByParty = {
     p1: { total: 100 },
     p2: { total: 30, byParty: { DEM: 10, REP: 20 } },
   };
@@ -227,7 +229,7 @@ test('hasPartialRegisteredVoterCounts - totals mixed with party breakdowns acros
 });
 
 test('hasPartialRegisteredVoterCounts - totals mixed with party breakdowns across splits', () => {
-  const counts: ElectionRegisteredVoterCounts = {
+  const counts: ElectionRegisteredVoterCountsByParty = {
     ps: {
       splits: {
         s1: { total: 100 },
@@ -239,7 +241,7 @@ test('hasPartialRegisteredVoterCounts - totals mixed with party breakdowns acros
 });
 
 test('hasPartialRegisteredVoterCounts - non-split precinct with split counts', () => {
-  const counts: ElectionRegisteredVoterCounts = {
+  const counts: ElectionRegisteredVoterCountsByParty = {
     p1: { splits: { s1: { total: 100 } } },
     p2: { total: 100 },
   };

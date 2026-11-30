@@ -15,7 +15,7 @@ import {
   constructElectionKey,
   type ElectionDefinition,
   type ElectionDefinitionWithData,
-  type ElectionRegisteredVoterCounts,
+  type ElectionRegisteredVoterCountsByParty,
   type SystemSettings,
   type BallotCandidateOrderings,
   type BallotPositions,
@@ -144,7 +144,7 @@ export async function configureMachine(
   opts: {
     ballotPositions?: BallotPositions[];
     candidateOrderings?: BallotCandidateOrderings[];
-    registeredVoterCounts?: ElectionRegisteredVoterCounts;
+    registeredVoterCounts?: ElectionRegisteredVoterCountsByParty;
     systemSettings?: SystemSettings;
   } = {}
 ): Promise<string> {

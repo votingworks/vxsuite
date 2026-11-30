@@ -7,7 +7,7 @@ import {
   type ElectionDefinitionWithData,
   ElectionPackageFileName,
   type ElectionPackageMetadata,
-  type ElectionRegisteredVoterCounts,
+  type ElectionRegisteredVoterCountsByParty,
   type ElectionRegisteredVoterCountTotals,
   type EncodedBallotEntry,
   type InsertedSmartCardAuth,
@@ -487,7 +487,7 @@ test('readElectionPackageFromBuffer parses registered voter counts broken out by
     electionTwoPartyPrimaryFixtures.readElectionDefinition();
   const [precinct1, precinct2] = electionDefinition.election.precincts;
   const [party1, party2] = electionDefinition.election.parties;
-  const registeredVoterCounts: ElectionRegisteredVoterCounts = {
+  const registeredVoterCounts: ElectionRegisteredVoterCountsByParty = {
     [precinct1!.id]: {
       total: 35,
       byParty: { [party1!.id]: 10, [party2!.id]: 20 },

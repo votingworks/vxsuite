@@ -12,8 +12,8 @@ import {
   unsafeParse,
   getAllBallotLanguages,
   type Precinct,
-  PrecinctRegisteredVoterCountEntrySchema,
-  type ElectionRegisteredVoterCounts,
+  PrecinctRegisteredVoterCountByPartyEntrySchema,
+  type ElectionRegisteredVoterCountsByParty,
   type District,
   type Party,
   type Contest,
@@ -576,7 +576,7 @@ export function buildApi(ctx: AppContext) {
       const registeredVoterCounts =
         input.registeredVoterCounts !== undefined
           ? unsafeParse(
-              PrecinctRegisteredVoterCountEntrySchema,
+              PrecinctRegisteredVoterCountByPartyEntrySchema,
               input.registeredVoterCounts
             )
           : undefined;
@@ -598,7 +598,7 @@ export function buildApi(ctx: AppContext) {
       const registeredVoterCounts =
         input.registeredVoterCounts !== undefined
           ? unsafeParse(
-              PrecinctRegisteredVoterCountEntrySchema,
+              PrecinctRegisteredVoterCountByPartyEntrySchema,
               input.registeredVoterCounts
             )
           : undefined;
@@ -615,7 +615,7 @@ export function buildApi(ctx: AppContext) {
 
     async getRegisteredVoterCounts(input: {
       electionId: ElectionId;
-    }): Promise<ElectionRegisteredVoterCounts> {
+    }): Promise<ElectionRegisteredVoterCountsByParty> {
       return store.getRegisteredVoterCounts(input.electionId);
     },
 

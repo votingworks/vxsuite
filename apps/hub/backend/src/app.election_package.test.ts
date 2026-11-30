@@ -37,7 +37,7 @@ import {
   safeParseJson,
   pollingPlacesGenerateFromPrecincts,
   type PrecinctWithSplits,
-  type ElectionRegisteredVoterCounts,
+  type ElectionRegisteredVoterCountsByParty,
   ElectionPackageFileName,
   safeParseElectionV4p0,
   LATEST_SOFTWARE_VERSION,
@@ -568,7 +568,7 @@ test('Election package and ballots export', async () => {
     })
   ).unsafeUnwrap();
 
-  const expectedRegisteredVoterCounts: ElectionRegisteredVoterCounts = {
+  const expectedRegisteredVoterCounts: ElectionRegisteredVoterCountsByParty = {
     ...Object.fromEntries(
       precincts.filter((p) => !hasSplits(p)).map((p) => [p.id, { total: 1000 }])
     ),

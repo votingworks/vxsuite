@@ -19,7 +19,7 @@ import {
   isSplitCounts,
   type Precinct,
   type PrecinctSplit,
-  type PrecinctRegisteredVoterCountEntry,
+  type PrecinctRegisteredVoterCountByPartyEntry,
   type RegisteredVoterCount,
 } from '@votingworks/types';
 
@@ -85,7 +85,7 @@ export function PrecinctForm(props: PrecinctFormProps): JSX.Element | null {
 
 function PrecinctFormContents(
   props: PrecinctFormProps & {
-    savedRegisteredVoterCounts?: PrecinctRegisteredVoterCountEntry;
+    savedRegisteredVoterCounts?: PrecinctRegisteredVoterCountByPartyEntry;
   }
 ): JSX.Element | null {
   const {
@@ -111,7 +111,7 @@ function PrecinctFormContents(
       createBlankPrecinct
   );
   const [registeredVoterCounts, setRegisteredVoterCounts] = useState<
-    PrecinctRegisteredVoterCountEntry | undefined
+    PrecinctRegisteredVoterCountByPartyEntry | undefined
   >(savedRegisteredVoterCounts);
 
   const createPrecinctMutation = api.createPrecinct.useMutation();

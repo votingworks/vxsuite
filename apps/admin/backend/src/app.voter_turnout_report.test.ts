@@ -14,7 +14,7 @@ import {
   DEFAULT_SYSTEM_SETTINGS,
   ElectionPackageFileName,
   LATEST_METADATA,
-  type ElectionRegisteredVoterCounts,
+  type ElectionRegisteredVoterCountsByParty,
 } from '@votingworks/types';
 import { zipFile } from '@votingworks/test-utils';
 import {
@@ -77,7 +77,7 @@ test('configure persists registered voter counts from election package', async (
   const { apiClient, auth, workspace } = buildTestEnvironment();
   mockSystemAdministratorAuth(auth);
 
-  const registeredVoterCounts: ElectionRegisteredVoterCounts = {
+  const registeredVoterCounts: ElectionRegisteredVoterCountsByParty = {
     'precinct-1': { total: 500 },
     'precinct-2': { total: 400 },
   };
@@ -268,7 +268,7 @@ test('voter turnout report with split precinct registered voter counts', async (
   const { apiClient, auth, workspace } = buildTestEnvironment();
   mockSystemAdministratorAuth(auth);
 
-  const registeredVoterCounts: ElectionRegisteredVoterCounts = {
+  const registeredVoterCounts: ElectionRegisteredVoterCountsByParty = {
     'precinct-c2': {
       splits: {
         'precinct-c2-split-1': { total: 200 },

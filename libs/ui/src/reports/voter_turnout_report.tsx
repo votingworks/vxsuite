@@ -1,8 +1,8 @@
 import {
   type ElectionDefinition,
-  type ElectionRegisteredVoterCounts,
+  type ElectionRegisteredVoterCountsByParty,
   isPrecinctCount,
-  type PrecinctRegisteredVoterCountEntry,
+  type PrecinctRegisteredVoterCountByPartyEntry,
   type Tabulation,
 } from '@votingworks/types';
 import { getBallotCount } from '@votingworks/utils';
@@ -78,7 +78,9 @@ const TurnoutGrid = styled.div`
   }
 `;
 
-function sumRegisteredVoters(entry: PrecinctRegisteredVoterCountEntry): number {
+function sumRegisteredVoters(
+  entry: PrecinctRegisteredVoterCountByPartyEntry
+): number {
   if (isPrecinctCount(entry)) return entry.total;
   return Object.values(entry.splits).reduce(
     (acc, count) => acc + count.total,
@@ -100,7 +102,7 @@ export interface VoterTurnoutReportProps {
   isOfficial: boolean;
   isTest: boolean;
   cardCountsList: Tabulation.GroupList<Tabulation.CardCounts>;
-  registeredVoterCounts: ElectionRegisteredVoterCounts;
+  registeredVoterCounts: ElectionRegisteredVoterCountsByParty;
   generatedAtTime: Date;
 }
 

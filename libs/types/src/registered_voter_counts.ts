@@ -21,41 +21,41 @@ export interface RegisteredVoterCount {
 }
 
 /**
- * Registered voter counts for a precinct with splits, keyed by split ID.
- * Only splits with a count set are included.
+ * Registered voter counts, optionally broken out by party, for a precinct with
+ * splits, keyed by split ID. Only splits with a count set are included.
  */
-export interface PrecinctWithSplitsRegisteredVoterCounts {
+export interface PrecinctWithSplitsRegisteredVoterCountsByParty {
   splits: Record<PrecinctSplitId, RegisteredVoterCount>;
 }
 
 /**
- * Registered voter counts for a single precinct
- *
- * For precincts without splits, the value is the precinct's count.
- * For precincts with splits, the value is a record mapping split IDs to counts.
+ * Registered voter counts, optionally broken out by party, for a single
+ * precinct: the precinct's count, or for precincts with splits, a record
+ * mapping split IDs to counts.
  */
-export type PrecinctRegisteredVoterCountEntry =
+export type PrecinctRegisteredVoterCountByPartyEntry =
   | RegisteredVoterCount
-  | PrecinctWithSplitsRegisteredVoterCounts;
+  | PrecinctWithSplitsRegisteredVoterCountsByParty;
 
 /**
- * Registered voter counts for all precincts in an election, keyed by
- * PrecinctId. Only precincts or splits with a count set are included.
+ * Registered voter counts, optionally broken out by party, for all precincts
+ * in an election, keyed by PrecinctId. Only precincts or splits with a count
+ * set are included.
  */
-export type ElectionRegisteredVoterCounts = Record<
+export type ElectionRegisteredVoterCountsByParty = Record<
   PrecinctId,
-  PrecinctRegisteredVoterCountEntry
+  PrecinctRegisteredVoterCountByPartyEntry
 >;
 
 export function isPrecinctCount(
-  entry: PrecinctRegisteredVoterCountEntry
+  entry: PrecinctRegisteredVoterCountByPartyEntry
 ): entry is RegisteredVoterCount {
   return !('splits' in entry);
 }
 
 export function isSplitCounts(
-  entry: PrecinctRegisteredVoterCountEntry
-): entry is PrecinctWithSplitsRegisteredVoterCounts {
+  entry: PrecinctRegisteredVoterCountByPartyEntry
+): entry is PrecinctWithSplitsRegisteredVoterCountsByParty {
   return 'splits' in entry;
 }
 
@@ -69,7 +69,7 @@ export interface PrecinctOrSplitRegisteredVoterCount {
  */
 export function listRegisteredVoterCounts(
   precincts: readonly Precinct[],
-  counts: ElectionRegisteredVoterCounts
+  counts: ElectionRegisteredVoterCountsByParty
 ): PrecinctOrSplitRegisteredVoterCount[] {
   return precincts.flatMap(
     (precinct): PrecinctOrSplitRegisteredVoterCount[] => {
@@ -100,7 +100,7 @@ export function listRegisteredVoterCounts(
  */
 export function hasPartialRegisteredVoterCounts(
   precincts: readonly Precinct[],
-  counts: ElectionRegisteredVoterCounts
+  counts: ElectionRegisteredVoterCountsByParty
 ): boolean {
   const allCounts = listRegisteredVoterCounts(precincts, counts).map(
     ({ count }) => count
@@ -147,19 +147,19 @@ export const RegisteredVoterCountSchema: z.ZodType<RegisteredVoterCount> =
     RegisteredVoterCountObjectSchema,
   ]);
 
-export const PrecinctWithSplitsRegisteredVoterCountsSchema: z.ZodType<PrecinctWithSplitsRegisteredVoterCounts> =
+export const PrecinctWithSplitsRegisteredVoterCountsByPartySchema: z.ZodType<PrecinctWithSplitsRegisteredVoterCountsByParty> =
   z.strictObject({
     splits: z.record(z.string(), RegisteredVoterCountSchema),
   });
 
-export const PrecinctRegisteredVoterCountEntrySchema: z.ZodType<PrecinctRegisteredVoterCountEntry> =
+export const PrecinctRegisteredVoterCountByPartyEntrySchema: z.ZodType<PrecinctRegisteredVoterCountByPartyEntry> =
   z.union([
     RegisteredVoterCountSchema,
-    PrecinctWithSplitsRegisteredVoterCountsSchema,
+    PrecinctWithSplitsRegisteredVoterCountsByPartySchema,
   ]);
 
-export const ElectionRegisteredVoterCountsSchema: z.ZodType<ElectionRegisteredVoterCounts> =
-  z.record(z.string(), PrecinctRegisteredVoterCountEntrySchema);
+export const ElectionRegisteredVoterCountsByPartySchema: z.ZodType<ElectionRegisteredVoterCountsByParty> =
+  z.record(z.string(), PrecinctRegisteredVoterCountByPartyEntrySchema);
 
 /**
  * Registered voter count totals in the format read by VxAdmin before counts
@@ -172,7 +172,7 @@ export type ElectionRegisteredVoterCountTotals = Record<
 
 // Convert from object format to plain-number format.
 export function toTotalRegisteredVoterCounts(
-  counts: ElectionRegisteredVoterCounts
+  counts: ElectionRegisteredVoterCountsByParty
 ): ElectionRegisteredVoterCountTotals {
   const totals: ElectionRegisteredVoterCountTotals = {};
   for (const [precinctId, entry] of Object.entries(counts)) {

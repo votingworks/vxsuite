@@ -17,7 +17,7 @@ import {
   type BallotStyleGroupId,
   type Id,
   type Election,
-  type ElectionRegisteredVoterCounts,
+  type ElectionRegisteredVoterCountsByParty,
   type Party,
   type PollingPlace,
   type Precinct,
@@ -754,7 +754,7 @@ test('setRegisteredVoterCounts and getRegisteredVoterCounts with precinct-only c
   const electionDefinition =
     electionTwoPartyPrimaryFixtures.readElectionDefinition();
 
-  const counts: ElectionRegisteredVoterCounts = {
+  const counts: ElectionRegisteredVoterCountsByParty = {
     'precinct-1': { total: 500 },
     'precinct-2': { total: 300 },
   };
@@ -778,7 +778,7 @@ test('setRegisteredVoterCounts and getRegisteredVoterCounts with split precinct 
     electionPrimaryPrecinctSplitsFixtures.readElectionDefinition();
 
   // precinct-c2 has splits; precinct-c1-w1-1 does not
-  const counts: ElectionRegisteredVoterCounts = {
+  const counts: ElectionRegisteredVoterCountsByParty = {
     'precinct-c1-w1-1': { total: 400 },
     'precinct-c2': {
       splits: {

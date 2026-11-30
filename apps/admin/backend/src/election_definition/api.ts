@@ -54,7 +54,7 @@ import {
   type District,
   type Contest,
   type ElectionId,
-  type ElectionRegisteredVoterCounts,
+  type ElectionRegisteredVoterCountsByParty,
   HmpbBallotPaperSizeSchema,
   LanguageCode,
   type NonEnglishLanguageCode,
@@ -573,7 +573,7 @@ function createElectionDefinitionApiMethods({
 
     getRegisteredVoterCounts(
       input: ElectionInput
-    ): ElectionRegisteredVoterCounts {
+    ): ElectionRegisteredVoterCountsByParty {
       loadInProgressElectionInfo(input);
       return store.electionDefinition.getRegisteredVoterCounts(
         input.electionId

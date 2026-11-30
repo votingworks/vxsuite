@@ -52,8 +52,8 @@ import {
   EncodedBallotEntrySchema,
   type SystemLimitViolation,
   type SystemLimits,
-  type ElectionRegisteredVoterCounts,
-  ElectionRegisteredVoterCountsSchema,
+  type ElectionRegisteredVoterCountsByParty,
+  ElectionRegisteredVoterCountsByPartySchema,
   type ElectionDefinition,
   type SystemSettings,
   type BallotPositions,
@@ -295,11 +295,11 @@ async function parseElectionPackage(
   }
 
   // Registered Voter Counts:
-  let registeredVoterCounts: ElectionRegisteredVoterCounts | undefined;
+  let registeredVoterCounts: ElectionRegisteredVoterCountsByParty | undefined;
   if (zip.hasEntry(ElectionPackageFileName.REGISTERED_VOTER_COUNTS)) {
     registeredVoterCounts = safeParseJson(
       await zip.readEntryText(ElectionPackageFileName.REGISTERED_VOTER_COUNTS),
-      ElectionRegisteredVoterCountsSchema
+      ElectionRegisteredVoterCountsByPartySchema
     ).unsafeUnwrap();
   }
 

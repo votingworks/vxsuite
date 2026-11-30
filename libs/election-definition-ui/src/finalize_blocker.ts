@@ -2,7 +2,7 @@ import type { StateFeaturesConfig } from '@votingworks/election-definition-backe
 import {
   type BallotStyle,
   type Contest,
-  type ElectionRegisteredVoterCounts,
+  type ElectionRegisteredVoterCountsByParty,
   type ElectionType,
   getPrecinctsWithoutAbsenteePollingPlace,
   hasPartialRegisteredVoterCounts,
@@ -35,7 +35,7 @@ export function getFinalizeBlocker({
   ballotStyles: readonly BallotStyle[];
   contests: readonly Contest[];
   precincts: readonly Precinct[];
-  registeredVoterCounts: ElectionRegisteredVoterCounts;
+  registeredVoterCounts: ElectionRegisteredVoterCountsByParty;
   pollingPlaces: readonly PollingPlace[];
 }): FinalizeBlocker | undefined {
   if (ballotStyles.length === 0) {
