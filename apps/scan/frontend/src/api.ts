@@ -1,13 +1,7 @@
-import type {
-  Api,
-  PrecinctScannerStatus,
-  SoundName,
-  StatusUpdate,
-} from '@votingworks/scan-backend';
-import React, { useCallback } from 'react';
+import type { Api, SoundName } from '@votingworks/scan-backend';
+import React from 'react';
 import * as grout from '@votingworks/grout';
 import {
-  hashQueryKey,
   QueryClient,
   type QueryKey,
   useMutation,
@@ -17,14 +11,13 @@ import {
   type UseQueryOptions,
 } from '@tanstack/react-query';
 import {
-  AUTH_STATUS_POLLING_INTERVAL_MS,
   USB_DRIVE_STATUS_POLLING_INTERVAL_MS,
   QUERY_CLIENT_DEFAULT_OPTIONS,
   createUiStringsApi,
   createSystemCallApi,
   useAudioControls,
   useAudioEnabledByUser,
-  useStatusUpdates,
+  createStatusQueries,
 } from '@votingworks/ui';
 import type { DiagnosticRecord } from '@votingworks/types';
 
@@ -63,17 +56,17 @@ export const getMachineConfig = {
   },
 } as const;
 
-export const getAuthStatus = {
-  queryKey(): QueryKey {
-    return ['getAuthStatus'];
-  },
-  useQuery() {
-    const apiClient = useApiClient();
-    return useQuery(this.queryKey(), () => apiClient.getAuthStatus(), {
-      refetchInterval: AUTH_STATUS_POLLING_INTERVAL_MS,
-    });
-  },
-} as const;
+const statusQueries = createStatusQueries(useApiClient);
+
+export const getAuthStatus = statusQueries.query('auth', 'getAuthStatus');
+
+export const getScannerStatus = statusQueries.query(
+  'scanner',
+  'getScannerStatus'
+);
+
+/** Long-polls the backend for status changes. Mount once, at the app root. */
+export const useScanStatusUpdates = statusQueries.useStatusUpdates;
 
 export const checkPin = {
   useMutation() {
@@ -396,40 +389,6 @@ export const exportCastVoteRecordsToUsbDrive = {
   },
 } as const;
 
-export const getScannerStatus = {
-  queryKey(): QueryKey {
-    return ['getScannerStatus'];
-  },
-  /** Never fetches on its own; `useScanStatusUpdates` keeps it current. */
-  useQuery() {
-    return useQuery<PrecinctScannerStatus>(this.queryKey(), {
-      enabled: false,
-    });
-  },
-} as const;
-
-/** Excluded from cache resets since nothing would refetch it. */
-const STATUS_UPDATE_QUERY_HASH = hashQueryKey(getScannerStatus.queryKey());
-
-/** Long-polls the backend for status changes. Mount once, at the app root. */
-export function useScanStatusUpdates(): void {
-  const apiClient = useApiClient();
-  const queryClient = useQueryClient();
-  const getStatusUpdate = useCallback(
-    (input: { since?: number }) => apiClient.getStatusUpdate(input),
-    [apiClient]
-  );
-  const onUpdate = useCallback(
-    (update: StatusUpdate) =>
-      queryClient.setQueryData(
-        getScannerStatus.queryKey(),
-        update.statuses.scanner
-      ),
-    [queryClient]
-  );
-  useStatusUpdates({ getStatusUpdate, onUpdate });
-}
-
 export const unconfigureElection = {
   useMutation() {
     const apiClient = useApiClient();
@@ -440,9 +399,7 @@ export const unconfigureElection = {
         // correspond to the previous election, so we don't just invalidate, but
         // reset all queries to clear their cached data, since invalidated
         // queries may still return stale data while refetching.
-        await queryClient.resetQueries({
-          predicate: (query) => query.queryHash !== STATUS_UPDATE_QUERY_HASH,
-        });
+        await queryClient.resetQueries();
       },
     });
   },

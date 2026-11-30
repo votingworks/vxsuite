@@ -43,6 +43,8 @@ export * from './hooks/use_current_theme.js';
 export * from './hooks/use_headphones_plugged_in.js';
 export * from './hooks/use_key_press_tracking.js';
 export * from './hooks/use_language_controls.js';
+export * from './hooks/create_status_queries.js';
+export * from './hooks/mock_status_updates.js';
 export * from './hooks/use_status_updates.js';
 export * from './hooks/use_now.js';
 export * from './hooks/use_pin_entry.js';

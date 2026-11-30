@@ -1,5 +1,4 @@
 import { afterEach, beforeEach, expect, test, vi, type Mock } from 'vitest';
-import { AUTH_STATUS_POLLING_INTERVAL_MS } from '@votingworks/ui';
 import { act, screen } from '../test/react_testing_library.js';
 import { buildApp } from '../test/helpers/build_app.js';
 import {
@@ -36,10 +35,8 @@ afterEach(() => {
 test('polled queries issue one request per interval regardless of subscriber count', async () => {
   // Replace the polled endpoints with plain vitest mocks so calls can be
   // counted (the strict grout mock does not expose call counts).
-  const getAuthStatus = vi.fn(() =>
-    Promise.resolve({ status: 'logged_out', reason: 'machine_locked' })
-  );
-  (apiMock.apiClient.getAuthStatus as unknown as Mock) = getAuthStatus;
+  apiMock.setAuthStatus({ status: 'logged_out', reason: 'machine_locked' });
+  const { getAuthStatus } = apiMock.apiClient;
   const getPrinterStatus = vi.fn(() => Promise.resolve({ connected: false }));
   (apiMock.apiClient.getPrinterStatus as unknown as Mock) = getPrinterStatus;
   const getNetworkStatus = vi.fn();
@@ -64,10 +61,8 @@ test('polled queries issue one request per interval regardless of subscriber cou
   const authCalls = getAuthStatus.mock.calls.length - authCallsBefore;
   const printerCalls = getPrinterStatus.mock.calls.length - printerCallsBefore;
 
-  const expectedAuthCalls =
-    MEASUREMENT_WINDOW_MS / AUTH_STATUS_POLLING_INTERVAL_MS;
-  expect(authCalls).toBeGreaterThanOrEqual(expectedAuthCalls);
-  expect(authCalls).toBeLessThanOrEqual(expectedAuthCalls * RATE_HEADROOM);
+  // Auth arrives through the status long-poll, so it is fetched at most once.
+  expect(authCalls).toEqual(0);
 
   const expectedPrinterCalls =
     MEASUREMENT_WINDOW_MS / PRINTER_STATUS_POLLING_INTERVAL_MS;

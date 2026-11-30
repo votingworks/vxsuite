@@ -22,9 +22,8 @@ import type {
   PrecinctScannerConfig,
   PrecinctScannerStatus,
   SoundName,
-  StatusUpdate,
 } from '@votingworks/scan-backend';
-import { deepEqual, deferred, err, ok } from '@votingworks/basics';
+import { deferred, err, ok } from '@votingworks/basics';
 import {
   mockElectionManagerUser,
   mockPollWorkerUser,
@@ -33,7 +32,11 @@ import {
   mockVendorUser,
 } from '@votingworks/test-utils';
 import type { UsbDriveStatus } from '@votingworks/usb-drive';
-import { TestErrorBoundary, mockUsbDriveStatus } from '@votingworks/ui';
+import {
+  TestErrorBoundary,
+  createMockStatusUpdates,
+  mockUsbDriveStatus,
+} from '@votingworks/ui';
 import type { ExportDataResult } from '@votingworks/backend';
 import type { DiskSpaceSummary } from '@votingworks/utils';
 import type {
@@ -68,36 +71,18 @@ export const statusNoPaper: PrecinctScannerStatus = {
 
 type MockApiClient = Omit<
   MockClient<Api>,
-  'getDiskSpaceSummary' | 'getStatusUpdate'
+  | 'getDiskSpaceSummary'
+  | 'getStatusUpdate'
+  | 'getAuthStatus'
+  | 'getScannerStatus'
 > & {
   // Because this is polled so frequently, we opt for a standard vitest mock instead of a
   // libs/test-utils mock since the latter requires every call to be explicitly mocked
   getDiskSpaceSummary: Mock;
   getStatusUpdate: Mock;
+  getAuthStatus: Mock;
+  getScannerStatus: Mock;
 };
-
-/** Mirrors the backend: a request with the current revision stays pending. */
-function createMockStatusUpdates() {
-  let current: StatusUpdate = {
-    revision: 0,
-    statuses: { scanner: statusNoPaper },
-  };
-  let changed = deferred<void>();
-
-  return {
-    setScannerStatus(scanner: PrecinctScannerStatus) {
-      if (deepEqual(scanner, current.statuses.scanner)) return;
-      current = { revision: current.revision + 1, statuses: { scanner } };
-      changed.resolve();
-      changed = deferred();
-    },
-
-    getStatusUpdate: vi.fn(async ({ since }: { since?: number }) => {
-      if (since === current.revision) await changed.promise;
-      return current;
-    }),
-  };
-}
 
 function createMockApiClient(): MockApiClient {
   const mockApiClient = createMockClient<Api>();
@@ -114,11 +99,19 @@ function createMockApiClient(): MockApiClient {
 // eslint-disable-next-line @typescript-eslint/explicit-module-boundary-types
 export function createApiMock() {
   const mockApiClient = createMockApiClient();
-  const statusUpdates = createMockStatusUpdates();
-  mockApiClient.getStatusUpdate = statusUpdates.getStatusUpdate;
+  const statusUpdates = createMockStatusUpdates<{
+    scanner: PrecinctScannerStatus;
+    auth: InsertedSmartCardAuth.AuthStatus;
+  }>({
+    scanner: statusNoPaper,
+    auth: { status: 'logged_out', reason: 'no_card' },
+  });
+  mockApiClient.getStatusUpdate = vi.fn(statusUpdates.getStatusUpdate);
+  mockApiClient.getAuthStatus = vi.fn(() => statusUpdates.get('auth'));
+  mockApiClient.getScannerStatus = vi.fn(() => statusUpdates.get('scanner'));
 
   function setAuthStatus(authStatus: InsertedSmartCardAuth.AuthStatus): void {
-    mockApiClient.getAuthStatus.expectRepeatedCallsWith().resolves(authStatus);
+    statusUpdates.set('auth', authStatus);
   }
 
   function setPrinterStatus(
@@ -229,7 +222,7 @@ export function createApiMock() {
     },
 
     expectGetScannerStatus(status: PrecinctScannerStatus): void {
-      statusUpdates.setScannerStatus(status);
+      statusUpdates.set('scanner', status);
     },
 
     expectOpenPolls(result: OpenPollsResult = ok()): void {

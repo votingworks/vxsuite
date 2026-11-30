@@ -140,9 +140,6 @@ test('app can load and configure from a usb stick', async () => {
   apiMock.setPrinterStatus();
   renderApp();
   await screen.findByText(
-    'Insert an election manager card to configure VxScan'
-  );
-  await screen.findByText(
     'Insert a USB drive containing a configuration package'
   );
 

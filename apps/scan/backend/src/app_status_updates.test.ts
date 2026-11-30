@@ -84,3 +84,31 @@ test('notifies as soon as the scanner status changes', async () => {
     }
   );
 });
+
+test('notifies when the auth status changes', async () => {
+  await withApp(async ({ apiClient, mockAuth }) => {
+    vi.mocked(mockAuth.getAuthStatus).mockResolvedValue({
+      status: 'logged_out',
+      reason: 'no_card',
+    });
+    const { revision, statuses } = await apiClient.getStatusUpdate({});
+    expect(statuses.auth.status).toEqual('logged_out');
+
+    const pending = apiClient.getStatusUpdate({ since: revision });
+    vi.mocked(mockAuth.getAuthStatus).mockResolvedValue({
+      status: 'logged_out',
+      reason: 'card_error',
+    });
+    expect((await pending).statuses.auth).toEqual({
+      status: 'logged_out',
+      reason: 'card_error',
+    });
+  });
+});
+
+test('serves the scanner status on its own', async () => {
+  await withApp(async ({ apiClient }) => {
+    const { statuses } = await apiClient.getStatusUpdate({});
+    expect(await apiClient.getScannerStatus()).toEqual(statuses.scanner);
+  });
+});

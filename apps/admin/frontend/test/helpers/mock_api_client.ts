@@ -1,6 +1,5 @@
 import { screen } from '@testing-library/react';
 import type {
-  AdminStatusUpdate,
   Api,
   ElectionDefinitionApi,
   AdjudicatedCvrContest,
@@ -59,7 +58,7 @@ import {
   type CandidateOrderings,
   TEST_JURISDICTION,
 } from '@votingworks/types';
-import { mockUsbDriveStatus } from '@votingworks/ui';
+import { createMockStatusUpdates, mockUsbDriveStatus } from '@votingworks/ui';
 import type { UsbDriveStatus } from '@votingworks/usb-drive';
 import { type Mock, vi } from 'vitest';
 
@@ -81,6 +80,7 @@ type MockApiClient = Omit<
   | 'getCastVoteRecordsDataVersion'
   | 'getBackupStatus'
   | 'getStatusUpdate'
+  | 'getAuthStatus'
   | 'getUsbDriveStatus'
   | 'getCandidateOrderings'
   | 'getMaxSheetsPerBallot'
@@ -96,6 +96,7 @@ type MockApiClient = Omit<
   // standard vitest mock avoids forcing every test to set an expectation.
   getCastVoteRecordsDataVersion: Mock;
   getStatusUpdate: Mock;
+  getAuthStatus: Mock;
   getUsbDriveStatus: Mock;
   getBackupStatus: Mock;
   getCandidateOrderings: Mock<
@@ -121,12 +122,9 @@ export function createMockApiClient(): MockApiClient {
   mockApiClient.getBackupStatus = vi.fn(() => Promise.resolve(null));
   // Long-polled continuously at the app root. Default it to a never-resolving
   // promise; `createApiMock` replaces it with one that reports status changes.
-  mockApiClient.getStatusUpdate = vi.fn(
-    () => new Promise<AdminStatusUpdate>(() => {})
-  );
-  mockApiClient.getUsbDriveStatus = vi.fn(
-    () => new Promise<UsbDriveStatus>(() => {})
-  );
+  mockApiClient.getStatusUpdate = vi.fn(() => new Promise(() => {}));
+  mockApiClient.getAuthStatus = vi.fn(() => new Promise(() => {}));
+  mockApiClient.getUsbDriveStatus = vi.fn(() => new Promise(() => {}));
 
   mockApiClient.getCandidateOrderings = vi.fn(() => Promise.resolve(null));
 
@@ -188,32 +186,17 @@ export function createApiMock(
 ) {
   const electionDefinitionApiClient = createMockClient<ElectionDefinitionApi>();
 
-  // Emulates the backend's `getStatusUpdate` long-poll, which waits until the
-  // revision differs from `since`, and serves the same status when the
-  // `getUsbDriveStatus` query refetches.
-  let statusUpdate: AdminStatusUpdate | undefined;
-  let statusUpdateChanged = deferred<void>();
-  apiClient.getStatusUpdate.mockImplementation(
-    async ({ since }: { since?: number }) => {
-      while (!statusUpdate || statusUpdate.revision === since) {
-        await statusUpdateChanged.promise;
-      }
-      return statusUpdate;
-    }
+  const statusUpdates = createMockStatusUpdates<{
+    usbDrive: UsbDriveStatus;
+    auth: DippedSmartCardAuth.AuthStatus;
+  }>();
+  apiClient.getStatusUpdate.mockImplementation(statusUpdates.getStatusUpdate);
+  apiClient.getAuthStatus.mockImplementation(() => statusUpdates.get('auth'));
+  apiClient.getUsbDriveStatus.mockImplementation(() =>
+    statusUpdates.get('usbDrive')
   );
-  apiClient.getUsbDriveStatus.mockImplementation(async () => {
-    while (!statusUpdate) {
-      await statusUpdateChanged.promise;
-    }
-    return statusUpdate.statuses.usbDrive;
-  });
   function reportUsbDriveStatus(usbDrive: UsbDriveStatus): void {
-    statusUpdate = {
-      revision: (statusUpdate?.revision ?? 0) + 1,
-      statuses: { usbDrive },
-    };
-    statusUpdateChanged.resolve();
-    statusUpdateChanged = deferred();
+    statusUpdates.set('usbDrive', usbDrive);
   }
 
   function setPrinterStatus(printerStatus: Partial<PrinterStatus> = {}): void {
@@ -235,7 +218,7 @@ export function createApiMock(
     },
 
     setAuthStatus(authStatus: DippedSmartCardAuth.AuthStatus) {
-      apiClient.getAuthStatus.expectRepeatedCallsWith().resolves(authStatus);
+      statusUpdates.set('auth', authStatus);
     },
 
     setPrinterStatus,

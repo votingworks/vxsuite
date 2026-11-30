@@ -8,7 +8,7 @@ import {
 } from '../api.js';
 
 export function SessionTimeLimitTracker(): JSX.Element {
-  const authStatusQuery = getAuthStatus.usePollingQuery();
+  const authStatusQuery = getAuthStatus.useQuery();
   const logOutMutation = logOut.useMutation();
   const systemSettingsQuery = getSystemSettings.useQuery();
   const updateSessionExpiryMutation = updateSessionExpiry.useMutation();

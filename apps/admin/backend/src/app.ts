@@ -58,6 +58,8 @@ import {
   type ExportDataError,
   createStatusUpdates,
   createSystemCallApi,
+  polledStatus,
+  pushedStatus,
   getNodeEnv,
   reboot,
 } from '@votingworks/backend';
@@ -100,8 +102,6 @@ import type {
   BallotAdjudicationQueueMetadata,
   BallotAdjudicationData,
   BallotImages,
-  AdminStatuses,
-  AdminStatusUpdate,
 } from './types.js';
 import { setRestoreState, type Workspace } from './util/workspace.js';
 import { isElectionDefinitionEnabled } from './election_definition/state.js';
@@ -235,9 +235,16 @@ function buildApi({
   );
   let currentBackup: BackupController | undefined;
 
-  const statusUpdates = createStatusUpdates<AdminStatuses>({
-    getStatuses: async () => ({ usbDrive: await usbDriveAdapter.status() }),
-    subscribe: (listener) => multiUsbDrive.addListener(listener),
+  function getAuthStatus(): Promise<DippedSmartCardAuth.AuthStatus> {
+    return auth.getAuthStatus(constructAuthMachineState(workspace.store));
+  }
+
+  const statusUpdates = createStatusUpdates({
+    usbDrive: pushedStatus(
+      () => usbDriveAdapter.status(),
+      (listener) => multiUsbDrive.addListener(listener)
+    ),
+    auth: polledStatus(getAuthStatus),
   });
 
   return grout.createApi({
@@ -357,9 +364,7 @@ function buildApi({
       });
     },
 
-    getAuthStatus(): Promise<DippedSmartCardAuth.AuthStatus> {
-      return auth.getAuthStatus(constructAuthMachineState(workspace.store));
-    },
+    getAuthStatus,
 
     checkPin(input: { pin: string }) {
       return auth.checkPin(constructAuthMachineState(workspace.store), input);
@@ -411,7 +416,7 @@ function buildApi({
       return usbDriveAdapter.status();
     },
 
-    getStatusUpdate(input: { since?: number }): Promise<AdminStatusUpdate> {
+    getStatusUpdate(input: { since?: number }) {
       return statusUpdates.next(input.since);
     },
 

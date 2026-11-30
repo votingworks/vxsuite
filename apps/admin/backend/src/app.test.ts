@@ -45,11 +45,7 @@ import {
 } from '../test/app.js';
 import { addMockCvrFileToStore } from '../test/mock_cvr_file.js';
 import { isMultiStationAdjudicationEnabled } from './multi_station_config.js';
-import type {
-  AdminStatusUpdate,
-  ManualResultsIdentifier,
-  ManualResultsRecord,
-} from './types.js';
+import type { ManualResultsIdentifier, ManualResultsRecord } from './types.js';
 
 const electionGeneralDefinition = readElectionGeneralDefinition();
 const electionGeneral = electionGeneralDefinition.election;
@@ -676,7 +672,7 @@ test('getStatusUpdate wakes a waiting long-poll when the USB drive changes', asy
   const baseline = await apiClient.getStatusUpdate({});
 
   // Free space comes from the host disk, so it may change between reads.
-  async function waitForNoDrive(): Promise<AdminStatusUpdate> {
+  async function waitForNoDrive(): Promise<typeof baseline> {
     let update = baseline;
     while (update.statuses.usbDrive.status !== 'no_drive') {
       update = await apiClient.getStatusUpdate({ since: update.revision });
@@ -689,6 +685,18 @@ test('getStatusUpdate wakes a waiting long-poll when the USB drive changes', asy
   usbPlatform.removeDrive(devsdb);
   const update = await pending;
   expect(update.revision).toBeGreaterThan(baseline.revision);
+});
+
+test('getStatusUpdate wakes a waiting long-poll when the auth status changes', async () => {
+  const { apiClient, auth } = buildTestEnvironment();
+  const { election } = electionTwoPartyPrimaryFixtures.readElectionDefinition();
+  const baseline = await apiClient.getStatusUpdate({});
+  expect(baseline.statuses.auth.status).toEqual('logged_out');
+
+  const pending = apiClient.getStatusUpdate({ since: baseline.revision });
+  mockElectionManagerAuth(auth, election);
+  const update = await pending;
+  expect(update.statuses.auth.status).toEqual('logged_in');
 });
 
 test('usbDrive without proper auth', async () => {
