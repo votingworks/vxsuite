@@ -530,7 +530,7 @@ function ContestForm({
         previousEnteredContest
           ? assertDefined(savedContestResults?.[previousEnteredContest.id])
               .ballots
-          : ''
+          : (savedManualResults?.manualResults.ballotCount ?? '')
       );
     });
   const [formWriteInCandidates, setFormWriteInCandidates] = useState<
@@ -550,22 +550,21 @@ function ContestForm({
   const candidateOrderings = candidateOrderingsQuery.data;
 
   async function saveResults() {
-    const contestResults: Tabulation.ManualElectionResults['contestResults'] = {
-      ...(savedContestResults ?? {}),
-      [contestId]:
-        convertFormContestResultsToTabulationContestResults(formContestResults),
-    };
-    // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
-    const firstContestResults = contestResults[contests[0]!.id];
+    const updatedContestResults =
+      convertFormContestResultsToTabulationContestResults(formContestResults);
     await setManualTallyMutation.mutateAsync({
       precinctId,
       ballotStyleGroupId,
       votingMethod,
       manualResults: {
-        ballotCount: firstContestResults
-          ? firstContestResults.ballots
-          : assertDefined(savedManualResults).manualResults.ballotCount,
-        contestResults,
+        ballotCount:
+          contestIndex === 0
+            ? updatedContestResults.ballots
+            : assertDefined(savedManualResults).manualResults.ballotCount,
+        contestResults: {
+          ...(savedContestResults ?? {}),
+          [contestId]: updatedContestResults,
+        },
       },
     });
     history.push(

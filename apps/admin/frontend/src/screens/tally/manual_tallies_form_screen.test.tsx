@@ -300,7 +300,7 @@ test('blank tallies are saved as zeros', async () => {
 
   await screen.findByRole('heading', { name: contests[0]!.title });
   screen.getByText('No tallies entered');
-  await userEvent.type(screen.getByLabelText('Ballot Count'), '10');
+  expect(screen.getByLabelText('Ballot Count')).toHaveValue('10');
   await userEvent.type(screen.getByLabelText('Undervotes'), '10');
   screen.getByText('Entered votes match expected');
 
@@ -744,10 +744,43 @@ test('ballot count carries forward to contests not yet entered', async () => {
   expect(screen.getByLabelText('Ballot Count')).toHaveValue('10');
 });
 
-test('keeps the saved overall ballot count when the first contest has not been entered', async () => {
+test('starts from the saved overall ballot count when no earlier contest has been entered', async () => {
   const savedResults: Tabulation.ManualElectionResults = {
     ballotCount: 7,
     contestResults: {},
+  };
+  apiMock.expectGetWriteInCandidates([]);
+  apiMock.expectGetManualResults(identifier, savedResults);
+  renderScreen({
+    initialRoute: `/tally/manual/${ballotStyleGroupId}/${votingMethod}/${precinctId}/${contests[0]!.id}`,
+  });
+
+  await screen.findByRole('heading', { name: contests[0]!.title });
+  expect(screen.getByLabelText('Ballot Count')).toHaveValue('7');
+
+  const updatedResults: Tabulation.ManualElectionResults = {
+    ballotCount: 7,
+    contestResults: {
+      [contests[0]!.id]: zeroResults(contests[0]!, { ballots: 7 }),
+    },
+  };
+  apiMock.expectSetManualResults({
+    ...identifier,
+    manualResults: updatedResults,
+  });
+  apiMock.expectGetManualResults(identifier, updatedResults);
+  apiMock.expectGetWriteInCandidates([]);
+  await userEvent.click(screen.getButton('Save & Next'));
+  await screen.findByRole('heading', { name: contests[1]!.title });
+});
+
+test('saving a later contest keeps the saved overall ballot count', async () => {
+  const savedResults: Tabulation.ManualElectionResults = {
+    ballotCount: 5,
+    contestResults: {
+      [contests[0]!.id]: zeroResults(contests[0]!, { ballots: 10 }),
+      [contests[1]!.id]: zeroResults(contests[1]!, { ballots: 5 }),
+    },
   };
   apiMock.expectGetWriteInCandidates([]);
   apiMock.expectGetManualResults(identifier, savedResults);
@@ -756,19 +789,13 @@ test('keeps the saved overall ballot count when the first contest has not been e
   });
 
   await screen.findByRole('heading', { name: contests[1]!.title });
-  expect(screen.getByLabelText('Ballot Count')).toHaveValue('');
+  expect(screen.getByLabelText('Ballot Count')).toHaveValue('5');
 
-  const updatedResults: Tabulation.ManualElectionResults = {
-    ballotCount: 7,
-    contestResults: {
-      [contests[1]!.id]: zeroResults(contests[1]!, { ballots: 0 }),
-    },
-  };
   apiMock.expectSetManualResults({
     ...identifier,
-    manualResults: updatedResults,
+    manualResults: savedResults,
   });
-  apiMock.expectGetManualResults(identifier, updatedResults);
+  apiMock.expectGetManualResults(identifier, savedResults);
   apiMock.expectGetWriteInCandidates([]);
   await userEvent.click(screen.getButton('Save & Next'));
   await screen.findByRole('heading', { name: contests[2]!.title });
