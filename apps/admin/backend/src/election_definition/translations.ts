@@ -52,10 +52,15 @@ export type TranslationsImportError =
   | { type: 'ParseError'; error: CsvError }
   | { type: 'Empty' }
   | { type: 'MissingColumns'; columns: string[] }
-  | { type: 'InvalidKey'; key: string }
-  | { type: 'DuplicateKey'; key: string }
-  | { type: 'MissingKeys'; keys: string[] }
-  | { type: 'EnglishTextMismatch'; key: string };
+  | { type: 'DuplicateKey'; key: string };
+
+/**
+ * Possible warnings when importing a translations CSV file. These rows will be
+ * skipped, but won't block import.
+ */
+export type TranslationsImportWarning =
+  | { type: 'EnglishTextMismatch'; key: string }
+  | { type: 'InvalidKey'; key: string };
 
 const TRANSLATIONS_CSV_MAX_SIZE = 10_000_000; // 10 MB
 
@@ -171,7 +176,7 @@ function isTranslatable(
 
 /**
  * Loads all strings for the given election and language code along with any
- * saved translations. Outdated translations are ommitted (if the English source
+ * saved translations. Outdated translations are omitted (if the English source
  * text has changed).
  */
 function loadStringsAndTranslations(
@@ -232,7 +237,7 @@ export async function importTranslations(
   electionId: ElectionId,
   filePath: string,
   languageCode: NonEnglishLanguageCode
-): Promise<Result<void, TranslationsImportError>> {
+): Promise<Result<TranslationsImportWarning[], TranslationsImportError>> {
   const election = assertDefined(store.getElection(electionId));
   assert(
     assertDefined(store.getElectionInfo()).languageCodes.includes(languageCode),
@@ -248,6 +253,7 @@ export async function importTranslations(
       columns: (header: string[]) =>
         header.map((column) => column.toLowerCase()),
       skipEmptyLines: true,
+      skipRecordsWithEmptyValues: true,
     });
   } catch (error) {
     assert(error instanceof CsvError);
@@ -263,42 +269,37 @@ export async function importTranslations(
     return err({ type: 'MissingColumns', columns: missingColumns });
   }
 
-  const savedTranslationsByKey = new Map(
+  const translationsByKey = new Map(
     loadStringsAndTranslations(store, election, languageCode).map(
       (translation) => [translation.key, translation]
     )
   );
 
-  const validRows = [];
+  const warnings: TranslationsImportWarning[] = [];
   const seenKeys = new Set<string>();
   for (const row of rows as TranslationsCsvRow[]) {
-    const savedTranslation = savedTranslationsByKey.get(row.id);
-    if (!savedTranslation) {
-      return err({ type: 'InvalidKey', key: row.id });
-    }
     if (seenKeys.has(row.id)) {
       return err({ type: 'DuplicateKey', key: row.id });
     }
     seenKeys.add(row.id);
-    if (savedTranslation.englishText !== row.english) {
-      return err({ type: 'EnglishTextMismatch', key: row.id });
+
+    const savedTranslation = translationsByKey.get(row.id);
+    if (!savedTranslation) {
+      warnings.push({ type: 'InvalidKey', key: row.id });
+    } else if (savedTranslation.englishText !== row.english) {
+      warnings.push({ type: 'EnglishTextMismatch', key: row.id });
+    } else {
+      translationsByKey.set(row.id, {
+        ...savedTranslation,
+        translatedText: row.translation.trim() || undefined,
+      });
     }
-    validRows.push({
-      key: row.id,
-      englishText: row.english,
-      translatedText: row.translation.trim() || undefined,
-    });
   }
 
-  const missingKeys = [...savedTranslationsByKey.keys()].filter(
-    (key) => !seenKeys.has(key)
-  );
-  if (missingKeys.length > 0) {
-    return err({ type: 'MissingKeys', keys: missingKeys });
-  }
-
-  store.updateTranslations(election.id, languageCode, validRows);
-  return ok();
+  store.updateTranslations(election.id, languageCode, [
+    ...translationsByKey.values(),
+  ]);
+  return ok(warnings);
 }
 
 /**

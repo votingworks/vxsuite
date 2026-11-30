@@ -1763,6 +1763,10 @@ export class ElectionDefinitionStore {
     translations: Array<Omit<TranslatedString, 'context'>>
   ): void {
     this.client.transaction(() => {
+      // We always expect the entire current set of translations to be provided,
+      // so it's simplest to delete all existing translations and re-insert
+      // them. This also has the bonus side-effect of cleaning up any
+      // translations for strings that are no longer in the election.
       this.client.run(
         `delete from design_translations where election_id = ? and language_code = ?`,
         electionId,

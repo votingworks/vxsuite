@@ -105,11 +105,19 @@ test('saves and loads a translations file', async () => {
 
   const filePath = makeTemporaryFile({
     content: stringifyCsv(
-      rows.map((row) =>
-        row.ID === 'electionTitle'
-          ? { ...row, Translation: 'Elección General' }
-          : row
-      ),
+      [
+        ...rows.map((row) =>
+          row.ID === 'electionTitle'
+            ? { ...row, Translation: 'Elección General' }
+            : row
+        ),
+        {
+          ID: 'contestTitle:no-such-contest',
+          Context: 'Contest Title',
+          English: 'Mayor',
+          Translation: 'Alcalde',
+        },
+      ],
       { header: true }
     ),
   });
@@ -119,7 +127,7 @@ test('saves and loads a translations file', async () => {
       languageCode: SPANISH,
       filePath,
     })
-  ).toEqual(ok());
+  ).toEqual(ok([{ type: 'InvalidKey', key: 'contestTitle:no-such-contest' }]));
   expect(logger.logAsCurrentRole).toHaveBeenCalledWith(
     LogEventId.TranslationsFileLoaded,
     {

@@ -86,6 +86,7 @@ import {
   exportTranslations,
   importTranslations,
   type TranslationsImportError,
+  type TranslationsImportWarning,
 } from './translations.js';
 
 /**
@@ -880,7 +881,7 @@ function createElectionDefinitionApiMethods({
         languageCode: NonEnglishLanguageCode;
         filePath: string;
       }
-    ): Promise<Result<void, TranslationsImportError>> {
+    ): Promise<Result<TranslationsImportWarning[], TranslationsImportError>> {
       loadEditableElectionInfo(input);
       const result = await importTranslations(
         store.electionDefinition,
