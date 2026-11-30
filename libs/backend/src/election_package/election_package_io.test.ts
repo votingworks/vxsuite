@@ -545,6 +545,22 @@ test('readElectionPackageFromBuffer rejects party counts that do not sum to the 
   );
 });
 
+test('readElectionPackageFromBuffer ignores unknown keys in registered voter counts broken out by party', async () => {
+  const electionDefinition =
+    electionTwoPartyPrimaryFixtures.readElectionDefinition();
+  const pkg = await electionPackageZip({
+    [ElectionPackageFileName.ELECTION]: electionDefinition.electionData,
+    [ElectionPackageFileName.REGISTERED_VOTER_COUNTS_BY_PARTY]: JSON.stringify({
+      precinct_1: { total: 100, futureField: 1 },
+    }),
+  });
+
+  expect(
+    (await readElectionPackageFromBuffer(pkg)).unsafeUnwrap().electionPackage
+      .registeredVoterCountsByParty
+  ).toEqual({ precinct_1: { total: 100 } });
+});
+
 test('readElectionPackageFromBuffer rejects objects in the plain-number registered voter counts file', async () => {
   const electionDefinition =
     electionTwoPartyPrimaryFixtures.readElectionDefinition();

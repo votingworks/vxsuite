@@ -155,14 +155,24 @@ test('ElectionRegisteredVoterCountsByPartySchema rejects invalid counts', () => 
     { p1: { total: 30, byParty: { DEM: 10, REP: 10 } } },
     { p1: { total: 30, byParty: { DEM: 10, REP: 20 }, nonpartisan: 5 } },
     { ps: { splits: { s1: { total: 1, byParty: { DEM: 2 } } } } },
-    { ps: { total: 10, splits: { s1: { total: 10 } } } },
-    { ps: { total: 10, splits: { s1: 10 } } },
-    { p1: { total: 10, extra: 1 } },
+    { ps: { splits: { s1: 10 } } },
   ]) {
     expect(
       ElectionRegisteredVoterCountsByPartySchema.safeParse(invalid).success
     ).toEqual(false);
   }
+});
+
+test('ElectionRegisteredVoterCountsByPartySchema ignores unknown keys', () => {
+  expect(
+    ElectionRegisteredVoterCountsByPartySchema.parse({
+      p1: { total: 30, byParty: { DEM: 10, REP: 20 }, extra: 1 },
+      ps: { splits: { s1: { total: 10, extra: 1 } }, extra: 1 },
+    })
+  ).toEqual({
+    p1: { total: 30, byParty: { DEM: 10, REP: 20 } },
+    ps: { splits: { s1: { total: 10 } } },
+  });
 });
 
 test('hasPartialRegisteredVoterCounts - no precincts', () => {

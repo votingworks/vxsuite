@@ -161,7 +161,7 @@ export const ElectionRegisteredVoterCountsSchema: z.ZodType<ElectionRegisteredVo
 const CountSchema = z.number().int().nonnegative();
 
 export const RegisteredVoterCountSchema: z.ZodType<RegisteredVoterCount> = z
-  .strictObject({
+  .object({
     total: CountSchema,
     byParty: z.record(z.string(), CountSchema).optional(),
     nonpartisan: CountSchema.optional(),
@@ -179,7 +179,7 @@ export const RegisteredVoterCountSchema: z.ZodType<RegisteredVoterCount> = z
   );
 
 export const PrecinctWithSplitsRegisteredVoterCountsByPartySchema: z.ZodType<PrecinctWithSplitsRegisteredVoterCountsByParty> =
-  z.strictObject({
+  z.object({
     splits: z.record(z.string(), RegisteredVoterCountSchema),
   });
 
