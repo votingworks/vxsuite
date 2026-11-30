@@ -315,6 +315,13 @@ async function generate(
     }
   );
 
+  electionPackageZip.addEntry(
+    JSON.stringify(input.registeredVoterCounts, null, 2),
+    {
+      name: ElectionPackageFileName.REGISTERED_VOTER_COUNTS_BY_PARTY,
+    }
+  );
+
   if (audio) {
     const { uiStringAudioIds, uiStringAudioClips } = generateAudioIdsAndClips({
       appStrings,

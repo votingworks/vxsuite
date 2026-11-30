@@ -54,6 +54,8 @@ import {
   type SystemLimits,
   type ElectionRegisteredVoterCounts,
   ElectionRegisteredVoterCountsSchema,
+  type ElectionRegisteredVoterCountsByParty,
+  ElectionRegisteredVoterCountsByPartySchema,
   type ElectionDefinition,
   type SystemSettings,
   type BallotPositions,
@@ -302,6 +304,17 @@ async function parseElectionPackage(
       ElectionRegisteredVoterCountsSchema
     ).unsafeUnwrap();
   }
+  let registeredVoterCountsByParty:
+    | ElectionRegisteredVoterCountsByParty
+    | undefined;
+  if (zip.hasEntry(ElectionPackageFileName.REGISTERED_VOTER_COUNTS_BY_PARTY)) {
+    registeredVoterCountsByParty = safeParseJson(
+      await zip.readEntryText(
+        ElectionPackageFileName.REGISTERED_VOTER_COUNTS_BY_PARTY
+      ),
+      ElectionRegisteredVoterCountsByPartySchema
+    ).unsafeUnwrap();
+  }
 
   // TODO(kofi): Verify package version matches machine build version.
 
@@ -309,6 +322,7 @@ async function parseElectionPackage(
     electionDefinition,
     metadata,
     registeredVoterCounts,
+    registeredVoterCountsByParty,
     systemSettings,
     uiStrings,
     uiStringAudioIds,

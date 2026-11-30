@@ -900,11 +900,12 @@ export class Store implements BaseStore {
       }
     }
 
-    if (electionPackage.registeredVoterCounts) {
-      this.setRegisteredVoterCounts(
-        electionId,
-        fromTotalRegisteredVoterCounts(electionPackage.registeredVoterCounts)
-      );
+    const registeredVoterCounts =
+      electionPackage.registeredVoterCountsByParty ??
+      (electionPackage.registeredVoterCounts &&
+        fromTotalRegisteredVoterCounts(electionPackage.registeredVoterCounts));
+    if (registeredVoterCounts) {
+      this.setRegisteredVoterCounts(electionId, registeredVoterCounts);
     }
   }
 
