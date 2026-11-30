@@ -23,7 +23,7 @@ export default defineConfig({
     // source code instead of the compiled JS via different symlinks.
     alias: [
       {
-        find: '@votingworks/auth/java_card',
+        find: '@votingworks/auth/java-card',
         replacement: join(__dirname, '../../../libs/auth/src/java_card.ts'),
       },
       {

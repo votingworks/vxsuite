@@ -10,7 +10,7 @@ import {
   manageOpensslConfig,
   MockFileCard,
 } from '@votingworks/auth';
-import { JavaCard } from '@votingworks/auth/java_card';
+import { JavaCard } from '@votingworks/auth/java-card';
 import type { Server } from 'node:http';
 import {
   BooleanEnvironmentVariableName,

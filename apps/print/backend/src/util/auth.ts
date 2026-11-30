@@ -4,7 +4,7 @@ import {
   type DippedSmartCardAuthMachineState,
   MockFileCard,
 } from '@votingworks/auth';
-import { JavaCard } from '@votingworks/auth/java_card';
+import { JavaCard } from '@votingworks/auth/java-card';
 import { DEFAULT_SYSTEM_SETTINGS, type UserRole } from '@votingworks/types';
 import type { BaseLogger, LoggingUserRole } from '@votingworks/logging';
 import {

@@ -10,7 +10,7 @@
       "types": "./build/index.d.ts",
       "default": "./build/index.js"
     },
-    "./java_card": {
+    "./java-card": {
       "types": "./build/java_card.d.ts",
       "default": "./build/java_card.js"
     },

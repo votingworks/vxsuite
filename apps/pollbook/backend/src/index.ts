@@ -8,7 +8,7 @@ import {
   isIntegrationTest,
 } from '@votingworks/utils';
 import { DippedSmartCardAuth, MockFileCard } from '@votingworks/auth';
-import { JavaCard } from '@votingworks/auth/java_card';
+import { JavaCard } from '@votingworks/auth/java-card';
 import { AvahiService } from '@votingworks/networking';
 import { detectPrinter } from '@votingworks/printing';
 import * as localServer from './server.ts';

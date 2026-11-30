@@ -8,7 +8,7 @@ import {
 } from '@votingworks/logging';
 import { detectUsbDriveFromEnv } from '@votingworks/usb-drive';
 import { InsertedSmartCardAuth, MockFileCard } from '@votingworks/auth';
-import { JavaCard } from '@votingworks/auth/java_card';
+import { JavaCard } from '@votingworks/auth/java-card';
 import {
   BooleanEnvironmentVariableName,
   isFeatureFlagEnabled,
