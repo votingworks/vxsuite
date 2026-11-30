@@ -71,9 +71,6 @@ vi.mock('@votingworks/auth', async (importOriginal) => {
       .mockImplementation(
         mockConstructor(() => actual.buildMockDippedSmartCardAuth(vi.fn))
       ),
-    // Mock card classes to prevent pcsclite from being initialized (not
-    // available in CI).
-    JavaCard: vi.fn(),
     MockFileCard: vi.fn(),
     manageOpensslConfig: vi.fn(),
   };

@@ -6,9 +6,7 @@ set -euo pipefail
 . ~/.bashrc
 
 apt-get update && apt-get install -y --no-install-recommends \
-  build-essential \
-  libpcsclite-dev \
-  python3
+  build-essential 
 
 curl https://sh.rustup.rs -sSf | sh -s -- --default-toolchain=none -y
 # shellcheck disable=SC1090
@@ -17,11 +15,12 @@ rustup toolchain install
 
 # Skip building unused native dependencies.
 # NOTE: Some unused deps are still loaded at startup by transitive imports and
-# aren't included here (e.g. pcsclite).
+# aren't included here.
 pnpm approve-builds \
   "!better-sqlite3" \
   "!node-hid" \
   "!node-quirc" \
+  "!pcsclite" \
   "!usb"
 
 pnpm --dir apps/hub/frontend build
@@ -36,6 +35,4 @@ rm -rf .turbo target
 rustup self uninstall -y
 
 apt-get purge -y --auto-remove \
-  build-essential \
-  libpcsclite-dev \
-  python3
+  build-essential 

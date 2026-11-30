@@ -10,6 +10,10 @@
       "types": "./build/index.d.ts",
       "default": "./build/index.js"
     },
+    "./java_card": {
+      "types": "./build/java_card.d.ts",
+      "default": "./build/java_card.js"
+    },
     "./package.json": "./package.json"
   },
   "scripts": {

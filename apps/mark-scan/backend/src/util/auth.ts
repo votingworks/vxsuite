@@ -3,9 +3,9 @@ import {
   InsertedSmartCardAuth,
   type InsertedSmartCardAuthApi,
   type InsertedSmartCardAuthMachineState,
-  JavaCard,
   MockFileCard,
 } from '@votingworks/auth';
+import { JavaCard } from '@votingworks/auth/java_card';
 import type { BaseLogger, LoggingUserRole } from '@votingworks/logging';
 import {
   BooleanEnvironmentVariableName,

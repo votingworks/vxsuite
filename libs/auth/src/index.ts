@@ -20,7 +20,6 @@ export * from './dipped_smart_card_auth.ts';
 export * from './inserted_smart_card_auth_api.ts';
 export * from './inserted_smart_card_auth.ts';
 export * from './integration_test_utils.ts';
-export * from './java_card.ts';
 export * from './jurisdictions.ts';
 export * from './mock_file_card.ts';
 export * from './signed_hash_validation.ts';
