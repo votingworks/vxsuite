@@ -1,5 +1,5 @@
 import { describe, expect, test, vi, beforeEach, afterEach } from 'vitest';
-import { typedAs } from '@votingworks/basics';
+import { assert, typedAs } from '@votingworks/basics';
 import {
   type Contest,
   type District,
@@ -17,8 +17,18 @@ import {
   generateBallotStyleGroupId,
   generateBallotStyleId,
 } from '@votingworks/utils';
-import { generateBallotStyles } from './ballot_styles.ts';
+import {
+  closedPrimaryConfig,
+  COMBINED_PRIMARY_CONFIG,
+  GENERAL_ELECTION_CONFIG,
+  generateBallotStyles,
+  makeElectionTypeConfig,
+  NON_PARTISAN_BALLOT_PARTY,
+  type BallotParty,
+  type ElectionTypeConfig,
+} from './ballot_styles.ts';
 import * as ballotRotation from './ballot_rotation.ts';
+import type { CandidateOrdering } from './types.ts';
 
 function makeContest(
   id: string,
@@ -173,14 +183,20 @@ describe('generateBallotStyles()', () => {
     type: 'yesno',
   };
 
+  interface BallotStyleSpec {
+    contests: { [id: string]: Contest[] };
+    election: ElectionTypeConfig;
+    name: string;
+    parties: Party[];
+  }
+
   // General and combined ballot primary elections share the same ballot style generation
   // logic: one ballot style per precinct/district group, no partyId. Partisan
   // contests in combined ballot primaries don't affect ballot style partitioning.
-  const generalAndCombinedBallotPrimaryCases = [
+  const generalAndCombinedBallotPrimaryCases: BallotStyleSpec[] = [
     {
       name: 'general',
-      electionType: 'general' as const,
-      isMiCombinedBallotPrimary: false,
+      election: GENERAL_ELECTION_CONFIG,
       contests: {
         [district1.id]: [generalContest1, ballotMeasure],
         [district2.id]: [generalContest2],
@@ -189,8 +205,7 @@ describe('generateBallotStyles()', () => {
     },
     {
       name: 'combined ballot primary',
-      electionType: 'primary' as const,
-      isMiCombinedBallotPrimary: true,
+      election: COMBINED_PRIMARY_CONFIG,
       contests: {
         [district1.id]: [partyAContest1, partyBContest1, ballotMeasure],
         [district2.id]: [partyAContest2, partyBContest2],
@@ -201,7 +216,7 @@ describe('generateBallotStyles()', () => {
 
   test.each(generalAndCombinedBallotPrimaryCases)(
     '$name election, no splits, default rotation',
-    ({ electionType, isMiCombinedBallotPrimary, contests, parties }) => {
+    ({ election, contests, parties }) => {
       const ballotLanguageConfigs = [
         { languages: [ENGLISH] },
         { languages: [ENGLISH, SPANISH] },
@@ -209,8 +224,7 @@ describe('generateBallotStyles()', () => {
       const { ballotStyles, candidateOrderings } = generateBallotStyles({
         ballotLanguageConfigs,
         contests: Object.values(contests).flat(),
-        electionType,
-        isMiCombinedBallotPrimary,
+        election,
         parties,
         precincts: [
           precinct1District1,
@@ -280,7 +294,7 @@ describe('generateBallotStyles()', () => {
 
   test.each(generalAndCombinedBallotPrimaryCases)(
     '$name election, split precincts, default rotation',
-    ({ electionType, isMiCombinedBallotPrimary, contests, parties }) => {
+    ({ election, contests, parties }) => {
       const ballotLanguageConfigs = [
         { languages: [ENGLISH] },
         { languages: [ENGLISH, SPANISH] },
@@ -288,8 +302,7 @@ describe('generateBallotStyles()', () => {
       const { ballotStyles, candidateOrderings } = generateBallotStyles({
         ballotLanguageConfigs,
         contests: Object.values(contests).flat(),
-        electionType,
-        isMiCombinedBallotPrimary,
+        election,
         parties,
         precincts: [
           precinct1District1,
@@ -359,7 +372,7 @@ describe('generateBallotStyles()', () => {
 
   test.each(generalAndCombinedBallotPrimaryCases)(
     '$name election, split precincts, rotation by precinct',
-    ({ electionType, isMiCombinedBallotPrimary, contests, parties }) => {
+    ({ election, contests, parties }) => {
       const ballotLanguageConfigs = [
         { languages: [ENGLISH] },
         { languages: [ENGLISH, SPANISH] },
@@ -371,8 +384,7 @@ describe('generateBallotStyles()', () => {
       const { ballotStyles, candidateOrderings } = generateBallotStyles({
         ballotLanguageConfigs,
         contests: Object.values(contests).flat(),
-        electionType,
-        isMiCombinedBallotPrimary,
+        election,
         parties,
         precincts: [
           precinct1District1,
@@ -486,8 +498,7 @@ describe('generateBallotStyles()', () => {
         partyBContest1,
         partyBContest2,
       ],
-      electionType: 'primary',
-      isMiCombinedBallotPrimary: false,
+      election: closedPrimaryConfig({ withNonPartisanBallots: false }),
       parties: [partyA, partyB, partyC],
       precincts: [
         precinct1District1,
@@ -624,6 +635,217 @@ describe('generateBallotStyles()', () => {
     }
   });
 
+  describe('closed primary, withNonPartisanBallots = true', () => {
+    type ClosedPrimaryStyleSpec = [
+      ballotStyleIndex: number,
+      languages: LanguageCode[],
+      party: BallotParty,
+      districts: District[],
+      precincts: Precinct[],
+    ];
+
+    function expectStylesEqual(
+      actual: BallotStyle[],
+      expected: ClosedPrimaryStyleSpec[]
+    ) {
+      expect(actual).toEqual(
+        expected.map(
+          ([ballotStyleIndex, languages, party, districts, precincts]) => ({
+            id: generateBallotStyleId({ ballotStyleIndex, languages, party }),
+            groupId: generateBallotStyleGroupId({ ballotStyleIndex, party }),
+            districts: districts.map((d) => d.id),
+            languages,
+            partyId: party.id,
+            precincts: precincts.map((p) => p.id),
+          })
+        )
+      );
+    }
+
+    const precinct1 = precinct1District1;
+    const precinct2 = precinct2District2;
+
+    test('adds nonpartisan styles', () => {
+      const split1: PrecinctSplit = {
+        id: 'precinct-3-split-1',
+        name: 'Precinct 3 - Split 1',
+        districtIds: [district1.id],
+      };
+
+      const split2: PrecinctSplit = {
+        id: 'precinct-3-split-2',
+        name: 'Precinct 3 - Split 2',
+        districtIds: [district2.id],
+      };
+
+      const splitPrecinct: Precinct = {
+        id: 'precinct-with-splits',
+        name: 'Precinct With Splits',
+        splits: [split1, split2],
+      };
+
+      const languages = [ENGLISH, SPANISH];
+      const { ballotStyles } = generateBallotStyles({
+        ballotLanguageConfigs: languages.map((l) => ({ languages: [l] })),
+        contests: [
+          partyAContest1,
+          partyBContest1,
+          ballotMeasure,
+          generalContest2,
+        ],
+        election: closedPrimaryConfig({ withNonPartisanBallots: true }),
+        parties: [partyA, partyB],
+        precincts: [precinct1, splitPrecinct],
+        ballotTemplateId: 'VxDefaultBallot',
+        electionId: 'test-election',
+      });
+
+      const NON_PARTISAN = NON_PARTISAN_BALLOT_PARTY;
+      expect(NON_PARTISAN.id).toBeUndefined();
+
+      expectStylesEqual(ballotStyles, [
+        [1, [ENGLISH], partyA, [district1], [precinct1, splitPrecinct]],
+        [1, [SPANISH], partyA, [district1], [precinct1, splitPrecinct]],
+
+        [1, [ENGLISH], partyB, [district1], [precinct1, splitPrecinct]],
+        [1, [SPANISH], partyB, [district1], [precinct1, splitPrecinct]],
+
+        // Covers `ballotMeasure`:
+        [1, [ENGLISH], NON_PARTISAN, [district1], [precinct1, splitPrecinct]],
+        [1, [SPANISH], NON_PARTISAN, [district1], [precinct1, splitPrecinct]],
+
+        // Covers `generalContest2`:
+        [2, [ENGLISH], NON_PARTISAN, [district2], [splitPrecinct]],
+        [2, [SPANISH], NON_PARTISAN, [district2], [splitPrecinct]],
+      ]);
+    });
+
+    test('omits nonpartisan styles when no nonpartisan contests exist', () => {
+      const languages = [ENGLISH, SPANISH];
+      const { ballotStyles } = generateBallotStyles({
+        ballotLanguageConfigs: languages.map((l) => ({ languages: [l] })),
+        contests: [partyAContest1, partyBContest1, partyAContest2],
+        election: closedPrimaryConfig({ withNonPartisanBallots: true }),
+        parties: [partyA, partyB],
+        precincts: [precinct1, precinct2],
+        ballotTemplateId: 'VxDefaultBallot',
+        electionId: 'test-election',
+      });
+
+      expectStylesEqual(ballotStyles, [
+        [1, [ENGLISH], partyA, [district1], [precinct1]],
+        [1, [SPANISH], partyA, [district1], [precinct1]],
+
+        [1, [ENGLISH], partyB, [district1], [precinct1]],
+        [1, [SPANISH], partyB, [district1], [precinct1]],
+
+        [2, [ENGLISH], partyA, [district2], [precinct2]],
+        [2, [SPANISH], partyA, [district2], [precinct2]],
+      ]);
+    });
+  });
+
+  describe('closed primary with rotation, withNonPartisanBallots = true', () => {
+    type ClosedPrimaryRotatedStyleSpec = [
+      ballotStyleIndex: number,
+      rotationIndex: number,
+      party: BallotParty,
+      districts: District[],
+      precincts: Precinct[],
+    ];
+
+    const languages = [ENGLISH];
+
+    function expectStylesEqual(
+      actual: BallotStyle[],
+      expected: ClosedPrimaryRotatedStyleSpec[]
+    ) {
+      expect(actual).toEqual(
+        expected.map(
+          ([ballotStyleIndex, rotationIndex, party, districts, precincts]) => ({
+            id: generateBallotStyleId({
+              ballotStyleIndex,
+              languages,
+              party,
+              rotationIndex,
+            }),
+            groupId: generateBallotStyleGroupId({
+              ballotStyleIndex,
+              party,
+              rotationIndex,
+            }),
+            districts: districts.map((d) => d.id),
+            languages,
+            partyId: party.id,
+            precincts: precincts.map((p) => p.id),
+          })
+        )
+      );
+    }
+
+    const precinct1 = precinct1District1;
+    const precinct2 = precinct2District2;
+
+    const contest = partyAContest1;
+    assert(contest.type === 'candidate');
+    const reversedCandidates = contest.candidates.toReversed();
+
+    const mockOrderings: CandidateOrdering[] = [
+      {
+        orderedCandidatesByContest: { [contest.id]: [...contest.candidates] },
+        precinctsOrSplits: [{ precinctId: precinct1.id }],
+      },
+      {
+        orderedCandidatesByContest: { [contest.id]: reversedCandidates },
+        precinctsOrSplits: [{ precinctId: precinct2.id }],
+      },
+    ];
+
+    test('adds nonpartisan styles', () => {
+      mockGetAllPossibleCandidateOrderings.mockReturnValue(mockOrderings);
+
+      const { ballotStyles } = generateBallotStyles({
+        ballotLanguageConfigs: [{ languages }],
+        contests: [partyAContest1, ballotMeasure],
+        election: closedPrimaryConfig({ withNonPartisanBallots: true }),
+        parties: [partyA, partyB],
+        precincts: [precinct1, precinct2],
+        ballotTemplateId: 'NhBallot',
+        electionId: 'test-election',
+      });
+
+      const NON_PARTISAN = NON_PARTISAN_BALLOT_PARTY;
+      expect(NON_PARTISAN.id).toBeUndefined();
+
+      expectStylesEqual(ballotStyles, [
+        [1, 1, partyA, [district1], [precinct1]],
+        [1, 1, NON_PARTISAN, [district1], [precinct1]],
+
+        [1, 2, partyA, [district1], [precinct2]],
+        [1, 2, NON_PARTISAN, [district1], [precinct2]],
+      ]);
+    });
+
+    test('omits nonpartisan styles when no nonpartisan contests exist', () => {
+      mockGetAllPossibleCandidateOrderings.mockReturnValue(mockOrderings);
+
+      const { ballotStyles } = generateBallotStyles({
+        ballotLanguageConfigs: [{ languages }],
+        contests: [partyAContest1],
+        election: closedPrimaryConfig({ withNonPartisanBallots: true }),
+        parties: [partyA, partyB],
+        precincts: [precinct1, precinct2],
+        ballotTemplateId: 'NhBallot',
+        electionId: 'test-election',
+      });
+
+      expectStylesEqual(ballotStyles, [
+        [1, 1, partyA, [district1], [precinct1]],
+        [1, 2, partyA, [district1], [precinct2]],
+      ]);
+    });
+  });
+
   test('primary election, split precincts, no rotation', () => {
     const ballotLanguageConfigs = [
       { languages: [ENGLISH] },
@@ -637,8 +859,7 @@ describe('generateBallotStyles()', () => {
         partyBContest1,
         partyBContest2,
       ],
-      electionType: 'primary',
-      isMiCombinedBallotPrimary: false,
+      election: closedPrimaryConfig({ withNonPartisanBallots: false }),
       parties: [partyA, partyB, partyC],
       precincts: [
         precinct1District1,
@@ -811,8 +1032,7 @@ describe('generateBallotStyles()', () => {
         partyBContest1,
         partyBContest2,
       ],
-      electionType: 'primary',
-      isMiCombinedBallotPrimary: false,
+      election: closedPrimaryConfig({ withNonPartisanBallots: false }),
       parties: [partyA, partyB, partyC],
       precincts: [
         precinct1District1,
@@ -1068,8 +1288,7 @@ describe('generateBallotStyles()', () => {
     const { ballotStyles } = generateBallotStyles({
       ballotLanguageConfigs,
       contests: [generalContest1, generalContest2],
-      electionType: 'general',
-      isMiCombinedBallotPrimary: false,
+      election: GENERAL_ELECTION_CONFIG,
       parties: [],
       precincts: [precinct1, precinct2, precinct3, precinct4],
       ballotTemplateId: 'VxDefaultBallot',
@@ -1096,6 +1315,48 @@ describe('generateBallotStyles()', () => {
         split: precinct3.splits[1]!,
       })
     ).toEqual(true);
+  });
+});
+
+describe('makeElectionTypeConfig()', () => {
+  test('general elections - ignores feature params', () => {
+    for (const spec of [
+      { combined: false, nonPartisan: false },
+      { combined: true, nonPartisan: false },
+      { combined: true, nonPartisan: true },
+    ]) {
+      expect(
+        makeElectionTypeConfig({
+          election: { type: 'general' },
+          isCombinedPrimary: spec.combined,
+          withNonPartisanPrimaryBallots: spec.nonPartisan,
+        })
+      ).toEqual(GENERAL_ELECTION_CONFIG);
+    }
+  });
+
+  test('combined primaries - ignores nonpartisan feature param', () => {
+    for (const nonPartisan of [false, true]) {
+      expect(
+        makeElectionTypeConfig({
+          election: { type: 'primary' },
+          isCombinedPrimary: true,
+          withNonPartisanPrimaryBallots: nonPartisan,
+        })
+      ).toEqual(COMBINED_PRIMARY_CONFIG);
+    }
+  });
+
+  test('closed primaries', () => {
+    for (const nonPartisan of [false, true]) {
+      expect(
+        makeElectionTypeConfig({
+          election: { type: 'primary' },
+          isCombinedPrimary: false,
+          withNonPartisanPrimaryBallots: nonPartisan,
+        })
+      ).toEqual(closedPrimaryConfig({ withNonPartisanBallots: nonPartisan }));
+    }
   });
 });
 
