@@ -46,6 +46,12 @@ const election: Election = {
   ...fullElection,
   precincts: fullElection.precincts.filter((p) => p.id === precinctId),
   ballotStyles: [{ ...ballotStyle, precincts: [precinctId] }],
+  pollingPlaces: fullElection.pollingPlaces
+    .filter((place) => place.precincts[precinctId])
+    .map((place) => ({
+      ...place,
+      precincts: { [precinctId]: assertDefined(place.precincts[precinctId]) },
+    })),
 };
 
 const englishOnlyTranslator: Translator = {

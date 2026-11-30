@@ -205,6 +205,16 @@ exports[`parsing validates precinct references 1`] = `
       0
     ],
     "message": "Ballot style '1' has precinct 'P', but no such precinct is defined. Precincts defined: [PRE]."
+  },
+  {
+    "code": "custom",
+    "path": [
+      "pollingPlaces",
+      0,
+      "precincts",
+      "P"
+    ],
+    "message": "Polling place 'polling-place-1' has precinct 'P', but no such precinct is defined."
   }
 ]]
 `;

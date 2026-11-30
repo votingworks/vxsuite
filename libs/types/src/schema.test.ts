@@ -280,6 +280,81 @@ test('parsing validates that ballot style districts match a precinct split', () 
   ]);
 });
 
+test('parsing validates polling place precinct and split references', () => {
+  function electionWithPollingPlacePrecincts(
+    precincts: Record<string, t.PollingPlacePrecinct>
+  ): unknown {
+    return {
+      ...electionGeneral,
+      districts: [
+        { id: 'D', name: 'DISTRICT' },
+        { id: 'D2', name: 'DISTRICT 2' },
+      ],
+      ballotStyles: [
+        {
+          ...electionGeneral.ballotStyles[0]!,
+          districts: ['D'],
+          precincts: ['P', 'P2'],
+        },
+      ],
+      precincts: [
+        {
+          id: 'P',
+          name: 'PRECINCT',
+          splits: [
+            { id: 'S1', name: 'Split 1', districtIds: ['D'] },
+            { id: 'S2', name: 'Split 2', districtIds: ['D2'] },
+          ],
+        },
+        { id: 'P2', name: 'PRECINCT 2', districtIds: ['D'] },
+      ],
+      pollingPlaces: [
+        {
+          id: 'polling-place-1',
+          name: 'Polling Place',
+          precincts,
+          type: 'election_day',
+        },
+      ],
+    };
+  }
+
+  t.safeParseVxfElection(
+    electionWithPollingPlacePrecincts({
+      P: { type: 'partial', splitIds: ['S2'] },
+      P2: { type: 'whole' },
+    })
+  ).unsafeUnwrap();
+
+  expect(
+    t
+      .safeParseVxfElection(
+        electionWithPollingPlacePrecincts({
+          P: { type: 'partial', splitIds: ['S1', 'S3'] },
+          P2: { type: 'partial', splitIds: ['S1'] },
+          P3: { type: 'whole' },
+        })
+      )
+      .unsafeUnwrapErr().issues
+  ).toEqual([
+    expect.objectContaining({
+      path: ['pollingPlaces', 0, 'precincts', 'P', 'splitIds', 1],
+      message:
+        "Polling place 'polling-place-1' has split 'S3' of precinct 'P', but no such split is defined.",
+    }),
+    expect.objectContaining({
+      path: ['pollingPlaces', 0, 'precincts', 'P2'],
+      message:
+        "Polling place 'polling-place-1' partially covers precinct 'P2', but the precinct has no splits.",
+    }),
+    expect.objectContaining({
+      path: ['pollingPlaces', 0, 'precincts', 'P3'],
+      message:
+        "Polling place 'polling-place-1' has precinct 'P3', but no such precinct is defined.",
+    }),
+  ]);
+});
+
 test('parsing validates contest party references', () => {
   const contest = electionGeneral.contests.find(
     ({ id }) => id === 'CC'
