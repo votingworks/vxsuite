@@ -253,6 +253,7 @@ export async function importTranslations(
       columns: (header: string[]) =>
         header.map((column) => column.toLowerCase()),
       skipEmptyLines: true,
+      skipRecordsWithEmptyValues: true,
     });
   } catch (error) {
     assert(error instanceof CsvError);

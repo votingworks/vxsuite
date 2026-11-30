@@ -301,6 +301,11 @@ describe('importTranslations', () => {
       error: { type: 'Empty' },
     },
     {
+      name: 'a file with only blank rows',
+      content: 'ID,Context,English,Translation\n,,,\n , , ,\n',
+      error: { type: 'Empty' },
+    },
+    {
       name: 'a file missing one column',
       content: 'ID,Context,English\nelectionTitle,,General Election\n',
       error: { type: 'MissingColumns', columns: ['translation'] },
@@ -499,6 +504,29 @@ describe('importTranslations', () => {
     expect(saved.get('jurisdictionName')).toEqual('Condado de Franklin');
     expect(saved.get('electionTitle')).toEqual(undefined);
     expect(saved.get('stateName')).toEqual('Estado de Hamilton');
+  });
+
+  test('ignores rows whose cells are all blank', async () => {
+    const store = setupStore();
+
+    const result = await importCsv(
+      store,
+      makeTemporaryFile({
+        content: [
+          'ID,Context,English,Translation',
+          ',,,',
+          'electionTitle,Election Title,General Election,Elección General',
+          ' , , , ',
+          ',,,',
+          '',
+        ].join('\n'),
+      })
+    );
+
+    expect(result.ok()).toEqual([]);
+    expect(savedTranslations(store).get('electionTitle')).toEqual(
+      'Elección General'
+    );
   });
 
   test('keeps languages independent', async () => {
