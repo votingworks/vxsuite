@@ -1,3 +1,4 @@
+/// <reference types="w3c-web-usb" />
 import { type Result, sleep } from '@votingworks/basics';
 import type { CoderError } from '@votingworks/message-coder';
 import makeDebug from 'debug';

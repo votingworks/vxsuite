@@ -1,3 +1,4 @@
+/// <reference types="kiosk-browser" />
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { advancePromises, mockKiosk } from '@votingworks/test-utils';
 import { userEvent } from '@testing-library/user-event';

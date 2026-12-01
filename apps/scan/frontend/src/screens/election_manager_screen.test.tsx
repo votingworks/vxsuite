@@ -1,3 +1,4 @@
+/// <reference types="kiosk-browser" />
 import { vi, beforeEach, afterEach, test, expect, describe } from 'vitest';
 import { userEvent } from '@testing-library/user-event';
 import {

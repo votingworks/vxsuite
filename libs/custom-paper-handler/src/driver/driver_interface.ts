@@ -1,3 +1,4 @@
+/// <reference types="w3c-web-usb" />
 import type {
   Coder,
   CoderError,

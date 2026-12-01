@@ -1,3 +1,4 @@
+/// <reference types="kiosk-browser" />
 import './polyfills.ts';
 import { useEffect, useMemo } from 'react';
 import {

@@ -1,3 +1,4 @@
+/// <reference types="kiosk-browser" />
 import { beforeEach, expect, test, vi } from 'vitest';
 import { mockKiosk, suppressingConsoleOutput } from '@votingworks/test-utils';
 import { LogEventId, mockBaseLogger } from '@votingworks/logging';

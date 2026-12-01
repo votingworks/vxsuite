@@ -1,3 +1,4 @@
+/// <reference types="kiosk-browser" />
 import { extractErrorMessage } from '@votingworks/basics';
 import type { UnexpectedErrorContext } from '@votingworks/election-definition-ui';
 import { BaseLogger, LogEventId, LogSource } from '@votingworks/logging';

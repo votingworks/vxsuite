@@ -1,3 +1,4 @@
+/// <reference types="kiosk-browser" />
 import { afterEach, beforeEach, expect, type Mocked, test, vi } from 'vitest';
 import type {
   ManualResultsIdentifier,

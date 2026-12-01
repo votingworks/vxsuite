@@ -1,3 +1,4 @@
+/// <reference types="kiosk-browser" />
 import React, { useContext } from 'react';
 import {
   Button,

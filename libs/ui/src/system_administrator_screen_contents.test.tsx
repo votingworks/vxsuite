@@ -1,3 +1,4 @@
+/// <reference types="kiosk-browser" />
 import { beforeEach, expect, test, vi } from 'vitest';
 import { isVxDev } from '@votingworks/utils';
 import { userEvent } from '@testing-library/user-event';
