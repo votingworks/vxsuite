@@ -113,7 +113,7 @@ import type { MachineModeController } from './machine_mode.ts';
 import { getBallotImages } from './util/adjudication.ts';
 import {
   transformWriteInsAndSetManualResults,
-  validateManualResults,
+  getManualResultsProgress,
 } from './util/manual_results.ts';
 import { addFileToZipStream } from './util/zip.ts';
 
@@ -1088,7 +1088,7 @@ function buildApi({
         return {
           ...metadata,
           ballotCount: manualResults.ballotCount,
-          validationError: validateManualResults(election, record),
+          ...getManualResultsProgress(election, record),
         };
       });
     },
