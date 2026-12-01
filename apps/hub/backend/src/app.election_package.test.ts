@@ -39,6 +39,7 @@ import {
   type PrecinctWithSplits,
   type ElectionRegisteredVoterCounts,
   ElectionPackageFileName,
+  fromTotalRegisteredVoterCounts,
   safeParseElectionV4p0,
   LATEST_SOFTWARE_VERSION,
   convertLatestElectionToV4p0,
@@ -570,13 +571,10 @@ test('Election package and ballots export', async () => {
 
   const expectedRegisteredVoterCounts: ElectionRegisteredVoterCounts = {
     ...Object.fromEntries(
-      precincts.filter((p) => !hasSplits(p)).map((p) => [p.id, { total: 1000 }])
+      precincts.filter((p) => !hasSplits(p)).map((p) => [p.id, 1000])
     ),
     [splitPrecinctId]: {
-      splits: {
-        [splitFirstId]: { total: 500 },
-        [splitSecondId]: { total: 300 },
-      },
+      splits: { [splitFirstId]: 500, [splitSecondId]: 300 },
     },
   };
 
@@ -606,6 +604,7 @@ test('Election package and ballots export', async () => {
     electionDefinition,
     metadata,
     registeredVoterCounts,
+    registeredVoterCountsByParty,
     systemSettings,
     uiStringAudioIds,
     uiStrings,
@@ -618,20 +617,9 @@ test('Election package and ballots export', async () => {
   assert(systemSettings !== undefined);
 
   expect(registeredVoterCounts).toEqual(expectedRegisteredVoterCounts);
-  const registeredVoterCountsJson = await readTextEntry(
-    getFileByName(
-      getEntries(await openZip(electionPackageContents)),
-      ElectionPackageFileName.REGISTERED_VOTER_COUNTS
-    )
+  expect(registeredVoterCountsByParty).toEqual(
+    fromTotalRegisteredVoterCounts(expectedRegisteredVoterCounts)
   );
-  expect(JSON.parse(registeredVoterCountsJson)).toEqual({
-    ...Object.fromEntries(
-      precincts.filter((p) => !hasSplits(p)).map((p) => [p.id, 1000])
-    ),
-    [splitPrecinctId]: {
-      splits: { [splitFirstId]: 500, [splitSecondId]: 300 },
-    },
-  });
   assert(uiStringAudioIds !== undefined);
   assert(uiStrings !== undefined);
 

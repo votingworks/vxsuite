@@ -12,7 +12,10 @@ import {
 } from './election.ts';
 import type { SystemSettings } from './system_settings.ts';
 import type { ElectionPackageMetadata } from './election_package_metadata.ts';
-import type { ElectionRegisteredVoterCounts } from './registered_voter_counts.ts';
+import type {
+  ElectionRegisteredVoterCounts,
+  ElectionRegisteredVoterCountsByParty,
+} from './registered_voter_counts.ts';
 import type { UiStringAudioIdsPackage } from './ui_string_audio_ids.ts';
 import type { UiStringsPackage } from './ui_string_translations.ts';
 import { BALLOT_MODES, type BaseBallotProps } from './hmpb.ts';
@@ -27,6 +30,7 @@ export const ElectionPackageFileName = {
   ELECTION: 'election.json',
   METADATA: 'metadata.json',
   REGISTERED_VOTER_COUNTS: 'registeredVoterCounts.json',
+  REGISTERED_VOTER_COUNTS_BY_PARTY: 'registeredVoterCountsByParty.json',
   SYSTEM_SETTINGS: 'systemSettings.json',
 } as const;
 
@@ -38,6 +42,7 @@ export interface ElectionPackage {
   electionDefinition: ElectionDefinition;
   metadata: ElectionPackageMetadata;
   registeredVoterCounts?: ElectionRegisteredVoterCounts;
+  registeredVoterCountsByParty?: ElectionRegisteredVoterCountsByParty;
   systemSettings: SystemSettings;
   uiStringAudioIds: UiStringAudioIdsPackage;
   uiStrings: UiStringsPackage;

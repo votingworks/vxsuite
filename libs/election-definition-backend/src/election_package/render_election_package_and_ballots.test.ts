@@ -20,6 +20,7 @@ import {
   formatBallotHash,
   LATEST_SOFTWARE_VERSION,
   LanguageCode,
+  type RegisteredVoterCount,
 } from '@votingworks/types';
 import { getEntries, openZip, readEntry } from '@votingworks/utils';
 import {
@@ -53,6 +54,11 @@ const election: Election = {
       precincts: { [precinctId]: assertDefined(place.precincts[precinctId]) },
     })),
 };
+const REGISTERED_VOTER_COUNT: RegisteredVoterCount = {
+  total: 100,
+  byParty: { [assertDefined(fullElection.parties[0]).id]: 60 },
+  nonpartisan: 40,
+};
 
 const englishOnlyTranslator: Translator = {
   translateText: () => Promise.reject(new Error('Unexpected translation')),
@@ -70,7 +76,7 @@ function baseInput(): ElectionPackageAndBallotsInput {
     getCandidateOrderings: (bs) => bs.orderedCandidatesByContest,
     compact: false,
     systemSettings: DEFAULT_SYSTEM_SETTINGS,
-    registeredVoterCounts: { [precinctId]: { total: 100 } },
+    registeredVoterCounts: { [precinctId]: REGISTERED_VOTER_COUNT },
     softwareVersion: LATEST_SOFTWARE_VERSION,
     electionSerializationFormat: 'vxf',
   };
@@ -137,8 +143,9 @@ test('renders the election package and the official, sample and test ballot zips
     output.electionDefinition.ballotHash
   );
   expect(electionPackage.systemSettings).toEqual(DEFAULT_SYSTEM_SETTINGS);
-  expect(electionPackage.registeredVoterCounts).toEqual({
-    [precinctId]: { total: 100 },
+  expect(electionPackage.registeredVoterCounts).toEqual({ [precinctId]: 100 });
+  expect(electionPackage.registeredVoterCountsByParty).toEqual({
+    [precinctId]: REGISTERED_VOTER_COUNT,
   });
   expect(Object.keys(electionPackage.uiStringAudioIds)).not.toHaveLength(0);
 
@@ -151,6 +158,7 @@ test('renders the election package and the official, sample and test ballot zips
       ElectionPackageFileName.ELECTION,
       ElectionPackageFileName.SYSTEM_SETTINGS,
       ElectionPackageFileName.REGISTERED_VOTER_COUNTS,
+      ElectionPackageFileName.REGISTERED_VOTER_COUNTS_BY_PARTY,
       ElectionPackageFileName.AUDIO_IDS,
       ElectionPackageFileName.AUDIO_CLIPS,
       ElectionPackageFileName.BALLOTS,

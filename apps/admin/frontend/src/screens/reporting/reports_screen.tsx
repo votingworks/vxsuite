@@ -16,7 +16,7 @@ import {
 import { assert } from '@votingworks/basics';
 import {
   type Election,
-  type ElectionRegisteredVoterCounts,
+  type ElectionRegisteredVoterCountsByParty,
   hasPartialRegisteredVoterCounts,
 } from '@votingworks/types';
 import { AppContext } from '../../contexts/app_context.ts';
@@ -43,7 +43,7 @@ const CalloutIconWrapper = styled.span`
 
 export function isVoterTurnoutReportEnabled(
   election: Election,
-  registeredVoterCounts?: ElectionRegisteredVoterCounts | null
+  registeredVoterCounts?: ElectionRegisteredVoterCountsByParty | null
 ): boolean {
   if (
     registeredVoterCounts === null ||

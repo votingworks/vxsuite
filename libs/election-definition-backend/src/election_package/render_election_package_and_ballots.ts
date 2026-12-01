@@ -13,7 +13,7 @@ import {
   type ElectionDefinitionWithData,
   ElectionPackageFileName,
   type ElectionPackageMetadata,
-  type ElectionRegisteredVoterCounts,
+  type ElectionRegisteredVoterCountsByParty,
   toTotalRegisteredVoterCounts,
   type ElectionSerializationFormat,
   type EncodedBallotEntry,
@@ -73,7 +73,7 @@ export interface ElectionPackageAndBallotsInput {
   getCandidateOrderings: GetCandidateOrderingsFn;
   compact: boolean;
   systemSettings: SystemSettings;
-  registeredVoterCounts: ElectionRegisteredVoterCounts;
+  registeredVoterCounts: ElectionRegisteredVoterCountsByParty;
   softwareVersion: SoftwareVersion;
   electionSerializationFormat: ElectionSerializationFormat;
   audio?: {
@@ -312,6 +312,13 @@ async function generate(
     ),
     {
       name: ElectionPackageFileName.REGISTERED_VOTER_COUNTS,
+    }
+  );
+
+  electionPackageZip.addEntry(
+    JSON.stringify(input.registeredVoterCounts, null, 2),
+    {
+      name: ElectionPackageFileName.REGISTERED_VOTER_COUNTS_BY_PARTY,
     }
   );
 

@@ -23,7 +23,7 @@ import {
   type CandidateContest,
   type DippedSmartCardAuth,
   type District,
-  type ElectionRegisteredVoterCounts,
+  type ElectionRegisteredVoterCountsByParty,
   type Party,
   type PollingPlace,
   type Precinct,
@@ -1026,7 +1026,7 @@ function expectFinalizeQueries({
   electionInfo?: ElectionInfo;
   ballotStyles?: BallotStyle[];
   precincts?: Precinct[];
-  registeredVoterCounts?: ElectionRegisteredVoterCounts;
+  registeredVoterCounts?: ElectionRegisteredVoterCountsByParty;
   pollingPlaces?: PollingPlace[];
 } = {}) {
   apiMock.electionDefinitionApiClient.getElectionInfo

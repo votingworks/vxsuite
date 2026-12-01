@@ -9,7 +9,7 @@ import type {
   Contest,
   District,
   ElectionId,
-  ElectionRegisteredVoterCounts,
+  ElectionRegisteredVoterCountsByParty,
   Party,
   PollingPlace,
   Precinct,
@@ -82,7 +82,7 @@ export interface ElectionDefinitionMethods {
   deletePrecinct(input: PrecinctDelete): MaybePromise<void>;
   getRegisteredVoterCounts(
     input: ElectionInput
-  ): MaybePromise<ElectionRegisteredVoterCounts>;
+  ): MaybePromise<ElectionRegisteredVoterCountsByParty>;
   listPollingPlaces(
     input: ElectionInput
   ): MaybePromise<readonly PollingPlace[]>;

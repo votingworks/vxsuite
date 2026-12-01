@@ -55,7 +55,7 @@ import {
   DistrictSchema,
   type Election,
   type ElectionId,
-  type ElectionRegisteredVoterCounts,
+  type ElectionRegisteredVoterCountsByParty,
   type ElectionType,
   hasSplits,
   isPrecinctCount,
@@ -72,8 +72,8 @@ import {
   type PollingPlaceType,
   type Precinct,
   type PrecinctId,
-  type PrecinctRegisteredVoterCountEntry,
-  PrecinctRegisteredVoterCountEntrySchema,
+  type PrecinctRegisteredVoterCountByPartyEntry,
+  PrecinctRegisteredVoterCountByPartyEntrySchema,
   PrecinctSchema,
   type PrecinctSplit,
   type PrecinctSplitId,
@@ -209,12 +209,12 @@ interface DistrictIdRow {
 }
 
 function parseRegisteredVoterCounts(
-  registeredVoterCounts?: PrecinctRegisteredVoterCountEntry
-): PrecinctRegisteredVoterCountEntry | undefined {
+  registeredVoterCounts?: PrecinctRegisteredVoterCountByPartyEntry
+): PrecinctRegisteredVoterCountByPartyEntry | undefined {
   return registeredVoterCounts === undefined
     ? undefined
     : unsafeParse(
-        PrecinctRegisteredVoterCountEntrySchema,
+        PrecinctRegisteredVoterCountByPartyEntrySchema,
         registeredVoterCounts
       );
 }
@@ -1458,7 +1458,7 @@ export class ElectionDefinitionStore {
   private writePrecinct(
     electionId: ElectionId,
     unparsedPrecinct: Precinct,
-    unparsedRegisteredVoterCounts?: PrecinctRegisteredVoterCountEntry,
+    unparsedRegisteredVoterCounts?: PrecinctRegisteredVoterCountByPartyEntry,
     generatedPollingPlace?: PollingPlace
   ): Result<void, DuplicatePrecinctError> {
     const precinct = unsafeParse(PrecinctSchema, unparsedPrecinct);
@@ -1570,7 +1570,7 @@ export class ElectionDefinitionStore {
 
   getRegisteredVoterCounts(
     electionId: ElectionId
-  ): ElectionRegisteredVoterCounts {
+  ): ElectionRegisteredVoterCountsByParty {
     const precinctCountRows = this.client.all(
       `
       select counts.precinct_id as precinctId, counts.count
@@ -1600,7 +1600,7 @@ export class ElectionDefinitionStore {
       count: number;
     }>;
 
-    const counts: ElectionRegisteredVoterCounts = {};
+    const counts: ElectionRegisteredVoterCountsByParty = {};
     for (const { precinctId, count } of precinctCountRows) {
       counts[precinctId] = { total: count };
     }

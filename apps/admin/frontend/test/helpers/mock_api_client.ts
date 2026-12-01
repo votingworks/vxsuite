@@ -843,7 +843,9 @@ export function createApiMock(
     ),
 
     expectGetRegisteredVoterCounts(
-      counts: import('@votingworks/types').ElectionRegisteredVoterCounts | null
+      counts:
+        | import('@votingworks/types').ElectionRegisteredVoterCountsByParty
+        | null
     ) {
       apiClient.getRegisteredVoterCounts.expectCallWith().resolves(counts);
     },

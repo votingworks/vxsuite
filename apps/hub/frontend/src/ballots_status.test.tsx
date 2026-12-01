@@ -2,7 +2,7 @@ import { describe, expect, test } from 'vitest';
 import {
   type BallotStyle,
   type Contest,
-  type ElectionRegisteredVoterCounts,
+  type ElectionRegisteredVoterCountsByParty,
   type ElectionType,
   LanguageCode,
   type PollingPlace,
@@ -462,7 +462,7 @@ function mockPrecincts(api: MockApiClient, precincts: Precinct[]) {
 
 function mockRegisteredVoterCounts(
   api: MockApiClient,
-  counts: ElectionRegisteredVoterCounts
+  counts: ElectionRegisteredVoterCountsByParty
 ) {
   api.getRegisteredVoterCounts.expectCallWith({ electionId }).resolves(counts);
 }

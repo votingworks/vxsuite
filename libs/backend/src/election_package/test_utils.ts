@@ -100,6 +100,11 @@ export function createElectionPackageZipArchive(
       JSON.stringify(electionPackage.registeredVoterCounts);
   }
 
+  if (electionPackage.registeredVoterCountsByParty) {
+    zipContents[ElectionPackageFileName.REGISTERED_VOTER_COUNTS_BY_PARTY] =
+      JSON.stringify(electionPackage.registeredVoterCountsByParty);
+  }
+
   return zipFile(zipContents);
 }
 

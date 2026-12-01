@@ -53,10 +53,10 @@ import {
   type PollingPlace,
   type PollingPlaceType,
   pollingPlaceGenerateFromPrecinct,
-  type ElectionRegisteredVoterCounts,
+  type ElectionRegisteredVoterCountsByParty,
   isPrecinctCount,
   isSplitCounts,
-  type PrecinctRegisteredVoterCountEntry,
+  type PrecinctRegisteredVoterCountByPartyEntry,
   type RegisteredVoterCount,
   safeParseElectionAnyVersion,
   type SoftwareVersion,
@@ -1807,7 +1807,7 @@ export class Store {
    */
   async setPrecinctRegisteredVoterCounts(
     precinct: Precinct,
-    registeredVoterCounts?: PrecinctRegisteredVoterCountEntry
+    registeredVoterCounts?: PrecinctRegisteredVoterCountByPartyEntry
   ): Promise<void> {
     await this.db.withClient((client) =>
       client.withTransaction(async () => {
@@ -1881,7 +1881,7 @@ export class Store {
 
   async getRegisteredVoterCounts(
     electionId: ElectionId
-  ): Promise<ElectionRegisteredVoterCounts> {
+  ): Promise<ElectionRegisteredVoterCountsByParty> {
     return this.db.withClient(async (client) => {
       const precinctRows = (
         await client.query(
@@ -1928,7 +1928,7 @@ export class Store {
         }
       }
 
-      const counts: ElectionRegisteredVoterCounts = {};
+      const counts: ElectionRegisteredVoterCountsByParty = {};
       for (const row of precinctRows) {
         const splits = splitsByPrecinctId.get(row.id) ?? [];
         if (splits.length > 0) {

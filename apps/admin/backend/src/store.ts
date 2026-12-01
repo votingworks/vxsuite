@@ -54,8 +54,9 @@ import {
   getContests,
   type SheetOf,
   type ElectionId,
-  type ElectionRegisteredVoterCounts,
-  ElectionRegisteredVoterCountsSchema,
+  type ElectionRegisteredVoterCountsByParty,
+  ElectionRegisteredVoterCountsByPartySchema,
+  fromTotalRegisteredVoterCounts,
   isPrecinctCount,
   isSplitCounts,
   type UserRole,
@@ -696,7 +697,7 @@ export class Store implements BaseStore {
 
   private setRegisteredVoterCounts(
     electionId: Id,
-    counts: ElectionRegisteredVoterCounts
+    counts: ElectionRegisteredVoterCountsByParty
   ): void {
     for (const [precinctId, entry] of Object.entries(counts)) {
       if (isPrecinctCount(entry)) {
@@ -728,7 +729,7 @@ export class Store implements BaseStore {
 
   getRegisteredVoterCounts(
     electionId: Id
-  ): ElectionRegisteredVoterCounts | undefined {
+  ): ElectionRegisteredVoterCountsByParty | undefined {
     const precinctRows = this.client.all(
       `
       select precinct_id as precinctId, count
@@ -751,7 +752,7 @@ export class Store implements BaseStore {
       return undefined;
     }
 
-    const counts: ElectionRegisteredVoterCounts = {};
+    const counts: ElectionRegisteredVoterCountsByParty = {};
     for (const { precinctId, count } of precinctRows) {
       counts[precinctId] = { total: count };
     }
@@ -767,7 +768,7 @@ export class Store implements BaseStore {
         existing.splits[splitId] = { total: count };
       }
     }
-    return ElectionRegisteredVoterCountsSchema.parse(counts);
+    return ElectionRegisteredVoterCountsByPartySchema.parse(counts);
   }
 
   /**
@@ -899,11 +900,12 @@ export class Store implements BaseStore {
       }
     }
 
-    if (electionPackage.registeredVoterCounts) {
-      this.setRegisteredVoterCounts(
-        electionId,
-        electionPackage.registeredVoterCounts
-      );
+    const registeredVoterCounts =
+      electionPackage.registeredVoterCountsByParty ??
+      (electionPackage.registeredVoterCounts &&
+        fromTotalRegisteredVoterCounts(electionPackage.registeredVoterCounts));
+    if (registeredVoterCounts) {
+      this.setRegisteredVoterCounts(electionId, registeredVoterCounts);
     }
   }
 

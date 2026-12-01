@@ -17,7 +17,7 @@ import {
   type PollingPlace,
   type Precinct,
   type PrecinctId,
-  type PrecinctRegisteredVoterCountEntry,
+  type PrecinctRegisteredVoterCountByPartyEntry,
 } from '@votingworks/types';
 import { z } from 'zod/v4';
 
@@ -105,13 +105,13 @@ export interface ContestDelete {
 export interface PrecinctCreate {
   readonly electionId: ElectionId;
   readonly newPrecinct: Precinct;
-  readonly registeredVoterCounts?: PrecinctRegisteredVoterCountEntry;
+  readonly registeredVoterCounts?: PrecinctRegisteredVoterCountByPartyEntry;
 }
 
 export interface PrecinctUpdate {
   readonly electionId: ElectionId;
   readonly updatedPrecinct: Precinct;
-  readonly registeredVoterCounts?: PrecinctRegisteredVoterCountEntry;
+  readonly registeredVoterCounts?: PrecinctRegisteredVoterCountByPartyEntry;
 }
 
 export interface PrecinctDelete {

@@ -3,7 +3,7 @@ import {
   Admin,
   ElectionPackageFileName,
   LATEST_METADATA,
-  type ElectionRegisteredVoterCounts,
+  type ElectionRegisteredVoterCountsByParty,
   CastVoteRecordExportFileName,
   type ContestId,
   DEFAULT_SYSTEM_SETTINGS,
@@ -702,7 +702,7 @@ function buildApi({
       return null;
     },
 
-    getRegisteredVoterCounts(): ElectionRegisteredVoterCounts | null {
+    getRegisteredVoterCounts(): ElectionRegisteredVoterCountsByParty | null {
       const currentElectionId = store.getCurrentElectionId();
       if (!currentElectionId) {
         return null;
