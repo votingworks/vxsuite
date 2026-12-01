@@ -1,5 +1,5 @@
 import React from 'react';
-import { styled, Callout } from '@votingworks/ui';
+import { Callout, styled } from '@votingworks/ui';
 
 import { type PollingPlace, pollingPlaceGroups } from '@votingworks/types';
 import { EntityList } from './entity_list.tsx';

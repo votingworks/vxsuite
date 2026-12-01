@@ -1,12 +1,12 @@
 import React from 'react';
 import {
-  styled,
   Icons,
   Button,
   cssThemedScrollbars,
   DesktopPalette,
   Caption,
   Font,
+  styled,
 } from '@votingworks/ui';
 
 import { assertDefined } from '@votingworks/basics';

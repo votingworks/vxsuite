@@ -1,5 +1,5 @@
 import React from 'react';
-import { styled, Caption } from '@votingworks/ui';
+import { Caption, styled } from '@votingworks/ui';
 
 import { format } from '@votingworks/utils';
 

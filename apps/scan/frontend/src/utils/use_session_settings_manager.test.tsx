@@ -5,8 +5,9 @@ import {
   useCurrentLanguage,
   VoterSettingsManagerContext,
   useAudioEnabledByUser,
+  styled,
+  type DefaultTheme,
 } from '@votingworks/ui';
-import { type DefaultTheme, ThemeContext } from 'styled-components';
 import React from 'react';
 import { mockUseAudioControls } from '@votingworks/test-utils';
 import { useSessionSettingsManager } from './use_session_settings_manager.ts';
@@ -57,7 +58,7 @@ function useTestHook() {
   mockUseAudioEnabled.mockReturnValue(mockIsAudioEnabled);
   mockUseCurrentLanguage.mockReturnValue(mockLanguage);
 
-  const theme = React.useContext(ThemeContext);
+  const theme = React.useContext(styled.ThemeContext);
   const voterSettingsManager = React.useContext(VoterSettingsManagerContext);
   const voterSettingsControls = useSessionSettingsManager();
 

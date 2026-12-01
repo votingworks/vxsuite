@@ -1,7 +1,6 @@
 import React from 'react';
 import { useParams } from 'react-router-dom';
 import {
-  styled,
   Button,
   Callout,
   Caption,
@@ -11,6 +10,7 @@ import {
   Modal,
   P,
   useQueryChangeListener,
+  styled,
 } from '@votingworks/ui';
 
 import { format } from '@votingworks/utils';

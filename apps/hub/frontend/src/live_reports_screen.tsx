@@ -49,7 +49,6 @@ import {
   getContestsForPrecinctAndElection,
   groupContestsByParty,
 } from '@votingworks/utils';
-import { useTheme } from 'styled-components';
 import type {
   GetExportedElectionError,
   QuickReportedPollStatus,
@@ -331,7 +330,7 @@ function SummaryStatsGrid({
   isAbsentee,
   segmentKey,
 }: SummaryStatsGridProps): JSX.Element {
-  const theme = useTheme();
+  const theme = styled.useTheme();
   return (
     <div>
       <div
@@ -836,7 +835,7 @@ function LiveReportsGroupScreen({
 }: LiveReportsGroupScreenProps): JSX.Element {
   const { votingGroup } = useParams<{ votingGroup: PollingPlaceType }>();
   const summaryQuery = getLiveReportsSummary.useQuery(electionId);
-  const theme = useTheme();
+  const theme = styled.useTheme();
   const { pollingPlaceIdsToAnimate } = useDataChangeAnimation(summaryQuery);
 
   // @coverage-defer

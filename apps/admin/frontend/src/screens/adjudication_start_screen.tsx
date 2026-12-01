@@ -1,6 +1,5 @@
 import React, { useContext } from 'react';
 import {
-  styled,
   Button,
   Card as UiCard,
   H3,
@@ -12,6 +11,7 @@ import {
   Table,
   TD,
   TH,
+  styled,
 } from '@votingworks/ui';
 
 import pluralize from 'pluralize';

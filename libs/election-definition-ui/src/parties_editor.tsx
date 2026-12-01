@@ -1,12 +1,12 @@
 import React from 'react';
 import { Route, useHistory } from 'react-router-dom';
 import {
-  styled,
   Button,
   Callout,
   DesktopPalette,
   Font,
   useCurrentTheme,
+  styled,
 } from '@votingworks/ui';
 import type { DuplicatePartyError } from '@votingworks/election-definition-backend';
 import { generateId } from '@votingworks/utils';

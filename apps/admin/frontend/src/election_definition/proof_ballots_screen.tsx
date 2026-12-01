@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { assertDefined } from '@votingworks/basics';
 import { Redirect, Route, Switch, useParams } from 'react-router-dom';
-import { styled, Button, RouterTabBar, TabPanel } from '@votingworks/ui';
+import { Button, RouterTabBar, TabPanel, styled } from '@votingworks/ui';
 import {
   BallotLayoutForm,
   type BallotPreviewInput,

@@ -7,7 +7,6 @@ import {
   useState,
 } from 'react';
 import {
-  styled,
   Button,
   Main,
   Screen,
@@ -15,6 +14,7 @@ import {
   H2,
   H1,
   P,
+  styled,
 } from '@votingworks/ui';
 import {
   type CandidateContest,

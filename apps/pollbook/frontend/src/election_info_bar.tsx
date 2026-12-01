@@ -1,10 +1,10 @@
 import {
-  styled,
   Caption,
   Font,
   LabelledText,
   DateString,
   Seal,
+  styled,
 } from '@votingworks/ui';
 import { formatElectionHashes, type Election } from '@votingworks/types';
 

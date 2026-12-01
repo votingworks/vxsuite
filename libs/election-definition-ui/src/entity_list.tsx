@@ -1,11 +1,11 @@
 import React from 'react';
 import {
-  styled,
   Caption as CaptionBase,
   DesktopPalette,
   Font,
   H2,
   cssThemedScrollbars,
+  styled,
 } from '@votingworks/ui';
 
 const Box = styled.ul.attrs({ role: 'listbox' })`

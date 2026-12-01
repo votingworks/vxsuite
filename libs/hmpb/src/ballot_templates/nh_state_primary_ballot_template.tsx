@@ -26,9 +26,9 @@ import {
   BackendLanguageContextProvider,
   electionStrings,
   RichText,
+  styled,
 } from '@votingworks/ui';
 import React from 'react';
-import { styled } from '../styled.ts';
 import type {
   BallotLayoutError,
   ContentComponentResult,

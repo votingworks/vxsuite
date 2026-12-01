@@ -1,12 +1,12 @@
 import React, { useState } from 'react';
 import {
-  styled,
   Button,
   Callout,
   P,
   CheckboxGroup,
   Modal,
   RadioGroup,
+  styled,
 } from '@votingworks/ui';
 
 import {

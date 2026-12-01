@@ -1,12 +1,12 @@
 import React, { useState } from 'react';
 import { Route, useHistory } from 'react-router-dom';
 import {
-  styled,
   Button,
   Callout,
   CheckboxGroup,
   DesktopPalette,
   SegmentedButton,
+  styled,
 } from '@votingworks/ui';
 import { DateWithoutTime, throwIllegalValue } from '@votingworks/basics';
 import type {

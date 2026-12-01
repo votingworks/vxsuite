@@ -1,5 +1,5 @@
 import type React from 'react';
-import { styled, H3 } from '@votingworks/ui';
+import { H3, styled } from '@votingworks/ui';
 
 export const CardListItemTitle = styled(H3)`
   margin: 0;

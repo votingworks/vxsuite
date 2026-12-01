@@ -1,5 +1,5 @@
 import React from 'react';
-import { styled, Caption, Card, Font, H4, Icons } from '@votingworks/ui';
+import { Caption, Card, Font, H4, Icons, styled } from '@votingworks/ui';
 
 import type { Id, PollingPlace } from '@votingworks/types';
 import type {

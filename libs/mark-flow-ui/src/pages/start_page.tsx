@@ -1,7 +1,5 @@
 // @coverage-exclude-file: tested via Mark/Mark-Scan
-import { keyframes } from 'styled-components';
 import {
-  styled,
   Button,
   appStrings,
   AudioOnly,
@@ -14,6 +12,7 @@ import {
   P,
   ReadOnIdle,
   Seal,
+  styled,
 } from '@votingworks/ui';
 
 import { assert, assertDefined, find } from '@votingworks/basics';
@@ -32,7 +31,7 @@ import {
   VoterScreen,
 } from '../components/voter_screen.tsx';
 
-const wobbleKeyframes = keyframes`
+const wobbleKeyframes = styled.keyframes`
   0%, 93% { transform: rotate(0deg); }
   94% { transform: rotate(-5deg); }
   95% { transform: rotate(10deg); }

@@ -1,12 +1,12 @@
 import React from 'react';
 import {
-  styled,
   Caption,
   FocusableAudio,
   H2,
   NumberString,
   appStrings,
   electionStrings,
+  styled,
 } from '@votingworks/ui';
 
 import type { Contest, District } from '@votingworks/types';

@@ -67,7 +67,6 @@
     "react-router-dom": "^5.3.4",
     "setimmediate": "^1.0.5",
     "stream-browserify": "^3.0.0",
-    "styled-components": "^5.3.11",
     "util": "^0.12.4"
   },
   "devDependencies": {
@@ -83,7 +82,6 @@
     "@types/react": "18.3.3",
     "@types/react-dom": "18.3.0",
     "@types/react-router-dom": "^5.3.3",
-    "@types/styled-components": "^5.1.26",
     "@vitejs/plugin-react": "^6.1.1",
     "@vitest/coverage-istanbul": "5.0.2",
     "@votingworks/admin-backend": "workspace:*",

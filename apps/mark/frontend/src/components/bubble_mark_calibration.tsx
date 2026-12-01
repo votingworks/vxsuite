@@ -1,5 +1,5 @@
 import type React from 'react';
-import { styled, Button, buttonStyles, Font } from '@votingworks/ui';
+import { Button, buttonStyles, Font, styled } from '@votingworks/ui';
 
 import type { PrintCalibration } from '@votingworks/mark-backend';
 

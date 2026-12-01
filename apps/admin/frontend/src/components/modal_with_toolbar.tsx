@@ -1,6 +1,5 @@
 import React from 'react';
 import {
-  styled,
   BatteryStatus,
   DateTimeDisplay,
   LockMachineButton,
@@ -8,6 +7,7 @@ import {
   type ModalProps,
   Toolbar,
   ToolbarButtons,
+  styled,
 } from '@votingworks/ui';
 import type { BatteryInfo } from '@votingworks/backend';
 

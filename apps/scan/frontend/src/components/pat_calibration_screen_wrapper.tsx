@@ -1,5 +1,5 @@
 import type React from 'react';
-import { styled, Main, Screen, WithScrollButtons } from '@votingworks/ui';
+import { Main, Screen, WithScrollButtons, styled } from '@votingworks/ui';
 
 /**
  * Wrapper to override PAT calibration styles for VxScan's landscape layout.

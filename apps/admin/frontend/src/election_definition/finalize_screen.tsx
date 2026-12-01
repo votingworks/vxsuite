@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import { Redirect, Route, Switch, useParams } from 'react-router-dom';
 import {
-  styled,
   Button,
   Callout,
   type CalloutProps,
@@ -10,6 +9,7 @@ import {
   Modal,
   P,
   ProgressBar,
+  styled,
 } from '@votingworks/ui';
 import type { ElectionPackageRenderingStatus } from '@votingworks/admin-backend';
 import { throwIllegalValue } from '@votingworks/basics';

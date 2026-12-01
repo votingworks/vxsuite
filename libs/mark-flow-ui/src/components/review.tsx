@@ -1,6 +1,5 @@
 import React from 'react';
 import {
-  styled,
   Caption,
   Card,
   type ContestVote,
@@ -14,6 +13,7 @@ import {
   AssistiveTechInstructions,
   AudioOnly,
   Font,
+  styled,
 } from '@votingworks/ui';
 import {
   type CandidateVote,

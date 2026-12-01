@@ -2,7 +2,6 @@
 import React from 'react';
 
 import {
-  styled,
   H1,
   WithScrollButtons,
   Button,
@@ -12,6 +11,7 @@ import {
   PageNavigationButtonId,
   AssistiveTechInstructions,
   P,
+  styled,
 } from '@votingworks/ui';
 
 import { assert, assertDefined } from '@votingworks/basics';

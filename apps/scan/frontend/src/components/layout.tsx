@@ -19,8 +19,8 @@ import {
   type ElectionInfoBarProps,
   FocusableAudio,
   styled,
+  type DefaultTheme,
 } from '@votingworks/ui';
-import { type DefaultTheme, ThemeContext } from 'styled-components';
 import type { SizeMode } from '@votingworks/types';
 import { getConfig, getMachineConfig, getScannerStatus } from '../api.ts';
 import { ScannedBallotCount } from './scanned_ballot_count.tsx';
@@ -171,7 +171,7 @@ export function Screen(props: ScreenProps): JSX.Element | null {
   const configQuery = getConfig.useQuery();
   const scannerStatusQuery = getScannerStatus.useQuery();
 
-  const currentTheme = React.useContext(ThemeContext);
+  const currentTheme = React.useContext(styled.ThemeContext);
 
   if (!(machineConfigQuery.isSuccess && configQuery.isSuccess)) {
     return null;

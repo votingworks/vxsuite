@@ -12,12 +12,12 @@ import {
   type AdminTallyReportByPartyProps,
   P,
   useCurrentTheme,
+  styled,
 } from '@votingworks/ui';
 import { parsePdf } from '@votingworks/image-utils/pdf';
 import { writeFileSync } from 'node:fs';
 import { chromium } from 'playwright';
 import { err, iter } from '@votingworks/basics';
-import { styled } from '../test/styled.ts';
 import { PAPER_DIMENSIONS, type RenderSpec, renderToPdf } from './render.tsx';
 
 vi.mock(import('@votingworks/types'), async (importActual) => {

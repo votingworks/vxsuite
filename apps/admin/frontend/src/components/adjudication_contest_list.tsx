@@ -1,12 +1,12 @@
 import React from 'react';
 import {
-  styled,
   Button,
   Callout,
   Caption,
   type FontProps,
   Icons,
   P,
+  styled,
 } from '@votingworks/ui';
 import {
   type Contest,

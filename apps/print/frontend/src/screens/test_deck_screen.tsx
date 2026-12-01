@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { styled, Button, Callout, Modal, Loading, P } from '@votingworks/ui';
+import { Button, Callout, Modal, Loading, P, styled } from '@votingworks/ui';
 
 import type { Election, Id } from '@votingworks/types';
 import { assertDefined } from '@votingworks/basics';

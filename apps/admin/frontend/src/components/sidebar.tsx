@@ -1,13 +1,13 @@
 import React from 'react';
 import { Link, useRouteMatch } from 'react-router-dom';
 import {
-  styled,
   AppLogo,
   LeftNav,
   NavLink,
   NavList,
   NavListItem,
   VerticalElectionInfoBar,
+  styled,
 } from '@votingworks/ui';
 
 import { AppContext } from '../contexts/app_context.ts';

@@ -30,8 +30,8 @@ import {
   CandidatePartyList,
   electionStrings,
   RichText,
+  styled,
 } from '@votingworks/ui';
-import { styled } from '../styled.ts';
 import type {
   BallotLayoutError,
   BallotPageTemplate,

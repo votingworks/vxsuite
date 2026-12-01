@@ -1,9 +1,9 @@
 import React from 'react';
 import {
-  styled,
   Caption as CaptionBase,
   DesktopPalette,
   Font,
+  styled,
 } from '@votingworks/ui';
 
 const Box = styled.ul`

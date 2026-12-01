@@ -2,13 +2,13 @@ import type { Browser, Page } from 'playwright';
 import ReactDom from 'react-dom/server';
 import React from 'react';
 
-import { ServerStyleSheet } from 'styled-components';
 import {
   ROBOTO_REGULAR_FONT_DECLARATIONS,
   ROBOTO_ITALIC_FONT_DECLARATIONS,
   GlobalStyles,
   VxThemeProvider,
   FONT_AWESOME_STYLES,
+  styled,
 } from '@votingworks/ui';
 import { err, ok, type Result } from '@votingworks/basics';
 import { getOrCreateCachedBrowser } from './browser.ts';
@@ -72,7 +72,7 @@ function getContentHeight(page: Page): Promise<number> {
 }
 
 function renderAndExtractStyles(element: JSX.Element) {
-  const sheet = new ServerStyleSheet();
+  const sheet = new styled.ServerStyleSheet();
   const elementHtml = ReactDom.renderToString(sheet.collectStyles(element));
   const styleElement = sheet.getStyleElement();
   sheet.seal();

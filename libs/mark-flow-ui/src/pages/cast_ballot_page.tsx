@@ -1,6 +1,5 @@
 import React from 'react';
 import {
-  styled,
   Button,
   H1,
   Icons,
@@ -9,6 +8,7 @@ import {
   ReadOnLoad,
   VerifyBallotImage,
   appStrings,
+  styled,
 } from '@votingworks/ui';
 
 import {

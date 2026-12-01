@@ -48,7 +48,6 @@
     "playwright": "1.55.1",
     "react": "18.3.1",
     "react-dom": "18.3.1",
-    "styled-components": "^5.3.11",
     "tmp": "^0.2.6",
     "tmp-promise": "^3.0.3",
     "zod": "4.6.6"
@@ -59,7 +58,6 @@
     "@types/node": "24.19.2",
     "@types/react": "18.3.3",
     "@types/react-dom": "18.3.0",
-    "@types/styled-components": "^5.1.26",
     "@types/tmp": "0.2.4",
     "@vitest/coverage-istanbul": "5.0.2",
     "@votingworks/ballot-encoder": "workspace:*",

@@ -1,9 +1,9 @@
 import {
-  styled,
   H3,
   P,
   RadioGroup,
   type RadioGroupOption,
+  styled,
 } from '@votingworks/ui';
 import React from 'react';
 

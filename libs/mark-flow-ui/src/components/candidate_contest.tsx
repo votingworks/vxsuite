@@ -1,7 +1,6 @@
 import camelCase from 'lodash.camelcase';
 import React, { type ReactNode, useEffect, useRef, useState } from 'react';
 import {
-  styled,
   Button,
   ContestChoiceButton,
   Icons,
@@ -25,6 +24,7 @@ import {
   Font,
   virtualKeyboardCommon,
   useIsPatDeviceConnected,
+  styled,
 } from '@votingworks/ui';
 
 import {

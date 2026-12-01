@@ -1,11 +1,11 @@
 import React, { useState } from 'react';
 import {
-  styled,
   Button,
   H2,
   Modal,
   Screen,
   useSystemCallApi,
+  styled,
 } from '@votingworks/ui';
 
 const ScreenWrapper = styled(Screen)`

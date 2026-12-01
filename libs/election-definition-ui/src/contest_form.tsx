@@ -1,7 +1,5 @@
 import React, { useState } from 'react';
-import { css } from 'styled-components';
 import {
-  styled,
   Callout,
   SearchSelect,
   SegmentedButton,
@@ -12,6 +10,7 @@ import {
   Modal,
   DesktopPalette,
   Table,
+  styled,
 } from '@votingworks/ui';
 import type { z } from 'zod/v4';
 
@@ -73,7 +72,7 @@ const Form = styled(FormFixed)`
 
   ${(p) =>
     !p.editing &&
-    css`
+    styled.css`
       ${StyledRichTextEditor} {
         ${cssFormViewMode}
       }

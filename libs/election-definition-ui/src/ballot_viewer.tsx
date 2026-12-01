@@ -10,7 +10,6 @@ import {
 } from '@votingworks/types';
 import { useMemo, useState, type ReactNode, type UIEvent } from 'react';
 import {
-  styled,
   Button,
   Callout,
   H1,
@@ -21,6 +20,7 @@ import {
   TaskControls,
   TaskHeader,
   TaskScreen,
+  styled,
 } from '@votingworks/ui';
 import { Document, Page, pdfjs } from 'react-pdf';
 import { format } from '@votingworks/utils';

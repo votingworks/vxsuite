@@ -1,4 +1,4 @@
-import { styled, appStrings } from '@votingworks/ui';
+import { appStrings, styled } from '@votingworks/ui';
 
 import type { SizeMode } from '@votingworks/types';
 import { ContestList } from './contest_list.tsx';

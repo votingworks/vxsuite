@@ -1,7 +1,7 @@
 import React from 'react';
 import type { Page as PlaywrightPage } from 'playwright';
 import ReactDomServer from 'react-dom/server';
-import { ServerStyleSheet } from 'styled-components';
+import { styled } from '@votingworks/ui';
 import { assert } from '@votingworks/basics';
 import { normalizePdf } from '@votingworks/image-utils/pdf';
 import type { PixelMeasurements } from './types.ts';
@@ -37,7 +37,7 @@ export function createDocument(pageHandle: PageHandle) {
      * element's inner content with the given JSX (rendered to HTML).
      */
     async setContent(selector: string, element: JSX.Element): Promise<void> {
-      const sheet = new ServerStyleSheet();
+      const sheet = new styled.ServerStyleSheet();
       const elementHtml = ReactDomServer.renderToString(
         sheet.collectStyles(element)
       );

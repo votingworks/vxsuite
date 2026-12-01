@@ -15,7 +15,6 @@ import {
   useParams,
 } from 'react-router-dom';
 import {
-  styled,
   Button,
   LinkButton,
   Icons,
@@ -30,6 +29,7 @@ import {
   H2,
   Font,
   NumberInput,
+  styled,
 } from '@votingworks/ui';
 import {
   type ContestOptionId,

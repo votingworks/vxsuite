@@ -1,13 +1,12 @@
 import React, { useState } from 'react';
-import { css } from 'styled-components';
 import {
-  styled,
   Button,
   Caption,
   Card,
   DesktopPalette,
   Font,
   Icons,
+  styled,
 } from '@votingworks/ui';
 
 import { assertDefined } from '@votingworks/basics';
@@ -25,7 +24,7 @@ import { LocationList } from './location_list.tsx';
 import { CvrImportPanel } from './cvr_import_panel.tsx';
 import { RemoveImportModal } from './remove_import_modal.tsx';
 
-const TEST_MODE_CONTAINER_CSS = css`
+const TEST_MODE_CONTAINER_CSS = styled.css`
   grid-template-rows: min-content min-content 1fr;
 `;
 

@@ -5,8 +5,9 @@ import {
   useAudioEnabledByUser,
   useCurrentLanguage,
   useLanguageControls,
+  styled,
+  type DefaultTheme,
 } from '@votingworks/ui';
-import { type DefaultTheme, ThemeContext } from 'styled-components';
 
 export interface SessionSettingsManagerProps {
   startNewSession: () => void;
@@ -32,7 +33,7 @@ export function useSessionSettingsManager(): SessionSettingsManagerProps {
   const voterSettingsContext = React.useContext(VoterSettingsManagerContext);
   const isAudioEnabled = useAudioEnabledByUser();
   const currentLanguage = useCurrentLanguage();
-  const currentTheme = React.useContext(ThemeContext);
+  const currentTheme = React.useContext(styled.ThemeContext);
 
   // Voter session specific settings, saved to return to after auth-ed sessions
   const [savedIsAudioEnabled, setSavedIsAudioEnabled] = React.useState<

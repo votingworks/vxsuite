@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react';
 import {
-  styled,
   Button,
   H2,
   H3,
@@ -10,6 +9,7 @@ import {
   MarkControllerIllustration,
   P,
   Screen,
+  styled,
 } from '@votingworks/ui';
 import { assertDefined } from '@votingworks/basics';
 import { addDiagnosticRecord } from '../api.ts';

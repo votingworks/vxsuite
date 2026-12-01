@@ -1,7 +1,6 @@
 // @coverage-exclude-file: tested via Mark/Mark-Scan
 import React from 'react';
 import {
-  styled,
   Caption,
   electionStrings,
   Font,
@@ -14,6 +13,7 @@ import {
   PageNavigationButtonId,
   AssistiveTechInstructions,
   WithAltAudio,
+  styled,
 } from '@votingworks/ui';
 
 import { assert, assertDefined, find } from '@votingworks/basics';

@@ -5,7 +5,7 @@ import {
   useHistory,
   useParams,
 } from 'react-router-dom';
-import { styled, DesktopPalette, RouterTabBar } from '@votingworks/ui';
+import { DesktopPalette, RouterTabBar, styled } from '@votingworks/ui';
 import {
   ContestsEditor,
   DistrictsEditor,

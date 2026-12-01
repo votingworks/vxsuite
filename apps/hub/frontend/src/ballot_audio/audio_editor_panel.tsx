@@ -1,4 +1,4 @@
-import { styled, LinkButton, type LinkButtonProps } from '@votingworks/ui';
+import { LinkButton, type LinkButtonProps, styled } from '@votingworks/ui';
 import React from 'react';
 
 import { assertDefined } from '@votingworks/basics';

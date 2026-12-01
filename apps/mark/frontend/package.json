@@ -61,7 +61,6 @@
     "react-idle-timer": "^5.7.2",
     "react-router-dom": "^5.3.4",
     "setimmediate": "^1.0.5",
-    "styled-components": "^5.3.11",
     "use-interval": "1.4.0",
     "use-sound": "5.0.0",
     "util": "^0.12.4"
@@ -78,7 +77,6 @@
     "@types/react-dom": "18.3.0",
     "@types/react-router-dom": "^5.3.3",
     "@types/setimmediate": "^1.0.2",
-    "@types/styled-components": "^5.1.26",
     "@vitejs/plugin-react": "^6.1.1",
     "@vitest/coverage-istanbul": "5.0.2",
     "@votingworks/backend": "workspace:*",

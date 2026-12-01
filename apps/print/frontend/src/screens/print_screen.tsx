@@ -1,6 +1,5 @@
 import React, { useEffect, useState } from 'react';
 import {
-  styled,
   RadioGroup,
   SegmentedButton,
   NumberInput,
@@ -8,6 +7,7 @@ import {
   Loading,
   getPrintJobDisplayStatus,
   PrintJobFailedModal,
+  styled,
 } from '@votingworks/ui';
 
 import { format, getLanguageOptions } from '@votingworks/utils';

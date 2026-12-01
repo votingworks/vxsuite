@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
 import {
-  styled,
   P,
   ElectionInfoBar,
   Main,
@@ -17,6 +16,7 @@ import {
   Button,
   ToggleUsbPortsButton,
   Icons,
+  styled,
 } from '@votingworks/ui';
 
 import type { ElectionDefinition, PollsState } from '@votingworks/types';

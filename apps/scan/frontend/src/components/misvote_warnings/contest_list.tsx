@@ -1,12 +1,12 @@
-import type { DefaultTheme } from 'styled-components';
 import {
-  styled,
   Caption,
   Font,
   Icons,
   List,
   ListItem,
   electionStrings,
+  styled,
+  type DefaultTheme,
 } from '@votingworks/ui';
 
 import type { Contest, SizeMode } from '@votingworks/types';

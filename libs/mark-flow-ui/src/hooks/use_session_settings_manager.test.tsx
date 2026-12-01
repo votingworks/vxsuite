@@ -1,5 +1,4 @@
 import { afterEach, expect, test, vi, type Mocked } from 'vitest';
-import { type DefaultTheme, ThemeContext } from 'styled-components';
 import React from 'react';
 import {
   VoterSettingsManagerContext,
@@ -7,6 +6,8 @@ import {
   useCurrentLanguage,
   useAudioEnabledByUser,
   AppBase,
+  styled,
+  type DefaultTheme,
 } from '@votingworks/ui';
 import {
   mockCardlessVoterUser,
@@ -77,7 +78,7 @@ function useTestHook() {
   mockUseCurrentLanguage.mockReturnValue(mockLanguage);
   mockUseAudioEnabled.mockReturnValue(mockAudioEnabled);
 
-  const theme = React.useContext(ThemeContext);
+  const theme = React.useContext(styled.ThemeContext);
   const voterSettingsManager = React.useContext(VoterSettingsManagerContext);
 
   const { onSessionEnd } = useSessionSettingsManager({ authStatus });

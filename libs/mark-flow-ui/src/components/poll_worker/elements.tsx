@@ -1,7 +1,7 @@
 // @coverage-exclude-file: currently tested via apps
 
 import React from 'react';
-import { styled, electionStrings, P, Font } from '@votingworks/ui';
+import { electionStrings, P, Font, styled } from '@votingworks/ui';
 
 import { assertDefined, find } from '@votingworks/basics';
 import {

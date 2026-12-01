@@ -12,12 +12,12 @@ import {
   electionStrings,
   InEnglish,
   useLanguageContext,
+  styled,
 } from '@votingworks/ui';
 import {
   format,
   getPrecinctsAndSplitsForBallotStyle,
 } from '@votingworks/utils';
-import { styled } from './styled.ts';
 import type { InchDimensions, InchMargins } from './types.ts';
 import { hmpbStrings } from './hmpb_strings.tsx';
 import {

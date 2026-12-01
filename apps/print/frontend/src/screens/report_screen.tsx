@@ -1,6 +1,5 @@
 import React, { useState, useMemo } from 'react';
 import {
-  styled,
   Table,
   TH,
   Button,
@@ -11,6 +10,7 @@ import {
   P,
   Modal,
   Loading,
+  styled,
 } from '@votingworks/ui';
 
 import { hasSplits } from '@votingworks/types';

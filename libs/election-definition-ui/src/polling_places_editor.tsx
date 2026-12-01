@@ -1,5 +1,5 @@
 import type React from 'react';
-import { styled, LinkButton } from '@votingworks/ui';
+import { LinkButton, styled } from '@votingworks/ui';
 import {
   Redirect,
   Route,

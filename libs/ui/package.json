@@ -44,6 +44,7 @@
     "@fortawesome/free-regular-svg-icons": "^6.7.2",
     "@fortawesome/free-solid-svg-icons": "^6.7.2",
     "@fortawesome/react-fontawesome": "3.5.0",
+    "@types/styled-components": "^5.1.26",
     "@votingworks/backend": "workspace:*",
     "@votingworks/basics": "workspace:*",
     "@votingworks/grout": "workspace:*",
@@ -67,6 +68,7 @@
     "react-router-dom": "^5.3.4",
     "react-select": "^5.7.4",
     "sanitize-html": "^2.18.1",
+    "styled-components": "^5.3.11",
     "use-interval": "1.4.0"
   },
   "devDependencies": {
@@ -92,7 +94,6 @@
     "@types/react-modal": "^3.13.1",
     "@types/react-router-dom": "^5.3.3",
     "@types/sanitize-html": "^2.13.0",
-    "@types/styled-components": "^5.1.26",
     "@types/tmp": "0.2.4",
     "@vitest/coverage-istanbul": "5.0.2",
     "@votingworks/backend": "workspace:*",
@@ -122,7 +123,6 @@
     "sort-package-json": "^1.50.0",
     "storybook": "10.6.2",
     "stream-browserify": "^3.0.0",
-    "styled-components": "^5.3.11",
     "tmp": "^0.2.6",
     "typescript": "npm:@typescript/typescript6@6.0.2",
     "util": "^0.12.4",
@@ -133,8 +133,7 @@
   "peerDependencies": {
     "@tanstack/react-query": "4.32.1",
     "react": "18.3.1",
-    "react-dom": "18.3.1",
-    "styled-components": "^5.3.11"
+    "react-dom": "18.3.1"
   },
   "packageManager": "pnpm@12.16.1"
 }

@@ -1,12 +1,11 @@
 import React, { useContext, useState } from 'react';
-import { css } from 'styled-components';
 import {
-  styled,
   Button,
   Callout,
   Modal,
   P,
   useCurrentTheme,
+  styled,
 } from '@votingworks/ui';
 import {
   type CandidateContest,
@@ -58,7 +57,7 @@ const ActionsRow = styled.div`
   padding: 1rem;
 `;
 
-const cssViewMode = css`
+const cssViewMode = styled.css`
   input:disabled {
     background-color: ${(p) => p.theme.colors.background};
     color: ${(p) => p.theme.colors.onBackground};

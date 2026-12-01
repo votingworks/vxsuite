@@ -1,8 +1,8 @@
 import {
-  styled,
   cssThemedScrollbars,
   DesktopPalette,
   richTextStyles,
+  styled,
 } from '@votingworks/ui';
 
 import { ElectionStringKey } from '@votingworks/types';

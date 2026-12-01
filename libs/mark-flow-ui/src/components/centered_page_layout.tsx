@@ -2,12 +2,12 @@
 
 import type React from 'react';
 import {
-  styled,
   type Align,
   Font,
   Main,
   ReadOnLoad as ReadOnLoadBase,
   Screen,
+  styled,
 } from '@votingworks/ui';
 
 import { ButtonFooter } from './button_footer.tsx';

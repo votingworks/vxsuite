@@ -13,11 +13,11 @@ import {
 } from '@votingworks/types';
 import { useState } from 'react';
 import {
-  styled,
   SearchSelect,
   type SelectOption,
   Button,
   getBallotStyleLabel,
+  styled,
 } from '@votingworks/ui';
 import type { ScannerBatch } from '@votingworks/admin-backend';
 import { getGroupedBallotStyles } from '@votingworks/utils';

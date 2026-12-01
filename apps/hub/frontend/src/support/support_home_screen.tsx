@@ -1,11 +1,11 @@
 import {
-  styled,
   Button,
   H1,
   Icons,
   MainContent,
   type StyledButtonProps,
   Table,
+  styled,
 } from '@votingworks/ui';
 import { format } from '@votingworks/utils';
 import { throwIllegalValue } from '@votingworks/basics';

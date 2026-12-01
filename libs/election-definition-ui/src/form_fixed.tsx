@@ -4,7 +4,6 @@ import {
   H2,
   styled,
 } from '@votingworks/ui';
-import { css } from 'styled-components';
 
 export const FormBody = styled.div`
   display: flex;
@@ -57,7 +56,7 @@ export interface FormFixedProps {
  * Removes the default "disabled" state's low-contrast styling to optimize for
  * readability when not editing.
  */
-export const cssFormViewMode = css`
+export const cssFormViewMode = styled.css`
   background-color: ${(p) => p.theme.colors.background} !important;
   color: ${(p) => p.theme.colors.onBackground} !important;
 `;
@@ -76,7 +75,7 @@ export const FormFixed = styled.form<FormFixedProps>`
 
   ${(p) =>
     !p.editing &&
-    css`
+    styled.css`
       input,
       .search-select > div {
         ${cssFormViewMode}
