@@ -77,6 +77,11 @@ export class DeskProBatchFeed {
     return this.scanning && !this.ended;
   }
 
+  /** Whether the scanner is feeding normally, i.e. hasn't failed or emptied its feeder. */
+  isFeeding(): boolean {
+    return this.isScanning() && !this.settled && this.endTimer === undefined;
+  }
+
   /** Marks the feed started, once the scanner has accepted `scanStart`. */
   started(): void {
     this.scanning = true;

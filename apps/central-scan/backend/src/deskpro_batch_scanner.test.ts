@@ -673,6 +673,41 @@ test('kills the daemon when the scanner does not stop feeding in time', async ()
   daemon.expectNoMoreCommands();
 });
 
+test('stopping the feed tolerates a refused stop once the feeder is empty', async () => {
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+  onTestFinished(() => {
+    vi.useRealTimers();
+  });
+  const { batch, daemon, firstSheet } = await startFeeding({
+    batchEndGraceMs: 1_000,
+  });
+  daemon.sendSheet(1);
+  daemon.sendBatchEnd();
+  expect(await firstSheet).toEqual(sheetImages(1));
+
+  const stopped = batch.stopFeeding?.();
+  await daemon.expectCommand({ kind: 'scanStop' });
+  daemon.respondError('other', 'not scanning');
+  await vi.advanceTimersByTimeAsync(1_000);
+  expect(await stopped).toEqual(0);
+
+  await expectEndWithoutStopping(batch, daemon);
+});
+
+test('stopping the feed tolerates a refused stop after the feed has failed', async () => {
+  const { batch, daemon, firstSheet } = await startFeeding();
+  daemon.sendSheet(1);
+  expect(await firstSheet).toEqual(sheetImages(1));
+  daemon.sendEvent(control(ControlType.ScanErrorPaperJam, 0, '237'));
+
+  const stopped = batch.stopFeeding?.();
+  await daemon.expectCommand({ kind: 'scanStop' });
+  daemon.respondError('other', 'scanner error active');
+  expect(await stopped).toEqual(0);
+
+  await expectEndWithoutStopping(batch, daemon);
+});
+
 test('stopping the feed counts sheets the scanner sent only one side of', async () => {
   const { batch, daemon, firstSheet } = await startFeeding({
     batchEndGraceMs: 0,
