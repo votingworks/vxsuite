@@ -164,12 +164,15 @@ export class DeskProBatchScanner implements BatchScanner {
           ) {
             feed.finish();
             await killSession(opened.ok());
-            throw new Error('DeskPro did not stop feeding when asked');
+            return err({
+              code: 'scan_failed',
+              message: 'DeskPro did not stop feeding when asked',
+            });
           }
           await sleep(this.batchEndGraceMs);
           feed.finish();
         }
-        return feed.queuedSheetCount();
+        return ok(feed.queuedSheetCount());
       },
 
       // TODO: stop the feed at manual pauses too, so a resumed batch doesn't

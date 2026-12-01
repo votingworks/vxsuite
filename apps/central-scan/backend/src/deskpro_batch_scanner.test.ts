@@ -635,7 +635,7 @@ test('stopping the feed stops the scanner and counts the sheets not yet returned
   await daemon.expectCommand({ kind: 'scanStop' });
   daemon.sendSheet(3);
   daemon.respondOk();
-  expect(await stopped).toEqual(2);
+  expect(await stopped).toEqual(ok(2));
 
   await expectEndWithoutStopping(batch, daemon);
 });
@@ -648,8 +648,11 @@ test('kills the daemon when the scanner refuses to stop feeding', async () => {
   const stopped = batch.stopFeeding?.();
   await daemon.expectCommand({ kind: 'scanStop' });
   daemon.respondError('other', 'stop failed');
-  await expect(stopped).rejects.toThrow(
-    'DeskPro did not stop feeding when asked'
+  expect(await stopped).toEqual(
+    err({
+      code: 'scan_failed',
+      message: 'DeskPro did not stop feeding when asked',
+    })
   );
 
   await batch.endBatch();
@@ -665,8 +668,11 @@ test('kills the daemon when the scanner does not stop feeding in time', async ()
 
   const stopped = batch.stopFeeding?.();
   await daemon.expectCommand({ kind: 'scanStop' });
-  await expect(stopped).rejects.toThrow(
-    'DeskPro did not stop feeding when asked'
+  expect(await stopped).toEqual(
+    err({
+      code: 'scan_failed',
+      message: 'DeskPro did not stop feeding when asked',
+    })
   );
 
   await batch.endBatch();
@@ -689,7 +695,7 @@ test('stopping the feed tolerates a refused stop once the feeder is empty', asyn
   await daemon.expectCommand({ kind: 'scanStop' });
   daemon.respondError('other', 'not scanning');
   await vi.advanceTimersByTimeAsync(1_000);
-  expect(await stopped).toEqual(0);
+  expect(await stopped).toEqual(ok(0));
 
   await expectEndWithoutStopping(batch, daemon);
 });
@@ -703,7 +709,7 @@ test('stopping the feed tolerates a refused stop after the feed has failed', asy
   const stopped = batch.stopFeeding?.();
   await daemon.expectCommand({ kind: 'scanStop' });
   daemon.respondError('other', 'scanner error active');
-  expect(await stopped).toEqual(0);
+  expect(await stopped).toEqual(ok(0));
 
   await expectEndWithoutStopping(batch, daemon);
 });
@@ -720,7 +726,7 @@ test('stopping the feed counts sheets the scanner sent only one side of', async 
   await daemon.expectCommand({ kind: 'scanStop' });
   daemon.sendSide(3, ScanSide.Front);
   daemon.respondOk();
-  expect(await stopped).toEqual(2);
+  expect(await stopped).toEqual(ok(2));
 
   await expectEndWithoutStopping(batch, daemon);
 });
@@ -739,7 +745,7 @@ test('stopping the feed once the scanner has finished only counts the sheets not
   expect(await firstSheet).toEqual(sheetImages(1));
   await vi.advanceTimersByTimeAsync(1_000);
 
-  expect(await batch.stopFeeding?.()).toEqual(1);
+  expect(await batch.stopFeeding?.()).toEqual(ok(1));
 
   await expectEndWithoutStopping(batch, daemon);
 });

@@ -545,6 +545,36 @@ test('rejectSheet after invalid ballot', async () => {
   });
 });
 
+test('scanner error when the scanner will not stop for review', async () => {
+  const electionDefinition =
+    electionFamousNames2021Fixtures.readElectionDefinition();
+  const bmdFixture = await generateBmdBallotFixture();
+  await withApp(async ({ auth, apiClient, scanner, workspace }) => {
+    mockElectionManagerAuth(auth, electionDefinition);
+    await configureStore(workspace.store, {
+      electionDefinition,
+      jurisdiction,
+      electionPackageHash: 'test-election-package-hash',
+      systemSettings: DEFAULT_SYSTEM_SETTINGS,
+    });
+    await apiClient.setTestMode({ testMode: true });
+    await apiClient.setPollingPlaceId({ id: 'central-scanning' });
+
+    scanner
+      .withNextScannerSession()
+      // Invalid BMD ballot
+      .sheet({ frontPath: bmdFixture.sheet[1], backPath: bmdFixture.sheet[1] })
+      .stopFeedingFails({ code: 'scan_failed', message: 'would not stop' })
+      .end();
+
+    await apiClient.scanBatch();
+    await waitForStatus(apiClient, {
+      state: 'error',
+      errorReason: { type: 'scanner', code: 'scan_failed' },
+    });
+  });
+});
+
 test('scanBatch with streaked page', async () => {
   const { electionDefinition } = vxFamousNamesFixtures;
   const [frontImageData, backImageData] = asSheet(

@@ -24,7 +24,7 @@ type ScanSessionStep =
 class ScannerSessionPlan {
   private readonly steps: ScanSessionStep[] = [];
   private ended = false;
-  private uncountedSheetCountOnStop?: number;
+  private stopFeedingResult?: Result<number, BatchScannerError>;
 
   getStep(index: number): Optional<ScanSessionStep> {
     return this.steps[index];
@@ -75,12 +75,20 @@ class ScannerSessionPlan {
    * Makes the session support `stopFeeding`, reporting this many sheets fed but not returned.
    */
   stopFeedingLeaves(uncountedSheetCount: number): this {
-    this.uncountedSheetCountOnStop = uncountedSheetCount;
+    this.stopFeedingResult = ok(uncountedSheetCount);
     return this;
   }
 
-  getUncountedSheetCountOnStop(): Optional<number> {
-    return this.uncountedSheetCountOnStop;
+  /**
+   * Makes the session support `stopFeeding`, reporting that the scanner won't stop.
+   */
+  stopFeedingFails(error: BatchScannerError): this {
+    this.stopFeedingResult = err(error);
+    return this;
+  }
+
+  getStopFeedingResult(): Optional<Result<number, BatchScannerError>> {
+    return this.stopFeedingResult;
   }
 
   end(): void {
@@ -138,15 +146,17 @@ export function makeMockScanner(): MockScanner {
         );
       }
 
-      const uncountedSheetCountOnStop = session.getUncountedSheetCountOnStop();
+      const stopFeedingResult = session.getStopFeedingResult();
       return {
-        ...(uncountedSheetCountOnStop === undefined
+        ...(stopFeedingResult === undefined
           ? {}
           : {
               // eslint-disable-next-line @typescript-eslint/require-await
-              stopFeeding: async (): Promise<number> => {
+              stopFeeding: async (): Promise<
+                Result<number, BatchScannerError>
+              > => {
                 stepIndex = Infinity;
-                return uncountedSheetCountOnStop;
+                return stopFeedingResult;
               },
             }),
         scanSheet: async (): Promise<
