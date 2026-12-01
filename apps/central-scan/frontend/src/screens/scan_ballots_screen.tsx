@@ -398,7 +398,6 @@ export function ScanBallotsScreen({
                     status.pauseReason.uncountedSheetCount > 0 && (
                       <UncountedSheetsNotice
                         count={status.pauseReason.uncountedSheetCount}
-                        ballot="the ballot that needed review"
                       />
                     )}
                   <ButtonStack>

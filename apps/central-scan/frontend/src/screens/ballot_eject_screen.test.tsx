@@ -117,11 +117,11 @@ test('says the sheet is unreadable if it is', async () => {
 test.each([
   [
     1,
-    'The sheet scanned after this ballot was not counted. Move it from the top of the output tray to the input tray.',
+    'The sheet scanned after the ballot that needed review was not counted. Move it from the top of the output tray to the input tray.',
   ],
   [
     4,
-    'The 4 sheets scanned after this ballot were not counted. Move them from the top of the output tray to the input tray.',
+    'The 4 sheets scanned after the ballot that needed review were not counted. Move them from the top of the output tray to the input tray.',
   ],
 ])(
   'says how many sheets scanned after the ballot were not counted (%d)',

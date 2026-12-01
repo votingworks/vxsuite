@@ -316,10 +316,7 @@ export function BallotEjectScreen({
           <H2>{ejectInfo.header}</H2>
           {ejectInfo.body}
           {uncountedSheetCount > 0 && (
-            <UncountedSheetsNotice
-              count={uncountedSheetCount}
-              ballot="this ballot"
-            />
+            <UncountedSheetsNotice count={uncountedSheetCount} />
           )}
           {ejectInfo.allowBallotDuplication ? (
             <React.Fragment>
