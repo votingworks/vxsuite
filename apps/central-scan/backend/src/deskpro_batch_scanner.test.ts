@@ -714,6 +714,56 @@ test('stopping the feed tolerates a refused stop after the feed has failed', asy
   await expectEndWithoutStopping(batch, daemon);
 });
 
+test('kills the daemon when the scanner refuses to stop at the end of the batch', async () => {
+  const { batch, daemon, firstSheet } = await startFeeding();
+  daemon.sendSheet(1);
+  expect(await firstSheet).toEqual(sheetImages(1));
+
+  const ended = batch.endBatch();
+  await daemon.expectCommand({ kind: 'scanStop' });
+  daemon.respondError('other', 'stop failed');
+  await ended;
+  daemon.expectNoMoreCommands();
+});
+
+test('stops a scanner that starts feeding after the feed has already failed', async () => {
+  const { scanner, daemons } = setUpScanner();
+  const batch = scanner.startBatch();
+  const sheet = batch.scanSheet();
+  const daemon = await daemons.next();
+  await daemon.expectOpenSession();
+  await daemon.expectCommand({ kind: 'getStatus' });
+  daemon.respondFeederStatus(true);
+  await daemon.expectCommand({ kind: 'scanStart' });
+  daemon.sendEvent(control(ControlType.Error, 56));
+  daemon.respondOk();
+
+  expect(await sheet).toEqual(
+    err({ code: 'scan_failed', message: 'DeskPro driver error 56' })
+  );
+  const ended = batch.endBatch();
+  await daemon.expectCommand({ kind: 'scanStop' });
+  daemon.respondOk();
+  await daemon.expectExit();
+  await ended;
+});
+
+test('ignores the end of the batch and later images once the feed has failed', async () => {
+  const { batch, daemon, firstSheet } = await startFeeding();
+  daemon.sendSheet(1);
+  expect(await firstSheet).toEqual(sheetImages(1));
+  daemon.sendEvent(control(ControlType.ScanErrorPaperJam, 0, '237'));
+  daemon.sendBatchEnd();
+  daemon.sendSheet(2);
+
+  const stopped = batch.stopFeeding?.();
+  await daemon.expectCommand({ kind: 'scanStop' });
+  daemon.respondOk();
+  expect(await stopped).toEqual(ok(0));
+
+  await expectEndWithoutStopping(batch, daemon);
+});
+
 test('stopping the feed counts sheets the scanner sent only one side of', async () => {
   const { batch, daemon, firstSheet } = await startFeeding({
     batchEndGraceMs: 0,
