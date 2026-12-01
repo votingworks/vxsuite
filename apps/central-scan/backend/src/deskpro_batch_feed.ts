@@ -101,9 +101,10 @@ export class DeskProBatchFeed {
     return this.sheets.get();
   }
 
-  /** How many sheets are paired and waiting for `next`. */
+  /** How many sheets have images but haven't been returned by `next`. */
   queuedSheetCount(): number {
-    return Math.max(0, this.pairedSheets - this.takenSheets);
+    const unpaired = new Set([...this.fronts.keys(), ...this.backs.keys()]);
+    return Math.max(0, this.pairedSheets - this.takenSheets) + unpaired.size;
   }
 
   private onImage({ header, data }: ScannedImage): void {
