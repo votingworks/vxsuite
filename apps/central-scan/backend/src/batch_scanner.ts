@@ -27,7 +27,11 @@ export interface BatchControl {
   endBatch(): Promise<void>;
 }
 
-export type BatchScannerErrorCode = 'jammed' | 'cover_open' | 'scan_failed';
+export type BatchScannerErrorCode =
+  | 'jammed'
+  | 'cover_open'
+  | 'error_active'
+  | 'scan_failed';
 
 export interface BatchScannerError {
   readonly code: BatchScannerErrorCode;

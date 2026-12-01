@@ -50,7 +50,7 @@ interface SetupError {
 
 function scanFailed(step: string, error: ScannerError): BatchScannerError {
   return {
-    code: 'scan_failed',
+    code: error.code === 'scannerErrorActive' ? 'error_active' : 'scan_failed',
     message: `DeskPro ${step} failed: ${error.message}`,
   };
 }

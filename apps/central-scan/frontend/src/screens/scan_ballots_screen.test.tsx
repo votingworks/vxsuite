@@ -267,6 +267,11 @@ test.each([
       'The scanner cover is open. Close it, discard this batch, then rescan the ballots.',
   },
   {
+    code: 'error_active',
+    subtitle:
+      'The scanner is showing an error. Clear it on the scanner’s screen, discard this batch, then rescan the ballots.',
+  },
+  {
     code: 'scan_failed',
     subtitle:
       'The scanner failed. Check the scanner, discard this batch, then rescan the ballots.',

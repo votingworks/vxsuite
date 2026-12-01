@@ -340,10 +340,15 @@ test('gives up once the connect attempts run out', async () => {
   expect(daemons.count()).toEqual(2);
 });
 
-test.each<[ErrorCodeName, string]>([
-  ['driverUnavailable', 'libinoapi.so not found'],
-  ['alreadyConnected', 'a Driver is already connected in this process'],
-])('does not retry a %s connect error', async (code, message) => {
+test.each<[ErrorCodeName, string, BatchScannerError['code']]>([
+  ['driverUnavailable', 'libinoapi.so not found', 'scan_failed'],
+  [
+    'alreadyConnected',
+    'a Driver is already connected in this process',
+    'scan_failed',
+  ],
+  ['scannerErrorActive', 'Error active on scanner', 'error_active'],
+])('does not retry a %s connect error', async (code, message, errorCode) => {
   const { scanner, daemons } = setUpScanner();
   const sheet = scanner.startBatch().scanSheet();
 
@@ -353,7 +358,7 @@ test.each<[ErrorCodeName, string]>([
   await daemon.expectExit();
 
   expect(await sheet).toEqual(
-    err({ code: 'scan_failed', message: `DeskPro connect failed: ${message}` })
+    err({ code: errorCode, message: `DeskPro connect failed: ${message}` })
   );
   expect(daemons.count()).toEqual(1);
 });
