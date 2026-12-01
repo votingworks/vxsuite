@@ -840,6 +840,7 @@ export interface Election {
   readonly parties: Parties;
   readonly pollingPlaces: readonly PollingPlace[];
   readonly precincts: readonly Precinct[];
+  readonly primaryType?: PrimaryElectionType;
   readonly seal: string;
   readonly signature?: Signature;
   readonly state: string;
@@ -860,6 +861,7 @@ export const ElectionSchema = z
     parties: PartiesSchema,
     pollingPlaces: PollingPlacesSchema,
     precincts: PrecinctsSchema,
+    primaryType: PrimaryElectionTypeSchema.optional(),
     seal: z.string(),
     signature: SignatureSchema.optional(),
     state: z.string().nonempty(),
@@ -916,10 +918,14 @@ export const ElectionSchema = z
       }
     }
 
+    let numPartisanBallotStyles = 0;
+
     for (const [
       ballotStyleIndex,
-      { id, districts, precincts },
+      { id, districts, partyId, precincts },
     ] of election.ballotStyles.entries()) {
+      if (partyId) numPartisanBallotStyles += 1;
+
       for (const [districtIndex, districtId] of districts.entries()) {
         if (!definedDistrictIds.has(districtId)) {
           ctx.issues.push({
@@ -1127,13 +1133,30 @@ export const ElectionSchema = z
       }
     }
 
-    if (election.type === 'primary') {
-      const hasBallotStyleWithPartyId = election.ballotStyles.some(
-        (bs) => bs.partyId
-      );
-      const hasBallotStyleWithoutPartyId = election.ballotStyles.some(
-        (bs) => !bs.partyId
-      );
+    if (election.type === 'general' && election.primaryType) {
+      ctx.issues.push({
+        code: 'custom',
+        path: ['primaryType'],
+        message: 'General elections must not have a primaryType.',
+        input: election,
+      });
+    }
+
+    const hasBallotStyleWithPartyId = numPartisanBallotStyles > 0;
+    const hasBallotStyleWithoutPartyId =
+      numPartisanBallotStyles < election.ballotStyles.length;
+
+    if (election.primaryType === 'combined' && hasBallotStyleWithPartyId) {
+      ctx.issues.push({
+        code: 'custom',
+        path: ['ballotStyles'],
+        message: 'Partisan ballot style found in combined ballot primary.',
+        input: election,
+      });
+    }
+
+    // Older primary elections with no `primaryType` field:
+    if (election.type === 'primary' && !election.primaryType) {
       if (hasBallotStyleWithPartyId && hasBallotStyleWithoutPartyId) {
         ctx.issues.push({
           code: 'custom',
