@@ -78,6 +78,20 @@ export async function main({ stderr }: IO): Promise<number> {
         break;
       }
 
+      case 'RootIncludeMismatch': {
+        const { tsconfigPath, missing, unexpected } = issue;
+        stderr.write(
+          `${relative(cwd, tsconfigPath)}: "include" must list every package's own "include" paths\n`
+        );
+        for (const path of missing) {
+          stderr.write(`  missing: ${path}\n`);
+        }
+        for (const path of unexpected) {
+          stderr.write(`  unexpected: ${path}\n`);
+        }
+        break;
+      }
+
       case 'MissingConfigFile': {
         const { tsconfigPath } = issue;
         stderr.write(`${tsconfigPath}: missing TypeScript configuration\n`);

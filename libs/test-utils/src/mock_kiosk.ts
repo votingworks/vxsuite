@@ -1,3 +1,4 @@
+/// <reference types="kiosk-browser" />
 // @coverage-defer-file
 import type { vi, Mocked } from 'vitest';
 

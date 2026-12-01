@@ -45,7 +45,7 @@
     // Flag unused function parameters for removal or require leading `_`.
     "noUnusedParameters": true,
 
-    // Node ESM/CJS module semantics; frontends override with `esnext`/`bundler`.
+    // Node ESM/CJS module semantics.
     "module": "node20",
 
     // Import TypeScript files by their real extension; emit rewrites them to

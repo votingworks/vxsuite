@@ -1,3 +1,4 @@
+/// <reference types="kiosk-browser" />
 /* eslint-disable react/sort-comp */
 import React, { useEffect } from 'react';
 import { LogEventId, type BaseLogger } from '@votingworks/logging';

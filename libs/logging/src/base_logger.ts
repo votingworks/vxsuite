@@ -1,3 +1,4 @@
+/// <reference types="kiosk-browser" />
 /* eslint-disable max-classes-per-file */
 import type { Dictionary } from '@votingworks/types';
 import makeDebug from 'debug';

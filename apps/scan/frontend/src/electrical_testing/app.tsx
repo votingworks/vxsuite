@@ -1,3 +1,4 @@
+/// <reference types="kiosk-browser" />
 import { QueryClientProvider } from '@tanstack/react-query';
 import { BaseLogger, LogSource } from '@votingworks/logging';
 import {

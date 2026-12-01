@@ -1,3 +1,4 @@
+/// <reference types="w3c-web-usb" />
 import { findByIds, WebUSBDevice } from 'usb';
 import makeDebug from 'debug';
 import {

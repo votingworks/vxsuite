@@ -1,3 +1,4 @@
+/// <reference types="w3c-web-usb" />
 import { Buffer } from 'node:buffer';
 import makeDebug from 'debug';
 

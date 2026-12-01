@@ -1,4 +1,4 @@
-import { basename, dirname, join } from 'node:path';
+import { basename, dirname, join, relative } from 'node:path';
 import * as ts from 'typescript';
 import { statSync } from 'node:fs';
 import type { PnpmPackageInfo } from '@votingworks/monorepo-utils';
@@ -43,7 +43,15 @@ export interface MissingWorkspaceDependencyIssue {
   readonly dependencyName: string;
 }
 
+export interface RootIncludeMismatchIssue {
+  readonly kind: 'RootIncludeMismatch';
+  readonly tsconfigPath: string;
+  readonly missing: readonly string[];
+  readonly unexpected: readonly string[];
+}
+
 export type ValidationIssue =
+  | RootIncludeMismatchIssue
   | MissingConfigFileIssue
   | InvalidPropertyValueIssue
   | MissingReferenceIssue
@@ -357,5 +365,28 @@ export async function* checkConfig(
         tsconfigBuildPath
       );
     }
+  }
+}
+
+/** Checks that the root tsconfig.json includes exactly the packages' `include` paths. */
+export function* checkRootConfig(
+  root: string,
+  workspacePackages: ReadonlyMap<string, PnpmPackageInfo>
+): Generator<ValidationIssue> {
+  const tsconfigPath = join(root, 'tsconfig.json');
+  const actual = new Set(maybeReadTsconfig(tsconfigPath)?.include ?? []);
+  const expected = new Set<string>();
+
+  for (const pkg of workspacePackages.values()) {
+    const include = maybeReadTsconfig(join(pkg.path, 'tsconfig.json'))?.include;
+    for (const path of include ?? []) {
+      expected.add(relative(root, join(pkg.path, path)));
+    }
+  }
+
+  const missing = [...expected].filter((path) => !actual.has(path)).sort();
+  const unexpected = [...actual].filter((path) => !expected.has(path)).sort();
+  if (missing.length > 0 || unexpected.length > 0) {
+    yield { kind: 'RootIncludeMismatch', tsconfigPath, missing, unexpected };
   }
 }

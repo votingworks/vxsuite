@@ -154,7 +154,7 @@ Use `tsc` for type checking. As of TypeScript 7, `tsc` is the native (Go-based)
 compiler, installed via the `@typescript/native` alias (`npm:typescript@7.0.2`):
 
 ```sh
-# Type-check everything (from repo root)
+# Type-check everything (from repo root) as one program over the root tsconfig.json
 pnpm type-check
 
 # Type-check a specific package, tests included (lint runs type-check:self)
@@ -163,6 +163,10 @@ pnpm --filter @votingworks/<package-name> lint
 
 A package's `type-check:self` doesn't build its dependencies, and `build` skips
 tests (`tsconfig.build.json` excludes them), so use `lint` instead.
+
+The root `tsconfig.json` includes every package's own `include` paths;
+`validate-monorepo` keeps the two in sync. Workspace imports still resolve to
+each dependency's built `.d.ts`, so `pnpm type-check` builds first.
 
 TypeScript 7 does not ship the classic JavaScript compiler API. The `typescript`
 package is therefore aliased to `@typescript/typescript6`, which provides that
@@ -215,8 +219,9 @@ Tasks and their wiring (`turbo.json`):
 | `dev`             | `build:self`  | not cached (persistent + interruptible; a backend) |
 
 Run any task directly with `turbo run <task> [--filter=<pkg>]`. Root scripts
-(`pnpm build`, `pnpm lint`, `pnpm test`, `pnpm type-check`, `pnpm clean`) wrap
-the corresponding Turbo task across all packages.
+(`pnpm build`, `pnpm lint`, `pnpm test`, `pnpm clean`) wrap the corresponding
+Turbo task across all packages; `pnpm type-check` builds and then checks the
+root `tsconfig.json`.
 
 **The `:self` split and `vx-task` delegation:** each package's public
 `build`/`clean`/`lint`/`test:run`/`test:ci` script is a thin delegation of the

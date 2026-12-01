@@ -1,3 +1,4 @@
+/// <reference types="kiosk-browser" />
 import { BrowserRouter } from 'react-router-dom';
 
 import { BaseLogger, LogSource } from '@votingworks/logging';

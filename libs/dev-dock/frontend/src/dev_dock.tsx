@@ -1,3 +1,4 @@
+/// <reference types="kiosk-browser" />
 import React, { type RefObject, useEffect, useRef, useState } from 'react';
 import {
   QueryClient,

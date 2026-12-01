@@ -1,3 +1,4 @@
+/// <reference types="w3c-web-usb" />
 import type { Device, WebUSBDevice, findByIds } from 'usb';
 import type { MockedFunction } from 'vitest';
 import { MockWebUsbDevice } from '../test-utils/index.ts';

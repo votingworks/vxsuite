@@ -1,3 +1,4 @@
+/// <reference types="w3c-web-usb" />
 /* eslint-disable vx/gts-no-array-constructor */
 import { expect, type Mocked, test, vi } from 'vitest';
 import { type Device, findByIds, WebUSBDevice } from 'usb';
