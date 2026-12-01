@@ -310,6 +310,24 @@ export const ContestsSchema = z.array(ContestSchema).check((ctx) => {
       input: contests,
     });
   }
+  const contestIdByCandidateId = new Map<CandidateId, ContestId>();
+  for (const [contestIndex, contest] of contests.entries()) {
+    if (contest.type !== 'candidate') continue;
+    for (const [candidateIndex, candidate] of contest.candidates.entries()) {
+      if (candidate.isWriteIn) continue;
+      const otherContestId = contestIdByCandidateId.get(candidate.id);
+      if (otherContestId === undefined) {
+        contestIdByCandidateId.set(candidate.id, contest.id);
+      } else if (otherContestId !== contest.id) {
+        ctx.issues.push({
+          code: 'custom',
+          path: [contestIndex, 'candidates', candidateIndex, 'id'],
+          message: `Candidate '${candidate.id}' in contest '${contest.id}' is also in contest '${otherContestId}'. Candidate IDs must be unique across contests.`,
+          input: contests,
+        });
+      }
+    }
+  }
 });
 
 // Election
@@ -406,6 +424,26 @@ export const PrecinctsSchema = z
         message: `Duplicate precinct '${id}' found.`,
         input: precincts,
       });
+    }
+    const precinctIdBySplitId = new Map<PrecinctSplitId, PrecinctId>();
+    for (const [precinctIndex, precinct] of precincts.entries()) {
+      if (!hasSplits(precinct)) continue;
+      for (const [splitIndex, split] of precinct.splits.entries()) {
+        const otherPrecinctId = precinctIdBySplitId.get(split.id);
+        if (otherPrecinctId === undefined) {
+          precinctIdBySplitId.set(split.id, precinct.id);
+        } else {
+          ctx.issues.push({
+            code: 'custom',
+            path: [precinctIndex, 'splits', splitIndex, 'id'],
+            message:
+              otherPrecinctId === precinct.id
+                ? `Duplicate split '${split.id}' found in precinct '${precinct.id}'.`
+                : `Split '${split.id}' in precinct '${precinct.id}' is also in precinct '${otherPrecinctId}'. Split IDs must be unique across precincts.`,
+            input: precincts,
+          });
+        }
+      }
     }
   });
 

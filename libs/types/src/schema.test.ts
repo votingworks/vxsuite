@@ -475,6 +475,108 @@ test('validates uniqueness of candidate ids within a contest', () => {
   ).toMatchSnapshot();
 });
 
+test('validates uniqueness of candidate ids across contests', () => {
+  const contest = electionGeneral.contests[0] as t.CandidateContest;
+  function electionWithSecondContestCandidates(
+    candidates: t.Candidate[]
+  ): unknown {
+    return {
+      ...electionGeneral,
+      contests: [
+        {
+          ...contest,
+          allowWriteIns: true,
+          seats: 1,
+          candidates: [
+            ...contest.candidates,
+            { id: 'write-in-0', name: 'Write-In', isWriteIn: true },
+          ],
+        },
+        {
+          ...contest,
+          id: 'CC2',
+          allowWriteIns: true,
+          seats: 1,
+          candidates,
+        },
+      ],
+    };
+  }
+
+  t.safeParseVxfElection(
+    electionWithSecondContestCandidates([
+      { id: 'C2', name: 'C2' },
+      { id: 'write-in-0', name: 'Write-In', isWriteIn: true },
+    ])
+  ).unsafeUnwrap();
+
+  expect(
+    t
+      .safeParseVxfElection(
+        electionWithSecondContestCandidates([
+          { id: 'C2', name: 'C2' },
+          { id: 'C', name: 'C' },
+        ])
+      )
+      .unsafeUnwrapErr().issues
+  ).toEqual([
+    expect.objectContaining({
+      path: ['contests', 1, 'candidates', 1, 'id'],
+      message:
+        "Candidate 'C' in contest 'CC2' is also in contest 'CC'. Candidate IDs must be unique across contests.",
+    }),
+  ]);
+});
+
+test('validates uniqueness of precinct split ids', () => {
+  function electionWithSecondPrecinctSplitIds(splitIds: string[]): unknown {
+    return {
+      ...electionGeneral,
+      precincts: [
+        {
+          id: 'P',
+          name: 'PRECINCT',
+          splits: [
+            { id: 'S1', name: 'Split 1', districtIds: ['D'] },
+            { id: 'S2', name: 'Split 2', districtIds: ['D'] },
+          ],
+        },
+        {
+          id: 'P2',
+          name: 'PRECINCT 2',
+          splits: splitIds.map((id) => ({
+            id,
+            name: id,
+            districtIds: ['D'],
+          })),
+        },
+      ],
+    };
+  }
+
+  t.safeParseVxfElection(
+    electionWithSecondPrecinctSplitIds(['S3', 'S4'])
+  ).unsafeUnwrap();
+
+  expect(
+    t
+      .safeParseVxfElection(
+        electionWithSecondPrecinctSplitIds(['S3', 'S2', 'S3'])
+      )
+      .unsafeUnwrapErr().issues
+  ).toEqual([
+    expect.objectContaining({
+      path: ['precincts', 1, 'splits', 1, 'id'],
+      message:
+        "Split 'S2' in precinct 'P2' is also in precinct 'P'. Split IDs must be unique across precincts.",
+    }),
+    expect.objectContaining({
+      path: ['precincts', 1, 'splits', 2, 'id'],
+      message: "Duplicate split 'S3' found in precinct 'P2'.",
+    }),
+  ]);
+});
+
 test('safeParseElection error result', () => {
   expect(t.safeParseElection('').err()).toBeDefined();
 });
