@@ -33,7 +33,6 @@ import {
   type BallotLanguageConfigs,
   type Contest,
   type ElectionId,
-  type ElectionType,
   type Parties,
   type Precinct,
 } from '@votingworks/types';
@@ -62,7 +61,11 @@ import {
   nhBallotTemplate,
 } from './ballot_templates/nh_ballot_template.tsx';
 import { convertPdfToCmyk } from './pdf_conversion.ts';
-import { generateBallotStyles } from './ballot_styles.ts';
+import {
+  GENERAL_ELECTION_CONFIG,
+  generateBallotStyles,
+  type ElectionTypeConfig,
+} from './ballot_styles.ts';
 import { miBallotTemplate } from './ballot_templates/mi_ballot_template.tsx';
 import { msBallotTemplate } from './ballot_templates/ms_ballot_template.tsx';
 import { nhStateBallotTemplate } from './ballot_templates/nh_state_ballot_template.tsx';
@@ -742,8 +745,7 @@ export const nhGeneralElectionFixtures = lazyFixtures(() => {
       // Regenerate ballot styles to apply rotation logic
       ballotStyles: generateBallotStylesWithOrderings({
         ballotTemplateId: 'NhBallot',
-        electionType: 'general',
-        isMiCombinedBallotPrimary: false,
+        election: GENERAL_ELECTION_CONFIG,
         ballotLanguageConfigs: [{ languages: [LanguageCode.ENGLISH] }],
         precincts: [...baseElection.precincts],
         parties: baseElection.parties,
@@ -976,8 +978,7 @@ export const nhStateGeneralElectionFixtures = lazyFixtures(() => {
     },
     ballotStyles: generateBallotStylesWithOrderings({
       ballotTemplateId: 'NhStateBallot',
-      electionType: 'general',
-      isMiCombinedBallotPrimary: false,
+      election: GENERAL_ELECTION_CONFIG,
       ballotLanguageConfigs: [{ languages: [LanguageCode.ENGLISH] }],
       precincts: [...baseElection.precincts],
       parties: baseElection.parties,
@@ -1934,8 +1935,7 @@ function resolveScratchDir(optDir?: ScratchDir): ScratchDir {
 export function generateBallotStylesWithOrderings(params: {
   contests: readonly Contest[];
   ballotLanguageConfigs: BallotLanguageConfigs;
-  electionType: ElectionType;
-  isMiCombinedBallotPrimary: boolean;
+  election: ElectionTypeConfig;
   parties: Parties;
   precincts: Precinct[];
   ballotTemplateId: BallotTemplateId;

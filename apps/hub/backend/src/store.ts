@@ -71,7 +71,11 @@ import {
 } from '@votingworks/utils';
 import { randomUUID as uuid } from 'node:crypto';
 import type { BaseLogger } from '@votingworks/logging';
-import { type BallotTemplateId, generateBallotStyles } from '@votingworks/hmpb';
+import {
+  type BallotTemplateId,
+  generateBallotStyles,
+  makeElectionTypeConfig,
+} from '@votingworks/hmpb';
 import pg, { type DatabaseError } from 'pg';
 import {
   type BallotLayoutSettings,
@@ -1166,6 +1170,10 @@ export class Store {
         }
       });
 
+      const stateFeaturesConfig = getStateFeaturesConfig({
+        stateCode: electionRow.jurisdictionStateCode,
+      });
+
       const ballotLanguageConfigs = electionRow.ballotLanguageCodes.map(
         (l): BallotLanguageConfig => ({ languages: [l] })
       );
@@ -1173,8 +1181,12 @@ export class Store {
       const { ballotStyles, candidateOrderings } = generateBallotStyles({
         ballotLanguageConfigs,
         contests,
-        electionType: electionRow.type,
-        isMiCombinedBallotPrimary: electionRow.isMiCombinedBallotPrimary,
+        election: makeElectionTypeConfig({
+          election: electionRow,
+          isCombinedPrimary: electionRow.isMiCombinedBallotPrimary,
+          withNonPartisanPrimaryBallots:
+            !!stateFeaturesConfig.NON_PARTISAN_PRIMARY_BALLOTS,
+        }),
         parties,
         precincts,
         ballotTemplateId: electionRow.ballotTemplateId,
@@ -1183,9 +1195,6 @@ export class Store {
 
       const pollingPlaces = await this.listPollingPlaces(electionId);
 
-      const stateFeaturesConfig = getStateFeaturesConfig({
-        stateCode: electionRow.jurisdictionStateCode,
-      });
       if (
         stateFeaturesConfig.STRAIGHT_PARTY_VOTING &&
         electionRow.type === 'general'

@@ -8,27 +8,41 @@ import {
   hasSplits,
   type BallotStyle,
   type ElectionId,
-  type ElectionType,
   type CandidateOrderings,
   type Party,
   type PartyId,
   type BallotStyleGroupId,
+  type ElectionType,
+  type PrimaryElectionType,
+  type Election,
 } from '@votingworks/types';
 import {
   generateBallotStyleGroupId,
   generateBallotStyleId,
 } from '@votingworks/utils';
+import { throwIllegalValue } from '@votingworks/basics';
 import type { BallotTemplateId } from './ballot_templates/index.ts';
 import { getAllPossibleCandidateOrderings } from './ballot_rotation.ts';
 
+export const NON_PARTISAN_BALLOT_PARTY: BallotParty = {
+  abbrev: 'NP', // Only used in generating ballot style IDs.
+};
+
+const NO_PARTY = undefined;
+
 /**
  * - For general elections, generates ballot styles based on geography data
- * (districts, precincts, and precinct splits), ballot languages, and the ballot
- * template.
+ *   (districts, precincts, and precinct splits), ballot languages, and the
+ *   ballot template.
+ *
  * - For closed primary elections, uses the same factors but also generates
- * distinct ballot styles for each party.
- * - For combined ballot primaries (where voters see contests from all parties on one
- * ballot), does the same as general elections.
+ *   distinct ballot styles for each party. If nonpartisan ballots are enabled,
+ *   an additional, nonpartisan style is created for each district group and any
+ *   rotation-based variants, if there are any nonpartisan contests in that
+ *   group.
+ *
+ * - For combined ballot primaries (where voters see contests from all parties
+ *   on one ballot), does the same as general elections.
  *
  * The ballot template defines what rotation rules are applied. Rotation by
  * precinct may cause more ballot styles to need to be created.
@@ -44,8 +58,7 @@ import { getAllPossibleCandidateOrderings } from './ballot_rotation.ts';
 export function generateBallotStyles(params: {
   contests: readonly Contest[];
   ballotLanguageConfigs: BallotLanguageConfigs;
-  electionType: ElectionType;
-  isMiCombinedBallotPrimary: boolean;
+  election: ElectionTypeConfig;
   parties: Parties;
   precincts: Precinct[];
   ballotTemplateId: BallotTemplateId;
@@ -57,8 +70,7 @@ export function generateBallotStyles(params: {
   const {
     ballotLanguageConfigs,
     contests,
-    electionType,
-    isMiCombinedBallotPrimary,
+    election,
     parties,
     precincts,
     ballotTemplateId,
@@ -106,7 +118,8 @@ export function generateBallotStyles(params: {
     CandidateOrderings
   >();
 
-  const withParties = electionType !== 'general' && !isMiCombinedBallotPrimary;
+  const withParties =
+    election.type === 'primary' && election.primaryType === 'closed';
 
   let i = 1; // Ballot styles are 1-indexed.
   for (const { districtIds, precinctsOrSplitIds } of districtGroups.values()) {
@@ -129,16 +142,18 @@ export function generateBallotStyles(params: {
     const contestParties = new Set<PartyId>();
     if (withParties) {
       for (const c of ballotStyleContests) {
-        // @coverage-defer: pre-existing missing coverage for primary candidate
-        // contest without party.
-        // [TODO] Surface to users as an error.
         if (c.type === 'candidate' && c.partyId) contestParties.add(c.partyId);
       }
     }
 
-    const ballotParties: Party[] | [undefined] = withParties
-      ? parties.filter((p) => contestParties.has(p.id))
-      : [undefined];
+    const ballotParties: BallotParty[] | [typeof NO_PARTY] = withParties
+      ? getClosedPrimaryParties({
+          ballotStyleContests,
+          contestParties,
+          parties,
+          withNonPartisanBallots: election.withNonPartisanBallots,
+        })
+      : [NO_PARTY];
 
     const hasRotations = orderingSets.length > 1;
     for (const [orderingIndex, orderings] of orderingSets.entries()) {
@@ -178,4 +193,88 @@ export function generateBallotStyles(params: {
   }
 
   return { ballotStyles, candidateOrderings: ballotCandidateOrderings };
+}
+
+export type BallotParty = Pick<Party, 'abbrev'> & {
+  id?: PartyId;
+};
+
+export type ElectionTypeConfig =
+  | typeof GENERAL_ELECTION_CONFIG
+  | typeof COMBINED_PRIMARY_CONFIG
+  | ClosedPrimaryConfig;
+
+export const GENERAL_ELECTION_CONFIG = {
+  type: 'general',
+} as const satisfies {
+  type: ElectionType;
+};
+
+export const COMBINED_PRIMARY_CONFIG = {
+  type: 'primary',
+  primaryType: 'combined',
+} as const satisfies {
+  type: ElectionType;
+  primaryType: PrimaryElectionType;
+};
+
+export interface ClosedPrimaryConfig {
+  readonly type: 'primary';
+  readonly primaryType: 'closed';
+  readonly withNonPartisanBallots: boolean;
+}
+
+export function closedPrimaryConfig(p: {
+  withNonPartisanBallots: boolean;
+}): ClosedPrimaryConfig {
+  return {
+    type: 'primary',
+    primaryType: 'closed',
+    withNonPartisanBallots: p.withNonPartisanBallots,
+  };
+}
+
+/**
+ * Convenience util for generating election type configuration, based on
+ * features enabled in the caller app.
+ */
+export function makeElectionTypeConfig(p: {
+  election: Pick<Election, 'type'>;
+  isCombinedPrimary: boolean;
+  withNonPartisanPrimaryBallots: boolean;
+}): ElectionTypeConfig {
+  switch (p.election.type) {
+    case 'general':
+      return GENERAL_ELECTION_CONFIG;
+
+    case 'primary':
+      return p.isCombinedPrimary
+        ? COMBINED_PRIMARY_CONFIG
+        : closedPrimaryConfig({
+            withNonPartisanBallots: p.withNonPartisanPrimaryBallots,
+          });
+
+    default:
+      throwIllegalValue(p.election.type);
+  }
+}
+
+function getClosedPrimaryParties(params: {
+  ballotStyleContests: Contest[];
+  contestParties: Set<PartyId>;
+  parties: Parties;
+  withNonPartisanBallots: boolean;
+}): BallotParty[] {
+  const parties: BallotParty[] = params.parties.filter((p) =>
+    params.contestParties.has(p.id)
+  );
+
+  if (params.withNonPartisanBallots) {
+    const hasNonPartisanContests = params.ballotStyleContests.some(
+      (c) => c.type !== 'candidate' || !c.partyId
+    );
+    if (hasNonPartisanContests) parties.push(NON_PARTISAN_BALLOT_PARTY);
+  }
+
+  return parties;
 }

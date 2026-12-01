@@ -35,7 +35,11 @@ import {
   type PrecinctUpdate,
   type SetPollingPlaceError,
 } from '@votingworks/election-definition-backend';
-import { type BallotTemplateId, generateBallotStyles } from '@votingworks/hmpb';
+import {
+  type BallotTemplateId,
+  generateBallotStyles,
+  makeElectionTypeConfig,
+} from '@votingworks/hmpb';
 import {
   type BallotStyle,
   type BallotStyleGroupId,
@@ -82,6 +86,7 @@ import {
 } from '@votingworks/types';
 import { z } from 'zod/v4';
 import type { TranslatedString } from './translations.ts';
+import { getMachineState } from './state.ts';
 
 /** Progress of building an election package. */
 export interface ElectionPackageProgress {
@@ -507,13 +512,19 @@ export class ElectionDefinitionStore {
   ): ReturnType<typeof generateBallotStyles> {
     const electionInfo = assertDefined(this.getElectionInfo());
     assert(electionInfo.electionId === electionId, 'Election not found');
+
+    const features = getMachineState()?.features;
+
     return generateBallotStyles({
       ballotLanguageConfigs: electionInfo.languageCodes.map((languageCode) => ({
         languages: [languageCode],
       })),
       contests: this.listContests(electionId),
-      electionType: electionInfo.type,
-      isMiCombinedBallotPrimary: !!electionInfo.isMiCombinedBallotPrimary,
+      election: makeElectionTypeConfig({
+        election: electionInfo,
+        isCombinedPrimary: !!electionInfo.isMiCombinedBallotPrimary,
+        withNonPartisanPrimaryBallots: !!features?.NON_PARTISAN_PRIMARY_BALLOTS,
+      }),
       parties: this.listParties(electionId),
       precincts: this.listPrecincts(electionId),
       ballotTemplateId: this.getBallotTemplateId(electionId),
