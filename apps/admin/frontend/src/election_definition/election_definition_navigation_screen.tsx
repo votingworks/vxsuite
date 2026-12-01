@@ -1,5 +1,7 @@
 import type React from 'react';
+import type { StateFeaturesConfig } from '@votingworks/election-definition-backend';
 import type { ElectionId } from '@votingworks/types';
+import { electionDefinitionApi } from '../api.ts';
 import {
   NavigationScreen,
   NavScreenLite,
@@ -7,12 +9,23 @@ import {
 import type { NavItem } from '../components/sidebar.tsx';
 import { routerPaths } from '../router_paths.ts';
 
-function getNavItems(electionId: ElectionId): NavItem[] {
+function getNavItems(
+  electionId: ElectionId,
+  features: StateFeaturesConfig
+): NavItem[] {
   return [
     {
       label: 'Definition',
       routerPath: routerPaths.electionDefinitionForElection(electionId),
     },
+    ...(features.BALLOT_LANGUAGE_CONFIG
+      ? [
+          {
+            label: 'Translations',
+            routerPath: routerPaths.translationsForElection(electionId),
+          },
+        ]
+      : []),
     {
       label: 'Proof Ballots',
       routerPath: routerPaths.proofBallotsForElection(electionId),
@@ -32,8 +45,14 @@ export function ElectionDefinitionNavigationScreen({
   electionId: ElectionId;
   title?: string;
   children: React.ReactNode;
-}): JSX.Element {
-  const navItems = getNavItems(electionId);
+}): JSX.Element | null {
+  const getStateFeaturesQuery =
+    electionDefinitionApi.getStateFeatures.useQuery(electionId);
+
+  if (!getStateFeaturesQuery.isSuccess) {
+    return null;
+  }
+  const navItems = getNavItems(electionId, getStateFeaturesQuery.data);
 
   if (!title) {
     return (
