@@ -13,8 +13,8 @@
   "scripts": {
     "artifacts": "napi artifacts",
     "build": "pnpm -w vx-task build $npm_package_name",
-    "build:debug": "napi build --platform --esm --manifest-path rust/Cargo.toml --output-dir .",
-    "build:self": "napi build --platform --release --esm --manifest-path rust/Cargo.toml --output-dir .",
+    "build:debug": "napi build --platform --esm --manifest-path rust/Cargo.toml --output-dir build/napi --dts ../../index.d.ts",
+    "build:self": "napi build --platform --release --esm --manifest-path rust/Cargo.toml --output-dir build/napi --dts ../../index.d.ts",
     "build:watch": "nodemon -x 'pnpm build:self' -w rust -w test -e rs",
     "install:rust-addon": "cargo fetch --locked --manifest-path rust/Cargo.toml",
     "lint": "pnpm -w vx-task lint $npm_package_name",
