@@ -7,6 +7,7 @@ import type { Tabulation } from '@votingworks/types';
 import { screen, within } from '@testing-library/react';
 import { render } from '../../test/react_testing_library.tsx';
 import { VoterTurnoutReport } from './voter_turnout_report.tsx';
+import { CERTIFICATION_SIGNATURES_LABEL } from './certification_signatures.tsx';
 
 const electionDefinition = readElectionTwoPartyPrimaryDefinition();
 
@@ -231,3 +232,31 @@ test('renders test mode banner when isTest is true', () => {
 
   screen.getByText('Test Report');
 });
+
+test.each([
+  { includeSignatureLines: false, expectedCount: 0 },
+  { includeSignatureLines: true, expectedCount: 1 },
+])(
+  'signature lines when includeSignatureLines is $includeSignatureLines',
+  ({ includeSignatureLines, expectedCount }) => {
+    render(
+      <VoterTurnoutReport
+        electionDefinition={electionDefinition}
+        electionPackageHash={ELECTION_PACKAGE_HASH}
+        isOfficial={false}
+        isTest={false}
+        cardCountsList={[]}
+        registeredVoterCounts={{
+          'precinct-1': { total: 100 },
+          'precinct-2': { total: 200 },
+        }}
+        generatedAtTime={GENERATED_AT}
+        includeSignatureLines={includeSignatureLines}
+      />
+    );
+
+    expect(screen.queryAllByText(CERTIFICATION_SIGNATURES_LABEL)).toHaveLength(
+      expectedCount
+    );
+  }
+);

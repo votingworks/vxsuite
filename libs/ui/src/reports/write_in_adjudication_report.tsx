@@ -23,6 +23,7 @@ import {
   TestModeReportBanner,
 } from './report_header.tsx';
 import { ReportGeneratedMetadata } from './report_generated_metadata.tsx';
+import { CertificationSignatures } from './certification_signatures.tsx';
 
 function getEmptyContestWriteInSummary(
   contest: Contest
@@ -44,6 +45,7 @@ export interface WriteInAdjudicationReportProps {
   isOfficial: boolean;
   isTest: boolean;
   showZeroTallyCandidates?: boolean;
+  includeSignatureLines?: boolean;
 }
 
 export function WriteInAdjudicationReport({
@@ -54,6 +56,7 @@ export function WriteInAdjudicationReport({
   isOfficial,
   isTest,
   showZeroTallyCandidates,
+  includeSignatureLines,
 }: WriteInAdjudicationReportProps): JSX.Element {
   const { election } = electionDefinition;
   const allWriteInContests = election.contests.filter(
@@ -103,6 +106,7 @@ export function WriteInAdjudicationReport({
                   electionDefinition={electionDefinition}
                   electionPackageHash={electionPackageHash}
                 />
+                {includeSignatureLines && <CertificationSignatures />}
               </ReportHeader>
               <TallyReportColumns>
                 {partyWriteInContests.map((contest) => (

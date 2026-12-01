@@ -8,6 +8,7 @@ import { hasTextAcrossElements } from '@votingworks/test-utils';
 import { formatElectionHashes } from '@votingworks/types';
 import { render, screen, within } from '../../test/react_testing_library.tsx';
 import { WriteInAdjudicationReport } from './write_in_adjudication_report.tsx';
+import { CERTIFICATION_SIGNATURES_LABEL } from './certification_signatures.tsx';
 
 const electionTwoPartyPrimaryDefinition =
   readElectionTwoPartyPrimaryDefinition();
@@ -215,3 +216,25 @@ test('general', () => {
     );
   }
 });
+
+test.each([false, true])(
+  'signature lines in each section when includeSignatureLines is %s',
+  (includeSignatureLines) => {
+    render(
+      <WriteInAdjudicationReport
+        electionDefinition={electionTwoPartyPrimaryDefinition}
+        electionPackageHash="test-election-package-hash"
+        electionWriteInSummary={{ contestWriteInSummaries: {} }}
+        isOfficial={false}
+        isTest={false}
+        generatedAtTime={new Date('2020-10-01')}
+        includeSignatureLines={includeSignatureLines}
+      />
+    );
+
+    const sectionCount = screen.getAllByTestId(/write-in-tally-report-/).length;
+    expect(screen.queryAllByText(CERTIFICATION_SIGNATURES_LABEL)).toHaveLength(
+      includeSignatureLines ? sectionCount : 0
+    );
+  }
+);

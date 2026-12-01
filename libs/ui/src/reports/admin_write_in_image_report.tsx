@@ -23,6 +23,7 @@ import {
   ReportTitle,
 } from './report_header.tsx';
 import { ReportGeneratedMetadata } from './report_generated_metadata.tsx';
+import { CertificationSignatures } from './certification_signatures.tsx';
 import { prefixedTitle } from './utils.ts';
 import type { WriteInEntry } from './precinct_scanner_write_in_image_report.tsx';
 import { Icons } from '../icons.tsx';
@@ -84,6 +85,7 @@ export interface AdminWriteInImageReportProps {
   generatedAtTime: Date;
   contestWriteInsById: Map<ContestId, AdminContestWriteIns>;
   qualifiedWriteInsEnabled: boolean;
+  includeSignatureLines?: boolean;
 }
 
 export function AdminWriteInImageReport({
@@ -93,6 +95,7 @@ export function AdminWriteInImageReport({
   generatedAtTime,
   contestWriteInsById,
   qualifiedWriteInsEnabled,
+  includeSignatureLines,
 }: AdminWriteInImageReportProps): JSX.Element {
   const { election } = electionDefinition;
   const allWriteInContests = election.contests.filter(
@@ -115,6 +118,7 @@ export function AdminWriteInImageReport({
               electionDefinition={electionDefinition}
               electionPackageHash={electionPackageHash}
             />
+            {includeSignatureLines && <CertificationSignatures />}
           </ReportHeader>
           {allWriteInContests.map((contest) => {
             const { candidateGroups, unadjudicatedWriteIns } = assertDefined(

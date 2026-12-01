@@ -65,11 +65,13 @@ export function SignatureX(): JSX.Element {
   );
 }
 
+export const CERTIFICATION_SIGNATURES_LABEL = 'Certification Signatures:';
+
 export function CertificationSignatures(): JSX.Element {
   return (
     <CertificationSignaturesContainer>
       <p>
-        <Font weight="bold">Certification Signatures:</Font> We, the
+        <Font weight="bold">{CERTIFICATION_SIGNATURES_LABEL}</Font> We, the
         undersigned, do hereby certify the election was conducted in accordance
         with the laws of the state.
       </p>

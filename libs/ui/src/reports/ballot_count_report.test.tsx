@@ -18,6 +18,7 @@ import {
   FILLER_COLUMNS,
 } from './ballot_count_report.tsx';
 import { mockScannerBatches } from '../../test/fixtures.ts';
+import { CERTIFICATION_SIGNATURES_LABEL } from './certification_signatures.tsx';
 
 const electionTwoPartyPrimaryDefinition =
   readElectionTwoPartyPrimaryDefinition();
@@ -690,3 +691,30 @@ test('shows reporting status groups', () => {
   expect(rows).toEqual(expectedRows);
   expect(footer).toEqual(expectedFooter);
 });
+
+test.each([
+  { includeSignatureLines: false, expectedCount: 0 },
+  { includeSignatureLines: true, expectedCount: 1 },
+])(
+  'signature lines when includeSignatureLines is $includeSignatureLines',
+  ({ includeSignatureLines, expectedCount }) => {
+    render(
+      <BallotCountReport
+        title="Full Election Ballot Count Report"
+        isOfficial={false}
+        isTest={false}
+        electionDefinition={electionTwoPartyPrimaryDefinition}
+        electionPackageHash="test-election-package-hash"
+        scannerBatches={mockScannerBatches}
+        groupBy={{}}
+        maxSheetsPerBallot={0}
+        cardCountsList={[cc(10, undefined, 15)]}
+        includeSignatureLines={includeSignatureLines}
+      />
+    );
+
+    expect(screen.queryAllByText(CERTIFICATION_SIGNATURES_LABEL)).toHaveLength(
+      expectedCount
+    );
+  }
+);
