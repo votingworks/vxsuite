@@ -45,7 +45,6 @@
     "@votingworks/coverage-check": "workspace:*",
     "@votingworks/fixtures": "workspace:*",
     "@votingworks/test-utils": "workspace:*",
-    "esbuild": "0.28.1",
     "eslint-plugin-vx": "workspace:*",
     "sort-package-json": "^1.50.0",
     "vitest": "5.0.2"

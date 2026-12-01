@@ -46,7 +46,7 @@ Each app typically has `frontend/`, `backend/`, and optionally
 - **Backend:** Express 4, better-sqlite3, zod for validation
 - **API Layer:** @votingworks/grout (custom type-safe RPC)
 - **Package Manager:** pnpm v12 (workspaces)
-- **Build:** tsc (TypeScript 7 native compiler), esbuild, Vite (frontends)
+- **Build:** tsc (TypeScript 7 native compiler), Vite (frontends)
 - **Node:** 24.22.3
 - **Rust:** Used in performance-critical libs (ballot-interpreter, pdi-scanner,
   logging)

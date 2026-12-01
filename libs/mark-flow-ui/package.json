@@ -57,7 +57,6 @@
     "@votingworks/monorepo-utils": "workspace:*",
     "@votingworks/test-utils": "workspace:*",
     "assert": "^2.0.0",
-    "esbuild": "0.28.1",
     "eslint-plugin-vx": "workspace:*",
     "events": "3.3.0",
     "history": "4.10.1",
