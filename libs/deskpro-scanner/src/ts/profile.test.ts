@@ -37,3 +37,16 @@ test('the shipped profile reports errors to the host', () => {
   const interfacing = profile[11] as Value[];
   expect(interfacing[2]).toEqual('0');
 });
+
+test('the shipped profile reads no barcodes or patch codes', () => {
+  const [, profile] = parseTuple(
+    `(${readFileSync(VX_PROFILE_PATH, 'utf8').trim()})`
+  ) as [string, Value[]];
+  const scanner = profile[8] as Value[];
+  const BARCODE_READ_ON = 43;
+  const BARCODE_2D_READ_ON = 85;
+  const TRACKS_PATCH_INPUT = 34;
+  expect(scanner[BARCODE_READ_ON]).toEqual('0');
+  expect(scanner[BARCODE_2D_READ_ON]).toEqual('0');
+  expect(scanner[TRACKS_PATCH_INPUT]).toEqual('0');
+});
