@@ -147,6 +147,55 @@ test('parsing validates precinct references', () => {
   ).toMatchSnapshot();
 });
 
+test('parsing validates precinct and split district references', () => {
+  function electionWithExtraPrecincts(precincts: unknown[]): unknown {
+    return {
+      ...electionGeneral,
+      precincts: [...electionGeneral.precincts, ...precincts],
+    };
+  }
+
+  t.safeParseVxfElection(
+    electionWithExtraPrecincts([
+      { id: 'P2', name: 'PRECINCT 2', districtIds: ['D'] },
+      {
+        id: 'P3',
+        name: 'PRECINCT 3',
+        splits: [{ id: 'S1', name: 'Split 1', districtIds: ['D'] }],
+      },
+    ])
+  ).unsafeUnwrap();
+
+  expect(
+    t
+      .safeParseVxfElection(
+        electionWithExtraPrecincts([
+          { id: 'P2', name: 'PRECINCT 2', districtIds: ['D', 'X'] },
+          {
+            id: 'P3',
+            name: 'PRECINCT 3',
+            splits: [
+              { id: 'S1', name: 'Split 1', districtIds: ['D'] },
+              { id: 'S2', name: 'Split 2', districtIds: ['Y'] },
+            ],
+          },
+        ])
+      )
+      .unsafeUnwrapErr().issues
+  ).toEqual([
+    expect.objectContaining({
+      path: ['precincts', 1, 'districtIds', 1],
+      message:
+        "Precinct 'P2' has district 'X', but no such district is defined.",
+    }),
+    expect.objectContaining({
+      path: ['precincts', 2, 'splits', 1, 'districtIds', 0],
+      message:
+        "Split 'S2' of precinct 'P3' has district 'Y', but no such district is defined.",
+    }),
+  ]);
+});
+
 test('parsing validates that ballot style districts match precinct districts', () => {
   const districts = [
     { id: 'D', name: 'District' },
@@ -380,6 +429,40 @@ test('parsing validates contest party references', () => {
   ).toMatchSnapshot();
 });
 
+test('parsing validates straight-party contest party references', () => {
+  function electionWithStraightPartyOptions(optionIds: string[]): unknown {
+    return {
+      ...electionGeneral,
+      contests: [
+        ...electionGeneral.contests,
+        {
+          id: 'SP',
+          type: 'straight-party',
+          title: 'Straight Party',
+          districtId: 'D',
+          optionIds,
+        },
+      ],
+    };
+  }
+
+  t.safeParseVxfElection(
+    electionWithStraightPartyOptions(['PARTY'])
+  ).unsafeUnwrap();
+
+  expect(
+    t
+      .safeParseVxfElection(electionWithStraightPartyOptions(['PARTY', 'NOPE']))
+      .unsafeUnwrapErr().issues
+  ).toEqual([
+    expect.objectContaining({
+      path: ['contests', 2, 'optionIds', 1],
+      message:
+        "Straight-party contest 'SP' has party 'NOPE', but no such party is defined. Parties defined: [PARTY].",
+    }),
+  ]);
+});
+
 test('parsing validates candidate party references', () => {
   const contest = electionGeneral.contests.find(
     ({ id }) => id === 'CC'
@@ -475,88 +558,118 @@ test('validates uniqueness of candidate ids within a contest', () => {
   ).toMatchSnapshot();
 });
 
+test('validates uniqueness of candidate ids across contests', () => {
+  const contest = electionGeneral.contests[0] as t.CandidateContest;
+  function electionWithSecondContestCandidates(
+    candidates: t.Candidate[]
+  ): unknown {
+    return {
+      ...electionGeneral,
+      contests: [contest, { ...contest, id: 'CC2', candidates }],
+    };
+  }
+
+  t.safeParseVxfElection(
+    electionWithSecondContestCandidates([{ id: 'C2', name: 'C2' }])
+  ).unsafeUnwrap();
+
+  expect(
+    t
+      .safeParseVxfElection(
+        electionWithSecondContestCandidates([
+          { id: 'C2', name: 'C2' },
+          { id: 'C', name: 'C' },
+        ])
+      )
+      .unsafeUnwrapErr().issues
+  ).toEqual([
+    expect.objectContaining({
+      path: ['contests', 1, 'candidates', 1, 'id'],
+      message:
+        "Candidate 'C' in contest 'CC2' is also in contest 'CC'. Candidate IDs must be unique across contests.",
+    }),
+  ]);
+});
+
+test('validates uniqueness of precinct split ids', () => {
+  function electionWithSecondPrecinctSplitIds(splitIds: string[]): unknown {
+    return {
+      ...electionGeneral,
+      precincts: [
+        {
+          id: 'P',
+          name: 'PRECINCT',
+          splits: [
+            { id: 'S1', name: 'Split 1', districtIds: ['D'] },
+            { id: 'S2', name: 'Split 2', districtIds: ['D'] },
+          ],
+        },
+        {
+          id: 'P2',
+          name: 'PRECINCT 2',
+          splits: splitIds.map((id) => ({
+            id,
+            name: id,
+            districtIds: ['D'],
+          })),
+        },
+      ],
+    };
+  }
+
+  t.safeParseVxfElection(
+    electionWithSecondPrecinctSplitIds(['S3', 'S4'])
+  ).unsafeUnwrap();
+
+  expect(
+    t
+      .safeParseVxfElection(
+        electionWithSecondPrecinctSplitIds(['S3', 'S2', 'S3'])
+      )
+      .unsafeUnwrapErr().issues
+  ).toEqual([
+    expect.objectContaining({
+      path: ['precincts', 1, 'splits', 1, 'id'],
+      message:
+        "Split 'S2' in precinct 'P2' is also in precinct 'P'. Split IDs must be unique across precincts.",
+    }),
+    expect.objectContaining({
+      path: ['precincts', 1, 'splits', 2, 'id'],
+      message: "Duplicate split 'S3' found in precinct 'P2'.",
+    }),
+  ]);
+});
+
 test('safeParseElection error result', () => {
   expect(t.safeParseElection('').err()).toBeDefined();
 });
 
-test('specifying write-in candidates', () => {
-  const candidateContest: t.CandidateContest = {
-    id: 'CC',
-    type: 'candidate',
-    title: 'CC',
-    districtId: unsafeParse(t.DistrictIdSchema, 'D'),
-    allowWriteIns: true,
-    seats: 1,
-    candidates: [
-      {
-        id: 'C',
-        name: 'C',
-      },
-      {
-        id: 'write-in-0',
-        name: 'W',
-        isWriteIn: true,
-      },
-    ],
-  };
+test('write-in candidates may not be listed in a contest', () => {
+  for (const allowWriteIns of [true, false]) {
+    const candidateContest: t.CandidateContest = {
+      id: 'CC',
+      type: 'candidate',
+      title: 'CC',
+      districtId: unsafeParse(t.DistrictIdSchema, 'D'),
+      allowWriteIns,
+      seats: 1,
+      candidates: [
+        { id: 'C', name: 'C' },
+        { id: 'write-in-0', name: 'W', isWriteIn: true },
+      ],
+    };
 
-  unsafeParse(t.CandidateContestSchema, candidateContest);
-});
-
-test('specifying all write-in candidates is required if any are specified', () => {
-  const candidateContest: t.CandidateContest = {
-    id: 'CC',
-    type: 'candidate',
-    title: 'CC',
-    districtId: unsafeParse(t.DistrictIdSchema, 'D'),
-    allowWriteIns: true,
-    seats: 2,
-    candidates: [
-      {
-        id: 'C',
-        name: 'C',
-      },
-      {
-        id: 'write-in-0',
-        name: 'W',
-        isWriteIn: true,
-      },
-    ],
-  };
-
-  expect(
-    safeParse(t.CandidateContestSchema, candidateContest).unsafeUnwrapErr()
-      .issues[0]!.message
-  ).toEqual(
-    'Contest has 1 write-in candidate(s), but 2 seat(s) are available.'
-  );
-});
-
-test('no write-in candidates may be specified if write-ins are not allowed', () => {
-  const candidateContest: t.CandidateContest = {
-    id: 'CC',
-    type: 'candidate',
-    title: 'CC',
-    districtId: unsafeParse(t.DistrictIdSchema, 'D'),
-    allowWriteIns: false,
-    seats: 1,
-    candidates: [
-      {
-        id: 'C',
-        name: 'C',
-      },
-      {
-        id: 'write-in-0',
-        name: 'W',
-        isWriteIn: true,
-      },
-    ],
-  };
-
-  expect(
-    safeParse(t.CandidateContestSchema, candidateContest).unsafeUnwrapErr()
-      .issues[0]!.message
-  ).toEqual(`Contest 'CC' does not allow write-ins.`);
+    expect(
+      safeParse(t.CandidateContestSchema, candidateContest).unsafeUnwrapErr()
+        .issues
+    ).toEqual([
+      expect.objectContaining({
+        path: ['candidates', 1, 'isWriteIn'],
+        message:
+          "Contest 'CC' lists write-in candidate 'write-in-0'. Write-ins must be enabled with allowWriteIns instead.",
+      }),
+    ]);
+  }
 });
 
 test('a contest must have at least one candidate option if write-ins are not allowed', () => {

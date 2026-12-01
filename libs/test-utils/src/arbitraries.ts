@@ -388,6 +388,13 @@ export function arbitraryContests({
           contest.type === 'yesno' ? [...contest.options] : []
         )
       )
+    )
+    .filter((contests) =>
+      hasUniqueIds(
+        contests.flatMap((contest) =>
+          contest.type === 'candidate' ? [...contest.candidates] : []
+        )
+      )
     );
 }
 

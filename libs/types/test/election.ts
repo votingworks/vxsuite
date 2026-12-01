@@ -172,6 +172,10 @@ export const primaryElection: Election = {
         ...c,
         id: `${c.id}D`,
         partyId: democraticPartyId,
+        candidates: c.candidates.map((candidate) => ({
+          ...candidate,
+          id: `${candidate.id}D`,
+        })),
       })),
     ...election.contests
       .filter((contest) => contest.type === 'candidate')
@@ -179,6 +183,10 @@ export const primaryElection: Election = {
         ...c,
         id: `${c.id}R`,
         partyId: republicanPartyId,
+        candidates: c.candidates.map((candidate) => ({
+          ...candidate,
+          id: `${candidate.id}R`,
+        })),
       })),
     ...election.contests.filter((contest) => contest.type !== 'candidate'),
   ],
@@ -203,6 +211,10 @@ export const primaryElection: Election = {
       ballotStyleId: {
         '1D': '1D',
         '1R': '1R',
+      },
+      candidateName: {
+        CD: 'CANDIDATE',
+        CR: 'CANDIDATE',
       },
       contestTitle: {
         CCD: 'TITLE',

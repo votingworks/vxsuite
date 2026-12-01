@@ -202,35 +202,21 @@ export const CandidateContestSchema: z.ZodSchema<CandidateContest> =
       });
     }
 
-    if (!contest.allowWriteIns) {
-      if (contest.candidates.length === 0) {
+    if (!contest.allowWriteIns && contest.candidates.length === 0) {
+      ctx.issues.push({
+        code: 'custom',
+        path: ['candidates'],
+        message: 'Contest must have at least one candidate or allow write-ins.',
+        input: contest,
+      });
+    }
+
+    for (const [index, candidate] of contest.candidates.entries()) {
+      if (candidate.isWriteIn) {
         ctx.issues.push({
           code: 'custom',
-          path: ['candidates'],
-          message:
-            'Contest must have at least one candidate or allow write-ins.',
-          input: contest,
-        });
-      }
-      for (const [index, candidate] of contest.candidates.entries()) {
-        if (candidate.isWriteIn) {
-          ctx.issues.push({
-            code: 'custom',
-            path: ['candidates', index, 'isWriteIn'],
-            message: `Contest '${contest.id}' does not allow write-ins.`,
-            input: contest,
-          });
-        }
-      }
-    } else {
-      const writeInsCount = contest.candidates.filter(
-        (c) => c.isWriteIn
-      ).length;
-      if (writeInsCount > 0 && writeInsCount !== contest.seats) {
-        ctx.issues.push({
-          code: 'custom',
-          path: ['candidates'],
-          message: `Contest has ${writeInsCount} write-in candidate(s), but ${contest.seats} seat(s) are available.`,
+          path: ['candidates', index, 'isWriteIn'],
+          message: `Contest '${contest.id}' lists write-in candidate '${candidate.id}'. Write-ins must be enabled with allowWriteIns instead.`,
           input: contest,
         });
       }
@@ -309,6 +295,23 @@ export const ContestsSchema = z.array(ContestSchema).check((ctx) => {
       message: `Duplicate yes/no contest option '${id}' found.`,
       input: contests,
     });
+  }
+  const contestIdByCandidateId = new Map<CandidateId, ContestId>();
+  for (const [contestIndex, contest] of contests.entries()) {
+    if (contest.type !== 'candidate') continue;
+    for (const [candidateIndex, candidate] of contest.candidates.entries()) {
+      const otherContestId = contestIdByCandidateId.get(candidate.id);
+      if (otherContestId === undefined) {
+        contestIdByCandidateId.set(candidate.id, contest.id);
+      } else if (otherContestId !== contest.id) {
+        ctx.issues.push({
+          code: 'custom',
+          path: [contestIndex, 'candidates', candidateIndex, 'id'],
+          message: `Candidate '${candidate.id}' in contest '${contest.id}' is also in contest '${otherContestId}'. Candidate IDs must be unique across contests.`,
+          input: contests,
+        });
+      }
+    }
   }
 });
 
@@ -406,6 +409,26 @@ export const PrecinctsSchema = z
         message: `Duplicate precinct '${id}' found.`,
         input: precincts,
       });
+    }
+    const precinctIdBySplitId = new Map<PrecinctSplitId, PrecinctId>();
+    for (const [precinctIndex, precinct] of precincts.entries()) {
+      if (!hasSplits(precinct)) continue;
+      for (const [splitIndex, split] of precinct.splits.entries()) {
+        const otherPrecinctId = precinctIdBySplitId.get(split.id);
+        if (otherPrecinctId === undefined) {
+          precinctIdBySplitId.set(split.id, precinct.id);
+        } else {
+          ctx.issues.push({
+            code: 'custom',
+            path: [precinctIndex, 'splits', splitIndex, 'id'],
+            message:
+              otherPrecinctId === precinct.id
+                ? `Duplicate split '${split.id}' found in precinct '${precinct.id}'.`
+                : `Split '${split.id}' in precinct '${precinct.id}' is also in precinct '${otherPrecinctId}'. Split IDs must be unique across precincts.`,
+            input: precincts,
+          });
+        }
+      }
     }
   });
 
@@ -865,6 +888,34 @@ export const ElectionSchema = z
       }
     }
 
+    for (const [precinctIndex, precinct] of election.precincts.entries()) {
+      const precinctOrSplits = hasSplits(precinct)
+        ? precinct.splits.map((split, splitIndex) => ({
+            label: `Split '${split.id}' of precinct '${precinct.id}'`,
+            path: ['precincts', precinctIndex, 'splits', splitIndex],
+            districtIds: split.districtIds,
+          }))
+        : [
+            {
+              label: `Precinct '${precinct.id}'`,
+              path: ['precincts', precinctIndex],
+              districtIds: precinct.districtIds,
+            },
+          ];
+      for (const { label, path, districtIds } of precinctOrSplits) {
+        for (const [districtIndex, districtId] of districtIds.entries()) {
+          if (!definedDistrictIds.has(districtId)) {
+            ctx.issues.push({
+              code: 'custom',
+              path: [...path, 'districtIds', districtIndex],
+              message: `${label} has district '${districtId}', but no such district is defined.`,
+              input: election,
+            });
+          }
+        }
+      }
+    }
+
     for (const [
       ballotStyleIndex,
       { id, districts, precincts },
@@ -1058,6 +1109,19 @@ export const ElectionSchema = z
               });
             }
             seenParties.push(partyId);
+          }
+        }
+      } else if (contest.type === 'straight-party') {
+        for (const [optionIndex, partyId] of contest.optionIds.entries()) {
+          if (!definedPartyIds.has(partyId)) {
+            ctx.issues.push({
+              code: 'custom',
+              path: ['contests', contestIndex, 'optionIds', optionIndex],
+              message: `Straight-party contest '${contest.id}' has party '${partyId}', but no such party is defined. Parties defined: [${election.parties
+                .map(({ id }) => id)
+                .join(', ')}].`,
+              input: election,
+            });
           }
         }
       }
