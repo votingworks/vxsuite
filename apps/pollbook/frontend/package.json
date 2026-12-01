@@ -55,7 +55,7 @@
     "chartjs-plugin-datalabels": "^2.2.0",
     "date-fns": "^4.1.0",
     "history": "4.10.1",
-    "http-proxy-middleware": "3.0.7",
+    "http-proxy-middleware": "3.0.11",
     "lodash.debounce": "^4.0.8",
     "luxon": "^3.0.0",
     "path": "^0.12.7",
