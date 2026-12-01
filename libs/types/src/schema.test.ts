@@ -429,6 +429,40 @@ test('parsing validates contest party references', () => {
   ).toMatchSnapshot();
 });
 
+test('parsing validates straight-party contest party references', () => {
+  function electionWithStraightPartyOptions(optionIds: string[]): unknown {
+    return {
+      ...electionGeneral,
+      contests: [
+        ...electionGeneral.contests,
+        {
+          id: 'SP',
+          type: 'straight-party',
+          title: 'Straight Party',
+          districtId: 'D',
+          optionIds,
+        },
+      ],
+    };
+  }
+
+  t.safeParseVxfElection(
+    electionWithStraightPartyOptions(['PARTY'])
+  ).unsafeUnwrap();
+
+  expect(
+    t
+      .safeParseVxfElection(electionWithStraightPartyOptions(['PARTY', 'NOPE']))
+      .unsafeUnwrapErr().issues
+  ).toEqual([
+    expect.objectContaining({
+      path: ['contests', 2, 'optionIds', 1],
+      message:
+        "Straight-party contest 'SP' has party 'NOPE', but no such party is defined. Parties defined: [PARTY].",
+    }),
+  ]);
+});
+
 test('parsing validates candidate party references', () => {
   const contest = electionGeneral.contests.find(
     ({ id }) => id === 'CC'

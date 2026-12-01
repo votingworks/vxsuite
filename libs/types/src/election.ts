@@ -1111,6 +1111,19 @@ export const ElectionSchema = z
             seenParties.push(partyId);
           }
         }
+      } else if (contest.type === 'straight-party') {
+        for (const [optionIndex, partyId] of contest.optionIds.entries()) {
+          if (!definedPartyIds.has(partyId)) {
+            ctx.issues.push({
+              code: 'custom',
+              path: ['contests', contestIndex, 'optionIds', optionIndex],
+              message: `Straight-party contest '${contest.id}' has party '${partyId}', but no such party is defined. Parties defined: [${election.parties
+                .map(({ id }) => id)
+                .join(', ')}].`,
+              input: election,
+            });
+          }
+        }
       }
     }
 
