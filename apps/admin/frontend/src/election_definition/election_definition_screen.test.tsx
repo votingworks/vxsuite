@@ -1390,7 +1390,7 @@ test('Create Election From Existing… creates an election from a file and opens
       .resolves(null);
     await userEvent.click(screen.getButton('Create Election From Existing…'));
     const modal = await screen.findByRole('alertdialog');
-    within(modal).getByText('Unable to Clone Election');
+    within(modal).getByText('Unable to Create Election');
     within(modal).getByText(message);
     await userEvent.click(within(modal).getButton('Close'));
     expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument();

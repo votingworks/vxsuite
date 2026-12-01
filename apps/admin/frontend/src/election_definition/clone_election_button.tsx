@@ -62,7 +62,7 @@ export function CloneElectionButton({
       </Button>
       {errorMessage && (
         <Modal
-          title="Unable to Clone Election"
+          title="Unable to Create Election"
           content={<P>{errorMessage}</P>}
           actions={<Button onPress={cloneMutation.reset}>Close</Button>}
           onOverlayClick={cloneMutation.reset}
