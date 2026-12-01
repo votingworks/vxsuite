@@ -140,6 +140,7 @@ export function stateDefaultSystemSettings(
 
         allowOfficialBallotsInTestMode: true,
         bmdPrintMode: 'bubble_ballot',
+        includeSignatureLinesOnVxAdminReports: true,
       };
     default:
       throwIllegalValue(stateCode);

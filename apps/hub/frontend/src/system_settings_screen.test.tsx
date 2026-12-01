@@ -723,7 +723,7 @@ test('all controls are disabled until clicking "Edit"', async () => {
   const allCheckboxes = document.body.querySelectorAll('[role=checkbox]');
   const allControls = [...allTextBoxes, ...allCheckboxes];
 
-  expect(allControls).toHaveLength(51);
+  expect(allControls).toHaveLength(52);
 
   for (const control of allControls) {
     expect(control).toBeDisabled();
@@ -949,6 +949,14 @@ test.each<{
     checkboxLabel: 'Enable Poll Worker Role on VxCentralScan',
     isCheckboxExpected: true,
     expectedSavedSystemSettings: { centralScanEnablePollWorkerRole: true },
+  },
+  {
+    userFeatures: {},
+    checkboxLabel: 'Include Signature Lines on VxAdmin Reports',
+    isCheckboxExpected: true,
+    expectedSavedSystemSettings: {
+      includeSignatureLinesOnVxAdminReports: true,
+    },
   },
   {
     userFeatures: {},

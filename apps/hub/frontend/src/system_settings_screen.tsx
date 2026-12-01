@@ -825,6 +825,12 @@ export function SystemSettingsForm({
               setting="centralScanEnablePollWorkerRole"
               omitWhenUnchecked
             />
+            <SystemSettingsCheckbox
+              {...checkboxProps}
+              label="Include Signature Lines on VxAdmin Reports"
+              setting="includeSignatureLinesOnVxAdminReports"
+              omitWhenUnchecked
+            />
           </Column>
         </Card>
         {features.UNDOCUMENTED_SYSTEM_SETTINGS && (
