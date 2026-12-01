@@ -1,4 +1,3 @@
-import styled from 'styled-components';
 import {
   Button,
   H1,
@@ -6,6 +5,7 @@ import {
   MainContent,
   type StyledButtonProps,
   Table,
+  styled,
 } from '@votingworks/ui';
 import { format } from '@votingworks/utils';
 import { throwIllegalValue } from '@votingworks/basics';

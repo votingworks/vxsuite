@@ -1,5 +1,5 @@
 import React from 'react';
-import { useTheme } from 'styled-components';
+import { styled } from '@votingworks/ui';
 
 import { isTouchSizeMode } from '@votingworks/types';
 import { assert } from '@votingworks/basics';
@@ -13,7 +13,7 @@ export function useLayoutConfig(props: MisvoteWarningsProps): Layout {
     overvoteContests,
     partiallyVotedContests,
   } = props;
-  const { sizeMode } = useTheme();
+  const { sizeMode } = styled.useTheme();
   assert(isTouchSizeMode(sizeMode));
   const config = CONFIG[sizeMode];
 

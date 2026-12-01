@@ -1,4 +1,4 @@
-import { styled } from '../styled.ts';
+import { styled } from '@votingworks/ui';
 
 /**
  * Overlay for ballots to make it clear they are not final.

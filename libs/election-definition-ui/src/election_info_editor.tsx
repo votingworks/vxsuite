@@ -1,6 +1,13 @@
 import React, { useState } from 'react';
 import { Route, useHistory } from 'react-router-dom';
-import styled from 'styled-components';
+import {
+  Button,
+  Callout,
+  CheckboxGroup,
+  DesktopPalette,
+  SegmentedButton,
+  styled,
+} from '@votingworks/ui';
 import { DateWithoutTime, throwIllegalValue } from '@votingworks/basics';
 import type {
   ElectionInfo,
@@ -11,13 +18,6 @@ import {
   ElectionStringKey,
   LanguageCode,
 } from '@votingworks/types';
-import {
-  Button,
-  Callout,
-  CheckboxGroup,
-  DesktopPalette,
-  SegmentedButton,
-} from '@votingworks/ui';
 import {
   type AudioPanelRoutes,
   useAudioPanelRoutes,

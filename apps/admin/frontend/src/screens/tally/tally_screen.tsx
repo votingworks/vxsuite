@@ -9,9 +9,9 @@ import {
   DesktopPalette,
   Font,
   Card,
+  styled,
 } from '@votingworks/ui';
 import { Redirect, Route, Switch } from 'react-router-dom';
-import styled, { css } from 'styled-components';
 import { isCombinedBallotPrimary } from '@votingworks/types';
 import { AppContext } from '../../contexts/app_context.ts';
 import { NavScreenLite } from '../../components/navigation_screen.tsx';
@@ -29,7 +29,7 @@ const Container = styled.div`
   height: 100%;
 `;
 
-const BODY_WITH_BANNER_CSS = css`
+const BODY_WITH_BANNER_CSS = styled.css`
   grid-template-rows: min-content 1fr;
 `;
 

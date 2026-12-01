@@ -1,5 +1,4 @@
 // @coverage-defer-file
-import styled from 'styled-components';
 import {
   ElectionInfoBar,
   Font,
@@ -8,6 +7,7 @@ import {
   InsertCardImage,
   Main,
   Screen,
+  styled,
 } from '@votingworks/ui';
 import {
   getElectionRecord,

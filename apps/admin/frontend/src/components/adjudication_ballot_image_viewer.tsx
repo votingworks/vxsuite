@@ -4,8 +4,8 @@ import {
   type BallotImageHighlight,
   Button,
   Callout,
+  styled,
 } from '@votingworks/ui';
-import styled from 'styled-components';
 import type { Rect } from '@votingworks/types';
 
 const VIEWPORT_WIDTH_PX = 1920;

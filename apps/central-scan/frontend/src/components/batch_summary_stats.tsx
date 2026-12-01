@@ -1,5 +1,4 @@
-import { Card } from '@votingworks/ui';
-import styled from 'styled-components';
+import { Card, styled } from '@votingworks/ui';
 import { iter } from '@votingworks/basics';
 import type { ScanStatus } from '@votingworks/central-scan-backend';
 import { format } from '@votingworks/utils';

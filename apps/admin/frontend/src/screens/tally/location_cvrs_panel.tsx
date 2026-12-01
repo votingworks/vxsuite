@@ -1,6 +1,4 @@
 import React from 'react';
-import styled, { css } from 'styled-components';
-
 import {
   Button,
   Callout,
@@ -8,7 +6,9 @@ import {
   DesktopPalette,
   Font,
   Icons,
+  styled,
 } from '@votingworks/ui';
+
 import { format } from '@votingworks/utils';
 import {
   type Id,
@@ -53,7 +53,7 @@ const Container = styled.div`
    current jsdom version. */
 const CONTENT_STARTING_STYLE =
   process.env.NODE_ENV !== 'test' &&
-  css`
+  styled.css`
     /* stylelint-disable-next-line at-rule-no-unknown */
     @starting-style {
       opacity: 0;
@@ -80,7 +80,7 @@ const DetailsBody = styled.ul`
   padding: 0;
 `;
 
-const BOTTOM_BORDER_SEPARATOR = css`
+const BOTTOM_BORDER_SEPARATOR = styled.css`
   border-bottom: 1px dashed ${DesktopPalette.Gray40};
 `;
 

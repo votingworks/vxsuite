@@ -1,5 +1,4 @@
-import styled from 'styled-components';
-import { Card, H3, Icons } from '@votingworks/ui';
+import { Card, H3, Icons, styled } from '@votingworks/ui';
 import { format } from '@votingworks/utils';
 import type { BackupDetails } from '@votingworks/admin-backend';
 

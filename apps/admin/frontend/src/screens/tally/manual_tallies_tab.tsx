@@ -1,7 +1,5 @@
 import { assert, iter } from '@votingworks/basics';
 import React, { useContext, useMemo, useState } from 'react';
-import styled from 'styled-components';
-
 import {
   Button,
   Table,
@@ -14,7 +12,9 @@ import {
   Card,
   TabPanel,
   Icons,
+  styled,
 } from '@votingworks/ui';
+
 import {
   getBallotStyleGroupsForPrecinctOrSplit,
   getGroupedBallotStyles,

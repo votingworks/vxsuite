@@ -17,8 +17,12 @@ import {
   type PrecinctId,
 } from '@votingworks/types';
 import { format } from '@votingworks/utils';
-import { CandidatePartyList, SignatureLine, SignatureX } from '@votingworks/ui';
-import { styled } from '../styled.ts';
+import {
+  CandidatePartyList,
+  SignatureLine,
+  SignatureX,
+  styled,
+} from '@votingworks/ui';
 import type { RenderDocument, Renderer } from '../renderer.tsx';
 import { BaseStyles } from '../base_styles.tsx';
 import {

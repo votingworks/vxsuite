@@ -1,5 +1,4 @@
-import { Card } from '@votingworks/ui';
-import styled from 'styled-components';
+import { Card, styled } from '@votingworks/ui';
 
 export const OfficialResultsCard = styled(Card).attrs({ color: 'neutral' })`
   margin-bottom: 1rem;

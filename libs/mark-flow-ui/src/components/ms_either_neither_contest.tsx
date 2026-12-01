@@ -1,5 +1,4 @@
 import React, { useEffect, useState } from 'react';
-import styled from 'styled-components';
 import {
   ContestChoiceButton,
   Main,
@@ -9,6 +8,7 @@ import {
   electionStrings,
   AssistiveTechInstructions,
   RichText,
+  styled,
 } from '@votingworks/ui';
 
 import {

@@ -1,5 +1,4 @@
-import { H1, H3, InsertCardImage, Main, Screen } from '@votingworks/ui';
-import styled from 'styled-components';
+import { H1, H3, InsertCardImage, Main, Screen, styled } from '@votingworks/ui';
 import React from 'react';
 import { ElectionInfoBar } from './election_info_bar.tsx';
 import { getElection, getPollbookConfigurationInformation } from './api.ts';

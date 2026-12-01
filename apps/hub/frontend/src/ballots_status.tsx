@@ -1,7 +1,5 @@
 import React, { useState } from 'react';
 import { useParams } from 'react-router-dom';
-import styled from 'styled-components';
-
 import {
   LinkButton,
   P,
@@ -12,6 +10,7 @@ import {
   Callout as CalloutBase,
   type CalloutProps,
   Font,
+  styled,
 } from '@votingworks/ui';
 
 import { getFinalizeBlocker, Row } from '@votingworks/election-definition-ui';

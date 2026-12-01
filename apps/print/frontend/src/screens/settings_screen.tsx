@@ -7,10 +7,10 @@ import {
   SignedHashValidationButton,
   ToggleUsbPortsButton,
   UnconfigureMachineButton,
+  styled,
 } from '@votingworks/ui';
 import React from 'react';
 import { useHistory } from 'react-router-dom';
-import styled from 'styled-components';
 
 import {
   logOut,

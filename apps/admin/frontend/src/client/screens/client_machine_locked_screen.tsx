@@ -1,5 +1,4 @@
 import { useContext } from 'react';
-import styled from 'styled-components';
 import {
   ElectionInfoBar,
   InfoBar,
@@ -8,6 +7,7 @@ import {
   SystemInfo,
   H1,
   H3,
+  styled,
 } from '@votingworks/ui';
 import { AppContext } from '../../contexts/app_context.ts';
 import { getNetworkConnectionStatus } from '../api.ts';

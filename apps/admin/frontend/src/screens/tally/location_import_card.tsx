@@ -1,8 +1,7 @@
 import React from 'react';
-import styled, { css } from 'styled-components';
+import { Font, Icons, styled } from '@votingworks/ui';
 import { DateTime } from 'luxon';
 
-import { Font, Icons } from '@votingworks/ui';
 import {
   type PollingPlaceType,
   pollingPlaceTypeName,
@@ -32,7 +31,7 @@ const ColorText = styled.span<{ color: 'primary' | 'warningAccent' }>`
   font-weight: ${(p) => p.theme.sizes.fontWeight.bold};
 `;
 
-const HEADER_MUTED_CSS = css`
+const HEADER_MUTED_CSS = styled.css`
   color: ${(p) => p.theme.colors.onBackgroundMuted};
 
   ${ColorText} {

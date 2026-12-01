@@ -1,6 +1,3 @@
-import styled, { type DefaultTheme } from 'styled-components';
-
-import type { Contest, SizeMode } from '@votingworks/types';
 import {
   Caption,
   Font,
@@ -8,7 +5,11 @@ import {
   List,
   ListItem,
   electionStrings,
+  styled,
+  type DefaultTheme,
 } from '@votingworks/ui';
+
+import type { Contest, SizeMode } from '@votingworks/types';
 import type React from 'react';
 
 export interface ContestListProps {

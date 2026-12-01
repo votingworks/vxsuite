@@ -5,7 +5,7 @@ import {
   useHistory,
   useParams,
 } from 'react-router-dom';
-import styled from 'styled-components';
+import { DesktopPalette, RouterTabBar, styled } from '@votingworks/ui';
 import {
   ContestsEditor,
   DistrictsEditor,
@@ -15,7 +15,6 @@ import {
   PrecinctsEditor,
 } from '@votingworks/election-definition-ui';
 import type { ElectionId } from '@votingworks/types';
-import { DesktopPalette, RouterTabBar } from '@votingworks/ui';
 import { NavScreenLite } from '../components/navigation_screen.tsx';
 import { routerPaths } from '../router_paths.ts';
 import {

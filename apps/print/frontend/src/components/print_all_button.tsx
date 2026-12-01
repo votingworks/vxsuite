@@ -1,5 +1,4 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import styled from 'styled-components';
 import {
   Button,
   Loading,
@@ -10,6 +9,7 @@ import {
   SegmentedButton,
   getPrintJobDisplayStatus,
   PrintJobFailedModal,
+  styled,
 } from '@votingworks/ui';
 import { BallotType, LanguageCode, type PrintJobId } from '@votingworks/types';
 import { assertDefined, throwIllegalValue } from '@votingworks/basics';

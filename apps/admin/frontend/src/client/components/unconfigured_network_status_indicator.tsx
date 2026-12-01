@@ -1,5 +1,4 @@
-import { Icons } from '@votingworks/ui';
-import styled from 'styled-components';
+import { Icons, styled } from '@votingworks/ui';
 import { throwIllegalValue } from '@votingworks/basics';
 import type { NetworkConnectionStatus } from '@votingworks/admin-backend';
 

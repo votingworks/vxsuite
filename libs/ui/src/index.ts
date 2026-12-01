@@ -136,3 +136,4 @@ export * from './save_readiness_report_button.tsx';
 export * from './tabs.tsx';
 export * from './progress_bar.tsx';
 export * from './number_input.tsx';
+export * from './styled.ts';

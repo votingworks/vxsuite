@@ -7,10 +7,7 @@
 // - Optimized for use on block elements; doesn't handle inline elements without
 //   additional custom styling.
 
-import styled, {
-  css,
-  type FlattenSimpleInterpolation,
-} from 'styled-components';
+import { styled, type FlattenSimpleInterpolation } from '@votingworks/ui';
 
 export interface TooltipProps {
   attachTo?: TooltipAttach;
@@ -23,10 +20,10 @@ export interface TooltipProps {
 export type TooltipAttach = 'bottom' | 'top';
 
 const cssAttach: Record<TooltipAttach, FlattenSimpleInterpolation> = {
-  bottom: css`
+  bottom: styled.css`
     bottom: calc(-100% - 0.25rem);
   `,
-  top: css`
+  top: styled.css`
     bottom: calc(100% + 0.25rem);
   `,
 };
@@ -58,7 +55,7 @@ export const Tooltip = styled.span.attrs({ role: 'tooltip' })<TooltipProps>`
   }
 `;
 
-export const tooltipContainerCss = css`
+export const tooltipContainerCss = styled.css`
   position: relative;
   width: min-content;
 

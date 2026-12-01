@@ -1,8 +1,6 @@
 {
   "extends": "../../tsconfig.shared.json",
   "compilerOptions": {
-    "module": "esnext",
-    "moduleResolution": "bundler",
     "composite": true
   },
   "include": ["src", "test"],

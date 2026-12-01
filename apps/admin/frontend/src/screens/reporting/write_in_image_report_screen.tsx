@@ -1,5 +1,5 @@
 import { useContext, useState } from 'react';
-import { SearchSelect } from '@votingworks/ui';
+import { SearchSelect, styled } from '@votingworks/ui';
 import { assert } from '@votingworks/basics';
 import { isElectionManagerAuth } from '@votingworks/utils';
 import {
@@ -8,7 +8,6 @@ import {
   getContestDistrictName,
   getPartyAbbreviationByPartyId,
 } from '@votingworks/types';
-import styled from 'styled-components';
 import { AppContext } from '../../contexts/app_context.ts';
 import { NavigationScreen } from '../../components/navigation_screen.tsx';
 import {

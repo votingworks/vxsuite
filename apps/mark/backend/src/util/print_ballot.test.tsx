@@ -63,7 +63,12 @@ vi.mock(import('@votingworks/image-utils/pdf'), async (importActual) => ({
   ...(await importActual()),
   getPdfPageCount: vi.fn(),
 }));
-vi.mock('@votingworks/ui');
+vi.mock(import('@votingworks/ui'), async (importActual) => ({
+  ...(await importActual()),
+  BackendLanguageContextProvider: vi.fn(),
+  BmdPaperBallot: vi.fn(),
+  filterVotesForContests: vi.fn(),
+}));
 // Spy on the encoder without changing what it produces: rendered ballots are
 // compared against image snapshots elsewhere in this suite.
 vi.mock(import('@votingworks/ballot-encoder'), async (importActual) => {

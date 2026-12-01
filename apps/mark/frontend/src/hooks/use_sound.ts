@@ -1,5 +1,5 @@
 // @coverage-exclude-file: currently only used in hwta
-import useSoundLib from 'use-sound';
+import { useSound as useSoundLib } from 'use-sound';
 
 export interface SoundOptions {
   /** Volume ratio between 0 and 1. */

@@ -1,5 +1,4 @@
-import { Icons, Button } from '@votingworks/ui';
-import styled from 'styled-components';
+import { Icons, Button, styled } from '@votingworks/ui';
 
 const Container = styled.div`
   display: flex;

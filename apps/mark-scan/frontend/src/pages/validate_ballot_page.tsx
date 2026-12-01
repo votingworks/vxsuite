@@ -1,7 +1,6 @@
 // @coverage-defer-file: placeholder component that will change
 import React from 'react';
 
-import styled from 'styled-components';
 import {
   H1,
   WithScrollButtons,
@@ -12,6 +11,7 @@ import {
   PageNavigationButtonId,
   AssistiveTechInstructions,
   P,
+  styled,
 } from '@votingworks/ui';
 
 import { assert, assertDefined } from '@votingworks/basics';

@@ -1,4 +1,4 @@
-import styled from 'styled-components';
+import { styled } from '@votingworks/ui';
 import { ImageInput, type ImageInputProps } from './image_input.tsx';
 import type { NormalizeParams } from './image_normalization.ts';
 

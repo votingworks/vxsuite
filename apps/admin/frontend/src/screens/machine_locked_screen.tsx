@@ -1,5 +1,4 @@
-import { ElectionInfoBar, Main, Screen, H1, H3 } from '@votingworks/ui';
-import styled from 'styled-components';
+import { ElectionInfoBar, Main, Screen, H1, H3, styled } from '@votingworks/ui';
 import type { ElectionDefinition } from '@votingworks/types';
 import type { MachineConfig } from '@votingworks/admin-backend';
 

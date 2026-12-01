@@ -7,10 +7,14 @@ import {
   useQueryClient,
 } from '@tanstack/react-query';
 import { ReactQueryDevtools } from '@tanstack/react-query-devtools';
-import styled, {
-  css,
+import {
+  Button,
+  Modal,
+  P,
+  VxThemeProvider,
+  styled,
   type FlattenSimpleInterpolation,
-} from 'styled-components';
+} from '@votingworks/ui';
 import * as grout from '@votingworks/grout';
 import {
   assert,
@@ -50,7 +54,6 @@ import {
   isFeatureFlagEnabled,
   BooleanEnvironmentVariableName,
 } from '@votingworks/utils';
-import { Button, Modal, P, VxThemeProvider } from '@votingworks/ui';
 import type { UsbDrivePurpose } from '@votingworks/usb-drive';
 import { UsbDriveIcon } from './usb_drive_icon.tsx';
 import { Colors } from './colors.ts';
@@ -1233,7 +1236,7 @@ function PdiScannerMockControl() {
 const RecordingButton = styled(ScreenshotButton)<{ isRecording: boolean }>`
   ${(props) =>
     props.isRecording &&
-    css`
+    styled.css`
       color: ${Colors.DANGER};
       border-color: ${Colors.DANGER};
     `}
@@ -1411,7 +1414,7 @@ const DOCK_SIDES: readonly DevDockSide[] = ['top', 'right', 'bottom', 'left'];
  * the handle is offset in the opposite direction to compensate so it stays
  * visible. */
 const CONTAINER_SIDE_STYLES: Record<DevDockSide, FlattenSimpleInterpolation> = {
-  top: css`
+  top: styled.css`
     top: 0;
     left: 0;
     width: 100%;
@@ -1423,7 +1426,7 @@ const CONTAINER_SIDE_STYLES: Record<DevDockSide, FlattenSimpleInterpolation> = {
       }
     }
   `,
-  right: css`
+  right: styled.css`
     top: 0;
     right: 0;
     height: 100%;
@@ -1435,7 +1438,7 @@ const CONTAINER_SIDE_STYLES: Record<DevDockSide, FlattenSimpleInterpolation> = {
       }
     }
   `,
-  bottom: css`
+  bottom: styled.css`
     bottom: 0;
     left: 0;
     width: 100%;
@@ -1447,7 +1450,7 @@ const CONTAINER_SIDE_STYLES: Record<DevDockSide, FlattenSimpleInterpolation> = {
       }
     }
   `,
-  left: css`
+  left: styled.css`
     top: 0;
     left: 0;
     height: 100%;
@@ -1509,25 +1512,25 @@ const Content = styled.div<{ side: DevDockSide }>`
 `;
 
 const HANDLE_SIDE_STYLES: Record<DevDockSide, FlattenSimpleInterpolation> = {
-  top: css`
+  top: styled.css`
     height: 60px;
     width: 100px;
     border-radius: 0 0 10px 10px;
     top: -2px;
   `,
-  right: css`
+  right: styled.css`
     height: 100px;
     width: 60px;
     border-radius: 10px 0 0 10px;
     left: 2px;
   `,
-  bottom: css`
+  bottom: styled.css`
     height: 60px;
     width: 100px;
     border-radius: 10px 10px 0 0;
     top: 2px;
   `,
-  left: css`
+  left: styled.css`
     height: 100px;
     width: 60px;
     border-radius: 0 10px 10px 0;

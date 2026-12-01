@@ -1,7 +1,6 @@
 import { useContext } from 'react';
-import styled from 'styled-components';
+import { Icons, Loading, Table, TD, TH, styled } from '@votingworks/ui';
 
-import { Icons, Loading, Table, TD, TH } from '@votingworks/ui';
 import { format } from '@votingworks/utils';
 import { Admin } from '@votingworks/types';
 import { assertDefined, throwIllegalValue } from '@votingworks/basics';

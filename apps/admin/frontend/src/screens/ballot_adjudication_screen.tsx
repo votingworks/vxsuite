@@ -1,5 +1,4 @@
 import React, { useContext, useEffect, useRef, useState } from 'react';
-import styled from 'styled-components';
 import {
   Button,
   Icons,
@@ -8,6 +7,7 @@ import {
   Modal,
   P,
   Screen,
+  styled,
 } from '@votingworks/ui';
 import {
   AdjudicationReason,

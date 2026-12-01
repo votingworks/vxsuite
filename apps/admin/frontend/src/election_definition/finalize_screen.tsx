@@ -1,10 +1,5 @@
 import React, { useState } from 'react';
 import { Redirect, Route, Switch, useParams } from 'react-router-dom';
-import styled from 'styled-components';
-import type { ElectionPackageRenderingStatus } from '@votingworks/admin-backend';
-import { throwIllegalValue } from '@votingworks/basics';
-import { getFinalizeBlocker } from '@votingworks/election-definition-ui';
-import type { ElectionId } from '@votingworks/types';
 import {
   Button,
   Callout,
@@ -14,7 +9,12 @@ import {
   Modal,
   P,
   ProgressBar,
+  styled,
 } from '@votingworks/ui';
+import type { ElectionPackageRenderingStatus } from '@votingworks/admin-backend';
+import { throwIllegalValue } from '@votingworks/basics';
+import { getFinalizeBlocker } from '@votingworks/election-definition-ui';
+import type { ElectionId } from '@votingworks/types';
 import {
   electionDefinitionApi,
   finalizeElection,

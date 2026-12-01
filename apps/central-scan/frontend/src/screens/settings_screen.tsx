@@ -12,10 +12,10 @@ import {
   SetClockButton,
   SignedHashValidationButton,
   UnconfigureMachineButton,
+  styled,
 } from '@votingworks/ui';
 import { isElectionManagerAuth } from '@votingworks/utils';
 import { useHistory } from 'react-router-dom';
-import styled from 'styled-components';
 import { ToggleTestModeButton } from '../components/toggle_test_mode_button.tsx';
 import { AppContext } from '../contexts/app_context.ts';
 import {

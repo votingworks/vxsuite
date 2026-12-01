@@ -1,7 +1,5 @@
 import React from 'react';
 import { useParams } from 'react-router-dom';
-import styled from 'styled-components';
-
 import {
   Button,
   Callout,
@@ -12,7 +10,9 @@ import {
   Modal,
   P,
   useQueryChangeListener,
+  styled,
 } from '@votingworks/ui';
+
 import { format } from '@votingworks/utils';
 import type { BackgroundTask, ExportQaRun } from '@votingworks/hub-backend';
 

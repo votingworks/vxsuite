@@ -1,6 +1,4 @@
 import { useHistory } from 'react-router-dom';
-import styled from 'styled-components';
-
 import {
   BatteryStatus,
   Button,
@@ -13,7 +11,9 @@ import {
   Toolbar as ToolbarContainer,
   getBlockingPrinterStateReason,
   isPrinterTonerLow,
+  styled,
 } from '@votingworks/ui';
+
 import type { UsbDriveStatus } from '@votingworks/usb-drive';
 
 import type {

@@ -1,5 +1,17 @@
 import React, { useState } from 'react';
-import styled, { css } from 'styled-components';
+import {
+  Callout,
+  SearchSelect,
+  SegmentedButton,
+  P,
+  TH,
+  TD,
+  Button,
+  Modal,
+  DesktopPalette,
+  Table,
+  styled,
+} from '@votingworks/ui';
 import type { z } from 'zod/v4';
 
 import {
@@ -22,18 +34,6 @@ import {
   ElectionStringKey,
   type StraightPartyContest,
 } from '@votingworks/types';
-import {
-  Callout,
-  SearchSelect,
-  SegmentedButton,
-  P,
-  TH,
-  TD,
-  Button,
-  Modal,
-  DesktopPalette,
-  Table,
-} from '@votingworks/ui';
 
 import { generateId } from '@votingworks/utils';
 
@@ -72,7 +72,7 @@ const Form = styled(FormFixed)`
 
   ${(p) =>
     !p.editing &&
-    css`
+    styled.css`
       ${StyledRichTextEditor} {
         ${cssFormViewMode}
       }

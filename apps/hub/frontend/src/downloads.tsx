@@ -1,8 +1,6 @@
 import type React from 'react';
 import { useParams } from 'react-router-dom';
-import styled from 'styled-components';
-
-import { Button, Card, H3, P } from '@votingworks/ui';
+import { Button, Card, H3, P, styled } from '@votingworks/ui';
 
 import type {
   MainExportTaskMetadata,

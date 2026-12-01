@@ -1,6 +1,5 @@
 import { type Browser, type Page, chromium } from 'playwright';
 import ReactDom from 'react-dom/server';
-import { ServerStyleSheet } from 'styled-components';
 import { assert } from '@votingworks/basics';
 import {
   type ContestId,
@@ -24,6 +23,7 @@ import {
   FONT_AWESOME_STYLES,
   filterVotesForContests,
   BackendLanguageContextProvider,
+  styled,
 } from '@votingworks/ui';
 
 /**
@@ -154,7 +154,7 @@ async function measureBallotHeight(
   // Render with styles - must match renderToPdf theme settings
   // renderToPdf uses 'desktop' theme by default, but BmdPaperBallot internally
   // wraps with 'touchSmall' via withPrintTheme(), so we match that structure
-  const sheet = new ServerStyleSheet();
+  const sheet = new styled.ServerStyleSheet();
   const elementHtml = ReactDom.renderToString(
     sheet.collectStyles(
       <VxThemeProvider

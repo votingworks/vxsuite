@@ -1,6 +1,13 @@
 import React from 'react';
 import { Route, useHistory } from 'react-router-dom';
-import styled from 'styled-components';
+import {
+  Button,
+  Callout,
+  DesktopPalette,
+  Font,
+  useCurrentTheme,
+  styled,
+} from '@votingworks/ui';
 import type { DuplicatePartyError } from '@votingworks/election-definition-backend';
 import { generateId } from '@votingworks/utils';
 import {
@@ -9,13 +16,6 @@ import {
   type Party,
   type PartyId,
 } from '@votingworks/types';
-import {
-  Button,
-  Callout,
-  DesktopPalette,
-  Font,
-  useCurrentTheme,
-} from '@votingworks/ui';
 import { useAudioPanelRoutes } from './audio_panel_routes.ts';
 import { useEditModeRoutes } from './edit_mode_routes.ts';
 import { InputWithAudio } from './ballot_audio/input_with_audio.tsx';

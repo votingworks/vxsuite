@@ -6,9 +6,9 @@ import {
   InsertCardImage,
   Main,
   Screen,
+  styled,
 } from '@votingworks/ui';
 import { useContext } from 'react';
-import styled from 'styled-components';
 
 import { AppContext } from '../contexts/app_context.ts';
 

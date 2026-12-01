@@ -17,6 +17,7 @@ import {
   PowerDownButton,
   SignedHashValidationButton,
   PollingPlacePicker,
+  styled,
 } from '@votingworks/ui';
 import React, { useState } from 'react';
 import type {
@@ -24,7 +25,6 @@ import type {
   PrecinctScannerStatus,
 } from '@votingworks/scan-backend';
 import type { UsbDriveStatus } from '@votingworks/usb-drive';
-import styled from 'styled-components';
 import { ExportResultsModal } from '../components/export_results_modal.tsx';
 import { Screen } from '../components/layout.tsx';
 import {

@@ -1,6 +1,5 @@
 import React, { forwardRef, useState } from 'react';
-import styled, { useTheme } from 'styled-components';
-import { CheckboxButton, Icons, SearchSelect } from '@votingworks/ui';
+import { CheckboxButton, Icons, SearchSelect, styled } from '@votingworks/ui';
 import type { Candidate } from '@votingworks/types';
 import { assert, throwIllegalValue } from '@votingworks/basics';
 import { normalizeWriteInName } from '../utils/adjudication.ts';
@@ -95,7 +94,7 @@ export const WriteInAdjudicationButton = forwardRef<HTMLDivElement, Props>(
     },
     ref
   ) => {
-    const theme = useTheme();
+    const theme = styled.useTheme();
     const [inputValue, setInputValue] = useState('');
     const normalizedInputValue = normalizeWriteInName(inputValue);
     // @coverage-defer

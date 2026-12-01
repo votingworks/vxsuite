@@ -1,5 +1,4 @@
 import type React from 'react';
-import styled from 'styled-components';
 import {
   AppLogo,
   BatteryStatus,
@@ -13,6 +12,7 @@ import {
   Toolbar,
   ToolbarButtons,
   VerticalElectionInfoBar,
+  styled,
 } from '@votingworks/ui';
 import { Header } from '../../components/navigation_screen.tsx';
 import {

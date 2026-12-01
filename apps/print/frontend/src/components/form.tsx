@@ -1,4 +1,4 @@
-import styled from 'styled-components';
+import { styled } from '@votingworks/ui';
 
 export const Form = styled.div`
   /* Adjusted for Toolbar, TitleBar, and Footer heights */

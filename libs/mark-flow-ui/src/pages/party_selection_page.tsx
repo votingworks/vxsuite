@@ -1,7 +1,5 @@
 // @coverage-exclude-file: tested via Mark/Mark-Scan
 import React from 'react';
-import styled from 'styled-components';
-import type { Election, PartyId, VotesDict } from '@votingworks/types';
 import {
   appStrings,
   AssistiveTechInstructions,
@@ -17,7 +15,9 @@ import {
   RadioGroup,
   ReadOnLoad,
   WithScrollButtons,
+  styled,
 } from '@votingworks/ui';
+import type { Election, PartyId, VotesDict } from '@votingworks/types';
 import { VoterScreen } from '../components/voter_screen.tsx';
 import { useIsReviewMode } from './contest_page.tsx';
 

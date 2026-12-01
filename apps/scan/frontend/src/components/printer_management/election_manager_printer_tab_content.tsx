@@ -1,8 +1,7 @@
-import { Icons, P } from '@votingworks/ui';
+import { Icons, P, styled } from '@votingworks/ui';
 import type { PrinterStatus } from '@votingworks/fujitsu-thermal-printer';
 import { throwIllegalValue } from '@votingworks/basics';
 import React from 'react';
-import styled from 'styled-components';
 import { getPrinterStatus } from '../../api.ts';
 import { ElectionManagerLoadPaperButton } from './election_manager_load_paper_button.tsx';
 import { PrintTestPageButton } from './print_test_page_button.tsx';

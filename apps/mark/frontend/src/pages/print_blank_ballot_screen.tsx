@@ -38,9 +38,8 @@ import {
   SearchSelect,
   H2,
   PrintJobFailedModal,
+  styled,
 } from '@votingworks/ui';
-
-import styled from 'styled-components';
 
 import { getPrintJobStatus, printBlankBallot } from '../api.ts';
 

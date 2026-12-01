@@ -7,10 +7,10 @@ import {
   HWTA_SAFE_HEADPHONE_VOLUME_RATIO,
   Icons,
   InputControls,
+  styled,
 } from '@votingworks/ui';
 import { useRef, useState, type ReactNode } from 'react';
-import useInterval from 'use-interval';
-import styled from 'styled-components';
+import { useInterval } from 'use-interval';
 import {
   getBarcodeStatus,
   getCpuMetrics,

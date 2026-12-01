@@ -1,6 +1,5 @@
 import React from 'react';
-import styled from 'styled-components';
-import { Button } from '@votingworks/ui';
+import { Button, styled } from '@votingworks/ui';
 import type { Contest, ContestId, ElectionId, Party } from '@votingworks/types';
 import { groupBy } from '@votingworks/basics';
 import { useElectionDefinitionApi } from './election_definition_context.tsx';

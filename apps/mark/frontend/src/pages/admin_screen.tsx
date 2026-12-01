@@ -1,6 +1,4 @@
 import React, { useState } from 'react';
-import styled from 'styled-components';
-
 import {
   P,
   ElectionInfoBar,
@@ -18,7 +16,9 @@ import {
   Button,
   ToggleUsbPortsButton,
   Icons,
+  styled,
 } from '@votingworks/ui';
+
 import type { ElectionDefinition, PollsState } from '@votingworks/types';
 import type { MachineConfig } from '@votingworks/mark-backend';
 import type { UsbDriveStatus } from '@votingworks/usb-drive';

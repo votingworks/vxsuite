@@ -1,6 +1,4 @@
 import React, { useState } from 'react';
-import styled, { css } from 'styled-components';
-
 import {
   Button,
   Caption,
@@ -8,7 +6,9 @@ import {
   DesktopPalette,
   Font,
   Icons,
+  styled,
 } from '@votingworks/ui';
+
 import { assertDefined } from '@votingworks/basics';
 import type { CastVoteRecordFileRecord as CvrImport } from '@votingworks/admin-backend';
 
@@ -24,7 +24,7 @@ import { LocationList } from './location_list.tsx';
 import { CvrImportPanel } from './cvr_import_panel.tsx';
 import { RemoveImportModal } from './remove_import_modal.tsx';
 
-const TEST_MODE_CONTAINER_CSS = css`
+const TEST_MODE_CONTAINER_CSS = styled.css`
   grid-template-rows: min-content min-content 1fr;
 `;
 

@@ -1,8 +1,7 @@
 import React from 'react';
-import styled from 'styled-components';
+import { Caption, Card, Font, H4, Icons, styled } from '@votingworks/ui';
 
 import type { Id, PollingPlace } from '@votingworks/types';
-import { Caption, Card, Font, H4, Icons } from '@votingworks/ui';
 import type {
   CastVoteRecordFileMetadata as CvrExport,
   CvrFileMode,

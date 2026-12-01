@@ -2,10 +2,6 @@
   "extends": "../../../tsconfig.shared.json",
   "include": ["src", "test"],
   "exclude": [],
-  "compilerOptions": {
-    "module": "esnext",
-    "moduleResolution": "bundler"
-  },
   "references": [
     { "path": "../../../libs/coverage-check/tsconfig.build.json" },
     { "path": "../backend/tsconfig.build.json" },

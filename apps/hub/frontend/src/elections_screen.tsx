@@ -1,8 +1,7 @@
 import { throwIllegalValue, unique } from '@votingworks/basics';
-import { Caption, H1, Icons, MainContent } from '@votingworks/ui';
+import { Caption, H1, Icons, MainContent, styled } from '@votingworks/ui';
 import React from 'react';
 import { useHistory } from 'react-router-dom';
-import styled from 'styled-components';
 import { format } from '@votingworks/utils';
 import type { ElectionListing } from '@votingworks/hub-backend';
 import { Row, Column } from '@votingworks/election-definition-ui';

@@ -1,6 +1,5 @@
 import React from 'react';
 import { Buffer } from 'node:buffer';
-import { css } from 'styled-components';
 import { assertDefined } from '@votingworks/basics';
 import {
   type Election,
@@ -10,8 +9,7 @@ import {
   type BaseBallotProps,
   type Party,
 } from '@votingworks/types';
-import { electionStrings } from '@votingworks/ui';
-import { styled } from '../styled.ts';
+import { electionStrings, styled } from '@votingworks/ui';
 import { hmpbStrings } from '../hmpb_strings.tsx';
 import { servedFontDeclarations } from '../ballot_fonts.ts';
 import {
@@ -40,7 +38,7 @@ export type NhStateBallotProps = Omit<BaseBallotProps, 'compact'> & {
       }
   );
 
-const INLINE_FONT_DECLARATIONS = css`
+const INLINE_FONT_DECLARATIONS = styled.css`
   @font-face {
     font-family: 'Century Schoolbook';
     src:

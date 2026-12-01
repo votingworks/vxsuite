@@ -1,7 +1,6 @@
 import React from 'react';
-import styled from 'styled-components';
+import { Caption, styled } from '@votingworks/ui';
 
-import { Caption } from '@votingworks/ui';
 import { format } from '@votingworks/utils';
 
 import { BORDER_LIGHT, GAP, INSET_FOCUS_OUTLINE } from './styles.ts';

@@ -1,5 +1,5 @@
 // @coverage-defer-file
-import useSoundLib from 'use-sound';
+import { useSound } from 'use-sound';
 
 export interface SoundOptions {
   volume?: number;
@@ -14,7 +14,7 @@ export function useSoundControls(
   play: () => void;
   stop: () => void;
 } {
-  const [playSound, controls] = useSoundLib(`/sounds/${sound}.mp3`, opts);
+  const [playSound, controls] = useSound(`/sounds/${sound}.mp3`, opts);
 
   return {
     play: playSound,

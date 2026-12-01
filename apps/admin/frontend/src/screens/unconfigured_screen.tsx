@@ -1,6 +1,4 @@
 import React, { useContext } from 'react';
-import styled from 'styled-components';
-import { DateTime } from 'luxon';
 import {
   Button,
   Card,
@@ -12,7 +10,9 @@ import {
   Modal,
   Table,
   UsbDriveImage,
+  styled,
 } from '@votingworks/ui';
+import { DateTime } from 'luxon';
 import type { FileSystemEntry } from '@votingworks/fs';
 import { assertDefined, throwIllegalValue } from '@votingworks/basics';
 import {

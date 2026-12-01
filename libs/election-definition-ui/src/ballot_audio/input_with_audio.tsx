@@ -1,5 +1,5 @@
 import type React from 'react';
-import styled from 'styled-components';
+import { styled } from '@votingworks/ui';
 
 import type { TooltipProps } from '../tooltip.tsx';
 import { AudioLinkButton } from './audio_link_button.tsx';

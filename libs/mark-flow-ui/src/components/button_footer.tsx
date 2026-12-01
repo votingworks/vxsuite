@@ -1,7 +1,7 @@
 // @coverage-exclude-file: purely presentational component
-import styled, { css } from 'styled-components';
+import { styled } from '@votingworks/ui';
 
-const portraitStyles = css`
+const portraitStyles = styled.css`
   align-items: stretch;
   border-top: ${(p) => p.theme.sizes.bordersRem.thick}rem solid
     ${(p) => p.theme.colors.outline};
@@ -17,7 +17,7 @@ const portraitStyles = css`
   }
 `;
 
-const landscapeStyles = css`
+const landscapeStyles = styled.css`
   border-left: ${(p) => p.theme.sizes.bordersRem.thick}rem solid
     ${(p) => p.theme.colors.outline};
   flex-direction: column;

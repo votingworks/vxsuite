@@ -27,9 +27,8 @@ import {
   BackendLanguageContextProvider,
   electionStrings,
   RichText,
+  styled,
 } from '@votingworks/ui';
-import { css } from 'styled-components';
-import { styled } from '../styled.ts';
 import {
   primaryLanguageCode,
   Page,
@@ -301,7 +300,7 @@ export function BallotPageFrame({
   );
 }
 
-const rowStyles = css`
+const rowStyles = styled.css`
   display: grid;
   grid-template-columns: 0.8fr repeat(3, 1fr) 0.85fr;
 `;

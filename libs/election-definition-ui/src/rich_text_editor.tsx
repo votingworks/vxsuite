@@ -28,8 +28,8 @@ import {
   Callout,
   Icons,
   richTextStyles,
+  styled,
 } from '@votingworks/ui';
-import styled from 'styled-components';
 import React, { useState } from 'react';
 import { Buffer } from 'node:buffer';
 import { ImageInputButton } from './image_input.tsx';

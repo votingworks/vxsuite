@@ -1,18 +1,5 @@
 import camelCase from 'lodash.camelcase';
 import React, { type ReactNode, useEffect, useRef, useState } from 'react';
-import styled from 'styled-components';
-
-import {
-  type Candidate,
-  type CandidateId,
-  type CandidateVote,
-  type CandidateContest as CandidateContestInterface,
-  type Election,
-  getContestDistrict,
-  getOrderedCandidates,
-  type PartyId,
-  type OptionalCandidateOrderings,
-} from '@votingworks/types';
 import {
   Button,
   ContestChoiceButton,
@@ -37,7 +24,20 @@ import {
   Font,
   virtualKeyboardCommon,
   useIsPatDeviceConnected,
+  styled,
 } from '@votingworks/ui';
+
+import {
+  type Candidate,
+  type CandidateId,
+  type CandidateVote,
+  type CandidateContest as CandidateContestInterface,
+  type Election,
+  getContestDistrict,
+  getOrderedCandidates,
+  type PartyId,
+  type OptionalCandidateOrderings,
+} from '@votingworks/types';
 import { assert, assertDefined, deepEqual } from '@votingworks/basics';
 import { deriveStraightPartyVotesFromOrderedCandidates } from '@votingworks/utils';
 

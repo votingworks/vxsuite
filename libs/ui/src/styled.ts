@@ -1,24 +1,39 @@
-import styledDefault, { type StyledInterface } from 'styled-components';
+import styledDefault, {
+  createGlobalStyle,
+  css,
+  keyframes,
+  ServerStyleSheet,
+  ThemeConsumer,
+  ThemeContext,
+  ThemeProvider,
+  useTheme,
+  type StyledInterface,
+} from 'styled-components';
+
+export type {
+  CSSObject,
+  DefaultTheme,
+  FlattenSimpleInterpolation,
+  StyledComponent,
+  StyledInterface,
+} from 'styled-components';
 
 /**
- * `styled` from styled-components, normalized across module systems.
- *
- * styled-components v5 ships CommonJS only, so node's ESM interop makes the
- * default import `module.exports` and the real `styled` is its `default`
- * property. Vitest and Vite, meanwhile, hand us `styled` itself — vitest
- * applies its own `interopDefault`, and Vite resolves the package's ESM build.
- * Accept whichever we were given.
- *
- * The type comes from the package's own `StyledInterface` rather than from
- * `typeof styledDefault.default`, so it stays correct under both CommonJS and
- * ESM type resolution — the two disagree about what a default import of a
- * CommonJS module is.
- *
- * Named imports (`css`, `keyframes`, `ThemeProvider`, …) need no such handling:
- * node's CommonJS named-export detection resolves those correctly.
+ * styled-components v5 is CommonJS-only: Node's ESM interop puts the real
+ * `styled` at `.default`, while Vite and Vitest hand it over directly.
  */
 const styledModule = styledDefault as unknown as StyledInterface & {
   default?: StyledInterface;
 };
 
-export const styled: StyledInterface = styledModule.default ?? styledModule;
+/** `styled` from styled-components, with the package's other exports as members. */
+export const styled = Object.assign(styledModule.default ?? styledModule, {
+  createGlobalStyle,
+  css,
+  keyframes,
+  ServerStyleSheet,
+  ThemeConsumer,
+  ThemeContext,
+  ThemeProvider,
+  useTheme,
+});

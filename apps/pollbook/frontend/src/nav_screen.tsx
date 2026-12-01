@@ -19,9 +19,9 @@ import {
   SessionTimeLimitTimer,
   Table,
   Toolbar as ToolbarContainer,
+  styled,
 } from '@votingworks/ui';
 import { Link, useRouteMatch } from 'react-router-dom';
-import styled from 'styled-components';
 import { formatElectionHashes, type PrinterStatus } from '@votingworks/types';
 import type {
   BarcodeScannerStatus,

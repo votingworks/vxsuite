@@ -17,6 +17,7 @@ import {
   H5,
   QrCode,
   useNow,
+  styled,
 } from '@votingworks/ui';
 import { getPollsReportTitle } from '@votingworks/utils';
 import {
@@ -25,7 +26,6 @@ import {
   type PollsTransitionType,
 } from '@votingworks/types';
 import { type Optional, assert, throwIllegalValue } from '@votingworks/basics';
-import styled from 'styled-components';
 import type { PrecinctScannerPollsInfo } from '@votingworks/scan-backend';
 import type { PrintResult } from '@votingworks/fujitsu-thermal-printer';
 import {

@@ -1,6 +1,4 @@
 import React from 'react';
-import styled from 'styled-components';
-
 import {
   Caption,
   FocusableAudio,
@@ -8,7 +6,9 @@ import {
   NumberString,
   appStrings,
   electionStrings,
+  styled,
 } from '@votingworks/ui';
+
 import type { Contest, District } from '@votingworks/types';
 import type { MsEitherNeitherContest } from '../utils/ms_either_neither_contests.ts';
 

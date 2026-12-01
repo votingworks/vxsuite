@@ -1,6 +1,12 @@
 import React, { useState } from 'react';
-import styled from 'styled-components';
-import { Button, H2, Modal, Screen, useSystemCallApi } from '@votingworks/ui';
+import {
+  Button,
+  H2,
+  Modal,
+  Screen,
+  useSystemCallApi,
+  styled,
+} from '@votingworks/ui';
 
 const ScreenWrapper = styled(Screen)`
   > :last-child {

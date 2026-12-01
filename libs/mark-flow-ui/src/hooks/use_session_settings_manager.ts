@@ -1,5 +1,4 @@
 import React from 'react';
-import type { DefaultTheme } from 'styled-components';
 
 import {
   VoterSettingsManagerContext,
@@ -8,6 +7,7 @@ import {
   useCurrentLanguage,
   useCurrentTheme,
   useLanguageControls,
+  type DefaultTheme,
 } from '@votingworks/ui';
 import type { InsertedSmartCardAuth } from '@votingworks/types';
 import { isCardlessVoterAuth } from '@votingworks/utils';

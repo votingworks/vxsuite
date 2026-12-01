@@ -2,8 +2,7 @@
 
 import type React from 'react';
 
-import { Card, FullScreenIconWrapper, H2 } from '@votingworks/ui';
-import styled from 'styled-components';
+import { Card, FullScreenIconWrapper, H2, styled } from '@votingworks/ui';
 import {
   CenteredPageLayout,
   type CenteredPageLayoutProps,

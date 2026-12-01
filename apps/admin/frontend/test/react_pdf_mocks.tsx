@@ -1,7 +1,7 @@
 import type { PDFDocumentProxy } from 'pdfjs-dist';
 import { useEffect } from 'react';
 import type { Buffer } from 'node:buffer';
-import styled from 'styled-components';
+import { styled } from '@votingworks/ui';
 
 const mockPdf: { numPages?: number } = {
   numPages: 1,

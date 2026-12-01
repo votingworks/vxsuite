@@ -1,6 +1,5 @@
-import { H1, WithScrollButtons } from '@votingworks/ui';
+import { H1, WithScrollButtons, styled } from '@votingworks/ui';
 import type React from 'react';
-import styled from 'styled-components';
 
 interface FullScreenPromptLayoutProps {
   children?: React.ReactNode;

@@ -1,15 +1,15 @@
 // @coverage-exclude-file: tested via apps
 
 import type React from 'react';
-import styled from 'styled-components';
-
 import {
   type Align,
   Font,
   Main,
   ReadOnLoad as ReadOnLoadBase,
   Screen,
+  styled,
 } from '@votingworks/ui';
+
 import { ButtonFooter } from './button_footer.tsx';
 import { VoterScreen } from './voter_screen.tsx';
 

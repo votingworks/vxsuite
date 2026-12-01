@@ -2,10 +2,18 @@ import { useContext, useEffect, useReducer } from 'react';
 import { DateTime } from 'luxon';
 
 import { format, isElectionManagerAuth } from '@votingworks/utils';
-import { Callout, LinkButton, H2, P, Font, H3, Icons } from '@votingworks/ui';
+import {
+  Callout,
+  LinkButton,
+  H2,
+  P,
+  Font,
+  H3,
+  Icons,
+  styled,
+} from '@votingworks/ui';
 
 import { assert } from '@votingworks/basics';
-import styled from 'styled-components';
 import {
   type Election,
   type ElectionRegisteredVoterCounts,

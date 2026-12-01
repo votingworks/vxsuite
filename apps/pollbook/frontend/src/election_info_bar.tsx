@@ -1,5 +1,11 @@
-import styled from 'styled-components';
-import { Caption, Font, LabelledText, DateString, Seal } from '@votingworks/ui';
+import {
+  Caption,
+  Font,
+  LabelledText,
+  DateString,
+  Seal,
+  styled,
+} from '@votingworks/ui';
 import { formatElectionHashes, type Election } from '@votingworks/types';
 
 // @coverage-defer
