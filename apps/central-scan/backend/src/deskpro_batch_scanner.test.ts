@@ -640,6 +640,39 @@ test('stopping the feed stops the scanner and counts the sheets not yet returned
   await expectEndWithoutStopping(batch, daemon);
 });
 
+test('kills the daemon when the scanner refuses to stop feeding', async () => {
+  const { batch, daemon, firstSheet } = await startFeeding();
+  daemon.sendSheet(1);
+  expect(await firstSheet).toEqual(sheetImages(1));
+
+  const stopped = batch.stopFeeding?.();
+  await daemon.expectCommand({ kind: 'scanStop' });
+  daemon.respondError('other', 'stop failed');
+  await expect(stopped).rejects.toThrow(
+    'DeskPro did not stop feeding when asked'
+  );
+
+  await batch.endBatch();
+  daemon.expectNoMoreCommands();
+});
+
+test('kills the daemon when the scanner does not stop feeding in time', async () => {
+  const { batch, daemon, firstSheet } = await startFeeding({
+    exitTimeoutMs: 1,
+  });
+  daemon.sendSheet(1);
+  expect(await firstSheet).toEqual(sheetImages(1));
+
+  const stopped = batch.stopFeeding?.();
+  await daemon.expectCommand({ kind: 'scanStop' });
+  await expect(stopped).rejects.toThrow(
+    'DeskPro did not stop feeding when asked'
+  );
+
+  await batch.endBatch();
+  daemon.expectNoMoreCommands();
+});
+
 test('stopping the feed counts sheets the scanner sent only one side of', async () => {
   const { batch, daemon, firstSheet } = await startFeeding({
     batchEndGraceMs: 0,

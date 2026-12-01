@@ -156,7 +156,12 @@ export class DeskProBatchScanner implements BatchScanner {
         assert(opened?.isOk());
         const { client, feed } = opened.ok();
         if (feed.isScanning()) {
-          await timeout(this.exitTimeoutMs, client.scanStop());
+          const stopped = await timeout(this.exitTimeoutMs, client.scanStop());
+          if (stopped.type === 'timeout' || stopped.value.isErr()) {
+            feed.finish();
+            await killSession(opened.ok());
+            throw new Error('DeskPro did not stop feeding when asked');
+          }
           await sleep(this.batchEndGraceMs);
           feed.finish();
         }
