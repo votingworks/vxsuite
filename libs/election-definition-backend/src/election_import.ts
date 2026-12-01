@@ -223,6 +223,5 @@ export function prepareElectionForEditing({
     // Remove any existing ballot styles (and their ballot
     // positions) so we can generate our own
     ballotStyles: [],
-    signature: election.signature,
   };
 }
