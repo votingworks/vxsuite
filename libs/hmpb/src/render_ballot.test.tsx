@@ -52,15 +52,15 @@ import {
   layOutMinimalBallotsToCreateElectionDefinition,
   renderAllBallotPdfsAndCreateElectionDefinition,
   type ScratchDir,
-} from './render_ballot.js';
-import { renderBallotTemplate } from './render_common.js';
-import { createPlaywrightRendererPool } from './playwright_renderer.js';
-import type { RendererPool } from './renderer.js';
+} from './render_ballot.tsx';
+import { renderBallotTemplate } from './render_common.tsx';
+import { createPlaywrightRendererPool } from './playwright_renderer.tsx';
+import type { RendererPool } from './renderer.tsx';
 import {
   type BallotTemplateId,
   ballotTemplates,
   type NhStateBallotProps,
-} from './ballot_templates/index.js';
+} from './ballot_templates/index.ts';
 import {
   miClosedPrimaryElectionFixtures,
   msGeneralElectionFixtures,
@@ -69,15 +69,15 @@ import {
   nhStatePrimaryElectionFixtures,
   vxFamousNamesFixtures,
   vxGeneralElectionFixtures,
-} from './ballot_fixtures.js';
+} from './ballot_fixtures.ts';
 import {
   BALLOT_MEASURE_OPTION_CLASS,
   BUBBLE_CLASS,
   CANDIDATE_OPTION_CLASS,
   type OptionInfo,
   WRITE_IN_OPTION_CLASS,
-} from './ballot_components.js';
-import { vxDefaultBallotTemplate } from './ballot_templates/vx_default_ballot_template.js';
+} from './ballot_components.tsx';
+import { vxDefaultBallotTemplate } from './ballot_templates/vx_default_ballot_template.tsx';
 
 let rendererPool: RendererPool;
 beforeAll(async () => {

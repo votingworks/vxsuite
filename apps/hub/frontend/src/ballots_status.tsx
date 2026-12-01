@@ -15,8 +15,8 @@ import {
 } from '@votingworks/ui';
 
 import { getFinalizeBlocker, Row } from '@votingworks/election-definition-ui';
-import * as api from './api.js';
-import { type ElectionIdParams, routes } from './routes.js';
+import * as api from './api.ts';
+import { type ElectionIdParams, routes } from './routes.ts';
 
 export function BallotsStatus(): React.ReactNode {
   const [isConfirmingFinalize, setIsConfirmingFinalize] = useState(false);

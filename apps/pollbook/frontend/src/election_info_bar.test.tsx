@@ -7,8 +7,8 @@ import {
 import {
   ElectionInfoBar,
   VerticalElectionInfoBar,
-} from './election_info_bar.js';
-import { renderInAppContext } from '../test/render_in_app_context.js';
+} from './election_info_bar.tsx';
+import { renderInAppContext } from '../test/render_in_app_context.tsx';
 
 const electionDef = electionFamousNames2021Fixtures.readElectionDefinition();
 const { election, ballotHash } = electionDef;

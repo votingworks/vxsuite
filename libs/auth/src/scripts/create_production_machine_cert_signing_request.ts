@@ -1,8 +1,8 @@
 import { extractErrorMessage } from '@votingworks/basics';
 import { getRequiredEnvVar } from '@votingworks/utils';
 
-import { constructMachineCertSubject, type MachineType } from '../certs.js';
-import { createCertSigningRequest } from '../cryptography.js';
+import { constructMachineCertSubject, type MachineType } from '../certs.ts';
+import { createCertSigningRequest } from '../cryptography.ts';
 
 interface ScriptEnvVars {
   machineType: MachineType;

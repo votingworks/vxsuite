@@ -35,9 +35,9 @@ import {
   ApiClientContext,
   createQueryClient,
   systemCallApi,
-} from '../src/api.js';
-import { DEFAULT_STATUS } from './fixtures.js';
-import { screen } from './react_testing_library.js';
+} from '../src/api.ts';
+import { DEFAULT_STATUS } from './fixtures.ts';
+import { screen } from './react_testing_library.tsx';
 
 export type MockApiClient = Omit<
   MockClient<Api>,

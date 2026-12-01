@@ -1,8 +1,8 @@
 import type { InsertedSmartCardAuthApi } from '@votingworks/auth';
 import { doesUsbDriveRequireCastVoteRecordSync } from '@votingworks/backend';
 import type { UsbDrive } from '@votingworks/usb-drive';
-import type { Store } from './store.js';
-import { constructAuthMachineState } from './util/auth.js';
+import type { Store } from './store.ts';
+import { constructAuthMachineState } from './util/auth.ts';
 
 /**
  * Determines whether the VxScan is ready to scan. There are circumstances when

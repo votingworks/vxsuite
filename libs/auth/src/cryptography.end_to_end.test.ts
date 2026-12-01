@@ -2,13 +2,13 @@ import { expect, test } from 'vitest';
 import { Readable } from 'node:stream';
 import { DEV_MACHINE_ID, TEST_JURISDICTION } from '@votingworks/types';
 
-import { getTestFilePath } from '../test/utils.js';
+import { getTestFilePath } from '../test/utils.ts';
 import {
   CERT_EXPIRY_IN_DAYS,
   constructCardCertSubject,
   constructMachineCertSubject,
   parseCert,
-} from './certs.js';
+} from './certs.ts';
 import {
   createCert,
   decryptAes256,
@@ -19,7 +19,7 @@ import {
   signMessage,
   verifyFirstCertWasSignedBySecondCert,
   verifySignature,
-} from './cryptography.js';
+} from './cryptography.ts';
 
 /**
  * Whereas cryptography.test.ts focuses on code coverage, cryptography.end_to_end.test.ts uses no

@@ -25,11 +25,11 @@ import {
   type PrecinctId,
 } from '@votingworks/types';
 import { getPrecinctsAndSplitsForBallotStyle } from '@votingworks/utils';
-import type { ContestsWithMsEitherNeither } from '../utils/ms_either_neither_contests.js';
+import type { ContestsWithMsEitherNeither } from '../utils/ms_either_neither_contests.ts';
 import {
   type VoterHelpScreenType,
   VoterScreen,
-} from '../components/voter_screen.js';
+} from '../components/voter_screen.tsx';
 
 const wobbleKeyframes = keyframes`
   0%, 93% { transform: rotate(0deg); }

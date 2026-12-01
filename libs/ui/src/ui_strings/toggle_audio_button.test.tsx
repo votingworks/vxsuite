@@ -1,11 +1,11 @@
 import { expect, test, vi } from 'vitest';
 import { userEvent } from '@testing-library/user-event';
-import { screen } from '../../test/react_testing_library.js';
-import { ToggleAudioButton } from './toggle_audio_button.js';
-import { newTestContext } from '../../test/test_context.js';
-import { useHeadphonesPluggedIn } from '../hooks/use_headphones_plugged_in.js';
+import { screen } from '../../test/react_testing_library.tsx';
+import { ToggleAudioButton } from './toggle_audio_button.tsx';
+import { newTestContext } from '../../test/test_context.tsx';
+import { useHeadphonesPluggedIn } from '../hooks/use_headphones_plugged_in.ts';
 
-vi.mock(import('../hooks/use_headphones_plugged_in.js'));
+vi.mock(import('../hooks/use_headphones_plugged_in.ts'));
 
 const mockUseHeadphonesPluggedIn = vi.mocked(useHeadphonesPluggedIn);
 

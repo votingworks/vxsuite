@@ -1,7 +1,7 @@
 import { expect, test, vi } from 'vitest';
 import { BooleanEnvironmentVariableName } from '@votingworks/utils';
 import { isNetworkingEnabled } from '@votingworks/networking';
-import { isCentralScanNetworkingEnabled } from './networking_config.js';
+import { isCentralScanNetworkingEnabled } from './networking_config.ts';
 
 vi.mock(import('@votingworks/networking'), async (importActual) => ({
   ...(await importActual()),

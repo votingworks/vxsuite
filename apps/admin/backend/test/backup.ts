@@ -9,9 +9,9 @@ import { assertDefined } from '@votingworks/basics';
 import type { Id } from '@votingworks/types';
 import { BaseLogger, LogSource, mockLogger } from '@votingworks/logging';
 import { getDiskSpaceSummaries } from '@votingworks/backend';
-import { createWorkspace, type Workspace } from '../src/util/workspace.js';
-import { createBackup } from '../src/backup/create/index.js';
-import { Backup } from '../src/backup/backup.js';
+import { createWorkspace, type Workspace } from '../src/util/workspace.ts';
+import { createBackup } from '../src/backup/create/index.ts';
+import { Backup } from '../src/backup/backup.ts';
 
 /**
  * A volume with so much free space that a test using it never has to think

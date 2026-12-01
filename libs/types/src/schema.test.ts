@@ -1,8 +1,8 @@
 import { expect, test } from 'vitest';
 import { assertDefined, err } from '@votingworks/basics';
-import { election as electionGeneral, electionData } from '../test/election.js';
-import * as t from './index.js';
-import { safeParse, safeParseJson, unsafeParse } from './generic.js';
+import { election as electionGeneral, electionData } from '../test/election.ts';
+import * as t from './index.ts';
+import { safeParse, safeParseJson, unsafeParse } from './generic.ts';
 
 test('parsing fails on an empty object', () => {
   t.safeParseVxfElection({}).unsafeUnwrapErr();

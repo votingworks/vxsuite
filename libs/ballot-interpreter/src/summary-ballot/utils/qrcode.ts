@@ -12,8 +12,8 @@ import {
   ok,
   assertDefined,
 } from '@votingworks/basics';
-import type { DetectedQrCode } from '../types.js';
-import { stats, type Stats } from './luminosity.js';
+import type { DetectedQrCode } from '../types.ts';
+import { stats, type Stats } from './luminosity.ts';
 
 const debug = makeDebug('ballot-interpreter:bmd:qrcode');
 

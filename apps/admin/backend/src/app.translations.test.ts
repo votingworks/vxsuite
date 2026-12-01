@@ -11,12 +11,12 @@ import {
 } from '@votingworks/utils';
 import { parse as parseCsv } from 'csv-parse/sync';
 import { stringify as stringifyCsv } from 'csv-stringify/sync';
-import type { ElectionDefinitionApi } from './election_definition/api.js';
+import type { ElectionDefinitionApi } from './election_definition/api.ts';
 import {
   attachUsbDrive,
   buildTestEnvironment,
   mockSystemAdministratorAuth,
-} from '../test/app.js';
+} from '../test/app.ts';
 
 const featureFlagMock = getFeatureFlagMock();
 vi.mock(import('@votingworks/utils'), async (importActual) => ({

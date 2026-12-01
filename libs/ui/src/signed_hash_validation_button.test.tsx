@@ -5,8 +5,8 @@ import { hasTextAcrossElements } from '@votingworks/test-utils';
 
 import type { SignedHashValidationQrCodeValue } from '@votingworks/types';
 import { userEvent } from '@testing-library/user-event';
-import { newTestContext } from '../test/test_context.js';
-import { SignedHashValidationButton } from './signed_hash_validation_button.js';
+import { newTestContext } from '../test/test_context.tsx';
+import { SignedHashValidationButton } from './signed_hash_validation_button.tsx';
 
 const { mockApiClient, render } = newTestContext();
 

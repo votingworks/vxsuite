@@ -20,22 +20,22 @@ import { join } from 'node:path';
 import { makeTemporaryDirectory } from '@votingworks/fixtures';
 import { normalizePdf } from '@votingworks/image-utils/pdf';
 import fontKit from '@pdf-lib/fontkit';
-import { createElection } from './all_bubble_ballot/election.js';
-import { allBubbleBallotTemplate } from './all_bubble_ballot/template.js';
-import { stampBubbles, stampBubblesInDoc } from './marking.js';
+import { createElection } from './all_bubble_ballot/election.ts';
+import { allBubbleBallotTemplate } from './all_bubble_ballot/template.tsx';
+import { stampBubbles, stampBubblesInDoc } from './marking.ts';
 import {
   layOutBallotsAndCreateElectionDefinition,
   renderBallotPdfWithMetadataQrCode,
   type ScratchDir,
-} from './render_ballot.js';
-import type { RendererPool } from './renderer.js';
+} from './render_ballot.tsx';
+import type { RendererPool } from './renderer.tsx';
 import {
   drawFooterMeta,
   getMetaCenter,
   type PositionPts,
-} from './all_bubble_ballot/footer.js';
-import { allBubbleBallotConfig } from './all_bubble_ballot/config.js';
-import { getRobotoBoldData } from './fonts.js';
+} from './all_bubble_ballot/footer.tsx';
+import { allBubbleBallotConfig } from './all_bubble_ballot/config.ts';
+import { getRobotoBoldData } from './fonts.ts';
 
 const debug = makeDebug('hmpb:ballot_fixtures');
 

@@ -1,13 +1,13 @@
 import { expect, test, vi } from 'vitest';
 import { sleep } from '@votingworks/basics';
-import { fireEvent, render, screen } from '../../test/react_testing_library.js';
+import { fireEvent, render, screen } from '../../test/react_testing_library.ts';
 import {
   type AudioLinkButtonProps,
   AudioLinkButton,
-} from './audio_link_button.js';
-import { RichTextEditorWithAudio } from './rich_text_editor_with_audio.js';
+} from './audio_link_button.tsx';
+import { RichTextEditorWithAudio } from './rich_text_editor_with_audio.tsx';
 
-vi.mock('./audio_link_button.js');
+vi.mock('./audio_link_button.tsx');
 
 test('passes through editor props', async () => {
   const onChange = vi.fn((content: string) => {

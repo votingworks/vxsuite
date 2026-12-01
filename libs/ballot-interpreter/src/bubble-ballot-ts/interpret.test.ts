@@ -14,8 +14,8 @@ import { expect, test } from 'vitest';
 import {
   makeInterpreterDb,
   pdfToPageImages,
-} from '../../test/helpers/interpretation.js';
-import { interpret } from './interpret.js';
+} from '../../test/helpers/interpretation.ts';
+import { interpret } from './interpret.ts';
 
 const electionGridLayoutNewHampshireTestBallotDefinition =
   electionGridLayoutNewHampshireTestBallotFixtures.readElectionDefinition();

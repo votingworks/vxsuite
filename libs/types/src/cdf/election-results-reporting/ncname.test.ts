@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest';
 import { assertDefined } from '@votingworks/basics';
-import { election } from '../../../test/election.js';
-import type { Candidate } from '../../election.js';
+import { election } from '../../../test/election.ts';
+import type { Candidate } from '../../election.ts';
 import {
   asNcName,
   getCandidateId,
@@ -15,7 +15,7 @@ import {
   getPartyIdForCandidate,
   getStateId,
   getYesOptionId,
-} from './ncname.js';
+} from './ncname.ts';
 
 test('asNcName', () => {
   const str = 'test:str';

@@ -4,7 +4,7 @@ import { expect, test } from 'vitest';
 import { Buffer } from 'node:buffer';
 import { buffer } from 'node:stream/consumers';
 import { getEntries, openZip, readTextEntry } from '@votingworks/utils';
-import { Archiver } from './zip.js';
+import { Archiver } from './zip.ts';
 
 // Success cases tested via app/worker test paths.
 

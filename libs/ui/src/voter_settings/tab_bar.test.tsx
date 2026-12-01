@@ -1,8 +1,8 @@
 import { expect, test, vi } from 'vitest';
 import { userEvent } from '@testing-library/user-event';
-import { render, screen, within } from '../../test/react_testing_library.js';
-import { TabBar } from './tab_bar.js';
-import type { SettingsPaneId } from './types.js';
+import { render, screen, within } from '../../test/react_testing_library.tsx';
+import { TabBar } from './tab_bar.tsx';
+import type { SettingsPaneId } from './types.ts';
 
 test('renders all available voter settings tabs', () => {
   render(<TabBar activePaneId="voterSettingsSize" onChange={vi.fn()} />);

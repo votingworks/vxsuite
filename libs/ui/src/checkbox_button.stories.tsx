@@ -5,7 +5,7 @@ import type { Meta } from '@storybook/react-vite' with {
 import {
   type CheckboxButtonProps,
   CheckboxButton as Component,
-} from './checkbox_button.js';
+} from './checkbox_button.tsx';
 
 const meta: Meta<typeof Component> = {
   title: 'libs-ui/CheckboxButton',

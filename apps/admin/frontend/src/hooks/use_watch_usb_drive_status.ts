@@ -3,7 +3,7 @@ import type { UsbDriveStatus } from '@votingworks/usb-drive';
 import { deferred, sleep } from '@votingworks/basics';
 import { useEffect, useState } from 'react';
 import { shouldRetry } from '@votingworks/ui';
-import { getUsbDriveStatus, useApiClient } from '../api.js';
+import { getUsbDriveStatus, useApiClient } from '../api.ts';
 
 const WATCH_RETRY_BACKOFF_MS = 1000;
 

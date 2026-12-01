@@ -62,16 +62,16 @@ import {
 import {
   addMockCvrFileToStore,
   type MockCastVoteRecordFile,
-} from '../test/mock_cvr_file.js';
-import { Store } from './store.js';
+} from '../test/mock_cvr_file.ts';
+import { Store } from './store.ts';
 import type {
   ElectionRecord,
   ManualResultsVotingMethod,
   ScannerBatch,
-} from './types.js';
-import { getCurrentTime } from './get_current_time.js';
-import { STALE_MACHINE_THRESHOLD_MS } from './globals.js';
-import { writeTempElectionZip } from '../test/app.js';
+} from './types.ts';
+import { getCurrentTime } from './get_current_time.ts';
+import { STALE_MACHINE_THRESHOLD_MS } from './globals.ts';
+import { writeTempElectionZip } from '../test/app.ts';
 
 vi.mock('./get_current_time');
 

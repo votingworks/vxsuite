@@ -2,7 +2,7 @@ import React, { useEffect } from 'react';
 
 import { useAudioControls, useAudioEnabledByUser } from '@votingworks/ui';
 import { useMutation } from '@tanstack/react-query';
-import * as api from '../api.js';
+import * as api from '../api.ts';
 
 export function useAlarm(enableAlarm: boolean): void {
   const { setIsEnabledByUser: setTtsEnabled } = useAudioControls();

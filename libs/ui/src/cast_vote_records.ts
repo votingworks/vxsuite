@@ -3,7 +3,7 @@ import type {
   ExportCastVoteRecordsToUsbDriveError,
   SheetOf,
 } from '@votingworks/types';
-import { userReadableMessageFromExportDataError } from './export_data_error.js';
+import { userReadableMessageFromExportDataError } from './export_data_error.ts';
 
 function sheetValuesToString<T extends string | number>(
   sheetValues: SheetOf<T>

@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
 import type { ExportDataError } from '@votingworks/types';
-import { userReadableMessageFromExportDataError } from './export_data_error.js';
+import { userReadableMessageFromExportDataError } from './export_data_error.ts';
 
 test.each<[ExportDataError, string]>([
   ['file-system-error', 'Unable to write to USB drive.'],

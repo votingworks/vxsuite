@@ -17,7 +17,7 @@ import {
   MockFileCard,
   type MockFileContents,
   serializeMockFileContents,
-} from './mock_file_card.js';
+} from './mock_file_card.ts';
 
 const electionKey = constructElectionKey(readElectionGeneral());
 const pin = '123456';

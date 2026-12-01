@@ -34,20 +34,20 @@ import {
 } from '@votingworks/types';
 import { AvahiService, type hasOnlineInterface } from '@votingworks/networking';
 import { listenForTest } from '@votingworks/grout-test-utils';
-import { type LocalApi, buildLocalApp } from '../src/app.js';
-import { createLocalWorkspace, createPeerWorkspace } from '../src/workspace.js';
+import { type LocalApi, buildLocalApp } from '../src/app.ts';
+import { createLocalWorkspace, createPeerWorkspace } from '../src/workspace.ts';
 import {
   type LocalWorkspace,
   type PeerWorkspace,
   PollbookConnectionStatus,
-} from '../src/index.js';
-import { getUserRole } from '../src/auth.js';
-import { buildPeerApp, type PeerApi } from '../src/peer_app.js';
-import { BarcodeScannerClient } from '../src/barcode_scanner/client.js';
+} from '../src/index.ts';
+import { getUserRole } from '../src/auth.ts';
+import { buildPeerApp, type PeerApi } from '../src/peer_app.ts';
+import { BarcodeScannerClient } from '../src/barcode_scanner/client.ts';
 import {
   EVENT_POLLING_INTERVAL,
   NETWORK_POLLING_INTERVAL,
-} from '../src/globals.js';
+} from '../src/globals.ts';
 
 vi.mock('../barcode_scanner/client', () => ({
   BarcodeScannerClient: vi.fn().mockImplementation(() => ({

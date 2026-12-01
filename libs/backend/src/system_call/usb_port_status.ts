@@ -1,8 +1,8 @@
 /* eslint-disable vx/gts-jsdoc */
 import { isIntegrationTest } from '@votingworks/utils';
 import { LogEventId, type Logger } from '@votingworks/logging';
-import { execFile } from '../exec.js';
-import type { NODE_ENV } from '../globals.js';
+import { execFile } from '../exec.ts';
+import type { NODE_ENV } from '../globals.ts';
 
 const SCRIPT_PATH = '/vx/code/app-scripts/set-usb-port-status.sh';
 

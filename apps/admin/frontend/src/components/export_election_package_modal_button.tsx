@@ -22,8 +22,8 @@ import {
   ejectUsbDrive,
   getElectionPackageSize,
   saveElectionPackageToUsb,
-} from '../api.js';
-import { AppContext } from '../contexts/app_context.js';
+} from '../api.ts';
+import { AppContext } from '../contexts/app_context.ts';
 
 type SaveState =
   | { state: 'unsaved' }

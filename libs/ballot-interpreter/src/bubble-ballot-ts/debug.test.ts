@@ -1,6 +1,6 @@
 import { expect, test, vi } from 'vitest';
-import { napi } from './napi.js';
-import { interpret } from './interpret.js';
+import { napi } from './napi.ts';
+import { interpret } from './interpret.ts';
 
 vi.mock('./napi');
 

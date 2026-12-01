@@ -1,7 +1,11 @@
 import { expect, test, vi } from 'vitest';
 import { Keybinding } from '@votingworks/ui';
-import { fireEvent, render, screen } from '../../test/react_testing_library.js';
-import { AccessibleControllerHelp } from './accessible_controller_help.js';
+import {
+  fireEvent,
+  render,
+  screen,
+} from '../../test/react_testing_library.tsx';
+import { AccessibleControllerHelp } from './accessible_controller_help.tsx';
 
 vi.mock(import('@votingworks/ui'), async (importActual) => ({
   ...(await importActual()),

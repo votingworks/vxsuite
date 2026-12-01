@@ -1,9 +1,9 @@
 import React from 'react';
-import { useCurrentLanguage } from '../hooks/use_current_language.js';
-import { useAvailableLanguages } from '../hooks/use_available_languages.js';
-import { useLanguageControls } from '../hooks/use_language_controls.js';
-import { useAudioControls } from '../hooks/use_audio_controls.js';
-import { Keybinding } from '../keybindings.js';
+import { useCurrentLanguage } from '../hooks/use_current_language.ts';
+import { useAvailableLanguages } from '../hooks/use_available_languages.ts';
+import { useLanguageControls } from '../hooks/use_language_controls.ts';
+import { useAudioControls } from '../hooks/use_audio_controls.ts';
+import { Keybinding } from '../keybindings.ts';
 
 /**
  * Installs UI String keyboard shortcuts for dev convenience.

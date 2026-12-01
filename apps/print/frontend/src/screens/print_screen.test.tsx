@@ -10,14 +10,14 @@ import {
 } from '@votingworks/types';
 import { err, ok } from '@votingworks/basics';
 import { userEvent } from '@testing-library/user-event';
-import { render, screen } from '../../test/react_testing_library.js';
-import { PRINT_HANDOFF_MODAL_LINGER_SECONDS } from '../constants.js';
+import { render, screen } from '../../test/react_testing_library.tsx';
+import { PRINT_HANDOFF_MODAL_LINGER_SECONDS } from '../constants.ts';
 import {
   type ApiMock,
   ApiMockProvider,
   createApiMock,
-} from '../../test/mock_api_client.js';
-import { PrintScreen } from './print_screen.js';
+} from '../../test/mock_api_client.tsx';
+import { PrintScreen } from './print_screen.tsx';
 
 const electionDefinition =
   electionFamousNames2021Fixtures.readElectionDefinition();

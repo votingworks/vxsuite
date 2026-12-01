@@ -1,7 +1,7 @@
-import { BitCursor } from './bit_cursor.js';
-import { type Uint1, type Uint8, Uint8Size } from './types.js';
-import { sizeof, makeMasks, toUint8 } from './utils.js';
-import { Utf8Encoding, type Encoding } from './encoding.js';
+import { BitCursor } from './bit_cursor.ts';
+import { type Uint1, type Uint8, Uint8Size } from './types.ts';
+import { sizeof, makeMasks, toUint8 } from './utils.ts';
+import { Utf8Encoding, type Encoding } from './encoding.ts';
 
 /**
  * Reads structured data from a `Uint8Array`. Data is read in little-endian

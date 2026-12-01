@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest';
-import { render, screen } from '../test/react_testing_library.js';
-import { Callout } from './callout.js';
-import { makeTheme } from './themes/make_theme.js';
+import { render, screen } from '../test/react_testing_library.tsx';
+import { Callout } from './callout.tsx';
+import { makeTheme } from './themes/make_theme.ts';
 
 test('Callout shows a card with an icon and children', () => {
   const theme = makeTheme({ colorMode: 'desktop', sizeMode: 'desktop' });

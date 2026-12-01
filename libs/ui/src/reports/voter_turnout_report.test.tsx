@@ -5,8 +5,8 @@ import {
 } from '@votingworks/fixtures';
 import type { Tabulation } from '@votingworks/types';
 import { screen, within } from '@testing-library/react';
-import { render } from '../../test/react_testing_library.js';
-import { VoterTurnoutReport } from './voter_turnout_report.js';
+import { render } from '../../test/react_testing_library.tsx';
+import { VoterTurnoutReport } from './voter_turnout_report.tsx';
 
 const electionDefinition = readElectionTwoPartyPrimaryDefinition();
 

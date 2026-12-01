@@ -12,17 +12,17 @@ import {
   render,
   screen,
   waitFor,
-} from '../../test/react_testing_library.js';
-import { newTestContext as newUiStringsTestContext } from '../../test/test_context.js';
-import { AudioOnly } from '../ui_strings/audio_only.js';
-import { useCurrentLanguage } from '../hooks/use_current_language.js';
+} from '../../test/react_testing_library.tsx';
+import { newTestContext as newUiStringsTestContext } from '../../test/test_context.tsx';
+import { AudioOnly } from '../ui_strings/audio_only.tsx';
+import { useCurrentLanguage } from '../hooks/use_current_language.ts';
 import {
   ScanPanelVirtualKeyboard,
   US_ENGLISH_SCAN_PANEL_KEYMAP,
-} from './scan_panel_virtual_keyboard.js';
-import { ActionKey } from './common.js';
+} from './scan_panel_virtual_keyboard.tsx';
+import { ActionKey } from './common.ts';
 
-vi.mock(import('../ui_strings/audio_only.js'), async (importActual) => ({
+vi.mock(import('../ui_strings/audio_only.tsx'), async (importActual) => ({
   ...(await importActual()),
   AudioOnly: vi.fn(),
 }));

@@ -8,33 +8,33 @@ import {
   type UiStringsApiClient,
   type UiStringsReactQueryApi,
   createUiStringsApi,
-} from '../src/hooks/ui_strings_api.js';
+} from '../src/hooks/ui_strings_api.ts';
 import {
   type FrontendLanguageContextInterface,
   useFrontendLanguageContext,
-} from '../src/ui_strings/language_context.js';
+} from '../src/ui_strings/language_context.tsx';
 import {
   type UiStringsAudioContextInterface,
   useAudioContext,
-} from '../src/ui_strings/audio_context.js';
-import { UiStringsContextProvider } from '../src/ui_strings/ui_strings_context.js';
+} from '../src/ui_strings/audio_context.tsx';
+import { UiStringsContextProvider } from '../src/ui_strings/ui_strings_context.tsx';
 import {
   type RenderResult,
   render,
   renderHook,
-} from './react_testing_library.js';
+} from './react_testing_library.tsx';
 import {
   QUERY_CLIENT_DEFAULT_OPTIONS,
   useAudioControls,
-} from '../src/index.js';
-import type { VxRenderOptions } from '../src/test_utils.js';
+} from '../src/index.ts';
+import type { VxRenderOptions } from '../src/test_utils.ts';
 import {
   type SystemCallReactQueryApi,
   createSystemCallApi,
   SystemCallContextProvider,
-} from '../src/system_call_api.js';
-import type { SignedHashValidationApiClient } from '../src/signed_hash_validation_button.js';
-import type { CardProgrammingApiClient } from '../src/smart_cards_screen.js';
+} from '../src/system_call_api.tsx';
+import type { SignedHashValidationApiClient } from '../src/signed_hash_validation_button.tsx';
+import type { CardProgrammingApiClient } from '../src/smart_cards_screen.tsx';
 
 type ApiClient = UiStringsApiClient &
   SystemCallApiClient &

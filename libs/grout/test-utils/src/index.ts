@@ -1,2 +1,2 @@
-export * from './listen_for_test.js';
-export * from './mock_client.js';
+export * from './listen_for_test.ts';
+export * from './mock_client.ts';

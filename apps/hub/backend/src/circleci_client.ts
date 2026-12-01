@@ -1,6 +1,6 @@
 import type { SoftwareVersion } from '@votingworks/types';
-import type { QaConfig } from './qa_config.js';
-import { rootDebug } from './debug.js';
+import type { QaConfig } from './qa_config.ts';
+import { rootDebug } from './debug.ts';
 
 const debug = rootDebug.extend('circleci');
 

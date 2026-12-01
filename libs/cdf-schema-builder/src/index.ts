@@ -1,18 +1,18 @@
 import { err, ok, type Result } from '@votingworks/basics';
-import { findDocForProperty, findDocForType } from './docs.js';
+import { findDocForProperty, findDocForType } from './docs.ts';
 import {
   createInterfaceFromDefinition,
   createEnumFromDefinition,
   parseJsonSchema,
-} from './json_schema.js';
-import type { Enum, Interface, StringAlias } from './types.js';
+} from './json_schema.ts';
+import type { Enum, Interface, StringAlias } from './types.ts';
 import {
   makeIdentifier,
   isValidIdentifier,
   renderTypeAsDeclaration,
   renderTypeAsZodSchema,
-} from './util.js';
-import { extractDocumentationForSchema, parseXsdSchema } from './xsd.js';
+} from './util.ts';
+import { extractDocumentationForSchema, parseXsdSchema } from './xsd.ts';
 
 function writeDocumentation(
   documentation: string | undefined,

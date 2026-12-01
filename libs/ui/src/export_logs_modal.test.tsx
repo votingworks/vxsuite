@@ -3,10 +3,10 @@ import { deferred, err, ok } from '@votingworks/basics';
 import type { LogsResultType } from '@votingworks/backend';
 import type { UsbDriveStatus } from '@votingworks/usb-drive';
 import { userEvent } from '@testing-library/user-event';
-import { screen } from '../test/react_testing_library.js';
-import { ExportLogsButton } from './export_logs_modal.js';
-import { mockUsbDriveStatus } from './test-utils/mock_usb_drive.js';
-import { newTestContext } from '../test/test_context.js';
+import { screen } from '../test/react_testing_library.tsx';
+import { ExportLogsButton } from './export_logs_modal.tsx';
+import { mockUsbDriveStatus } from './test-utils/mock_usb_drive.ts';
+import { newTestContext } from '../test/test_context.tsx';
 
 const { mockApiClient, render } = newTestContext({
   skipUiStringsApi: true,

@@ -11,12 +11,12 @@ import {
   ElectionStringKey,
 } from '@votingworks/types';
 import { assert, find } from '@votingworks/basics';
-import { extractAndTranslateElectionStrings } from './election_strings.js';
-import { GoogleCloudTranslator } from './translator.js';
+import { extractAndTranslateElectionStrings } from './election_strings.ts';
+import { GoogleCloudTranslator } from './translator.ts';
 import {
   makeMockGoogleCloudTranslationClient,
   mockCloudTranslatedText,
-} from './test_utils.js';
+} from './test_utils.ts';
 
 const englishOnlyConfig: BallotLanguageConfigs = [
   { languages: [LanguageCode.ENGLISH] },

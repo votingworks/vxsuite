@@ -1,7 +1,7 @@
 import type React from 'react';
-import { styled } from './styled.js';
-import { LinkButton, type LinkButtonProps } from './link_button.js';
-import { Icons } from './icons.js';
+import { styled } from './styled.ts';
+import { LinkButton, type LinkButtonProps } from './link_button.tsx';
+import { Icons } from './icons.tsx';
 
 /**
  * A left navigation sidebar container.

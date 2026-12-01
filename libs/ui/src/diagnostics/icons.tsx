@@ -1,4 +1,4 @@
-import { Icons } from '../icons.js';
+import { Icons } from '../icons.tsx';
 
 export function SuccessIcon(): JSX.Element {
   return <Icons.Checkbox color="success" />;

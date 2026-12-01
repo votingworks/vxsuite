@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
-import type { PnpmPackageInfo } from './types.js';
-import { findUnusedPackages } from './unused.js';
+import type { PnpmPackageInfo } from './types.ts';
+import { findUnusedPackages } from './unused.ts';
 
 test('findUnusedPackages treats packages with bins as used', () => {
   const pkgs = new Map<string, PnpmPackageInfo>([

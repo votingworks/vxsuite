@@ -15,7 +15,7 @@ import {
   useQuery,
   useQueryClient,
 } from '@tanstack/react-query';
-import { DEFAULT_QUERY_REFETCH_INTERVAL } from '../utils/globals.js';
+import { DEFAULT_QUERY_REFETCH_INTERVAL } from '../utils/globals.ts';
 
 export type ApiClient = grout.Client<RestoreApi>;
 

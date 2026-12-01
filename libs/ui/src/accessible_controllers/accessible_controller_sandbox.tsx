@@ -5,12 +5,12 @@ import {
   AudioOnly,
   ReadOnLoad,
   appStrings,
-} from '../ui_strings/index.js';
-import type { Keybinding } from '../keybindings.js';
-import { Screen } from '../screen.js';
-import { Main } from '../main.js';
-import { useAudioControls } from '../hooks/use_audio_controls.js';
-import { H1 } from '../typography.js';
+} from '../ui_strings/index.ts';
+import type { Keybinding } from '../keybindings.ts';
+import { Screen } from '../screen.tsx';
+import { Main } from '../main.tsx';
+import { useAudioControls } from '../hooks/use_audio_controls.ts';
+import { H1 } from '../typography.tsx';
 
 export type AccessibleControllerType = 'mark' | 'markScan';
 

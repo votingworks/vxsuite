@@ -19,17 +19,17 @@ import {
   screen,
   waitFor,
   within,
-} from '../../../test/react_testing_library.js';
+} from '../../../test/react_testing_library.tsx';
 import {
   DiagnosticsScreen,
   type DiagnosticsScreenProps,
-} from './diagnostics_screen.js';
+} from './diagnostics_screen.tsx';
 import {
   type ApiMock,
   createApiMock,
   provideApi,
-} from '../../../test/helpers/mock_api_client.js';
-import { DIAGNOSTIC_STEPS } from './accessible_controller_diagnostic_screen.js';
+} from '../../../test/helpers/mock_api_client.tsx';
+import { DIAGNOSTIC_STEPS } from './accessible_controller_diagnostic_screen.tsx';
 
 const electionTwoPartyPrimaryDefinition =
   readElectionTwoPartyPrimaryDefinition();

@@ -1,8 +1,8 @@
 import { expect, test } from 'vitest';
 import type { BatteryInfo } from '@votingworks/backend';
-import { render, screen } from '../test/react_testing_library.js';
-import { getBatteryIcon } from './battery_display.js';
-import { makeTheme } from './themes/make_theme.js';
+import { render, screen } from '../test/react_testing_library.tsx';
+import { getBatteryIcon } from './battery_display.tsx';
+import { makeTheme } from './themes/make_theme.ts';
 
 const theme = makeTheme({ colorMode: 'desktop' });
 

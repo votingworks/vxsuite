@@ -9,14 +9,14 @@ import {
 } from '@votingworks/basics';
 import { LogEventId } from '@votingworks/logging';
 import type { CopyFileError, WriteFileError } from '@votingworks/fs';
-import { prepare, type PrepareError } from './prepare_step.js';
-import type { PrepareBackupOptions } from './types.js';
-import type { BackupProgressEvent } from '../progress.js';
-import { copy } from './copy_step.js';
-import { writeManifest } from './manifest_step.js';
-import { swap, type SwapError } from './swap_step.js';
-import type { BackupDetails, BackupManifest } from '../backup_manifest.js';
-import { BackupRoot } from '../backup_root.js';
+import { prepare, type PrepareError } from './prepare_step.ts';
+import type { PrepareBackupOptions } from './types.ts';
+import type { BackupProgressEvent } from '../progress.ts';
+import { copy } from './copy_step.ts';
+import { writeManifest } from './manifest_step.ts';
+import { swap, type SwapError } from './swap_step.ts';
+import type { BackupDetails, BackupManifest } from '../backup_manifest.ts';
+import { BackupRoot } from '../backup_root.ts';
 
 /**
  * Possible expected errors that can occur while writing a backup's files to

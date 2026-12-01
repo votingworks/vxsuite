@@ -21,19 +21,19 @@ import {
 import {
   type AudioPanelRoutes,
   useAudioPanelRoutes,
-} from './audio_panel_routes.js';
-import { InputWithAudio } from './ballot_audio/input_with_audio.js';
-import { DeleteElectionButton } from './delete_election_button.js';
-import { useElectionDefinitionApi } from './election_definition_context.js';
+} from './audio_panel_routes.ts';
+import { InputWithAudio } from './ballot_audio/input_with_audio.tsx';
+import { DeleteElectionButton } from './delete_election_button.tsx';
+import { useElectionDefinitionApi } from './election_definition_context.tsx';
 import {
   FormBody,
   FormErrorContainer,
   FormFixed,
   FormFooter,
-} from './form_fixed.js';
-import { FieldName, FixedViewport, InputGroup, Row } from './layout.js';
-import { SealImageInput } from './seal_image_input.js';
-import { SignatureImageInput } from './signature_image_input.js';
+} from './form_fixed.tsx';
+import { FieldName, FixedViewport, InputGroup, Row } from './layout.tsx';
+import { SealImageInput } from './seal_image_input.tsx';
+import { SignatureImageInput } from './signature_image_input.tsx';
 
 export interface ElectionInfoEditorProps {
   electionId: ElectionId;

@@ -2,9 +2,9 @@ import path from 'node:path';
 import { assert, assertDefined } from '@votingworks/basics';
 import { LogEventId, type Logger } from '@votingworks/logging';
 
-import { execFile } from '../exec.js';
-import { intermediateScript } from '../intermediate_scripts.js';
-import type { GetAuthStatus } from './auth.js';
+import { execFile } from '../exec.ts';
+import { intermediateScript } from '../intermediate_scripts.ts';
+import type { GetAuthStatus } from './auth.ts';
 
 /**
  * Reboots the machine into the vendor menu.

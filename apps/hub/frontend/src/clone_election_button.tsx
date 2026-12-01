@@ -4,7 +4,7 @@ import React from 'react';
 import { useHistory } from 'react-router-dom';
 import type { ElectionListing, Jurisdiction } from '@votingworks/hub-backend';
 import { Tooltip, TooltipContainer } from '@votingworks/election-definition-ui';
-import * as api from './api.js';
+import * as api from './api.ts';
 
 function CloneElectionModalForm({
   jurisdictions,

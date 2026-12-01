@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import {
   resetMockUsbDriveDir,
   setMockUsbDriveDir,
-} from '../src/mocks/mock_usb_dir.js';
+} from '../src/mocks/mock_usb_dir.ts';
 
 beforeEach(() => {
   setMockUsbDriveDir(join(makeTemporaryDirectory(), 'usb-drive'));

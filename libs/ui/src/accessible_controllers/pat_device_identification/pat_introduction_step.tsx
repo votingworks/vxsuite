@@ -1,10 +1,10 @@
 import React, { useEffect, useCallback } from 'react';
 
-import { Font, H1, P } from '../../typography.js';
-import { Icons } from '../../icons.js';
-import { appStrings } from '../../ui_strings/index.js';
-import { validKeypressValues } from './constants.js';
-import { PortraitStepInnerContainer } from './portrait_step_inner_container.js';
+import { Font, H1, P } from '../../typography.tsx';
+import { Icons } from '../../icons.tsx';
+import { appStrings } from '../../ui_strings/index.ts';
+import { validKeypressValues } from './constants.ts';
+import { PortraitStepInnerContainer } from './portrait_step_inner_container.ts';
 
 export function PatIntroductionStep({
   isDiagnostic,

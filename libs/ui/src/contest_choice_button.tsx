@@ -1,11 +1,11 @@
 import { useCallback, type ReactNode } from 'react';
 import { type DefaultTheme, css } from 'styled-components';
 import type { SizeMode } from '@votingworks/types';
-import { styled } from './styled.js';
+import { styled } from './styled.ts';
 
-import { Button, type ButtonVariant } from './button.js';
-import { Checkbox } from './checkbox.js';
-import { Caption, P } from './typography.js';
+import { Button, type ButtonVariant } from './button.tsx';
+import { Checkbox } from './checkbox.tsx';
+import { Caption, P } from './typography.tsx';
 
 export interface ContestChoiceButtonProps<T> {
   'aria-label'?: string;

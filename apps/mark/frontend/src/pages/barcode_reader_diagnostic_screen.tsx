@@ -5,7 +5,7 @@ import {
   addDiagnosticRecord,
   clearLastBarcodeScan,
   getMostRecentBarcodeScan,
-} from '../api.js';
+} from '../api.ts';
 
 interface BarcodeReaderDiagnosticScreenProps {
   onComplete: () => void;

@@ -5,7 +5,7 @@ import { range } from '@votingworks/basics';
 import {
   ScrollTable as Component,
   type ScrollTableProps,
-} from './scroll_table.js';
+} from './scroll_table.tsx';
 
 const meta: Meta<ScrollTableProps & { numRows: number }> = {
   title: 'libs-ui/ScrollTable',

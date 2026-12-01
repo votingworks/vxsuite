@@ -4,11 +4,11 @@ import { generateSignedHashValidationQrCodeValue } from '@votingworks/auth';
 import { electionSimpleSinglePrecinctFixtures } from '@votingworks/fixtures';
 import { CITIZEN_E351_PRINTER_CONFIG } from '@votingworks/printing';
 import { suppressingConsoleOutput } from '@votingworks/test-utils';
-import { withApp } from '../test/app.js';
+import { withApp } from '../test/app.ts';
 import {
   parseValidStreetsFromCsvString,
   parseVotersFromCsvString,
-} from './pollbook_package.js';
+} from './pollbook_package.ts';
 
 const electionDefinition =
   electionSimpleSinglePrecinctFixtures.readElectionDefinition();

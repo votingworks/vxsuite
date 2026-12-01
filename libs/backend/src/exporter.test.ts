@@ -17,12 +17,12 @@ import { makeTemporaryDirectory } from '@votingworks/fixtures';
 import { openRegularFileForWriting } from '@votingworks/fs';
 import { UsbPartitionMountpointSchema } from '@votingworks/usb-drive';
 import { createMockUsbDrive } from '@votingworks/usb-drive/mocks';
-import { Exporter, type ExportDataResult } from './exporter.js';
-import { execFile } from './exec.js';
+import { Exporter, type ExportDataResult } from './exporter.ts';
+import { execFile } from './exec.ts';
 
 vi.mock(
-  import('./exec.js'),
-  async (importActual): Promise<typeof import('./exec.js')> => ({
+  import('./exec.ts'),
+  async (importActual): Promise<typeof import('./exec.ts')> => ({
     ...(await importActual()),
     execFile: vi.fn(),
   })

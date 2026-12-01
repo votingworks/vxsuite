@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { DateWithoutTime } from './date_without_time.js';
+import { DateWithoutTime } from './date_without_time.ts';
 
 describe('DateWithoutTime', () => {
   test('constructor', () => {

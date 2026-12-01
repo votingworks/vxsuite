@@ -6,12 +6,12 @@ import {
   createMockApiClient,
   type MockApiClient,
   provideApi,
-} from '../test/api_helpers.js';
-import { render, screen, within } from '../test/react_testing_library.js';
+} from '../test/api_helpers.tsx';
+import { render, screen, within } from '../test/react_testing_library.ts';
 import {
   BallotLayoutForm,
   type BallotLayoutFormProps,
-} from './ballot_layout_form.js';
+} from './ballot_layout_form.tsx';
 
 const electionId = 'election-1';
 

@@ -12,9 +12,9 @@ import {
 } from '@votingworks/types';
 import { assertDefined, iter } from '@votingworks/basics';
 import { format, getGroupedBallotStyles } from '@votingworks/utils';
-import { Caption, H2, P } from '../typography.js';
-import { InfoIcon, SuccessIcon, WarningIcon } from './icons.js';
-import { Table } from '../table.js';
+import { Caption, H2, P } from '../typography.tsx';
+import { InfoIcon, SuccessIcon, WarningIcon } from './icons.tsx';
+import { Table } from '../table.tsx';
 
 function truncate(num: number, decimals: number): number {
   return Math.trunc(num * 10 ** decimals) / 10 ** decimals;

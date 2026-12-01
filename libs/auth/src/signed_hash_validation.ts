@@ -8,14 +8,14 @@ import {
   type SignedHashValidationQrCodeValue,
 } from '@votingworks/types';
 
-import { parseCert } from './certs.js';
+import { parseCert } from './certs.ts';
 import {
   constructSignedHashValidationConfig,
   type SignedHashValidationConfig,
-} from './config.js';
-import { signMessage } from './cryptography.js';
-import { runCommand } from './shell.js';
-import { constructPrefixedMessage } from './signatures.js';
+} from './config.ts';
+import { signMessage } from './cryptography.ts';
+import { runCommand } from './shell.ts';
+import { constructPrefixedMessage } from './signatures.ts';
 
 /**
  * The separator between parts of the signed hash validation QR code value

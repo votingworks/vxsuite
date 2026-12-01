@@ -6,9 +6,9 @@ import { format } from '@votingworks/utils';
 import { Admin } from '@votingworks/types';
 import { assertDefined, throwIllegalValue } from '@votingworks/basics';
 import type { MachineRecord } from '@votingworks/admin-backend';
-import { getNetworkStatus, getScannerImportCounts } from '../../api.js';
-import { AppContext } from '../../contexts/app_context.js';
-import { GAP } from './styles.js';
+import { getNetworkStatus, getScannerImportCounts } from '../../api.ts';
+import { AppContext } from '../../contexts/app_context.ts';
+import { GAP } from './styles.ts';
 
 const Container = styled.div`
   height: 100%;

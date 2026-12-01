@@ -1,7 +1,7 @@
 import type React from 'react';
-import { styled } from '../styled.js';
-import { Button } from '../button.js';
-import type { IconName } from '../icons.js';
+import { styled } from '../styled.ts';
+import { Button } from '../button.tsx';
+import type { IconName } from '../icons.tsx';
 
 export interface TabBarProps<Id extends string = string> {
   activePaneId?: Id;

@@ -8,7 +8,7 @@ import {
   getMachineState,
   isElectionDefinitionEnabled,
   parseStateCode,
-} from './state.js';
+} from './state.ts';
 
 const featureFlagMock = getFeatureFlagMock();
 vi.mock(import('@votingworks/utils'), async (importActual) => ({

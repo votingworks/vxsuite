@@ -1,12 +1,12 @@
 import { beforeEach, expect, test } from 'vitest';
-import type { DocumentedEntity } from './types.js';
+import type { DocumentedEntity } from './types.ts';
 import {
   extractDocumentation,
   extractDocumentationForSchema,
   getChildOfType,
   getChildrenOfType,
   parseXsdSchema,
-} from './xsd.js';
+} from './xsd.ts';
 
 let schema: Element;
 

@@ -13,14 +13,14 @@ import {
 } from '@votingworks/ui';
 import { DEFAULT_SYSTEM_SETTINGS } from '@votingworks/types';
 import { userEvent } from '@testing-library/user-event';
-import { screen, waitFor } from '../../test/react_testing_library.js';
-import { mockMachineConfig } from '../../test/helpers/mock_machine_config.js';
-import { render } from '../../test/test_utils.js';
-import { StartScreen } from './start_screen.js';
+import { screen, waitFor } from '../../test/react_testing_library.tsx';
+import { mockMachineConfig } from '../../test/helpers/mock_machine_config.ts';
+import { render } from '../../test/test_utils.tsx';
+import { StartScreen } from './start_screen.tsx';
 import {
   type ApiMock,
   createApiMock,
-} from '../../test/helpers/mock_api_client.js';
+} from '../../test/helpers/mock_api_client.tsx';
 
 let apiMock: ApiMock;
 beforeEach(() => {

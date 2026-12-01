@@ -1,9 +1,9 @@
 import { readElection } from '@votingworks/fs';
 import { HmpbBallotPaperSize } from '@votingworks/types';
 import { expect, test, vi } from 'vitest';
-import { expectToMatchSavedPdf } from '../test/helpers.js';
-import { allBubbleBallotFixtures } from './all_bubble_ballot_fixtures.js';
-import { createPlaywrightRendererPool } from './playwright_renderer.js';
+import { expectToMatchSavedPdf } from '../test/helpers.ts';
+import { allBubbleBallotFixtures } from './all_bubble_ballot_fixtures.ts';
+import { createPlaywrightRendererPool } from './playwright_renderer.tsx';
 
 vi.setConfig({
   testTimeout: 50_000,

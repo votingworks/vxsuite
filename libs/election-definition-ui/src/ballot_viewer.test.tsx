@@ -28,10 +28,10 @@ import {
   type MockApiClient,
   createMockApiClient,
   provideApi,
-} from '../test/api_helpers.js';
-import { render, screen } from '../test/react_testing_library.js';
-import { withRoute } from '../test/routing_helpers.js';
-import { BallotViewer, type BallotViewerProps } from './ballot_viewer.js';
+} from '../test/api_helpers.tsx';
+import { render, screen } from '../test/react_testing_library.ts';
+import { withRoute } from '../test/routing_helpers.tsx';
+import { BallotViewer, type BallotViewerProps } from './ballot_viewer.tsx';
 
 const election = readElectionGeneral();
 const electionId = election.id;

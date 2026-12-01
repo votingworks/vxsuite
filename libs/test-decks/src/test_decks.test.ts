@@ -30,7 +30,7 @@ import {
   generateTestDeckBallots,
   generateTestDeckCastVoteRecords,
   getTallyReportResults,
-} from './test_decks.js';
+} from './test_decks.ts';
 
 const electionGeneral = readElectionGeneral();
 

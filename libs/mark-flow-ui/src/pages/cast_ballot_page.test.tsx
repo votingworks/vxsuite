@@ -1,7 +1,7 @@
 import { userEvent } from '@testing-library/user-event';
 import { expect, it, vi } from 'vitest';
-import { render, screen } from '../../test/react_testing_library.js';
-import { CastBallotPage } from './cast_ballot_page.js';
+import { render, screen } from '../../test/react_testing_library.tsx';
+import { CastBallotPage } from './cast_ballot_page.tsx';
 
 it('renders CastBallotPage', () => {
   render(<CastBallotPage hidePostVotingInstructions={vi.fn()} />);

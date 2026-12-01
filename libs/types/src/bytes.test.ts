@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { asHexString, isByte } from './byte.js';
+import { asHexString, isByte } from './byte.ts';
 
 test('isByte', () => {
   expect(isByte(0)).toEqual(true);

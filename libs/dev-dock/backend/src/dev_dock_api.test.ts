@@ -60,7 +60,7 @@ import {
   UsbDiskDevPathSchema,
 } from '@votingworks/usb-drive';
 import { listenForTest } from '@votingworks/grout-test-utils';
-import { ScreenRecordingFile } from './screen_recording.js';
+import { ScreenRecordingFile } from './screen_recording.ts';
 import {
   type Api,
   useDevDockRouter,
@@ -69,11 +69,11 @@ import {
   DEV_DOCK_ELECTION_FILE_NAME,
   type DevDockSide,
   type PdiScannerStatus,
-} from './dev_dock_api.js';
+} from './dev_dock_api.ts';
 import {
   QUICK_CONFIGURE_ELECTION_DIR,
   STAGED_ELECTION_PACKAGE_FILE_NAME,
-} from './quick_configure.js';
+} from './quick_configure.ts';
 
 const electionGeneral = readElectionGeneral();
 

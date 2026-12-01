@@ -1,10 +1,10 @@
 import { expect, test } from 'vitest';
 import { assertDefined } from '@votingworks/basics';
-import { extractCdfUiStrings } from './convert.js';
-import * as BallotDefinition from './index.js';
-import { testCdfBallotDefinition } from './fixtures.js';
-import { ElectionStringKey } from '../../ui_string_translations.js';
-import { LanguageCode } from '../../language_code.js';
+import { extractCdfUiStrings } from './convert.ts';
+import * as BallotDefinition from './index.ts';
+import { testCdfBallotDefinition } from './fixtures.ts';
+import { ElectionStringKey } from '../../ui_string_translations.ts';
+import { LanguageCode } from '../../language_code.ts';
 
 function buildInternationalizedText(
   values: Record<string, string>

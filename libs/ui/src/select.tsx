@@ -1,6 +1,6 @@
 // Inspiration: https://www.filamentgroup.com/lab/select-css.html
 import type React from 'react';
-import { styled } from './styled.js';
+import { styled } from './styled.ts';
 
 export type SelectProps = React.SelectHTMLAttributes<HTMLSelectElement> & {
   children?: React.ReactNode;

@@ -5,12 +5,12 @@ import { join } from 'node:path';
 import {
   forceLogOutAndResetElectionDefinition,
   logInAsSystemAdministrator,
-} from './support/auth.js';
-import { mockPdiScannerHandler } from './support/scanner.js';
+} from './support/auth.ts';
+import { mockPdiScannerHandler } from './support/scanner.ts';
 import {
   makeBlankSheetPdf,
   makeStreakedSheetPdf,
-} from './support/synthesized_pdfs.js';
+} from './support/synthesized_pdfs.ts';
 
 // Regression test for the v4.1.0 diagnostics-menu scan bug: the PDI scanner
 // client emits grayscale images, and the diagnostic previously routed them

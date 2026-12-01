@@ -26,14 +26,14 @@ import {
   type NhBallotProps,
   type NhStateBallotProps,
   type NhStateBallotVariant,
-} from './ballot_templates/index.js';
-import { hmpbStringsCatalog } from './hmpb_strings.js';
-import type { BallotLayoutError } from './render_common.js';
+} from './ballot_templates/index.ts';
+import { hmpbStringsCatalog } from './hmpb_strings.tsx';
+import type { BallotLayoutError } from './render_common.tsx';
 import {
   allBaseBallotProps,
   renderBallotPreviewToPdf,
-} from './render_ballot.js';
-import type { SingletonRenderer } from './renderer.js';
+} from './render_ballot.tsx';
+import type { SingletonRenderer } from './renderer.tsx';
 
 export function createBallotPropsForTemplate(
   templateId: BallotTemplateId,

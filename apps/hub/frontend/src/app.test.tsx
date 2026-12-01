@@ -10,14 +10,14 @@ import {
   organizationUser,
   supportUser,
   user,
-} from '../test/api_helpers.js';
+} from '../test/api_helpers.tsx';
 import {
   render,
   screen,
   waitFor,
   within,
-} from '../test/react_testing_library.js';
-import { App } from './app.js';
+} from '../test/react_testing_library.ts';
+import { App } from './app.tsx';
 
 let apiMock: MockApiClient;
 

@@ -6,11 +6,11 @@ import type { ElectionInfo, TtsStringDefault } from '@votingworks/hub-backend';
 import { ElectionStringKey, LanguageCode } from '@votingworks/types';
 import { userEvent } from '@testing-library/user-event';
 
-import { createMockApiClient, provideApi } from '../test/api_helpers.js';
-import { PrecinctAudioPanel } from './precinct_audio_panel.js';
-import { electionParamRoutes, routes } from './routes.js';
-import { AudioEditorPanel } from './ballot_audio/audio_editor_panel.js';
-import { render, screen, waitFor } from '../test/react_testing_library.js';
+import { createMockApiClient, provideApi } from '../test/api_helpers.tsx';
+import { PrecinctAudioPanel } from './precinct_audio_panel.tsx';
+import { electionParamRoutes, routes } from './routes.ts';
+import { AudioEditorPanel } from './ballot_audio/audio_editor_panel.tsx';
+import { render, screen, waitFor } from '../test/react_testing_library.ts';
 
 vi.mock('./ballot_audio/audio_editor_panel', async (importActual) => ({
   ...(await importActual()),

@@ -24,9 +24,9 @@ import { assert, err, find, ok } from '@votingworks/basics';
 import { encodeSummaryBallotPage } from '@votingworks/ballot-encoder';
 import type { CandidateOrderingsStore } from '@votingworks/backend';
 import { makeDerivedStraightPartyVotesExplicit } from '@votingworks/utils';
-import { renderBallot } from './render_ballot.js';
-import { createWorkspace, type Workspace } from './workspace.js';
-import { configureStore } from '../../test/store_helpers.js';
+import { renderBallot } from './render_ballot.tsx';
+import { createWorkspace, type Workspace } from './workspace.ts';
+import { configureStore } from '../../test/store_helpers.ts';
 
 const electionGeneralDefinition = readElectionGeneralDefinition();
 const electionGeneral = electionGeneralDefinition.election;

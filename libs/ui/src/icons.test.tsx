@@ -1,8 +1,8 @@
 import { expect, test } from 'vitest';
-import { render, screen } from '../test/react_testing_library.js';
+import { render, screen } from '../test/react_testing_library.tsx';
 
-import { FullScreenIconWrapper, type IconColor, Icons } from './icons.js';
-import { makeTheme } from './themes/make_theme.js';
+import { FullScreenIconWrapper, type IconColor, Icons } from './icons.tsx';
+import { makeTheme } from './themes/make_theme.ts';
 
 for (const [name, Component] of Object.entries(Icons)) {
   if (typeof Component !== 'function') {

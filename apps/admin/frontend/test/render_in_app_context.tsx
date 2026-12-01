@@ -26,16 +26,16 @@ import type { UsbDriveStatus } from '@votingworks/usb-drive';
 import {
   render as testRender,
   type RenderResult,
-} from './react_testing_library.js';
-import { AppContext } from '../src/contexts/app_context.js';
-import type { Iso8601Timestamp } from '../src/config/types.js';
+} from './react_testing_library.tsx';
+import { AppContext } from '../src/contexts/app_context.ts';
+import type { Iso8601Timestamp } from '../src/config/types.ts';
 import {
   ApiClientContext,
   createQueryClient,
   ElectionDefinitionApiClientContext,
-} from '../src/api.js';
-import type { ApiMock } from './helpers/mock_api_client.js';
-import { SharedApiClientContext, systemCallApi } from '../src/shared_api.js';
+} from '../src/api.ts';
+import type { ApiMock } from './helpers/mock_api_client.ts';
+import { SharedApiClientContext, systemCallApi } from '../src/shared_api.ts';
 
 export const eitherNeitherElectionDefinition =
   readElectionWithMsEitherNeitherDefinition();

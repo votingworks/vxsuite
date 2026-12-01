@@ -12,7 +12,7 @@ import {
   QUERY_CLIENT_DEFAULT_OPTIONS,
   createSystemCallApi,
 } from '@votingworks/ui';
-import { getAuthStatus, getUsbDriveStatus } from './api.js';
+import { getAuthStatus, getUsbDriveStatus } from './api.ts';
 
 /**
  * Methods shared between host (Api) and client (ClientApi). Restore mode

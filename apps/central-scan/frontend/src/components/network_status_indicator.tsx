@@ -4,7 +4,7 @@ import {
   type NetworkIndicatorStatus,
   NetworkStatusIndicator as NetworkStatusIndicatorView,
 } from '@votingworks/ui';
-import { getNetworkStatus } from '../api.js';
+import { getNetworkStatus } from '../api.ts';
 
 function indicatorStatus(
   connection: NetworkConnectionInfo

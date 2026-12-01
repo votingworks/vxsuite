@@ -9,7 +9,7 @@ import {
 import {
   generateStraightPartyContest,
   hasDuplicateOptionLabels,
-} from './contests.js';
+} from './contests.ts';
 
 const contest: YesNoContest = {
   id: 'measure',

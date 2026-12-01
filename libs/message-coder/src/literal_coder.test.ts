@@ -2,9 +2,9 @@ import { expect, test } from 'vitest';
 import { err, ok } from '@votingworks/basics';
 import { Buffer } from 'node:buffer';
 import * as fc from 'fast-check';
-import { literal } from './literal_coder.js';
-import type { CoderType } from './message_coder.js';
-import type { DecodeResult } from './types.js';
+import { literal } from './literal_coder.ts';
+import type { CoderType } from './message_coder.ts';
+import type { DecodeResult } from './types.ts';
 
 test('literal', () => {
   fc.assert(

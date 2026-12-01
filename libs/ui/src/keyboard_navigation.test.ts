@@ -1,11 +1,11 @@
 import { expect, type Mock, test, vi } from 'vitest';
-import { Keybinding } from './keybindings.js';
+import { Keybinding } from './keybindings.ts';
 import {
   advanceElementFocus,
   PageNavigationButtonId,
   triggerPageNavigationButton,
-} from './accessible_controllers/index.js';
-import { handleKeyboardEvent } from './keyboard_navigation.js';
+} from './accessible_controllers/index.ts';
+import { handleKeyboardEvent } from './keyboard_navigation.ts';
 
 vi.mock('./accessible_controllers');
 

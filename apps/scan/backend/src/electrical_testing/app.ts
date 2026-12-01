@@ -11,10 +11,10 @@ import {
 import { generateSignedHashValidationQrCodeValue } from '@votingworks/auth';
 import express, { type Application } from 'express';
 import { basename, join } from 'node:path';
-import type { AudioPlayer, SoundName } from '../audio/audio.js';
-import { getMachineConfig } from '../machine_config.js';
-import type { ScanningMode, ServerContext } from './context.js';
-import { ScanningSession, type ScanningSessionData } from './analysis/scan.js';
+import type { AudioPlayer, SoundName } from '../audio/audio.ts';
+import { getMachineConfig } from '../machine_config.ts';
+import type { ScanningMode, ServerContext } from './context.ts';
+import { ScanningSession, type ScanningSessionData } from './analysis/scan.ts';
 
 type ApiContext = ServerContext & {
   audioPlayer?: AudioPlayer;

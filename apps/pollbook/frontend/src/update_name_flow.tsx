@@ -12,11 +12,11 @@ import {
 } from '@votingworks/ui';
 import { useState } from 'react';
 import { throwIllegalValue } from '@votingworks/basics';
-import { NoNavScreen } from './nav_screen.js';
-import { TitledCard, VoterName } from './shared_components.js';
-import { Column, Row } from './layout.js';
-import { changeVoterName } from './api.js';
-import { NameInputGroup } from './name_input_group.js';
+import { NoNavScreen } from './nav_screen.tsx';
+import { TitledCard, VoterName } from './shared_components.tsx';
+import { Column, Row } from './layout.tsx';
+import { changeVoterName } from './api.ts';
+import { NameInputGroup } from './name_input_group.tsx';
 
 type UpdateNameFlowState =
   | { step: 'update' }

@@ -2,14 +2,14 @@ import React, { useState } from 'react';
 import { throwIllegalValue, type EnumValues } from '@votingworks/basics';
 import type { UsbDriveStatus } from '@votingworks/usb-drive';
 import type { LogExportFormat } from '@votingworks/logging';
-import { Button } from './button.js';
-import { Modal } from './modal.js';
+import { Button } from './button.tsx';
+import { Modal } from './modal.tsx';
 
-import { Loading } from './loading.js';
-import { P } from './typography.js';
-import { useSystemCallApi } from './system_call_api.js';
-import { SegmentedButton } from './segmented_button.js';
-import { WarningIcon } from './diagnostics/icons.js';
+import { Loading } from './loading.tsx';
+import { P } from './typography.tsx';
+import { useSystemCallApi } from './system_call_api.tsx';
+import { SegmentedButton } from './segmented_button.tsx';
+import { WarningIcon } from './diagnostics/icons.tsx';
 
 export interface ExportLogsModalProps {
   usbDriveStatus: UsbDriveStatus;

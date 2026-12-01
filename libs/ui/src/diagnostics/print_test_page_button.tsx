@@ -1,11 +1,11 @@
 import React, { useState } from 'react';
 import { assert, assertFalsy, sleep } from '@votingworks/basics';
 import type { DiagnosticOutcome } from '@votingworks/types';
-import { Button } from '../button.js';
-import { Loading } from '../loading.js';
-import { Modal } from '../modal.js';
-import { RadioGroup } from '../radio_group.js';
-import { Font, P } from '../typography.js';
+import { Button } from '../button.tsx';
+import { Loading } from '../loading.tsx';
+import { Modal } from '../modal.tsx';
+import { RadioGroup } from '../radio_group.tsx';
+import { Font, P } from '../typography.tsx';
 
 /**
  * Normally we want to free up the UI sooner, before the print is actually

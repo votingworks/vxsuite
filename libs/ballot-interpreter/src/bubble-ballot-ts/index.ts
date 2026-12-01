@@ -4,12 +4,12 @@ import type {
   GrayImageData,
   ImageData,
 } from '@votingworks/types';
-import { napi } from './napi.js';
-import type { TimingMarks } from './types.js';
+import { napi } from './napi.ts';
+import type { TimingMarks } from './types.ts';
 
-export * from './diagnostic.js';
-export * from './interpret.js';
-export * from './types.js';
+export * from './diagnostic.ts';
+export * from './interpret.ts';
+export * from './types.ts';
 
 export async function findTimingMarkGrid(
   image: string | ImageData,

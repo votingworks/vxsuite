@@ -11,8 +11,8 @@ import {
   generateFileTimeSuffix,
 } from '@votingworks/utils';
 import type { ElectionDefinition } from '@votingworks/types';
-import type { Store } from '../store.js';
-import { getPrintAllowedExportPatterns } from '../globals.js';
+import type { Store } from '../store.ts';
+import { getPrintAllowedExportPatterns } from '../globals.ts';
 
 export function generateReportsDirectoryPath(
   electionDefinition: ElectionDefinition

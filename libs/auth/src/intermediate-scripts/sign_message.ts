@@ -4,7 +4,7 @@ import { extractErrorMessage } from '@votingworks/basics';
 import {
   parseSignMessageInputExcludingMessage,
   signMessageHelper,
-} from '../cryptography.js';
+} from '../cryptography.ts';
 
 /**
  * An intermediate component of signMessage in src/cryptography.ts, needed for permissions

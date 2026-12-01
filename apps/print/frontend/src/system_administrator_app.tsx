@@ -1,9 +1,9 @@
 // @coverage-defer-file
 import { Redirect, Route, Switch } from 'react-router-dom';
 
-import { systemAdministratorRoutes } from './routes.js';
-import { DiagnosticsScreen } from './screens/diagnostics_screen.js';
-import { SettingsScreen } from './screens/settings_screen.js';
+import { systemAdministratorRoutes } from './routes.ts';
+import { DiagnosticsScreen } from './screens/diagnostics_screen.tsx';
+import { SettingsScreen } from './screens/settings_screen.tsx';
 
 export function SystemAdministratorApp(): JSX.Element {
   return (

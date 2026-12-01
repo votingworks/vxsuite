@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'vitest';
-import { FullScreenMessage } from './full_screen_message.js';
-import { render, screen } from '../test/react_testing_library.js';
-import { InsertCardImage } from './smart_card_images.js';
+import { FullScreenMessage } from './full_screen_message.tsx';
+import { render, screen } from '../test/react_testing_library.tsx';
+import { InsertCardImage } from './smart_card_images.tsx';
 
 describe('FullScreenMessage', () => {
   test('renders in landscape', () => {

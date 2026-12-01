@@ -11,12 +11,12 @@ import {
   areContestResultsValid,
   getBallotStyleGroup,
 } from '@votingworks/utils';
-import type { Store } from '../store.js';
+import type { Store } from '../store.ts';
 import type {
   ManualResultsRecord,
   ManualResultsValidationError,
   ManualResultsVotingMethod,
-} from '../types.js';
+} from '../types.ts';
 
 /**
  * The manual results entry form allows creating new write-in candidates. These

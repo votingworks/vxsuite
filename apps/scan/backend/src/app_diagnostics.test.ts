@@ -8,13 +8,13 @@ import { err } from '@votingworks/basics';
 import { LogEventId } from '@votingworks/logging';
 import type { DiagnosticRecord } from '@votingworks/types';
 import { getDiskSpaceSummaries } from '@votingworks/backend';
-import { withApp } from '../test/helpers/scanner_helpers.js';
+import { withApp } from '../test/helpers/scanner_helpers.ts';
 import {
   TEST_PRINT_USER_FAIL_REASON,
   TEST_UPS_USER_FAIL_REASON,
   TEST_UPS_USER_PASS_REASON,
-} from './util/diagnostics.js';
-import { configureApp } from '../test/helpers/shared_helpers.js';
+} from './util/diagnostics.ts';
+import { configureApp } from '../test/helpers/shared_helpers.ts';
 
 vi.setConfig({ testTimeout: 60_000 });
 
@@ -40,7 +40,7 @@ beforeEach(() => {
 });
 
 const mockTime = new Date('2021-01-01T00:00:00.000');
-vi.mock(import('./util/get_current_time.js'), async (importActual) => ({
+vi.mock(import('./util/get_current_time.ts'), async (importActual) => ({
   ...(await importActual()),
   getCurrentTime: () => mockTime.getTime(),
 }));

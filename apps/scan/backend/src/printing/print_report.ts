@@ -26,12 +26,12 @@ import {
   type PollsSuspensionTransitionType,
   type StandardPollsTransitionType,
 } from '@votingworks/types';
-import type { Store } from '../store.js';
-import { getMachineConfig } from '../machine_config.js';
-import { getScannerResultsMemoized } from '../util/results.js';
-import { getCurrentTime } from '../util/get_current_time.js';
-import { rootDebug } from '../util/debug.js';
-import { ADJUSTED_MARGIN_DIMENSIONS } from './constants.js';
+import type { Store } from '../store.ts';
+import { getMachineConfig } from '../machine_config.ts';
+import { getScannerResultsMemoized } from '../util/results.ts';
+import { getCurrentTime } from '../util/get_current_time.ts';
+import { rootDebug } from '../util/debug.ts';
+import { ADJUSTED_MARGIN_DIMENSIONS } from './constants.ts';
 
 const debug = rootDebug.extend('print-report');
 

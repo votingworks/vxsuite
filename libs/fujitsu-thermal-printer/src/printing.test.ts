@@ -16,8 +16,8 @@ import {
   printImageData,
   printPdf,
   trimImageDataToPageWidth,
-} from './printing.js';
-import { getFujitsuThermalPrinter } from './printer.js';
+} from './printing.ts';
+import { getFujitsuThermalPrinter } from './printer.ts';
 import {
   CONFIGURATION_NUMBER,
   type FujitsuThermalPrinterDriverInterface,
@@ -26,11 +26,11 @@ import {
   PRODUCT_ID,
   type RawPrinterStatus,
   VENDOR_ID,
-} from './driver/index.js';
-import type { CompressedBitImage } from './driver/types.js';
-import { IDLE_REPLY_PARAMETER } from './globals.js';
-import { mockMinimalWebUsbDevice } from '../test/mock_minimal_web_usb_device.js';
-import { singlePageReportPath } from '../test/fixtures/index.js';
+} from './driver/index.ts';
+import type { CompressedBitImage } from './driver/types.ts';
+import { IDLE_REPLY_PARAMETER } from './globals.ts';
+import { mockMinimalWebUsbDevice } from '../test/mock_minimal_web_usb_device.ts';
+import { singlePageReportPath } from '../test/fixtures/index.ts';
 
 const LETTER_DOTS_WIDTH = 8.5 * 200;
 const BYTES_PER_PIXEL = 4;

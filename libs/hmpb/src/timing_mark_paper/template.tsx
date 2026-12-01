@@ -7,9 +7,9 @@ import {
   Page,
   pageMarginsInches,
   TimingMarkGrid,
-} from '../ballot_components.js';
-import { BaseStyles } from '../base_styles.js';
-import type { RenderDocument, Renderer } from '../renderer.js';
+} from '../ballot_components.tsx';
+import { BaseStyles } from '../base_styles.tsx';
+import type { RenderDocument, Renderer } from '../renderer.tsx';
 
 export type TimingMarkPaperType = 'standard' | 'qa-overlay';
 

@@ -1,14 +1,14 @@
 import { expect, test } from 'vitest';
 import { suppressingConsoleOutput } from '@votingworks/test-utils';
-import { H1, TestErrorBoundary } from '../index.js';
+import { H1, TestErrorBoundary } from '../index.ts';
 import {
   act,
   render as renderWithoutContext,
   screen,
-} from '../../test/react_testing_library.js';
-import { newTestContext } from '../../test/test_context.js';
-import { NumberString } from './number_string.js';
-import { UiStringAudioDataAttributeName } from './with_audio.js';
+} from '../../test/react_testing_library.tsx';
+import { newTestContext } from '../../test/test_context.tsx';
+import { NumberString } from './number_string.tsx';
+import { UiStringAudioDataAttributeName } from './with_audio.tsx';
 
 test('formats based on current language code', async () => {
   const { getLanguageContext, mockApiClient, render } = newTestContext({

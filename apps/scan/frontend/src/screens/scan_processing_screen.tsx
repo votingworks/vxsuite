@@ -1,5 +1,5 @@
 import { H1, LoadingAnimation, P, appStrings } from '@votingworks/ui';
-import { CenteredText, ScreenMainCenterChild } from '../components/layout.js';
+import { CenteredText, ScreenMainCenterChild } from '../components/layout.tsx';
 
 export interface ScanProcessingScreenProps {
   isTestMode: boolean;

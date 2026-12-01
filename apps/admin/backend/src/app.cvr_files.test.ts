@@ -43,13 +43,13 @@ import {
   devsdb,
   mockCastVoteRecordFileTree,
   mockElectionManagerAuth,
-} from '../test/app.js';
+} from '../test/app.ts';
 import {
   type ListCastVoteRecordExportsInDirectory,
   listCastVoteRecordExportsInDirectory,
-} from './cast_vote_records.js';
-import type { CastVoteRecordFileMetadata, CvrFileImportInfo } from './types.js';
-import { getCardCounts } from './reports/report_data.js';
+} from './cast_vote_records.ts';
+import type { CastVoteRecordFileMetadata, CvrFileImportInfo } from './types.ts';
+import { getCardCounts } from './reports/report_data.ts';
 
 const electionTwoPartyPrimaryDefinition =
   electionTwoPartyPrimaryFixtures.readElectionDefinition();

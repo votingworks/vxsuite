@@ -2,7 +2,7 @@ import { expect, test } from 'vitest';
 import {
   type DiskSpaceSummary,
   getLowDiskSpaceWarningMessage,
-} from './disk_space_summary.js';
+} from './disk_space_summary.ts';
 
 test('getLowDiskSpaceWarningMessage returns undefined when disk space is sufficient', () => {
   const summary: DiskSpaceSummary = {

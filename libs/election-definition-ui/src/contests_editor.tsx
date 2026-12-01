@@ -9,15 +9,15 @@ import {
 } from 'react-router-dom';
 import type { Contest, ContestId, ElectionId } from '@votingworks/types';
 import styled from 'styled-components';
-import { useElectionDefinitionApi } from './election_definition_context.js';
-import { FixedViewport, ListActionsRow, Row } from './layout.js';
+import { useElectionDefinitionApi } from './election_definition_context.tsx';
+import { FixedViewport, ListActionsRow, Row } from './layout.tsx';
 import {
   type ListDetailRoutes,
   useListDetailRoutes,
-} from './list_detail_routes.js';
-import { reorderElement } from './utils.js';
-import { ContestForm } from './contest_form.js';
-import { ContestList } from './contest_list.js';
+} from './list_detail_routes.ts';
+import { reorderElement } from './utils.ts';
+import { ContestForm } from './contest_form.tsx';
+import { ContestList } from './contest_list.tsx';
 
 export interface ContestsEditorProps {
   electionId: ElectionId;

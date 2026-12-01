@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
-import { findDocForProperty, findDocForType } from './docs.js';
-import type { DocumentedEntity } from './types.js';
+import { findDocForProperty, findDocForType } from './docs.ts';
+import type { DocumentedEntity } from './types.ts';
 
 test('findDocForType', () => {
   const docs: DocumentedEntity[] = [

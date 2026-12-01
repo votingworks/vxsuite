@@ -5,7 +5,7 @@ import type {
 } from '@votingworks/backend';
 import type { Logger } from '@votingworks/logging';
 import type { UsbDrive } from '@votingworks/usb-drive';
-import type { Workspace } from '../util/workspace.js';
+import type { Workspace } from '../util/workspace.ts';
 
 export interface ServerContext {
   card: Card;

@@ -1,14 +1,14 @@
 import { Redirect, Route, Switch } from 'react-router-dom';
-import { StatisticsScreen } from './statistics_screen.js';
-import { ElectionManagerVotersScreen } from './voters_screen.js';
-import { VoterDetailsScreen } from './voter_details_screen.js';
-import { VoterRegistrationScreen } from './voter_registration_screen.js';
+import { StatisticsScreen } from './statistics_screen.tsx';
+import { ElectionManagerVotersScreen } from './voters_screen.tsx';
+import { VoterDetailsScreen } from './voter_details_screen.tsx';
+import { VoterRegistrationScreen } from './voter_registration_screen.tsx';
 import {
   ElectionManagerNavScreen,
   electionManagerRoutes,
-} from './nav_screen.js';
-import { SettingsScreen } from './settings_screen.js';
-import { ElectionScreen } from './election_screen.js';
+} from './nav_screen.tsx';
+import { SettingsScreen } from './settings_screen.tsx';
+import { ElectionScreen } from './election_screen.tsx';
 
 function ElectionManagerElectionScreen(): JSX.Element | null {
   return (

@@ -11,13 +11,13 @@ import { assert, deepEqual, throwIllegalValue } from '@votingworks/basics';
 import type { DippedSmartCardAuthApi } from '@votingworks/auth';
 import { Admin, formatElectionHashes, type UserRole } from '@votingworks/types';
 import { type BaseLogger, LogEventId } from '@votingworks/logging';
-import type { PeerApi } from './peer_app.js';
-import type { Store } from './store.js';
-import type { ClientStore, HostConnection } from './client_store.js';
-import { ClientConnectionStatus } from './types.js';
-import { getMachineConfig } from './machine_config.js';
-import { constructAuthMachineState } from './util/auth.js';
-import { rootDebug } from './util/debug.js';
+import type { PeerApi } from './peer_app.ts';
+import type { Store } from './store.ts';
+import type { ClientStore, HostConnection } from './client_store.ts';
+import { ClientConnectionStatus } from './types.ts';
+import { getMachineConfig } from './machine_config.ts';
+import { constructAuthMachineState } from './util/auth.ts';
+import { rootDebug } from './util/debug.ts';
 
 const debug = rootDebug.extend('networking');
 

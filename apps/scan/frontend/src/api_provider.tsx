@@ -11,7 +11,7 @@ import {
   getConfig,
   systemCallApi,
   uiStringsApi,
-} from './api.js';
+} from './api.ts';
 
 function UiStringsContextProvider({
   children,

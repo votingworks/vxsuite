@@ -1,8 +1,8 @@
 import { afterAll, beforeAll, test, vi } from 'vitest';
-import { expectToMatchSavedPdf } from '../test/helpers.js';
-import { miCombinedBallotPrimaryElectionFixtures } from './ballot_fixtures.js';
-import { createPlaywrightRendererPool } from './playwright_renderer.js';
-import type { RendererPool } from './renderer.js';
+import { expectToMatchSavedPdf } from '../test/helpers.ts';
+import { miCombinedBallotPrimaryElectionFixtures } from './ballot_fixtures.ts';
+import { createPlaywrightRendererPool } from './playwright_renderer.tsx';
+import type { RendererPool } from './renderer.tsx';
 
 vi.setConfig({
   testTimeout: 20_000,

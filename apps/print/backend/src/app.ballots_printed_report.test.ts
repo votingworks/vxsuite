@@ -28,14 +28,14 @@ import {
   configureMachine,
   buildBallotsForElection,
   waitForTotalBallotPrintCount,
-} from '../test/app.js';
+} from '../test/app.ts';
 import {
   exportBallotsPrintedReportPdf,
   generateReportsDirectoryPath,
   printBallotsPrintedReport,
-} from './reports/ballots_printed_report.js';
-import type { Api } from './app.js';
-import type { Workspace } from './util/workspace.js';
+} from './reports/ballots_printed_report.ts';
+import type { Api } from './app.ts';
+import type { Workspace } from './util/workspace.ts';
 
 const mockFeatureFlagger = getFeatureFlagMock();
 

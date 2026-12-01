@@ -24,15 +24,15 @@ import {
 import { existsSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { expect, test, vi } from 'vitest';
-import { readElectionPackageFromFile } from './election_package_io.js';
+import { readElectionPackageFromFile } from './election_package_io.ts';
 import {
   ElectionPackageStore,
   type ElectionPackageImport,
   type ElectionPackageInclude,
-} from './store.js';
-import type { EncodedBallotKey } from './encoded_ballot_store.js';
-import { importElectionPackageForTest } from '../test_utils.js';
-import { createElectionPackageZipArchive } from './test_utils.js';
+} from './store.ts';
+import type { EncodedBallotKey } from './encoded_ballot_store.ts';
+import { importElectionPackageForTest } from '../test_utils.ts';
+import { createElectionPackageZipArchive } from './test_utils.ts';
 
 const baseElection = electionGeneralFixtures.readElection();
 const contest = assertDefined(

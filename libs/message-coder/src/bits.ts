@@ -1,6 +1,6 @@
 import { err, ok } from '@votingworks/basics';
 import type { Buffer } from 'node:buffer';
-import type { BitOffset, EncodeResult } from './types.js';
+import type { BitOffset, EncodeResult } from './types.ts';
 
 /**
  * How many bits are in a byte.

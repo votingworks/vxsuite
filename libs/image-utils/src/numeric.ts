@@ -1,4 +1,4 @@
-import type { float, int } from './types.js';
+import type { float, int } from './types.ts';
 
 /**
  * A tiny value that is effectively zero.

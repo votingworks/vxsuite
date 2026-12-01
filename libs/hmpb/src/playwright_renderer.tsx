@@ -15,8 +15,8 @@ import {
   type Task,
   createDocument,
   createScratchpad,
-} from './renderer.js';
-import { serveBallotFonts } from './ballot_fonts.js';
+} from './renderer.tsx';
+import { serveBallotFonts } from './ballot_fonts.ts';
 
 function launchChromium() {
   return chromium.launch({

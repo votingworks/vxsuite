@@ -8,7 +8,7 @@ import {
 import type { DiskSpaceSummary } from '@votingworks/utils';
 import type { Id } from '@votingworks/types';
 import type { BaseLogger } from '@votingworks/logging';
-import { Store } from '../store.js';
+import { Store } from '../store.ts';
 
 export interface Workspace extends Disposable {
   /**

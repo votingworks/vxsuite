@@ -5,9 +5,9 @@ import {
   getScannedBallotCount,
   getScannedBallotCountForSheet,
 } from '@votingworks/utils';
-import { styled } from '../styled.js';
-import { TD, TH } from '../table.js';
-import { reportColors } from './layout.js';
+import { styled } from '../styled.ts';
+import { TD, TH } from '../table.tsx';
+import { reportColors } from './layout.tsx';
 
 const CardCountTable = styled.div`
   margin-bottom: 1em;

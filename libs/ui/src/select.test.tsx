@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'vitest';
-import { render } from '../test/react_testing_library.js';
+import { render } from '../test/react_testing_library.tsx';
 
-import { Select } from './select.js';
+import { Select } from './select.tsx';
 
 describe('renders Select', () => {
   test('large', () => {

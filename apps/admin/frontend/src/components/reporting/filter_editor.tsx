@@ -21,11 +21,11 @@ import {
 } from '@votingworks/ui';
 import type { ScannerBatch } from '@votingworks/admin-backend';
 import { getGroupedBallotStyles } from '@votingworks/utils';
-import { getScannerBatches, getSystemSettings } from '../../api.js';
+import { getScannerBatches, getSystemSettings } from '../../api.ts';
 import {
   getPartiesWithPrimaryElections,
   getValidDistricts,
-} from '../../utils/election.js';
+} from '../../utils/election.ts';
 
 const FilterEditorContainer = styled.div`
   width: 100%;

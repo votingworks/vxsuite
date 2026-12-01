@@ -7,10 +7,10 @@ import type {
   UiTheme,
 } from '@votingworks/types';
 
-import { GlobalStyles } from './global_styles.js';
-import { VoterSettingsManagerContext } from './voter_settings_manager_context.js';
-import { VxThemeProvider } from './themes/vx_theme_provider.js';
-import { loadFonts, unloadFonts } from './fonts/load_fonts.js';
+import { GlobalStyles } from './global_styles.tsx';
+import { VoterSettingsManagerContext } from './voter_settings_manager_context.tsx';
+import { VxThemeProvider } from './themes/vx_theme_provider.tsx';
+import { loadFonts, unloadFonts } from './fonts/load_fonts.tsx';
 
 declare module 'styled-components' {
   /**

@@ -13,9 +13,9 @@ import {
   NETWORK_EVENT_LIMIT,
   MACHINE_DISCONNECTED_TIMEOUT,
   POLLBOOK_PACKAGE_ASSET_FILE_NAME,
-} from './globals.js';
-import { getCurrentTime } from './get_current_time.js';
-import { convertDbRowsToPollbookEvents } from './event_helpers.js';
+} from './globals.ts';
+import { getCurrentTime } from './get_current_time.ts';
+import { convertDbRowsToPollbookEvents } from './event_helpers.ts';
 import {
   CommunicatingPollbookConnectionStatuses,
   type ConfigurationError,
@@ -25,11 +25,11 @@ import {
   type PollbookEvent,
   type PollbookService,
   transitionPollbookToDisconnectedStatus,
-} from './types.js';
-import { rootDebug } from './debug.js';
-import { SchemaPath, Store } from './store.js';
-import { readPollbookPackage } from './pollbook_package.js';
-import { shouldPollbooksShareEvents } from './networking.js';
+} from './types.ts';
+import { rootDebug } from './debug.ts';
+import { SchemaPath, Store } from './store.ts';
+import { readPollbookPackage } from './pollbook_package.ts';
+import { shouldPollbooksShareEvents } from './networking.ts';
 
 const debug = rootDebug.extend('store:peer');
 

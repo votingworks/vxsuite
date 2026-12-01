@@ -10,7 +10,7 @@ import {
 } from '@votingworks/types';
 import type { LoggingUserRole } from '@votingworks/logging';
 import { isIntegrationTest } from '@votingworks/utils';
-import type { LocalWorkspace, PeerWorkspace } from './types.js';
+import type { LocalWorkspace, PeerWorkspace } from './types.ts';
 
 const ALLOWED_USER_ROLES: readonly UserRole[] = [
   'system_administrator',

@@ -1,6 +1,6 @@
 import { type Result, ok, resultBlock } from '@votingworks/basics';
 import type { Buffer } from 'node:buffer';
-import { MAX_UINT32, MIN_UINT32 } from './constants.js';
+import { MAX_UINT32, MIN_UINT32 } from './constants.ts';
 import type {
   BitLength,
   BitOffset,
@@ -9,8 +9,8 @@ import type {
   DecodeResult,
   EncodeResult,
   Uint32,
-} from './types.js';
-import { UintCoder } from './uint_coder.js';
+} from './types.ts';
+import { UintCoder } from './uint_coder.ts';
 
 interface Uint32CoderOptions {
   littleEndian: boolean;

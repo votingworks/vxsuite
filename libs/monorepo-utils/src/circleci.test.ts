@@ -7,8 +7,8 @@ import {
   CIRCLECI_JOB_SELECTION_PATH,
   type JobSelection,
   generateAllConfigs,
-} from './circleci.js';
-import { getWorkspacePackageInfo } from './pnpm.js';
+} from './circleci.ts';
+import { getWorkspacePackageInfo } from './pnpm.ts';
 
 const root = join(import.meta.dirname, '../../..');
 const configs = generateAllConfigs(getWorkspacePackageInfo(root));

@@ -31,8 +31,8 @@ import {
   decodeResponse,
   encodeCommand,
   encodeFrame,
-} from './protocol.js';
-import { PACKAGE_ROOT } from './package_root.js';
+} from './protocol.ts';
+import { PACKAGE_ROOT } from './package_root.ts';
 
 const debug = makeDebug('deskpro-scanner');
 

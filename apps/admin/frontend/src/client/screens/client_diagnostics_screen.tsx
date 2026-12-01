@@ -6,10 +6,10 @@ import {
   Loading,
   P,
 } from '@votingworks/ui';
-import { NavigationScreen } from '../../components/navigation_screen.js';
-import { systemCallApi } from '../../shared_api.js';
-import { AppContext } from '../../contexts/app_context.js';
-import { getNetworkConnectionStatus } from '../api.js';
+import { NavigationScreen } from '../../components/navigation_screen.tsx';
+import { systemCallApi } from '../../shared_api.ts';
+import { AppContext } from '../../contexts/app_context.ts';
+import { getNetworkConnectionStatus } from '../api.ts';
 
 function NetworkSection(): JSX.Element {
   const networkStatusQuery = getNetworkConnectionStatus.usePollingQuery();

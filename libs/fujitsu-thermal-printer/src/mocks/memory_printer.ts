@@ -8,7 +8,7 @@ import type {
   FujitsuThermalPrinterInterface,
   PrintResult,
   PrinterStatus,
-} from '../types.js';
+} from '../types.ts';
 
 /**
  * A mock of the  interface. See for details.

@@ -11,7 +11,7 @@ import {
   TEST_JURISDICTION,
 } from '@votingworks/types';
 
-import type { ProgrammedCardDetails } from '../card.js';
+import type { ProgrammedCardDetails } from '../card.ts';
 import {
   type CardType,
   CERT_EXPIRY_IN_DAYS,
@@ -19,17 +19,17 @@ import {
   constructCardCertSubjectWithoutJurisdictionAndCardType,
   constructMachineCertSubject,
   type MachineType,
-} from '../certs.js';
+} from '../certs.ts';
 import {
   certPemToDer,
   createCert,
   type CreateCertInput,
   openssl,
   publicKeyPemToDer,
-} from '../cryptography.js';
-import { DEV_JURISDICTION } from '../jurisdictions.js';
-import { runCommand } from '../shell.js';
-import { generatePrivateKey, generateSelfSignedCert } from './utils.js';
+} from '../cryptography.ts';
+import { DEV_JURISDICTION } from '../jurisdictions.ts';
+import { runCommand } from '../shell.ts';
+import { generatePrivateKey, generateSelfSignedCert } from './utils.ts';
 
 function extractPublicKeyFromDevPrivateKey(
   privateKeyPath: string

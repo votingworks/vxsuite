@@ -18,9 +18,9 @@ import {
 } from '@votingworks/types';
 import { format } from '@votingworks/utils';
 
-import { UiRichTextString, UiString } from './ui_string.js';
-import { DateString } from './date_string.js';
-import { InEnglish } from './language_override.js';
+import { UiRichTextString, UiString } from './ui_string.tsx';
+import { DateString } from './date_string.tsx';
+import { InEnglish } from './language_override.tsx';
 
 type ContestWithDescription = Contest & {
   description: string;

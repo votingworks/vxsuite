@@ -11,7 +11,7 @@ import {
 import { Button, Font, P, SearchSelect } from '@votingworks/ui';
 import { getBallotStyleGroupsForPrecinctOrSplit } from '@votingworks/utils';
 import { useState } from 'react';
-import { ButtonGrid } from './elements.js';
+import { ButtonGrid } from './elements.tsx';
 
 export type OnBallotStyleSelect = (
   precinctId: PrecinctId,

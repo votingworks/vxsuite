@@ -24,20 +24,20 @@ import {
   TaskController,
 } from '@votingworks/backend';
 import { getFujitsuThermalPrinter } from '@votingworks/fujitsu-thermal-printer';
-import { getMockAudioPlayer } from './audio/audio.js';
-import * as server from './server.js';
-import { startElectricalTestingServer } from './electrical_testing/server.js';
-import { getUserRole } from './util/auth.js';
-import { createSimpleScannerClient } from './electrical_testing/simple_scanner_client.js';
-import { ScanningSession } from './electrical_testing/analysis/scan.js';
-import { resolveWorkspace } from './util/workspace.js';
+import { getMockAudioPlayer } from './audio/audio.ts';
+import * as server from './server.ts';
+import { startElectricalTestingServer } from './electrical_testing/server.ts';
+import { getUserRole } from './util/auth.ts';
+import { createSimpleScannerClient } from './electrical_testing/simple_scanner_client.ts';
+import { ScanningSession } from './electrical_testing/analysis/scan.ts';
+import { resolveWorkspace } from './util/workspace.ts';
 
-export type { Api } from './app.js';
-export type * as HWTA from './electrical_testing/exports.js';
-export type { OpenPollsResult } from './polls.js';
-export type { SoundName } from './audio/audio.js';
-export * from './types.js';
-export type { StatusUpdate } from './status_updates.js';
+export type { Api } from './app.ts';
+export type * as HWTA from './electrical_testing/exports.ts';
+export type { OpenPollsResult } from './polls.ts';
+export type { SoundName } from './audio/audio.ts';
+export * from './types.ts';
+export type { StatusUpdate } from './status_updates.ts';
 
 loadEnvVarsFromDotenvFiles();
 

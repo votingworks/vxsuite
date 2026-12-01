@@ -6,7 +6,7 @@ import {
   safeParseJson,
 } from '@votingworks/types';
 import path from 'node:path';
-import { generateNumberStringsCatalog } from '../ui_strings/number_strings.js';
+import { generateNumberStringsCatalog } from '../ui_strings/number_strings.ts';
 
 // This module is run from its compiled location (`build/scripts/`) — the
 // `scripts/finalize-app-strings-catalog` launcher imports it from there — and it

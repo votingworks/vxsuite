@@ -17,13 +17,13 @@ import { hasTextAcrossElements } from '@votingworks/test-utils';
 import { createMemoryHistory } from 'history';
 import type { ManualResultsIdentifier } from '@votingworks/admin-backend';
 import { assert, mapObject } from '@votingworks/basics';
-import { screen } from '../../../test/react_testing_library.js';
-import { renderInAppContext } from '../../../test/render_in_app_context.js';
-import { ManualTalliesFormScreen } from './manual_tallies_form_screen.js';
+import { screen } from '../../../test/react_testing_library.tsx';
+import { renderInAppContext } from '../../../test/render_in_app_context.tsx';
+import { ManualTalliesFormScreen } from './manual_tallies_form_screen.tsx';
 import {
   type ApiMock,
   createApiMock,
-} from '../../../test/helpers/mock_api_client.js';
+} from '../../../test/helpers/mock_api_client.ts';
 
 let apiMock: ApiMock;
 

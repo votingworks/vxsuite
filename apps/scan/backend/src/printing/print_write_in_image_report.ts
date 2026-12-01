@@ -5,10 +5,10 @@ import type {
   FujitsuThermalPrinterInterface,
   PrintResult,
 } from '@votingworks/fujitsu-thermal-printer';
-import type { Store } from '../store.js';
-import { getMachineConfig } from '../machine_config.js';
-import { getCurrentTime } from '../util/get_current_time.js';
-import { ADJUSTED_MARGIN_DIMENSIONS } from './constants.js';
+import type { Store } from '../store.ts';
+import { getMachineConfig } from '../machine_config.ts';
+import { getCurrentTime } from '../util/get_current_time.ts';
+import { ADJUSTED_MARGIN_DIMENSIONS } from './constants.ts';
 
 export async function printWriteInImageReport({
   store,

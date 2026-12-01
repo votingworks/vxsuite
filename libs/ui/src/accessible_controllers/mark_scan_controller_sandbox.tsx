@@ -1,10 +1,10 @@
-import type { MarkScanControllerButton } from './types.js';
+import type { MarkScanControllerButton } from './types.ts';
 import {
   type AccessibleControllerHelpStrings,
   AccessibleControllerSandbox,
-} from './accessible_controller_sandbox.js';
-import { MarkScanControllerIllustration } from './mark_scan_controller_illustration.js';
-import { Keybinding } from '../keybindings.js';
+} from './accessible_controller_sandbox.tsx';
+import { MarkScanControllerIllustration } from './mark_scan_controller_illustration.tsx';
+import { Keybinding } from '../keybindings.ts';
 
 const FEEDBACK_STRING_KEYS: AccessibleControllerHelpStrings<MarkScanControllerButton> =
   {

@@ -31,12 +31,12 @@ import {
   interpretedHmpbPage1,
   interpretedHmpbWithUnmarkedWriteIn,
   interpretedHmpbWithWriteIn,
-} from '../../test/fixtures/interpretations.js';
+} from '../../test/fixtures/interpretations.ts';
 import {
   MockCentralScannerStore,
   MockPrecinctScannerStore,
   summarizeDirectoryContents,
-} from '../../test/utils.js';
+} from '../../test/utils.ts';
 import {
   type AcceptedSheet,
   clearDoesUsbDriveRequireCastVoteRecordSyncCachedResult,
@@ -45,18 +45,18 @@ import {
   type ExportOptions,
   type RejectedSheet,
   type Sheet,
-} from './export.js';
+} from './export.ts';
 import {
   readCastVoteRecordExport,
   readCastVoteRecordExportMetadata,
-} from './import.js';
+} from './import.ts';
 import {
   getCastVoteRecordExportDirectoryPaths,
   readCastVoteRecord,
-} from './test_utils.js';
-import { buildCastVoteRecord } from './build_cast_vote_record.js';
+} from './test_utils.ts';
+import { buildCastVoteRecord } from './build_cast_vote_record.ts';
 
-vi.mock(import('./build_cast_vote_record.js'), async (importActual) => {
+vi.mock(import('./build_cast_vote_record.ts'), async (importActual) => {
   const actual = await importActual();
   return { ...actual, buildCastVoteRecord: vi.fn(actual.buildCastVoteRecord) };
 });

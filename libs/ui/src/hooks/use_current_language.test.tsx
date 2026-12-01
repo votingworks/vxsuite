@@ -2,13 +2,13 @@ import { expect, test, vi } from 'vitest';
 import { renderHook, waitFor } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act } from 'react';
-import { createUiStringsApi } from './ui_strings_api.js';
-import { UiStringsContextProvider, useCurrentLanguage } from '../index.js';
+import { createUiStringsApi } from './ui_strings_api.ts';
+import { UiStringsContextProvider, useCurrentLanguage } from '../index.ts';
 import {
   DEFAULT_LANGUAGE_CODE,
   type FrontendLanguageContextInterface,
   useFrontendLanguageContext,
-} from '../ui_strings/language_context.js';
+} from '../ui_strings/language_context.tsx';
 
 test('returns default language when rendered without context', () => {
   const { result } = renderHook(() => useCurrentLanguage());

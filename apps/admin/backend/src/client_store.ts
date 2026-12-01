@@ -6,13 +6,13 @@ import {
   type SystemSettings,
   constructElectionKey,
 } from '@votingworks/types';
-import type { PeerApi } from './peer_app.js';
+import type { PeerApi } from './peer_app.ts';
 import {
   ClientConnectionStatus,
   type ElectionRecord,
   type AppMode,
   type BaseStore,
-} from './types.js';
+} from './types.ts';
 
 /**
  * Active connection to a host machine, including the API client for

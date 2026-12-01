@@ -1,12 +1,12 @@
-import { Button } from './button.js';
-import { Main } from './main.js';
-import { Screen } from './screen.js';
+import { Button } from './button.tsx';
+import { Main } from './main.tsx';
+import { Screen } from './screen.tsx';
 import {
   type SignedHashValidationApiClient,
   SignedHashValidationButton,
-} from './signed_hash_validation_button.js';
-import { P } from './typography.js';
-import { UnconfigureMachineButton } from './unconfigure_machine_button.js';
+} from './signed_hash_validation_button.tsx';
+import { P } from './typography.tsx';
+import { UnconfigureMachineButton } from './unconfigure_machine_button.tsx';
 
 interface VendorScreenApiClient extends SignedHashValidationApiClient {
   rebootToVendorMenu: () => Promise<void>;

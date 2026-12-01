@@ -47,8 +47,8 @@ import {
   updateCastVoteRecordHashes,
 } from '@votingworks/auth';
 import type { BaseLogger } from '@votingworks/logging';
-import { normalizeAndJoin } from './util/path.js';
-import type { NetworkConnectionInfo } from './types.js';
+import { normalizeAndJoin } from './util/path.ts';
+import type { NetworkConnectionInfo } from './types.ts';
 
 const SchemaPath = join(import.meta.dirname, '../schema.sql');
 

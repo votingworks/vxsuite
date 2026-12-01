@@ -33,11 +33,11 @@ import {
   type TestDeckBallot,
   createSummaryBallotTestDeck,
 } from '@votingworks/test-decks';
-import type { EmitProgressFunction, WorkerContext } from './context.js';
+import type { EmitProgressFunction, WorkerContext } from './context.ts';
 import {
   createPrecinctTestDeck,
   createTestDeckTallyReports,
-} from '../test_decks.js';
+} from '../test_decks.ts';
 
 export interface GenerateTestDecksPayload {
   electionId: ElectionId;

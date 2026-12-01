@@ -5,11 +5,11 @@ import { chromium } from 'playwright';
 import {
   createPlaywrightRenderer,
   createPlaywrightRendererPool,
-} from './playwright_renderer.js';
-import { type Renderer, createDocument } from './renderer.js';
-import { PAGE_CLASS } from './ballot_components.js';
-import { BALLOT_FONTS_ORIGIN } from './ballot_fonts.js';
-import { BaseStyles } from './base_styles.js';
+} from './playwright_renderer.tsx';
+import { type Renderer, createDocument } from './renderer.tsx';
+import { PAGE_CLASS } from './ballot_components.tsx';
+import { BALLOT_FONTS_ORIGIN } from './ballot_fonts.ts';
+import { BaseStyles } from './base_styles.tsx';
 
 test('RendererPool errors if a task closes its page', async () => {
   const rendererPool = await createPlaywrightRendererPool();

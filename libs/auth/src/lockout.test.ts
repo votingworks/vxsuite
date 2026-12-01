@@ -8,7 +8,7 @@ import {
 import {
   type CardLockoutConfig,
   computeCardLockoutEndTime,
-} from './lockout.js';
+} from './lockout.ts';
 
 test.each<{
   numIncorrectPinAttempts: number;

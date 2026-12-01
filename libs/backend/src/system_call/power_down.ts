@@ -1,6 +1,6 @@
 import { LogEventId, type Logger } from '@votingworks/logging';
-import { execFile } from '../exec.js';
-import { intermediateScript } from '../intermediate_scripts.js';
+import { execFile } from '../exec.ts';
+import { intermediateScript } from '../intermediate_scripts.ts';
 
 /**
  * Powers down the machine.

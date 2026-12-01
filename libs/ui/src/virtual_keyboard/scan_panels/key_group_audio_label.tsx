@@ -1,6 +1,6 @@
-import { AudioOnly, LanguageOverride } from '../../ui_strings/index.js';
-import { useCurrentLanguage } from '../../hooks/use_current_language.js';
-import type { Key } from '../common.js';
+import { AudioOnly, LanguageOverride } from '../../ui_strings/index.ts';
+import { useCurrentLanguage } from '../../hooks/use_current_language.ts';
+import type { Key } from '../common.ts';
 
 export interface KeyGroupAudioLabelProps {
   keys: Key[];

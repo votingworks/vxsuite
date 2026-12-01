@@ -25,7 +25,7 @@ import {
 } from '@votingworks/ui';
 import pluralize from 'pluralize';
 import { contestOptionName } from '@votingworks/utils';
-import { EntityList } from './entity_list.js';
+import { EntityList } from './entity_list.tsx';
 import {
   type AdjudicatedContests,
   type ContestListItem,
@@ -33,7 +33,7 @@ import {
   type BallotCrossoverVoteStatus,
   getCurrentVote,
   isContestTagOnlyUndervote,
-} from '../utils/adjudication.js';
+} from '../utils/adjudication.ts';
 
 const Column = styled.div`
   display: flex;

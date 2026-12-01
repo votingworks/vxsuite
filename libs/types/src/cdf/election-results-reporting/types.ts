@@ -3,7 +3,7 @@ import type {
   CandidateContest,
   PartyContest,
   RetentionContest,
-} from './index.js';
+} from './index.ts';
 
 export function isBallotMeasureContest(
   contest:

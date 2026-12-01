@@ -7,9 +7,9 @@ import type { Logger } from '@votingworks/logging';
 import type { UsbDrive } from '@votingworks/usb-drive';
 import type { DateTime } from 'luxon';
 import type { FujitsuThermalPrinterInterface } from '@votingworks/fujitsu-thermal-printer';
-import type { Workspace } from '../util/workspace.js';
-import type { ScanningSession } from './analysis/scan.js';
-import type { SimpleScannerClient } from './simple_scanner_client.js';
+import type { Workspace } from '../util/workspace.ts';
+import type { ScanningSession } from './analysis/scan.ts';
+import type { SimpleScannerClient } from './simple_scanner_client.ts';
 
 export type ScanningMode =
   | 'shoe-shine'

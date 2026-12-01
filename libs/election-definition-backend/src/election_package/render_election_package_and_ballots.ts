@@ -50,14 +50,14 @@ import {
   needsColorNormalization,
   normalizeBallotColorModeForPrinting,
   renderCalibrationSheetPdf,
-} from './ballot_pdfs.js';
+} from './ballot_pdfs.ts';
 import {
   addPollingPlacesForExport,
   formatElectionForExport,
-} from './election_export.js';
-import type { FileStorageClient } from './file_storage_client.js';
-import type { StateCode } from '../state_features.js';
-import { Archiver } from './zip.js';
+} from './election_export.ts';
+import type { FileStorageClient } from './file_storage_client.ts';
+import type { StateCode } from '../state_features.ts';
+import { Archiver } from './zip.ts';
 
 export type EmitProgressFunction = (
   label: string,

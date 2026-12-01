@@ -16,7 +16,7 @@ import type {
   AvailableBackup,
   RestoreStatus,
 } from '@votingworks/admin-backend';
-import { RestoreNavScreen } from '../components/restore_nav_screen.js';
+import { RestoreNavScreen } from '../components/restore_nav_screen.tsx';
 import {
   abortRestore,
   finishRestore,
@@ -26,9 +26,9 @@ import {
   logOut,
   startRestore,
   systemCallApi,
-} from '../api.js';
-import { BackupDetailsCard } from '../../components/backup_details_card.js';
-import { ModalWithToolbar } from '../../components/modal_with_toolbar.js';
+} from '../api.ts';
+import { BackupDetailsCard } from '../../components/backup_details_card.tsx';
+import { ModalWithToolbar } from '../../components/modal_with_toolbar.tsx';
 
 function Modal(props: ModalProps): JSX.Element {
   const logOutMutation = logOut.useMutation();

@@ -21,14 +21,14 @@ import { assert } from '@votingworks/basics';
 import {
   AppContext,
   type AppContextInterface,
-} from './contexts/app_context.js';
+} from './contexts/app_context.ts';
 
-import { ScanBallotsScreen } from './screens/scan_ballots_screen.js';
-import { BatchHistoryScreen } from './screens/batch_history_screen.js';
-import { BallotEjectScreen } from './screens/ballot_eject_screen.js';
-import { SettingsScreen } from './screens/settings_screen.js';
+import { ScanBallotsScreen } from './screens/scan_ballots_screen.tsx';
+import { BatchHistoryScreen } from './screens/batch_history_screen.tsx';
+import { BallotEjectScreen } from './screens/ballot_eject_screen.tsx';
+import { SettingsScreen } from './screens/settings_screen.tsx';
 
-import { MachineLockedScreen } from './screens/machine_locked_screen.js';
+import { MachineLockedScreen } from './screens/machine_locked_screen.tsx';
 import {
   checkPin,
   getAuthStatus,
@@ -42,10 +42,10 @@ import {
   logOut,
   unconfigure,
   useApiClient,
-} from './api.js';
-import { UnconfiguredElectionScreenWrapper } from './screens/unconfigured_election_screen_wrapper.js';
-import { SystemAdministratorSettingsScreen } from './screens/system_administrator_settings_screen.js';
-import { DiagnosticsScreen } from './screens/diagnostics_screen.js';
+} from './api.ts';
+import { UnconfiguredElectionScreenWrapper } from './screens/unconfigured_election_screen_wrapper.tsx';
+import { SystemAdministratorSettingsScreen } from './screens/system_administrator_settings_screen.tsx';
+import { DiagnosticsScreen } from './screens/diagnostics_screen.tsx';
 
 export interface AppRootProps {
   logger: BaseLogger;

@@ -6,11 +6,11 @@ import {
   VisualModeDisabledOverlay,
 } from '@votingworks/ui';
 import { BrowserRouter } from 'react-router-dom';
-import { type ApiClient, createApiClient, createQueryClient } from './api.js';
-import { ApiProvider } from './api_provider.js';
-import { AppRoot } from './app_root.js';
-import { SessionTimeLimitTracker } from './components/session_time_limit_tracker.js';
-import { MarkScanAppBase } from './mark_scan_app_base.js';
+import { type ApiClient, createApiClient, createQueryClient } from './api.ts';
+import { ApiProvider } from './api_provider.tsx';
+import { AppRoot } from './app_root.tsx';
+import { SessionTimeLimitTracker } from './components/session_time_limit_tracker.tsx';
+import { MarkScanAppBase } from './mark_scan_app_base.tsx';
 
 window.oncontextmenu = (e: MouseEvent): void => {
   e.preventDefault();

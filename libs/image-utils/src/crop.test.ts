@@ -1,16 +1,16 @@
 import { expect, test } from 'vitest';
 import type { ImageData, Rect } from '@votingworks/types';
 import fc from 'fast-check';
-import { arbitraryImageData, arbitraryRect } from '../test/arbitraries.js';
-import { crop } from './crop.js';
+import { arbitraryImageData, arbitraryRect } from '../test/arbitraries.ts';
+import { crop } from './crop.ts';
 import {
   createGrayImageData,
   createImageData,
   getImageChannelCount,
   isRgba,
   toGrayScale,
-} from './image_data.js';
-import type { int } from './types.js';
+} from './image_data.ts';
+import type { int } from './types.ts';
 
 /**
  * A slow-but-accurate implementation of `crop` to compare against.

@@ -1,2 +1,2 @@
-export * from './generate_election.js';
-export * from './config.js';
+export * from './generate_election.ts';
+export * from './config.ts';

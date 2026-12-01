@@ -2,18 +2,18 @@ import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { userEvent } from '@testing-library/user-event';
 import { mockUsbDriveStatus } from '@votingworks/ui';
 import { formatElectionHashes } from '@votingworks/types';
-import { act, screen } from '../../test/react_testing_library.js';
-import { electionDefinition, election } from '../../test/helpers/election.js';
+import { act, screen } from '../../test/react_testing_library.tsx';
+import { electionDefinition, election } from '../../test/helpers/election.ts';
 
-import { render } from '../../test/test_utils.js';
+import { render } from '../../test/test_utils.tsx';
 import {
   type ApiMock,
   createApiMock,
   provideApi,
-} from '../../test/helpers/mock_api_client.js';
-import { SystemAdministratorScreen } from './system_administrator_screen.js';
-import { mockMachineConfig } from '../../test/helpers/mock_machine_config.js';
-import { DiagnosticsScreen } from './diagnostics_screen.js';
+} from '../../test/helpers/mock_api_client.tsx';
+import { SystemAdministratorScreen } from './system_administrator_screen.tsx';
+import { mockMachineConfig } from '../../test/helpers/mock_machine_config.ts';
+import { DiagnosticsScreen } from './diagnostics_screen.tsx';
 
 vi.mock('./diagnostics_screen');
 

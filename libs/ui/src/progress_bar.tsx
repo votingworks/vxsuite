@@ -1,5 +1,5 @@
 import { assert } from '@votingworks/basics';
-import { styled } from './styled.js';
+import { styled } from './styled.ts';
 
 const ProgressBarContainer = styled.div`
   background-color: ${(p) => p.theme.colors.containerLow};

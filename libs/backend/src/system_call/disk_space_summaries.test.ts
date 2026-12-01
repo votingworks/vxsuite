@@ -1,10 +1,10 @@
 import { afterEach, expect, test, vi } from 'vitest';
-import { getDiskSpaceSummaries } from './disk_space_summaries.js';
-import { execFile } from '../exec.js';
+import { getDiskSpaceSummaries } from './disk_space_summaries.ts';
+import { execFile } from '../exec.ts';
 
 vi.mock(
-  import('../exec.js'),
-  async (importActual): Promise<typeof import('../exec.js')> => ({
+  import('../exec.ts'),
+  async (importActual): Promise<typeof import('../exec.ts')> => ({
     ...(await importActual()),
     execFile: vi.fn(),
   })

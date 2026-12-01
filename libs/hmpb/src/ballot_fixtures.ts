@@ -45,29 +45,29 @@ import {
   type MarginalMark,
   markBallotDocument,
   type UnmarkedWriteInVote,
-} from './mark_ballot.js';
+} from './mark_ballot.tsx';
 import {
   allBaseBallotProps,
   type ElectionSerializationOptions,
   layOutBallotsAndCreateElectionDefinition,
   renderBallotPdfWithMetadataQrCode,
   type ScratchDir,
-} from './render_ballot.js';
-import { vxDefaultBallotTemplate } from './ballot_templates/vx_default_ballot_template.js';
-import * as timingMarkPaperTemplate from './timing_mark_paper/template.js';
-import * as calibrationSheetTemplate from './calibration_sheet/template.js';
-import type { Renderer, RendererPool } from './renderer.js';
+} from './render_ballot.tsx';
+import { vxDefaultBallotTemplate } from './ballot_templates/vx_default_ballot_template.tsx';
+import * as timingMarkPaperTemplate from './timing_mark_paper/template.tsx';
+import * as calibrationSheetTemplate from './calibration_sheet/template.tsx';
+import type { Renderer, RendererPool } from './renderer.tsx';
 import {
   type NhBallotProps,
   nhBallotTemplate,
-} from './ballot_templates/nh_ballot_template.js';
-import { convertPdfToCmyk } from './pdf_conversion.js';
-import { generateBallotStyles } from './ballot_styles.js';
-import { miBallotTemplate } from './ballot_templates/mi_ballot_template.js';
-import { msBallotTemplate } from './ballot_templates/ms_ballot_template.js';
-import { nhStateBallotTemplate } from './ballot_templates/nh_state_ballot_template.js';
-import type { NhStateBallotProps } from './ballot_templates/nh_state_ballot_components.js';
-import type { BallotTemplateId } from './ballot_templates/index.js';
+} from './ballot_templates/nh_ballot_template.tsx';
+import { convertPdfToCmyk } from './pdf_conversion.ts';
+import { generateBallotStyles } from './ballot_styles.ts';
+import { miBallotTemplate } from './ballot_templates/mi_ballot_template.tsx';
+import { msBallotTemplate } from './ballot_templates/ms_ballot_template.tsx';
+import { nhStateBallotTemplate } from './ballot_templates/nh_state_ballot_template.tsx';
+import type { NhStateBallotProps } from './ballot_templates/nh_state_ballot_components.tsx';
+import type { BallotTemplateId } from './ballot_templates/index.ts';
 
 const debug = makeDebug('hmpb:ballot_fixtures');
 

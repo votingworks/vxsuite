@@ -54,8 +54,8 @@ import type {
   QuickReportedPollStatus,
 } from '@votingworks/hub-backend';
 import { Row } from '@votingworks/election-definition-ui';
-import { ElectionNavScreen, Header } from './nav_screen.js';
-import { type ElectionIdParams, routes } from './routes.js';
+import { ElectionNavScreen, Header } from './nav_screen.tsx';
+import { type ElectionIdParams, routes } from './routes.ts';
 import {
   deleteQuickReportingResults,
   getLiveReportsActivityLog,
@@ -63,9 +63,9 @@ import {
   getLiveReportsSummary,
   getSystemSettings,
   electionDefinitionApi,
-} from './api.js';
-import { useTitle } from './hooks/use_title.js';
-import { useSound } from './utils.js';
+} from './api.ts';
+import { useTitle } from './hooks/use_title.ts';
+import { useSound } from './utils.ts';
 
 // --- Status types and helpers ---
 

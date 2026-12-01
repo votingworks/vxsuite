@@ -4,7 +4,7 @@ import {
   type MockPaperHandlerStatus,
   isMockPaperHandler,
 } from '@votingworks/custom-paper-handler';
-import { buildMockPaperHandlerApi } from './mock_paper_handler_api.js';
+import { buildMockPaperHandlerApi } from './mock_paper_handler_api.ts';
 
 vi.mock(import('@votingworks/custom-paper-handler'), async (importActual) => ({
   ...(await importActual()),

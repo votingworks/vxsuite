@@ -5,7 +5,7 @@ import * as path from 'node:path';
 import { assertDefined } from '@votingworks/basics';
 import { safeParseInt } from '@votingworks/types';
 import { makeTemporaryFile } from '@votingworks/fixtures';
-import { normalizePdf, normalizePdfFile } from './normalize_pdf.js';
+import { normalizePdf, normalizePdfFile } from './normalize_pdf.ts';
 
 function toBuffer(str: string): Buffer {
   return Buffer.from(str, 'latin1');

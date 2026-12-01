@@ -9,14 +9,14 @@ import {
 } from 'react-router-dom';
 import type { ElectionId } from '@votingworks/types';
 import { LinkButton } from '@votingworks/ui';
-import { useElectionDefinitionApi } from './election_definition_context.js';
-import { FixedViewport, ListActionsRow } from './layout.js';
+import { useElectionDefinitionApi } from './election_definition_context.tsx';
+import { FixedViewport, ListActionsRow } from './layout.tsx';
 import {
   type ListDetailRoutes,
   useListDetailRoutes,
-} from './list_detail_routes.js';
-import { PollingPlaceForm } from './polling_place_form.js';
-import { PollingPlaceList } from './polling_place_list.js';
+} from './list_detail_routes.ts';
+import { PollingPlaceForm } from './polling_place_form.tsx';
+import { PollingPlaceList } from './polling_place_list.tsx';
 
 export interface PollingPlacesEditorProps {
   electionId: ElectionId;

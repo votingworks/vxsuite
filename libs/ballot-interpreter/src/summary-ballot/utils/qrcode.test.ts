@@ -11,8 +11,8 @@ import {
   detectInBallot,
   getSearchAreas,
   unwrapVxPayload,
-} from './qrcode.js';
-import { pdfToPageImages } from '../../../test/helpers/interpretation.js';
+} from './qrcode.ts';
+import { pdfToPageImages } from '../../../test/helpers/interpretation.ts';
 
 test('does not find QR codes when there are none to find', async () => {
   const detectResult = await detectInBallot(

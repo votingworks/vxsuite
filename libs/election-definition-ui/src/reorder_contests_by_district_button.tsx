@@ -4,10 +4,10 @@ import { assert, assertDefined } from '@votingworks/basics';
 import type { Contest, District, ElectionId } from '@votingworks/types';
 import { Button, Modal } from '@votingworks/ui';
 
-import { useElectionDefinitionApi } from './election_definition_context.js';
-import { Column, Row } from './layout.js';
-import { useReorderAnimation } from './use_reorder_animation.js';
-import { reorderElement } from './utils.js';
+import { useElectionDefinitionApi } from './election_definition_context.tsx';
+import { Column, Row } from './layout.tsx';
+import { useReorderAnimation } from './use_reorder_animation.ts';
+import { reorderElement } from './utils.ts';
 
 function serializeContestIds(contests: readonly Contest[]): string {
   return contests

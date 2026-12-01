@@ -4,22 +4,28 @@ import {
   type ConfigurationSectionProps,
   PollingPlaceSection,
   type PollingPlaceSectionProps,
-} from './configuration_section.js';
-import { makeTheme } from '../themes/make_theme.js';
-import { PrintedReport } from '../reports/layout.js';
-import { ReadinessReportHeader } from './report_header.js';
+} from './configuration_section.tsx';
+import { makeTheme } from '../themes/make_theme.ts';
+import { PrintedReport } from '../reports/layout.tsx';
+import { ReadinessReportHeader } from './report_header.tsx';
 import {
   MarkScanDeviceDiagnosticSection,
   type MarkScanDeviceDiagnosticSectionProps,
-} from './mark_scan_device_diagnostic_section.js';
-import { ReportContents } from './components.js';
-import { DiagnosticSectionTitle } from './types.js';
-import { StorageSection, type StorageSectionProps } from './storage_section.js';
+} from './mark_scan_device_diagnostic_section.tsx';
+import { ReportContents } from './components.ts';
+import { DiagnosticSectionTitle } from './types.ts';
+import {
+  StorageSection,
+  type StorageSectionProps,
+} from './storage_section.tsx';
 import {
   UninterruptiblePowerSupplySection,
   type UpsSectionProps,
-} from './uninterruptible_power_supply_section.js';
-import { PrinterSection, type PrinterSectionProps } from './printer_section.js';
+} from './uninterruptible_power_supply_section.tsx';
+import {
+  PrinterSection,
+  type PrinterSectionProps,
+} from './printer_section.tsx';
 
 type NonpresentationalSectionProps = Omit<
   MarkScanDeviceDiagnosticSectionProps,

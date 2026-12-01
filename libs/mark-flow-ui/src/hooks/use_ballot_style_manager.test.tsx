@@ -5,8 +5,8 @@ import type { Election, ElectionDefinition } from '@votingworks/types';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { generateBallotStyleId } from '@votingworks/utils';
 import { readElectionGeneralDefinition } from '@votingworks/fixtures';
-import { useBallotStyleManager } from '../index.js';
-import { act, renderHook } from '../../test/react_testing_library.js';
+import { useBallotStyleManager } from '../index.ts';
+import { act, renderHook } from '../../test/react_testing_library.tsx';
 
 const electionGeneralDefinition = readElectionGeneralDefinition();
 

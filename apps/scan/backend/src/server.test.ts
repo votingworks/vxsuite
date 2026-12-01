@@ -19,14 +19,14 @@ import { analogAndHdmi, getNodeEnv, type NODE_ENV } from '@votingworks/backend';
 import { testDetectDevices } from '@votingworks/backend/test-utils';
 import { DEFAULT_SYSTEM_SETTINGS } from '@votingworks/types';
 import { MockFileFujitsuPrinter } from '@votingworks/fujitsu-thermal-printer';
-import { buildApp } from './app.js';
-import { PORT } from './globals.js';
-import { start } from './server.js';
-import { createWorkspace, type Workspace } from './util/workspace.js';
+import { buildApp } from './app.ts';
+import { PORT } from './globals.ts';
+import { start } from './server.ts';
+import { createWorkspace, type Workspace } from './util/workspace.ts';
 import {
   buildMockLogger,
   configureStore,
-} from '../test/helpers/shared_helpers.js';
+} from '../test/helpers/shared_helpers.ts';
 
 vi.mock(import('@votingworks/usb-drive'), async (importActual) => {
   const actual = await importActual();

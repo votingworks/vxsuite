@@ -9,17 +9,17 @@ import {
   OrientationType,
   SelectionCaptureMethod,
   BallotSideType,
-} from './index.js';
+} from './index.ts';
 import {
   HmpbBallotPaperSize,
   type Election,
   type SheetPositions,
-} from '../../election.js';
-import type { Outset } from '../../geometry.js';
+} from '../../election.ts';
+import type { Outset } from '../../geometry.ts';
 import {
   ballotPositionsFromGridPositions,
   type FlatGridPosition,
-} from '../../ballot_positions.js';
+} from '../../ballot_positions.ts';
 
 const testVxfGridLayouts: ReadonlyArray<{
   ballotStyleId: string;

@@ -3,8 +3,8 @@ import {
   renderHook as renderHookWithoutContext,
   waitFor,
 } from '@testing-library/react';
-import { useMuteAudio } from './use_mute_audio.js';
-import { newTestContext } from '../../test/test_context.js';
+import { useMuteAudio } from './use_mute_audio.ts';
+import { newTestContext } from '../../test/test_context.tsx';
 
 test('mutes while shouldMute is true, without changing the setting', async () => {
   const { getAudioContext, renderHook } = newTestContext();

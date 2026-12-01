@@ -1,2 +1,2 @@
-export * from './card.js';
-export * from './player.js';
+export * from './card.ts';
+export * from './player.ts';

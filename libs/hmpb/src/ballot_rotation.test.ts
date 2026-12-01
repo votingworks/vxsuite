@@ -9,8 +9,8 @@ import {
   getCandidateOrderingByPrecinctAlphabetical,
   getAllPossibleCandidateOrderings,
   deduplicateIdenticalOrderingsAcrossPrecincts,
-} from './ballot_rotation.js';
-import type { RotationParams, CandidateOrdering } from './types.js';
+} from './ballot_rotation.ts';
+import type { RotationParams, CandidateOrdering } from './types.ts';
 
 const electionGeneral = readElectionGeneral();
 

@@ -1,14 +1,14 @@
 import { expect, test } from 'vitest';
 import { z } from 'zod/v4';
 import { assertDefined } from '@votingworks/basics';
-import type { Election, SheetPositions } from './election.js';
-import { safeParseElection } from './election_parsing.js';
+import type { Election, SheetPositions } from './election.ts';
+import { safeParseElection } from './election_parsing.ts';
 import {
   convertLatestElectionToV4p0,
   safeParseElectionAnyVersion,
   safeParseElectionV4p0,
-} from './software_versions.js';
-import { election, primaryElection } from '../test/election.js';
+} from './software_versions.ts';
+import { election, primaryElection } from '../test/election.ts';
 
 const generalElectionData = JSON.stringify(election);
 const closedPrimaryElectionData = JSON.stringify(primaryElection);

@@ -2,12 +2,12 @@ import { Redirect, Route, Switch } from 'react-router-dom';
 import {
   SystemAdministratorNavScreen,
   systemAdministratorRoutes,
-} from './nav_screen.js';
-import { SmartCardsScreen } from './smart_cards_screen.js';
-import { SettingsScreen } from './settings_screen.js';
-import { ElectionScreen } from './election_screen.js';
-import { UnconfiguredSystemAdminScreen } from './unconfigured_screen.js';
-import { getElection } from './api.js';
+} from './nav_screen.tsx';
+import { SmartCardsScreen } from './smart_cards_screen.tsx';
+import { SettingsScreen } from './settings_screen.tsx';
+import { ElectionScreen } from './election_screen.tsx';
+import { UnconfiguredSystemAdminScreen } from './unconfigured_screen.tsx';
+import { getElection } from './api.ts';
 
 function SystemAdminSettingsScreen(): JSX.Element | null {
   return (

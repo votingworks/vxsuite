@@ -30,23 +30,23 @@ import type {
 } from '@votingworks/mark-scan-backend';
 
 import { pollWorkerComponents } from '@votingworks/mark-flow-ui';
-import { LoadPaperPage } from './load_paper_page.js';
+import { LoadPaperPage } from './load_paper_page.tsx';
 import {
   getStateMachineState,
   setAcceptingPaperState,
   setPollsState,
   setTestMode,
-} from '../api.js';
-import * as api from '../api.js';
-import { InsertedInvalidNewSheetScreen } from './inserted_invalid_new_sheet_screen.js';
-import { InsertedPreprintedBallotScreen } from './inserted_preprinted_ballot_screen.js';
-import { LoadingNewSheetScreen } from './loading_new_sheet_screen.js';
-import { BallotReadyForReviewScreen } from './ballot_ready_for_review_screen.js';
+} from '../api.ts';
+import * as api from '../api.ts';
+import { InsertedInvalidNewSheetScreen } from './inserted_invalid_new_sheet_screen.tsx';
+import { InsertedPreprintedBallotScreen } from './inserted_preprinted_ballot_screen.tsx';
+import { LoadingNewSheetScreen } from './loading_new_sheet_screen.tsx';
+import { BallotReadyForReviewScreen } from './ballot_ready_for_review_screen.tsx';
 import {
   BallotReinsertionFlow,
   isBallotReinsertionState,
-} from '../ballot_reinsertion_flow.js';
-import { ResetVoterSessionButton } from '../components/deactivate_voter_session_button.js';
+} from '../ballot_reinsertion_flow.tsx';
+import { ResetVoterSessionButton } from '../components/deactivate_voter_session_button.tsx';
 
 const ACCEPTING_ALL_PAPER_TYPES_PARAMS = {
   paperTypes: ['BlankPage', 'InterpretedBmdPage'] as AcceptedPaperType[],

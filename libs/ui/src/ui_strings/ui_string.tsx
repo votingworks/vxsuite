@@ -2,9 +2,9 @@ import type React from 'react';
 import { Trans } from 'react-i18next';
 
 import sanitizeHtml from 'sanitize-html';
-import type { ReactUiString } from './types.js';
-import { useLanguageContext } from './language_context.js';
-import { WithAudio } from './with_audio.js';
+import type { ReactUiString } from './types.ts';
+import { useLanguageContext } from './language_context.tsx';
+import { WithAudio } from './with_audio.tsx';
 
 export interface UiStringProps {
   as?: string | React.ComponentType<never>;

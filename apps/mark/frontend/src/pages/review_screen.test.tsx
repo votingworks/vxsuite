@@ -13,10 +13,10 @@ import { userEvent } from '@testing-library/user-event';
 import { assertDefined } from '@votingworks/basics';
 import type { CandidateOrderings } from '@votingworks/types';
 
-import { screen } from '../../test/react_testing_library.js';
-import { mockMachineConfig } from '../../test/helpers/mock_machine_config.js';
-import { render as renderWithBallotContext } from '../../test/test_utils.js';
-import { ReviewScreen } from './review_screen.js';
+import { screen } from '../../test/react_testing_library.tsx';
+import { mockMachineConfig } from '../../test/helpers/mock_machine_config.ts';
+import { render as renderWithBallotContext } from '../../test/test_utils.tsx';
+import { ReviewScreen } from './review_screen.tsx';
 
 vi.mock(import('@votingworks/mark-flow-ui'), async (importActual) => {
   const actual = await importActual();

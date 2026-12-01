@@ -3,8 +3,8 @@ import {
   type BallotLanguageConfig,
   getAllBallotLanguages,
   getBallotLanguageConfigs,
-} from './ballot_language_config.js';
-import { LanguageCode } from './language_code.js';
+} from './ballot_language_config.ts';
+import { LanguageCode } from './language_code.ts';
 
 test('isLanguageCode', () => {
   expect(getAllBallotLanguages([])).toEqual([]);

@@ -12,7 +12,7 @@ import {
   Screen,
 } from '@votingworks/ui';
 import { assertDefined } from '@votingworks/basics';
-import { addDiagnosticRecord } from '../api.js';
+import { addDiagnosticRecord } from '../api.ts';
 
 const StepContainer = styled.div`
   padding: 1rem;

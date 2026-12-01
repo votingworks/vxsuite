@@ -52,14 +52,14 @@ import {
 } from '@votingworks/utils';
 import { Button, Modal, P, VxThemeProvider } from '@votingworks/ui';
 import type { UsbDrivePurpose } from '@votingworks/usb-drive';
-import { UsbDriveIcon } from './usb_drive_icon.js';
-import { Colors } from './colors.js';
-import { FujitsuPrinterMockControl } from './fujitsu_printer_mock.js';
+import { UsbDriveIcon } from './usb_drive_icon.tsx';
+import { Colors } from './colors.ts';
+import { FujitsuPrinterMockControl } from './fujitsu_printer_mock.tsx';
 import {
   type ApiClient,
   ApiClientContext,
   useApiClient,
-} from './api_client.js';
+} from './api_client.tsx';
 
 const Row = styled.div`
   display: flex;

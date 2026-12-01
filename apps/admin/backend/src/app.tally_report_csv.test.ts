@@ -20,22 +20,22 @@ import {
 import type { Client } from '@votingworks/grout';
 import { assertDefined, err, ok } from '@votingworks/basics';
 import { suppressingConsoleOutput } from '@votingworks/test-utils';
-import { mockFileName, parseCsv } from '../test/csv.js';
+import { mockFileName, parseCsv } from '../test/csv.ts';
 import {
   attachUsbDrive,
   buildTestEnvironment,
   configureMachine,
   devsdb,
   mockElectionManagerAuth,
-} from '../test/app.js';
+} from '../test/app.ts';
 import {
   type MockCastVoteRecordFile,
   addMockCvrFileToStore,
-} from '../test/mock_cvr_file.js';
-import { seedCombinedBallotPrimaryCvrsAndAdjudications } from '../test/combined_ballot_primary_fixture.js';
-import type { Api } from './app.js';
-import type { AdjudicatedCvrContest } from './types.js';
-import { generateReportPath } from './util/filenames.js';
+} from '../test/mock_cvr_file.ts';
+import { seedCombinedBallotPrimaryCvrsAndAdjudications } from '../test/combined_ballot_primary_fixture.ts';
+import type { Api } from './app.ts';
+import type { AdjudicatedCvrContest } from './types.ts';
+import { generateReportPath } from './util/filenames.ts';
 
 vi.setConfig({
   testTimeout: 60_000,

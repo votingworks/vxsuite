@@ -1,8 +1,8 @@
 import { assert } from '@votingworks/basics';
 import React, { useState } from 'react';
-import { Button } from './button.js';
-import { Modal } from './modal.js';
-import { H1, P } from './typography.js';
+import { Button } from './button.tsx';
+import { Modal } from './modal.tsx';
+import { H1, P } from './typography.tsx';
 
 interface Props {
   resetPollsToPausedText: string;

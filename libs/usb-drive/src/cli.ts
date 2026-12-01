@@ -3,11 +3,11 @@ import { safeParse } from 'zod';
 import {
   detectMultiUsbDriveFromEnv,
   type MultiUsbDrive,
-} from './multi_usb_drive.js';
+} from './multi_usb_drive.ts';
 import {
   UsbDiskDevPathSchema,
   UsbDriveFormatFilesystemTypeSchema,
-} from './types.js';
+} from './types.ts';
 
 function printDrives(multiUsbDrive: MultiUsbDrive, stdout: NodeJS.WriteStream) {
   stdout.write(`${JSON.stringify(multiUsbDrive.getDrives(), null, 2)}\n`);

@@ -5,26 +5,26 @@ import { anyPollingPlace, DEFAULT_SYSTEM_SETTINGS } from '@votingworks/types';
 
 import React from 'react';
 import { AUTH_STATUS_POLLING_INTERVAL_MS } from '@votingworks/ui';
-import { PollWorkerScreen } from './pages/poll_worker_screen.js';
-import { VoterFlow } from './voter_flow.js';
-import { AppRoot, POLL_WORKER_AUTH_REQUIRED_STATES } from './app_root.js';
-import { render } from '../test/test_utils.js';
+import { PollWorkerScreen } from './pages/poll_worker_screen.tsx';
+import { VoterFlow } from './voter_flow.tsx';
+import { AppRoot, POLL_WORKER_AUTH_REQUIRED_STATES } from './app_root.tsx';
+import { render } from '../test/test_utils.tsx';
 import {
   type ApiMock,
   createApiMock,
-} from '../test/helpers/mock_api_client.js';
+} from '../test/helpers/mock_api_client.tsx';
 import {
   mockCardlessVoterLoggedInAuth,
   mockPollWorkerAuth,
-} from '../test/helpers/mock_auth.js';
-import { screen } from '../test/react_testing_library.js';
-import { PollWorkerAuthEndedUnexpectedlyPage } from './pages/poll_worker_auth_ended_unexpectedly_page.js';
+} from '../test/helpers/mock_auth.ts';
+import { screen } from '../test/react_testing_library.tsx';
+import { PollWorkerAuthEndedUnexpectedlyPage } from './pages/poll_worker_auth_ended_unexpectedly_page.tsx';
 
 const electionGeneralDefinition = readElectionGeneralDefinition();
 
-vi.mock(import('./voter_flow.js'));
-vi.mock(import('./pages/poll_worker_screen.js'));
-vi.mock(import('./pages/poll_worker_auth_ended_unexpectedly_page.js'));
+vi.mock(import('./voter_flow.tsx'));
+vi.mock(import('./pages/poll_worker_screen.tsx'));
+vi.mock(import('./pages/poll_worker_auth_ended_unexpectedly_page.tsx'));
 
 let apiMock: ApiMock;
 

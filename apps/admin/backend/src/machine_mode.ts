@@ -1,8 +1,8 @@
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { isNonExistentFileOrDirectoryError } from '@votingworks/basics';
-import type { MachineMode } from './types.js';
-import { getWorkspaceControlPath } from './util/workspace.js';
+import type { MachineMode } from './types.ts';
+import { getWorkspaceControlPath } from './util/workspace.ts';
 
 /**
  * Provides machine mode switching between `host` and `client` modes.

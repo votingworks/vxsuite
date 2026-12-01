@@ -30,9 +30,9 @@ import {
   type SystemSettings,
   type DippedSmartCardAuth,
 } from '@votingworks/types';
-import { getMachineConfig } from './machine_config.js';
-import { isMultiStationAdjudicationEnabled } from './multi_station_config.js';
-import type { MachineModeController } from './machine_mode.js';
+import { getMachineConfig } from './machine_config.ts';
+import { isMultiStationAdjudicationEnabled } from './multi_station_config.ts';
+import type { MachineModeController } from './machine_mode.ts';
 import {
   type MachineMode,
   type BallotPageImage,
@@ -44,11 +44,11 @@ import {
   type AdjudicationError,
   type AppMode,
   type WriteInCandidateRecord,
-} from './types.js';
-import type { HostConnection } from './client_store.js';
-import type { PeerApi } from './peer_app.js';
-import type { ClientWorkspace } from './util/workspace.js';
-import { constructAuthMachineState } from './util/auth.js';
+} from './types.ts';
+import type { HostConnection } from './client_store.ts';
+import type { PeerApi } from './peer_app.ts';
+import type { ClientWorkspace } from './util/workspace.ts';
+import { constructAuthMachineState } from './util/auth.ts';
 
 /**
  * Network connection status as returned to the frontend.

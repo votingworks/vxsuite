@@ -1,8 +1,8 @@
-import { styled } from '../styled.js';
+import { styled } from '../styled.ts';
 
-import { PANE_IDS, type SettingsPaneId } from './types.js';
-import { Button } from '../button.js';
-import { appStrings } from '../ui_strings/index.js';
+import { PANE_IDS, type SettingsPaneId } from './types.ts';
+import { Button } from '../button.tsx';
+import { appStrings } from '../ui_strings/index.ts';
 
 export interface TabBarProps {
   activePaneId: SettingsPaneId;

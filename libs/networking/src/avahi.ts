@@ -1,7 +1,7 @@
 import { spawn } from 'node:child_process';
 import { execFile } from '@votingworks/backend';
-import { rootDebug } from './debug.js';
-import { intermediateScript } from './intermediate_scripts.js';
+import { rootDebug } from './debug.ts';
+import { intermediateScript } from './intermediate_scripts.ts';
 
 const debug = rootDebug;
 

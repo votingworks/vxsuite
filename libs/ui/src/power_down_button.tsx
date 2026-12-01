@@ -1,8 +1,8 @@
 import { useState } from 'react';
-import { Button, type ButtonProps } from './button.js';
-import { Loading } from './loading.js';
-import { Modal } from './modal.js';
-import { useSystemCallApi } from './system_call_api.js';
+import { Button, type ButtonProps } from './button.tsx';
+import { Loading } from './loading.tsx';
+import { Modal } from './modal.tsx';
+import { useSystemCallApi } from './system_call_api.tsx';
 
 export type PowerDownButtonProps = Omit<
   ButtonProps,

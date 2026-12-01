@@ -2,7 +2,7 @@ import type { Meta } from '@storybook/react-vite' with {
   'resolution-mode': 'import',
 };
 
-import { LabelledText, type LabelledTextProps } from './labelled_text.js';
+import { LabelledText, type LabelledTextProps } from './labelled_text.tsx';
 
 const initialArgs: LabelledTextProps = {
   children: 'Main text',

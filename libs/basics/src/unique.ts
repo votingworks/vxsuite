@@ -1,4 +1,4 @@
-import { deepEqual } from './equality.js';
+import { deepEqual } from './equality.ts';
 
 /**
  * Returns an array with duplicate values removed.

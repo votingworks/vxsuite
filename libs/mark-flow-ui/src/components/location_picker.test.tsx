@@ -6,8 +6,8 @@ import { beforeEach, describe, expect, test, vi } from 'vitest';
 import type { Election, PollsState } from '@votingworks/types';
 import { electionGeneralFixtures } from '@votingworks/fixtures';
 import { assertDefined } from '@votingworks/basics';
-import { LocationPicker } from './location_picker.js';
-import { render, screen } from '../../test/react_testing_library.js';
+import { LocationPicker } from './location_picker.tsx';
+import { render, screen } from '../../test/react_testing_library.tsx';
 
 vi.mock('@votingworks/ui', async (importActual) => ({
   ...(await importActual()),

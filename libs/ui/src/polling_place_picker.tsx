@@ -6,12 +6,12 @@ import {
   pollingPlaceTypeName,
 } from '@votingworks/types';
 import { assert, assertDefined } from '@votingworks/basics';
-import { styled } from './styled.js';
-import { Button } from './button.js';
-import { Modal } from './modal.js';
-import { Caption, Font, H1, P } from './typography.js';
-import { Icons } from './icons.js';
-import { SearchSelect } from './search_select.js';
+import { styled } from './styled.ts';
+import { Button } from './button.tsx';
+import { Modal } from './modal.tsx';
+import { Caption, Font, H1, P } from './typography.tsx';
+import { Icons } from './icons.tsx';
+import { SearchSelect } from './search_select.tsx';
 
 export const POLLING_PLACE_PICKER_LABEL = 'Select a polling place…';
 

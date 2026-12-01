@@ -3,7 +3,7 @@ import type { CastVoteRecordFileRecord as CvrImport } from '@votingworks/admin-b
 import { format } from '@votingworks/utils';
 
 import React from 'react';
-import * as api from '../../api.js';
+import * as api from '../../api.ts';
 
 export interface RemoveImportModalProps {
   close: VoidFunction;

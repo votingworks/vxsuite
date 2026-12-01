@@ -1,7 +1,7 @@
 import { join } from 'node:path';
 import { rmSync } from 'node:fs';
-import { getWorkspacePackageInfo } from '../pnpm.js';
-import { findAllMonorepoDependencies } from '../dependencies.js';
+import { getWorkspacePackageInfo } from '../pnpm.ts';
+import { findAllMonorepoDependencies } from '../dependencies.ts';
 
 // This file compiles to `build/bin/`, so the repo root is four levels up.
 const workspaceRoot = join(import.meta.dirname, '..', '..', '..', '..');

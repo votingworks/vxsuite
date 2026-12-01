@@ -61,31 +61,31 @@ import {
   getTallyReportResults,
 } from '@votingworks/test-decks';
 import { AdminTallyReportByParty } from '@votingworks/ui';
-import { getMachineConfig } from './machine_config.js';
-import type { Workspace } from './util/workspace.js';
+import { getMachineConfig } from './machine_config.ts';
+import type { Workspace } from './util/workspace.ts';
 import type {
   ElectionState,
   PrintBallotProps,
   PrintBlankBallotProps,
-} from './types.js';
-import { printBallot, printBlankBallot } from './util/print_ballot.js';
+} from './types.ts';
+import { printBallot, printBlankBallot } from './util/print_ballot.tsx';
 import {
   isAccessibleControllerAttached,
   isPatInputAttached,
-} from './util/accessible_controller.js';
-import { constructAuthMachineState } from './util/auth.js';
-import type { Store } from './store.js';
-import type * as barcodes from './barcodes/index.js';
-import { setUpBarcodeActivation } from './barcodes/activation.js';
+} from './util/accessible_controller.ts';
+import { constructAuthMachineState } from './util/auth.ts';
+import type { Store } from './store.ts';
+import type * as barcodes from './barcodes/index.ts';
+import { setUpBarcodeActivation } from './barcodes/activation.ts';
 import {
   type BarcodeActivationMode,
   type BarcodePrintRequest,
   isBarcodeBallotPrintingAllowed,
-} from './barcodes/activation_mode.js';
-import type { AudioPlayer, SoundName } from './audio/player.js';
-import { saveReadinessReport } from './readiness_report.js';
-import { printTestPage } from './util/print_test_page.js';
-import { getCurrentTime } from './util/get_current_time.js';
+} from './barcodes/activation_mode.ts';
+import type { AudioPlayer, SoundName } from './audio/player.ts';
+import { saveReadinessReport } from './readiness_report.ts';
+import { printTestPage } from './util/print_test_page.tsx';
+import { getCurrentTime } from './util/get_current_time.ts';
 
 const TEST_UPS_USER_PASS_REASON = 'UPS connected and fully charged per user.';
 const TEST_UPS_USER_FAIL_REASON =

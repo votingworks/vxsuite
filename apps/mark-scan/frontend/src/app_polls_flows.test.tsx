@@ -3,12 +3,12 @@ import { hasTextAcrossElements } from '@votingworks/test-utils';
 import { userEvent } from '@testing-library/user-event';
 import { readElectionGeneralDefinition } from '@votingworks/fixtures';
 import { anyPollingPlace } from '@votingworks/types';
-import { screen, waitFor, within } from '../test/react_testing_library.js';
-import { buildApp } from '../test/helpers/build_app.js';
+import { screen, waitFor, within } from '../test/react_testing_library.tsx';
+import { buildApp } from '../test/helpers/build_app.tsx';
 import {
   type ApiMock,
   createApiMock,
-} from '../test/helpers/mock_api_client.js';
+} from '../test/helpers/mock_api_client.tsx';
 
 const electionGeneralDefinition = readElectionGeneralDefinition();
 const pollingPlace = anyPollingPlace(electionGeneralDefinition.election);

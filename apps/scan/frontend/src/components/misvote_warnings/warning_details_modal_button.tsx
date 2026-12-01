@@ -7,8 +7,8 @@ import {
   appStrings,
 } from '@votingworks/ui';
 import React from 'react';
-import type { MisvoteWarningsProps } from './types.js';
-import { WarningDetails } from './warning_details.js';
+import type { MisvoteWarningsProps } from './types.ts';
+import { WarningDetails } from './warning_details.tsx';
 
 export function WarningDetailsModalButton(
   props: MisvoteWarningsProps

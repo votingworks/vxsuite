@@ -1,12 +1,12 @@
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { userEvent } from '@testing-library/user-event';
 import { readElectionTwoPartyPrimaryDefinition } from '@votingworks/fixtures';
-import { screen, waitFor, within } from '../test/react_testing_library.js';
-import { buildApp } from '../test/helpers/build_app.js';
+import { screen, waitFor, within } from '../test/react_testing_library.tsx';
+import { buildApp } from '../test/helpers/build_app.ts';
 import {
   type ApiMock,
   createApiMock,
-} from '../test/helpers/mock_api_client.js';
+} from '../test/helpers/mock_api_client.ts';
 
 const electionTwoPartyPrimaryDefinition =
   readElectionTwoPartyPrimaryDefinition();

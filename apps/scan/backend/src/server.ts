@@ -15,11 +15,11 @@ import {
   isIntegrationTest,
 } from '@votingworks/utils';
 import type { FujitsuThermalPrinterInterface } from '@votingworks/fujitsu-thermal-printer';
-import { buildApi, buildApp } from './app.js';
-import { PORT } from './globals.js';
-import type { Workspace } from './util/workspace.js';
-import * as scanner from './scanner.js';
-import { type AudioPlayer, newAudioPlayer } from './audio/audio.js';
+import { buildApi, buildApp } from './app.ts';
+import { PORT } from './globals.ts';
+import type { Workspace } from './util/workspace.ts';
+import * as scanner from './scanner.ts';
+import { type AudioPlayer, newAudioPlayer } from './audio/audio.ts';
 
 export interface StartOptions {
   auth: InsertedSmartCardAuthApi;

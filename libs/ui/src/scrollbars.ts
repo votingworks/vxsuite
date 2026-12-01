@@ -1,5 +1,5 @@
 import { css } from 'styled-components';
-import { DesktopPalette } from './themes/make_theme.js';
+import { DesktopPalette } from './themes/make_theme.ts';
 
 const colorBg = 'transparent';
 const colorThumb = DesktopPalette.Gray10;

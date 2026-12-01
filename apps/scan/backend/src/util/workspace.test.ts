@@ -6,8 +6,8 @@ import {
   createWorkspace,
   getScanWorkspace,
   resolveWorkspace,
-} from './workspace.js';
-import { Store } from '../store.js';
+} from './workspace.ts';
+import { Store } from '../store.ts';
 
 beforeEach(() => {
   vi.clearAllMocks();

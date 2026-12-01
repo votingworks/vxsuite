@@ -10,7 +10,7 @@ import { Buffer } from 'node:buffer';
 import { arrayBufferFrom, assert, assertDefined } from '@votingworks/basics';
 import { findByIds, WebUSBDevice } from 'usb';
 import type { Uint16 } from '@votingworks/message-coder';
-import type { MockWebUsbDevice } from '../test-utils/index.js';
+import type { MockWebUsbDevice } from '../test-utils/index.ts';
 import {
   GENERIC_ENDPOINT_OUT,
   REAL_TIME_ENDPOINT_IN,
@@ -19,22 +19,22 @@ import {
   PaperHandlerDriver,
   ReturnCodes,
   GENERIC_ENDPOINT_IN,
-} from './driver.js';
+} from './driver.ts';
 import {
   TOKEN,
   NULL_CODE,
   OK_NO_MORE_DATA,
   RealTimeRequestIds,
   MaxPrintWidthDots,
-} from './constants.js';
-import { setUpMockWebUsbDevice } from './test_utils.js';
+} from './constants.ts';
+import { setUpMockWebUsbDevice } from './test_utils.ts';
 import {
   INVALID_ARGUMENT_RESPONSE_CODE,
   LoadPaperCommand,
   type PaperHandlerBitmap,
   type PrinterStatusRealTimeExchangeResponse,
   type SensorStatusRealTimeExchangeResponse,
-} from './coders.js';
+} from './coders.ts';
 
 vi.mock('usb');
 const findByIdsMock = vi.mocked(findByIds);

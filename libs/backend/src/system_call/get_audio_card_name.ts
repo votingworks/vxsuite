@@ -10,8 +10,8 @@ import {
 import { safeParse, safeParseJson } from '@votingworks/types';
 
 import { LogEventId, type Logger } from '@votingworks/logging';
-import type { NODE_ENV } from '../globals.js';
-import { pactl } from './pulse_audio.js';
+import type { NODE_ENV } from '../globals.ts';
+import { pactl } from './pulse_audio.ts';
 
 const PactlListCardsSchema = z.array(z.object({ name: z.string() }));
 

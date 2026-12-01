@@ -4,7 +4,7 @@ import {
   UpsDiagnosticModalButton,
 } from '@votingworks/ui';
 import styled from 'styled-components';
-import { NavigationScreen } from '../navigation_screen.js';
+import { NavigationScreen } from '../navigation_screen.tsx';
 import {
   getDiskSpaceSummary,
   getElectionRecord,
@@ -17,9 +17,9 @@ import {
   logMostRecentUpsDiagnosticOutcome,
   saveReadinessReport,
   systemCallApi,
-} from '../api.js';
-import { NetworkSection } from '../components/network_section.js';
-import { TestScanButton } from '../components/test_scan_button.js';
+} from '../api.ts';
+import { NetworkSection } from '../components/network_section.tsx';
+import { TestScanButton } from '../components/test_scan_button.tsx';
 
 const PageLayout = styled.div`
   display: flex;

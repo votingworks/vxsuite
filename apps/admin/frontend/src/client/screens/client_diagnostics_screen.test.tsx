@@ -4,13 +4,13 @@ import {
   mockSystemAdministratorUser,
 } from '@votingworks/test-utils';
 import type { DippedSmartCardAuth } from '@votingworks/types';
-import { screen } from '../../../test/react_testing_library.js';
+import { screen } from '../../../test/react_testing_library.tsx';
 import {
   type ClientApiMock,
   createClientApiMock,
-} from '../../../test/helpers/mock_client_api_client.js';
-import { renderInClientContext } from '../../../test/render_in_client_context.js';
-import { ClientDiagnosticsScreen } from './client_diagnostics_screen.js';
+} from '../../../test/helpers/mock_client_api_client.ts';
+import { renderInClientContext } from '../../../test/render_in_client_context.tsx';
+import { ClientDiagnosticsScreen } from './client_diagnostics_screen.tsx';
 
 let apiMock: ClientApiMock;
 

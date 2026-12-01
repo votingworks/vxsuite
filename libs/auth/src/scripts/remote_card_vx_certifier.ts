@@ -11,9 +11,9 @@ import {
   CERT_EXPIRY_IN_DAYS,
   constructCardCertSubject,
   constructCardCertSubjectWithoutJurisdictionAndCardType,
-} from '../certs.js';
-import { PROD_VX_CERT_AUTHORITY_CERT_PATH } from '../config.js';
-import { createCert } from '../cryptography.js';
+} from '../certs.ts';
+import { PROD_VX_CERT_AUTHORITY_CERT_PATH } from '../config.ts';
+import { createCert } from '../cryptography.ts';
 
 interface ScriptEnvVars {
   certPublicKeyPath: string;

@@ -9,8 +9,8 @@ import {
   IPP_QUERY,
   type QueriedIppAttribute,
   getPrinterRichStatus,
-} from './status.js';
-import { exec } from '../utils/exec.js';
+} from './status.ts';
+import { exec } from '../utils/exec.ts';
 
 vi.mock('../utils/exec', async () => ({
   ...(await vi.importActual('../utils/exec')),

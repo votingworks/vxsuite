@@ -20,7 +20,7 @@ import {
   type Result,
   throwIllegalValue,
 } from '@votingworks/basics';
-import { MS_ID_SEPARATOR } from './convert_ms_election.js';
+import { MS_ID_SEPARATOR } from './convert_ms_election.ts';
 
 const ALL_PRECINCTS_TALLY_REPORT_COLUMNS = [
   { name: 'Precinct', key: 'precinct' },

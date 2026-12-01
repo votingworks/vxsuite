@@ -2,8 +2,8 @@ import type { Meta, StoryFn } from '@storybook/react-vite' with {
   'resolution-mode': 'import',
 };
 
-import { styled } from './styled.js';
-import { QrCode, type QrCodeProps } from './qrcode.js';
+import { styled } from './styled.ts';
+import { QrCode, type QrCodeProps } from './qrcode.tsx';
 
 const initialProps: QrCodeProps = {
   value: 'https://youtu.be/dQw4w9WgXcQ',

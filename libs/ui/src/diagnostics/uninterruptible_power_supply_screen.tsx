@@ -1,8 +1,8 @@
-import { H2, P } from '../typography.js';
-import { Button } from '../button.js';
-import { ButtonBar } from '../modal.js';
-import { Main } from '../main.js';
-import { Screen } from '../screen.js';
+import { H2, P } from '../typography.tsx';
+import { Button } from '../button.tsx';
+import { ButtonBar } from '../modal.tsx';
+import { Main } from '../main.tsx';
+import { Screen } from '../screen.tsx';
 
 export interface UpsSectionProps {
   passTest: () => void;

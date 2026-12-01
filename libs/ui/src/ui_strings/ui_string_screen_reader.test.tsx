@@ -1,18 +1,18 @@
 import { beforeAll, beforeEach, expect, test, vi } from 'vitest';
 import { TestLanguageCode } from '@votingworks/test-utils';
 import { userEvent } from '@testing-library/user-event';
-import { act, screen, waitFor } from '../../test/react_testing_library.js';
-import { newTestContext } from '../../test/test_context.js';
-import { type ClipParams, PlayAudioClips } from './play_audio_clips.js';
-import { type AppStringKey, appStrings } from './app_strings.js';
-import { AudioOnly } from './audio_only.js';
-import { LanguageOverride } from './language_override.js';
-import { Button } from '../button.js';
-import { AudioVolume } from './audio_volume.js';
-import { PlaybackRate } from './audio_playback_rate.js';
-import { useScreenReaderActive } from './ui_string_screen_reader.js';
+import { act, screen, waitFor } from '../../test/react_testing_library.tsx';
+import { newTestContext } from '../../test/test_context.tsx';
+import { type ClipParams, PlayAudioClips } from './play_audio_clips.tsx';
+import { type AppStringKey, appStrings } from './app_strings.tsx';
+import { AudioOnly } from './audio_only.tsx';
+import { LanguageOverride } from './language_override.tsx';
+import { Button } from '../button.tsx';
+import { AudioVolume } from './audio_volume.ts';
+import { PlaybackRate } from './audio_playback_rate.ts';
+import { useScreenReaderActive } from './ui_string_screen_reader.tsx';
 
-vi.mock(import('./play_audio_clips.js'), async (importActual) => ({
+vi.mock(import('./play_audio_clips.tsx'), async (importActual) => ({
   ...(await importActual()),
   PlayAudioClips: vi.fn(),
 }));

@@ -1,6 +1,6 @@
 import { expect, test, vi } from 'vitest';
 import { LogEventId } from '@votingworks/logging';
-import { logger, reportUnexpectedError } from './logger.js';
+import { logger, reportUnexpectedError } from './logger.ts';
 
 test('reportUnexpectedError logs the error', () => {
   const log = vi.spyOn(logger, 'log');

@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
 import { assertDefined } from '@votingworks/basics';
-import { decodeHidPosScanReport } from './hid_pos.js';
+import { decodeHidPosScanReport } from './hid_pos.ts';
 
 const REPORT_ID = 0x02;
 const AIM_QR = [']'.charCodeAt(0), 'Q'.charCodeAt(0), '1'.charCodeAt(0)];

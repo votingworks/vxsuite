@@ -3,7 +3,7 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { readdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import { makeTemporaryDirectory } from '@votingworks/fixtures';
-import { BackupRoot } from './backup_root.js';
+import { BackupRoot } from './backup_root.ts';
 
 vi.mock(
   import('node:fs/promises'),

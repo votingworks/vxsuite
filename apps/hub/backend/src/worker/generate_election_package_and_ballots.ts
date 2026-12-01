@@ -16,12 +16,12 @@ import {
 } from '@votingworks/election-definition-backend';
 import z from 'zod/v4';
 import { randomUUID as uuid } from 'node:crypto';
-import type { EmitProgressFunction, WorkerContext } from './context.js';
-import { CircleCiClient } from '../circleci_client.js';
-import { baseUrl } from '../globals.js';
-import { QaConfig } from '../qa_config.js';
-import type { Store } from '../store.js';
-import { rootDebug } from '../debug.js';
+import type { EmitProgressFunction, WorkerContext } from './context.ts';
+import { CircleCiClient } from '../circleci_client.ts';
+import { baseUrl } from '../globals.ts';
+import { QaConfig } from '../qa_config.ts';
+import type { Store } from '../store.ts';
+import { rootDebug } from '../debug.ts';
 
 const debug = rootDebug.extend('export-qa');
 

@@ -24,9 +24,9 @@ import {
   analyzeScannedPage,
   type ScannedPageAnalysis,
   writeScanPageAnalyses,
-} from '../analysis/scan.js';
-import type { ScanningMode, ServerContext } from '../context.js';
-import { resultToString } from '../utils.js';
+} from '../analysis/scan.ts';
+import type { ScanningMode, ServerContext } from '../context.ts';
+import { resultToString } from '../utils.ts';
 
 export const LOOP_INTERVAL_MS = 100;
 export const PRINT_INTERVAL_SECONDS = 5 * 60;

@@ -1,6 +1,6 @@
 import { afterEach, expect, test, vi } from 'vitest';
 import { mockWritable } from '@votingworks/test-utils';
-import { StyledPrinter } from './styled_printer.js';
+import { StyledPrinter } from './styled_printer.ts';
 
 afterEach(() => {
   vi.unstubAllEnvs();

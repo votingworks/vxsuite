@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, test, vi } from 'vitest';
 import { assertDefined } from '@votingworks/basics';
-import { QaConfig } from './qa_config.js';
+import { QaConfig } from './qa_config.ts';
 
 const requiredEnv = {
   CIRCLECI_API_TOKEN: 'test-token',

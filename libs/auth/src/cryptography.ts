@@ -13,8 +13,8 @@ import {
   opensslKeyParams,
   type TpmKey,
   TpmKeySchema,
-} from './keys.js';
-import { runCommand } from './shell.js';
+} from './keys.ts';
+import { runCommand } from './shell.ts';
 
 /**
  * The static header for a public key in DER format

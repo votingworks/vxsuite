@@ -1,6 +1,6 @@
 import { format } from '@votingworks/utils';
-import { useLanguageContext } from './language_context.js';
-import type { FontProps } from '../typography.js';
+import { useLanguageContext } from './language_context.tsx';
+import type { FontProps } from '../typography.tsx';
 
 export interface DateStringProps extends FontProps {
   value: Date;

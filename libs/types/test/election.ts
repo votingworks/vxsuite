@@ -3,9 +3,9 @@ import {
   type BallotStyle,
   type Election,
   PartyIdSchema,
-} from '../src/election.js';
-import { safeParseElection } from '../src/election_parsing.js';
-import { unsafeParse } from '../src/generic.js';
+} from '../src/election.ts';
+import { safeParseElection } from '../src/election_parsing.ts';
+import { unsafeParse } from '../src/generic.ts';
 
 export const electionData = `
 {

@@ -2,10 +2,10 @@ import { expect, test } from 'vitest';
 import { err, ok } from '@votingworks/basics';
 import { Buffer } from 'node:buffer';
 import * as fc from 'fast-check';
-import { MAX_UINT24 } from './constants.js';
-import type { CoderType } from './message_coder.js';
-import type { DecodeResult } from './types.js';
-import { uint24 } from './uint24_coder.js';
+import { MAX_UINT24 } from './constants.ts';
+import type { CoderType } from './message_coder.ts';
+import type { DecodeResult } from './types.ts';
+import { uint24 } from './uint24_coder.ts';
 
 test('uint24', () => {
   fc.assert(

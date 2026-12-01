@@ -3,7 +3,7 @@ import type { Buffer } from 'node:buffer';
 import type * as pg from 'pg';
 import * as migrate from 'node-pg-migrate';
 import { assert } from '@votingworks/basics';
-import { NODE_ENV } from '../globals.js';
+import { NODE_ENV } from '../globals.ts';
 
 /**
  * Types supported for query value substitution.

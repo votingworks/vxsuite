@@ -31,23 +31,23 @@ import {
   HmpbBallotPaperSize,
   LanguageCode,
 } from '@votingworks/types';
-import { screen, waitFor, within } from '../../test/react_testing_library.js';
+import { screen, waitFor, within } from '../../test/react_testing_library.tsx';
 import {
   eitherNeitherElectionDefinition,
   renderInAppContext,
-} from '../../test/render_in_app_context.js';
+} from '../../test/render_in_app_context.tsx';
 import {
   type ApiMock,
   createApiMock,
-} from '../../test/helpers/mock_api_client.js';
-import { AppRoutes } from '../components/app_routes.js';
+} from '../../test/helpers/mock_api_client.ts';
+import { AppRoutes } from '../components/app_routes.tsx';
 import {
   createQueryClient,
   type ElectionDefinitionApiClient,
   getCurrentElectionMetadata,
   getSystemSettings,
-} from '../api.js';
-import { routerPaths } from '../router_paths.js';
+} from '../api.ts';
+import { routerPaths } from '../router_paths.ts';
 
 const featureFlagMock = vi.hoisted(() => {
   // eslint-disable-next-line global-require

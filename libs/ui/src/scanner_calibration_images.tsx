@@ -1,5 +1,5 @@
 // @coverage-defer-file
-import { Svg } from './svg.js';
+import { Svg } from './svg.tsx';
 
 export function CalibrationInsertSingleSheetIllustration(): JSX.Element {
   return (

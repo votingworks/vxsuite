@@ -1,9 +1,9 @@
 import type React from 'react';
-import { styled } from './styled.js';
+import { styled } from './styled.ts';
 
-import { H1 } from './typography.js';
-import { LabelledText } from './labelled_text.js';
-import { NumberString } from './ui_strings/index.js';
+import { H1 } from './typography.tsx';
+import { LabelledText } from './labelled_text.tsx';
+import { NumberString } from './ui_strings/index.ts';
 
 /** Props for {@link BigMetric}. */
 export interface BigMetricProps {

@@ -1,18 +1,18 @@
 import { beforeEach, afterEach, describe, test, expect } from 'vitest';
 import { anyPollingPlace } from '@votingworks/types';
 import { readElectionGeneralDefinition } from '@votingworks/fixtures';
-import { render, screen } from '../../test/react_testing_library.js';
+import { render, screen } from '../../test/react_testing_library.tsx';
 import {
   PollsNotOpenScreen,
   type PollsNotOpenScreenProps,
-} from './polls_not_open_screen.js';
+} from './polls_not_open_screen.tsx';
 import {
   type ApiMock,
   createApiMock,
   machineConfig,
   provideApi,
   statusNoPaper,
-} from '../../test/helpers/mock_api_client.js';
+} from '../../test/helpers/mock_api_client.tsx';
 
 const TEST_BALLOT_COUNT = 50;
 const TEST_LIFETIME_SHEET_COUNT = 1234;

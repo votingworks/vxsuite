@@ -15,8 +15,8 @@ import {
   createApiClient,
   createQueryClient,
   systemCallApi,
-} from './api.js';
-import { AppRoot } from './app_root.js';
+} from './api.ts';
+import { AppRoot } from './app_root.tsx';
 
 export interface AppBaseProps {
   children: React.ReactNode;

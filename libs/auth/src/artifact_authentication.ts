@@ -19,19 +19,19 @@ import {
 import { parseCastVoteRecordReportExportDirectoryName } from '@votingworks/utils';
 
 import type CombinedStream from 'combined-stream';
-import { computeCastVoteRecordRootHashFromScratch } from './cast_vote_record_hashes.js';
-import { type MachineCustomCertFields, parseCert } from './certs.js';
+import { computeCastVoteRecordRootHashFromScratch } from './cast_vote_record_hashes.ts';
+import { type MachineCustomCertFields, parseCert } from './certs.ts';
 import {
   type ArtifactAuthenticationConfig,
   constructArtifactAuthenticationConfig,
-} from './config.js';
+} from './config.ts';
 import {
   extractPublicKeyFromCert,
   signMessage,
   verifyFirstCertWasSignedBySecondCert,
   verifySignature,
-} from './cryptography.js';
-import { constructPrefixedMessage } from './signatures.js';
+} from './cryptography.ts';
+import { constructPrefixedMessage } from './signatures.ts';
 
 /**
  * The file extension for VotingWorks signature files

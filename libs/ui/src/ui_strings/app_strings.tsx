@@ -1,9 +1,9 @@
 /* eslint-disable react/no-unescaped-entities */
 
-import { Font } from '../typography.js';
-import { PlaybackRate } from './audio_playback_rate.js';
-import { AudioVolume } from './audio_volume.js';
-import { UiString } from './ui_string.js';
+import { Font } from '../typography.tsx';
+import { PlaybackRate } from './audio_playback_rate.ts';
+import { AudioVolume } from './audio_volume.ts';
+import { UiString } from './ui_string.tsx';
 import appStringsCatalog from './app_strings_catalog/latest.json' with { type: 'json' };
 
 // TODO(kofi): Add lint rule to ensure object keys match uiStringKey props.

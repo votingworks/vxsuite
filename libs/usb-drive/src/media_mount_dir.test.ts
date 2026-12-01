@@ -4,7 +4,7 @@ import {
   getMediaMountDir,
   getRealUsbDriveGlobPattern,
   getResolvedMediaMountDir,
-} from './media_mount_dir.js';
+} from './media_mount_dir.ts';
 
 const realfs = await vi.importActual<typeof import('node:fs')>('node:fs');
 

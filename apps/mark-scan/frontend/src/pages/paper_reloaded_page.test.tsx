@@ -4,12 +4,12 @@ import { Router } from 'react-router-dom';
 import {
   createApiMock,
   type ApiMock,
-} from '../../test/helpers/mock_api_client.js';
-import { render, screen } from '../../test/react_testing_library.js';
-import { PaperReloadedPage } from './paper_reloaded_page.js';
-import { RemoveJammedSheetScreen } from './remove_jammed_sheet_screen.js';
+} from '../../test/helpers/mock_api_client.tsx';
+import { render, screen } from '../../test/react_testing_library.tsx';
+import { PaperReloadedPage } from './paper_reloaded_page.tsx';
+import { RemoveJammedSheetScreen } from './remove_jammed_sheet_screen.tsx';
 
-vi.mock(import('./remove_jammed_sheet_screen.js'));
+vi.mock(import('./remove_jammed_sheet_screen.tsx'));
 
 let apiMock: ApiMock;
 beforeEach(() => {

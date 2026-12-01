@@ -25,15 +25,15 @@ import { getEntries, openZip, readEntry } from '@votingworks/utils';
 import {
   needsColorNormalization,
   normalizeBallotColorModeForPrinting,
-} from './ballot_pdfs.js';
-import { LocalFileStorageClient } from './file_storage_client.js';
+} from './ballot_pdfs.ts';
+import { LocalFileStorageClient } from './file_storage_client.ts';
 import {
   type ElectionPackageAndBallotsContext,
   type ElectionPackageAndBallotsInput,
   renderElectionPackageAndBallots,
-} from './render_election_package_and_ballots.js';
+} from './render_election_package_and_ballots.ts';
 
-vi.mock(import('./ballot_pdfs.js'), async (importActual) => ({
+vi.mock(import('./ballot_pdfs.ts'), async (importActual) => ({
   ...(await importActual()),
   needsColorNormalization: vi.fn(),
   normalizeBallotColorModeForPrinting: vi.fn(),

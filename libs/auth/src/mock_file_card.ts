@@ -15,7 +15,7 @@ import type {
   VendorUser,
 } from '@votingworks/types';
 
-import type { Card, CardStatus, CheckPinResponse } from './card.js';
+import type { Card, CardStatus, CheckPinResponse } from './card.ts';
 
 // libs/auth/src/ is 3 levels below the repo root
 const REPO_ROOT = join(import.meta.dirname, '../../..');

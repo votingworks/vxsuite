@@ -2,8 +2,8 @@ import { join } from 'node:path';
 import { expect, test, vi } from 'vitest';
 import { makeTemporaryDirectory } from '@votingworks/fixtures';
 import { mockBaseLogger } from '@votingworks/logging';
-import { createWorkspace } from './workspace.js';
-import { Store } from '../store.js';
+import { createWorkspace } from './workspace.ts';
+import { Store } from '../store.ts';
 
 test('createWorkspace', () => {
   const dir = makeTemporaryDirectory();

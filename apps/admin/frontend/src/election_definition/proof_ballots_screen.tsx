@@ -10,17 +10,17 @@ import {
 } from '@votingworks/election-definition-ui';
 import type { BallotStyleId, ElectionId, PrecinctId } from '@votingworks/types';
 import { Button, RouterTabBar, TabPanel } from '@votingworks/ui';
-import { NavigationScreen } from '../components/navigation_screen.js';
-import { PrintButton } from '../components/print_button.js';
-import { SaveBackendFileModal } from '../components/save_backend_file_modal.js';
-import { routerPaths } from '../router_paths.js';
+import { NavigationScreen } from '../components/navigation_screen.tsx';
+import { PrintButton } from '../components/print_button.tsx';
+import { SaveBackendFileModal } from '../components/save_backend_file_modal.tsx';
+import { routerPaths } from '../router_paths.ts';
 import {
   getCurrentInProgressElection,
   getElectionPackageRenderingStatus,
   printBallotPreviewPdf,
   saveBallotPreviewPdf,
-} from '../api.js';
-import { getNavItems } from './nav_items.js';
+} from '../api.ts';
+import { getNavItems } from './nav_items.ts';
 
 const BallotStylesPanel = styled.div`
   max-width: 40rem;

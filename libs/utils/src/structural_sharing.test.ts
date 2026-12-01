@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { persistDataReferenceIfDeepEqual } from './structural_sharing.js';
+import { persistDataReferenceIfDeepEqual } from './structural_sharing.ts';
 
 interface Data {
   a: number;

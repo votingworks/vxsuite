@@ -1,8 +1,8 @@
 import { LogEventId, type Logger } from '@votingworks/logging';
 import { isIntegrationTest } from '@votingworks/utils';
 import { z } from 'zod/v4';
-import { execFile } from '../exec.js';
-import type { NODE_ENV } from '../globals.js';
+import { execFile } from '../exec.ts';
+import type { NODE_ENV } from '../globals.ts';
 
 /** System audio info. */
 export interface AudioInfo {

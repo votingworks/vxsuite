@@ -10,10 +10,10 @@ import { LogEventId, mockBaseLogger } from '@votingworks/logging';
 import { makeTemporaryDirectory } from '@votingworks/fixtures';
 import { buildMockDippedSmartCardAuth } from '@votingworks/auth';
 import type { Application } from 'express';
-import { start } from './server.js';
-import { createWorkspace, type Workspace } from './util/workspace.js';
-import { PORT } from './globals.js';
-import { buildApp } from './app.js';
+import { start } from './server.ts';
+import { createWorkspace, type Workspace } from './util/workspace.ts';
+import { PORT } from './globals.ts';
+import { buildApp } from './app.ts';
 
 vi.mock(import('@votingworks/usb-drive'), async (importActual) => {
   const actual = await importActual();

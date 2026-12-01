@@ -35,14 +35,14 @@ import {
   decryptCvrBallotAuditIds,
   getSystemSettings,
   electionDefinitionApi,
-} from './api.js';
-import { ElectionNavScreen, Header } from './nav_screen.js';
-import { type ElectionIdParams, routes } from './routes.js';
-import { downloadFile } from './utils.js';
-import { useTitle } from './hooks/use_title.js';
-import { Downloads } from './downloads.js';
-import { ProofingStatus } from './proofing_status.js';
-import { TaskProgress } from './task_progress.js';
+} from './api.ts';
+import { ElectionNavScreen, Header } from './nav_screen.tsx';
+import { type ElectionIdParams, routes } from './routes.ts';
+import { downloadFile } from './utils.ts';
+import { useTitle } from './hooks/use_title.ts';
+import { Downloads } from './downloads.tsx';
+import { ProofingStatus } from './proofing_status.tsx';
+import { TaskProgress } from './task_progress.tsx';
 
 const ballotTemplateOptions = {
   VxDefaultBallot: 'VotingWorks Default Ballot',

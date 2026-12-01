@@ -14,8 +14,8 @@ import {
   TEST_JURISDICTION,
 } from '@votingworks/types';
 import { readElectionTwoPartyPrimaryDefinition } from '@votingworks/fixtures';
-import { mockSystemAdministratorAuth } from '../test/helpers/auth.js';
-import { configureStore, withApp } from '../test/helpers/setup_app.js';
+import { mockSystemAdministratorAuth } from '../test/helpers/auth.ts';
+import { configureStore, withApp } from '../test/helpers/setup_app.ts';
 
 vi.setConfig({
   testTimeout: 60_000,
@@ -69,7 +69,7 @@ test('getDiskSpaceSummary', async () => {
 });
 
 const reportPrintedTime = new Date('2021-01-01T00:00:00.000');
-vi.mock(import('./util/get_current_time.js'), async (importActual) => ({
+vi.mock(import('./util/get_current_time.ts'), async (importActual) => ({
   ...(await importActual()),
   getCurrentTime: () => reportPrintedTime.getTime(),
 }));

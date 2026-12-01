@@ -9,17 +9,17 @@ import type {
   BallotPageTemplate,
   ContentComponentResult,
   BallotLayoutError,
-} from '../render_common.js';
+} from '../render_common.tsx';
 import {
   Page,
   pageMarginsInches,
   TimingMarkGrid,
-} from '../ballot_components.js';
-import type { RenderScratchpad } from '../renderer.js';
-import { allBubbleBallotConfig } from './config.js';
-import { allBubbleBallotPositions } from './election.js';
-import { Footer } from './footer.js';
-import { BaseStyles } from '../base_styles.js';
+} from '../ballot_components.tsx';
+import type { RenderScratchpad } from '../renderer.tsx';
+import { allBubbleBallotConfig } from './config.ts';
+import { allBubbleBallotPositions } from './election.ts';
+import { Footer } from './footer.tsx';
+import { BaseStyles } from '../base_styles.tsx';
 
 /**
  * NOTE: This template does not render a full ballot. Bubbles are stamped onto

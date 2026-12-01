@@ -3,13 +3,13 @@ import type { Meta, StoryFn } from '@storybook/react-vite' with {
 };
 
 import { LoremIpsum } from 'lorem-ipsum';
-import { styled } from './styled.js';
+import { styled } from './styled.ts';
 import {
   WithScrollButtons,
   type WithScrollButtonsProps,
-} from './with_scroll_buttons.js';
-import { H1 } from './typography.js';
-import { Card } from './card.js';
+} from './with_scroll_buttons.tsx';
+import { H1 } from './typography.tsx';
+import { Card } from './card.tsx';
 
 const loremIpsum = new LoremIpsum();
 

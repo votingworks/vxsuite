@@ -14,17 +14,17 @@ import { assert, deepEqual, err, find, iter } from '@votingworks/basics';
 import type {
   NhBallotProps,
   NhStateBallotProps,
-} from './ballot_templates/index.js';
+} from './ballot_templates/index.ts';
 import {
   createBallotPropsForTemplate,
   getBallotPdfFileName,
   renderBallotPreview,
-} from './ballot_preview.js';
-import { createPlaywrightRenderer } from './playwright_renderer.js';
-import { renderBallotPreviewToPdf } from './render_ballot.js';
-import type { SingletonRenderer } from './renderer.js';
+} from './ballot_preview.ts';
+import { createPlaywrightRenderer } from './playwright_renderer.tsx';
+import { renderBallotPreviewToPdf } from './render_ballot.tsx';
+import type { SingletonRenderer } from './renderer.tsx';
 
-vi.mock(import('./render_ballot.js'), async (importActual) => {
+vi.mock(import('./render_ballot.tsx'), async (importActual) => {
   const original = await importActual();
   return {
     ...original,

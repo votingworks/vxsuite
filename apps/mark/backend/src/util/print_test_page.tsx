@@ -8,7 +8,7 @@ import { encodeSummaryBallotPage } from '@votingworks/ballot-encoder';
 import { DateWithoutTime, assertDefined, find } from '@votingworks/basics';
 import { type Printer, renderToPdf } from '@votingworks/printing';
 import { LogEventId, type Logger } from '@votingworks/logging';
-import { getCurrentTime } from './get_current_time.js';
+import { getCurrentTime } from './get_current_time.ts';
 
 function getMockElectionDefinition(): ElectionDefinition {
   const today = getCurrentTime();

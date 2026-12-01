@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { checkFileFitsOnUsbDrive } from './usb_drive_space.js';
+import { checkFileFitsOnUsbDrive } from './usb_drive_space.ts';
 
 const MIB = 1024 * 1024;
 

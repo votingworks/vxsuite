@@ -17,7 +17,7 @@ import {
   P,
   type FontProps,
   type HeadingProps,
-} from './typography.js';
+} from './typography.tsx';
 
 const loremIpsum = new LoremIpsum({
   sentencesPerParagraph: { max: 8, min: 4 },

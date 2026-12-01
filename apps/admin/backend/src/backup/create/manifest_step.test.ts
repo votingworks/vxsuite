@@ -24,9 +24,9 @@ import type { WriteFileError } from '@votingworks/fs';
 import {
   BackupManifest,
   BackupManifestStructSchema,
-} from '../backup_manifest.js';
-import { writeManifest } from './manifest_step.js';
-import type { BackupProgressEvent } from '../progress.js';
+} from '../backup_manifest.ts';
+import { writeManifest } from './manifest_step.ts';
+import type { BackupProgressEvent } from '../progress.ts';
 
 function makeManifest(): BackupManifest {
   const { election } = electionFamousNames2021Fixtures.readElectionDefinition();

@@ -23,9 +23,9 @@ import useInterval from 'use-interval';
 import { iter } from '@votingworks/basics';
 import { mapSheet, type SheetOf } from '@votingworks/types';
 import type { HWTA } from '@votingworks/scan-backend';
-import { useSoundControls } from '../utils/use_sound.js';
-import * as api from './api.js';
-import { useApiClient } from './api.js';
+import { useSoundControls } from '../utils/use_sound.ts';
+import * as api from './api.ts';
+import { useApiClient } from './api.ts';
 
 const SOUND_INTERVAL_SECONDS = 5;
 

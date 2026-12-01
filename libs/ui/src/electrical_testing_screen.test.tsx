@@ -3,11 +3,11 @@ import { expect, test, vi } from 'vitest';
 import { assertDefined, ok } from '@votingworks/basics';
 import { UsbPartitionMountpointSchema } from '@votingworks/usb-drive';
 import { userEvent } from '@testing-library/user-event';
-import { screen } from '../test/react_testing_library.js';
-import { ElectricalTestingScreen } from './electrical_testing_screen.js';
-import { Icons } from './icons.js';
-import { P } from './typography.js';
-import { newTestContext } from '../test/test_context.js';
+import { screen } from '../test/react_testing_library.tsx';
+import { ElectricalTestingScreen } from './electrical_testing_screen.tsx';
+import { Icons } from './icons.tsx';
+import { P } from './typography.tsx';
+import { newTestContext } from '../test/test_context.tsx';
 
 const { mockApiClient, render } = newTestContext();
 

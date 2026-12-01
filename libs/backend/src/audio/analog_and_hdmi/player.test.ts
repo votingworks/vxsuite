@@ -2,18 +2,18 @@ import { beforeEach, expect, test, vi, type Mocked } from 'vitest';
 import { type Logger, mockLogger } from '@votingworks/logging';
 import { deferred, sleep } from '@votingworks/basics';
 import { expectToHaveBeenCalledWith } from '@votingworks/test-utils/expect';
-import { Player } from './player.js';
-import { AudioCard } from './card.js';
-import { newAudioPlayer, type AudioPlayerInterface } from '../player.js';
-import { AUDIO_DEVICE_DEFAULT_SINK } from '../../system_call/pulse_audio.js';
-import type { NODE_ENV } from '../../globals.js';
+import { Player } from './player.ts';
+import { AudioCard } from './card.ts';
+import { newAudioPlayer, type AudioPlayerInterface } from '../player.ts';
+import { AUDIO_DEVICE_DEFAULT_SINK } from '../../system_call/pulse_audio.ts';
+import type { NODE_ENV } from '../../globals.ts';
 
-vi.mock('./card.js');
+vi.mock('./card.ts');
 
 const mockPlayer: Mocked<AudioPlayerInterface> = {
   play: vi.fn(() => Promise.resolve(undefined)),
 };
-vi.mock(import('../player.js'), async (importOriginal) => {
+vi.mock(import('../player.ts'), async (importOriginal) => {
   const actual = await importOriginal();
   return {
     ...actual,

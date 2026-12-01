@@ -1,6 +1,6 @@
 import type { Tabulation } from '@votingworks/types';
 import { mapObject } from '@votingworks/basics';
-import { getGroupKey, getGroupSpecifierFromGroupKey } from './tabulation.js';
+import { getGroupKey, getGroupSpecifierFromGroupKey } from './tabulation.ts';
 
 export function mergeTabulationGroupMaps<T, U, V>(
   groupedT: Tabulation.GroupMap<T>,

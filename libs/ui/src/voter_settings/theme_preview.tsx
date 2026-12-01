@@ -1,8 +1,8 @@
 import { ThemeProvider } from 'styled-components';
 import type { ColorMode, SizeMode } from '@votingworks/types';
-import { styled } from '../styled.js';
+import { styled } from '../styled.ts';
 
-import { makeTheme } from '../themes/make_theme.js';
+import { makeTheme } from '../themes/make_theme.ts';
 
 /** Props for {@link ThemePreview}. */
 export interface ThemePreviewProps {

@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { isLanguageCode } from './language_code.js';
+import { isLanguageCode } from './language_code.ts';
 
 test('isLanguageCode', () => {
   expect(isLanguageCode('en')).toEqual(true);

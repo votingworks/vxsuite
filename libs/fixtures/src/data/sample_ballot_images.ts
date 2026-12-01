@@ -1,4 +1,4 @@
-import * as builders from '../builders.js';
+import * as builders from '../builders.ts';
 
 export const blankPage = builders.image(
   'data/sample-ballot-images/blank-page.png'

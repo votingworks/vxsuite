@@ -13,7 +13,7 @@ import {
   type SheetInterpretation,
   type VotesDict,
 } from '@votingworks/types';
-import { combinePageInterpretationsForSheet } from './combine_page_interpretations_for_sheet.js';
+import { combinePageInterpretationsForSheet } from './combine_page_interpretations_for_sheet.ts';
 
 const { election, electionDefinition } = vxFamousNamesFixtures;
 const combinedBallotPrimaryElection =

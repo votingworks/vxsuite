@@ -7,8 +7,8 @@ import * as grout from '@votingworks/grout';
 import type { SignedHashValidationQrCodeValue } from '@votingworks/types';
 import { generateSignedHashValidationQrCodeValue } from '@votingworks/auth';
 import express, { type Application } from 'express';
-import type { ServerContext } from './context.js';
-import { getMachineConfig } from '../machine_config.js';
+import type { ServerContext } from './context.ts';
+import { getMachineConfig } from '../machine_config.ts';
 
 function buildApi({
   workspace,

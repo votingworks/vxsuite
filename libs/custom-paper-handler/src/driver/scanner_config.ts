@@ -1,5 +1,5 @@
-import type { Uint8 } from '../bits.js';
-import type { ConfigureScannerCommand } from './coders.js';
+import type { Uint8 } from '../bits.ts';
+import type { ConfigureScannerCommand } from './coders.ts';
 
 export type PaperMovementAfterScan =
   | 'hold_ticket'

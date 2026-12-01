@@ -17,8 +17,8 @@ import {
   contestOptionName,
   deriveStraightPartyVotesForContest,
 } from '@votingworks/utils';
-import type { DoubleVoteAlert } from '../components/adjudication_double_vote_alert_modal.js';
-import { normalizeWriteInName } from '../utils/adjudication.js';
+import type { DoubleVoteAlert } from '../components/adjudication_double_vote_alert_modal.tsx';
+import { normalizeWriteInName } from '../utils/adjudication.ts';
 
 interface ExistingOfficialCandidate {
   type: 'existing-official';

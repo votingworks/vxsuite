@@ -8,15 +8,15 @@ import {
   SystemCallContextProvider,
 } from '@votingworks/ui';
 import { type QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { AppRoot, type AppRootProps } from './app_root.js';
+import { AppRoot, type AppRootProps } from './app_root.tsx';
 import {
   type ApiClient,
   ApiClientContext,
   createApiClient,
   createQueryClient,
   systemCallApi,
-} from './api.js';
-import { SessionTimeLimitTracker } from './components/session_time_limit_tracker.js';
+} from './api.ts';
+import { SessionTimeLimitTracker } from './components/session_time_limit_tracker.tsx';
 
 export interface Props {
   logger?: AppRootProps['logger'];

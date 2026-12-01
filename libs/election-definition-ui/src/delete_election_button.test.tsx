@@ -4,9 +4,9 @@ import {
   createMockApiClient,
   type MockApiClient,
   provideApi,
-} from '../test/api_helpers.js';
-import { render, screen, waitFor } from '../test/react_testing_library.js';
-import { DeleteElectionButton } from './delete_election_button.js';
+} from '../test/api_helpers.tsx';
+import { render, screen, waitFor } from '../test/react_testing_library.ts';
+import { DeleteElectionButton } from './delete_election_button.tsx';
 
 const electionId = 'election-1';
 

@@ -3,7 +3,7 @@ import React from 'react';
 import { createRoot } from 'react-dom/client';
 import { assert, isArray, isPlainObject, isString } from '@votingworks/basics';
 import { tiptapErrorContextBox } from '@votingworks/election-definition-ui';
-import { App } from './app.js';
+import { App } from './app.tsx';
 
 function isTiptapError(event: Sentry.ErrorEvent): boolean {
   const extraArgs = event.extra?.['arguments'];

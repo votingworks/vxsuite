@@ -8,14 +8,14 @@ import type {
 import { hasTextAcrossElements } from '@votingworks/test-utils';
 import { userEvent } from '@testing-library/user-event';
 import { mockUsbDriveStatus } from '@votingworks/ui';
-import { renderInAppContext } from '../../../test/render_in_app_context.js';
-import { CvrsScreen } from './cvrs_screen.js';
-import { createApiMock } from '../../../test/helpers/mock_api_client.js';
+import { renderInAppContext } from '../../../test/render_in_app_context.tsx';
+import { CvrsScreen } from './cvrs_screen.tsx';
+import { createApiMock } from '../../../test/helpers/mock_api_client.ts';
 import {
   screen,
   waitFor,
   within,
-} from '../../../test/react_testing_library.js';
+} from '../../../test/react_testing_library.tsx';
 
 const electionDefinition = readElectionGeneralDefinition();
 const { election } = electionDefinition;

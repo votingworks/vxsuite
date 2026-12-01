@@ -7,7 +7,7 @@ import {
 import {
   getContestDistrictName,
   mergeMsEitherNeitherContests,
-} from './ms_either_neither_contests.js';
+} from './ms_either_neither_contests.ts';
 
 const electionGeneral = readElectionGeneral();
 const electionWithMsEitherNeither = readElectionWithMsEitherNeither();

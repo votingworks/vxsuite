@@ -4,7 +4,7 @@ import { EventEmitter } from 'node:events';
 import util from 'node:util';
 
 import { sleep, throwIllegalValue } from '@votingworks/basics';
-import type { BarcodeReader, WorkerMessage } from './types.js';
+import type { BarcodeReader, WorkerMessage } from './types.ts';
 
 export class BarcodeClient
   extends EventEmitter<{

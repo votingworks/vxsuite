@@ -8,9 +8,9 @@ import type {
   MainExportTaskMetadata,
   TestDecksTaskMetadata,
 } from '@votingworks/hub-backend';
-import * as api from './api.js';
-import type { ElectionIdParams } from './routes.js';
-import { downloadFile } from './utils.js';
+import * as api from './api.ts';
+import type { ElectionIdParams } from './routes.ts';
+import { downloadFile } from './utils.ts';
 
 export const DownloadsContainer = styled.div`
   display: grid;

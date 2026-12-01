@@ -7,14 +7,14 @@ import {
 } from '@votingworks/mark-flow-ui';
 import { assertDefined } from '@votingworks/basics';
 import type { OptionalCandidateOrderings } from '@votingworks/types';
-import { render as renderWithBallotContext } from '../../test/test_utils.js';
+import { render as renderWithBallotContext } from '../../test/test_utils.tsx';
 import {
   createApiMock,
   type ApiMock,
-} from '../../test/helpers/mock_api_client.js';
-import { screen } from '../../test/react_testing_library.js';
-import { ValidateBallotPage } from './validate_ballot_page.js';
-import { getMockInterpretation } from '../../test/helpers/interpretation.js';
+} from '../../test/helpers/mock_api_client.tsx';
+import { screen } from '../../test/react_testing_library.tsx';
+import { ValidateBallotPage } from './validate_ballot_page.tsx';
+import { getMockInterpretation } from '../../test/helpers/interpretation.ts';
 
 vi.mock(import('@votingworks/mark-flow-ui'), async (importActual) => {
   const actual = await importActual();

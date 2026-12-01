@@ -1,12 +1,12 @@
 import React from 'react';
-import { Button } from '../button.js';
-import { P } from '../typography.js';
-import { useAudioControls } from '../hooks/use_audio_controls.js';
-import { Icons } from '../icons.js';
-import { appStrings } from './app_strings.js';
-import { WithAltAudio } from './with_alt_audio.js';
-import { useAudioEnabledByUser } from '../hooks/use_audio_enabled_by_user.js';
-import { useHeadphonesPluggedIn } from '../hooks/use_headphones_plugged_in.js';
+import { Button } from '../button.tsx';
+import { P } from '../typography.tsx';
+import { useAudioControls } from '../hooks/use_audio_controls.ts';
+import { Icons } from '../icons.tsx';
+import { appStrings } from './app_strings.tsx';
+import { WithAltAudio } from './with_alt_audio.tsx';
+import { useAudioEnabledByUser } from '../hooks/use_audio_enabled_by_user.ts';
+import { useHeadphonesPluggedIn } from '../hooks/use_headphones_plugged_in.ts';
 
 export function ToggleAudioButton(): React.ReactNode {
   const isAudioEnabled = useAudioEnabledByUser();

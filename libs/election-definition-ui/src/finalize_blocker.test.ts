@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest';
 import { readElectionGeneral } from '@votingworks/fixtures';
 import type { Contest, PollingPlace } from '@votingworks/types';
-import { getFinalizeBlocker } from './finalize_blocker.js';
+import { getFinalizeBlocker } from './finalize_blocker.ts';
 
 const election = readElectionGeneral();
 

@@ -7,13 +7,13 @@ import {
 } from '@votingworks/test-utils';
 import { BooleanEnvironmentVariableName } from '@votingworks/utils';
 import { readElectionTwoPartyPrimaryDefinition } from '@votingworks/fixtures';
-import { screen } from '../test/react_testing_library.js';
-import { renderRootElement } from '../test/render_in_app_context.js';
-import { AppRoot } from './app_root.js';
+import { screen } from '../test/react_testing_library.tsx';
+import { renderRootElement } from '../test/render_in_app_context.tsx';
+import { AppRoot } from './app_root.tsx';
 import {
   type ApiMock,
   createApiMock,
-} from '../test/helpers/mock_api_client.js';
+} from '../test/helpers/mock_api_client.ts';
 
 const featureFlagMock = vi.hoisted(() => {
   // eslint-disable-next-line global-require

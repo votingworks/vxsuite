@@ -1,10 +1,10 @@
 import { expect, test, vi } from 'vitest';
 import { userEvent } from '@testing-library/user-event';
-import { render, screen } from '../../../test/react_testing_library.js';
+import { render, screen } from '../../../test/react_testing_library.tsx';
 import {
   type LocationFilter,
   LocationFilterBar,
-} from './location_filter_bar.js';
+} from './location_filter_bar.tsx';
 
 test('renders filter counts', () => {
   render(

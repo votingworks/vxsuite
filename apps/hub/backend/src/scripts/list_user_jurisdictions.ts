@@ -3,8 +3,8 @@ import util from 'node:util';
 import { assertDefined, throwIllegalValue } from '@votingworks/basics';
 import { resolve } from 'node:path';
 import { BaseLogger, LogSource } from '@votingworks/logging';
-import { createWorkspace } from '../workspace.js';
-import { WORKSPACE } from '../globals.js';
+import { createWorkspace } from '../workspace.ts';
+import { WORKSPACE } from '../globals.ts';
 
 const USAGE = `Usage: pnpm list-user-jurisdictions <email address>`;
 

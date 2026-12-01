@@ -7,9 +7,9 @@ import {
   type Side,
 } from '@votingworks/types';
 import { loadImageMetadata } from '@votingworks/image-utils';
-import type { Store } from '../store.js';
-import type { BallotImages, BallotPageImage } from '../types.js';
-import { rootDebug } from './debug.js';
+import type { Store } from '../store.ts';
+import type { BallotImages, BallotPageImage } from '../types.ts';
+import { rootDebug } from './debug.ts';
 
 const debug = rootDebug.extend('adjudication');
 

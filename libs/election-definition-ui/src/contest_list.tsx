@@ -3,10 +3,10 @@ import styled from 'styled-components';
 import { Button } from '@votingworks/ui';
 import type { Contest, ContestId, ElectionId, Party } from '@votingworks/types';
 import { groupBy } from '@votingworks/basics';
-import { useElectionDefinitionApi } from './election_definition_context.js';
-import { EntityList } from './entity_list.js';
-import { Column, Row } from './layout.js';
-import { useReorderAnimation } from './use_reorder_animation.js';
+import { useElectionDefinitionApi } from './election_definition_context.tsx';
+import { EntityList } from './entity_list.tsx';
+import { Column, Row } from './layout.tsx';
+import { useReorderAnimation } from './use_reorder_animation.ts';
 
 const CLASS_REORDER_BUTTON = 'contestReorderButton';
 

@@ -1,6 +1,6 @@
-import { styled } from '../styled.js';
-import { Font } from '../typography.js';
-import { Box } from './layout.js';
+import { styled } from '../styled.ts';
+import { Font } from '../typography.tsx';
+import { Box } from './layout.tsx';
 
 const CertificationSignaturesContainer = styled(Box)`
   margin-top: 1em;

@@ -1,8 +1,8 @@
 import { afterAll, beforeAll, describe, test, vi } from 'vitest';
-import { expectToMatchSavedPdf } from '../test/helpers.js';
-import { timingMarkPaperFixtures } from './ballot_fixtures.js';
-import { createPlaywrightRenderer } from './playwright_renderer.js';
-import type { SingletonRenderer } from './renderer.js';
+import { expectToMatchSavedPdf } from '../test/helpers.ts';
+import { timingMarkPaperFixtures } from './ballot_fixtures.ts';
+import { createPlaywrightRenderer } from './playwright_renderer.tsx';
+import type { SingletonRenderer } from './renderer.tsx';
 
 vi.setConfig({
   testTimeout: 120_000,

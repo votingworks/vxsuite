@@ -4,7 +4,7 @@ import {
   type PageInterpretation,
   type SheetOf,
 } from '@votingworks/types';
-import { shouldSkipSummaryBallotInterpretation } from './should_skip_summary_ballot_interpretation.js';
+import { shouldSkipSummaryBallotInterpretation } from './should_skip_summary_ballot_interpretation.ts';
 
 const BLANK_PAGE: PageInterpretation = { type: 'BlankPage' };
 

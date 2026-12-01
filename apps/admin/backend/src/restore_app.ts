@@ -12,17 +12,17 @@ import {
   type MultiUsbDrive,
   type UsbDriveStatus,
 } from '@votingworks/usb-drive';
-import { getMachineConfig } from './machine_config.js';
-import type { AppMode, BaseStore } from './types.js';
-import { constructAuthMachineState, getUserRole } from './util/auth.js';
-import { BackupRoot, type ListBackupsError } from './backup/backup_root.js';
+import { getMachineConfig } from './machine_config.ts';
+import type { AppMode, BaseStore } from './types.ts';
+import { constructAuthMachineState, getUserRole } from './util/auth.ts';
+import { BackupRoot, type ListBackupsError } from './backup/backup_root.ts';
 import {
   startRestore,
   type RestoreController,
   type RestoreStatus,
-} from './backup/restore/index.js';
-import type { ReadBackupDetailsResult } from './backup/backup.js';
-import type { BackupDetails } from './backup/backup_manifest.js';
+} from './backup/restore/index.ts';
+import type { ReadBackupDetailsResult } from './backup/backup.ts';
+import type { BackupDetails } from './backup/backup_manifest.ts';
 
 /**
  * What restore mode presents to auth in place of a store: no election, so the

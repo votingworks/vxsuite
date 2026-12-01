@@ -3,13 +3,13 @@ import { assert } from '@votingworks/basics';
 import { act, type ReactNode } from 'react';
 import { createMemoryHistory } from 'history';
 import { Route, Router } from 'react-router-dom';
-import { ReadOnLoad } from './read_on_load.js';
-import { render, screen } from '../../test/react_testing_library.js';
-import { UiStringsAudioContextProvider } from './audio_context.js';
+import { ReadOnLoad } from './read_on_load.tsx';
+import { render, screen } from '../../test/react_testing_library.tsx';
+import { UiStringsAudioContextProvider } from './audio_context.tsx';
 import {
   type UiStringsReactQueryApi,
   createUiStringsApi,
-} from '../hooks/ui_strings_api.js';
+} from '../hooks/ui_strings_api.ts';
 
 const mockUiStringsApi: UiStringsReactQueryApi = createUiStringsApi(() => ({
   getAudioClips: vi.fn(),

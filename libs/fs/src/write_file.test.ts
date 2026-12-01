@@ -9,8 +9,8 @@ import {
   makeTemporaryPath,
 } from '@votingworks/fixtures';
 import fc from 'fast-check';
-import * as openRegularFile from './open_regular_file.js';
-import { type WriteFileError, writeFile } from './write_file.js';
+import * as openRegularFile from './open_regular_file.ts';
+import { type WriteFileError, writeFile } from './write_file.ts';
 
 afterEach(() => {
   vi.restoreAllMocks();

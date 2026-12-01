@@ -5,7 +5,7 @@ import {
 } from '@google-cloud/translate';
 import { assert, assertDefined, iter } from '@votingworks/basics';
 import { type NonEnglishLanguageCode, LanguageCode } from '@votingworks/types';
-import { getGoogleCloudProjectId } from './google_cloud_config.js';
+import { getGoogleCloudProjectId } from './google_cloud_config.ts';
 
 const REGEX_IMAGE_ELEMENTS = /(<svg.*?>(.|\n)*?<\/svg>|<img (.|\n)*?>)/gi;
 

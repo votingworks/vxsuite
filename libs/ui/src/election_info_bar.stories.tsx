@@ -7,7 +7,7 @@ import { assertDefined } from '@votingworks/basics';
 import {
   ElectionInfoBar,
   type ElectionInfoBarProps,
-} from './election_info_bar.js';
+} from './election_info_bar.tsx';
 
 const election = safeParseElection(electionTwoPartyPrimaryData).unsafeUnwrap();
 const pollingPlaces = assertDefined(election.pollingPlaces);

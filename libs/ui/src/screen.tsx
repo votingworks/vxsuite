@@ -1,4 +1,4 @@
-import { styled } from './styled.js';
+import { styled } from './styled.ts';
 
 interface Props {
   flexDirection?: 'row' | 'column' | 'row-reverse';

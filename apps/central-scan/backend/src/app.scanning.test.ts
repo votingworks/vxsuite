@@ -23,14 +23,14 @@ import { LogEventId, type Logger } from '@votingworks/logging';
 import { existsSync } from 'node:fs';
 import { readdir, readFile, writeFile } from 'node:fs/promises';
 import { beforeEach, expect, test, vi } from 'vitest';
-import { mockElectionManagerAuth } from '../test/helpers/auth.js';
-import { generateBmdBallotFixture } from '../test/helpers/ballots.js';
+import { mockElectionManagerAuth } from '../test/helpers/auth.ts';
+import { generateBmdBallotFixture } from '../test/helpers/ballots.ts';
 import {
   configureStore,
   waitForStatus,
   withApp,
-} from '../test/helpers/setup_app.js';
-import type { ScannedSheetInfo } from './batch_scanner.js';
+} from '../test/helpers/setup_app.ts';
+import type { ScannedSheetInfo } from './batch_scanner.ts';
 
 const jurisdiction = TEST_JURISDICTION;
 

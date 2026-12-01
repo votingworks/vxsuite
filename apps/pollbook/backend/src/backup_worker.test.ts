@@ -12,10 +12,10 @@ import {
   createVoter,
   getTestElection,
   setupTestElectionAndVoters,
-} from '../test/test_helpers.js';
-import { getBackupPaperChecklistPdfs } from './backup_worker.js';
-import { LocalStore } from './local_store.js';
-import { EventType, type VoterRegistrationEvent } from './types.js';
+} from '../test/test_helpers.ts';
+import { getBackupPaperChecklistPdfs } from './backup_worker.ts';
+import { LocalStore } from './local_store.ts';
+import { EventType, type VoterRegistrationEvent } from './types.ts';
 
 function setSinglePrecinctElection(store: LocalStore): void {
   const baseElection = getTestElection();

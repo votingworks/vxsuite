@@ -1,7 +1,7 @@
 import { css, keyframes } from 'styled-components';
-import { styled } from './styled.js';
+import { styled } from './styled.ts';
 
-import { Svg } from './svg.js';
+import { Svg } from './svg.tsx';
 
 export type BallotFeedLocation = 'bottom' | 'top';
 

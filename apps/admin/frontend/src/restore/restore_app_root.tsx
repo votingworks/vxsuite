@@ -4,10 +4,10 @@ import {
   SetupCardReaderPage,
   UnlockMachineScreen,
 } from '@votingworks/ui';
-import { checkPin, getAuthStatus, getMachineConfig } from './api.js';
-import { ScreenWithBanner } from './components/restore_mode_banner.js';
-import { RestoreScreen } from './screens/restore_screen.js';
-import { MachineLockedScreen } from '../screens/machine_locked_screen.js';
+import { checkPin, getAuthStatus, getMachineConfig } from './api.ts';
+import { ScreenWithBanner } from './components/restore_mode_banner.tsx';
+import { RestoreScreen } from './screens/restore_screen.tsx';
+import { MachineLockedScreen } from '../screens/machine_locked_screen.tsx';
 
 export function RestoreAppRoot(): JSX.Element | null {
   const authStatusQuery = getAuthStatus.usePollingQuery();

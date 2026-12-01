@@ -1,7 +1,7 @@
 import * as fs from 'node:fs/promises';
 import path from 'node:path';
 import { assert } from '@votingworks/basics';
-import { execFile } from '../exec.js';
+import { execFile } from '../exec.ts';
 
 /**
  * Updates the creation timestamp of a directory and its children files (assuming no

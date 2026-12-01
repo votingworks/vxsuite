@@ -8,7 +8,7 @@ import {
 } from '@votingworks/types';
 import { getBallotCount } from '@votingworks/utils';
 import { assert, assertDefined } from '@votingworks/basics';
-import type { MachineConfig, WriteInCandidateRecord } from '../types.js';
+import type { MachineConfig, WriteInCandidateRecord } from '../types.ts';
 
 const {
   asNcName,

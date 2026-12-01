@@ -9,7 +9,7 @@ import {
   type VoterRegistration,
   VoterRegistrationSchema,
 } from '@votingworks/types';
-import { rootDebug } from './debug.js';
+import { rootDebug } from './debug.ts';
 import {
   type EventDbRow,
   EventType,
@@ -23,7 +23,7 @@ import {
   type VoterNameChangeEvent,
   type PollbookEventBase,
   type VoterInactivatedEvent,
-} from './types.js';
+} from './types.ts';
 
 const debug = rootDebug.extend('store');
 

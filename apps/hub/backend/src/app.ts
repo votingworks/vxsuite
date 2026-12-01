@@ -101,7 +101,7 @@ import type {
   MainExportTaskMetadata,
   TestDecksTaskMetadata,
   Store,
-} from './store.js';
+} from './store.ts';
 import {
   type AggregatedLiveReportActivityLog,
   type AggregatedReportedPollsStatus,
@@ -118,8 +118,8 @@ import {
   type ResultsReportingError,
   type User,
   resultsReportingUrl,
-} from './types.js';
-import type { AppContext } from './context.js';
+} from './types.ts';
+import type { AppContext } from './context.ts';
 import {
   auth0ClientId,
   auth0IssuerBaseUrl,
@@ -128,23 +128,23 @@ import {
   NODE_ENV,
   DEPLOY_ENV,
   authEnabled,
-} from './globals.js';
+} from './globals.ts';
 import {
   regenerateElectionIds,
   splitCandidateName,
   userCanAccessJurisdiction,
-} from './utils.js';
-import { getUserFeaturesConfig, type UserFeaturesConfig } from './features.js';
-import { QaConfig } from './qa_config.js';
-import { rootDebug } from './debug.js';
-import * as ttsStrings from './tts_strings.js';
-import { convertMsElection } from './convert_ms_election.js';
+} from './utils.ts';
+import { getUserFeaturesConfig, type UserFeaturesConfig } from './features.ts';
+import { QaConfig } from './qa_config.ts';
+import { rootDebug } from './debug.ts';
+import * as ttsStrings from './tts_strings.ts';
+import { convertMsElection } from './convert_ms_election.ts';
 import {
   convertMsResults,
   type ConvertMsResultsError,
-} from './convert_ms_results.js';
-import { defaultSystemSettings } from './system_settings.js';
-import { logActivity } from './activity_logs.js';
+} from './convert_ms_results.ts';
+import { defaultSystemSettings } from './system_settings.ts';
+import { logActivity } from './activity_logs.ts';
 
 const debug = rootDebug.extend('app');
 

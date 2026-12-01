@@ -1,8 +1,8 @@
-export * from './crop.js';
-export * from './image_data.js';
-export * from './jest_match_image.js';
-export * from './jest_pdf_snapshot.js';
-export * from './overlay.js';
-export * from './test_utils.js';
-export * from './types.js';
+export * from './crop.ts';
+export * from './image_data.ts';
+export * from './jest_match_image.ts';
+export * from './jest_pdf_snapshot.ts';
+export * from './overlay.ts';
+export * from './test_utils.ts';
+export * from './types.ts';
 export { ImageData } from 'canvas';

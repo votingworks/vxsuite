@@ -1,8 +1,8 @@
 import type * as vitest from 'vitest';
 import type { MaybePromise } from '@votingworks/basics';
 import type { UiStringAudioClips } from '@votingworks/types';
-import type { UiStringsStore } from './ui_strings_store.js';
-import type { UiStringsApiMethods } from './ui_strings_api.js';
+import type { UiStringsStore } from './ui_strings_store.ts';
+import type { UiStringsApiMethods } from './ui_strings_api.ts';
 
 type MaybeBuilder<T> = T | (() => MaybePromise<T>);
 

@@ -18,7 +18,7 @@ import type {
 import type {
   ContestsWithMsEitherNeither,
   MsEitherNeitherContest,
-} from '../utils/ms_either_neither_contests.js';
+} from '../utils/ms_either_neither_contests.ts';
 
 // Ballot
 export type UpdateVoteFunction = (

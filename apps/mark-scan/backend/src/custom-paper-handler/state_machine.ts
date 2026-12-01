@@ -61,30 +61,30 @@ import {
   getNodeEnv,
   setBuiltinAudioPort,
 } from '@votingworks/backend';
-import type { Workspace } from '../util/workspace.js';
-import type { SimpleServerStatus } from './types.js';
-import { MAX_BALLOT_BOX_CAPACITY } from './constants.js';
+import type { Workspace } from '../util/workspace.ts';
+import type { SimpleServerStatus } from './types.ts';
+import { MAX_BALLOT_BOX_CAPACITY } from './constants.ts';
 import {
   scanSheet,
   setDefaults,
   resetAndReconnect,
   loadAndParkPaper,
   printBallotChunks,
-} from './application_driver.js';
-import type { PatConnectionStatusReaderInterface } from '../pat-input/connection_status_reader.js';
+} from './application_driver.ts';
+import type { PatConnectionStatusReaderInterface } from '../pat-input/connection_status_reader.ts';
 import {
   ORIGIN_SWIFTY_PRODUCT_ID,
   ORIGIN_VENDOR_ID,
-} from '../pat-input/constants.js';
+} from '../pat-input/constants.ts';
 import {
   DIAGNOSTIC_ELECTION_PATH,
   renderDiagnosticMockBallot,
-} from './diagnostic/index.js';
-import { constructAuthMachineState } from '../util/auth.js';
-import { BlankPageInterpretationDiagnosticError } from './diagnostic/blank_page_interpretation_diagnostic_error.js';
-import { UnknownInterpretationDiagnosticError } from './diagnostic/unknown_interpretation_diagnostic_error.js';
-import { DiagnosticError } from './diagnostic/diagnostic_error.js';
-import type { Store } from '../store.js';
+} from './diagnostic/index.ts';
+import { constructAuthMachineState } from '../util/auth.ts';
+import { BlankPageInterpretationDiagnosticError } from './diagnostic/blank_page_interpretation_diagnostic_error.ts';
+import { UnknownInterpretationDiagnosticError } from './diagnostic/unknown_interpretation_diagnostic_error.ts';
+import { DiagnosticError } from './diagnostic/diagnostic_error.ts';
+import type { Store } from '../store.ts';
 
 interface CoverStatus {
   isOpen: boolean;

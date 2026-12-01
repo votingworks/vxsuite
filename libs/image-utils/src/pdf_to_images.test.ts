@@ -5,13 +5,13 @@ import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { expect, test } from 'vitest';
 import type { ImageData } from 'canvas';
-import { isRgba } from './image_data.js';
+import { isRgba } from './image_data.ts';
 import {
   type PdfPage,
   getPdfPageCount,
   parsePdf,
   pdfToImages,
-} from './pdf_to_images.js';
+} from './pdf_to_images.ts';
 
 async function readMsBallotPdf(): Promise<Uint8Array> {
   return Uint8Array.from(

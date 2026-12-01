@@ -20,7 +20,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { assertDefined, sleep, assert } from '@votingworks/basics';
 import type { PrinterStatus, Voter } from '@votingworks/types';
 import { DateTime } from 'luxon';
-import { electionManagerRoutes, NoNavScreen } from './nav_screen.js';
+import { electionManagerRoutes, NoNavScreen } from './nav_screen.tsx';
 import {
   getDeviceStatuses,
   getVoter,
@@ -30,8 +30,8 @@ import {
   undoVoterCheckIn,
   getPollbookConfigurationInformation,
   getElection,
-} from './api.js';
-import { Column, Row } from './layout.js';
+} from './api.ts';
+import { Column, Row } from './layout.tsx';
 import {
   AddressChange,
   PartyName,
@@ -44,15 +44,15 @@ import {
   VoterStatusLabel,
   VoterRegistrationDeleted,
   VoterInactive,
-} from './shared_components.js';
-import { UpdateAddressFlow } from './update_address_flow.js';
-import { UpdateMailingAddressFlow } from './update_mailing_address_flow.js';
-import { UpdateNameFlow } from './update_name_flow.js';
-import { CheckInDetails } from './voter_search_screen.js';
-import { PRINTING_INDICATOR_DELAY_MS } from './globals.js';
-import { useAutomaticFlowReset } from './use_automatic_flow_reset.js';
-import { getVoterPrecinct } from './types.js';
-import { partyAbbreviationToString } from './strings.js';
+} from './shared_components.tsx';
+import { UpdateAddressFlow } from './update_address_flow.tsx';
+import { UpdateMailingAddressFlow } from './update_mailing_address_flow.tsx';
+import { UpdateNameFlow } from './update_name_flow.tsx';
+import { CheckInDetails } from './voter_search_screen.tsx';
+import { PRINTING_INDICATOR_DELAY_MS } from './globals.ts';
+import { useAutomaticFlowReset } from './use_automatic_flow_reset.ts';
+import { getVoterPrecinct } from './types.ts';
+import { partyAbbreviationToString } from './strings.ts';
 
 interface Params {
   voterId: string;

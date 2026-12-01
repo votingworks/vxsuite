@@ -7,15 +7,15 @@ import {
 } from '@votingworks/fixtures';
 import { userEvent } from '@testing-library/user-event';
 import { hasTextAcrossElements } from '@votingworks/test-utils';
-import { render, screen, within } from '../test/react_testing_library.js';
-import { App } from './app.js';
+import { render, screen, within } from '../test/react_testing_library.tsx';
+import { App } from './app.tsx';
 
-import { advanceTimersAndPromises } from '../test/helpers/timers.js';
+import { advanceTimersAndPromises } from '../test/helpers/timers.ts';
 
 import {
   type ApiMock,
   createApiMock,
-} from '../test/helpers/mock_api_client.js';
+} from '../test/helpers/mock_api_client.tsx';
 
 let apiMock: ApiMock;
 

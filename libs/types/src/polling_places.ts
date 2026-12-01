@@ -8,7 +8,7 @@ import {
   type PollingPlaceType,
   type Precinct,
   type PrecinctOrSplit,
-} from './election.js';
+} from './election.ts';
 
 export function anyPollingPlace(election: Election): PollingPlace {
   const err = 'no polling places in election';

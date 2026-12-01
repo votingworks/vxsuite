@@ -19,20 +19,20 @@ import {
   screen,
   waitFor,
   within,
-} from '../test/react_testing_library.js';
-import { App } from './app.js';
-import { withMarkup } from '../test/helpers/with_markup.js';
+} from '../test/react_testing_library.tsx';
+import { App } from './app.tsx';
+import { withMarkup } from '../test/helpers/with_markup.ts';
 import {
   presidentContest,
   countyCommissionersContest,
   measure102Contest,
   voterContests,
-} from '../test/helpers/election.js';
+} from '../test/helpers/election.ts';
 import {
   type ApiMock,
   createApiMock,
-} from '../test/helpers/mock_api_client.js';
-import { configureFromUsbThenRemove } from '../test/helpers/election_package.js';
+} from '../test/helpers/mock_api_client.tsx';
+import { configureFromUsbThenRemove } from '../test/helpers/election_package.ts';
 
 const electionGeneralDefinition = readElectionGeneralDefinition();
 

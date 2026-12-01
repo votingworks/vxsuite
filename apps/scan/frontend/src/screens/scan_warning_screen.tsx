@@ -19,11 +19,11 @@ import {
   appStrings,
 } from '@votingworks/ui';
 
-import { Screen } from '../components/layout.js';
+import { Screen } from '../components/layout.tsx';
 
-import { acceptBallot, returnBallot } from '../api.js';
-import { FullScreenPromptLayout } from '../components/full_screen_prompt_layout.js';
-import { MisvoteWarnings } from '../components/misvote_warnings/index.js';
+import { acceptBallot, returnBallot } from '../api.ts';
+import { FullScreenPromptLayout } from '../components/full_screen_prompt_layout.tsx';
+import { MisvoteWarnings } from '../components/misvote_warnings/index.ts';
 
 interface MisvoteWarningScreenProps {
   electionDefinition: ElectionDefinition;

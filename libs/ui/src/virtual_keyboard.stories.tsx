@@ -2,7 +2,7 @@ import type { Meta } from '@storybook/react-vite' with {
   'resolution-mode': 'import',
 };
 
-import { VirtualKeyboard, type VirtualKeyboardProps } from './index.js';
+import { VirtualKeyboard, type VirtualKeyboardProps } from './index.ts';
 
 const initialArgs: Partial<VirtualKeyboardProps> = {
   keyDisabled: () => false,

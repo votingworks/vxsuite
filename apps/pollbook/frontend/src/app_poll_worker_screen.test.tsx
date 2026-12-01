@@ -8,19 +8,19 @@ import {
   readMultiPartyPrimaryElectionDefinition,
 } from '@votingworks/fixtures';
 import type { VoterCheckInError } from '@votingworks/pollbook-backend';
-import { act, render, screen, within } from '../test/react_testing_library.js';
-import { App } from './app.js';
+import { act, render, screen, within } from '../test/react_testing_library.tsx';
+import { App } from './app.tsx';
 import {
   type ApiMock,
   createApiMock,
   createMockVoter,
-} from '../test/mock_api_client.js';
-import { AUTOMATIC_FLOW_STATE_RESET_DELAY_MS } from './globals.js';
+} from '../test/mock_api_client.tsx';
+import { AUTOMATIC_FLOW_STATE_RESET_DELAY_MS } from './globals.ts';
 import {
   getMockAamvaDocument,
   getMockExactSearchParams,
-} from '../test/aamva_fixtures.js';
-import { DEFAULT_QUERY_REFETCH_INTERVAL } from './api.js';
+} from '../test/aamva_fixtures.ts';
+import { DEFAULT_QUERY_REFETCH_INTERVAL } from './api.ts';
 
 let apiMock: ApiMock;
 const famousNamesElection: Election =

@@ -24,7 +24,7 @@ import {
   generateCvrs,
   populateImageAndLayoutFileHashes,
   replaceUniqueId,
-} from '../../generate-cvrs/index.js';
+} from '../../generate-cvrs/index.ts';
 
 /**
  * Script to generate a cast vote record file for a given election.

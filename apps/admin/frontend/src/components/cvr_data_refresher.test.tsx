@@ -3,11 +3,11 @@ import type { QueryClient } from '@tanstack/react-query';
 import {
   type ApiMock,
   createApiMock,
-} from '../../test/helpers/mock_api_client.js';
-import { renderInAppContext } from '../../test/render_in_app_context.js';
-import { createQueryClient } from '../api.js';
-import { CvrDataRefresher } from './cvr_data_refresher.js';
-import { DEFAULT_QUERY_REFETCH_INTERVAL } from '../utils/globals.js';
+} from '../../test/helpers/mock_api_client.ts';
+import { renderInAppContext } from '../../test/render_in_app_context.tsx';
+import { createQueryClient } from '../api.ts';
+import { CvrDataRefresher } from './cvr_data_refresher.tsx';
+import { DEFAULT_QUERY_REFETCH_INTERVAL } from '../utils/globals.ts';
 
 let apiMock: ApiMock;
 let queryClient: QueryClient;

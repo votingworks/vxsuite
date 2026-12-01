@@ -5,7 +5,7 @@ import {
   type MockClient,
 } from '@votingworks/grout-test-utils';
 import type { Api } from '@votingworks/print-backend';
-import { ApiClientContext, createQueryClient } from '../src/api.js';
+import { ApiClientContext, createQueryClient } from '../src/api.ts';
 
 export type ApiMock = MockClient<Api>;
 

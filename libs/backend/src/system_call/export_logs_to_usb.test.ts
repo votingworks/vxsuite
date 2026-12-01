@@ -14,8 +14,8 @@ import { PassThrough } from 'node:stream';
 import { ok } from '@votingworks/basics';
 import { convertVxLogToCdf } from '@votingworks/logging-utils';
 import zlib from 'node:zlib';
-import { execFile } from '../exec.js';
-import { exportLogsToUsb, type LogsExportError } from './export_logs_to_usb.js';
+import { execFile } from '../exec.ts';
+import { exportLogsToUsb, type LogsExportError } from './export_logs_to_usb.ts';
 
 vi.mock(import('node:fs/promises'), async (importActual) => ({
   ...(await importActual()),
@@ -29,8 +29,8 @@ vi.mock(import('node:fs'), async (importActual) => ({
 }));
 
 vi.mock(
-  import('../exec.js'),
-  async (importActual): Promise<typeof import('../exec.js')> => ({
+  import('../exec.ts'),
+  async (importActual): Promise<typeof import('../exec.ts')> => ({
     ...(await importActual()),
     execFile: vi.fn(),
   })

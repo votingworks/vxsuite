@@ -6,12 +6,12 @@ import {
   safeParseElection,
 } from '@votingworks/types';
 import { addPollingPlacesForExport } from '@votingworks/election-definition-backend';
-import { convertMsElection } from './convert_ms_election.js';
-import { TestStore } from '../test/test_store.js';
-import type { Jurisdiction } from './types.js';
-import { readFixture } from '../test/helpers.js';
-import { vxOrganization } from '../test/mocks.js';
-import { defaultSystemSettings } from './system_settings.js';
+import { convertMsElection } from './convert_ms_election.ts';
+import { TestStore } from '../test/test_store.ts';
+import type { Jurisdiction } from './types.ts';
+import { readFixture } from '../test/helpers.ts';
+import { vxOrganization } from '../test/mocks.ts';
+import { defaultSystemSettings } from './system_settings.ts';
 
 const logger = mockBaseLogger({ fn: vi.fn });
 const testStore = new TestStore(logger);

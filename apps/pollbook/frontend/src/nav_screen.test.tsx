@@ -6,10 +6,10 @@ import {
 } from '@votingworks/pollbook-backend';
 import { electionFamousNames2021Fixtures } from '@votingworks/fixtures';
 import { userEvent } from '@testing-library/user-event';
-import { screen, within } from '../test/react_testing_library.js';
-import { type ApiMock, createApiMock } from '../test/mock_api_client.js';
-import { DeviceStatusBar } from './nav_screen.js';
-import { renderInAppContext } from '../test/render_in_app_context.js';
+import { screen, within } from '../test/react_testing_library.tsx';
+import { type ApiMock, createApiMock } from '../test/mock_api_client.tsx';
+import { DeviceStatusBar } from './nav_screen.tsx';
+import { renderInAppContext } from '../test/render_in_app_context.tsx';
 
 const electionFamousNames =
   electionFamousNames2021Fixtures.readElectionDefinition();

@@ -1,4 +1,4 @@
-import './polyfills.js';
+import './polyfills.ts';
 import * as Sentry from '@sentry/browser';
 import {
   AppBase,
@@ -21,28 +21,28 @@ import {
   createQueryClient,
   electionDefinitionApi,
   getUser,
-} from './api.js';
+} from './api.ts';
 import {
   createUnauthenticatedApiClient,
   type UnauthenticatedApiClient,
   UnauthenticatedApiClientContext,
-} from './public_api.js';
-import { electionParamRoutes, routes, resultsRoutes } from './routes.js';
-import { ElectionInfoScreen } from './election_info_screen.js';
-import { ContestsScreen } from './contests_screen.js';
-import { BallotsScreen } from './ballots_screen.js';
-import { SystemSettingsScreen } from './system_settings_screen.js';
-import { ExportScreen } from './export_screen.js';
-import { ErrorScreen } from './error_screen.js';
-import { ReportingResultsConfirmationScreen } from './reporting_results_confirmation_screen.js';
-import { LiveReportsScreen } from './live_reports_screen.js';
-import { ConvertResultsScreen } from './convert_results_screen.js';
-import { PartiesScreen } from './parties_screen.js';
-import { DistrictsScreen } from './districts_screen.js';
-import { PrecinctsScreen } from './precincts_screen.js';
-import { HomeScreen } from './home_screen.js';
-import { DownloadsScreen } from './downloads_screen.js';
-import { PollingPlacesScreen } from './polling_places_screen.js';
+} from './public_api.ts';
+import { electionParamRoutes, routes, resultsRoutes } from './routes.ts';
+import { ElectionInfoScreen } from './election_info_screen.tsx';
+import { ContestsScreen } from './contests_screen.tsx';
+import { BallotsScreen } from './ballots_screen.tsx';
+import { SystemSettingsScreen } from './system_settings_screen.tsx';
+import { ExportScreen } from './export_screen.tsx';
+import { ErrorScreen } from './error_screen.tsx';
+import { ReportingResultsConfirmationScreen } from './reporting_results_confirmation_screen.tsx';
+import { LiveReportsScreen } from './live_reports_screen.tsx';
+import { ConvertResultsScreen } from './convert_results_screen.tsx';
+import { PartiesScreen } from './parties_screen.tsx';
+import { DistrictsScreen } from './districts_screen.tsx';
+import { PrecinctsScreen } from './precincts_screen.tsx';
+import { HomeScreen } from './home_screen.tsx';
+import { DownloadsScreen } from './downloads_screen.tsx';
+import { PollingPlacesScreen } from './polling_places_screen.tsx';
 
 // @coverage-defer
 function reportUnexpectedError(

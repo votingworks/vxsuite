@@ -17,16 +17,16 @@ import {
   getFeatureFlagMock,
 } from '@votingworks/utils';
 import { createElectionDefinition } from '@votingworks/test-utils';
-import { Store } from './store.js';
+import { Store } from './store.ts';
 import {
   generateAdminLiveResultsReportingUrls,
   getLiveReportsPollingPlaces,
-} from './live_results_reporting.js';
+} from './live_results_reporting.ts';
 import {
   addMockCvrFileToStore,
   type MockCastVoteRecordFile,
-} from '../test/mock_cvr_file.js';
-import { writeTempElectionZip } from '../test/app.js';
+} from '../test/mock_cvr_file.ts';
+import { writeTempElectionZip } from '../test/app.ts';
 
 vi.setConfig({ testTimeout: 30_000 });
 

@@ -9,9 +9,9 @@ import {
   mockSessionExpiresAt,
 } from '@votingworks/test-utils';
 import { userEvent } from '@testing-library/user-event';
-import { render, screen } from '../test/react_testing_library.js';
-import { App } from './app.js';
-import { type ApiMock, createApiMock } from '../test/api.js';
+import { render, screen } from '../test/react_testing_library.tsx';
+import { App } from './app.tsx';
+import { type ApiMock, createApiMock } from '../test/api.tsx';
 
 // The famous names fixture defines a 'central-scanning' absentee polling place.
 const electionDefinition =

@@ -1,12 +1,12 @@
 import { expect, test } from 'vitest';
 import { throwIllegalValue } from '@votingworks/basics';
-import { render, screen } from '../test/react_testing_library.js';
+import { render, screen } from '../test/react_testing_library.tsx';
 
 import {
   type NetworkIndicatorStatus,
   NetworkStatusIndicator,
-} from './network_status_indicator.js';
-import { makeTheme } from './themes/make_theme.js';
+} from './network_status_indicator.tsx';
+import { makeTheme } from './themes/make_theme.ts';
 
 const THEME = makeTheme({ colorMode: 'desktop', sizeMode: 'desktop' });
 const DANGER_COLOR = THEME.colors.inverseDangerAccent;

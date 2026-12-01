@@ -14,9 +14,9 @@ import {
   openWorkspaceStoreIfPresent,
   setRestoreState,
   WORKSPACE_CONTROL_DIRECTORY_NAME,
-} from './workspace.js';
-import { Store } from '../store.js';
-import { ClientStore } from '../client_store.js';
+} from './workspace.ts';
+import { Store } from '../store.ts';
+import { ClientStore } from '../client_store.ts';
 
 vi.mock(
   import('@votingworks/backend'),

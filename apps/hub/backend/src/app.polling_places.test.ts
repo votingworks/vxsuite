@@ -11,9 +11,9 @@ import {
 } from '@votingworks/types';
 import { electionGeneralFixtures } from '@votingworks/fixtures';
 import { getStateFeaturesConfig } from '@votingworks/election-definition-backend';
-import { testSetupHelpers } from '../test/helpers.js';
-import { nonVxUser, organizations, jurisdictions } from '../test/mocks.js';
-import type { Jurisdiction, User } from './types.js';
+import { testSetupHelpers } from '../test/helpers.ts';
+import { nonVxUser, organizations, jurisdictions } from '../test/mocks.ts';
+import type { Jurisdiction, User } from './types.ts';
 
 const { setupApp, cleanup } = testSetupHelpers();
 

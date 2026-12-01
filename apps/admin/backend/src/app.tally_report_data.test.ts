@@ -21,20 +21,20 @@ import {
   buildTestEnvironment,
   configureMachine,
   mockElectionManagerAuth,
-} from '../test/app.js';
+} from '../test/app.ts';
 import {
   type MockCastVoteRecordFile,
   addMockCvrFileToStore,
-} from '../test/mock_cvr_file.js';
+} from '../test/mock_cvr_file.ts';
 import {
   seedCombinedBallotPrimaryCvrsAndAdjudications,
   seedCombinedBallotPrimaryWriteIns,
-} from '../test/combined_ballot_primary_fixture.js';
-import type { AdjudicatedContestOption } from './types.js';
+} from '../test/combined_ballot_primary_fixture.ts';
+import type { AdjudicatedContestOption } from './types.ts';
 import {
   getElectionWriteInSummary,
   getTallyReportResults,
-} from './reports/report_data.js';
+} from './reports/report_data.ts';
 
 vi.setConfig({
   testTimeout: 60_000,

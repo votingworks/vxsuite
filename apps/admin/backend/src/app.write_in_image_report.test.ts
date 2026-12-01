@@ -21,19 +21,19 @@ import {
   configureMachine,
   devsdb,
   mockElectionManagerAuth,
-} from '../test/app.js';
-import { mockFileName } from '../test/csv.js';
+} from '../test/app.ts';
+import { mockFileName } from '../test/csv.ts';
 import {
   type MockCastVoteRecordFile,
   addMockCvrFileToStore,
-} from '../test/mock_cvr_file.js';
-import type { Store } from './store.js';
-import { buildAdminContestWriteIns } from './reports/write_in_image_report.js';
-import { generateReportPath } from './util/filenames.js';
+} from '../test/mock_cvr_file.ts';
+import type { Store } from './store.ts';
+import { buildAdminContestWriteIns } from './reports/write_in_image_report.ts';
+import { generateReportPath } from './util/filenames.ts';
 
 vi.setConfig({ testTimeout: 30_000 });
 
-vi.mock(import('./util/get_current_time.js'), async (importActual) => ({
+vi.mock(import('./util/get_current_time.ts'), async (importActual) => ({
   ...(await importActual()),
   getCurrentTime: () => new Date('2021-01-01T00:00:00.000').getTime(),
 }));

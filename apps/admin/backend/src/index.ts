@@ -5,36 +5,36 @@ import {
   handleUncaughtExceptions,
   loadEnvVarsFromDotenvFiles,
 } from '@votingworks/backend';
-import * as server from './server.js';
+import * as server from './server.ts';
 
-export type { Api } from './app.js';
-export type { BackupStatus } from './backup/create/index.js';
-export type { BackupDetails } from './backup/backup_manifest.js';
-export type { BackupProgressEvent } from './backup/progress.js';
-export type { ClientApi } from './client_app.js';
+export type { Api } from './app.ts';
+export type { BackupStatus } from './backup/create/index.ts';
+export type { BackupDetails } from './backup/backup_manifest.ts';
+export type { BackupProgressEvent } from './backup/progress.ts';
+export type { ClientApi } from './client_app.ts';
 export type {
   ElectionDefinitionApi,
   ElectionPackageRenderingStatus,
-} from './election_definition/api.js';
+} from './election_definition/api.ts';
 export type {
   ElectionDefinitionPackage,
   ElectionPackageProgress,
-} from './election_definition/store.js';
+} from './election_definition/store.ts';
 export type {
   BackupListing,
   AvailableBackup,
   RestoreApi,
-} from './restore_app.js';
-export type { RestoreStatus } from './backup/restore/index.js';
-export type { PeerApi } from './peer_app.js';
-export type { TallyReportSpec } from './reports/tally_report.js';
-export type { BallotCountReportSpec } from './reports/ballot_count_report.js';
+} from './restore_app.ts';
+export type { RestoreStatus } from './backup/restore/index.ts';
+export type { PeerApi } from './peer_app.ts';
+export type { TallyReportSpec } from './reports/tally_report.ts';
+export type { BallotCountReportSpec } from './reports/ballot_count_report.ts';
 export type {
   TallyReportWarning,
   BallotCountReportWarning,
-} from './reports/warnings.js';
-export type { NetworkConnectionStatus } from './client_app.js';
-export * from './types.js';
+} from './reports/warnings.ts';
+export type { NetworkConnectionStatus } from './client_app.ts';
+export * from './types.ts';
 
 loadEnvVarsFromDotenvFiles();
 

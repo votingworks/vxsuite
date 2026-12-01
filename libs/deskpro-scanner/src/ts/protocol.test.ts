@@ -15,7 +15,7 @@ import {
   encodeEvent,
   encodeFrame,
   encodeImage,
-} from './protocol.js';
+} from './protocol.ts';
 
 test('frames round-trip', () => {
   const payload = Buffer.from('payload');

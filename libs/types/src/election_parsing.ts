@@ -1,10 +1,10 @@
 import { createHash } from 'node:crypto';
 import { type Result, DateWithoutTime, err, ok } from '@votingworks/basics';
 import type { z } from 'zod/v4';
-import { safeParseCdfBallotDefinition } from './cdf/ballot-definition/convert.js';
-import type * as Cdf from './cdf/ballot-definition/index.js';
-import { type Election, ElectionSchema } from './election.js';
-import { safeParse, safeParseJson } from './generic.js';
+import { safeParseCdfBallotDefinition } from './cdf/ballot-definition/convert.ts';
+import type * as Cdf from './cdf/ballot-definition/index.ts';
+import { type Election, ElectionSchema } from './election.ts';
+import { safeParse, safeParseJson } from './generic.ts';
 
 /**
  * Parses `value` as a VXF `Election` object.

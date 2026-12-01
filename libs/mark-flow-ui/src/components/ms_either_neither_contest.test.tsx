@@ -5,14 +5,14 @@ import { userEvent } from '@testing-library/user-event';
 import {
   type MsEitherNeitherContest as MsEitherNeitherContestType,
   mergeMsEitherNeitherContests,
-} from '../utils/ms_either_neither_contests.js';
-import { MsEitherNeitherContest } from './ms_either_neither_contest.js';
+} from '../utils/ms_either_neither_contests.ts';
+import { MsEitherNeitherContest } from './ms_either_neither_contest.tsx';
 import {
   act,
   render,
   screen,
   within,
-} from '../../test/react_testing_library.js';
+} from '../../test/react_testing_library.tsx';
 
 const electionWithMsEitherNeither = readElectionWithMsEitherNeither();
 const contests = mergeMsEitherNeitherContests(

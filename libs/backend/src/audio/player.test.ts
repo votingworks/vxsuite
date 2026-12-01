@@ -1,8 +1,8 @@
 import { expect, test, vi } from 'vitest';
 
 import { LogEventId, mockLogger } from '@votingworks/logging';
-import { AudioPlayer, newAudioPlayer } from './player.js';
-import { execFile } from '../exec.js';
+import { AudioPlayer, newAudioPlayer } from './player.ts';
+import { execFile } from '../exec.ts';
 
 vi.mock('../exec');
 

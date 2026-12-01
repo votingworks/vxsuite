@@ -1,10 +1,10 @@
 import { expect, test, vi } from 'vitest';
-import { AvahiService } from './avahi.js';
+import { AvahiService } from './avahi.ts';
 import {
   findAllVxAdminHostMachines,
   getVxAdminServiceName,
   machineIdFromVxAdminServiceName,
-} from './vx_admin_service.js';
+} from './vx_admin_service.ts';
 
 test('getVxAdminServiceName', () => {
   expect(getVxAdminServiceName('0000')).toEqual('VxAdmin-0000');

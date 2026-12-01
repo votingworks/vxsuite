@@ -5,7 +5,7 @@ import {
   groupBySupportsZeroSplits,
   isFilterEmpty,
   isGroupByEmpty,
-} from './arguments.js';
+} from './arguments.ts';
 
 test('combineGroupSpecifierAndFilter', () => {
   const testCases: Array<

@@ -1,4 +1,4 @@
-import * as format from './format.js';
+import * as format from './format.ts';
 
 /**
  * Summary of disk space usage, in kilobytes.

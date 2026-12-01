@@ -1,13 +1,13 @@
 import { assertDefined } from '@votingworks/basics';
 import type { Admin, Tabulation } from '@votingworks/types';
 import { groupMapToGroupList } from '@votingworks/utils';
-import type { Store } from '../store.js';
-import { tabulateFullCardCounts } from '../tabulation/card_counts.js';
-import { tabulateTallyReportResults } from '../tabulation/tally_reports.js';
-import { getOverallElectionWriteInSummary } from '../tabulation/write_ins.js';
-import { convertFrontendFilter as convertFrontendFilterUtil } from '../util/filters.js';
-import type { BallotCountReportSpec } from './ballot_count_report.js';
-import type { TallyReportSpec } from './tally_report.js';
+import type { Store } from '../store.ts';
+import { tabulateFullCardCounts } from '../tabulation/card_counts.ts';
+import { tabulateTallyReportResults } from '../tabulation/tally_reports.ts';
+import { getOverallElectionWriteInSummary } from '../tabulation/write_ins.ts';
+import { convertFrontendFilter as convertFrontendFilterUtil } from '../util/filters.ts';
+import type { BallotCountReportSpec } from './ballot_count_report.ts';
+import type { TallyReportSpec } from './tally_report.ts';
 
 function loadCurrentElection(store: Store) {
   const electionId = assertDefined(

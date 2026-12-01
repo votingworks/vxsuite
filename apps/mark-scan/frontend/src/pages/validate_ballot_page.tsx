@@ -21,10 +21,10 @@ import {
   getSystemSettings,
   invalidateBallot,
   validateBallot,
-} from '../api.js';
+} from '../api.ts';
 
-import { BallotContext } from '../contexts/ballot_context.js';
-import { useVoterHelpScreen } from './use_voter_help_screen.js';
+import { BallotContext } from '../contexts/ballot_context.ts';
+import { useVoterHelpScreen } from './use_voter_help_screen.tsx';
 
 const ContentHeader = styled(ReadOnLoad)`
   padding: 0.5rem 0.75rem 0;

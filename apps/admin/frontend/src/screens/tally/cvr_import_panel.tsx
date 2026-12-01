@@ -9,9 +9,9 @@ import type {
   CvrFileMode,
 } from '@votingworks/admin-backend';
 import { throwIllegalValue } from '@votingworks/basics';
-import { type CvrImporter, useCvrImporter } from './cvr_importer.js';
-import { CvrUsbExports } from './cvr_usb_exports.js';
-import { BORDER_LIGHT, GAP } from './styles.js';
+import { type CvrImporter, useCvrImporter } from './cvr_importer.tsx';
+import { CvrUsbExports } from './cvr_usb_exports.tsx';
+import { BORDER_LIGHT, GAP } from './styles.ts';
 
 export interface Props {
   className?: string;

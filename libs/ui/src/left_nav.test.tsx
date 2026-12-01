@@ -9,8 +9,8 @@ import {
   NavLink,
   NavList,
   NavListItem,
-} from './left_nav.js';
-import { render, screen } from '../test/react_testing_library.js';
+} from './left_nav.tsx';
+import { render, screen } from '../test/react_testing_library.tsx';
 
 test('LeftNav renders a list of nav items in a sidebar', async () => {
   const history = createMemoryHistory();

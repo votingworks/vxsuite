@@ -19,10 +19,10 @@ import {
   unconfigureMachine,
   getDeviceStatuses,
   ejectUsbDrive,
-} from '../api.js';
-import { TitleBar } from '../components/title_bar.js';
-import { ToggleTestModeButton } from '../components/toggle_test_mode_button.js';
-import { ScreenWrapper } from '../components/screen_wrapper.js';
+} from '../api.ts';
+import { TitleBar } from '../components/title_bar.tsx';
+import { ToggleTestModeButton } from '../components/toggle_test_mode_button.tsx';
+import { ScreenWrapper } from '../components/screen_wrapper.tsx';
 
 const Content = styled.div`
   padding: 1rem;

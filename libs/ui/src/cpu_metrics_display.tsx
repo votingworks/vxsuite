@@ -2,8 +2,8 @@
 import { useEffect, useState } from 'react';
 import { format } from '@votingworks/utils';
 import type { CpuMetrics } from '@votingworks/backend';
-import { styled } from './styled.js';
-import { Sparkline } from './sparkline.js';
+import { styled } from './styled.ts';
+import { Sparkline } from './sparkline.tsx';
 
 // Landscape mode - horizontal top bar (single row)
 const TopBar = styled.div<{ portrait?: boolean }>`

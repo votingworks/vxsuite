@@ -9,8 +9,8 @@ import type {
   ContestOptionId,
   PartyId,
   PrecinctId,
-} from './election.js';
-import type { Id } from './generic.js';
+} from './election.ts';
+import type { Id } from './generic.ts';
 
 export interface ContestResultsMetadata {
   overvotes: number;

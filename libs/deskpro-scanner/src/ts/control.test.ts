@@ -1,8 +1,8 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { expect, test } from 'vitest';
-import { ControlType, ScannerState, ScanSide } from './control.js';
-import { PACKAGE_ROOT } from './package_root.js';
+import { ControlType, ScannerState, ScanSide } from './control.ts';
+import { PACKAGE_ROOT } from './package_root.ts';
 
 function rustSource(file: string): string {
   return readFileSync(join(PACKAGE_ROOT, 'rust/src', file), 'utf8');

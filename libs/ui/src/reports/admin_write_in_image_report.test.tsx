@@ -1,14 +1,14 @@
 import { expect, test, vi } from 'vitest';
 import { electionFamousNames2021Fixtures } from '@votingworks/fixtures';
 import { screen } from '@testing-library/react';
-import { render } from '../../test/react_testing_library.js';
+import { render } from '../../test/react_testing_library.tsx';
 import {
   type AdminContestWriteIns,
   AdminWriteInImageReport,
   type AdminWriteInImageReportProps,
   type CandidateGroupWriteIns,
-} from './admin_write_in_image_report.js';
-import type { WriteInEntry } from './precinct_scanner_write_in_image_report.js';
+} from './admin_write_in_image_report.tsx';
+import type { WriteInEntry } from './precinct_scanner_write_in_image_report.tsx';
 
 vi.mock(import('@votingworks/types'), async (importActual) => {
   const original = await importActual();

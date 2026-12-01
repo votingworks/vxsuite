@@ -17,33 +17,33 @@ import {
   jurisdiction,
   user,
   mockStateFeatures,
-} from '../test/api_helpers.js';
-import { render, screen, waitFor } from '../test/react_testing_library.js';
-import { withRoute } from '../test/routing_helpers.js';
-import { ExportScreen } from './export_screen.js';
-import { routes } from './routes.js';
-import { downloadFile } from './utils.js';
+} from '../test/api_helpers.tsx';
+import { render, screen, waitFor } from '../test/react_testing_library.ts';
+import { withRoute } from '../test/routing_helpers.tsx';
+import { ExportScreen } from './export_screen.tsx';
+import { routes } from './routes.ts';
+import { downloadFile } from './utils.ts';
 import {
   electionInfoFromRecord,
   generalElectionRecord,
-} from '../test/fixtures.js';
-import { BACKGROUND_TASK_POLLING_INTERVAL_MS } from './api.js';
-import { ProofingStatus } from './proofing_status.js';
-import { Downloads } from './downloads.js';
+} from '../test/fixtures.ts';
+import { BACKGROUND_TASK_POLLING_INTERVAL_MS } from './api.ts';
+import { ProofingStatus } from './proofing_status.tsx';
+import { Downloads } from './downloads.tsx';
 
 const electionRecord = generalElectionRecord(jurisdiction.id);
 const electionId = electionRecord.election.id;
 
-vi.mock(import('./utils.js'), async (importActual) => ({
+vi.mock(import('./utils.ts'), async (importActual) => ({
   ...(await importActual()),
   downloadFile: vi.fn(),
 }));
 
-vi.mock('./downloads.js');
+vi.mock('./downloads.tsx');
 const MockDownloads = vi.mocked(Downloads);
 const MOCK_DOWNLOADS_ID = 'MockDownloads';
 
-vi.mock('./proofing_status.js');
+vi.mock('./proofing_status.tsx');
 const MockProofingStatus = vi.mocked(ProofingStatus);
 const MOCK_PROOFING_STATUS_ID = 'MockProofingStatus';
 

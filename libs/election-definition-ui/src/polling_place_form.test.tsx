@@ -17,15 +17,15 @@ import {
   createMockApiClient,
   type MockApiClient,
   provideApi,
-} from '../test/api_helpers.js';
+} from '../test/api_helpers.tsx';
 import {
   render,
   screen,
   waitFor,
   within,
-} from '../test/react_testing_library.js';
-import { withRoute } from '../test/routing_helpers.js';
-import { PollingPlaceForm } from './polling_place_form.js';
+} from '../test/react_testing_library.ts';
+import { withRoute } from '../test/routing_helpers.tsx';
+import { PollingPlaceForm } from './polling_place_form.tsx';
 
 const idFactory = makeIdFactory();
 

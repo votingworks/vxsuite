@@ -8,9 +8,9 @@ import {
   type RgbaImageData,
 } from '@votingworks/types';
 import { beforeEach, expect, test, vi } from 'vitest';
-import { interpretSheet } from './interpret.js';
-import { normalizeBallotMode } from './validation.js';
-import { makeInterpreterDb } from '../test/helpers/interpretation.js';
+import { interpretSheet } from './interpret.ts';
+import { normalizeBallotMode } from './validation.ts';
+import { makeInterpreterDb } from '../test/helpers/interpretation.ts';
 
 vi.mock('./validation');
 

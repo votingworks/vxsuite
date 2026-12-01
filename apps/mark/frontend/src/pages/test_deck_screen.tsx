@@ -11,7 +11,7 @@ import {
   SearchSelect,
 } from '@votingworks/ui';
 import type { PrecinctId } from '@votingworks/types';
-import { getElectionRecord, getPrinterStatus, printTestDeck } from '../api.js';
+import { getElectionRecord, getPrinterStatus, printTestDeck } from '../api.ts';
 
 export interface TestDeckScreenProps {
   onBackButtonPress: () => void;

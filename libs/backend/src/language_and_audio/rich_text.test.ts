@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
 
-import { convertHtmlToAudioCues } from './rich_text.js';
+import { convertHtmlToAudioCues } from './rich_text.ts';
 
 test('convertHtmlToAudioCues', () => {
   expect(convertHtmlToAudioCues('This is HTML text')).toEqual(

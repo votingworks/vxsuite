@@ -19,16 +19,16 @@ import {
   startCpuMetricsLogging,
 } from '@votingworks/backend';
 import { useDevDockRouter } from '@votingworks/dev-dock-backend';
-import { buildApi, buildApp } from './app.js';
-import type { Workspace } from './util/workspace.js';
-import { getPaperHandlerStateMachine } from './custom-paper-handler/state_machine.js';
-import { getDefaultAuth, getUserRole } from './util/auth.js';
+import { buildApi, buildApp } from './app.ts';
+import type { Workspace } from './util/workspace.ts';
+import { getPaperHandlerStateMachine } from './custom-paper-handler/state_machine.ts';
+import { getDefaultAuth, getUserRole } from './util/auth.ts';
 import {
   PatConnectionStatusReader,
   type PatConnectionStatusReaderInterface,
-} from './pat-input/connection_status_reader.js';
-import { MockPatConnectionStatusReader } from './pat-input/mock_connection_status_reader.js';
-import { getMarkScanBmdModel } from './util/hardware.js';
+} from './pat-input/connection_status_reader.ts';
+import { MockPatConnectionStatusReader } from './pat-input/mock_connection_status_reader.ts';
+import { getMarkScanBmdModel } from './util/hardware.ts';
 
 export interface StartOptions {
   auth?: InsertedSmartCardAuthApi;

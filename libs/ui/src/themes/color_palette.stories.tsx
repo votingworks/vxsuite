@@ -3,7 +3,7 @@ import type { Meta } from '@storybook/react-vite' with {
 };
 import type { ColorPalette } from '@votingworks/types';
 import { groupBy } from '@votingworks/basics';
-import { DesktopPalette, TouchscreenPalette } from './make_theme.js';
+import { DesktopPalette, TouchscreenPalette } from './make_theme.ts';
 
 const palettes = {
   desktop: DesktopPalette,

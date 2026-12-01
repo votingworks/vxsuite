@@ -42,7 +42,7 @@ import {
 
 import styled from 'styled-components';
 
-import { getPrintJobStatus, printBlankBallot } from '../api.js';
+import { getPrintJobStatus, printBlankBallot } from '../api.ts';
 
 const Contents = styled.div`
   display: flex;

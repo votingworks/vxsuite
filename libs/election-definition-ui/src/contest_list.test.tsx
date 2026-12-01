@@ -8,13 +8,13 @@ import {
   createMockApiClient,
   type MockApiClient,
   provideApi,
-} from '../test/api_helpers.js';
+} from '../test/api_helpers.tsx';
 import {
   ContestList,
   type ContestListProps,
   type ReorderParams,
-} from './contest_list.js';
-import { render, screen, within } from '../test/react_testing_library.js';
+} from './contest_list.tsx';
+import { render, screen, within } from '../test/react_testing_library.ts';
 
 const district1: District = { id: 'district1', name: 'District 1' };
 const district2: District = { id: 'district2', name: 'District 2' };

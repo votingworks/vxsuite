@@ -1,8 +1,8 @@
 import { vi } from 'vitest';
 import { TEST_JURISDICTION } from '@votingworks/types';
-import type { ElectionPackageStore } from '../election_package/store.js';
-import type { PartialElectionPackage } from '../election_package/test_utils.js';
-import { importElectionPackageForTest } from '../test_utils.js';
+import type { ElectionPackageStore } from '../election_package/store.ts';
+import type { PartialElectionPackage } from '../election_package/test_utils.ts';
+import { importElectionPackageForTest } from '../test_utils.ts';
 
 /** A machine store configured by importing an election package. */
 export interface ElectionSessionStore {

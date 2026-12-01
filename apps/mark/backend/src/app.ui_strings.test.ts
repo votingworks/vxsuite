@@ -28,11 +28,11 @@ import {
 } from '@votingworks/usb-drive/mocks';
 import { createMockPrinterHandler } from '@votingworks/printing';
 import { mockBaseLogger } from '@votingworks/logging';
-import { Store } from './store.js';
-import { createWorkspace, type Workspace } from './util/workspace.js';
-import { type Api, buildApi } from './app.js';
-import { buildMockLogger } from '../test/app_helpers.js';
-import { MockBarcodeClient } from './barcodes/mock_client.js';
+import { Store } from './store.ts';
+import { createWorkspace, type Workspace } from './util/workspace.ts';
+import { type Api, buildApi } from './app.ts';
+import { buildMockLogger } from '../test/app_helpers.ts';
+import { MockBarcodeClient } from './barcodes/mock_client.ts';
 
 const mockFeatureFlagger = getFeatureFlagMock();
 

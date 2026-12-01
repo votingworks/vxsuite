@@ -6,10 +6,10 @@ import {
   type Parties,
   type PollingPlace,
 } from '@votingworks/types';
-import { CandidatePartyList, PollingPlaceName } from './utils.js';
-import { newTestContext } from '../../test/test_context.js';
-import { H1 } from '../index.js';
-import { screen } from '../../test/react_testing_library.js';
+import { CandidatePartyList, PollingPlaceName } from './utils.tsx';
+import { newTestContext } from '../../test/test_context.tsx';
+import { H1 } from '../index.ts';
+import { screen } from '../../test/react_testing_library.tsx';
 
 const ELECTION_PARTIES: Readonly<Parties> = [
   {

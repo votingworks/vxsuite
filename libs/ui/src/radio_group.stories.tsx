@@ -3,7 +3,7 @@ import type { Meta } from '@storybook/react-vite' with {
   'resolution-mode': 'import',
 };
 
-import { RadioGroup as Component, type RadioGroupProps } from './index.js';
+import { RadioGroup as Component, type RadioGroupProps } from './index.ts';
 
 const initialArgs: Partial<RadioGroupProps<string>> = {
   label: 'Favourite Thing:',

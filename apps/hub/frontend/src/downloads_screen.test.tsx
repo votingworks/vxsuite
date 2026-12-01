@@ -1,8 +1,8 @@
 import { beforeEach, expect, test, vi } from 'vitest';
 import { DEFAULT_SYSTEM_SETTINGS } from '@votingworks/types';
-import { DownloadsScreen } from './downloads_screen.js';
-import { routes } from './routes.js';
-import { withRoute } from '../test/routing_helpers.js';
+import { DownloadsScreen } from './downloads_screen.tsx';
+import { routes } from './routes.ts';
+import { withRoute } from '../test/routing_helpers.tsx';
 import {
   createMockApiClient,
   jurisdiction,
@@ -11,14 +11,14 @@ import {
   mockUserFeatures,
   provideApi,
   user,
-} from '../test/api_helpers.js';
-import { render, screen } from '../test/react_testing_library.js';
-import { BallotsStatus } from './ballots_status.js';
-import { Downloads } from './downloads.js';
+} from '../test/api_helpers.tsx';
+import { render, screen } from '../test/react_testing_library.ts';
+import { BallotsStatus } from './ballots_status.tsx';
+import { Downloads } from './downloads.tsx';
 import {
   blankElectionRecord,
   electionInfoFromElection,
-} from '../test/fixtures.js';
+} from '../test/fixtures.ts';
 
 vi.mock('./ballots_status');
 const MockBallotsStatus = vi.mocked(BallotsStatus);

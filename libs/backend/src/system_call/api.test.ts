@@ -14,16 +14,16 @@ import {
 } from '@votingworks/usb-drive/mocks';
 import { LogEventId, type MockLogger, mockLogger } from '@votingworks/logging';
 import type { DiskSpaceSummary } from '@votingworks/utils';
-import { type SystemCallApiMethods, createSystemCallApi } from './api.js';
-import type { GetAuthStatus } from './auth.js';
-import { execFile } from '../exec.js';
-import { type AudioInfo, getAudioInfo } from './get_audio_info.js';
-import { type BatteryInfo, getBatteryInfo } from './get_battery_info.js';
-import type { LogsExportError } from './export_logs_to_usb.js';
+import { type SystemCallApiMethods, createSystemCallApi } from './api.ts';
+import type { GetAuthStatus } from './auth.ts';
+import { execFile } from '../exec.ts';
+import { type AudioInfo, getAudioInfo } from './get_audio_info.ts';
+import { type BatteryInfo, getBatteryInfo } from './get_battery_info.ts';
+import type { LogsExportError } from './export_logs_to_usb.ts';
 import {
   type PathDiskSpaceSummary,
   getDiskSpaceSummaries,
-} from './disk_space_summaries.js';
+} from './disk_space_summaries.ts';
 
 vi.mock(import('node:fs/promises'), async (importActual) => ({
   ...(await importActual()),
@@ -31,16 +31,16 @@ vi.mock(import('node:fs/promises'), async (importActual) => ({
 }));
 
 vi.mock(
-  import('../exec.js'),
-  async (importActual): Promise<typeof import('../exec.js')> => ({
+  import('../exec.ts'),
+  async (importActual): Promise<typeof import('../exec.ts')> => ({
     ...(await importActual()),
     execFile: vi.fn(),
   })
 );
 
-vi.mock(import('./get_audio_info.js'));
-vi.mock(import('./get_battery_info.js'));
-vi.mock(import('./disk_space_summaries.js'));
+vi.mock(import('./get_audio_info.ts'));
+vi.mock(import('./get_battery_info.ts'));
+vi.mock(import('./disk_space_summaries.ts'));
 
 const actualTimezone = process.env['TZ'];
 

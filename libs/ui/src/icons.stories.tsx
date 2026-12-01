@@ -2,14 +2,14 @@ import type { Meta } from '@storybook/react-vite' with {
   'resolution-mode': 'import',
 };
 
-import { styled } from './styled.js';
+import { styled } from './styled.ts';
 import {
   ICON_COLORS,
   type IconComponent,
   type IconProps,
   Icons,
-} from './icons.js';
-import { H1, H5, P } from './typography.js';
+} from './icons.tsx';
+import { H1, H5, P } from './typography.tsx';
 
 const meta: Meta<IconComponent> = {
   title: 'libs-ui/Icons',

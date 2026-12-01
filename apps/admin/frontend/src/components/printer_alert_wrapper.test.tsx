@@ -10,10 +10,10 @@ import {
   type ApiMock,
   MOCK_PRINTER_CONFIG,
   createApiMock,
-} from '../../test/helpers/mock_api_client.js';
-import { renderInAppContext } from '../../test/render_in_app_context.js';
-import { PrinterAlertWrapper } from './printer_alert_wrapper.js';
-import { screen } from '../../test/react_testing_library.js';
+} from '../../test/helpers/mock_api_client.ts';
+import { renderInAppContext } from '../../test/render_in_app_context.tsx';
+import { PrinterAlertWrapper } from './printer_alert_wrapper.tsx';
+import { screen } from '../../test/react_testing_library.tsx';
 
 vi.useFakeTimers({
   shouldAdvanceTime: true,

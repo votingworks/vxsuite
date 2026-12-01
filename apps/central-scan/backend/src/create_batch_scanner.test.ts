@@ -5,10 +5,10 @@ import {
   BooleanEnvironmentVariableName,
   getFeatureFlagMock,
 } from '@votingworks/utils';
-import { createBatchScanner } from './create_batch_scanner.js';
-import { DeskProBatchScanner } from './deskpro_batch_scanner.js';
-import { FujitsuScanner } from './fujitsu_scanner.js';
-import { MockBatchScanner } from './mock_batch_scanner.js';
+import { createBatchScanner } from './create_batch_scanner.ts';
+import { DeskProBatchScanner } from './deskpro_batch_scanner.ts';
+import { FujitsuScanner } from './fujitsu_scanner.ts';
+import { MockBatchScanner } from './mock_batch_scanner.ts';
 
 const featureFlagMock = getFeatureFlagMock();
 vi.mock(import('@votingworks/utils'), async (importActual) => ({
@@ -17,8 +17,8 @@ vi.mock(import('@votingworks/utils'), async (importActual) => ({
     featureFlagMock.isEnabled(flag),
 }));
 
-vi.mock(import('./mock_batch_scanner.js'));
-vi.mock(import('./deskpro_batch_scanner.js'));
+vi.mock(import('./mock_batch_scanner.ts'));
+vi.mock(import('./deskpro_batch_scanner.ts'));
 vi.mock(import('@votingworks/deskpro-scanner'));
 
 const logger = new BaseLogger(LogSource.VxCentralScanService);

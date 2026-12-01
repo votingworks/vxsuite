@@ -15,12 +15,12 @@ import {
 import type { MachineConfig } from '@votingworks/mark-scan-backend';
 
 import { readElectionGeneralDefinition } from '@votingworks/fixtures';
-import { render as testRender } from './react_testing_library.js';
+import { render as testRender } from './react_testing_library.tsx';
 
-import { BallotContext } from '../src/contexts/ballot_context.js';
-import { mockMachineConfig } from './helpers/mock_machine_config.js';
-import { type ApiMock, createApiMock } from './helpers/mock_api_client.js';
-import { ApiProvider } from '../src/api_provider.js';
+import { BallotContext } from '../src/contexts/ballot_context.ts';
+import { mockMachineConfig } from './helpers/mock_machine_config.ts';
+import { type ApiMock, createApiMock } from './helpers/mock_api_client.tsx';
+import { ApiProvider } from '../src/api_provider.tsx';
 
 export function render(
   component: React.ReactNode,

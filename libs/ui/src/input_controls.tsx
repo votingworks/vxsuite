@@ -1,9 +1,9 @@
 // @coverage-defer-file
 import type { DateTime } from 'luxon';
 import React from 'react';
-import { styled } from './styled.js';
-import { CounterButton } from './counter_button.js';
-import { useKeyPressTracking } from './hooks/use_key_press_tracking.js';
+import { styled } from './styled.ts';
+import { CounterButton } from './counter_button.tsx';
+import { useKeyPressTracking } from './hooks/use_key_press_tracking.ts';
 
 const Column = styled.div`
   display: flex;

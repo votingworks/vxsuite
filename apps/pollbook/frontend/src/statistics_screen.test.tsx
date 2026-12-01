@@ -9,16 +9,16 @@ import type {
   PrimarySummaryStatistics,
   SummaryStatistics,
 } from '@votingworks/types';
-import { type ApiMock, createApiMock } from '../test/mock_api_client.js';
-import { renderInAppContext } from '../test/render_in_app_context.js';
-import { screen, waitFor } from '../test/react_testing_library.js';
+import { type ApiMock, createApiMock } from '../test/mock_api_client.tsx';
+import { renderInAppContext } from '../test/render_in_app_context.tsx';
+import { screen, waitFor } from '../test/react_testing_library.tsx';
 import {
   StatisticsScreen,
   GeneralElectionStatistics,
   PrimaryElectionStatistics,
   ThroughputChart,
-} from './statistics_screen.js';
-import { getMockElectionManagerAuth } from '../test/auth.js';
+} from './statistics_screen.tsx';
+import { getMockElectionManagerAuth } from '../test/auth.ts';
 
 // Mock Chart.js components since they don't render properly in test environment
 vi.mock('react-chartjs-2', () => ({

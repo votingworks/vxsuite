@@ -12,20 +12,20 @@ import {
   TEST_JURISDICTION,
 } from '@votingworks/types';
 import { AUTH_STATUS_POLLING_INTERVAL_MS } from '@votingworks/ui';
-import { DEFAULT_QUERY_REFETCH_INTERVAL } from '../utils/globals.js';
+import { DEFAULT_QUERY_REFETCH_INTERVAL } from '../utils/globals.ts';
 import {
   render,
   screen,
   waitFor,
   within,
-} from '../../test/react_testing_library.js';
+} from '../../test/react_testing_library.tsx';
 import {
   createRestoreApiMock,
   type RestoreApiMock,
-} from '../../test/helpers/mock_restore_api_client.js';
-import { mockBackupDetails } from '../../test/api_mock_data.js';
-import { type ApiClient, createQueryClient } from './api.js';
-import { RestoreApp } from './restore_app.js';
+} from '../../test/helpers/mock_restore_api_client.ts';
+import { mockBackupDetails } from '../../test/api_mock_data.ts';
+import { type ApiClient, createQueryClient } from './api.ts';
+import { RestoreApp } from './restore_app.tsx';
 
 let apiMock: RestoreApiMock;
 let queryClient: QueryClient;

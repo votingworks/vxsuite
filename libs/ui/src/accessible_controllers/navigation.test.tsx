@@ -1,12 +1,12 @@
 import { expect, test, vi } from 'vitest';
-import { styled } from '../styled.js';
-import { act, render, screen } from '../../test/react_testing_library.js';
+import { styled } from '../styled.ts';
+import { act, render, screen } from '../../test/react_testing_library.tsx';
 import {
   PageNavigationButtonId,
   advanceElementFocus,
   triggerPageNavigationButton,
-} from './navigation.js';
-import { FocusableAudio } from '../focusable_audio.js';
+} from './navigation.ts';
+import { FocusableAudio } from '../focusable_audio.tsx';
 
 const TestButton = styled.button.attrs({ type: 'button' })``;
 

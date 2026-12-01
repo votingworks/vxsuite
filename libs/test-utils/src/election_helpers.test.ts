@@ -6,7 +6,7 @@ import {
   createTestElection,
   createElectionDefinition,
   createMockVotes,
-} from './election_helpers.js';
+} from './election_helpers.ts';
 
 describe('createTestElection', () => {
   test('creates an election with the specified number of candidate contests', () => {

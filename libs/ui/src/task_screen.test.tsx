@@ -1,6 +1,6 @@
 import { test } from 'vitest';
-import { H1, TaskControls, TaskHeader, TaskScreen } from './index.js';
-import { render, screen } from '../test/react_testing_library.js';
+import { H1, TaskControls, TaskHeader, TaskScreen } from './index.ts';
+import { render, screen } from '../test/react_testing_library.tsx';
 
 test('renders task screen', () => {
   render(

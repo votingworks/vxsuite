@@ -15,10 +15,10 @@ import {
   MOCK_PRINTER_OUTPUT_DIR,
   MockFilePrinter,
   getMockFilePrinterHandler,
-} from './file_printer.js';
-import { HP_4001_PRINTER_CONFIG } from '../supported.js';
-import { PrintSides } from '../types.js';
-import { MOCK_PRINTER_RICH_STATUS } from './fixtures.js';
+} from './file_printer.ts';
+import { HP_4001_PRINTER_CONFIG } from '../supported.ts';
+import { PrintSides } from '../types.ts';
+import { MOCK_PRINTER_RICH_STATUS } from './fixtures.ts';
 
 beforeEach(() => {
   getMockFilePrinterHandler().cleanup();

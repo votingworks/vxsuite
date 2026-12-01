@@ -1,11 +1,11 @@
 import React, { useEffect, useState } from 'react';
 import { format } from '@votingworks/utils';
 import { type Optional, iter } from '@votingworks/basics';
-import { Modal } from './modal.js';
-import { useSystemCallApi } from './system_call_api.js';
-import { Button } from './button.js';
-import { P } from './typography.js';
-import { Icons } from './icons.js';
+import { Modal } from './modal.tsx';
+import { useSystemCallApi } from './system_call_api.tsx';
+import { Button } from './button.tsx';
+import { P } from './typography.tsx';
+import { Icons } from './icons.tsx';
 
 const WARNING_THRESHOLDS: number[] = [0.05, 0.1];
 

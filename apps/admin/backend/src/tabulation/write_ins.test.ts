@@ -18,13 +18,13 @@ import {
   tabulateWriteInTallies,
   modifyElectionResultsWithWriteInSummary,
   combineElectionWriteInSummaries,
-} from './write_ins.js';
+} from './write_ins.ts';
 import {
   type MockCastVoteRecordFile,
   addMockCvrFileToStore,
-} from '../../test/mock_cvr_file.js';
-import { Store } from '../store.js';
-import { writeTempElectionZip } from '../../test/app.js';
+} from '../../test/mock_cvr_file.ts';
+import { Store } from '../store.ts';
+import { writeTempElectionZip } from '../../test/app.ts';
 
 const electionTwoPartyPrimary = readElectionTwoPartyPrimary();
 

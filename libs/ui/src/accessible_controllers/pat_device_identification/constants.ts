@@ -1,4 +1,4 @@
-import { Keybinding } from '../../keybindings.js';
+import { Keybinding } from '../../keybindings.ts';
 
 export const behaviorToKeypressMap = {
   Move: Keybinding.PAT_MOVE,

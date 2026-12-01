@@ -1,4 +1,4 @@
-import { styled } from '../styled.js';
+import { styled } from '../styled.ts';
 
 /**
  * Overlay for ballots to make it clear they are not final.

@@ -42,10 +42,10 @@ import {
 import { readFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import { listenForTest } from '@votingworks/grout-test-utils';
-import { getUserRole } from '../src/util/auth.js';
-import { createWorkspace, type Workspace } from '../src/util/workspace.js';
-import { buildApp } from '../src/app.js';
-import type { Api } from '../src/index.js';
+import { getUserRole } from '../src/util/auth.ts';
+import { createWorkspace, type Workspace } from '../src/util/workspace.ts';
+import { buildApp } from '../src/app.ts';
+import type { Api } from '../src/index.ts';
 
 async function getFamousNamesBallotPdfBase64s(): Promise<
   readonly [string, string, string, string]

@@ -4,8 +4,8 @@ import {
   type PrecinctScannerState,
 } from '@votingworks/types';
 import type { SoundName } from '@votingworks/scan-backend';
-import { renderHook } from '../../test/react_testing_library.js';
-import { useScanFeedbackAudio } from './use_scan_feedback_audio.js';
+import { renderHook } from '../../test/react_testing_library.tsx';
+import { useScanFeedbackAudio } from './use_scan_feedback_audio.ts';
 
 const playSound = vi.fn<(params: { name: SoundName }) => void>();
 

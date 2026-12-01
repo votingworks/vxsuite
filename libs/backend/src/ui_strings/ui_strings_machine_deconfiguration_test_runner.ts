@@ -1,5 +1,5 @@
 import type * as vitest from 'vitest';
-import type { UiStringsStore } from './ui_strings_store.js';
+import type { UiStringsStore } from './ui_strings_store.ts';
 
 /** Test context for {@link runUiStringMachineDeconfigurationTests}. */
 export interface UiStringDeconfigurationTestContext {

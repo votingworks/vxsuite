@@ -12,13 +12,13 @@ import {
 import { find } from '@votingworks/basics';
 import { format } from '@votingworks/utils';
 import type { BarcodePrintRequest } from '@votingworks/mark-backend';
-import { render, screen } from '../test/react_testing_library.js';
-import { App } from './app.js';
+import { render, screen } from '../test/react_testing_library.tsx';
+import { App } from './app.tsx';
 import {
   type ApiMock,
   createApiMock,
   MOCK_PRINT_JOB_ID,
-} from '../test/helpers/mock_api_client.js';
+} from '../test/helpers/mock_api_client.tsx';
 
 let apiMock: ApiMock;
 

@@ -4,10 +4,10 @@ import { rm } from 'node:fs/promises';
 import {
   openRegularFileForReading,
   openRegularFileForWriting,
-} from './open_regular_file.js';
-import { FileExceedsMaxSizeError } from './file_exceeds_max_size_error.js';
-import { ReadChunkError } from './read_chunk_error.js';
-import { readChunksWithinLimit } from './read_chunks.js';
+} from './open_regular_file.ts';
+import { FileExceedsMaxSizeError } from './file_exceeds_max_size_error.ts';
+import { ReadChunkError } from './read_chunk_error.ts';
+import { readChunksWithinLimit } from './read_chunks.ts';
 
 /**
  * Possible errors that can occur when copying a file.

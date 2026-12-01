@@ -2,8 +2,8 @@ import { assert, lines } from '@votingworks/basics';
 import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
-import { getAbsoluteRootPath } from './dependencies.js';
-import type { PnpmPackageInfo, PackageJson } from './types.js';
+import { getAbsoluteRootPath } from './dependencies.ts';
+import type { PnpmPackageInfo, PackageJson } from './types.ts';
 
 /**
  * Read a JSON file, returning `undefined` if the file does not exist.

@@ -28,7 +28,7 @@ import {
   buildTestEnvironment,
   configureMachine,
   mockElectionManagerAuth,
-} from '../test/app.js';
+} from '../test/app.ts';
 
 vi.setConfig({
   testTimeout: 60_000,

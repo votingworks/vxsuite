@@ -32,12 +32,12 @@ import {
   prepareCastVoteRecord,
   type PreparedCastVoteRecord,
   shouldStoreBallotImages,
-} from './cast_vote_records.js';
-import { getMachineConfig } from './machine_config.js';
-import type { Store } from './store.js';
-import type { CastVoteRecordAdjudicationFlags, CvrFileMode } from './types.js';
-import { rootDebug } from './util/debug.js';
-import type { Workspace } from './util/workspace.js';
+} from './cast_vote_records.ts';
+import { getMachineConfig } from './machine_config.ts';
+import type { Store } from './store.ts';
+import type { CastVoteRecordAdjudicationFlags, CvrFileMode } from './types.ts';
+import { rootDebug } from './util/debug.ts';
+import type { Workspace } from './util/workspace.ts';
 
 const debug = rootDebug.extend('network-cvr-transfer');
 

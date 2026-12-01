@@ -1,4 +1,4 @@
-import * as builders from '../builders.js';
+import * as builders from '../builders.ts';
 
 const electionJson = builders.election(
   'data/electionStraightParty/election.json'

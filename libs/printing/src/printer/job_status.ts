@@ -6,10 +6,10 @@ import type {
   PrintJobOutcome,
   PrintJobStatus,
 } from '@votingworks/types';
-import { exec } from '../utils/exec.js';
-import { rootDebug } from '../utils/debug.js';
-import { DEFAULT_MANAGED_PRINTER_NAME } from './configure.js';
-import { IPPTOOL_SUCCESS_STATUS_LINE, parseIpptoolOutput } from './status.js';
+import { exec } from '../utils/exec.ts';
+import { rootDebug } from '../utils/debug.ts';
+import { DEFAULT_MANAGED_PRINTER_NAME } from './configure.ts';
+import { IPPTOOL_SUCCESS_STATUS_LINE, parseIpptoolOutput } from './status.ts';
 
 const debug = rootDebug.extend('job-status');
 

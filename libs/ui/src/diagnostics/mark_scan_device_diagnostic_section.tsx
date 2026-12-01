@@ -1,9 +1,9 @@
 import type { DiagnosticRecord, DiagnosticType } from '@votingworks/types';
 import type React from 'react';
 import { assert } from '@votingworks/basics';
-import { H2, P } from '../typography.js';
-import { InfoIcon, SuccessIcon, WarningIcon } from './icons.js';
-import type { DiagnosticSectionTitle } from './types.js';
+import { H2, P } from '../typography.tsx';
+import { InfoIcon, SuccessIcon, WarningIcon } from './icons.tsx';
+import type { DiagnosticSectionTitle } from './types.ts';
 
 export interface MarkScanDeviceDiagnosticSectionProps {
   isDeviceConnected?: boolean;

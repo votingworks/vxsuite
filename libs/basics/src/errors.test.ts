@@ -5,7 +5,7 @@ import * as fs from 'node:fs';
 import {
   extractErrorMessage,
   isNonExistentFileOrDirectoryError,
-} from './errors.js';
+} from './errors.ts';
 
 test.each<{ error: unknown; expectedErrorMessage: string }>([
   { error: new Error('Whoa!'), expectedErrorMessage: 'Whoa!' },

@@ -2,9 +2,9 @@ import { expect, test } from 'vitest';
 import { Router } from 'react-router-dom';
 import { createMemoryHistory } from 'history';
 import { userEvent } from '@testing-library/user-event';
-import { render, screen } from '../test/react_testing_library.js';
-import { RouterTabBar } from './tabs.js';
-import { makeTheme } from './themes/make_theme.js';
+import { render, screen } from '../test/react_testing_library.tsx';
+import { RouterTabBar } from './tabs.tsx';
+import { makeTheme } from './themes/make_theme.ts';
 
 test('RouterTabBar navigates on click and shows active tab', async () => {
   const history = createMemoryHistory({ initialEntries: ['/tab1'] });

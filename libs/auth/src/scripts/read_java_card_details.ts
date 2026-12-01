@@ -1,13 +1,13 @@
 import { extractErrorMessage } from '@votingworks/basics';
 
-import type { CardDetails } from '../card.js';
+import type { CardDetails } from '../card.ts';
 import {
   DEV_VX_CERT_AUTHORITY_CERT_PATH,
   PROD_VX_CERT_AUTHORITY_CERT_PATH,
-} from '../config.js';
-import { verifyFirstCertWasSignedBySecondCert } from '../cryptography.js';
-import { JavaCard } from '../java_card.js';
-import { waitForReadyCardStatus } from './utils.js';
+} from '../config.ts';
+import { verifyFirstCertWasSignedBySecondCert } from '../cryptography.ts';
+import { JavaCard } from '../java_card.ts';
+import { waitForReadyCardStatus } from './utils.ts';
 
 const ENVS = ['development', 'production'] as const;
 

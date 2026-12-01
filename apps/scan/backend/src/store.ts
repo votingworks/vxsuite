@@ -54,16 +54,16 @@ import {
 import { getPollsTransitionDestinationState } from '@votingworks/utils';
 import type { ContestWriteIns, WriteInEntry } from '@votingworks/ui';
 import { BaseLogger, LogEventId, LogSource } from '@votingworks/logging';
-import { getCurrentTime } from './util/get_current_time.js';
-import { rootDebug } from './util/debug.js';
-import { isHmpbPage, isPageWithVotes } from './util/results.js';
+import { getCurrentTime } from './util/get_current_time.ts';
+import { rootDebug } from './util/debug.ts';
+import { isHmpbPage, isPageWithVotes } from './util/results.ts';
 import {
   extractHmpbWriteIns,
   extractSummaryWriteIns,
   extractWriteInCandidates,
   getOvervotedContestIds,
-} from './util/write_in_report.js';
-import type { PollsTransition } from './types.js';
+} from './util/write_in_report.ts';
+import type { PollsTransition } from './types.ts';
 
 const debug = rootDebug.extend('store');
 

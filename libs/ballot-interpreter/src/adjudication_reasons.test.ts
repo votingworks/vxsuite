@@ -19,7 +19,7 @@ import {
   allStraightPartyOptions,
   uniqueContestOptions,
 } from '@votingworks/utils';
-import { getAllPossibleAdjudicationReasons } from './adjudication_reasons.js';
+import { getAllPossibleAdjudicationReasons } from './adjudication_reasons.ts';
 
 const electionTwoPartyPrimaryDefinition =
   readElectionTwoPartyPrimaryDefinition();

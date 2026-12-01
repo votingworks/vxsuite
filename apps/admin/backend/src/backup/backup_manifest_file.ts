@@ -5,7 +5,7 @@ import {
   BACKUP_MANIFEST_VERSION,
   BackupManifest,
   BackupManifestStructSchema,
-} from './backup_manifest.js';
+} from './backup_manifest.ts';
 
 const BACKUP_MANIFEST_MAX_SIZE = 100_000_000; // 100 MB
 

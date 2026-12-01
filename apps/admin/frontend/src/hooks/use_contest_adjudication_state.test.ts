@@ -16,7 +16,7 @@ import { act, renderHook } from '@testing-library/react';
 import {
   isWriteInPending,
   useContestAdjudicationState,
-} from './use_contest_adjudication_state.js';
+} from './use_contest_adjudication_state.ts';
 
 const candidateContest: CandidateContest = {
   id: 'contest',

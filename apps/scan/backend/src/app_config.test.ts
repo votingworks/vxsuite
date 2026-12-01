@@ -35,13 +35,13 @@ import {
   ElectionPackageFileName,
   LATEST_METADATA,
 } from '@votingworks/types';
-import { configureApp } from '../test/helpers/shared_helpers.js';
+import { configureApp } from '../test/helpers/shared_helpers.ts';
 import {
   testWithApp,
   withApp,
   type AppContext,
-} from '../test/helpers/scanner_helpers.js';
-import type { PrecinctScannerPollsInfo } from './index.js';
+} from '../test/helpers/scanner_helpers.ts';
+import type { PrecinctScannerPollsInfo } from './index.ts';
 
 const electionGeneralDefinition = readElectionGeneralDefinition();
 const electionGeneral = electionGeneralDefinition.election;

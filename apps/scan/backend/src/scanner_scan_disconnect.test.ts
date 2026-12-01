@@ -25,15 +25,15 @@ import {
   createMockPdiScannerClient,
   simulateScan,
   withApp,
-} from '../test/helpers/scanner_helpers.js';
+} from '../test/helpers/scanner_helpers.ts';
 import {
   buildMockLogger,
   configureApp,
   expectStatus,
   waitForStatus,
-} from '../test/helpers/shared_helpers.js';
-import { createWorkspace } from './util/workspace.js';
-import { createPrecinctScannerStateMachine, delays } from './scanner.js';
+} from '../test/helpers/shared_helpers.ts';
+import { createWorkspace } from './util/workspace.ts';
+import { createPrecinctScannerStateMachine, delays } from './scanner.ts';
 
 vi.setConfig({ testTimeout: 20_000 });
 

@@ -36,18 +36,18 @@ import {
   screen,
   waitFor,
   within,
-} from '../../test/react_testing_library.js';
-import { renderInAppContext } from '../../test/render_in_app_context.js';
+} from '../../test/react_testing_library.tsx';
+import { renderInAppContext } from '../../test/render_in_app_context.tsx';
 import {
   type ApiMock,
   createApiMock,
-} from '../../test/helpers/mock_api_client.js';
-import { ContestAdjudicationScreen } from './contest_adjudication_screen.js';
-import { MAX_WRITE_IN_NAME_LENGTH } from '../components/write_in_adjudication_button.js';
+} from '../../test/helpers/mock_api_client.ts';
+import { ContestAdjudicationScreen } from './contest_adjudication_screen.tsx';
+import { MAX_WRITE_IN_NAME_LENGTH } from '../components/write_in_adjudication_button.tsx';
 import {
   IMAGE_VIEWER_HEIGHT_PX,
   IMAGE_VIEWER_WIDTH_PX,
-} from '../components/adjudication_ballot_image_viewer.js';
+} from '../components/adjudication_ballot_image_viewer.tsx';
 
 const electionDefinition = readElectionTwoPartyPrimaryDefinition();
 const electionId = electionDefinition.election.id;

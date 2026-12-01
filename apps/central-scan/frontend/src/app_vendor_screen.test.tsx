@@ -6,10 +6,10 @@ import {
   within,
   screen,
   waitFor,
-} from '../test/react_testing_library.js';
-import { App } from './app.js';
-import { type ApiMock, createApiMock } from '../test/api.js';
-import { mockStatus } from '../test/fixtures.js';
+} from '../test/react_testing_library.tsx';
+import { App } from './app.tsx';
+import { type ApiMock, createApiMock } from '../test/api.tsx';
+import { mockStatus } from '../test/fixtures.ts';
 
 const electionDefinition = readElectionGeneralDefinition();
 

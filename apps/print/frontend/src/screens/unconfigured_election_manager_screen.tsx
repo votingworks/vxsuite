@@ -8,8 +8,8 @@ import type {
   ElectionDefinition,
   ElectionPackageConfigurationError,
 } from '@votingworks/types';
-import { configureElectionPackageFromUsb, getDeviceStatuses } from '../api.js';
-import { ScreenWrapper } from '../components/screen_wrapper.js';
+import { configureElectionPackageFromUsb, getDeviceStatuses } from '../api.ts';
+import { ScreenWrapper } from '../components/screen_wrapper.tsx';
 
 export function UnconfiguredElectionManagerScreen(): JSX.Element | null {
   const deviceStatusesQuery = getDeviceStatuses.useQuery();

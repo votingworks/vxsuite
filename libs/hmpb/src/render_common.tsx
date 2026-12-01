@@ -10,15 +10,19 @@ import type {
   OptionalCandidateOrderings,
   SheetPositions,
 } from '@votingworks/types';
-import type { BaseStylesProps } from './base_styles.js';
-import type { Renderer, RenderDocument, RenderScratchpad } from './renderer.js';
+import type { BaseStylesProps } from './base_styles.tsx';
+import type {
+  Renderer,
+  RenderDocument,
+  RenderScratchpad,
+} from './renderer.tsx';
 import {
   ContentSlot,
   CONTENT_SLOT_CLASS,
   PAGE_CLASS,
   TIMING_MARK_CLASS,
-} from './ballot_components.js';
-import type { PixelDimensions, Pixels, Point } from './types.js';
+} from './ballot_components.tsx';
+import type { PixelDimensions, Pixels, Point } from './types.ts';
 
 export type StylesComponent<P> = (props: P) => JSX.Element;
 

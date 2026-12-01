@@ -1,9 +1,9 @@
 import React from 'react';
 import { DateTime } from 'luxon';
 import { formatFullDateTimeZone } from '@votingworks/utils';
-import { styled } from '../styled.js';
-import { LogoMark } from '../logo_mark.js';
-import { P, H1, Font } from '../typography.js';
+import { styled } from '../styled.ts';
+import { LogoMark } from '../logo_mark.tsx';
+import { P, H1, Font } from '../typography.tsx';
 
 export interface ReadinessReportHeaderMetadata {
   label: string;

@@ -1,3 +1,3 @@
-export * from './mock_paper_handler_api.js';
-export * from './state_machine.js';
-export * from './types.js';
+export * from './mock_paper_handler_api.ts';
+export * from './state_machine.ts';
+export * from './types.ts';

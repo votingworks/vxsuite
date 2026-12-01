@@ -9,27 +9,27 @@ import {
   type DiskSpaceSummary,
 } from '@votingworks/utils';
 
-import type { GetAuthStatus } from './auth.js';
-import { exportLogsToUsb } from './export_logs_to_usb.js';
-import { reboot } from './reboot.js';
-import { rebootToVendorMenu } from './reboot_to_vendor_menu.js';
-import { powerDown } from './power_down.js';
-import { setClock } from './set_clock.js';
-import { getBatteryInfo } from './get_battery_info.js';
-import { getAudioInfo } from './get_audio_info.js';
-import { getDiskSpaceSummaries } from './disk_space_summaries.js';
+import type { GetAuthStatus } from './auth.ts';
+import { exportLogsToUsb } from './export_logs_to_usb.ts';
+import { reboot } from './reboot.ts';
+import { rebootToVendorMenu } from './reboot_to_vendor_menu.ts';
+import { powerDown } from './power_down.ts';
+import { setClock } from './set_clock.ts';
+import { getBatteryInfo } from './get_battery_info.ts';
+import { getAudioInfo } from './get_audio_info.ts';
+import { getDiskSpaceSummaries } from './disk_space_summaries.ts';
 import {
   getUsbPortStatus,
   toggleUsbPorts,
   type UsbPortAction,
-} from './usb_port_status.js';
-import { getNodeEnv } from '../globals.js';
+} from './usb_port_status.ts';
+import { getNodeEnv } from '../globals.ts';
 
 // Work around "The inferred type of 'createReactQueryApi' cannot be named …"
 // errors in `libs/ui/src/system_call_api.tsx`.
-export type { AudioInfo } from './get_audio_info.js';
-export type { SetClockParams, setClock } from './set_clock.js';
-export type { UsbPortAction, UsbPortStatus } from './usb_port_status.js';
+export type { AudioInfo } from './get_audio_info.ts';
+export type { SetClockParams, setClock } from './set_clock.ts';
+export type { UsbPortAction, UsbPortStatus } from './usb_port_status.ts';
 
 function buildApi({
   usbDrive,

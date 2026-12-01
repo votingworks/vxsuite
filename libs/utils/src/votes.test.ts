@@ -21,7 +21,7 @@ import {
   getContestVoteOptionsForYesNoContest,
   getSingleYesNoVote,
   hasWriteIns,
-} from './votes.js';
+} from './votes.ts';
 
 const electionGeneral = electionGeneralFixtures.readElection();
 const electionWithMsEitherNeither =

@@ -9,18 +9,18 @@ import {
   within,
   act,
   screen,
-} from '../test/react_testing_library.js';
-import { App } from './app.js';
+} from '../test/react_testing_library.tsx';
+import { App } from './app.tsx';
 
-import { withMarkup } from '../test/helpers/with_markup.js';
+import { withMarkup } from '../test/helpers/with_markup.ts';
 
-import { advanceTimersAndPromises } from '../test/helpers/timers.js';
+import { advanceTimersAndPromises } from '../test/helpers/timers.ts';
 
-import { measure102Contest } from '../test/helpers/election.js';
+import { measure102Contest } from '../test/helpers/election.ts';
 import {
   type ApiMock,
   createApiMock,
-} from '../test/helpers/mock_api_client.js';
+} from '../test/helpers/mock_api_client.tsx';
 
 let apiMock: ApiMock;
 

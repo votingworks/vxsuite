@@ -2,16 +2,16 @@ import { deferred } from '@votingworks/basics';
 import { makeTemporaryDirectory } from '@votingworks/fixtures';
 import { mockLogger } from '@votingworks/logging';
 import { afterEach, describe, expect, test, vi } from 'vitest';
-import { SimulatedUsbPlatform } from './mocks/simulated_usb_platform.js';
-import { detectMultiUsbDrive, type MultiUsbDrive } from './multi_usb_drive.js';
+import { SimulatedUsbPlatform } from './mocks/simulated_usb_platform.ts';
+import { detectMultiUsbDrive, type MultiUsbDrive } from './multi_usb_drive.ts';
 import {
   type UsbDiskDevPath,
   UsbDiskDevPathSchema,
   type UsbDriveFilesystemType,
   type UsbDriveInfo,
   UsbPartitionMount,
-} from './types.js';
-import { createUsbDriveAdapter } from './usb_drive_adapter.js';
+} from './types.ts';
+import { createUsbDriveAdapter } from './usb_drive_adapter.ts';
 
 const devsdb = UsbDiskDevPathSchema.decode('/dev/sdb');
 

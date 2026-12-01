@@ -20,18 +20,18 @@ import {
   isFeatureFlagEnabled,
   systemLimitViolationToString,
 } from '@votingworks/utils';
-import { NavigationScreen } from '../components/navigation_screen.js';
+import { NavigationScreen } from '../components/navigation_screen.tsx';
 import {
   configure,
   listPotentialElectionPackagesOnUsbDrive,
   rebootInRestoreMode,
   getCurrentInProgressElection,
-} from '../api.js';
-import { AppContext } from '../contexts/app_context.js';
-import { TIME_FORMAT } from '../config/globals.js';
-import { CreateNewElectionButton } from '../election_definition/create_new_election_button.js';
-import { ElectionCardLink } from '../components/election_card.js';
-import { routerPaths } from '../router_paths.js';
+} from '../api.ts';
+import { AppContext } from '../contexts/app_context.ts';
+import { TIME_FORMAT } from '../config/globals.ts';
+import { CreateNewElectionButton } from '../election_definition/create_new_election_button.tsx';
+import { ElectionCardLink } from '../components/election_card.tsx';
+import { routerPaths } from '../router_paths.ts';
 
 const Heading = styled(H2)`
   margin-bottom: 1rem;

@@ -16,8 +16,8 @@ import {
 import { DateTime } from 'luxon';
 import React from 'react';
 import { assertDefined } from '@votingworks/basics';
-import { LogoMark } from '../logo_mark.js';
-import { CertificationSignatures } from './certification_signatures.js';
+import { LogoMark } from '../logo_mark.tsx';
+import { CertificationSignatures } from './certification_signatures.tsx';
 import {
   LabeledValue,
   ReportElectionInfo,
@@ -26,7 +26,7 @@ import {
   ReportSubtitle,
   ReportTitle,
   TestModeReportBanner,
-} from './report_header.js';
+} from './report_header.tsx';
 
 interface Props {
   electionDefinition: ElectionDefinition;

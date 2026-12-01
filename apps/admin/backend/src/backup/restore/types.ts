@@ -1,4 +1,4 @@
-import type { ProgressTracking, RestoreProgressEvent } from '../progress.js';
+import type { ProgressTracking, RestoreProgressEvent } from '../progress.ts';
 
 /**
  * Possible expected errors that can occur when restoring a backup.

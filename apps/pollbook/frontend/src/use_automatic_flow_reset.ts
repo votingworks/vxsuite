@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { AUTOMATIC_FLOW_STATE_RESET_DELAY_MS } from './globals.js';
+import { AUTOMATIC_FLOW_STATE_RESET_DELAY_MS } from './globals.ts';
 
 /** Calls `onReset` after a delay while `isActive`; cancelled on deactivation or unmount. */
 export function useAutomaticFlowReset(

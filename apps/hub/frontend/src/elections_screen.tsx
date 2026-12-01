@@ -11,20 +11,20 @@ import {
   createElection,
   loadElection,
   cloneElection,
-} from './api.js';
-import { Header, NavScreen } from './nav_screen.js';
-import { CreateElectionButton } from './create_election_button.js';
-import { useTitle } from './hooks/use_title.js';
-import { routes } from './routes.js';
-import { CloneElectionButton } from './clone_election_button.js';
-import { LoadElectionButton } from './load_election_button.js';
-import { FilterInput } from './filter_input.js';
+} from './api.ts';
+import { Header, NavScreen } from './nav_screen.tsx';
+import { CreateElectionButton } from './create_election_button.tsx';
+import { useTitle } from './hooks/use_title.ts';
+import { routes } from './routes.ts';
+import { CloneElectionButton } from './clone_election_button.tsx';
+import { LoadElectionButton } from './load_election_button.tsx';
+import { FilterInput } from './filter_input.tsx';
 import {
   CardList,
   CardListItem,
   CardListItemSubtitle,
   CardListItemTitle,
-} from './card_list.js';
+} from './card_list.tsx';
 
 export const ElectionRow = styled.tr`
   & td {

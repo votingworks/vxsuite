@@ -3,11 +3,11 @@ import { execFileSync } from 'node:child_process';
 import { readdirSync } from 'node:fs';
 import { rm, truncate, writeFile } from 'node:fs/promises';
 import { makeTemporaryDirectory } from '@votingworks/fixtures';
-import { makeBackup, mockDiskSpace } from '../../test/backup.js';
-import { Backup } from './backup.js';
+import { makeBackup, mockDiskSpace } from '../../test/backup.ts';
+import { Backup } from './backup.ts';
 
 vi.mock(import('@votingworks/fs'), async () =>
-  (await import('../../test/mock_fs.js')).mockFs()
+  (await import('../../test/mock_fs.ts')).mockFs()
 );
 
 vi.mock(

@@ -1,8 +1,8 @@
 import { assert } from '@votingworks/basics';
 import type { Rect, RgbaImageData } from '@votingworks/types';
 import fc from 'fast-check';
-import { createImageData, type int, RGBA_CHANNEL_COUNT } from '../src/index.js';
-import { assertInteger } from '../src/numeric.js';
+import { createImageData, type int, RGBA_CHANNEL_COUNT } from '../src/index.ts';
+import { assertInteger } from '../src/numeric.ts';
 
 /**
  * Options for building an arbitrary image data.

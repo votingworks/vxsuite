@@ -3,15 +3,15 @@ import { Admin, type ElectionDefinition, Tabulation } from '@votingworks/types';
 import { CachedElectionLookups } from '@votingworks/utils';
 
 import pluralize from 'pluralize';
-import { styled } from '../styled.js';
-import { Font } from '../typography.js';
+import { styled } from '../styled.ts';
+import { Font } from '../typography.tsx';
 import {
   getBallotStyleLabel,
   getBatchLabel,
   getScannerLabel,
   type LabeledScannerBatch,
-} from './utils.js';
-import { Box } from './layout.js';
+} from './utils.ts';
+import { Box } from './layout.tsx';
 
 interface Props {
   electionDefinition: ElectionDefinition;

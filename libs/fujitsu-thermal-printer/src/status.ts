@@ -2,11 +2,11 @@ import { type Result, err, ok, sleep } from '@votingworks/basics';
 import type {
   FujitsuThermalPrinterDriverInterface,
   RawPrinterStatus,
-} from './driver/index.js';
-import { isErrorStatus, isPrinterStopped } from './driver/status.js';
-import { rootDebug } from './debug.js';
-import type { Uint8 } from './bits.js';
-import type { ErrorType, PrinterStatus } from './types.js';
+} from './driver/index.ts';
+import { isErrorStatus, isPrinterStopped } from './driver/status.ts';
+import { rootDebug } from './debug.ts';
+import type { Uint8 } from './bits.ts';
+import type { ErrorType, PrinterStatus } from './types.ts';
 
 const debug = rootDebug.extend('wait_for_status');
 

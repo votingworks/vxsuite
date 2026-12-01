@@ -17,13 +17,13 @@ import {
   POLLING_PLACE_ID_COMPLETE_HMPB,
   simulateScan,
   withApp,
-} from '../test/helpers/scanner_helpers.js';
+} from '../test/helpers/scanner_helpers.ts';
 import {
   configureApp,
   expectStatus,
   waitForStatus,
-} from '../test/helpers/shared_helpers.js';
-import { delays } from './scanner.js';
+} from '../test/helpers/shared_helpers.ts';
+import { delays } from './scanner.ts';
 
 vi.setConfig({ testTimeout: 20_000 });
 

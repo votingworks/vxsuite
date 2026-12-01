@@ -41,19 +41,19 @@ import {
   configureMachine,
   mockElectionManagerAuth,
   mockSystemAdministratorAuth,
-} from '../test/app.js';
-import { seedCombinedBallotPrimaryCvrsAndAdjudications } from '../test/combined_ballot_primary_fixture.js';
+} from '../test/app.ts';
+import { seedCombinedBallotPrimaryCvrsAndAdjudications } from '../test/combined_ballot_primary_fixture.ts';
 import type {
   AdjudicatedContestOption,
   AdjudicatedCvrContest,
   BallotAdjudicationData,
   ContestAdjudicationData,
-} from './types.js';
-import { getCurrentTime } from './get_current_time.js';
+} from './types.ts';
+import { getCurrentTime } from './get_current_time.ts';
 import {
   getElectionWriteInSummary,
   getTallyReportResults,
-} from './reports/report_data.js';
+} from './reports/report_data.ts';
 
 vi.mock('./get_current_time');
 

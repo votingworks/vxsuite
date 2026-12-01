@@ -1,5 +1,5 @@
 import { deepEqual, deferred, timeout } from '@votingworks/basics';
-import type { PrecinctScannerStatus } from './types.js';
+import type { PrecinctScannerStatus } from './types.ts';
 
 /** Bounds how long a client holds a request open waiting for a change. */
 export const STATUS_UPDATE_TIMEOUT_MS = 30_000;

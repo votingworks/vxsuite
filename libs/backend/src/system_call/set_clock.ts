@@ -1,6 +1,6 @@
 import { DateTime } from 'luxon';
-import { execFile } from '../exec.js';
-import { intermediateScript } from '../intermediate_scripts.js';
+import { execFile } from '../exec.ts';
+import { intermediateScript } from '../intermediate_scripts.ts';
 
 /**
  * Parameters for the `setClock` function.

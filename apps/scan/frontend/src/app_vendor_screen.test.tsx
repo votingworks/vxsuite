@@ -6,14 +6,14 @@ import {
   screen,
   waitFor,
   within,
-} from '../test/react_testing_library.js';
+} from '../test/react_testing_library.tsx';
 import {
   type ApiMock,
   createApiMock,
   statusNoPaper,
-} from '../test/helpers/mock_api_client.js';
-import { App, type AppProps } from './app.js';
-import { useSessionSettingsManager } from './utils/use_session_settings_manager.js';
+} from '../test/helpers/mock_api_client.tsx';
+import { App, type AppProps } from './app.tsx';
+import { useSessionSettingsManager } from './utils/use_session_settings_manager.ts';
 
 vi.mock('./utils/use_session_settings_manager');
 

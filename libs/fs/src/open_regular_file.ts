@@ -1,7 +1,7 @@
 import { type Result, err, ok } from '@votingworks/basics';
 import { type Stats, constants } from 'node:fs';
 import type { FileHandle } from 'node:fs/promises';
-import { open } from './open_file.js';
+import { open } from './open_file.ts';
 
 /**
  * Why {@link openRegularFileForReading} or {@link openRegularFileForWriting}

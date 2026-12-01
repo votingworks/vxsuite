@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { getPollsFlowPrinterSummary } from './printer.js';
+import { getPollsFlowPrinterSummary } from './printer.ts';
 
 test('getPollsFlowPrinterSummary', () => {
   expect(

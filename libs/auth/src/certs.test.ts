@@ -7,7 +7,7 @@ import {
   TEST_JURISDICTION,
 } from '@votingworks/types';
 
-import type { ProgrammedCardDetails } from './card.js';
+import type { ProgrammedCardDetails } from './card.ts';
 import {
   type CardCustomCertFields,
   certDetailsToCardDetails,
@@ -18,8 +18,8 @@ import {
   type MachineCustomCertFields,
   type MachineType,
   parseCert,
-} from './certs.js';
-import { openssl } from './cryptography.js';
+} from './certs.ts';
+import { openssl } from './cryptography.ts';
 
 vi.mock('./cryptography');
 

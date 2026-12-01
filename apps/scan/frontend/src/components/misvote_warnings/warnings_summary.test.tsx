@@ -1,7 +1,7 @@
 import { test, expect } from 'vitest';
-import { render, screen } from '../../../test/react_testing_library.js';
-import { generateContests } from './test_utils.test.js';
-import { WarningsSummary } from './warnings_summary.js';
+import { render, screen } from '../../../test/react_testing_library.tsx';
+import { generateContests } from './test_utils.test.ts';
+import { WarningsSummary } from './warnings_summary.tsx';
 
 test('renders all relevant warnings', () => {
   render(

@@ -9,15 +9,15 @@ import type { DippedSmartCardAuth } from '@votingworks/types';
 import { deferred, err, ok } from '@votingworks/basics';
 import { BooleanEnvironmentVariableName } from '@votingworks/utils';
 import { mockUsbDriveStatus } from '@votingworks/ui';
-import { renderInAppContext } from '../../test/render_in_app_context.js';
-import { screen, waitFor, within } from '../../test/react_testing_library.js';
+import { renderInAppContext } from '../../test/render_in_app_context.tsx';
+import { screen, waitFor, within } from '../../test/react_testing_library.tsx';
 
-import { UnconfiguredScreen } from './unconfigured_screen.js';
-import { type ApiClient, createQueryClient } from '../api.js';
+import { UnconfiguredScreen } from './unconfigured_screen.tsx';
+import { type ApiClient, createQueryClient } from '../api.ts';
 import {
   type ApiMock,
   createApiMock,
-} from '../../test/helpers/mock_api_client.js';
+} from '../../test/helpers/mock_api_client.ts';
 
 const featureFlagMock = vi.hoisted(() => {
   // eslint-disable-next-line global-require

@@ -1,3 +1,3 @@
-export * from './dev_dock_api.js';
-export * from './quick_configure.js';
-export * from './screen_recording.js';
+export * from './dev_dock_api.ts';
+export * from './quick_configure.ts';
+export * from './screen_recording.ts';

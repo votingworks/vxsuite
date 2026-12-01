@@ -1,4 +1,4 @@
-import { assert } from './assert.js';
+import { assert } from './assert.ts';
 
 /**
  * Returns the index of the first element satisfying {@link predicate}.

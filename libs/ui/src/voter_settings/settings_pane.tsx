@@ -1,6 +1,6 @@
 import type React from 'react';
-import { styled } from '../styled.js';
-import type { SettingsPaneId } from './types.js';
+import { styled } from '../styled.ts';
+import type { SettingsPaneId } from './types.ts';
 
 export interface SettingsPaneProps {
   children: React.ReactNode;

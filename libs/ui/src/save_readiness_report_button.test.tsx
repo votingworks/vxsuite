@@ -10,11 +10,11 @@ import { userEvent } from '@testing-library/user-event';
 import {
   SaveReadinessReportButton,
   type SaveReadinessReportProps,
-} from './save_readiness_report_button.js';
+} from './save_readiness_report_button.tsx';
 
-import { render, screen } from '../test/react_testing_library.js';
-import { QUERY_CLIENT_DEFAULT_OPTIONS } from './react_query.js';
-import { mockUsbDriveStatus } from './test-utils/mock_usb_drive.js';
+import { render, screen } from '../test/react_testing_library.tsx';
+import { QUERY_CLIENT_DEFAULT_OPTIONS } from './react_query.ts';
+import { mockUsbDriveStatus } from './test-utils/mock_usb_drive.ts';
 
 const mockMutate = vi
   .fn<() => Promise<ExportDataResult>>()

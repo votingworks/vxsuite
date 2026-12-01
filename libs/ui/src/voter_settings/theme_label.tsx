@@ -1,9 +1,9 @@
 import type React from 'react';
 import type { ColorMode, SizeMode } from '@votingworks/types';
-import { styled } from '../styled.js';
+import { styled } from '../styled.ts';
 
-import { ThemePreview } from './theme_preview.js';
-import { Font } from '../typography.js';
+import { ThemePreview } from './theme_preview.tsx';
+import { Font } from '../typography.tsx';
 
 /** Props for {@link ThemeLabel}. */
 export interface ThemeLabelProps {

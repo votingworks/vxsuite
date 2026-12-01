@@ -1,3 +1,3 @@
-export * from './driver/index.js';
-export * from './printing.js';
-export * from './bits.js';
+export * from './driver/index.ts';
+export * from './printing.ts';
+export * from './bits.ts';

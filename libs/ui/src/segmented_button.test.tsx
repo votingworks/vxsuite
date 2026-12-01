@@ -1,11 +1,11 @@
 import { expect, test, vi } from 'vitest';
 import { userEvent } from '@testing-library/user-event';
-import { render, screen } from '../test/react_testing_library.js';
+import { render, screen } from '../test/react_testing_library.tsx';
 import {
   SegmentedButton,
   type SegmentedButtonOption,
-} from './segmented_button.js';
-import { makeTheme } from './themes/make_theme.js';
+} from './segmented_button.tsx';
+import { makeTheme } from './themes/make_theme.ts';
 
 type TestOptionId = 'a' | 'b' | 'c';
 

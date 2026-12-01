@@ -1,12 +1,12 @@
 import { expect, test } from 'vitest';
 import { err, ok, typedAs } from '@votingworks/basics';
 import { Buffer } from 'node:buffer';
-import { fixedString } from './fixed_string.js';
-import { literal } from './literal_coder.js';
-import { type CoderType, message } from './message_coder.js';
-import type { DecodeResult } from './types.js';
-import { uint8 } from './uint8_coder.js';
-import { padding } from './padding_coder.js';
+import { fixedString } from './fixed_string.ts';
+import { literal } from './literal_coder.ts';
+import { type CoderType, message } from './message_coder.ts';
+import type { DecodeResult } from './types.ts';
+import { uint8 } from './uint8_coder.ts';
+import { padding } from './padding_coder.ts';
 
 test('empty message', () => {
   const m = message({});

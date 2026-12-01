@@ -14,8 +14,8 @@ import {
 } from '@votingworks/basics';
 import { safeParseInt } from '@votingworks/types';
 import { type BaseLogger, LogEventId } from '@votingworks/logging';
-import { execFile } from './exec.js';
-import { intermediateScript } from './intermediate_scripts.js';
+import { execFile } from './exec.ts';
+import { intermediateScript } from './intermediate_scripts.ts';
 
 function isProductionMachine(): boolean {
   return isNodeEnvProduction() && !isIntegrationTest();

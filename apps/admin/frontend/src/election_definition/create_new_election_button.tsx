@@ -1,7 +1,7 @@
 import { useHistory } from 'react-router-dom';
 import { Button } from '@votingworks/ui';
-import { routerPaths } from '../router_paths.js';
-import { createInProgressElection } from '../api.js';
+import { routerPaths } from '../router_paths.ts';
+import { createInProgressElection } from '../api.ts';
 
 interface CreateNewElectionButtonProps {
   readonly disabled?: boolean;

@@ -6,11 +6,11 @@ import {
   makeRender,
   vxTestingLibraryScreen,
   vxTestingLibraryWithinFn,
-} from './render_with_themes.js';
-import { H1, P } from '../typography.js';
-import { makeTheme } from './make_theme.js';
-import { Button } from '../button.js';
-import { Icons } from '../icons.js';
+} from './render_with_themes.tsx';
+import { H1, P } from '../typography.tsx';
+import { makeTheme } from './make_theme.ts';
+import { Button } from '../button.tsx';
+import { Icons } from '../icons.tsx';
 
 const onTestFinishedSpy = vi.fn(onTestFinished);
 const renderWithThemes = makeRender(onTestFinishedSpy);

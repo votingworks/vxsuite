@@ -4,27 +4,27 @@ import {
   election,
   electionTwoPartyPrimary,
   primaryElection,
-} from '../../../test/election.js';
-import { safeParseElection } from '../../election_parsing.js';
+} from '../../../test/election.ts';
+import { safeParseElection } from '../../election_parsing.ts';
 import {
   convertCdfBallotDefinitionToVxfElection,
   convertVxfElectionToCdfBallotDefinition,
   safeParseCdfBallotDefinition,
-} from './convert.js';
-import { testCdfBallotDefinition, testVxfElection } from './fixtures.js';
+} from './convert.ts';
+import { testCdfBallotDefinition, testVxfElection } from './fixtures.ts';
 import {
   ElectionStringKey,
   type UiStringsPackage,
   mergeUiStrings,
-} from '../../index.js';
-import type * as Cdf from './index.js';
-import type * as Vxf from '../../election.js';
-import type { Outset } from '../../geometry.js';
+} from '../../index.ts';
+import type * as Cdf from './index.ts';
+import type * as Vxf from '../../election.ts';
+import type { Outset } from '../../geometry.ts';
 import {
   ballotPositionsFromGridPositions,
   type FlatGridPosition,
-} from '../../ballot_positions.js';
-import { normalizeVxfAfterCdfConversion } from '../../../test/cdf_conversion_helpers.js';
+} from '../../ballot_positions.ts';
+import { normalizeVxfAfterCdfConversion } from '../../../test/cdf_conversion_helpers.ts';
 
 function languageString(content: string, language: string): Cdf.LanguageString {
   return {

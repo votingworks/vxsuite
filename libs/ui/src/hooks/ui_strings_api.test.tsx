@@ -3,11 +3,11 @@ import type { UiStringAudioClips } from '@votingworks/types';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, type ReactNode } from 'react';
 import { TestLanguageCode } from '@votingworks/test-utils';
-import { renderHook, waitFor } from '../../test/react_testing_library.js';
+import { renderHook, waitFor } from '../../test/react_testing_library.tsx';
 import {
   createUiStringsApi,
   type UiStringsApiClient,
-} from './ui_strings_api.js';
+} from './ui_strings_api.ts';
 
 const queryClient = new QueryClient();
 function QueryWrapper(props: { children: ReactNode }) {

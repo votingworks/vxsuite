@@ -1,4 +1,4 @@
-import * as builders from '../builders.js';
+import * as builders from '../builders.ts';
 
 export const electionJson = builders.election(
   'data/electionGridLayoutNewHampshireHudson/election.json'

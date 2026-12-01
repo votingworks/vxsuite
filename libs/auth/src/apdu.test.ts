@@ -11,7 +11,7 @@ import {
   parseTlv,
   ResponseApduError,
   type Tlv,
-} from './apdu.js';
+} from './apdu.ts';
 
 test.each<{
   cla?: ClaParams;

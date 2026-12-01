@@ -33,10 +33,10 @@ import {
   within,
   render,
   act,
-} from '../../test/react_testing_library.js';
-import { CandidateContest } from './candidate_contest.js';
-import type { UpdateVoteFunction } from '../config/types.js';
-import { WRITE_IN_CANDIDATE_MAX_LENGTH } from '../config/globals.js';
+} from '../../test/react_testing_library.tsx';
+import { CandidateContest } from './candidate_contest.tsx';
+import type { UpdateVoteFunction } from '../config/types.ts';
+import { WRITE_IN_CANDIDATE_MAX_LENGTH } from '../config/globals.ts';
 
 vi.mock('@votingworks/ui', async () => {
   const ui = await vi.importActual('@votingworks/ui');

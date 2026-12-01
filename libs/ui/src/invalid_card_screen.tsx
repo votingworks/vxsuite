@@ -3,15 +3,15 @@ import type {
   InsertedSmartCardAuth,
 } from '@votingworks/types';
 
-import { Main } from './main.js';
-import { Screen } from './screen.js';
-import { FullScreenIconWrapper, Icons } from './icons.js';
-import { FullScreenMessage } from './full_screen_message.js';
-import { H3 } from './typography.js';
+import { Main } from './main.tsx';
+import { Screen } from './screen.tsx';
+import { FullScreenIconWrapper, Icons } from './icons.tsx';
+import { FullScreenMessage } from './full_screen_message.tsx';
+import { H3 } from './typography.tsx';
 import {
   type CardInsertionDirection,
   RotateCardImage,
-} from './smart_card_images.js';
+} from './smart_card_images.tsx';
 
 type ReasonAndContext = Pick<
   DippedSmartCardAuth.LoggedOut | InsertedSmartCardAuth.LoggedOut,

@@ -1,6 +1,6 @@
 import { expect, test, vi } from 'vitest';
 import { Buffer } from 'node:buffer';
-import { mockWritable } from './mock_writable.js';
+import { mockWritable } from './mock_writable.ts';
 
 test('mockWritable', async () => {
   const writable = mockWritable();

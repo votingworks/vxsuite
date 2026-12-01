@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import './vitest_setup.js';
+import './vitest_setup.ts';
 
 test('mocks the DOM methods tiptap needs', () => {
   const element = document.createElement('div');

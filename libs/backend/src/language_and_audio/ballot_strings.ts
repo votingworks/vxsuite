@@ -12,9 +12,9 @@ import { assertDefined } from '@votingworks/basics';
 import {
   type ElectionStringTranslationOptions,
   extractAndTranslateElectionStrings,
-} from './election_strings.js';
-import type { Translator } from './translator.js';
-import { setUiString } from './utils.js';
+} from './election_strings.ts';
+import type { Translator } from './translator.ts';
+import { setUiString } from './utils.ts';
 
 /**
  * Extracts strings defined on a list of "precinct splits".

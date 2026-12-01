@@ -1,9 +1,9 @@
 import { BrowserRouter } from 'react-router-dom';
 import { type QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { BatteryLowAlert, LowDiskSpaceWarning } from '@votingworks/ui';
-import { AppRoot } from './app_root.js';
-import { SessionTimeLimitTracker } from './components/session_time_limit_tracker.js';
-import { PrinterAlertWrapper } from './components/printer_alert_wrapper.js';
+import { AppRoot } from './app_root.tsx';
+import { SessionTimeLimitTracker } from './components/session_time_limit_tracker.tsx';
+import { PrinterAlertWrapper } from './components/printer_alert_wrapper.tsx';
 import {
   type ApiClient,
   ApiClientContext,
@@ -12,7 +12,7 @@ import {
   createQueryClient,
   type ElectionDefinitionApiClient,
   ElectionDefinitionApiClientContext,
-} from './api.js';
+} from './api.ts';
 
 const defaultApiClient = createApiClient();
 const defaultElectionDefinitionApiClient = createElectionDefinitionApiClient();

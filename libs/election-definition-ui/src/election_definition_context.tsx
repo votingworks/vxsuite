@@ -1,6 +1,6 @@
 import React from 'react';
 import type { Optional } from '@votingworks/basics';
-import type { ElectionDefinitionReactQueryApi } from './api.js';
+import type { ElectionDefinitionReactQueryApi } from './api.ts';
 
 export interface UnexpectedErrorContext {
   action: string;

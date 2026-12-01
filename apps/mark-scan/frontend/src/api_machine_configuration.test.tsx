@@ -1,14 +1,14 @@
 import { afterAll, expect, test, vi } from 'vitest';
 import { ok } from '@votingworks/basics';
 import { readElectionGeneralDefinition } from '@votingworks/fixtures';
-import { renderHook, waitFor } from '../test/react_testing_library.js';
+import { renderHook, waitFor } from '../test/react_testing_library.tsx';
 import {
   type ApiClient,
   configureElectionPackageFromUsb,
   createApiClient,
   uiStringsApi,
-} from './api.js';
-import { ApiProvider } from './api_provider.js';
+} from './api.ts';
+import { ApiProvider } from './api_provider.tsx';
 
 const mockBackendApi: ApiClient = {
   ...createApiClient(),

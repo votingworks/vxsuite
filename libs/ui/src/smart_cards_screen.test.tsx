@@ -20,14 +20,14 @@ import {
   readElectionGeneral,
 } from '@votingworks/fixtures';
 import { userEvent } from '@testing-library/user-event';
-import { screen, within } from '../test/react_testing_library.js';
-import { newTestContext } from '../test/test_context.js';
+import { screen, within } from '../test/react_testing_library.tsx';
+import { newTestContext } from '../test/test_context.tsx';
 import {
   type CardProgrammingApiClient,
   SmartCardsScreen,
   type SmartCardsScreenProps,
-} from './smart_cards_screen.js';
-import type { VxRenderOptions } from './themes/render_with_themes.js';
+} from './smart_cards_screen.tsx';
+import type { VxRenderOptions } from './themes/render_with_themes.tsx';
 
 vi.useFakeTimers({ shouldAdvanceTime: true });
 

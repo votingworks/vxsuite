@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest';
-import { render } from '../test/react_testing_library.js';
+import { render } from '../test/react_testing_library.tsx';
 
-import { ProgressEllipsis } from './progress_ellipsis.js';
+import { ProgressEllipsis } from './progress_ellipsis.tsx';
 
 test('renders ProgressEllipsis', () => {
   const { container } = render(<ProgressEllipsis />);

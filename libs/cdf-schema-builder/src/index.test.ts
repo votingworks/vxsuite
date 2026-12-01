@@ -1,8 +1,8 @@
 import { expect, test } from 'vitest';
 import { typedAs } from '@votingworks/basics';
 import type { JSONSchema4 } from 'json-schema';
-import { mockWritable } from '../test/mock_writable.js';
-import { buildSchema } from './index.js';
+import { mockWritable } from '../test/mock_writable.ts';
+import { buildSchema } from './index.ts';
 
 test('empty', () => {
   const out = mockWritable();

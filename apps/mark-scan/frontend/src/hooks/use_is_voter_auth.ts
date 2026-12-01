@@ -1,6 +1,6 @@
 import { isCardlessVoterAuth } from '@votingworks/utils';
 
-import * as api from '../api.js';
+import * as api from '../api.ts';
 
 export function useIsVoterAuth(): boolean {
   const authStatusQuery = api.getAuthStatus.useQuery();

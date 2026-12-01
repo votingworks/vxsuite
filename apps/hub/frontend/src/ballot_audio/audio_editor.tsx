@@ -6,8 +6,8 @@ import type { TtsStringDefault } from '@votingworks/hub-backend';
 import { ElectionStringKey, type TtsExportSource } from '@votingworks/types';
 import { H3, P, RadioGroup, type RadioGroupOption } from '@votingworks/ui';
 
-import * as api from '../api.js';
-import { TtsTextEditor } from './tts_text_editor.js';
+import * as api from '../api.ts';
+import { TtsTextEditor } from './tts_text_editor.tsx';
 
 const ModeContainer = styled.div`
   button {

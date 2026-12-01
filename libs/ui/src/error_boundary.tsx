@@ -2,10 +2,10 @@
 import React, { useEffect } from 'react';
 import { LogEventId, type BaseLogger } from '@votingworks/logging';
 import { extractErrorMessage } from '@votingworks/basics';
-import { styled } from './styled.js';
-import { Screen } from './screen.js';
-import { Main } from './main.js';
-import { Caption, H1, P } from './typography.js';
+import { styled } from './styled.ts';
+import { Screen } from './screen.tsx';
+import { Main } from './main.tsx';
+import { Caption, H1, P } from './typography.tsx';
 
 type Props = React.PropsWithChildren<{
   errorMessage:

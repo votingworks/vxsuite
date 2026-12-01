@@ -2,9 +2,9 @@ import { expect, type Mocked, test, vi } from 'vitest';
 
 import { mockConstructor, TestLanguageCode } from '@votingworks/test-utils';
 import { deferred, typedAs } from '@votingworks/basics';
-import { waitFor } from '../../test/react_testing_library.js';
-import { newAudioPlayer } from './audio_player.js';
-import { DEFAULT_PLAYBACK_RATE, PlaybackRate } from './audio_playback_rate.js';
+import { waitFor } from '../../test/react_testing_library.tsx';
+import { newAudioPlayer } from './audio_player.ts';
+import { DEFAULT_PLAYBACK_RATE, PlaybackRate } from './audio_playback_rate.ts';
 
 const { ENGLISH } = TestLanguageCode;
 

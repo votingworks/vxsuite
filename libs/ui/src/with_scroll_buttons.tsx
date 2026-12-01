@@ -9,11 +9,11 @@ import {
   isTouchSizeMode,
 } from '@votingworks/types';
 import { assert } from '@votingworks/basics';
-import { styled } from './styled.js';
-import { Button } from './button.js';
-import { Icons } from './icons.js';
-import { makeTheme } from './themes/make_theme.js';
-import { appStrings } from './ui_strings/index.js';
+import { styled } from './styled.ts';
+import { Button } from './button.tsx';
+import { Icons } from './icons.tsx';
+import { makeTheme } from './themes/make_theme.ts';
+import { appStrings } from './ui_strings/index.ts';
 
 export interface WithScrollButtonsProps {
   children: React.ReactNode;

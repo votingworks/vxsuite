@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest';
 import ReactDomServer from 'react-dom/server';
 import { Buffer } from 'node:buffer';
-import { SvgImage } from './ballot_components.js';
+import { SvgImage } from './ballot_components.tsx';
 
 const SVG = '<svg xmlns="http://www.w3.org/2000/svg"/>';
 const BOX = { height: '5rem', width: '5rem' } as const;

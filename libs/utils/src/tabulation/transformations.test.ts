@@ -5,7 +5,7 @@ import {
   coalesceGroupsAcrossParty,
   groupMapToGroupList,
   mergeTabulationGroupMaps,
-} from './transformations.js';
+} from './transformations.ts';
 
 interface BallotCount {
   ballotCount: number;

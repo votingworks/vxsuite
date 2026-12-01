@@ -5,9 +5,9 @@ import {
   render,
   screen,
   waitFor,
-} from '../../test/react_testing_library.js';
-import { IdlePage } from './idle_page.js';
-import { IDLE_RESET_TIMEOUT_SECONDS } from '../config/globals.js';
+} from '../../test/react_testing_library.tsx';
+import { IdlePage } from './idle_page.tsx';
+import { IDLE_RESET_TIMEOUT_SECONDS } from '../config/globals.ts';
 
 beforeEach(() => {
   vi.useFakeTimers({ shouldAdvanceTime: true });

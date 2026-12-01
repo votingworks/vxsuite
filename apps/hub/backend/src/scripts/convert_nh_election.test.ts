@@ -11,7 +11,7 @@ import { assert, assertDefined } from '@votingworks/basics';
 import {
   convertNhElection,
   type NhBallotStyle,
-} from './convert_nh_election.js';
+} from './convert_nh_election.ts';
 
 const testSignatureImage = '<svg><text>Test Signature</text></svg>';
 

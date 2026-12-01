@@ -7,8 +7,8 @@ import { DateWithoutTime } from '@votingworks/basics';
 import {
   SECURITY_PIN_LENGTH,
   UnlockMachineScreen as UnlockMachineScreenComponent,
-} from './unlock_machine_screen.js';
-import { PinLength } from './utils/pin_length.js';
+} from './unlock_machine_screen.tsx';
+import { PinLength } from './utils/pin_length.ts';
 
 type PropsAndCustomArgs = React.ComponentProps<
   typeof UnlockMachineScreenComponent

@@ -4,7 +4,7 @@ import {
   type ExportCastVoteRecordsToUsbDriveError,
 } from '@votingworks/types';
 
-import { userReadableMessageFromExportError } from './cast_vote_records.js';
+import { userReadableMessageFromExportError } from './cast_vote_records.ts';
 
 test.each<{
   error: ExportCastVoteRecordsToUsbDriveError;

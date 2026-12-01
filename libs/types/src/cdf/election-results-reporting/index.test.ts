@@ -2,13 +2,13 @@ import { expect, test } from 'vitest';
 import { buildSchema } from '@votingworks/cdf-schema-builder';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { ElectionReportSchema } from './index.js';
-import { mockWritable } from '../../../test/helpers/mock_writable.js';
+import { ElectionReportSchema } from './index.ts';
+import { mockWritable } from '../../../test/helpers/mock_writable.ts';
 import {
   findUnusedDefinitions,
   validateSchemaDraft04,
-} from '../../../test/cdf_schema_utils.js';
-import { testElectionReport } from './fixtures.js';
+} from '../../../test/cdf_schema_utils.ts';
+import { testElectionReport } from './fixtures.ts';
 
 const nistXsd = readFileSync(
   join(

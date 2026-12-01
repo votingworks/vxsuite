@@ -2,14 +2,14 @@ import { beforeEach, expect, test, vi } from 'vitest';
 import type React from 'react';
 import { TestLanguageCode } from '@votingworks/test-utils';
 import { assertDefined } from '@votingworks/basics';
-import { WithAltAudio } from './with_alt_audio.js';
-import { newTestContext } from '../../test/test_context.js';
-import { useAudioContext } from './audio_context.js';
-import { AudioOnly } from './audio_only.js';
-import { act, screen, waitFor } from '../../test/react_testing_library.js';
-import { useCurrentLanguage } from '../hooks/use_current_language.js';
+import { WithAltAudio } from './with_alt_audio.tsx';
+import { newTestContext } from '../../test/test_context.tsx';
+import { useAudioContext } from './audio_context.tsx';
+import { AudioOnly } from './audio_only.tsx';
+import { act, screen, waitFor } from '../../test/react_testing_library.tsx';
+import { useCurrentLanguage } from '../hooks/use_current_language.ts';
 
-vi.mock(import('./audio_only.js'), async (importActual) => ({
+vi.mock(import('./audio_only.tsx'), async (importActual) => ({
   ...(await importActual()),
   AudioOnly: vi.fn(),
 }));

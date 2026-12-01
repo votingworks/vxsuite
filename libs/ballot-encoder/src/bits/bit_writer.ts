@@ -1,8 +1,8 @@
 import { iter } from '@votingworks/basics';
-import { BitCursor } from './bit_cursor.js';
-import { type Encoding, Utf8Encoding } from './encoding.js';
-import { type Uint1, type Uint8, Uint8Size } from './types.js';
-import { makeMasks, sizeof, toUint8 } from './utils.js';
+import { BitCursor } from './bit_cursor.ts';
+import { type Encoding, Utf8Encoding } from './encoding.ts';
+import { type Uint1, type Uint8, Uint8Size } from './types.ts';
+import { makeMasks, sizeof, toUint8 } from './utils.ts';
 
 /**
  * Writes structured data into a `Uint8Array`. Data is written in little-endian

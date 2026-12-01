@@ -1,7 +1,7 @@
 import { FullScreenIconWrapper, Icons, P } from '@votingworks/ui';
 import type { PollsState } from '@votingworks/types';
-import { Screen } from '../components/layout.js';
-import { FullScreenPromptLayout } from '../components/full_screen_prompt_layout.js';
+import { Screen } from '../components/layout.tsx';
+import { FullScreenPromptLayout } from '../components/full_screen_prompt_layout.tsx';
 
 export interface PollsNotOpenScreenProps {
   isTestMode: boolean;

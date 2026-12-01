@@ -29,8 +29,8 @@ import {
   ORDERED_BMD_BALLOT_LAYOUTS,
 } from '@votingworks/ui';
 import { getPdfPageCount } from '@votingworks/image-utils/pdf';
-import type { Store } from '../store.js';
-import { getMarkScanBmdModel } from './hardware.js';
+import type { Store } from '../store.ts';
+import { getMarkScanBmdModel } from './hardware.ts';
 
 export interface RenderBallotProps {
   store: Store;

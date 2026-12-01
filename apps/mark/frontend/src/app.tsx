@@ -7,11 +7,11 @@ import {
   LowDiskSpaceWarning,
   VisualModeDisabledOverlay,
 } from '@votingworks/ui';
-import { AppRoot } from './app_root.js';
-import { type ApiClient, createApiClient, createQueryClient } from './api.js';
-import { SessionTimeLimitTracker } from './components/session_time_limit_tracker.js';
-import { ApiProvider } from './api_provider.js';
-import { MarkAppBase } from './mark_app_base.js';
+import { AppRoot } from './app_root.tsx';
+import { type ApiClient, createApiClient, createQueryClient } from './api.ts';
+import { SessionTimeLimitTracker } from './components/session_time_limit_tracker.tsx';
+import { ApiProvider } from './api_provider.tsx';
+import { MarkAppBase } from './mark_app_base.tsx';
 
 window.oncontextmenu = (e: MouseEvent): void => {
   e.preventDefault();

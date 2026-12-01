@@ -13,7 +13,7 @@ import {
   isFeatureFlagEnabled,
   isIntegrationTest,
 } from '@votingworks/utils';
-import type { Workspace } from './workspace.js';
+import type { Workspace } from './workspace.ts';
 
 // @coverage-exclude
 export function getDefaultAuth(logger: BaseLogger): {

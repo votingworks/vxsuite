@@ -8,8 +8,8 @@ import {
   type TtsEdit,
   type TtsEditKey,
 } from '@votingworks/types';
-import * as ttsStrings from './tts_strings.js';
-import type { ElectionRecord, Store } from './store.js';
+import * as ttsStrings from './tts_strings.ts';
+import type { ElectionRecord, Store } from './store.ts';
 
 test('ttsSynthesizeFromText', async () => {
   const mockSynthesizer: Mocked<SpeechSynthesizer> = {

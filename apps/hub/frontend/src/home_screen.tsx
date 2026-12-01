@@ -1,8 +1,8 @@
 import { assertDefined, throwIllegalValue } from '@votingworks/basics';
 import type React from 'react';
-import { getUser } from './api.js';
-import { ElectionsScreen } from './elections_screen.js';
-import { SupportHomeScreen } from './support/support_home_screen.js';
+import { getUser } from './api.ts';
+import { ElectionsScreen } from './elections_screen.tsx';
+import { SupportHomeScreen } from './support/support_home_screen.tsx';
 
 export function HomeScreen({
   electionsFilterText,

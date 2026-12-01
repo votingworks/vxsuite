@@ -26,22 +26,22 @@ import {
   screen,
   waitFor,
   within,
-} from '../test/react_testing_library.js';
+} from '../test/react_testing_library.tsx';
 
-import { eitherNeitherElectionDefinition } from '../test/render_in_app_context.js';
-import { buildApp } from '../test/helpers/build_app.js';
+import { eitherNeitherElectionDefinition } from '../test/render_in_app_context.tsx';
+import { buildApp } from '../test/helpers/build_app.ts';
 import {
   type ApiMock,
   createApiMock,
-} from '../test/helpers/mock_api_client.js';
+} from '../test/helpers/mock_api_client.ts';
 
 import {
   mockCastVoteRecordFileRecord,
   mockManualResultsMetadata,
   mockSavedBackupStatus,
-} from '../test/api_mock_data.js';
-import { DEFAULT_QUERY_REFETCH_INTERVAL } from './utils/globals.js';
-import { MARK_RESULTS_OFFICIAL_BUTTON_TEXT } from './components/mark_official_button.js';
+} from '../test/api_mock_data.ts';
+import { DEFAULT_QUERY_REFETCH_INTERVAL } from './utils/globals.ts';
+import { MARK_RESULTS_OFFICIAL_BUTTON_TEXT } from './components/mark_official_button.tsx';
 
 const featureFlagMock = vi.hoisted(() => {
   // eslint-disable-next-line global-require

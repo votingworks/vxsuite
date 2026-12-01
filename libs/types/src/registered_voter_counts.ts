@@ -7,7 +7,7 @@ import {
   type PrecinctId,
   type PrecinctOrSplit,
   type PrecinctSplitId,
-} from './election.js';
+} from './election.ts';
 
 /**
  * Registered voter count for a precinct or split with an optional breakdown by

@@ -114,10 +114,10 @@ import { useTheme } from 'styled-components';
 
 import { assert } from '@votingworks/basics';
 import type { UiTheme } from '@votingworks/types';
-import { styled } from './styled.js';
-import { type ScreenInfo, useScreenInfo } from './hooks/use_screen_info.js';
-import { Font, type FontProps } from './typography.js';
-import { FONT_AWESOME_INLINE_SVG_CLASS_NAME } from './fonts/font_awesome_class_names.js';
+import { styled } from './styled.ts';
+import { type ScreenInfo, useScreenInfo } from './hooks/use_screen_info.ts';
+import { Font, type FontProps } from './typography.tsx';
+import { FONT_AWESOME_INLINE_SVG_CLASS_NAME } from './fonts/font_awesome_class_names.ts';
 
 export const ICON_COLORS = [
   'neutral',

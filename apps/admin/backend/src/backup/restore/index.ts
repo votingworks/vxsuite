@@ -1,21 +1,21 @@
 import { resolve } from 'node:path';
 import { err, type Result } from '@votingworks/basics';
 import { type Logger, LogEventId } from '@votingworks/logging';
-import { copyBackupFiles } from './copy_step.js';
-import { openBackup, vetManifest } from './open_step.js';
+import { copyBackupFiles } from './copy_step.ts';
+import { openBackup, vetManifest } from './open_step.ts';
 import {
   abandonFailedRestore,
   checkWorkspaceHasSufficientSpace,
   checkWorkspaceIsRestorable,
   claimWorkspace,
   completeRestore,
-} from './prepare_step.js';
-import type { RestoreBackupOptions, RestoreError } from './types.js';
+} from './prepare_step.ts';
+import type { RestoreBackupOptions, RestoreError } from './types.ts';
 import {
   flushRestoredWorkspace,
   verifyRestoredWorkspace,
-} from './verify_step.js';
-import type { RestoreProgressEvent } from '../progress.js';
+} from './verify_step.ts';
+import type { RestoreProgressEvent } from '../progress.ts';
 
 /**
  * The status of a restore started with {@link startRestore}.

@@ -15,7 +15,7 @@ import {
 import {
   renderBmdBallotFixture,
   writeFirstBallotPageToImageFile,
-} from './bmd_ballot_fixtures.js';
+} from './bmd_ballot_fixtures.tsx';
 
 const MAX_BALLOT_IMAGE_SIZE_BYTES = 250 * 1024;
 

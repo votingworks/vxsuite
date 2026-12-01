@@ -1,6 +1,6 @@
 import type React from 'react';
-import { styled } from './styled.js';
-import { Button } from './button.js';
+import { styled } from './styled.ts';
+import { Button } from './button.tsx';
 
 export interface CheckboxButtonProps {
   label: React.ReactNode;

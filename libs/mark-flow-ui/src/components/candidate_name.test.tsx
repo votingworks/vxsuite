@@ -3,8 +3,8 @@ import type React from 'react';
 import type { Candidate, UiStringsPackage } from '@votingworks/types';
 import { hasTextAcrossElements } from '@votingworks/test-utils';
 import { BackendLanguageContextProvider } from '@votingworks/ui';
-import { render, screen } from '../../test/react_testing_library.js';
-import { CandidateName } from './candidate_name.js';
+import { render, screen } from '../../test/react_testing_library.tsx';
+import { CandidateName } from './candidate_name.tsx';
 
 const candidate: Candidate = { id: 'horse', name: 'Horse' };
 

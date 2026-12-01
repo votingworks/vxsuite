@@ -42,10 +42,10 @@ import {
   mockElectionManagerAuth,
   mockSystemAdministratorAuth,
   saveTmpFile,
-} from '../test/app.js';
-import { addMockCvrFileToStore } from '../test/mock_cvr_file.js';
-import { isMultiStationAdjudicationEnabled } from './multi_station_config.js';
-import type { ManualResultsIdentifier, ManualResultsRecord } from './types.js';
+} from '../test/app.ts';
+import { addMockCvrFileToStore } from '../test/mock_cvr_file.ts';
+import { isMultiStationAdjudicationEnabled } from './multi_station_config.ts';
+import type { ManualResultsIdentifier, ManualResultsRecord } from './types.ts';
 
 const electionGeneralDefinition = readElectionGeneralDefinition();
 const electionGeneral = electionGeneralDefinition.election;

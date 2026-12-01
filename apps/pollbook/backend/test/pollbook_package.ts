@@ -1,7 +1,7 @@
 import type { Buffer } from 'node:buffer';
 import type { MockFileTree } from '@votingworks/usb-drive';
 import { zipFile } from '@votingworks/test-utils';
-import { PollbookPackageFileName } from '../src/pollbook_package.js';
+import { PollbookPackageFileName } from '../src/pollbook_package.ts';
 
 export async function mockPollbookPackageZip(
   electionData: Buffer,

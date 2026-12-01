@@ -59,10 +59,10 @@ import {
   mockElectionManagerAuth,
   buildBallotsForElection,
   waitForTotalBallotPrintCount,
-} from '../test/app.js';
-import type { Api } from './app.js';
-import type { Workspace } from './util/workspace.js';
-import type { BallotPrintEntry } from './types.js';
+} from '../test/app.ts';
+import type { Api } from './app.ts';
+import type { Workspace } from './util/workspace.ts';
+import type { BallotPrintEntry } from './types.ts';
 
 const mockFeatureFlagger = getFeatureFlagMock();
 const PRINT_SETTLEMENT_WAIT_OPTIONS = {

@@ -11,7 +11,7 @@ import {
   IdSchema,
   type Iso8601Timestamp,
   DateWithoutTimeSchema,
-} from './generic.js';
+} from './generic.ts';
 import {
   type Offset,
   OffsetSchema,
@@ -19,11 +19,11 @@ import {
   RectSchema,
   type Size,
   SizeSchema,
-} from './geometry.js';
+} from './geometry.ts';
 import {
   type UiStringsPackage,
   UiStringsPackageSchema,
-} from './ui_string_translations.js';
+} from './ui_string_translations.ts';
 
 // Generic
 function* findDuplicateIds<T extends { id: unknown }>(

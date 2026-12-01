@@ -1,10 +1,10 @@
 import { type Result, assert, err, ok } from '@votingworks/basics';
 import { LogEventId, type Logger } from '@votingworks/logging';
 import type { UsbDrive } from '@votingworks/usb-drive';
-import type { Store } from './store.js';
-import { exportCastVoteRecordsToUsbDrive } from './export.js';
-import type { Workspace } from './util/workspace.js';
-import { getCurrentTime } from './util/get_current_time.js';
+import type { Store } from './store.ts';
+import { exportCastVoteRecordsToUsbDrive } from './export.ts';
+import type { Workspace } from './util/workspace.ts';
+import { getCurrentTime } from './util/get_current_time.ts';
 
 export type OpenPollsResult = Result<void, 'ballots-already-scanned'>;
 

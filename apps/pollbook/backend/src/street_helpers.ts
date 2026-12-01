@@ -5,7 +5,7 @@ import {
   type VoterRegistrationRequest,
 } from '@votingworks/types';
 import type { Optional } from '@votingworks/basics';
-import { isVoterNameChangeValid } from './voter_helpers.js';
+import { isVoterNameChangeValid } from './voter_helpers.ts';
 
 export function maybeGetStreetInfoForAddress(
   streetName: string,

@@ -1,18 +1,24 @@
 import { beforeEach, describe, expect, test, vi } from 'vitest';
 import React from 'react';
 import { userEvent } from '@testing-library/user-event';
-import { render, screen, within } from '../test/react_testing_library.js';
-import { Modal, ModalWidth } from './modal.js';
-import { Button } from './button.js';
-import { ReadOnLoad, type ReadOnLoadProps } from './ui_strings/read_on_load.js';
-import { UiStringsAudioContextProvider } from './ui_strings/audio_context.js';
+import { render, screen, within } from '../test/react_testing_library.tsx';
+import { Modal, ModalWidth } from './modal.tsx';
+import { Button } from './button.tsx';
+import {
+  ReadOnLoad,
+  type ReadOnLoadProps,
+} from './ui_strings/read_on_load.tsx';
+import { UiStringsAudioContextProvider } from './ui_strings/audio_context.tsx';
 import {
   type UiStringsReactQueryApi,
   createUiStringsApi,
-} from './hooks/ui_strings_api.js';
-import { FocusableAudio, type FocusableAudioProps } from './focusable_audio.js';
+} from './hooks/ui_strings_api.ts';
+import {
+  FocusableAudio,
+  type FocusableAudioProps,
+} from './focusable_audio.tsx';
 
-vi.mock(import('./ui_strings/read_on_load.js'), async (importActual) => ({
+vi.mock(import('./ui_strings/read_on_load.tsx'), async (importActual) => ({
   ...(await importActual()),
   ReadOnLoad: vi.fn(),
 }));
@@ -20,7 +26,7 @@ vi.mock(import('./ui_strings/read_on_load.js'), async (importActual) => ({
 const mockReadOnLoad = vi.mocked(ReadOnLoad);
 const MOCK_READ_ON_LOAD_TEST_ID = 'mockReadOnLoad';
 
-vi.mock(import('./focusable_audio.js'), async (importActual) => ({
+vi.mock(import('./focusable_audio.tsx'), async (importActual) => ({
   ...(await importActual()),
   FocusableAudio: vi.fn(),
 }));

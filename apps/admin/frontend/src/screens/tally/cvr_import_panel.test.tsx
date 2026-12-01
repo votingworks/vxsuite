@@ -15,22 +15,22 @@ import { deferred, err, ok, type Result, sleep } from '@votingworks/basics';
 import {
   type ApiMock,
   createApiMock,
-} from '../../../test/helpers/mock_api_client.js';
+} from '../../../test/helpers/mock_api_client.ts';
 import {
   screen,
   waitFor,
   within,
-} from '../../../test/react_testing_library.js';
-import { CvrImportPanel } from './cvr_import_panel.js';
-import { renderInAppContext } from '../../../test/render_in_app_context.js';
-import { errorMessage } from './cvr_importer.js';
+} from '../../../test/react_testing_library.tsx';
+import { CvrImportPanel } from './cvr_import_panel.tsx';
+import { renderInAppContext } from '../../../test/render_in_app_context.tsx';
+import { errorMessage } from './cvr_importer.tsx';
 import {
   electionDefinition,
   location1,
   location1Export,
   location2,
   location2Export,
-} from '../../../test/helpers/cvrs.js';
+} from '../../../test/helpers/cvrs.ts';
 
 beforeEach(() => {
   window.kiosk = mockKiosk(vi.fn);

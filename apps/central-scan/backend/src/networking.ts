@@ -11,9 +11,9 @@ import {
   type VxAdminHostMachine,
 } from '@votingworks/networking';
 import makeDebug from 'debug';
-import { getMachineConfig } from './machine_config.js';
-import type { Store } from './store.js';
-import type { NetworkConnectionInfo } from './types.js';
+import { getMachineConfig } from './machine_config.ts';
+import type { Store } from './store.ts';
+import type { NetworkConnectionInfo } from './types.ts';
 
 const debug = makeDebug('scan:networking');
 

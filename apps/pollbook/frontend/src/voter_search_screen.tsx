@@ -30,10 +30,10 @@ import type {
   VoterIdentificationMethod,
 } from '@votingworks/types';
 import { useQueryClient } from '@tanstack/react-query';
-import { usJurisdictions } from './us_states.js';
-import { Column, Form, Row, InputGroup } from './layout.js';
-import { NavScreen } from './nav_screen.js';
-import { getCheckInCounts, getScannedIdDocument, searchVoters } from './api.js';
+import { usJurisdictions } from './us_states.ts';
+import { Column, Form, Row, InputGroup } from './layout.tsx';
+import { NavScreen } from './nav_screen.tsx';
+import { getCheckInCounts, getScannedIdDocument, searchVoters } from './api.ts';
 import {
   AbsenteeModeCallout,
   AddressChange,
@@ -42,8 +42,8 @@ import {
   VoterAddress,
   VoterName,
   VoterStatusLabel,
-} from './shared_components.js';
-import { getVoterPrecinct } from './types.js';
+} from './shared_components.tsx';
+import { getVoterPrecinct } from './types.ts';
 
 const VoterTableWrapper = styled(Card)`
   overflow: hidden;

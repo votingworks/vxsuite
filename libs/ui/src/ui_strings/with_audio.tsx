@@ -1,9 +1,9 @@
 import type React from 'react';
 import type { EnumValues } from '@votingworks/basics';
-import { getDeepValue } from './get_deep_value.js';
-import { useAudioContext } from './audio_context.js';
-import { useCurrentLanguage } from '../hooks/use_current_language.js';
-import type { UiStringsReactQueryApi } from '../hooks/ui_strings_api.js';
+import { getDeepValue } from './get_deep_value.ts';
+import { useAudioContext } from './audio_context.tsx';
+import { useCurrentLanguage } from '../hooks/use_current_language.ts';
+import type { UiStringsReactQueryApi } from '../hooks/ui_strings_api.ts';
 
 export const UiStringAudioDataAttributeName = {
   I18N_KEY: 'data-i18n-key',

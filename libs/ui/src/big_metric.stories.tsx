@@ -2,7 +2,7 @@ import type { Meta } from '@storybook/react-vite' with {
   'resolution-mode': 'import',
 };
 
-import { BigMetric, type BigMetricProps } from './big_metric.js';
+import { BigMetric, type BigMetricProps } from './big_metric.tsx';
 
 const initialArgs: BigMetricProps = {
   label: 'Ballots Scanned',

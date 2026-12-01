@@ -12,10 +12,10 @@ import {
 import fileDownload from 'js-file-download';
 import { assertDefined, throwIllegalValue } from '@votingworks/basics';
 import { Column } from '@votingworks/election-definition-ui';
-import { type ElectionIdParams, routes } from './routes.js';
-import { useTitle } from './hooks/use_title.js';
-import { ElectionNavScreen, Header } from './nav_screen.js';
-import { convertMsResults } from './api.js';
+import { type ElectionIdParams, routes } from './routes.ts';
+import { useTitle } from './hooks/use_title.ts';
+import { ElectionNavScreen, Header } from './nav_screen.tsx';
+import { convertMsResults } from './api.ts';
 
 export function ConvertResultsScreen(): JSX.Element | null {
   const { electionId } = useParams<ElectionIdParams>();

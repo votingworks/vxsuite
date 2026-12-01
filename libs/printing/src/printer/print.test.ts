@@ -1,9 +1,9 @@
 import { beforeEach, expect, test, vi } from 'vitest';
 import { err, ok } from '@votingworks/basics';
-import { type ExecError, exec } from '../utils/exec.js';
-import { DEFAULT_MANAGED_PRINTER_NAME } from './configure.js';
-import { cancelAllJobs, print } from './print.js';
-import { PrintSides } from './types.js';
+import { type ExecError, exec } from '../utils/exec.ts';
+import { DEFAULT_MANAGED_PRINTER_NAME } from './configure.ts';
+import { cancelAllJobs, print } from './print.ts';
+import { PrintSides } from './types.ts';
 
 vi.mock('../utils/exec');
 

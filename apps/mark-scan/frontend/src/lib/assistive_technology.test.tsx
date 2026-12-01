@@ -3,10 +3,10 @@ import { readElectionGeneralDefinition } from '@votingworks/fixtures';
 import { userEvent } from '@testing-library/user-event';
 import { Keybinding } from '@votingworks/ui';
 import { simulateKeyPress } from '@votingworks/ui/test-utils';
-import { render, screen, waitFor } from '../../test/react_testing_library.js';
+import { render, screen, waitFor } from '../../test/react_testing_library.tsx';
 
-import { App } from '../app.js';
-import { advanceTimersAndPromises } from '../../test/helpers/timers.js';
+import { App } from '../app.tsx';
+import { advanceTimersAndPromises } from '../../test/helpers/timers.ts';
 
 import {
   contest0,
@@ -14,12 +14,12 @@ import {
   contest0candidate1,
   contest1,
   contest1candidate0,
-} from '../../test/helpers/election.js';
+} from '../../test/helpers/election.ts';
 
 import {
   type ApiMock,
   createApiMock,
-} from '../../test/helpers/mock_api_client.js';
+} from '../../test/helpers/mock_api_client.tsx';
 
 const electionGeneralDefinition = readElectionGeneralDefinition();
 const precinctId = '23';

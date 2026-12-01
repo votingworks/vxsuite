@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest';
 import { hasTextAcrossElements } from '@votingworks/test-utils';
-import { render, screen } from '../../test/react_testing_library.js';
-import { ReadinessReportHeader } from './report_header.js';
+import { render, screen } from '../../test/react_testing_library.tsx';
+import { ReadinessReportHeader } from './report_header.tsx';
 
 test('ReadinessReportHeader', () => {
   const machineType = 'VxMock';

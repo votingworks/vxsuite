@@ -9,13 +9,13 @@ import {
   throwIllegalValue,
 } from '@votingworks/basics';
 import { copyFile } from '@votingworks/fs';
-import type { AuthenticatedBackup } from '../authenticated_backup.js';
+import type { AuthenticatedBackup } from '../authenticated_backup.ts';
 import {
   BACKUP_WORKSPACE_DIR,
   type BackupManifest,
-} from '../backup_manifest.js';
-import type { RestoreProgressEvent } from '../progress.js';
-import type { RestoreError } from './types.js';
+} from '../backup_manifest.ts';
+import type { RestoreProgressEvent } from '../progress.ts';
+import type { RestoreError } from './types.ts';
 
 /**
  * How many bytes of a single file must be copied before another progress event

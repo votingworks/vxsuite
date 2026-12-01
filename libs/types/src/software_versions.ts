@@ -25,7 +25,7 @@ import {
   type YesNoContest,
   type YesNoOption,
   YesNoOptionSchema,
-} from './election.js';
+} from './election.ts';
 import {
   ballotPositionsFromGridPositions,
   flattenBallotPositions,
@@ -33,20 +33,20 @@ import {
   outsetFromOptionPosition,
   DEFAULT_OPTION_BOUNDS_FROM_TARGET_MARK_OUTSET,
   type FlatOptionPosition,
-} from './ballot_positions.js';
+} from './ballot_positions.ts';
 import {
   type Outset,
   OutsetSchema,
   type Rect,
   RectSchema,
-} from './geometry.js';
-import { pollingPlacesGenerateFromPrecincts } from './polling_places.js';
-import { decodeElectionData, safeParseElection } from './election_parsing.js';
-import { type Id, IdSchema, safeParse, safeParseJson } from './generic.js';
+} from './geometry.ts';
+import { pollingPlacesGenerateFromPrecincts } from './polling_places.ts';
+import { decodeElectionData, safeParseElection } from './election_parsing.ts';
+import { type Id, IdSchema, safeParse, safeParseJson } from './generic.ts';
 import {
   ElectionStringKey,
   type UiStringsPackage,
-} from './ui_string_translations.js';
+} from './ui_string_translations.ts';
 
 export const SoftwareVersions = ['v4.0', 'v4.1'] as const;
 export const LATEST_SOFTWARE_VERSION = 'v4.1';

@@ -9,7 +9,7 @@ import {
   type BackupManifestStruct,
   BackupManifestStructSchema,
   type ElectionMetadata,
-} from './backup_manifest.js';
+} from './backup_manifest.ts';
 
 const election: ElectionMetadata = {
   id: 'election-1',

@@ -62,18 +62,18 @@ import {
   JOB_SETTLEMENT_POLL_INTERVAL_MS,
   type MemoryPrinterHandler,
 } from '@votingworks/printing';
-import { createApp } from '../test/app_helpers.js';
-import { configureStore } from '../test/store_helpers.js';
-import type { Api } from './app.js';
-import type { ElectionState, PrintCalibration } from './index.js';
+import { createApp } from '../test/app_helpers.ts';
+import { configureStore } from '../test/store_helpers.ts';
+import type { Api } from './app.ts';
+import type { ElectionState, PrintCalibration } from './index.ts';
 import {
   isAccessibleControllerAttached,
   isPatInputAttached,
-} from './util/accessible_controller.js';
-import type { Workspace } from './util/workspace.js';
-import { getMockAudioPlayer } from './audio/player.js';
-import type { MockBarcodeClient } from './barcodes/mock_client.js';
-import { encodeBallotStyleQrCode } from '../test/barcode_helpers.js';
+} from './util/accessible_controller.ts';
+import type { Workspace } from './util/workspace.ts';
+import { getMockAudioPlayer } from './audio/player.ts';
+import type { MockBarcodeClient } from './barcodes/mock_client.ts';
+import { encodeBallotStyleQrCode } from '../test/barcode_helpers.ts';
 
 const electionGeneralDefinition =
   electionGeneralFixtures.readElectionDefinition();
@@ -90,7 +90,7 @@ vi.mock(import('@votingworks/utils'), async (importActual) => ({
   isFeatureFlagEnabled: (flag) => mockFeatureFlagger.isEnabled(flag),
 }));
 
-vi.mock(import('./util/accessible_controller.js'), async (importActual) => ({
+vi.mock(import('./util/accessible_controller.ts'), async (importActual) => ({
   ...(await importActual()),
   isAccessibleControllerAttached: vi.fn().mockResolvedValue(true),
   isPatInputAttached: vi.fn().mockResolvedValue(true),

@@ -1,4 +1,4 @@
-import type { PaperHandlerStatus } from './coders.js';
+import type { PaperHandlerStatus } from './coders.ts';
 
 export function isPaperReadyToLoad(
   paperHandlerStatus: PaperHandlerStatus

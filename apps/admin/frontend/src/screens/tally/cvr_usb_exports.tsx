@@ -8,9 +8,9 @@ import type {
   CvrFileMode,
 } from '@votingworks/admin-backend';
 
-import type { CvrImporter } from './cvr_importer.js';
-import { GAP } from './styles.js';
-import { LocationImportCard, type Status } from './location_import_card.js';
+import type { CvrImporter } from './cvr_importer.tsx';
+import { GAP } from './styles.ts';
+import { LocationImportCard, type Status } from './location_import_card.tsx';
 
 const Container = styled.div`
   display: grid;

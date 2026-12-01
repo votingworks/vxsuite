@@ -15,10 +15,10 @@ import {
   configureMachine,
   mockMachineLocked,
   mockSystemAdministratorAuth,
-} from '../test/app.js';
-import { mockDiskSpace } from '../test/backup.js';
-import { copy } from './backup/create/copy_step.js';
-import { Backup } from './backup/backup.js';
+} from '../test/app.ts';
+import { mockDiskSpace } from '../test/backup.ts';
+import { copy } from './backup/create/copy_step.ts';
+import { Backup } from './backup/backup.ts';
 
 vi.setConfig({ testTimeout: 30_000 });
 
@@ -31,14 +31,14 @@ vi.mock(
 );
 
 vi.mock(import('@votingworks/fs'), async () =>
-  (await import('../test/mock_fs.js')).mockFs()
+  (await import('../test/mock_fs.ts')).mockFs()
 );
 
 vi.mock(
-  import('./backup/create/copy_step.js'),
+  import('./backup/create/copy_step.ts'),
   async (
     importActual
-  ): Promise<typeof import('./backup/create/copy_step.js')> => {
+  ): Promise<typeof import('./backup/create/copy_step.ts')> => {
     const actual = await importActual();
     return { ...actual, copy: vi.fn(actual.copy) };
   }

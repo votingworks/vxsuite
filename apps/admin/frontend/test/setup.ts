@@ -1,12 +1,12 @@
 import { afterAll, afterEach, vi } from 'vitest';
 import '@votingworks/fixtures/vitest-setup';
 import '@votingworks/test-utils/vitest-setup';
-import { cleanup, configure } from './react_testing_library.js';
+import { cleanup, configure } from './react_testing_library.tsx';
 import {
   MockDocument,
   MockPage,
   setMockPdfNumPages,
-} from './react_pdf_mocks.js';
+} from './react_pdf_mocks.tsx';
 
 configure({ asyncUtilTimeout: 5_000, reactStrictMode: true });
 

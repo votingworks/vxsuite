@@ -11,16 +11,16 @@ import {
   UsbPartitionDevPathSchema,
   type UsbPartitionMountpoint,
   UsbPartitionMountpointSchema,
-} from '../types.js';
+} from '../types.ts';
 import type {
   UsbPlatformDrive,
   UsbPlatformPartition,
-} from '../usb_platform_types.js';
+} from '../usb_platform_types.ts';
 import {
   type FaultType,
   type SimulatedUsbDrive,
   SimulatedUsbPlatform,
-} from './simulated_usb_platform.js';
+} from './simulated_usb_platform.ts';
 
 function getSimulatedMountpoint(
   platform: SimulatedUsbPlatform

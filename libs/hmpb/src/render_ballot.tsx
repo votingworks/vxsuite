@@ -55,7 +55,7 @@ import type {
   RenderDocument,
   Renderer,
   RendererPool,
-} from './renderer.js';
+} from './renderer.tsx';
 import {
   BUBBLE_CLASS,
   BALLOT_HASH_SLOT_CLASS,
@@ -66,15 +66,15 @@ import {
   QR_CODE_SLOT_CLASS,
   WRITE_IN_OPTION_CLASS,
   BALLOT_MEASURE_OPTION_CLASS,
-} from './ballot_components.js';
-import type { Pixels, Point } from './types.js';
+} from './ballot_components.tsx';
+import type { Pixels, Point } from './types.ts';
 import {
   measureTimingMarkGrid,
   renderBallotTemplate,
   type BallotLayoutError,
   type BallotPageTemplate,
   type GridMeasurements,
-} from './render_common.js';
+} from './render_common.tsx';
 
 export function pixelsToGridHeight(
   grid: GridMeasurements,

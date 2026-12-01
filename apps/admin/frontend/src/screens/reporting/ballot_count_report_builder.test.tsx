@@ -8,17 +8,17 @@ import { userEvent } from '@testing-library/user-event';
 import {
   type ApiMock,
   createApiMock,
-} from '../../../test/helpers/mock_api_client.js';
-import { renderInAppContext } from '../../../test/render_in_app_context.js';
-import { screen, within } from '../../../test/react_testing_library.js';
+} from '../../../test/helpers/mock_api_client.ts';
+import { renderInAppContext } from '../../../test/render_in_app_context.tsx';
+import { screen, within } from '../../../test/react_testing_library.tsx';
 import {
   canonicalizeFilter,
   canonicalizeGroupBy,
-} from '../../utils/reporting.js';
+} from '../../utils/reporting.ts';
 import {
   BallotCountReportBuilder,
   TITLE,
-} from './ballot_count_report_builder.js';
+} from './ballot_count_report_builder.tsx';
 
 let apiMock: ApiMock;
 

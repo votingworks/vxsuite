@@ -6,7 +6,7 @@ import {
   CardReaderErrorTracker,
   ExternalPrinterErrorTracker,
   GRACE_PERIOD_MS,
-} from './device_error_trackers.js';
+} from './device_error_trackers.ts';
 
 let tracker: CardReaderErrorTracker;
 

@@ -1,8 +1,8 @@
 import type React from 'react';
 import { css, useTheme } from 'styled-components';
-import { styled } from './styled.js';
+import { styled } from './styled.ts';
 
-import { Button, type ButtonProps } from './button.js';
+import { Button, type ButtonProps } from './button.tsx';
 
 /** Props for {@link SegmentedButton}. */
 export interface SegmentedButtonProps<T extends SegmentedButtonOptionId> {

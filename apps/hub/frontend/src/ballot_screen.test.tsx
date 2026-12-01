@@ -11,15 +11,15 @@ import {
   createMockApiClient,
   jurisdiction,
   provideApi,
-} from '../test/api_helpers.js';
+} from '../test/api_helpers.tsx';
 import {
   electionInfoFromElection,
   generalElectionRecord,
-} from '../test/fixtures.js';
-import { render, screen, waitFor } from '../test/react_testing_library.js';
-import { withRoute } from '../test/routing_helpers.js';
-import { routes } from './routes.js';
-import { BallotScreen } from './ballot_screen.js';
+} from '../test/fixtures.ts';
+import { render, screen, waitFor } from '../test/react_testing_library.ts';
+import { withRoute } from '../test/routing_helpers.tsx';
+import { routes } from './routes.ts';
+import { BallotScreen } from './ballot_screen.tsx';
 
 const electionRecord = generalElectionRecord(jurisdiction.id);
 const electionId = electionRecord.election.id;

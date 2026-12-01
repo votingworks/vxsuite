@@ -1,10 +1,10 @@
 /* eslint-disable vx/gts-no-return-type-only-generics */
 /* eslint-disable vx/gts-jsdoc */
 import type { Logger } from '@votingworks/logging';
-import { newAudioPlayer, type AudioPlayerInterface } from '../player.js';
-import { AUDIO_DEVICE_DEFAULT_SINK } from '../../system_call/pulse_audio.js';
-import type { AudioCard } from './card.js';
-import type { NODE_ENV } from '../../globals.js';
+import { newAudioPlayer, type AudioPlayerInterface } from '../player.ts';
+import { AUDIO_DEVICE_DEFAULT_SINK } from '../../system_call/pulse_audio.ts';
+import type { AudioCard } from './card.ts';
+import type { NODE_ENV } from '../../globals.ts';
 
 export interface PlayerInterface<Sound extends string> {
   setIsScreenReaderEnabled(enabled: boolean): Promise<void>;

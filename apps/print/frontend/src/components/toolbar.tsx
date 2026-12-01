@@ -20,7 +20,7 @@ import type {
   IppPrinterStateReason,
   PrinterStatus as PrinterStatusType,
 } from '@votingworks/types';
-import { ejectUsbDrive, getDeviceStatuses, logOut } from '../api.js';
+import { ejectUsbDrive, getDeviceStatuses, logOut } from '../api.ts';
 
 export const BLOCKING_PRINTER_STATE_REASON_LABELS: Readonly<
   Record<IppPrinterStateReason, string>

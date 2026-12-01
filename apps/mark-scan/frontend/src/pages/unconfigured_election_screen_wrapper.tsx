@@ -10,7 +10,7 @@ import type {
   ElectionDefinition,
   ElectionPackageConfigurationError,
 } from '@votingworks/types';
-import { configureElectionPackageFromUsb, getUsbDriveStatus } from '../api.js';
+import { configureElectionPackageFromUsb, getUsbDriveStatus } from '../api.ts';
 
 /**
  * UnconfiguredElectionScreenWrapper wraps the shared UnconfiguredElectionScreen component

@@ -34,12 +34,12 @@ import {
   ok,
   type Result,
 } from '@votingworks/basics';
-import { styled } from './styled.js';
-import { QrCode, type QrCodeLevel } from './qrcode.js';
-import { Font, H4, H5, P } from './typography.js';
-import { VxThemeProvider } from './themes/vx_theme_provider.js';
-import { VX_DEFAULT_FONT_FAMILY_DECLARATION } from './fonts/font_family.js';
-import { Seal } from './seal.js';
+import { styled } from './styled.ts';
+import { QrCode, type QrCodeLevel } from './qrcode.tsx';
+import { Font, H4, H5, P } from './typography.tsx';
+import { VxThemeProvider } from './themes/vx_theme_provider.tsx';
+import { VX_DEFAULT_FONT_FAMILY_DECLARATION } from './fonts/font_family.ts';
+import { Seal } from './seal.tsx';
 import {
   electionStrings,
   appStrings,
@@ -47,8 +47,8 @@ import {
   CandidatePartyList,
   InEnglish,
   NumberString,
-} from './ui_strings/index.js';
-import { CAPITAL_HEIGHT_TO_FULL_FONT_HEIGHT_RATIO } from './themes/make_theme.js';
+} from './ui_strings/index.ts';
+import { CAPITAL_HEIGHT_TO_FULL_FONT_HEIGHT_RATIO } from './themes/make_theme.ts';
 
 export type MachineType = 'mark' | 'markScan';
 

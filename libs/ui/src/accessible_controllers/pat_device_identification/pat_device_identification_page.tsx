@@ -5,17 +5,17 @@ import {
   type ReactNode,
 } from 'react';
 import type { EnumValues } from '@votingworks/basics';
-import { styled } from '../../styled.js';
+import { styled } from '../../styled.ts';
 
-import { P, Font } from '../../typography.js';
-import { Icons } from '../../icons.js';
-import { Button } from '../../button.js';
+import { P, Font } from '../../typography.tsx';
+import { Icons } from '../../icons.tsx';
+import { Button } from '../../button.tsx';
 import {
   ReadOnLoad as BaseReadOnLoad,
   appStrings,
-} from '../../ui_strings/index.js';
-import { PatIntroductionStep } from './pat_introduction_step.js';
-import { IdentifyInputStep } from './identify_input_step.js';
+} from '../../ui_strings/index.ts';
+import { PatIntroductionStep } from './pat_introduction_step.tsx';
+import { IdentifyInputStep } from './identify_input_step.tsx';
 
 export const DiagnosticScreenHeader = styled.div`
   display: flex;

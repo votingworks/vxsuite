@@ -2,21 +2,21 @@ import React from 'react';
 
 import { type Optional, assertDefined } from '@votingworks/basics';
 
-import { useAudioContext } from './audio_context.js';
-import { getDeepValue } from './get_deep_value.js';
-import { type ClipParams, PlayAudioClips } from './play_audio_clips.js';
-import { useCurrentLanguage } from '../hooks/use_current_language.js';
-import { UiStringAudioDataAttributeName } from './with_audio.js';
+import { useAudioContext } from './audio_context.tsx';
+import { getDeepValue } from './get_deep_value.ts';
+import { type ClipParams, PlayAudioClips } from './play_audio_clips.tsx';
+import { useCurrentLanguage } from '../hooks/use_current_language.ts';
+import { UiStringAudioDataAttributeName } from './with_audio.tsx';
 import {
   RATE_CHANGE_FEEDBACK_STRING_KEYS,
   VOLUME_CHANGE_FEEDBACK_STRING_KEYS,
-} from './app_strings.js';
+} from './app_strings.tsx';
 import {
   AudioVolume,
   getDecreasedVolume,
   getIncreasedVolume,
-} from './audio_volume.js';
-import { PLAYBACK_RATES, type PlaybackRate } from './audio_playback_rate.js';
+} from './audio_volume.ts';
+import { PLAYBACK_RATES, type PlaybackRate } from './audio_playback_rate.ts';
 
 const EMPTY_CLIP_QUEUE: ClipParams[] = [];
 

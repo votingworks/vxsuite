@@ -70,24 +70,24 @@ import { type Printer, PrintSides } from '@votingworks/printing';
 import type { UsbDrive } from '@votingworks/usb-drive';
 import { generateId, isSystemAdministratorAuth } from '@votingworks/utils';
 import { z } from 'zod/v4';
-import { constructAuthMachineState } from '../util/auth.js';
-import { buildExporter } from '../util/exporter.js';
-import { sanitizeFilenameForUsbDrive } from '../util/filenames.js';
-import type { Workspace } from '../util/workspace.js';
+import { constructAuthMachineState } from '../util/auth.ts';
+import { buildExporter } from '../util/exporter.ts';
+import { sanitizeFilenameForUsbDrive } from '../util/filenames.ts';
+import type { Workspace } from '../util/workspace.ts';
 import {
   buildElectionPackage,
   clearElectionPackageFiles,
   getElectionPackageFilesPath,
-} from './election_package.js';
-import { createEnglishOnlyTranslator } from './english_only_translator.js';
-import { getMachineState, isElectionDefinitionEnabled } from './state.js';
-import type { ElectionDefinitionPackage } from './store.js';
+} from './election_package.ts';
+import { createEnglishOnlyTranslator } from './english_only_translator.ts';
+import { getMachineState, isElectionDefinitionEnabled } from './state.ts';
+import type { ElectionDefinitionPackage } from './store.ts';
 import {
   exportTranslations,
   importTranslations,
   type TranslationsImportError,
   type TranslationsImportWarning,
-} from './translations.js';
+} from './translations.ts';
 
 /**
  * The election package of a finalized election definition, noting whether its

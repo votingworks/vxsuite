@@ -18,15 +18,15 @@ import {
   PatDeviceContextProvider,
   useAccessibleControllerHelpTrigger,
 } from '@votingworks/ui';
-import { Ballot } from './components/ballot.js';
-import { ValidateBallotPage } from './pages/validate_ballot_page.js';
-import { BallotContext } from './contexts/ballot_context.js';
-import * as api from './api.js';
-import { PatDeviceCalibrationPageWrapper } from './pages/pat_device_calibration_page_wrapper.js';
+import { Ballot } from './components/ballot.tsx';
+import { ValidateBallotPage } from './pages/validate_ballot_page.tsx';
+import { BallotContext } from './contexts/ballot_context.ts';
+import * as api from './api.ts';
+import { PatDeviceCalibrationPageWrapper } from './pages/pat_device_calibration_page_wrapper.tsx';
 import {
   BallotReinsertionFlow,
   isBallotReinsertionState,
-} from './ballot_reinsertion_flow.js';
+} from './ballot_reinsertion_flow.tsx';
 
 export interface VoterFlowProps {
   contests: ContestsWithMsEitherNeither;

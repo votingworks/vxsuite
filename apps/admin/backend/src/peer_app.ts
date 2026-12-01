@@ -27,8 +27,8 @@ import type {
   VxAdminHostApi,
   VxAdminHostMachineConfig,
 } from '@votingworks/networking';
-import { getMachineConfig } from './machine_config.js';
-import type { Workspace } from './util/workspace.js';
+import { getMachineConfig } from './machine_config.ts';
+import type { Workspace } from './util/workspace.ts';
 import type {
   AdjudicationError,
   ElectionRecord,
@@ -38,20 +38,20 @@ import type {
   BallotAdjudicationData,
   BallotImages,
   WriteInCandidateRecord,
-} from './types.js';
-import { rootDebug } from './util/debug.js';
-import { adjudicateCvr } from './adjudication.js';
+} from './types.ts';
+import { rootDebug } from './util/debug.ts';
+import { adjudicateCvr } from './adjudication.ts';
 import {
   getBallotImageBuffer,
   getBallotImageMetadata,
-} from './util/adjudication.js';
+} from './util/adjudication.ts';
 import {
   checkCvrImportAllowed,
   finishCvrTransfer,
   NetworkCvrImportQueue,
   receiveCvrTransferUpload,
   startCvrTransfer,
-} from './network_cvr_transfer.js';
+} from './network_cvr_transfer.ts';
 
 const debug = rootDebug.extend('peer-app');
 

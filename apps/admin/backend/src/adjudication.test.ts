@@ -16,11 +16,11 @@ import { LogEventId, mockBaseLogger } from '@votingworks/logging';
 import {
   type MockCastVoteRecordFile,
   addMockCvrFileToStore,
-} from '../test/mock_cvr_file.js';
-import { Store } from './store.js';
-import { adjudicateCvr } from './adjudication.js';
-import type { AdjudicatedContestOption, WriteInRecord } from './index.js';
-import { writeTempElectionZip } from '../test/app.js';
+} from '../test/mock_cvr_file.ts';
+import { Store } from './store.ts';
+import { adjudicateCvr } from './adjudication.ts';
+import type { AdjudicatedContestOption, WriteInRecord } from './index.ts';
+import { writeTempElectionZip } from '../test/app.ts';
 
 const contestId = 'zoo-council-mammal';
 

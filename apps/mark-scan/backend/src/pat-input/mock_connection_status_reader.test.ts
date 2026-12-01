@@ -1,6 +1,6 @@
 import { beforeEach, expect, test, vi } from 'vitest';
 import { type MockBaseLogger, mockBaseLogger } from '@votingworks/logging';
-import { MockPatConnectionStatusReader } from './mock_connection_status_reader.js';
+import { MockPatConnectionStatusReader } from './mock_connection_status_reader.ts';
 
 let logger: MockBaseLogger;
 let mockReader: MockPatConnectionStatusReader;

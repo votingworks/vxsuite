@@ -7,11 +7,11 @@ import {
 import type { Id } from '@votingworks/types';
 import { CheckboxButton } from '@votingworks/ui';
 import styled from 'styled-components';
-import { MarginalMarkFlag } from './marginal_mark_flag.js';
+import { MarginalMarkFlag } from './marginal_mark_flag.tsx';
 import {
   isMarginalMarkPending,
   type MarginalMarkStatus,
-} from '../hooks/use_contest_adjudication_state.js';
+} from '../hooks/use_contest_adjudication_state.ts';
 
 const StyledCheckboxButton = styled(CheckboxButton)<{
   onlyRoundBottom?: boolean;

@@ -6,26 +6,26 @@ import type {
   ElectionDefinition,
 } from '@votingworks/types';
 import { ThemeProvider } from 'styled-components';
-import { styled } from '../styled.js';
+import { styled } from '../styled.ts';
 import {
   ContestHeading,
   ContestSection,
   WriteInGrid,
   WriteInImage,
   WriteInTextBox,
-} from './write_in_report_styles.js';
-import { LogoMark } from '../logo_mark.js';
-import { Font, P } from '../typography.js';
-import { PrintedReport, printedReportThemeFn } from './layout.js';
+} from './write_in_report_styles.ts';
+import { LogoMark } from '../logo_mark.tsx';
+import { Font, P } from '../typography.tsx';
+import { PrintedReport, printedReportThemeFn } from './layout.tsx';
 import {
   ReportElectionInfo,
   ReportHeader,
   ReportTitle,
-} from './report_header.js';
-import { ReportGeneratedMetadata } from './report_generated_metadata.js';
-import { prefixedTitle } from './utils.js';
-import type { WriteInEntry } from './precinct_scanner_write_in_image_report.js';
-import { Icons } from '../icons.js';
+} from './report_header.tsx';
+import { ReportGeneratedMetadata } from './report_generated_metadata.tsx';
+import { prefixedTitle } from './utils.ts';
+import type { WriteInEntry } from './precinct_scanner_write_in_image_report.tsx';
+import { Icons } from '../icons.tsx';
 
 const WRITE_IN_REACT_KEY_MAX_LENGTH = 64;
 

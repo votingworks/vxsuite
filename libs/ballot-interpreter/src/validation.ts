@@ -6,7 +6,7 @@ import type {
   PageInterpretation,
 } from '@votingworks/types';
 
-import type { InterpreterOptions } from './types.js';
+import type { InterpreterOptions } from './types.ts';
 
 type PageInterpretationWithMetadata =
   | InterpretedBmdPage

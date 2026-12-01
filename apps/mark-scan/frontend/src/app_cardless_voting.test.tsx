@@ -6,17 +6,17 @@ import {
 import { userEvent } from '@testing-library/user-event';
 import type { BallotStyleId, PollingPlace } from '@votingworks/types';
 import { hasTextAcrossElements } from '@votingworks/test-utils';
-import { fireEvent, render, screen } from '../test/react_testing_library.js';
+import { fireEvent, render, screen } from '../test/react_testing_library.tsx';
 
-import { App } from './app.js';
+import { App } from './app.tsx';
 
-import { presidentContest, voterContests } from '../test/helpers/election.js';
-import { withMarkup } from '../test/helpers/with_markup.js';
+import { presidentContest, voterContests } from '../test/helpers/election.ts';
+import { withMarkup } from '../test/helpers/with_markup.ts';
 import {
   type ApiMock,
   createApiMock,
-} from '../test/helpers/mock_api_client.js';
-import { getMockInterpretation } from '../test/helpers/interpretation.js';
+} from '../test/helpers/mock_api_client.tsx';
+import { getMockInterpretation } from '../test/helpers/interpretation.ts';
 
 let apiMock: ApiMock;
 

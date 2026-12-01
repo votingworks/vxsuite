@@ -1,10 +1,10 @@
 import { beforeEach, expect, test, vi } from 'vitest';
 
-import { fireEvent, render, screen } from '../test/react_testing_library.js';
+import { fireEvent, render, screen } from '../test/react_testing_library.tsx';
 import {
   DEFAULT_MIN_TOUCH_DURATION_MS,
   MinTouchDurationGuard,
-} from './min_touch_duration_guard.js';
+} from './min_touch_duration_guard.tsx';
 
 beforeEach(() => {
   vi.useFakeTimers({ shouldAdvanceTime: true });

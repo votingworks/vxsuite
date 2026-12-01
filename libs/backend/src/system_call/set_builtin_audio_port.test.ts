@@ -1,10 +1,10 @@
 import { expect, test, vi } from 'vitest';
 import { sleep } from '@votingworks/basics';
 import { LogEventId, mockLogger } from '@votingworks/logging';
-import { execFile } from '../exec.js';
-import { AudioPort, setBuiltinAudioPort } from './set_builtin_audio_port.js';
+import { execFile } from '../exec.ts';
+import { AudioPort, setBuiltinAudioPort } from './set_builtin_audio_port.ts';
 
-vi.mock(import('../exec.js'));
+vi.mock(import('../exec.ts'));
 
 vi.mock(import('@votingworks/basics'), async (importActual) => ({
   ...(await importActual()),

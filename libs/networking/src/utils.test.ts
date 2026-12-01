@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { isValidIpv4Address } from './utils.js';
+import { isValidIpv4Address } from './utils.ts';
 
 describe('isValidIpv4Address', () => {
   it('returns true for valid IPv4 addresses', () => {

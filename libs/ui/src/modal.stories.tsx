@@ -3,8 +3,8 @@ import type { Meta } from '@storybook/react-vite' with {
   'resolution-mode': 'import',
 };
 
-import { Modal as Component, type ModalProps } from './modal.js';
-import { Button } from './button.js';
+import { Modal as Component, type ModalProps } from './modal.tsx';
+import { Button } from './button.tsx';
 
 const initialProps: ModalProps = {
   title: 'Confirm Save',

@@ -2,7 +2,7 @@ import { afterEach, expect, test } from 'vitest';
 import express from 'express';
 import type { Server } from 'node:http';
 import { buildRouter, createApi, createClient } from '@votingworks/grout';
-import { listenForTest } from './listen_for_test.js';
+import { listenForTest } from './listen_for_test.ts';
 
 let server: Server | undefined;
 

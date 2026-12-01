@@ -5,16 +5,16 @@ import {
   type ApiMock,
   createApiMock,
   provideApi,
-} from '../../../test/helpers/mock_api_client.js';
+} from '../../../test/helpers/mock_api_client.tsx';
 import {
   render,
   screen,
   waitFor,
-} from '../../../test/react_testing_library.js';
+} from '../../../test/react_testing_library.tsx';
 import {
   ElectionManagerLoadPaperButton,
   type ElectionManagerLoadPaperButtonProps,
-} from './election_manager_load_paper_button.js';
+} from './election_manager_load_paper_button.tsx';
 
 let apiMock: ApiMock;
 

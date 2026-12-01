@@ -5,7 +5,7 @@ import {
   renameNoReplace,
   syncFilesystem,
 } from '@votingworks/fs';
-import type { SwapBackupOptions } from './types.js';
+import type { SwapBackupOptions } from './types.ts';
 
 /**
  * Possible expected errors that might occur during {@link swap}.

@@ -7,16 +7,16 @@ import type {
 } from '@votingworks/hub-backend';
 import { assert, sleep } from '@votingworks/basics';
 import { userEvent } from '@testing-library/user-event';
-import { downloadFile } from './utils.js';
+import { downloadFile } from './utils.ts';
 import {
   createMockApiClient,
   type MockApiClient,
   provideApi,
-} from '../test/api_helpers.js';
-import { routes } from './routes.js';
-import { Downloads } from './downloads.js';
-import { render, screen, within } from '../test/react_testing_library.js';
-import { withRoute } from '../test/routing_helpers.js';
+} from '../test/api_helpers.tsx';
+import { routes } from './routes.ts';
+import { Downloads } from './downloads.tsx';
+import { render, screen, within } from '../test/react_testing_library.ts';
+import { withRoute } from '../test/routing_helpers.tsx';
 
 vi.mock('./utils');
 const mockDownloadFile = vi.mocked(downloadFile);

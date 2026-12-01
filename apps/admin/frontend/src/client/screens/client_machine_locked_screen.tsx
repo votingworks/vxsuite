@@ -9,9 +9,9 @@ import {
   H1,
   H3,
 } from '@votingworks/ui';
-import { AppContext } from '../../contexts/app_context.js';
-import { getNetworkConnectionStatus } from '../api.js';
-import { UnconfiguredNetworkStatusIndicator } from '../components/unconfigured_network_status_indicator.js';
+import { AppContext } from '../../contexts/app_context.ts';
+import { getNetworkConnectionStatus } from '../api.ts';
+import { UnconfiguredNetworkStatusIndicator } from '../components/unconfigured_network_status_indicator.tsx';
 
 const LockedImage = styled.img`
   margin-right: auto;

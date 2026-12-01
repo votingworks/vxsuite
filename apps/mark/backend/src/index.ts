@@ -19,26 +19,26 @@ import {
   BooleanEnvironmentVariableName,
   isFeatureFlagEnabled,
 } from '@votingworks/utils';
-import * as server from './server.js';
-import { getMarkWorkspace, PORT } from './globals.js';
-import { createWorkspace, type Workspace } from './util/workspace.js';
-import { startElectricalTestingServer } from './electrical_testing/server.js';
-import { getDefaultAuth, getUserRole } from './util/auth.js';
-import { BarcodeClient } from './barcodes/index.js';
-import { MockBarcodeClient } from './barcodes/mock_client.js';
-import { newAudioPlayer } from './audio/player.js';
+import * as server from './server.ts';
+import { getMarkWorkspace, PORT } from './globals.ts';
+import { createWorkspace, type Workspace } from './util/workspace.ts';
+import { startElectricalTestingServer } from './electrical_testing/server.ts';
+import { getDefaultAuth, getUserRole } from './util/auth.ts';
+import { BarcodeClient } from './barcodes/index.ts';
+import { MockBarcodeClient } from './barcodes/mock_client.ts';
+import { newAudioPlayer } from './audio/player.ts';
 
-export type { Api } from './app.js';
+export type { Api } from './app.ts';
 export type {
   BarcodeActivationMode,
   BarcodePrintRequest,
-} from './barcodes/activation_mode.js';
+} from './barcodes/activation_mode.ts';
 export type { PrintCalibration } from '@votingworks/hmpb';
 export type {
   ElectricalTestingApi,
   BarcodeStatus,
-} from './electrical_testing/app.js';
-export * from './types.js';
+} from './electrical_testing/app.ts';
+export * from './types.ts';
 
 loadEnvVarsFromDotenvFiles();
 

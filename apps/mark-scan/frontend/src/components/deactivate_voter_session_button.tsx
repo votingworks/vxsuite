@@ -2,7 +2,7 @@ import type React from 'react';
 
 import { Button, type ButtonProps } from '@votingworks/ui';
 
-import * as api from '../api.js';
+import * as api from '../api.ts';
 
 interface Props {
   /** @default 'Deactivate Voting Session' */

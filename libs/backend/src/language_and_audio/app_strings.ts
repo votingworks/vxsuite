@@ -11,8 +11,8 @@ import {
 } from '@votingworks/types';
 
 import { assertDefined } from '@votingworks/basics';
-import type { Translator } from './translator.js';
-import { setUiString } from './utils.js';
+import type { Translator } from './translator.ts';
+import { setUiString } from './utils.ts';
 
 /**
  * Creates a package of all translated app strings for the given code machine version,

@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { reorderElement } from './utils.js';
+import { reorderElement } from './utils.ts';
 
 test('reorderElement', () => {
   expect(reorderElement([1], 0, 0)).toEqual([1]);

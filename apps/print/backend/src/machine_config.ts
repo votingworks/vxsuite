@@ -1,5 +1,5 @@
 import { DEV_MACHINE_ID } from '@votingworks/types';
-import type { MachineConfig } from './types.js';
+import type { MachineConfig } from './types.ts';
 
 /**
  * Returns the ID of the current machine and the version of the currently

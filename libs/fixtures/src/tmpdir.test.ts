@@ -11,7 +11,7 @@ import {
   makeTemporaryPath,
   setTemporaryRootDir,
   setupTemporaryRootDir,
-} from './tmpdir.js';
+} from './tmpdir.ts';
 
 afterEach(clearTemporaryRootDir);
 

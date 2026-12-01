@@ -1,2 +1,2 @@
-export * from './summary_ballots.js';
-export * from './test_decks.js';
+export * from './summary_ballots.ts';
+export * from './test_decks.ts';

@@ -1,6 +1,6 @@
 import { assert, assertDefined } from '@votingworks/basics';
-import type { Outset, Rect } from './geometry.js';
-import type { Id } from './generic.js';
+import type { Outset, Rect } from './geometry.ts';
+import type { Id } from './generic.ts';
 import type {
   ContestId,
   ContestOptionPosition,
@@ -11,7 +11,7 @@ import type {
   GridUnit,
   PartyId,
   SheetPositions,
-} from './election.js';
+} from './election.ts';
 
 /**
  * The option bounds outset to assume when a source format (e.g. CDF) doesn't

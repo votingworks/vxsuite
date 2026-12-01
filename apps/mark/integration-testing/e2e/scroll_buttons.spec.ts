@@ -15,8 +15,8 @@ import { mockCardRemoval } from '@votingworks/auth';
 import {
   forceLogOutAndResetElectionDefinition,
   logInAsElectionManager,
-} from './support/auth.js';
-import { openPolls } from './support/flows.js';
+} from './support/auth.ts';
+import { openPolls } from './support/flows.ts';
 
 const electionGeneralDefinition = readElectionGeneralDefinition();
 

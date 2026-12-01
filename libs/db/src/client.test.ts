@@ -14,8 +14,8 @@ import {
   Client,
   type DbConnectionOptions,
   type Statement,
-} from './client.js';
-import { SchemaDigestMismatchError } from './schema_digest_mismatch_error.js';
+} from './client.ts';
+import { SchemaDigestMismatchError } from './schema_digest_mismatch_error.ts';
 
 afterEach(() => {
   vi.unstubAllEnvs();

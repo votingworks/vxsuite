@@ -39,15 +39,15 @@ import {
   pageMarginsInches,
   TIMING_MARK_DIMENSIONS,
   timingMarkCounts,
-} from './ballot_components.js';
+} from './ballot_components.tsx';
 import {
   type InchDimensions,
   NO_PRINT_CALIBRATION,
   type PrintCalibration,
-} from './types.js';
-import { voteMatchesGridPosition } from './vote_matching.js';
-import { drawWriteInText } from './write_in_text.js';
-import { getRobotoBoldData } from './fonts.js';
+} from './types.ts';
+import { voteMatchesGridPosition } from './vote_matching.ts';
+import { drawWriteInText } from './write_in_text.ts';
+import { getRobotoBoldData } from './fonts.ts';
 
 // NOTE: All values used in this module are in PDF user space `pt` units.
 

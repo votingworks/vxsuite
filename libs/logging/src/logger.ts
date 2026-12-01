@@ -1,6 +1,6 @@
-import type { LogEventId, LogSource } from './log_event_enums.js';
-import type { LogLine, LoggingUserRole } from './types.js';
-import { type LogData, BaseLogger } from './base_logger.js';
+import type { LogEventId, LogSource } from './log_event_enums.ts';
+import type { LogLine, LoggingUserRole } from './types.ts';
+import { type LogData, BaseLogger } from './base_logger.ts';
 
 export class Logger extends BaseLogger {
   private readonly getCurrentRole: () => Promise<LoggingUserRole>;

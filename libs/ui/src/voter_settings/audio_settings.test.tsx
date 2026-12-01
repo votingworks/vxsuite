@@ -4,14 +4,14 @@ import { ThemeConsumer } from 'styled-components';
 import { mockUseAudioControls } from '@votingworks/test-utils';
 import { assertDefined } from '@votingworks/basics';
 import { userEvent } from '@testing-library/user-event';
-import { act, screen, waitFor } from '../../test/react_testing_library.js';
-import { AudioSettings } from './audio_settings.js';
-import { newTestContext } from '../../test/test_context.js';
-import { AudioVolume } from '../ui_strings/audio_volume.js';
+import { act, screen, waitFor } from '../../test/react_testing_library.tsx';
+import { AudioSettings } from './audio_settings.tsx';
+import { newTestContext } from '../../test/test_context.tsx';
+import { AudioVolume } from '../ui_strings/audio_volume.ts';
 
 const MOCK_TOGGLE_AUDIO_BUTTON_TEST_ID = 'mockToggleAudioButton';
 
-vi.mock(import('../ui_strings/index.js'), async (importActual) => ({
+vi.mock(import('../ui_strings/index.ts'), async (importActual) => ({
   ...(await importActual()),
   ToggleAudioButton: vi.fn(() => (
     <div data-testid={MOCK_TOGGLE_AUDIO_BUTTON_TEST_ID} />
@@ -19,7 +19,7 @@ vi.mock(import('../ui_strings/index.js'), async (importActual) => ({
 }));
 
 const mockAudioControls = mockUseAudioControls(vi.fn);
-vi.mock(import('../hooks/use_audio_controls.js'), async (importActual) => ({
+vi.mock(import('../hooks/use_audio_controls.ts'), async (importActual) => ({
   ...(await importActual()),
   useAudioControls: () => mockAudioControls,
 }));

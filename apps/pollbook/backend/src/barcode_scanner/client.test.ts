@@ -20,14 +20,14 @@ import {
   type Logger,
 } from '@votingworks/logging';
 import path from 'node:path';
-import { tryConnect } from './unix_socket.js';
+import { tryConnect } from './unix_socket.ts';
 import {
   connectToBarcodeScannerSocket,
   BarcodeScannerClient,
   UDS_CONNECTION_ATTEMPT_DELAY_MS,
   SCAN_DATA_TTL_MS,
-} from './client.js';
-import type { AamvaDocument, BarcodeScannerError } from '../types.js';
+} from './client.ts';
+import type { AamvaDocument, BarcodeScannerError } from '../types.ts';
 
 vi.mock('./unix_socket');
 

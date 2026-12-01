@@ -12,7 +12,7 @@ import type {
   CastVoteRecordAdjudicationFlags,
   CvrContestTag,
   WriteInRecord,
-} from '../types.js';
+} from '../types.ts';
 
 /**
  * Returns the number of allowed votes for the contest

@@ -2,10 +2,10 @@ import { expect, test, vi } from 'vitest';
 import type { DiskSpaceSummary } from '@votingworks/utils';
 import { userEvent } from '@testing-library/user-event';
 
-import { screen, within } from '../test/react_testing_library.js';
-import { newTestContext } from '../test/test_context.js';
-import { LowDiskSpaceWarning } from './low_disk_space_warning.js';
-import { DISK_SPACE_POLLING_INTERVAL_MS } from './system_call_api.js';
+import { screen, within } from '../test/react_testing_library.tsx';
+import { newTestContext } from '../test/test_context.tsx';
+import { LowDiskSpaceWarning } from './low_disk_space_warning.tsx';
+import { DISK_SPACE_POLLING_INTERVAL_MS } from './system_call_api.tsx';
 
 vi.useFakeTimers({ shouldAdvanceTime: true });
 

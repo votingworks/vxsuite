@@ -11,10 +11,10 @@ import {
   addCvrWithBallotImage,
   makeConfiguredWorkspace,
   mockDiskSpace,
-} from '../../../test/backup.js';
-import { prepare } from './prepare_step.js';
-import { copy } from './copy_step.js';
-import type { BackupProgressEvent } from '../progress.js';
+} from '../../../test/backup.ts';
+import { prepare } from './prepare_step.ts';
+import { copy } from './copy_step.ts';
+import type { BackupProgressEvent } from '../progress.ts';
 
 vi.setConfig({ testTimeout: 30_000 });
 

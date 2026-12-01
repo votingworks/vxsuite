@@ -1,7 +1,7 @@
 import { expect, test, vi } from 'vitest';
 import EventEmitter from 'node:events';
 import type { Readable } from 'node:stream';
-import { StreamLines } from './stream_lines.js';
+import { StreamLines } from './stream_lines.ts';
 
 test('streams lines from an input stream', () => {
   const onLine = vi.fn();

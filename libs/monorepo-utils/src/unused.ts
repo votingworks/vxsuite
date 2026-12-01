@@ -1,5 +1,5 @@
-import { findAllMonorepoDependencies } from './dependencies.js';
-import type { PnpmPackageInfo } from './types.js';
+import { findAllMonorepoDependencies } from './dependencies.ts';
+import type { PnpmPackageInfo } from './types.ts';
 
 /**
  * Finds unused packages in the monorepo.

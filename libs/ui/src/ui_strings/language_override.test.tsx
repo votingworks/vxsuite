@@ -5,10 +5,10 @@ import {
   render as renderWithoutContext,
   screen,
   waitFor,
-} from '../../test/react_testing_library.js';
-import { newTestContext } from '../../test/test_context.js';
-import { InEnglish, LanguageOverride } from './language_override.js';
-import { Button, appStrings } from '../index.js';
+} from '../../test/react_testing_library.tsx';
+import { newTestContext } from '../../test/test_context.tsx';
+import { InEnglish, LanguageOverride } from './language_override.tsx';
+import { Button, appStrings } from '../index.ts';
 
 test('LanguageOverride overrides current active language', async () => {
   const { getLanguageContext, mockApiClient, render } = newTestContext();

@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest';
 import { DateWithoutTime } from '@votingworks/basics';
 import { LanguageCode, unsafeParse } from '@votingworks/types';
-import { type ElectionInfoUpdate, ElectionInfoUpdateSchema } from './types.js';
+import { type ElectionInfoUpdate, ElectionInfoUpdateSchema } from './types.ts';
 
 const electionInfoUpdate: ElectionInfoUpdate = {
   electionId: 'election-1',

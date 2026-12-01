@@ -13,7 +13,7 @@ import {
 import {
   buildBatchManifest,
   buildCastVoteRecordReportMetadata,
-} from './build_report_metadata.js';
+} from './build_report_metadata.ts';
 
 const { election } = readElectionTwoPartyPrimaryDefinition();
 

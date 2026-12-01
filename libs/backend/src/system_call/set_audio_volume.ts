@@ -1,7 +1,7 @@
 import { LogEventId, type Logger } from '@votingworks/logging';
 import { assert, err, ok, type Result } from '@votingworks/basics';
-import { execFile } from '../exec.js';
-import type { NODE_ENV } from '../globals.js';
+import { execFile } from '../exec.ts';
+import type { NODE_ENV } from '../globals.ts';
 
 /**
  * Errors returned by {@link setAudioVolume}.

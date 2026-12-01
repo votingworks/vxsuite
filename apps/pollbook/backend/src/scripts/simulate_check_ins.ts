@@ -8,7 +8,7 @@ import {
   type Voter,
   safeParseInt,
 } from '@votingworks/types';
-import type { LocalApi } from '../app.js';
+import type { LocalApi } from '../app.ts';
 
 const api = grout.createClient<LocalApi>({
   baseUrl: 'http://localhost:3002/api',

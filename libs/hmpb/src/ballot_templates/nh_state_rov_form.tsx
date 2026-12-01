@@ -18,22 +18,22 @@ import {
 } from '@votingworks/types';
 import { format } from '@votingworks/utils';
 import { CandidatePartyList, SignatureLine, SignatureX } from '@votingworks/ui';
-import { styled } from '../styled.js';
-import type { RenderDocument, Renderer } from '../renderer.js';
-import { BaseStyles } from '../base_styles.js';
+import { styled } from '../styled.ts';
+import type { RenderDocument, Renderer } from '../renderer.tsx';
+import { BaseStyles } from '../base_styles.tsx';
 import {
   Colors,
   Page,
   PAGE_CLASS,
   pageMarginsInches,
   SvgImage,
-} from '../ballot_components.js';
+} from '../ballot_components.tsx';
 import {
   type ColorTint,
   colorTintForParty,
   ColorTints,
-} from './nh_state_primary_ballot_template.js';
-import { voteForText } from './nh_state_ballot_components.js';
+} from './nh_state_primary_ballot_template.tsx';
+import { voteForText } from './nh_state_ballot_components.tsx';
 
 const CONTEST_BOX_CLASS = 'rov-contest';
 

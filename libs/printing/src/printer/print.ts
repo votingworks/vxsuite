@@ -1,9 +1,9 @@
 import { type Result, assert, err, ok } from '@votingworks/basics';
 import { type PrintJobId, safeParseInt } from '@votingworks/types';
-import { rootDebug } from '../utils/debug.js';
-import { type PrintProps, PrintSides } from './types.js';
-import { DEFAULT_MANAGED_PRINTER_NAME } from './configure.js';
-import { type ExecError, exec } from '../utils/exec.js';
+import { rootDebug } from '../utils/debug.ts';
+import { type PrintProps, PrintSides } from './types.ts';
+import { DEFAULT_MANAGED_PRINTER_NAME } from './configure.ts';
+import { type ExecError, exec } from '../utils/exec.ts';
 
 const debug = rootDebug.extend('status');
 

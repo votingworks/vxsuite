@@ -1,8 +1,8 @@
 import type * as vitest from 'vitest';
 import { within } from '@testing-library/react';
 import { assertDefined } from '@votingworks/basics';
-import type { VxScreen } from '../themes/render_with_themes.js';
-import type { DiagnosticSectionTitle } from './types.js';
+import type { VxScreen } from '../themes/render_with_themes.tsx';
+import type { DiagnosticSectionTitle } from './types.ts';
 
 function expectTextInSection(
   expect: typeof vitest.expect,

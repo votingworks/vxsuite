@@ -6,7 +6,7 @@ import {
   percentChange,
   printBenchmarkResults,
   runBenchmark,
-} from './benchmarking.js';
+} from './benchmarking.ts';
 
 afterEach(() => {
   vi.restoreAllMocks();

@@ -1,7 +1,7 @@
 import React from 'react';
 import { useLocation } from 'react-router-dom';
-import { styled } from '../styled.js';
-import { useAudioContext } from './audio_context.js';
+import { styled } from '../styled.ts';
+import { useAudioContext } from './audio_context.tsx';
 
 const Container = styled.div``;
 

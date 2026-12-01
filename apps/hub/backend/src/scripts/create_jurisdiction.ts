@@ -6,9 +6,9 @@ import { assertDefined } from '@votingworks/basics';
 import { safeParse, SoftwareVersionSchema } from '@votingworks/types';
 import { StateCodeSchema } from '@votingworks/election-definition-backend';
 import { generateId } from '@votingworks/utils';
-import { createWorkspace } from '../workspace.js';
-import { WORKSPACE } from '../globals.js';
-import type { Jurisdiction } from '../types.js';
+import { createWorkspace } from '../workspace.ts';
+import { WORKSPACE } from '../globals.ts';
+import type { Jurisdiction } from '../types.ts';
 
 const USAGE = `Usage: pnpm create-jurisdiction --organizationId=<organizationId> --stateCode=<stateCode> --softwareVersion=<softwareVersion> "<name>"`;
 

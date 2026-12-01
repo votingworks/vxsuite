@@ -1,9 +1,9 @@
-import { Keybinding } from './keybindings.js';
+import { Keybinding } from './keybindings.ts';
 import {
   PageNavigationButtonId,
   advanceElementFocus,
   triggerPageNavigationButton,
-} from './accessible_controllers/index.js';
+} from './accessible_controllers/index.ts';
 
 /**
  * Prevents the default browser scroll behavior for the arrow keys, since we're

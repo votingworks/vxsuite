@@ -5,25 +5,25 @@ import {
   DEFAULT_AUDIO_ENABLED_STATE,
   UiStringsAudioContextProvider,
   useAudioContext,
-} from './audio_context.js';
-import { createUiStringsApi } from '../hooks/ui_strings_api.js';
-import { renderHook } from '../../test/react_testing_library.js';
+} from './audio_context.tsx';
+import { createUiStringsApi } from '../hooks/ui_strings_api.ts';
+import { renderHook } from '../../test/react_testing_library.tsx';
 import {
   AudioVolume,
   DEFAULT_AUDIO_VOLUME,
   getAudioGainRatio,
-} from './audio_volume.js';
+} from './audio_volume.ts';
 import {
   DEFAULT_PLAYBACK_RATE,
   PLAYBACK_RATES,
   PlaybackRate,
-} from './audio_playback_rate.js';
-import { newTestContext } from '../../test/test_context.js';
+} from './audio_playback_rate.ts';
+import { newTestContext } from '../../test/test_context.tsx';
 
 let setMockHeadphonesPluggedIn: (isPluggedIn: boolean) => void;
 
 vi.mock(
-  import('../hooks/use_headphones_plugged_in.js'),
+  import('../hooks/use_headphones_plugged_in.ts'),
   async (importActual) => ({
     ...(await importActual()),
     useHeadphonesPluggedIn() {

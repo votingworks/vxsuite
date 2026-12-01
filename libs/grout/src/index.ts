@@ -1,3 +1,3 @@
-export * from './client.js';
-export * from './server.js';
-export * from './serialization.js';
+export * from './client.ts';
+export * from './server.ts';
+export * from './serialization.ts';

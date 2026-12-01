@@ -9,22 +9,22 @@ import {
   getPartyAbbreviationByPartyId,
 } from '@votingworks/types';
 import styled from 'styled-components';
-import { AppContext } from '../../contexts/app_context.js';
-import { NavigationScreen } from '../../components/navigation_screen.js';
+import { AppContext } from '../../contexts/app_context.ts';
+import { NavigationScreen } from '../../components/navigation_screen.tsx';
 import {
   ExportActions,
   reportParentRoutes,
   ReportScreenContainer,
   ReportWarning,
-} from '../../components/reporting/shared.js';
-import { PdfViewer } from '../../components/reporting/pdf_viewer.js';
-import { PrintButton } from '../../components/print_button.js';
-import { ExportFileButton } from '../../components/reporting/export_file_button.js';
+} from '../../components/reporting/shared.tsx';
+import { PdfViewer } from '../../components/reporting/pdf_viewer.tsx';
+import { PrintButton } from '../../components/print_button.tsx';
+import { ExportFileButton } from '../../components/reporting/export_file_button.tsx';
 import {
   exportWriteInImageReportPdf,
   getWriteInImageReportPreview,
   printWriteInImageReport,
-} from '../../api.js';
+} from '../../api.ts';
 
 export const TITLE = 'Single Contest Write-In Image Report';
 

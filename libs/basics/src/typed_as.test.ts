@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { typedAs } from './typed_as.js';
+import { typedAs } from './typed_as.ts';
 
 test('typedAs', () => {
   interface SomeType {

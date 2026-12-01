@@ -27,12 +27,12 @@ import {
   users,
   nonVxUser,
   nhJurisdiction,
-} from '../test/mocks.js';
+} from '../test/mocks.ts';
 import {
   exportElectionPackage,
   getExportedFile,
   testSetupHelpers,
-} from '../test/helpers.js';
+} from '../test/helpers.ts';
 
 const nhUser = nonVxUser;
 const signatureSvg = readFileSync('./test/mockSignature.svg').toString();

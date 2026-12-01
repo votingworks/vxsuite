@@ -18,7 +18,7 @@ import {
   streamBallotPositions,
   streamCandidateOrderings,
   type ElectionPackageZip,
-} from '../election_package/election_package_io.js';
+} from '../election_package/election_package_io.ts';
 
 /** Store interface for bubble ballot positions. */
 export class BallotPositionsStore {

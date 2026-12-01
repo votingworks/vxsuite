@@ -8,10 +8,10 @@ import {
   createApiMock,
   provideApi,
   statusNoPaper,
-} from '../../test/helpers/mock_api_client.js';
-import { render } from '../../test/react_testing_library.js';
-import { CastVoteRecordSyncRequiredScreen } from './cast_vote_record_sync_required_screen.js';
-import type { ApiClient } from '../api.js';
+} from '../../test/helpers/mock_api_client.tsx';
+import { render } from '../../test/react_testing_library.tsx';
+import { CastVoteRecordSyncRequiredScreen } from './cast_vote_record_sync_required_screen.tsx';
+import type { ApiClient } from '../api.ts';
 
 let apiMock: ApiMock;
 

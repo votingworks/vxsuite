@@ -7,13 +7,13 @@ import {
   DEFAULT_SYSTEM_SETTINGS,
   type PrinterStatus,
 } from '@votingworks/types';
-import { act, render, screen } from '../../test/react_testing_library.js';
+import { act, render, screen } from '../../test/react_testing_library.tsx';
 import {
   type ApiMock,
   ApiMockProvider,
   createApiMock,
-} from '../../test/mock_api_client.js';
-import { TestDeckScreen } from './test_deck_screen.js';
+} from '../../test/mock_api_client.tsx';
+import { TestDeckScreen } from './test_deck_screen.tsx';
 
 const electionDefinition =
   electionFamousNames2021Fixtures.readElectionDefinition();

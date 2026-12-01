@@ -2,12 +2,12 @@ import { extractErrorMessage } from '@votingworks/basics';
 import { LogEventId, type Logger } from '@votingworks/logging';
 
 import { startCpuMetricsLogging } from '@votingworks/backend';
-import { PORT } from '../globals.js';
-import { buildApp } from './app.js';
-import { runPrintAndScanTask } from './tasks/print_and_scan_task.js';
-import type { ServerContext } from './context.js';
-import { runCardReadAndUsbDriveWriteTask } from './tasks/card_read_and_usb_drive_write_task.js';
-import { type AudioPlayer, newAudioPlayer } from '../audio/audio.js';
+import { PORT } from '../globals.ts';
+import { buildApp } from './app.ts';
+import { runPrintAndScanTask } from './tasks/print_and_scan_task.ts';
+import type { ServerContext } from './context.ts';
+import { runCardReadAndUsbDriveWriteTask } from './tasks/card_read_and_usb_drive_write_task.ts';
+import { type AudioPlayer, newAudioPlayer } from '../audio/audio.ts';
 
 export async function startElectricalTestingServer(
   context: ServerContext

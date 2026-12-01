@@ -1,12 +1,12 @@
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { userEvent } from '@testing-library/user-event';
-import { screen, within, act } from '../../test/react_testing_library.js';
-import { renderInAppContext } from '../../test/render_in_app_context.js';
+import { screen, within, act } from '../../test/react_testing_library.tsx';
+import { renderInAppContext } from '../../test/render_in_app_context.tsx';
 import {
   type ApiMock,
   createApiMock,
-} from '../../test/helpers/mock_api_client.js';
-import { PrintButton } from './print_button.js';
+} from '../../test/helpers/mock_api_client.ts';
+import { PrintButton } from './print_button.tsx';
 
 vi.useFakeTimers({
   shouldAdvanceTime: true,

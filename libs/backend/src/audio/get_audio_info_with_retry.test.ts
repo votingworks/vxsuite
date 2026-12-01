@@ -1,7 +1,7 @@
 import { expect, test, vi } from 'vitest';
 import { LogEventId, mockLogger } from '@votingworks/logging';
-import { getAudioInfoWithRetry } from './get_audio_info_with_retry.js';
-import * as audio from '../system_call/get_audio_info.js';
+import { getAudioInfoWithRetry } from './get_audio_info_with_retry.ts';
+import * as audio from '../system_call/get_audio_info.ts';
 
 vi.mock('../system_call/get_audio_info');
 

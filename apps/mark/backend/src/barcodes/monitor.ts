@@ -9,8 +9,8 @@ import util from 'node:util';
 import { parentPort } from 'node:worker_threads';
 import { sleep, type EnumValues } from '@votingworks/basics';
 import { BaseLogger, LogEventId, LogSource } from '@votingworks/logging';
-import type { ScanEvent } from './types.js';
-import { decodeHidPosScanReport } from './hid_pos.js';
+import type { ScanEvent } from './types.ts';
+import { decodeHidPosScanReport } from './hid_pos.ts';
 
 // Inline udev monitor to avoid importing @votingworks/backend, which
 // transitively loads pcsclite (smart card library) and canvas — both of which

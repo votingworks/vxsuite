@@ -14,7 +14,7 @@ import {
   safeParseJson,
   type SheetOf,
 } from '@votingworks/types';
-import type { CastVoteRecordFileSource } from './file_source.js';
+import type { CastVoteRecordFileSource } from './file_source.ts';
 
 /**
  * A file referenced by a cast vote record report

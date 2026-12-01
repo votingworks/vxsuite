@@ -9,9 +9,9 @@ import Select, {
 } from 'react-select';
 import { useTheme } from 'styled-components';
 import type React from 'react';
-import { styled } from './styled.js';
-import { Button, buttonStyles, type StyledButtonProps } from './button.js';
-import { Icons } from './icons.js';
+import { styled } from './styled.ts';
+import { Button, buttonStyles, type StyledButtonProps } from './button.tsx';
+import { Icons } from './icons.tsx';
 
 // The react-select DropdownIndicator component toggles the menu from its own
 // mousedown/touchend handlers, so this has to be a plain button rather than our

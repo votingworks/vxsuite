@@ -35,16 +35,16 @@ import { type BaseLogger, mockBaseLogger } from '@votingworks/logging';
 import {
   tabulateCastVoteRecords,
   tabulateElectionResults,
-} from './full_results.js';
-import { Store } from '../store.js';
-import { importCastVoteRecords } from '../cast_vote_records.js';
+} from './full_results.ts';
+import { Store } from '../store.ts';
+import { importCastVoteRecords } from '../cast_vote_records.ts';
 import {
   type MockCastVoteRecordFile,
   addMockCvrFileToStore,
-} from '../../test/mock_cvr_file.js';
-import { adjudicateCvr } from '../adjudication.js';
-import type { AdjudicatedContestOption, WriteInRecord } from '../types.js';
-import { writeTempElectionZip } from '../../test/app.js';
+} from '../../test/mock_cvr_file.ts';
+import { adjudicateCvr } from '../adjudication.ts';
+import type { AdjudicatedContestOption, WriteInRecord } from '../types.ts';
+import { writeTempElectionZip } from '../../test/app.ts';
 
 const GROUP_KEY = getGroupKey({}, {});
 

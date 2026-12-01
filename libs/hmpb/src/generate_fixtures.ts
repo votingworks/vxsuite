@@ -8,7 +8,7 @@ import { dirname } from 'node:path';
 import {
   type AllBubbleBallotFixtures,
   allBubbleBallotFixtures,
-} from './all_bubble_ballot_fixtures.js';
+} from './all_bubble_ballot_fixtures.ts';
 import {
   calibrationSheetFixtures,
   miClosedPrimaryElectionFixtures,
@@ -22,11 +22,11 @@ import {
   vxFamousNamesFixtures,
   vxGeneralElectionFixtures,
   vxPrimaryElectionFixtures,
-} from './ballot_fixtures.js';
-import { createPlaywrightRendererPool } from './playwright_renderer.js';
-import type { Renderer, RendererPool } from './renderer.js';
-import type { TimingMarkPaperType } from './timing_mark_paper/template.js';
-import type { ScratchDir } from './render_ballot.js';
+} from './ballot_fixtures.ts';
+import { createPlaywrightRendererPool } from './playwright_renderer.tsx';
+import type { Renderer, RendererPool } from './renderer.tsx';
+import type { TimingMarkPaperType } from './timing_mark_paper/template.tsx';
+import type { ScratchDir } from './render_ballot.tsx';
 
 async function generateAllBubbleBallotFixtures(
   fixtures: AllBubbleBallotFixtures,

@@ -1,7 +1,7 @@
-import { App } from '../../src/app.js';
-import { createQueryClient } from '../../src/api.js';
-import { renderRootElement } from '../render_in_app_context.js';
-import type { ApiMock } from './mock_api_client.js';
+import { App } from '../../src/app.tsx';
+import { createQueryClient } from '../../src/api.ts';
+import { renderRootElement } from '../render_in_app_context.tsx';
+import type { ApiMock } from './mock_api_client.ts';
 
 // eslint-disable-next-line @typescript-eslint/explicit-module-boundary-types
 export function buildApp(apiMock: ApiMock) {

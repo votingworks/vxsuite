@@ -1,8 +1,8 @@
 import { expect, test } from 'vitest';
 import { readElectionGeneral } from '@votingworks/fixtures';
 import type { Admin, BallotStyleGroupId } from '@votingworks/types';
-import { assertIsBackendFilter, convertFrontendFilter } from './filters.js';
-import type { ScannerBatch } from '../types.js';
+import { assertIsBackendFilter, convertFrontendFilter } from './filters.ts';
+import type { ScannerBatch } from '../types.ts';
 
 const electionGeneral = readElectionGeneral();
 

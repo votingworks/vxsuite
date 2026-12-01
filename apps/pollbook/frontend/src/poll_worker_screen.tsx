@@ -26,10 +26,10 @@ import type {
 import {
   createEmptySearchParams,
   VoterSearchScreen,
-} from './voter_search_screen.js';
-import { VoterConfirmScreen } from './voter_confirm_screen.js';
-import { NavScreen, NoNavScreen, pollWorkerRoutes } from './nav_screen.js';
-import { Column, Row } from './layout.js';
+} from './voter_search_screen.tsx';
+import { VoterConfirmScreen } from './voter_confirm_screen.tsx';
+import { NavScreen, NoNavScreen, pollWorkerRoutes } from './nav_screen.tsx';
+import { Column, Row } from './layout.tsx';
 import {
   getDeviceStatuses,
   getIsAbsenteeMode,
@@ -37,10 +37,10 @@ import {
   getPollbookConfigurationInformation,
   getElection,
   checkInVoter,
-} from './api.js';
-import { AbsenteeModeCallout, VoterName } from './shared_components.js';
-import { useAutomaticFlowReset } from './use_automatic_flow_reset.js';
-import { SelectPartyScreen } from './select_party_screen.js';
+} from './api.ts';
+import { AbsenteeModeCallout, VoterName } from './shared_components.tsx';
+import { useAutomaticFlowReset } from './use_automatic_flow_reset.ts';
+import { SelectPartyScreen } from './select_party_screen.tsx';
 
 type CheckInFlowState =
   | { step: 'search'; search: VoterSearchParams }

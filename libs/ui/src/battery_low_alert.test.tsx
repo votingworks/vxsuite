@@ -1,9 +1,9 @@
 import { expect, test, vi } from 'vitest';
 import { userEvent } from '@testing-library/user-event';
-import { screen, within } from '../test/react_testing_library.js';
-import { newTestContext } from '../test/test_context.js';
-import { BatteryLowAlert } from './battery_low_alert.js';
-import { BATTERY_POLLING_INTERVAL_GROUT } from './index.js';
+import { screen, within } from '../test/react_testing_library.tsx';
+import { newTestContext } from '../test/test_context.tsx';
+import { BatteryLowAlert } from './battery_low_alert.tsx';
+import { BATTERY_POLLING_INTERVAL_GROUT } from './index.ts';
 
 vi.useFakeTimers({
   shouldAdvanceTime: true,

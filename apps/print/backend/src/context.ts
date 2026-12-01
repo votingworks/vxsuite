@@ -2,7 +2,7 @@ import type { DippedSmartCardAuthApi } from '@votingworks/auth';
 import type { Logger } from '@votingworks/logging';
 import type { UsbDrive } from '@votingworks/usb-drive';
 import type { Printer } from '@votingworks/printing';
-import type { Workspace } from './util/workspace.js';
+import type { Workspace } from './util/workspace.ts';
 
 export interface AppContext {
   auth: DippedSmartCardAuthApi;

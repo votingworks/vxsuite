@@ -6,12 +6,12 @@ import { ServerStyleSheet, ThemeConsumer } from 'styled-components';
 import type { UiTheme } from '@votingworks/types';
 import { act, render } from '@testing-library/react';
 
-import { type AppBaseProps, AppBase as OriginalAppBase } from './app_base.js';
-import { makeTheme } from './themes/make_theme.js';
+import { type AppBaseProps, AppBase as OriginalAppBase } from './app_base.tsx';
+import { makeTheme } from './themes/make_theme.ts';
 import {
   VoterSettingsManagerContext,
   type VoterSettingsManagerContextInterface,
-} from './voter_settings_manager_context.js';
+} from './voter_settings_manager_context.tsx';
 
 function AppBase(props: AppBaseProps) {
   return <OriginalAppBase {...props} disableFontsForTests />;

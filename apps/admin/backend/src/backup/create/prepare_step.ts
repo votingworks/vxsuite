@@ -13,10 +13,10 @@ import {
 import { getDiskSpaceSummaries } from '@votingworks/backend';
 import { exchangePaths } from '@votingworks/fs';
 import type { Id } from '@votingworks/types';
-import { Store } from '../../store.js';
-import { checkWorkspaceIsHostMode } from '../host_mode.js';
-import type { PrepareBackupOptions } from './types.js';
-import { BackupStagingArea } from '../staging_area.js';
+import { Store } from '../../store.ts';
+import { checkWorkspaceIsHostMode } from '../host_mode.ts';
+import type { PrepareBackupOptions } from './types.ts';
+import { BackupStagingArea } from '../staging_area.ts';
 
 const DEFAULT_MIN_AVAILABLE_STORAGE_BYTES = 50_000_000; // 50 MB
 

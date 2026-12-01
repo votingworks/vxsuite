@@ -24,12 +24,12 @@ import type {
   DiagnosticType,
 } from '@votingworks/types';
 import { join } from 'node:path';
-import type { BallotPrintEntry, BallotMode } from './types.js';
+import type { BallotPrintEntry, BallotMode } from './types.ts';
 import {
   addBallotsPropsToPrintCountRow,
   getLanguageForBallotStyle,
-} from './util/ballot_styles.js';
-import { sortBallotPrintCounts } from './util/sort.js';
+} from './util/ballot_styles.ts';
+import { sortBallotPrintCounts } from './util/sort.ts';
 
 export type BallotPrintCountRow = Omit<
   BallotPrintCount,

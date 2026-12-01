@@ -1,10 +1,10 @@
 import { format } from '@votingworks/utils';
 import type { Election } from '@votingworks/types';
 import type React from 'react';
-import { styled } from '../styled.js';
-import { Font } from '../typography.js';
-import { Icons } from '../icons.js';
-import { Box } from './layout.js';
+import { styled } from '../styled.ts';
+import { Font } from '../typography.tsx';
+import { Icons } from '../icons.tsx';
+import { Box } from './layout.tsx';
 
 export const ReportHeader = styled.div`
   p {

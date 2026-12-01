@@ -4,9 +4,9 @@ import { assert } from '@votingworks/basics';
 import type { UseMutationResult } from '@tanstack/react-query';
 import type { ExportDataResult } from '@votingworks/admin-backend';
 import type { Election } from '@votingworks/types';
-import { AppContext } from '../../contexts/app_context.js';
-import { getCastVoteRecordFileMode } from '../../api.js';
-import { SaveBackendFileModal } from '../save_backend_file_modal.js';
+import { AppContext } from '../../contexts/app_context.ts';
+import { getCastVoteRecordFileMode } from '../../api.ts';
+import { SaveBackendFileModal } from '../save_backend_file_modal.tsx';
 
 export function ExportFileButton<T extends { [key: string]: unknown }>({
   buttonText,

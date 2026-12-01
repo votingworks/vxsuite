@@ -1,9 +1,9 @@
 import { expect, test, vi } from 'vitest';
 import type { Tabulation } from '@votingworks/types';
 import { userEvent } from '@testing-library/user-event';
-import { GroupByEditor } from './group_by_editor.js';
-import { screen } from '../../../test/react_testing_library.js';
-import { renderInAppContext } from '../../../test/render_in_app_context.js';
+import { GroupByEditor } from './group_by_editor.tsx';
+import { screen } from '../../../test/react_testing_library.tsx';
+import { renderInAppContext } from '../../../test/render_in_app_context.tsx';
 
 test('GroupByEditor', async () => {
   const setGroupBy = vi.fn();

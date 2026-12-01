@@ -26,23 +26,23 @@ import {
 import { assert, assertDefined, throwIllegalValue } from '@votingworks/basics';
 import { generateId } from '@votingworks/utils';
 
-import { InputWithAudio } from './ballot_audio/input_with_audio.js';
-import { useElectionDefinitionApi } from './election_definition_context.js';
+import { InputWithAudio } from './ballot_audio/input_with_audio.tsx';
+import { useElectionDefinitionApi } from './election_definition_context.tsx';
 import {
   FormBody,
   FormErrorContainer,
   FormFixed,
   FormFooter,
   FormTitle,
-} from './form_fixed.js';
-import { Column, FieldName, InputGroup, Row } from './layout.js';
+} from './form_fixed.tsx';
+import { Column, FieldName, InputGroup, Row } from './layout.tsx';
 import type {
   ListDetailAudioParams,
   ListDetailRoutes,
-} from './list_detail_routes.js';
-import { SealImageInput } from './seal_image_input.js';
-import { SignatureImageInput } from './signature_image_input.js';
-import { replaceAtIndex } from './utils.js';
+} from './list_detail_routes.ts';
+import { SealImageInput } from './seal_image_input.tsx';
+import { SignatureImageInput } from './signature_image_input.tsx';
+import { replaceAtIndex } from './utils.ts';
 
 function createBlankPrecinct(): Precinct {
   return {

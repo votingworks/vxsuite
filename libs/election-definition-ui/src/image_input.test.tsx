@@ -6,15 +6,15 @@ import {
   render,
   screen,
   waitFor,
-} from '../test/react_testing_library.js';
-import { createMockApiClient } from '../test/api_helpers.js';
-import { createElectionDefinitionApi } from './api.js';
-import { ElectionDefinitionContextProvider } from './election_definition_context.js';
-import { ImageInput } from './image_input.js';
+} from '../test/react_testing_library.ts';
+import { createMockApiClient } from '../test/api_helpers.tsx';
+import { createElectionDefinitionApi } from './api.ts';
+import { ElectionDefinitionContextProvider } from './election_definition_context.tsx';
+import { ImageInput } from './image_input.tsx';
 import {
   normalizeImageToSvg,
   type NormalizeParams,
-} from './image_normalization.js';
+} from './image_normalization.ts';
 
 vi.mock('./image_normalization', { spy: true });
 

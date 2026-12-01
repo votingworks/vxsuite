@@ -1,19 +1,19 @@
 import { beforeEach, describe, expect, test } from 'vitest';
 import type { UiStringsPackage } from '@votingworks/types';
-import { H1 } from '../index.js';
+import { H1 } from '../index.ts';
 import {
   act,
   render as renderWithoutContext,
   screen,
   waitFor,
-} from '../../test/react_testing_library.js';
+} from '../../test/react_testing_library.tsx';
 import {
   TEST_UI_STRING_TRANSLATIONS,
   testUiStrings,
-} from '../../test/test_ui_strings.js';
-import { newTestContext } from '../../test/test_context.js';
-import { UiRichTextString, UiString } from './ui_string.js';
-import { UiStringAudioDataAttributeName } from './with_audio.js';
+} from '../../test/test_ui_strings.tsx';
+import { newTestContext } from '../../test/test_context.tsx';
+import { UiRichTextString, UiString } from './ui_string.tsx';
+import { UiStringAudioDataAttributeName } from './with_audio.tsx';
 
 describe('UiString', () => {
   const { getLanguageContext, mockApiClient, render } = newTestContext();

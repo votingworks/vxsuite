@@ -10,8 +10,8 @@ import {
   ReadOnLoad as ReadOnLoadBase,
   Screen,
 } from '@votingworks/ui';
-import { ButtonFooter } from './button_footer.js';
-import { VoterScreen } from './voter_screen.js';
+import { ButtonFooter } from './button_footer.tsx';
+import { VoterScreen } from './voter_screen.tsx';
 
 export interface CenteredPageLayoutProps {
   buttons?: React.ReactNode;

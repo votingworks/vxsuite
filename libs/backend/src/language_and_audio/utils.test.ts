@@ -9,7 +9,7 @@ import {
   prepareTextForSpeechSynthesis,
   setUiString,
   setUiStringAudioIds,
-} from './utils.js';
+} from './utils.ts';
 
 test.each<{
   languageCode: LanguageCode;

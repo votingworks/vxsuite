@@ -1,9 +1,9 @@
 import { type BatchInfo, Tabulation } from '@votingworks/types';
 import { formatFullDateTimeZone } from '@votingworks/utils';
 import { DateTime } from 'luxon';
-import { styled } from '../styled.js';
-import { TD, TH } from '../table.js';
-import { ReportTable } from './layout.js';
+import { styled } from '../styled.ts';
+import { TD, TH } from '../table.tsx';
+import { ReportTable } from './layout.tsx';
 
 const Container = styled.div`
   margin-top: 1.5em;

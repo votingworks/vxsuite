@@ -5,9 +5,9 @@ import {
   DEFAULT_SYSTEM_SETTINGS,
 } from '@votingworks/types';
 import { readElectionGeneralDefinition } from '@votingworks/fixtures';
-import { ClientStore, type HostConnection } from './client_store.js';
-import { ClientConnectionStatus, type ElectionRecord } from './types.js';
-import type { PeerApi } from './peer_app.js';
+import { ClientStore, type HostConnection } from './client_store.ts';
+import { ClientConnectionStatus, type ElectionRecord } from './types.ts';
+import type { PeerApi } from './peer_app.ts';
 
 function createMockPeerApiClient(): grout.Client<PeerApi> {
   // Not calling any API methods in these tests, just storing the reference

@@ -13,9 +13,9 @@ import {
   buildTestEnvironment,
   configureMachine,
   mockElectionManagerAuth,
-} from '../test/app.js';
-import { mockFileName, parseCsv } from '../test/csv.js';
-import type { Api } from './app.js';
+} from '../test/app.ts';
+import { mockFileName, parseCsv } from '../test/csv.ts';
+import type { Api } from './app.ts';
 
 // enable us to use modified fixtures that don't pass authentication
 const featureFlagMock = getFeatureFlagMock();

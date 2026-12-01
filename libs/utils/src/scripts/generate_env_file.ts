@@ -5,7 +5,7 @@ import yargs from 'yargs';
 import {
   BooleanEnvironmentVariableName,
   getBooleanEnvVarConfig,
-} from '../environment_variable.js';
+} from '../environment_variable.ts';
 
 const rl = readline.createInterface({
   input: process.stdin,

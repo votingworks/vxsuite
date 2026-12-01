@@ -3,10 +3,10 @@ import { userEvent } from '@testing-library/user-event';
 import { within } from '@testing-library/react';
 import { assert } from '@votingworks/basics';
 import { FOCUSABLE_AUDIO_CLASS_NAME } from '@votingworks/ui';
-import { render, screen } from '../../../test/react_testing_library.js';
-import { WarningDetails } from './warning_details.js';
-import { generateContests } from './test_utils.test.js';
-import { WarningDetailsModalButton } from './warning_details_modal_button.js';
+import { render, screen } from '../../../test/react_testing_library.tsx';
+import { WarningDetails } from './warning_details.tsx';
+import { generateContests } from './test_utils.test.ts';
+import { WarningDetailsModalButton } from './warning_details_modal_button.tsx';
 
 vi.mock('./warning_details', async () => ({
   ...(await vi.importActual('./warning_details')),

@@ -1,11 +1,11 @@
 import { afterEach, beforeEach, test } from 'vitest';
 import { userEvent } from '@testing-library/user-event';
-import { App } from './app.js';
-import { render, screen } from '../test/react_testing_library.js';
+import { App } from './app.tsx';
+import { render, screen } from '../test/react_testing_library.tsx';
 import {
   type ApiMock,
   createApiMock,
-} from '../test/helpers/mock_api_client.js';
+} from '../test/helpers/mock_api_client.tsx';
 
 let apiMock: ApiMock;
 

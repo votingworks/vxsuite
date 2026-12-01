@@ -1,7 +1,7 @@
 import React from 'react';
-import { styled } from './styled.js';
+import { styled } from './styled.ts';
 
-import { useNow } from './hooks/use_now.js';
+import { useNow } from './hooks/use_now.ts';
 
 const Container = styled('span')`
   font-weight: 500;

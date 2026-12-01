@@ -22,8 +22,8 @@ import {
 import {
   makeInterpreterDb,
   pdfToPageImages,
-} from '../test/helpers/interpretation.js';
-import { interpretSheetAndSaveImages } from './interpret.js';
+} from '../test/helpers/interpretation.ts';
+import { interpretSheetAndSaveImages } from './interpret.ts';
 
 test('interprets ballot images and saves images for storage', async () => {
   const electionDefinition =

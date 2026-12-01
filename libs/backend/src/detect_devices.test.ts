@@ -1,8 +1,8 @@
 import { expect, test, vi } from 'vitest';
 import { mockBaseLogger } from '@votingworks/logging';
 import { usb } from 'usb';
-import { detectDevices } from './detect_devices.js';
-import { testDetectDevices } from './test_detect_devices.js';
+import { detectDevices } from './detect_devices.ts';
+import { testDetectDevices } from './test_detect_devices.ts';
 
 test('detectDevices', () => {
   const logger = mockBaseLogger({ fn: vi.fn });

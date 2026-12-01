@@ -11,7 +11,7 @@ import {
   FONT_AWESOME_STYLES,
 } from '@votingworks/ui';
 import { err, ok, type Result } from '@votingworks/basics';
-import { getOrCreateCachedBrowser } from './browser.js';
+import { getOrCreateCachedBrowser } from './browser.ts';
 
 const PLAYWRIGHT_PIXELS_PER_INCH = 96;
 const MAX_HTML_CHARACTERS = 10_000_000;

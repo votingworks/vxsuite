@@ -1,7 +1,7 @@
 import { css } from 'styled-components';
-import { styled } from './styled.js';
+import { styled } from './styled.ts';
 
-import { Icons } from './icons.js';
+import { Icons } from './icons.tsx';
 
 export interface CheckboxProps {
   checked?: boolean;

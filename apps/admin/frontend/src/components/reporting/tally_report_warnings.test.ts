@@ -4,7 +4,7 @@ import type { TallyReportWarning } from '@votingworks/admin-backend';
 import {
   getTallyReportWarningText,
   type TallyReportWarningText,
-} from './tally_report_warnings.js';
+} from './tally_report_warnings.ts';
 
 test('getTallyReportWarningText', () => {
   const election = readElectionTwoPartyPrimary();

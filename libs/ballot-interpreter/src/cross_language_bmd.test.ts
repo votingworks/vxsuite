@@ -24,12 +24,12 @@ import {
 import { electionCombinedBallotPrimaryFixtures } from '@votingworks/fixtures';
 import { Buffer } from 'node:buffer';
 import { assertDefined, throwIllegalValue } from '@votingworks/basics';
-import { napi } from './bubble-ballot-ts/napi.js';
+import { napi } from './bubble-ballot-ts/napi.ts';
 import type {
   BridgeDecodeBmdResult,
   RustCandidateVote,
   RustContestVote,
-} from './bubble-ballot-ts/types.js';
+} from './bubble-ballot-ts/types.ts';
 
 /**
  * Generates votes for a set of contests. For candidate contests, selects up

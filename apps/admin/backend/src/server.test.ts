@@ -22,19 +22,19 @@ import {
 } from '@votingworks/usb-drive';
 import { createMockPrinterHandler } from '@votingworks/printing';
 import * as grout from '@votingworks/grout';
-import { start } from './server.js';
-import { FileBackedMachineModeController } from './machine_mode.js';
-import type { RestoreApi } from './restore_app.js';
+import { start } from './server.ts';
+import { FileBackedMachineModeController } from './machine_mode.ts';
+import type { RestoreApi } from './restore_app.ts';
 import {
   ADMIN_WORKSPACE_DATABASE_NAME,
   createWorkspace,
   getRestoreState,
   getWorkspaceControlPath,
   setRestoreState,
-} from './util/workspace.js';
-import { importCastVoteRecords } from './cast_vote_records.js';
-import { startHostNetworking, startClientNetworking } from './networking.js';
-import { writeTempElectionZip } from '../test/app.js';
+} from './util/workspace.ts';
+import { importCastVoteRecords } from './cast_vote_records.ts';
+import { startHostNetworking, startClientNetworking } from './networking.ts';
+import { writeTempElectionZip } from '../test/app.ts';
 
 // Mock modules that start() creates or calls internally
 const featureFlagMock = getFeatureFlagMock();

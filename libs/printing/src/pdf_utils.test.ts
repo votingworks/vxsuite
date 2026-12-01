@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'vitest';
 import { PDFDocument } from 'pdf-lib';
 import { err, sleep } from '@votingworks/basics';
-import { concatenatePdfs } from './pdf_utils.js';
+import { concatenatePdfs } from './pdf_utils.ts';
 
 describe('concatenatePdfs', () => {
   // Pages are identified by width so their order in the merged document is

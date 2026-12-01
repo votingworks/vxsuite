@@ -6,7 +6,7 @@ import {
   ScanReadinessReportContents,
   UpsDiagnosticModalButton,
 } from '@votingworks/ui';
-import { Screen } from '../components/layout.js';
+import { Screen } from '../components/layout.tsx';
 import {
   getConfig,
   getDiskSpaceSummary,
@@ -21,11 +21,11 @@ import {
   endScannerDiagnostic,
   getMostRecentUpsDiagnostic,
   logUpsDiagnosticOutcome,
-} from '../api.js';
-import { PrintTestPageButton } from '../components/printer_management/print_test_page_button.js';
-import { ElectionManagerLoadPaperButton } from '../components/printer_management/election_manager_load_paper_button.js';
-import { AudioDiagnosticModalButton } from '../components/audio_diagnostic_modal_button.js';
-import { ScannerDiagnosticScreen } from './scanner_diagnostic_screen.js';
+} from '../api.ts';
+import { PrintTestPageButton } from '../components/printer_management/print_test_page_button.tsx';
+import { ElectionManagerLoadPaperButton } from '../components/printer_management/election_manager_load_paper_button.tsx';
+import { AudioDiagnosticModalButton } from '../components/audio_diagnostic_modal_button.tsx';
+import { ScannerDiagnosticScreen } from './scanner_diagnostic_screen.tsx';
 
 export function DiagnosticsScreen({
   onClose,

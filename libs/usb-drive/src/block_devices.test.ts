@@ -12,13 +12,13 @@ import {
   createBlockDeviceChangeWatcher,
   getAllDiskDevices,
   type UsbDiskDeviceInfo,
-} from './block_devices.js';
-import { exec } from './exec.js';
+} from './block_devices.ts';
+import { exec } from './exec.ts';
 import {
   UsbDiskDevPathSchema,
   UsbPartitionDevPathSchema,
   UsbPartitionMountpointSchema,
-} from './types.js';
+} from './types.ts';
 
 const readFileMock = vi.mocked(fs.readFile);
 const watchMock = vi.mocked(watch);
@@ -41,15 +41,15 @@ vi.mock(
 
 // Pin the resolved media mount dir so tests don't depend on the host
 // filesystem (e.g., whether /media/vx exists on the CI runner).
-vi.mock(import('./media_mount_dir.js'), () => ({
+vi.mock(import('./media_mount_dir.ts'), () => ({
   getMediaMountDir: () => '/media/vx',
   getResolvedMediaMountDir: () => '/media/vx',
   getRealUsbDriveGlobPattern: () => '/media/vx/**/*',
 }));
 
 vi.mock(
-  import('./exec.js'),
-  async (importActual): Promise<typeof import('./exec.js')> => ({
+  import('./exec.ts'),
+  async (importActual): Promise<typeof import('./exec.ts')> => ({
     ...(await importActual()),
     exec: vi.fn().mockRejectedValue(new Error('exec not mocked')),
   })

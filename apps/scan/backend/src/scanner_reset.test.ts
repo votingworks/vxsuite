@@ -9,10 +9,10 @@ import {
   ballotImages,
   withApp,
   type MockPdiScannerClient,
-} from '../test/helpers/scanner_helpers.js';
-import { configureApp, waitForStatus } from '../test/helpers/shared_helpers.js';
-import { delays, RESET_COOLDOWN_MS } from './scanner.js';
-import { getCurrentTime } from './util/get_current_time.js';
+} from '../test/helpers/scanner_helpers.ts';
+import { configureApp, waitForStatus } from '../test/helpers/shared_helpers.ts';
+import { delays, RESET_COOLDOWN_MS } from './scanner.ts';
+import { getCurrentTime } from './util/get_current_time.ts';
 
 vi.setConfig({ testTimeout: 20_000 });
 
@@ -23,7 +23,7 @@ vi.mock(import('@votingworks/utils'), async (importActual) => ({
   isFeatureFlagEnabled: (flag) => mockFeatureFlagger.isEnabled(flag),
 }));
 
-vi.mock(import('./util/get_current_time.js'));
+vi.mock(import('./util/get_current_time.ts'));
 
 beforeEach(() => {
   mockFeatureFlagger.enableFeatureFlag(

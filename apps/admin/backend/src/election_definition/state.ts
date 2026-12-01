@@ -8,7 +8,7 @@ import {
   BooleanEnvironmentVariableName,
   isFeatureFlagEnabled,
 } from '@votingworks/utils';
-import { getMachineStateSetting } from '../machine_config.js';
+import { getMachineStateSetting } from '../machine_config.ts';
 
 const SUPPORTED_STATE_CODES: readonly StateCode[] = ['DEMO'];
 

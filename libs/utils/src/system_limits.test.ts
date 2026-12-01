@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest';
 import { SYSTEM_LIMITS, type SystemLimitViolation } from '@votingworks/types';
 
-import { systemLimitViolationToString } from './system_limits.js';
+import { systemLimitViolationToString } from './system_limits.ts';
 
 test.each<{ violation: SystemLimitViolation; expectedString: string }>([
   {

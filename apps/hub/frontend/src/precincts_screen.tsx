@@ -1,11 +1,11 @@
 import { H1 } from '@votingworks/ui';
 import { useParams } from 'react-router-dom';
 import { PrecinctsEditor } from '@votingworks/election-definition-ui';
-import { ElectionNavScreen, Header } from './nav_screen.js';
-import { type ElectionIdParams, electionParamRoutes } from './routes.js';
-import { getBallotsFinalizedAt } from './api.js';
-import { useTitle } from './hooks/use_title.js';
-import { PrecinctAudioPanel } from './precinct_audio_panel.js';
+import { ElectionNavScreen, Header } from './nav_screen.tsx';
+import { type ElectionIdParams, electionParamRoutes } from './routes.ts';
+import { getBallotsFinalizedAt } from './api.ts';
+import { useTitle } from './hooks/use_title.ts';
+import { PrecinctAudioPanel } from './precinct_audio_panel.tsx';
 
 export function PrecinctsScreen(): JSX.Element {
   const { electionId } = useParams<ElectionIdParams>();

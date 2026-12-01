@@ -14,8 +14,8 @@ import {
   buildTestEnvironment,
   configureMachine,
   mockElectionManagerAuth,
-} from '../test/app.js';
-import { addMockCvrFileToStore } from '../test/mock_cvr_file.js';
+} from '../test/app.ts';
+import { addMockCvrFileToStore } from '../test/mock_cvr_file.ts';
 
 vi.setConfig({ testTimeout: 30_000 });
 

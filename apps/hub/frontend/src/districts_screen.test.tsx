@@ -17,15 +17,15 @@ import {
   mockUserFeatures,
   provideApi,
   user,
-} from '../test/api_helpers.js';
-import { electionInfoFromElection } from '../test/fixtures.js';
-import { withRoute } from '../test/routing_helpers.js';
-import { routes } from './routes.js';
-import { render, screen, within } from '../test/react_testing_library.js';
-import { DistrictsScreen } from './districts_screen.js';
-import { DistrictAudioPanel } from './district_audio_panel.js';
+} from '../test/api_helpers.tsx';
+import { electionInfoFromElection } from '../test/fixtures.ts';
+import { withRoute } from '../test/routing_helpers.tsx';
+import { routes } from './routes.ts';
+import { render, screen, within } from '../test/react_testing_library.ts';
+import { DistrictsScreen } from './districts_screen.tsx';
+import { DistrictAudioPanel } from './district_audio_panel.tsx';
 
-vi.mock('./district_audio_panel.js');
+vi.mock('./district_audio_panel.tsx');
 const MockAudioPanel = vi.mocked(DistrictAudioPanel);
 const MOCK_AUDIO_PANEL_ID = 'MockDistrictAudioPanel';
 

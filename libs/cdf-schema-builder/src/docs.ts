@@ -2,7 +2,7 @@ import type {
   DocumentedEntity,
   DocumentedProperty,
   DocumentedType,
-} from './types.js';
+} from './types.ts';
 
 /**
  * Finds the documentation for a given type.

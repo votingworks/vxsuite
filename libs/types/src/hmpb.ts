@@ -13,8 +13,8 @@ import {
   type Side,
   type TargetShape,
   TargetShapeSchema,
-} from './election.js';
-import { IdSchema } from './generic.js';
+} from './election.ts';
+import { IdSchema } from './generic.ts';
 import {
   type Corners,
   CornersSchema,
@@ -22,8 +22,8 @@ import {
   RectSchema,
   type Size,
   SizeSchema,
-} from './geometry.js';
-import type { ImageData } from './image.js';
+} from './geometry.ts';
+import type { ImageData } from './image.ts';
 
 export const BALLOT_MODES = ['official', 'test', 'sample'] as const;
 export type BallotMode = (typeof BALLOT_MODES)[number];

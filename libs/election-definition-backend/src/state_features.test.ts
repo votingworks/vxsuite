@@ -4,7 +4,7 @@ import {
   getStateFeaturesConfig,
   StateCodeSchema,
   stateFeatureConfigs,
-} from './state_features.js';
+} from './state_features.ts';
 
 test('StateCodeSchema', () => {
   expect(unsafeParse(StateCodeSchema, 'DEMO')).toEqual('DEMO');

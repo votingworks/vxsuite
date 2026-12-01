@@ -3,8 +3,8 @@ import util from 'node:util';
 import { err, ok, type Result } from '@votingworks/basics';
 import { LogEventId, type Logger } from '@votingworks/logging';
 
-import { execFile } from '../exec.js';
-import type { NODE_ENV } from '../globals.js';
+import { execFile } from '../exec.ts';
+import type { NODE_ENV } from '../globals.ts';
 
 /**
  * Pulse Audio special name for the default sink for the currently active audio

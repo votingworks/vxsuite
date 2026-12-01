@@ -22,12 +22,12 @@ import {
   buildTestEnvironment,
   configureMachine,
   mockElectionManagerAuth,
-} from '../test/app.js';
-import { getCurrentTime } from './get_current_time.js';
+} from '../test/app.ts';
+import { getCurrentTime } from './get_current_time.ts';
 import {
   addMockCvrFileToStore,
   type MockCastVoteRecordFile,
-} from '../test/mock_cvr_file.js';
+} from '../test/mock_cvr_file.ts';
 
 vi.mock('./get_current_time');
 

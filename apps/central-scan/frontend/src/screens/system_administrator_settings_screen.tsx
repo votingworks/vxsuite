@@ -11,9 +11,9 @@ import {
   ToggleUsbPortsButton,
 } from '@votingworks/ui';
 import { useContext } from 'react';
-import { NavigationScreen } from '../navigation_screen.js';
-import { AppContext } from '../contexts/app_context.js';
-import { logOut, unconfigure, useApiClient } from '../api.js';
+import { NavigationScreen } from '../navigation_screen.tsx';
+import { AppContext } from '../contexts/app_context.ts';
+import { logOut, unconfigure, useApiClient } from '../api.ts';
 
 export interface SystemAdministratorSettingsScreenProps {
   isBatchOpen: boolean;

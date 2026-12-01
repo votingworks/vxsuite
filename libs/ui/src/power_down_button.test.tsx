@@ -1,8 +1,8 @@
 import { expect, test } from 'vitest';
 import { userEvent } from '@testing-library/user-event';
-import { screen, waitFor } from '../test/react_testing_library.js';
-import { newTestContext } from '../test/test_context.js';
-import { PowerDownButton } from './power_down_button.js';
+import { screen, waitFor } from '../test/react_testing_library.tsx';
+import { newTestContext } from '../test/test_context.tsx';
+import { PowerDownButton } from './power_down_button.tsx';
 
 const { mockApiClient, render } = newTestContext({
   skipUiStringsApi: true,

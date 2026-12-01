@@ -1,4 +1,4 @@
-import { styled } from './styled.js';
+import { styled } from './styled.ts';
 
 const ellipsisWidth = '1em';
 

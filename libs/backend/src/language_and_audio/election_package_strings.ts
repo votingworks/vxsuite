@@ -3,10 +3,10 @@ import type {
   Election,
   UiStringsPackage,
 } from '@votingworks/types';
-import type { Translator } from './translator.js';
-import { translateAppStrings } from './app_strings.js';
-import { translateElectionAndHmpbStrings } from './ballot_strings.js';
-import type { ElectionStringTranslationOptions } from './election_strings.js';
+import type { Translator } from './translator.ts';
+import { translateAppStrings } from './app_strings.ts';
+import { translateElectionAndHmpbStrings } from './ballot_strings.ts';
+import type { ElectionStringTranslationOptions } from './election_strings.ts';
 
 /**
  * Helper function to generate all necessary strings used in an election package.

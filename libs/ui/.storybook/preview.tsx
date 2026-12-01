@@ -6,7 +6,7 @@ import type {
   StoryContext,
 } from 'storybook/internal/types';
 
-import { AppBase, VoterSettingsManagerContext } from '../src/index.js';
+import { AppBase, VoterSettingsManagerContext } from '../src/index.ts';
 import type { ColorMode, ScreenType, SizeMode } from '@votingworks/types';
 import { createGlobalStyle } from 'styled-components';
 

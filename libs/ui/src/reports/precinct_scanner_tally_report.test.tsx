@@ -12,9 +12,9 @@ import {
 import { buildElectionResultsFixture } from '@votingworks/utils';
 import { hasTextAcrossElements } from '@votingworks/test-utils';
 import { assertDefined } from '@votingworks/basics';
-import { render, screen, within } from '../../test/react_testing_library.js';
+import { render, screen, within } from '../../test/react_testing_library.tsx';
 
-import { PrecinctScannerTallyReport } from './precinct_scanner_tally_report.js';
+import { PrecinctScannerTallyReport } from './precinct_scanner_tally_report.tsx';
 
 const electionTwoPartyPrimaryDefinition =
   readElectionTwoPartyPrimaryDefinition();

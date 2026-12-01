@@ -13,18 +13,18 @@ import {
   exportTallyReportPdf,
   getTallyReportPreview,
   printTallyReport,
-} from '../../api.js';
-import { AppContext } from '../../contexts/app_context.js';
-import { ExportActions, GenerateButtonWrapper } from './shared.js';
-import { getTallyReportWarningText } from './tally_report_warnings.js';
-import { PrintButton } from '../print_button.js';
-import { PdfViewer } from './pdf_viewer.js';
+} from '../../api.ts';
+import { AppContext } from '../../contexts/app_context.ts';
+import { ExportActions, GenerateButtonWrapper } from './shared.tsx';
+import { getTallyReportWarningText } from './tally_report_warnings.ts';
+import { PrintButton } from '../print_button.tsx';
+import { PdfViewer } from './pdf_viewer.tsx';
 import {
   generateCdfElectionResultsReportFilename,
   generateTallyReportCsvFilename,
   generateTallyReportPdfFilename,
-} from '../../utils/reporting.js';
-import { ExportFileButton } from './export_file_button.js';
+} from '../../utils/reporting.ts';
+import { ExportFileButton } from './export_file_button.tsx';
 
 export interface TallyReportViewerProps {
   filter: Admin.FrontendReportingFilter;

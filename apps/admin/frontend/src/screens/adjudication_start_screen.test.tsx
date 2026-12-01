@@ -9,15 +9,15 @@ import type {
 import { userEvent } from '@testing-library/user-event';
 import { createMemoryHistory } from 'history';
 import { Admin, DEFAULT_SYSTEM_SETTINGS } from '@votingworks/types';
-import { act, screen, within } from '../../test/react_testing_library.js';
-import { renderInAppContext } from '../../test/render_in_app_context.js';
-import { AdjudicationStartScreen } from './adjudication_start_screen.js';
-import { routerPaths } from '../router_paths.js';
+import { act, screen, within } from '../../test/react_testing_library.tsx';
+import { renderInAppContext } from '../../test/render_in_app_context.tsx';
+import { AdjudicationStartScreen } from './adjudication_start_screen.tsx';
+import { routerPaths } from '../router_paths.ts';
 import {
   type ApiMock,
   createApiMock,
-} from '../../test/helpers/mock_api_client.js';
-import { mockCastVoteRecordFileRecord } from '../../test/api_mock_data.js';
+} from '../../test/helpers/mock_api_client.ts';
+import { mockCastVoteRecordFileRecord } from '../../test/api_mock_data.ts';
 
 const featureFlagMock = vi.hoisted(() => {
   // eslint-disable-next-line global-require

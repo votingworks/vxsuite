@@ -12,12 +12,12 @@ import { getGroupedBallotStyles } from '@votingworks/utils';
 import { assertDefined } from '@votingworks/basics';
 import electionTwoPartyPrimaryData from '@fixtures/electionTwoPartyPrimary/election.json?raw';
 import electionWithMsEitherNeitherData from '@fixtures/electionWithMsEitherNeither/electionWithMsEitherNeither.json?raw';
-import { styled } from '../styled.js';
+import { styled } from '../styled.ts';
 import {
   BallotCountReport,
   type BallotCountReportProps,
-} from './ballot_count_report.js';
-import type { LabeledScannerBatch } from './utils.js';
+} from './ballot_count_report.tsx';
+import type { LabeledScannerBatch } from './utils.ts';
 
 const electionTwoPartyPrimaryDefinition = mockElectionDef(
   electionTwoPartyPrimaryData

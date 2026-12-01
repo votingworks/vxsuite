@@ -4,17 +4,17 @@ import { mockLogger } from '@votingworks/logging';
 import { expectToHaveBeenCalledWith } from '@votingworks/test-utils/expect';
 
 import { ok } from '@votingworks/basics';
-import { defaultAudioPlayer } from './player.js';
-import { newAudioPlayer, type AudioPlayerInterface } from '../player.js';
-import { setAudioVolume } from '../../system_call/set_audio_volume.js';
-import { DEFAULT_SPEAKER_VOLUME_PCT } from '../config.js';
+import { defaultAudioPlayer } from './player.ts';
+import { newAudioPlayer, type AudioPlayerInterface } from '../player.ts';
+import { setAudioVolume } from '../../system_call/set_audio_volume.ts';
+import { DEFAULT_SPEAKER_VOLUME_PCT } from '../config.ts';
 
-vi.mock(import('../../system_call/set_audio_volume.js'));
+vi.mock(import('../../system_call/set_audio_volume.ts'));
 
 const mockPlayer: Mocked<AudioPlayerInterface> = {
   play: vi.fn().mockResolvedValue(undefined),
 };
-vi.mock(import('../player.js'), async (importOriginal) => {
+vi.mock(import('../player.ts'), async (importOriginal) => {
   const actual = await importOriginal();
   return {
     ...actual,

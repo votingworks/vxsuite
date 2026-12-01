@@ -3,14 +3,14 @@ import { electionFamousNames2021Fixtures } from '@votingworks/fixtures';
 import {
   type ApiMock,
   createApiMock,
-} from '../../../test/helpers/mock_api_client.js';
+} from '../../../test/helpers/mock_api_client.ts';
 import {
   FullElectionTallyReportScreen,
   TITLE,
-} from './full_election_tally_report_screen.js';
-import { renderInAppContext } from '../../../test/render_in_app_context.js';
-import { routerPaths } from '../../router_paths.js';
-import { screen } from '../../../test/react_testing_library.js';
+} from './full_election_tally_report_screen.tsx';
+import { renderInAppContext } from '../../../test/render_in_app_context.tsx';
+import { routerPaths } from '../../router_paths.ts';
+import { screen } from '../../../test/react_testing_library.tsx';
 
 let apiMock: ApiMock;
 

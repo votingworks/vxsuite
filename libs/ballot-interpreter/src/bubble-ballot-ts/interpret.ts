@@ -9,8 +9,8 @@ import {
   DEFAULT_RETRY_STREAK_WIDTH_THRESHOLD,
 } from '@votingworks/types';
 import type { BridgeInterpretOptions } from '../../index.js';
-import { napi } from './napi.js';
-import type { BridgeInterpretResult, HmpbInterpretResult } from './types.js';
+import { napi } from './napi.ts';
+import type { BridgeInterpretResult, HmpbInterpretResult } from './types.ts';
 
 /**
  * Options for interpreting a ballot at the bridge layer.

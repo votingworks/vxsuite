@@ -1,7 +1,7 @@
 import { afterAll, describe, expect, test, vi } from 'vitest';
 import { randomUUID as uuid } from 'node:crypto';
 import type { ElectionId } from '@votingworks/types';
-import { testSetupHelpers } from '../test/helpers.js';
+import { testSetupHelpers } from '../test/helpers.ts';
 import {
   organizations,
   jurisdictions,
@@ -9,7 +9,7 @@ import {
   nonVxUser,
   nonVxJurisdiction,
   nonVxOrganization,
-} from '../test/mocks.js';
+} from '../test/mocks.ts';
 
 const { setupApp, cleanup } = testSetupHelpers();
 

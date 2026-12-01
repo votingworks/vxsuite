@@ -7,13 +7,17 @@ import {
   vi,
 } from 'vitest';
 import { userEvent } from '@testing-library/user-event';
-import { fireEvent, render, screen } from '../../test/react_testing_library.js';
+import {
+  fireEvent,
+  render,
+  screen,
+} from '../../test/react_testing_library.tsx';
 import {
   type ApiMock,
   createApiMock,
   provideApi,
-} from '../../test/helpers/mock_api_client.js';
-import { HeadphoneInputDiagnosticScreen } from './headphone_input_diagnostic_screen.js';
+} from '../../test/helpers/mock_api_client.tsx';
+import { HeadphoneInputDiagnosticScreen } from './headphone_input_diagnostic_screen.tsx';
 
 let apiMock: ApiMock;
 let onComplete: () => void;

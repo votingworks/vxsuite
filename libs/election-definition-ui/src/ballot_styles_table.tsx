@@ -9,7 +9,7 @@ import {
 } from '@votingworks/types';
 import styled from 'styled-components';
 import { ballotStyleHasPrecinctOrSplit } from '@votingworks/utils';
-import { useElectionDefinitionApi } from './election_definition_context.js';
+import { useElectionDefinitionApi } from './election_definition_context.tsx';
 
 const NestedTr = styled.tr`
   td:first-child {

@@ -4,7 +4,7 @@ import {
   makeIdentifier,
   renderTypeAsDeclaration,
   renderTypeAsZodSchema,
-} from './util.js';
+} from './util.ts';
 
 test('makeIdentifier', () => {
   expect(makeIdentifier('foo')).toEqual('Foo');

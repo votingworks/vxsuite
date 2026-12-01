@@ -13,13 +13,13 @@ import {
   isGroupByEmpty,
 } from '@votingworks/utils';
 import { assert, assertDefined } from '@votingworks/basics';
-import type { WriteInForTally } from '../types.js';
-import type { Store } from '../store.js';
+import type { WriteInForTally } from '../types.ts';
+import type { Store } from '../store.ts';
 import {
   extractWriteInSummary,
   tabulateManualResults,
-} from './manual_results.js';
-import { rootDebug } from '../util/debug.js';
+} from './manual_results.ts';
+import { rootDebug } from '../util/debug.ts';
 
 const debug = rootDebug.extend('write-ins-tabulation');
 

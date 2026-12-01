@@ -5,16 +5,16 @@ import {
   BallotStylesTable,
   Column,
 } from '@votingworks/election-definition-ui';
-import { getBallotsFinalizedAt, getBallotTemplate } from './api.js';
-import { ElectionNavScreen, Header } from './nav_screen.js';
+import { getBallotsFinalizedAt, getBallotTemplate } from './api.ts';
+import { ElectionNavScreen, Header } from './nav_screen.tsx';
 import {
   type ElectionIdParams,
   electionParamRoutes,
   routes,
-} from './routes.js';
-import { BallotScreen } from './ballot_screen.js';
-import { useTitle } from './hooks/use_title.js';
-import { BallotsStatus } from './ballots_status.js';
+} from './routes.ts';
+import { BallotScreen } from './ballot_screen.tsx';
+import { useTitle } from './hooks/use_title.ts';
+import { BallotsStatus } from './ballots_status.tsx';
 
 function BallotStylesTab(): JSX.Element | null {
   const { electionId } = useParams<ElectionIdParams>();

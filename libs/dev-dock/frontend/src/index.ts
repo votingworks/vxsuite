@@ -1,1 +1,1 @@
-export * from './dev_dock.js';
+export * from './dev_dock.tsx';

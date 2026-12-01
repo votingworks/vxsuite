@@ -35,7 +35,7 @@ import {
   type BarcodeActivationMode,
   BarcodeActivationModeSchema,
   DEFAULT_BARCODE_ACTIVATION_MODE,
-} from './barcodes/activation_mode.js';
+} from './barcodes/activation_mode.ts';
 
 const SchemaPath = join(import.meta.dirname, '../schema.sql');
 

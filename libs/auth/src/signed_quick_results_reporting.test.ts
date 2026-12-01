@@ -4,16 +4,16 @@ import { DEV_MACHINE_ID, type Tabulation } from '@votingworks/types';
 import { compressAndEncodePerPrecinctTally } from '@votingworks/utils';
 import { err, ok } from '@votingworks/basics';
 
-import { getTestFilePath } from '../test/utils.js';
-import type { SignedQuickResultsReportingConfig } from './config.js';
+import { getTestFilePath } from '../test/utils.ts';
+import type { SignedQuickResultsReportingConfig } from './config.ts';
 import {
   generateSignedQuickResultsReportingUrl,
   authenticateSignedQuickResultsReportingUrl,
   decodeQuickResultsMessage,
   encodeQuickResultsMessage,
   QR_MESSAGE_FORMAT,
-} from './signed_quick_results_reporting.js';
-import { constructPrefixedMessage } from './signatures.js';
+} from './signed_quick_results_reporting.ts';
+import { constructPrefixedMessage } from './signatures.ts';
 
 const sampleCompressedTally = 'a'.repeat(500);
 

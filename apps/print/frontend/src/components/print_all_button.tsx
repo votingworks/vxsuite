@@ -19,8 +19,8 @@ import {
   getElectionRecord,
   getPrintJobStatus,
   printAllBallotStyles,
-} from '../api.js';
-import { PRINT_HANDOFF_MODAL_LINGER_SECONDS } from '../constants.js';
+} from '../api.ts';
+import { PRINT_HANDOFF_MODAL_LINGER_SECONDS } from '../constants.ts';
 
 const StyledButton = styled(Button)`
   width: 12rem;

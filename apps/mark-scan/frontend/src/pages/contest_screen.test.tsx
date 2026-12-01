@@ -9,16 +9,16 @@ import {
   type CandidateOrderings,
 } from '@votingworks/types';
 import { assertDefined } from '@votingworks/basics';
-import { screen } from '../../test/react_testing_library.js';
-import { mockMachineConfig } from '../../test/helpers/mock_machine_config.js';
+import { screen } from '../../test/react_testing_library.tsx';
+import { mockMachineConfig } from '../../test/helpers/mock_machine_config.ts';
 
-import { render as renderWithBallotContext } from '../../test/test_utils.js';
+import { render as renderWithBallotContext } from '../../test/test_utils.tsx';
 
-import { ContestScreen } from './contest_screen.js';
+import { ContestScreen } from './contest_screen.tsx';
 import {
   type ApiMock,
   createApiMock,
-} from '../../test/helpers/mock_api_client.js';
+} from '../../test/helpers/mock_api_client.tsx';
 
 const electionGeneral = readElectionGeneral();
 const firstContestTitle = electionGeneral.contests[0]!.title;

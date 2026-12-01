@@ -6,7 +6,7 @@ import {
   pollingPlaceTypeName,
 } from '@votingworks/types';
 
-import { LocationCvrCard } from './location_cvr_card.js';
+import { LocationCvrCard } from './location_cvr_card.tsx';
 
 export interface LocationStatusCardProps {
   cvrCount: number;

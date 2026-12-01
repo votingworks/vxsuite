@@ -1,7 +1,7 @@
 import { basename, join, resolve } from 'node:path';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { iter, type Optional } from '@votingworks/basics';
-import type { PnpmPackageInfo } from './types.js';
+import type { PnpmPackageInfo } from './types.ts';
 
 function jobIdForPackage(pkg: PnpmPackageInfo): string {
   return `test-${pkg.relativePath.replace(/\//g, '-')}`;

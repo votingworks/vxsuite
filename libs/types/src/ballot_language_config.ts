@@ -1,4 +1,4 @@
-import type { LanguageCode } from './language_code.js';
+import type { LanguageCode } from './language_code.ts';
 
 export interface BallotLanguageConfig {
   languages: LanguageCode[];

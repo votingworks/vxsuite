@@ -9,14 +9,14 @@ import {
 } from '@votingworks/types';
 import { readElectionGeneralDefinition } from '@votingworks/fixtures';
 import { createMemoryHistory } from 'history';
-import { screen } from '../../../test/react_testing_library.js';
+import { screen } from '../../../test/react_testing_library.tsx';
 import {
   type ClientApiMock,
   createClientApiMock,
-} from '../../../test/helpers/mock_client_api_client.js';
-import { renderInClientContext } from '../../../test/render_in_client_context.js';
-import { routerPaths } from '../../router_paths.js';
-import { ClientAdjudicationScreen } from './client_adjudication_screen.js';
+} from '../../../test/helpers/mock_client_api_client.ts';
+import { renderInClientContext } from '../../../test/render_in_client_context.tsx';
+import { routerPaths } from '../../router_paths.ts';
+import { ClientAdjudicationScreen } from './client_adjudication_screen.tsx';
 
 let apiMock: ClientApiMock;
 

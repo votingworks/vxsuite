@@ -11,7 +11,7 @@ import {
   type CastVoteRecordExportDirectoryNameComponents,
   parseCastVoteRecordReportExportDirectoryName,
   generateReadinessReportFilename,
-} from './filenames.js';
+} from './filenames.ts';
 
 const electionGeneralDefinition = readElectionGeneralDefinition();
 

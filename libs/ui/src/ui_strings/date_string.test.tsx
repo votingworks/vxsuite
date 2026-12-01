@@ -1,13 +1,13 @@
 import { test } from 'vitest';
 import { format } from '@votingworks/utils';
-import { H1 } from '../index.js';
+import { H1 } from '../index.ts';
 import {
   act,
   render as renderWithoutContext,
   screen,
-} from '../../test/react_testing_library.js';
-import { newTestContext } from '../../test/test_context.js';
-import { DateString } from './date_string.js';
+} from '../../test/react_testing_library.tsx';
+import { newTestContext } from '../../test/test_context.tsx';
+import { DateString } from './date_string.tsx';
 
 const TEST_DATE = new Date('2023/10/12');
 const ENGLISH_FORMAT = format.localeLongDate(TEST_DATE, 'en');

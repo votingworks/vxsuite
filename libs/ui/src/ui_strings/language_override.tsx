@@ -3,7 +3,7 @@ import {
   LanguageContext,
   useLanguageContext,
   UiStringsLoader,
-} from './language_context.js';
+} from './language_context.tsx';
 
 export interface LanguageOverrideProps {
   children: React.ReactNode;

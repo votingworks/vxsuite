@@ -27,8 +27,8 @@ import type {
   PrintJobStatus,
 } from '@votingworks/types';
 import { getMockStateRootDir } from '@votingworks/utils';
-import { type PrintProps, PrintSides, type Printer } from '../types.js';
-import { createMockJobId, getMockConnectedPrinterStatus } from './fixtures.js';
+import { type PrintProps, PrintSides, type Printer } from '../types.ts';
+import { createMockJobId, getMockConnectedPrinterStatus } from './fixtures.ts';
 
 export const MOCK_PRINTER_STATE_FILENAME = 'state.json';
 // libs/printing/src/printer/mocks/ is 5 levels below the repo root

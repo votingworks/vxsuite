@@ -1,8 +1,8 @@
 import { HmpbBallotPaperSize } from '@votingworks/types';
 import { afterAll, beforeAll, test } from 'vitest';
-import { vxGeneralElectionFixtures } from './ballot_fixtures.js';
-import { createPlaywrightRendererPool } from './playwright_renderer.js';
-import type { RendererPool } from './renderer.js';
+import { vxGeneralElectionFixtures } from './ballot_fixtures.ts';
+import { createPlaywrightRendererPool } from './playwright_renderer.tsx';
+import type { RendererPool } from './renderer.tsx';
 
 let rendererPool: RendererPool;
 beforeAll(async () => {

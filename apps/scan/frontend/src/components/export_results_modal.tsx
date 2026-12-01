@@ -11,7 +11,7 @@ import {
 import { throwIllegalValue, type EnumValues } from '@votingworks/basics';
 
 import type { UsbDriveStatus } from '@votingworks/usb-drive';
-import { ejectUsbDrive, exportCastVoteRecordsToUsbDrive } from '../api.js';
+import { ejectUsbDrive, exportCastVoteRecordsToUsbDrive } from '../api.ts';
 
 export interface ExportResultsModalProps {
   onClose: () => void;

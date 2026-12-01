@@ -1,6 +1,6 @@
 import { Buffer } from 'node:buffer';
 import { describe, expect, test } from 'vitest';
-import { arrayBufferFrom, bufferAsU8Array } from './buffers.js';
+import { arrayBufferFrom, bufferAsU8Array } from './buffers.ts';
 
 function assertArrayBuffersEqual(a: ArrayBuffer, b: ArrayBuffer) {
   expect(new Uint8Array(a, 0, a.byteLength)).toEqual(

@@ -6,18 +6,18 @@ import { deferred, err, ok, range } from '@votingworks/basics';
 import { makeTemporaryDirectory } from '@votingworks/fixtures';
 import { LogEventId, mockBaseLogger } from '@votingworks/logging';
 import { beforeEach, expect, test, vi } from 'vitest';
-import { execFile } from './exec.js';
-import { intermediateScript } from './intermediate_scripts.js';
+import { execFile } from './exec.ts';
+import { intermediateScript } from './intermediate_scripts.ts';
 import {
   createLifetimeSheetCounter,
   getLifetimeSheetCountFilePath,
   incrementLifetimeSheetCount,
   readLifetimeSheetCount,
-} from './lifetime_sheet_count.js';
+} from './lifetime_sheet_count.ts';
 
 vi.mock(
-  import('./exec.js'),
-  async (importActual): Promise<typeof import('./exec.js')> => ({
+  import('./exec.ts'),
+  async (importActual): Promise<typeof import('./exec.ts')> => ({
     ...(await importActual()),
     execFile: vi.fn(),
   })

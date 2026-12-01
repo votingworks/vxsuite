@@ -1,8 +1,8 @@
 import type React from 'react';
 import styled from 'styled-components';
 
-import type { TooltipProps } from '../tooltip.js';
-import { AudioLinkButton } from './audio_link_button.js';
+import type { TooltipProps } from '../tooltip.tsx';
+import { AudioLinkButton } from './audio_link_button.tsx';
 
 export type InputWithAudioProps = {
   audioScreenUrl?: string;

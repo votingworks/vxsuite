@@ -2,7 +2,7 @@ import type { Meta } from '@storybook/react-vite' with {
   'resolution-mode': 'import',
 };
 
-import { PrintingBallotImage } from './printing_ballot_image.js';
+import { PrintingBallotImage } from './printing_ballot_image.tsx';
 
 const meta: Meta<typeof PrintingBallotImage> = {
   title: 'libs-ui/Images',

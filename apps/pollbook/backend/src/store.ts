@@ -15,7 +15,7 @@ import {
 } from '@votingworks/types';
 import { customAlphabet } from 'nanoid';
 import { type BaseLogger, LogEventId } from '@votingworks/logging';
-import { rootDebug } from './debug.js';
+import { rootDebug } from './debug.ts';
 import {
   type PollbookEvent,
   type EventDbRow,
@@ -29,22 +29,22 @@ import {
   type AnomalyType,
   type AnomalyDetailsDb,
   type DuplicateCheckInDetailsDb,
-} from './types.js';
+} from './types.ts';
 import {
   type HlcTimestamp,
   HybridLogicalClock,
-} from './hybrid_logical_clock.js';
+} from './hybrid_logical_clock.ts';
 import {
   applyPollbookEventsToVoters,
   convertDbRowsToPollbookEvents,
   createVoterFromRegistrationData,
-} from './event_helpers.js';
+} from './event_helpers.ts';
 import {
   getUpdatedVoterFirstName,
   getUpdatedVoterLastName,
   getUpdatedVoterMiddleName,
   getUpdatedVoterSuffix,
-} from './voter_helpers.js';
+} from './voter_helpers.ts';
 
 const debug = rootDebug.extend('store');
 

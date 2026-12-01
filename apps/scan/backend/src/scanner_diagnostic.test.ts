@@ -11,13 +11,13 @@ import { ballotPaperDimensions, HmpbBallotPaperSize } from '@votingworks/types';
 import { iter } from '@votingworks/basics';
 import { electionFamousNames2021Fixtures } from '@votingworks/fixtures';
 import { LogEventId } from '@votingworks/logging';
-import { ballotImages, withApp } from '../test/helpers/scanner_helpers.js';
+import { ballotImages, withApp } from '../test/helpers/scanner_helpers.ts';
 import {
   configureApp,
   expectStatus,
   waitForStatus,
-} from '../test/helpers/shared_helpers.js';
-import { delays } from './scanner.js';
+} from '../test/helpers/shared_helpers.ts';
+import { delays } from './scanner.ts';
 
 vi.setConfig({ testTimeout: 20_000 });
 

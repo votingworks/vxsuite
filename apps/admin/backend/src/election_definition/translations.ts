@@ -26,8 +26,8 @@ import {
 } from '@votingworks/backend';
 import { hmpbStringsCatalog } from '@votingworks/hmpb';
 import { appStringsCatalog } from '@votingworks/ui';
-import { buildExporter } from '../util/exporter.js';
-import type { ElectionDefinitionStore } from './store.js';
+import { buildExporter } from '../util/exporter.ts';
+import type { ElectionDefinitionStore } from './store.ts';
 
 /**
  * The translation for a string during election definition. The key is a

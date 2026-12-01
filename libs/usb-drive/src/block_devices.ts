@@ -1,8 +1,8 @@
 import makeDebug from 'debug';
 import { type FSWatcher, promises as fs, watch } from 'node:fs';
 import type { Optional } from '@votingworks/basics';
-import { exec } from './exec.js';
-import { getResolvedMediaMountDir } from './media_mount_dir.js';
+import { exec } from './exec.ts';
+import { getResolvedMediaMountDir } from './media_mount_dir.ts';
 import {
   type UsbDiskDevPath,
   UsbDiskDevPathSchema,
@@ -11,7 +11,7 @@ import {
   UsbPartitionDevPathSchema,
   type UsbPartitionMountpoint,
   UsbPartitionMountpointSchema,
-} from './types.js';
+} from './types.ts';
 
 const debug = makeDebug('usb-drive');
 

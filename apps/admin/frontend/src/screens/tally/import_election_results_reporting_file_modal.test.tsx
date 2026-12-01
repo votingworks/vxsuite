@@ -27,10 +27,10 @@ import type {
 import {
   type ApiMock,
   createApiMock,
-} from '../../../test/helpers/mock_api_client.js';
-import { renderInAppContext } from '../../../test/render_in_app_context.js';
-import { ImportElectionsResultReportingFileModal } from './import_election_results_reporting_file_modal.js';
-import { screen, waitFor } from '../../../test/react_testing_library.js';
+} from '../../../test/helpers/mock_api_client.ts';
+import { renderInAppContext } from '../../../test/render_in_app_context.tsx';
+import { ImportElectionsResultReportingFileModal } from './import_election_results_reporting_file_modal.tsx';
+import { screen, waitFor } from '../../../test/react_testing_library.tsx';
 
 const electionGeneralDefinition = readElectionGeneralDefinition();
 

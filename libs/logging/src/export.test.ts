@@ -1,7 +1,7 @@
 import { describe, expect, test, vi } from 'vitest';
 import { Buffer } from 'node:buffer';
 import { iter } from '@votingworks/basics';
-import { filterErrorLogs } from './export.js';
+import { filterErrorLogs } from './export.ts';
 
 vi.useFakeTimers().setSystemTime(new Date('2020-07-24T00:00:00.000Z'));
 

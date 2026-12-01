@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
-import { render, screen } from '../../test/react_testing_library.js';
-import { WriteInCandidateName } from './write_in_candidate_name.js';
+import { render, screen } from '../../test/react_testing_library.tsx';
+import { WriteInCandidateName } from './write_in_candidate_name.tsx';
 
 test('renders all valid virtual keyboard letters without error', () => {
   render(<WriteInCandidateName name={`ABCDEFGHIJKLMNOPQRSTUVWXYZ . - ' " `} />);

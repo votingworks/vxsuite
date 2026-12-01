@@ -1,8 +1,8 @@
 import { useHistory } from 'react-router-dom';
 import { Button, P } from '@votingworks/ui';
-import { NavigationScreen } from '../../components/navigation_screen.js';
-import { getAdjudicationSessionStatus } from '../api.js';
-import { routerPaths } from '../../router_paths.js';
+import { NavigationScreen } from '../../components/navigation_screen.tsx';
+import { getAdjudicationSessionStatus } from '../api.ts';
+import { routerPaths } from '../../router_paths.ts';
 
 export function ClientAdjudicationScreen(): JSX.Element {
   const history = useHistory();

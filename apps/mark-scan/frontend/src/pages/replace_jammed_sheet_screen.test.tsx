@@ -1,8 +1,8 @@
 import { beforeEach, test, vi } from 'vitest';
-import { screen } from '../../test/react_testing_library.js';
-import { render } from '../../test/test_utils.js';
-import { ReplaceJammedSheetScreen } from './replace_jammed_sheet_screen.js';
-import { ResetVoterSessionButton } from '../components/deactivate_voter_session_button.js';
+import { screen } from '../../test/react_testing_library.tsx';
+import { render } from '../../test/test_utils.tsx';
+import { ReplaceJammedSheetScreen } from './replace_jammed_sheet_screen.tsx';
+import { ResetVoterSessionButton } from '../components/deactivate_voter_session_button.tsx';
 
 vi.mock('../components/deactivate_voter_session_button');
 

@@ -25,12 +25,12 @@ import type {
   PrecinctId,
   VotesDict,
 } from '@votingworks/types';
-import { Review, type ReviewProps } from '../components/review.js';
-import type { ContestsWithMsEitherNeither } from '../utils/ms_either_neither_contests.js';
+import { Review, type ReviewProps } from '../components/review.tsx';
+import type { ContestsWithMsEitherNeither } from '../utils/ms_either_neither_contests.ts';
 import {
   type VoterHelpScreenType,
   VoterScreen,
-} from '../components/voter_screen.js';
+} from '../components/voter_screen.tsx';
 
 const ContentHeader = styled(FocusableAudio)`
   padding: 0.5rem 0.75rem 0;

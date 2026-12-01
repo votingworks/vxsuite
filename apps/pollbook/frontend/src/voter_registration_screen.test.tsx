@@ -9,15 +9,15 @@ import {
   electionFamousNames2021Fixtures,
   electionSimpleSinglePrecinctFixtures,
 } from '@votingworks/fixtures';
-import { screen } from '../test/react_testing_library.js';
+import { screen } from '../test/react_testing_library.tsx';
 import {
   type ApiMock,
   createApiMock,
   createMockVoter,
-} from '../test/mock_api_client.js';
-import { renderInAppContext } from '../test/render_in_app_context.js';
-import { VoterRegistrationScreen } from './voter_registration_screen.js';
-import { getMockElectionManagerAuth } from '../test/auth.js';
+} from '../test/mock_api_client.tsx';
+import { renderInAppContext } from '../test/render_in_app_context.tsx';
+import { VoterRegistrationScreen } from './voter_registration_screen.tsx';
+import { getMockElectionManagerAuth } from '../test/auth.ts';
 
 let apiMock: ApiMock;
 

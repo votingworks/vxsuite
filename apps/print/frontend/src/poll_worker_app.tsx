@@ -1,10 +1,10 @@
 // @coverage-defer-file
 import { Redirect, Route, Switch } from 'react-router-dom';
 import React from 'react';
-import { PrintScreen } from './screens/print_screen.js';
-import { ReportScreen } from './screens/report_screen.js';
-import { pollWorkerRoutes } from './routes.js';
-import { PrinterAlertWrapper } from './components/printer_alert_wrapper.js';
+import { PrintScreen } from './screens/print_screen.tsx';
+import { ReportScreen } from './screens/report_screen.tsx';
+import { pollWorkerRoutes } from './routes.ts';
+import { PrinterAlertWrapper } from './components/printer_alert_wrapper.tsx';
 
 export function PollWorkerApp(): JSX.Element {
   return (

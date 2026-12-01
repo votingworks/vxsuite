@@ -19,11 +19,11 @@ import {
   createMockUsbDrive,
 } from '@votingworks/usb-drive/mocks';
 import { mockBaseLogger } from '@votingworks/logging';
-import { Store } from './store.js';
-import { createWorkspace, type Workspace } from './util/workspace.js';
-import { type Api, buildApi } from './app.js';
-import { buildMockLogger } from '../test/app_helpers.js';
-import { mockElectionManagerAuth } from '../test/auth_helpers.js';
+import { Store } from './store.ts';
+import { createWorkspace, type Workspace } from './util/workspace.ts';
+import { type Api, buildApi } from './app.ts';
+import { buildMockLogger } from '../test/app_helpers.ts';
+import { mockElectionManagerAuth } from '../test/auth_helpers.ts';
 
 const mockFeatureFlagger = getFeatureFlagMock();
 

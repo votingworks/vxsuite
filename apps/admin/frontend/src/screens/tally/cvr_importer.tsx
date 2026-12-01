@@ -15,8 +15,8 @@ import type {
 import { Button } from '@votingworks/ui';
 import type { ElectionDefinition } from '@votingworks/types';
 
-import { AppContext } from '../../contexts/app_context.js';
-import * as api from '../../api.js';
+import { AppContext } from '../../contexts/app_context.ts';
+import * as api from '../../api.ts';
 
 export type ImportFn = (p: { path: string }) => void;
 

@@ -24,7 +24,7 @@ import {
   buildTestEnvironment,
   configureMachine,
   mockSystemAdministratorAuth,
-} from '../test/app.js';
+} from '../test/app.ts';
 
 const mockFeatures = getFeatureFlagMock();
 vi.mock('@votingworks/utils', async (importActual) => ({
@@ -182,7 +182,7 @@ test('unconfiguring clears diagnostic records', async () => {
 });
 
 const reportPrintedTime = new Date('2021-01-01T00:00:00.000');
-vi.mock(import('./util/get_current_time.js'), async (importActual) => ({
+vi.mock(import('./util/get_current_time.ts'), async (importActual) => ({
   ...(await importActual()),
   getCurrentTime: () => reportPrintedTime.getTime(),
 }));

@@ -25,17 +25,17 @@ import {
   deriveStraightPartyVotesForContest,
   selectedStraightPartyId,
 } from '@votingworks/utils';
-import { Contest, type ContestProps } from '../components/contest.js';
-import type { ContestsWithMsEitherNeither } from '../utils/ms_either_neither_contests.js';
+import { Contest, type ContestProps } from '../components/contest.tsx';
+import type { ContestsWithMsEitherNeither } from '../utils/ms_either_neither_contests.ts';
 import {
   type BreadcrumbMetadata,
   Breadcrumbs,
-} from '../components/contest_header.js';
+} from '../components/contest_header.tsx';
 import {
   type VoterHelpScreenType,
   VoterScreen,
-} from '../components/voter_screen.js';
-import { numVotesRemaining } from '../utils/vote.js';
+} from '../components/voter_screen.tsx';
+import { numVotesRemaining } from '../utils/vote.ts';
 
 export interface ContestPageProps {
   candidateOrderings: OptionalCandidateOrderings;

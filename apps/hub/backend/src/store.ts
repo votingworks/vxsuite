@@ -102,11 +102,11 @@ import type {
   User,
   UserType,
   ElectionStatus,
-} from './types.js';
-import { Db } from './db/db.js';
-import type { Bindable, Client } from './db/client.js';
-import { MAX_LIVE_REPORT_ACTIVITY_ITEMS } from './globals.js';
-import { CandidateOrderingsMap } from './candidate_orderings.js';
+} from './types.ts';
+import { Db } from './db/db.ts';
+import type { Bindable, Client } from './db/client.ts';
+import { MAX_LIVE_REPORT_ACTIVITY_ITEMS } from './globals.ts';
+import { CandidateOrderingsMap } from './candidate_orderings.ts';
 
 export interface ElectionRecord {
   jurisdictionId: string;

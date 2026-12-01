@@ -28,17 +28,17 @@ import type { MachineMode } from '@votingworks/admin-backend';
 import type { DippedSmartCardAuth } from '@votingworks/types';
 import { throwIllegalValue, assert } from '@votingworks/basics';
 import styled from 'styled-components';
-import { AppContext } from '../contexts/app_context.js';
-import { routerPaths } from '../router_paths.js';
+import { AppContext } from '../contexts/app_context.ts';
+import { routerPaths } from '../router_paths.ts';
 import {
   isMultiStationAdjudicationEnabled,
   sharedEjectUsbDrive,
   sharedLogOut,
   systemCallApi,
-} from '../shared_api.js';
-import { getNetworkStatus } from '../api.js';
-import { ClientNetworkStatusIndicator } from '../client/components/network_status_indicator.js';
-import { type NavItem, Sidebar } from './sidebar.js';
+} from '../shared_api.ts';
+import { getNetworkStatus } from '../api.ts';
+import { ClientNetworkStatusIndicator } from '../client/components/network_status_indicator.tsx';
+import { type NavItem, Sidebar } from './sidebar.tsx';
 
 function NetworkStatusIndicator(): JSX.Element | null {
   const networkStatusQuery = getNetworkStatus.usePollingQuery();

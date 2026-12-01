@@ -12,10 +12,10 @@ import {
 import { userEvent } from '@testing-library/user-event';
 import { readElectionGeneralDefinition } from '@votingworks/fixtures';
 import { HIGHLIGHT_WARNING_BACKGROUND } from '@votingworks/ui';
-import { screen } from '../../test/react_testing_library.js';
-import { renderInAppContext } from '../../test/render_in_app_context.js';
-import { BallotEjectScreen } from './ballot_eject_screen.js';
-import { createApiMock, type ApiMock } from '../../test/api.js';
+import { screen } from '../../test/react_testing_library.tsx';
+import { renderInAppContext } from '../../test/render_in_app_context.tsx';
+import { BallotEjectScreen } from './ballot_eject_screen.tsx';
+import { createApiMock, type ApiMock } from '../../test/api.tsx';
 
 let apiMock: ApiMock;
 

@@ -12,17 +12,17 @@ import {
   extendedWaitFor,
   setupUnconfiguredPollbooksOnNetwork,
   withManyApps,
-} from '../test/app.js';
+} from '../test/app.ts';
 import {
   parseValidStreetsFromCsvString,
   parseVotersFromCsvString,
-} from './pollbook_package.js';
-import { PollbookConnectionStatus } from './types.js';
+} from './pollbook_package.ts';
+import { PollbookConnectionStatus } from './types.ts';
 import {
   EVENT_POLLING_INTERVAL,
   MACHINE_DISCONNECTED_TIMEOUT,
   NETWORK_POLLING_INTERVAL,
-} from './globals.js';
+} from './globals.ts';
 
 let mockNodeEnv: 'production' | 'test' = 'test';
 const singlePrecinctElectionDefinition =
@@ -48,8 +48,8 @@ const multiPrecinctCityStreets = parseValidStreetsFromCsvString(
 );
 
 vi.mock(
-  './globals.js',
-  async (importActual): Promise<typeof import('./globals.js')> => ({
+  './globals.ts',
+  async (importActual): Promise<typeof import('./globals.ts')> => ({
     ...(await importActual()),
     get NODE_ENV(): 'production' | 'test' {
       return mockNodeEnv;
@@ -66,7 +66,7 @@ vi.mock(import('@votingworks/printing'), async (importActual) => {
 });
 
 let currentTime = new Date('2021-01-01T00:00:00.000');
-vi.mock(import('./get_current_time.js'), async (importActual) => ({
+vi.mock(import('./get_current_time.ts'), async (importActual) => ({
   ...(await importActual()),
   getCurrentTime: () => currentTime.getTime(),
 }));

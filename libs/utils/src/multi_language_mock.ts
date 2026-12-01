@@ -5,7 +5,7 @@ import {
   type ElectionDefinition,
   type ElectionDefinitionWithData,
 } from '@votingworks/types';
-import { generateBallotStyleId } from './ballot_styles.js';
+import { generateBallotStyleId } from './ballot_styles.ts';
 
 // [TODO] Move to libs/test-utils and consolidate with
 // apps/mark/integration-testing/e2e/support/election.ts

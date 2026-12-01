@@ -1,9 +1,9 @@
 import { expect, test } from 'vitest';
 import { join } from 'node:path';
-import { makeTempPackage, parseSnippet } from '../test/helpers.js';
-import type { IstanbulFileCoverageData, IstanbulRange } from './istanbul.js';
-import { checkFile, checkPackage } from './check.js';
-import type { TypescriptCompilerSession } from './typescript.js';
+import { makeTempPackage, parseSnippet } from '../test/helpers.ts';
+import type { IstanbulFileCoverageData, IstanbulRange } from './istanbul.ts';
+import { checkFile, checkPackage } from './check.ts';
+import type { TypescriptCompilerSession } from './typescript.ts';
 
 test('a report file the project does not contain is a configuration error', () => {
   const directory = makeTempPackage({ 'src/a.ts': 'export const a = 1;\n' });

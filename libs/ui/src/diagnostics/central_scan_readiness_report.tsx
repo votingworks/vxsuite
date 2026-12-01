@@ -2,24 +2,30 @@ import { ThemeProvider } from 'styled-components';
 import {
   CentralScannerSection,
   type CentralScannerSectionProps,
-} from './central_scanner_section.js';
-import { makeTheme } from '../themes/make_theme.js';
-import { PrintedReport } from '../reports/layout.js';
-import { ReadinessReportHeader } from './report_header.js';
+} from './central_scanner_section.tsx';
+import { makeTheme } from '../themes/make_theme.ts';
+import { PrintedReport } from '../reports/layout.tsx';
+import { ReadinessReportHeader } from './report_header.tsx';
 import {
   type ConfigurationSectionProps,
   ConfigurationSection,
   AllBallotStylesSection,
   MarkThresholdsSection,
   type MarkThresholdsSectionProps,
-} from './configuration_section.js';
-import { ReportContents } from './components.js';
-import { BatterySection, type BatterySectionProps } from './battery_section.js';
-import { StorageSection, type StorageSectionProps } from './storage_section.js';
+} from './configuration_section.tsx';
+import { ReportContents } from './components.ts';
+import {
+  BatterySection,
+  type BatterySectionProps,
+} from './battery_section.tsx';
+import {
+  StorageSection,
+  type StorageSectionProps,
+} from './storage_section.tsx';
 import {
   UninterruptiblePowerSupplySection,
   type UpsSectionProps,
-} from './uninterruptible_power_supply_section.js';
+} from './uninterruptible_power_supply_section.tsx';
 
 type ReportContentsProps = ConfigurationSectionProps &
   MarkThresholdsSectionProps &

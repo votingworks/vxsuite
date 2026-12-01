@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { assertFindIndex, find } from './find.js';
+import { assertFindIndex, find } from './find.ts';
 
 test('assertFindIndex', () => {
   expect(assertFindIndex(['A', 'B', 'C'], (n) => n === 'B')).toEqual(1);

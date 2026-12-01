@@ -1,12 +1,12 @@
 import React from 'react';
 import type { SizeMode, TouchSizeMode } from '@votingworks/types';
 import { ThemeConsumer } from 'styled-components';
-import { SettingsPane } from './settings_pane.js';
-import { RadioGroup } from '../radio_group.js';
-import { VoterSettingsManagerContext } from '../voter_settings_manager_context.js';
-import { ThemeLabel } from './theme_label.js';
-import { useScreenInfo } from '../hooks/use_screen_info.js';
-import { appStrings } from '../ui_strings/index.js';
+import { SettingsPane } from './settings_pane.tsx';
+import { RadioGroup } from '../radio_group.tsx';
+import { VoterSettingsManagerContext } from '../voter_settings_manager_context.tsx';
+import { ThemeLabel } from './theme_label.tsx';
+import { useScreenInfo } from '../hooks/use_screen_info.ts';
+import { appStrings } from '../ui_strings/index.ts';
 
 export interface SizeSettingsProps {
   /** @default ['touchSmall', 'touchMedium', 'touchLarge', 'touchExtraLarge'] */

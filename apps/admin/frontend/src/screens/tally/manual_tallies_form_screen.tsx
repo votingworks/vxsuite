@@ -55,25 +55,25 @@ import type {
   ManualResultsVotingMethod,
   WriteInCandidateRecord,
 } from '@votingworks/admin-backend';
-import { routerPaths } from '../../router_paths.js';
+import { routerPaths } from '../../router_paths.ts';
 
-import { AppContext } from '../../contexts/app_context.js';
+import { AppContext } from '../../contexts/app_context.ts';
 
 import {
   getCandidateOrderings,
   getManualResults,
   getWriteInCandidates,
   setManualResults,
-} from '../../api.js';
-import { normalizeWriteInName } from '../../utils/adjudication.js';
+} from '../../api.ts';
+import { normalizeWriteInName } from '../../utils/adjudication.ts';
 import type {
   ManualTallyFormContestParams,
   ManualTallyFormParams,
-} from '../../config/types.js';
+} from '../../config/types.ts';
 import {
   BallotStyleLabel,
   VotingMethodLabel,
-} from './manual_tallies_shared_components.js';
+} from './manual_tallies_shared_components.tsx';
 
 const TallyTaskControls = styled(TaskControls)`
   width: 25rem;

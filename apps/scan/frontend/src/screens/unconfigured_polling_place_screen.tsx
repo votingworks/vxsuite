@@ -1,5 +1,5 @@
 import { H1, P } from '@votingworks/ui';
-import { CenteredText, ScreenMainCenterChild } from '../components/layout.js';
+import { CenteredText, ScreenMainCenterChild } from '../components/layout.tsx';
 
 export function UnconfiguredPollingPlaceScreen(): JSX.Element {
   return (

@@ -2,11 +2,11 @@ import { expect, test, vi } from 'vitest';
 import { Route } from 'react-router-dom';
 import { userEvent } from '@testing-library/user-event';
 import { hasTextAcrossElements } from '@votingworks/test-utils';
-import { screen } from '../../test/react_testing_library.js';
+import { screen } from '../../test/react_testing_library.tsx';
 
-import { render } from '../../test/test_utils.js';
+import { render } from '../../test/test_utils.tsx';
 
-import { NotFoundPage } from './not_found_page.js';
+import { NotFoundPage } from './not_found_page.tsx';
 
 test('renders NotFoundPage', async () => {
   const resetBallot = vi.fn();

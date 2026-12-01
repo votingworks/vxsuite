@@ -2,14 +2,14 @@ import { randomUUID } from 'node:crypto';
 import { afterAll } from 'vitest';
 import { stateFeatureConfigs } from '@votingworks/election-definition-backend';
 import { describeElectionDefinitionMethods } from '@votingworks/election-definition-backend/test-utils';
-import { testSetupHelpers } from '../test/helpers.js';
+import { testSetupHelpers } from '../test/helpers.ts';
 import {
   jurisdictions,
   nonVxJurisdiction,
   nonVxUser,
   organizations,
   users,
-} from '../test/mocks.js';
+} from '../test/mocks.ts';
 
 const { setupApp, cleanup } = testSetupHelpers();
 

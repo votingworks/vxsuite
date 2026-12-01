@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react';
-import { styled } from './styled.js';
-import { ProgressEllipsis } from './progress_ellipsis.js';
+import { styled } from './styled.ts';
+import { ProgressEllipsis } from './progress_ellipsis.tsx';
 
 export const FULLSCREEN_LOADING_DELAY_MS = 200;
 

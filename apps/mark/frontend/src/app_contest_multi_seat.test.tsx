@@ -8,16 +8,16 @@ import {
   render,
   screen,
   within,
-} from '../test/react_testing_library.js';
-import { App } from './app.js';
+} from '../test/react_testing_library.tsx';
+import { App } from './app.tsx';
 
-import { advanceTimersAndPromises } from '../test/helpers/timers.js';
+import { advanceTimersAndPromises } from '../test/helpers/timers.ts';
 
-import { countyCommissionersContest } from '../test/helpers/election.js';
+import { countyCommissionersContest } from '../test/helpers/election.ts';
 import {
   type ApiMock,
   createApiMock,
-} from '../test/helpers/mock_api_client.js';
+} from '../test/helpers/mock_api_client.tsx';
 
 const electionGeneralDefinition = readElectionGeneralDefinition();
 

@@ -5,8 +5,8 @@ import {
   screen,
   waitFor,
   within,
-} from '../test/react_testing_library.js';
-import { ResetPollsToPausedButton } from './reset_polls_to_paused_button.js';
+} from '../test/react_testing_library.tsx';
+import { ResetPollsToPausedButton } from './reset_polls_to_paused_button.tsx';
 
 test('component flow', async () => {
   const resetPollsToPaused = vi.fn();

@@ -6,7 +6,7 @@ import {
   createPrintJobStatusApi,
   getPrintJobDisplayStatus,
   type PrintJobStatusApiClient,
-} from './print_job_status_api.js';
+} from './print_job_status_api.tsx';
 
 vi.useFakeTimers({ shouldAdvanceTime: true });
 

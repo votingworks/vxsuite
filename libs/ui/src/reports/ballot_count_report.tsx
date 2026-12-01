@@ -19,23 +19,27 @@ import {
   getScannedBallotCountForSheet,
 } from '@votingworks/utils';
 import React from 'react';
-import { styled } from '../styled.js';
-import { printedReportThemeFn, PrintedReport, reportColors } from './layout.js';
-import { LogoMark } from '../logo_mark.js';
-import { CustomFilterSummary } from './custom_filter_summary.js';
+import { styled } from '../styled.ts';
+import {
+  printedReportThemeFn,
+  PrintedReport,
+  reportColors,
+} from './layout.tsx';
+import { LogoMark } from '../logo_mark.tsx';
+import { CustomFilterSummary } from './custom_filter_summary.tsx';
 import {
   getBatchLabel,
   getScannerLabel,
   type LabeledScannerBatch,
   prefixedTitle,
-} from './utils.js';
+} from './utils.ts';
 import {
   ReportElectionInfo,
   ReportHeader,
   ReportTitle,
   TestModeReportBanner,
-} from './report_header.js';
-import { ReportGeneratedMetadata } from './report_generated_metadata.js';
+} from './report_header.tsx';
+import { ReportGeneratedMetadata } from './report_generated_metadata.tsx';
 
 export const ATTRIBUTE_COLUMNS = [
   'precinct',

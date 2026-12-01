@@ -14,8 +14,8 @@ import { CachedElectionLookups } from '@votingworks/utils';
 import {
   makeInterpreterDb,
   pdfToPageImages,
-} from '../test/helpers/interpretation.js';
-import { interpretSheet } from './interpret.js';
+} from '../test/helpers/interpretation.ts';
+import { interpretSheet } from './interpret.ts';
 
 test('interpret BMD ballot for an election supporting hand-marked paper ballots', async () => {
   const { electionDefinition } = vxFamousNamesFixtures;

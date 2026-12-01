@@ -12,17 +12,17 @@ import {
 import { assertDefined } from '@votingworks/basics';
 import type { CastVoteRecordFileRecord as CvrImport } from '@votingworks/admin-backend';
 
-import { CvrSummaries } from './cvr_summaries.js';
-import { GAP, INSET_FOCUS_OUTLINE } from './styles.js';
+import { CvrSummaries } from './cvr_summaries.tsx';
+import { GAP, INSET_FOCUS_OUTLINE } from './styles.ts';
 import {
   type LocationFilter,
   LocationFilterBar,
-} from './location_filter_bar.js';
-import { RemoveAllCvrsModal } from './remove_all_cvrs_modal.js';
-import { type CvrsState, useCvrsState } from './cvrs_state.js';
-import { LocationList } from './location_list.js';
-import { CvrImportPanel } from './cvr_import_panel.js';
-import { RemoveImportModal } from './remove_import_modal.js';
+} from './location_filter_bar.tsx';
+import { RemoveAllCvrsModal } from './remove_all_cvrs_modal.tsx';
+import { type CvrsState, useCvrsState } from './cvrs_state.ts';
+import { LocationList } from './location_list.tsx';
+import { CvrImportPanel } from './cvr_import_panel.tsx';
+import { RemoveImportModal } from './remove_import_modal.tsx';
 
 const TEST_MODE_CONTAINER_CSS = css`
   grid-template-rows: min-content min-content 1fr;

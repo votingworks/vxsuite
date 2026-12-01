@@ -2,13 +2,13 @@ import { describe, expect, test, vi } from 'vitest';
 import { useAudioEnabledByUser } from '@votingworks/ui';
 import { mockUseAudioControls } from '@votingworks/test-utils';
 import { deferred, sleep } from '@votingworks/basics';
-import { renderHook } from '../test/react_testing_library.js';
-import { ApiProvider } from './api_provider.js';
+import { renderHook } from '../test/react_testing_library.tsx';
+import { ApiProvider } from './api_provider.tsx';
 import {
   type ApiMock,
   createApiMock,
-} from '../test/helpers/mock_api_client.js';
-import * as api from './api.js';
+} from '../test/helpers/mock_api_client.tsx';
+import * as api from './api.ts';
 
 const mockAudioControls = mockUseAudioControls(vi.fn);
 vi.mock('@votingworks/ui', async () => ({

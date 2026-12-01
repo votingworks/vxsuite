@@ -15,7 +15,7 @@ import {
 import type { SizeMode } from '@votingworks/types';
 
 import { assert } from '@votingworks/basics';
-import { VoterSettingsButton } from './voter_settings_button.js';
+import { VoterSettingsButton } from './voter_settings_button.tsx';
 
 export interface VoterHelpScreenProps {
   onClose: () => void;

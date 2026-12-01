@@ -19,9 +19,9 @@ import {
   configureFromPeerMachine,
   getDeviceStatuses,
   getElection,
-} from './api.js';
-import { NavScreen } from './nav_screen.js';
-import { PollbookConnectionStatus } from './types.js';
+} from './api.ts';
+import { NavScreen } from './nav_screen.tsx';
+import { PollbookConnectionStatus } from './types.ts';
 
 function PollbookConnectionTable({
   pollbooks,

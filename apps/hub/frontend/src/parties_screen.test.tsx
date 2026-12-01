@@ -17,15 +17,15 @@ import {
   mockUserFeatures,
   provideApi,
   user,
-} from '../test/api_helpers.js';
-import { electionInfoFromElection } from '../test/fixtures.js';
-import { render, screen, within } from '../test/react_testing_library.js';
-import { withRoute } from '../test/routing_helpers.js';
-import { routes } from './routes.js';
-import { PartiesScreen } from './parties_screen.js';
-import { PartyAudioPanel } from './party_audio_panel.js';
+} from '../test/api_helpers.tsx';
+import { electionInfoFromElection } from '../test/fixtures.ts';
+import { render, screen, within } from '../test/react_testing_library.ts';
+import { withRoute } from '../test/routing_helpers.tsx';
+import { routes } from './routes.ts';
+import { PartiesScreen } from './parties_screen.tsx';
+import { PartyAudioPanel } from './party_audio_panel.tsx';
 
-vi.mock('./party_audio_panel.js');
+vi.mock('./party_audio_panel.tsx');
 const MockAudioPanel = vi.mocked(PartyAudioPanel);
 const MOCK_AUDIO_PANEL_ID = 'MockPartyAudioPanel';
 

@@ -25,8 +25,8 @@ import {
   setPollsState,
   setTestMode,
   useApiClient,
-} from '../api.js';
-import { PrintBlankBallotScreen } from './print_blank_ballot_screen.js';
+} from '../api.ts';
+import { PrintBlankBallotScreen } from './print_blank_ballot_screen.tsx';
 
 export interface PollworkerScreenProps {
   pollWorkerAuth: InsertedSmartCardAuth.PollWorkerLoggedIn;

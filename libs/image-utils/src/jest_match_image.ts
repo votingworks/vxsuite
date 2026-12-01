@@ -5,7 +5,7 @@ import { format } from '@votingworks/utils';
 import { mkdir } from 'node:fs/promises';
 import { dirname } from 'node:path';
 import pixelmatch from 'pixelmatch';
-import { createImageData, writeImageData } from './image_data.js';
+import { createImageData, writeImageData } from './image_data.ts';
 
 declare module 'vitest' {
   // eslint-disable-next-line @typescript-eslint/no-unused-vars

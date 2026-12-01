@@ -4,9 +4,9 @@ import path from 'node:path';
 import { describe, expect, test, vi } from 'vitest';
 import { LanguageCode, type BallotLanguageConfigs } from '@votingworks/types';
 import { assert } from '@votingworks/basics';
-import { GoogleCloudTranslator } from './translator.js';
-import { makeMockGoogleCloudTranslationClient } from './test_utils.js';
-import { translateAppStrings } from './app_strings.js';
+import { GoogleCloudTranslator } from './translator.ts';
+import { makeMockGoogleCloudTranslationClient } from './test_utils.ts';
+import { translateAppStrings } from './app_strings.ts';
 
 const englishOnlyConfig: BallotLanguageConfigs = [
   { languages: [LanguageCode.ENGLISH] },

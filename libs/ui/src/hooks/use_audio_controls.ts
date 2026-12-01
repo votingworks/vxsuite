@@ -1,6 +1,6 @@
 import type { AudioControls } from '@votingworks/types';
-import { useAudioContext } from '../ui_strings/audio_context.js';
-import { useUiStringScreenReaderContext } from '../ui_strings/ui_string_screen_reader.js';
+import { useAudioContext } from '../ui_strings/audio_context.tsx';
+import { useUiStringScreenReaderContext } from '../ui_strings/ui_string_screen_reader.tsx';
 
 function noOp() {}
 

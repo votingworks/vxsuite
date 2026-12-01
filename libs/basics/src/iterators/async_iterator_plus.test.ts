@@ -1,10 +1,10 @@
 import * as fc from 'fast-check';
 import { expect, expectTypeOf, test, vi } from 'vitest';
-import { typedAs } from '../typed_as.js';
-import { integers } from './integers.js';
-import { iter } from './iter.js';
-import { naturals } from './naturals.js';
-import type { AsyncIteratorPlus } from './types.js';
+import { typedAs } from '../typed_as.ts';
+import { integers } from './integers.ts';
+import { iter } from './iter.ts';
+import { naturals } from './naturals.ts';
+import type { AsyncIteratorPlus } from './types.ts';
 
 test('async', async () => {
   const it = iter([]).async();

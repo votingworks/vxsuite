@@ -15,10 +15,10 @@ import { BooleanEnvironmentVariableName } from '@votingworks/utils';
 import {
   type ApiMock,
   createApiMock,
-} from '../../test/helpers/mock_api_client.js';
-import { renderInAppContext } from '../../test/render_in_app_context.js';
-import { screen, waitFor, within } from '../../test/react_testing_library.js';
-import { ElectionScreen } from './election_screen.js';
+} from '../../test/helpers/mock_api_client.ts';
+import { renderInAppContext } from '../../test/render_in_app_context.tsx';
+import { screen, waitFor, within } from '../../test/react_testing_library.tsx';
+import { ElectionScreen } from './election_screen.tsx';
 
 const featureFlagMock = vi.hoisted(() => {
   // eslint-disable-next-line global-require

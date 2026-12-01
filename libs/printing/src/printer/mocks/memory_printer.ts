@@ -8,8 +8,8 @@ import type {
   PrintJobId,
   PrintJobStatus,
 } from '@votingworks/types';
-import type { MockPrintJob, PrintProps, Printer } from '../types.js';
-import { createMockJobId, getMockConnectedPrinterStatus } from './fixtures.js';
+import type { MockPrintJob, PrintProps, Printer } from '../types.ts';
+import { createMockJobId, getMockConnectedPrinterStatus } from './fixtures.ts';
 
 /**
  * A test harness that wraps the Printer interface and provides

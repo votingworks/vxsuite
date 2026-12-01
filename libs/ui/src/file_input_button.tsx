@@ -1,6 +1,6 @@
 import type { ChangeEvent, FormEvent, RefObject } from 'react';
-import { styled } from './styled.js';
-import { LabelButton, type ButtonProps } from './button.js';
+import { styled } from './styled.ts';
+import { LabelButton, type ButtonProps } from './button.tsx';
 
 const LabelButtonContainer = styled(LabelButton)`
   position: relative;

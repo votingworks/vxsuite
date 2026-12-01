@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { generateId } from './ids.js';
+import { generateId } from './ids.ts';
 
 test('generateId', () => {
   const id = generateId();

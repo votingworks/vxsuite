@@ -27,7 +27,7 @@ import {
   getBallotStylesByPartyId,
   getBallotStylesByPrecinctId,
   getOptionPosition,
-} from './lookups.js';
+} from './lookups.ts';
 
 const electionTwoPartyPrimaryDefinition =
   readElectionTwoPartyPrimaryDefinition();

@@ -1,12 +1,12 @@
 import type { Mocked, vi } from 'vitest';
-import { BaseLogger } from './base_logger.js';
-import { LogSource, getDetailsForEventId } from './log_event_enums.js';
-import { Logger } from './logger.js';
+import { BaseLogger } from './base_logger.ts';
+import { LogSource, getDetailsForEventId } from './log_event_enums.ts';
+import { Logger } from './logger.ts';
 import {
   LogDispositionStandardTypes,
   type LogLine,
   type LoggingUserRole,
-} from './types.js';
+} from './types.ts';
 
 export interface MockBaseLogger extends BaseLogger {
   log: Mocked<BaseLogger['log']>;

@@ -1,12 +1,12 @@
 import { beforeEach, afterEach, test } from 'vitest';
-import { render, screen } from '../../test/react_testing_library.js';
-import { ScanErrorScreen } from './scan_error_screen.js';
+import { render, screen } from '../../test/react_testing_library.tsx';
+import { ScanErrorScreen } from './scan_error_screen.tsx';
 import {
   type ApiMock,
   createApiMock,
   provideApi,
   statusNoPaper,
-} from '../../test/helpers/mock_api_client.js';
+} from '../../test/helpers/mock_api_client.tsx';
 
 let apiMock: ApiMock;
 

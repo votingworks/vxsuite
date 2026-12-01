@@ -17,8 +17,8 @@ import {
   generateBallotStyleGroupId,
   generateBallotStyleId,
 } from '@votingworks/utils';
-import { generateBallotStyles } from './ballot_styles.js';
-import * as ballotRotation from './ballot_rotation.js';
+import { generateBallotStyles } from './ballot_styles.ts';
+import * as ballotRotation from './ballot_rotation.ts';
 
 function makeContest(
   id: string,

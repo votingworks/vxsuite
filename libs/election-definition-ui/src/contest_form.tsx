@@ -37,10 +37,10 @@ import {
 
 import { generateId } from '@votingworks/utils';
 
-import { AudioLinkButton } from './ballot_audio/audio_link_button.js';
-import { InputWithAudio } from './ballot_audio/input_with_audio.js';
-import { RichTextEditorWithAudio } from './ballot_audio/rich_text_editor_with_audio.js';
-import { useElectionDefinitionApi } from './election_definition_context.js';
+import { AudioLinkButton } from './ballot_audio/audio_link_button.tsx';
+import { InputWithAudio } from './ballot_audio/input_with_audio.tsx';
+import { RichTextEditorWithAudio } from './ballot_audio/rich_text_editor_with_audio.tsx';
+import { useElectionDefinitionApi } from './election_definition_context.tsx';
 import {
   cssFormViewMode,
   FormBody,
@@ -48,12 +48,12 @@ import {
   FormFixed,
   FormFooter,
   FormTitle,
-} from './form_fixed.js';
-import { Column, FieldName, InputGroup, Row } from './layout.js';
-import type { ListDetailAudioParams } from './list_detail_routes.js';
-import { Tooltip, TooltipContainer } from './tooltip.js';
-import { StyledRichTextEditor } from './rich_text_editor.js';
-import { replaceAtIndex } from './utils.js';
+} from './form_fixed.tsx';
+import { Column, FieldName, InputGroup, Row } from './layout.tsx';
+import type { ListDetailAudioParams } from './list_detail_routes.ts';
+import { Tooltip, TooltipContainer } from './tooltip.tsx';
+import { StyledRichTextEditor } from './rich_text_editor.tsx';
+import { replaceAtIndex } from './utils.ts';
 
 const Form = styled(FormFixed)`
   .search-select,

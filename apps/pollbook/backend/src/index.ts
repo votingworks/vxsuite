@@ -10,14 +10,14 @@ import {
 import { DippedSmartCardAuth, MockFileCard, JavaCard } from '@votingworks/auth';
 import { AvahiService } from '@votingworks/networking';
 import { detectPrinter } from '@votingworks/printing';
-import * as localServer from './server.js';
-import * as peerServer from './peer_server.js';
-import * as backupWorker from './backup_worker.js';
-import { createLocalWorkspace, createPeerWorkspace } from './workspace.js';
-import { getWorkspace } from './globals.js';
+import * as localServer from './server.ts';
+import * as peerServer from './peer_server.ts';
+import * as backupWorker from './backup_worker.ts';
+import { createLocalWorkspace, createPeerWorkspace } from './workspace.ts';
+import { getWorkspace } from './globals.ts';
 
-export type { LocalApi as Api } from './app.js';
-export * from './types.js';
+export type { LocalApi as Api } from './app.ts';
+export * from './types.ts';
 
 loadEnvVarsFromDotenvFiles();
 

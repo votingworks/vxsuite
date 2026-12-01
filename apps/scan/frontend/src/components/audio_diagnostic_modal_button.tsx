@@ -1,7 +1,7 @@
 import React from 'react';
 import type { DiagnosticOutcome } from '@votingworks/types';
 import { Button, Icons, Modal, P } from '@votingworks/ui';
-import * as api from '../api.js';
+import * as api from '../api.ts';
 
 export interface AudioDiagnosticModalProps {
   setVisible: (visible: boolean) => void;

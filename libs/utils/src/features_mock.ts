@@ -1,6 +1,6 @@
 import type { Dictionary } from '@votingworks/types';
-import type { BooleanEnvironmentVariableName } from './environment_variable.js';
-import { isFeatureFlagEnabled } from './features.js';
+import type { BooleanEnvironmentVariableName } from './environment_variable.ts';
+import { isFeatureFlagEnabled } from './features.ts';
 
 interface FeatureFlagMock {
   isEnabled: typeof isFeatureFlagEnabled;

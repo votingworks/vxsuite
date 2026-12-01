@@ -1,10 +1,10 @@
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { userEvent } from '@testing-library/user-event';
-import { render, screen, waitFor } from '../../test/react_testing_library.js';
+import { render, screen, waitFor } from '../../test/react_testing_library.tsx';
 import {
   PrintTestPageButton,
   TEST_PAGE_PRINT_DELAY_SECONDS,
-} from './print_test_page_button.js';
+} from './print_test_page_button.tsx';
 
 const printTestPage = vi.fn();
 const logTestPrintOutcome = vi.fn();

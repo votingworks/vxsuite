@@ -6,11 +6,11 @@ import {
   isGroupByEmpty,
   mergeTabulationGroupMaps,
 } from '@votingworks/utils';
-import type { CardTally } from '../types.js';
-import type { Store } from '../store.js';
-import { tabulateManualBallotCounts } from './manual_results.js';
-import { rootDebug } from '../util/debug.js';
-import { assertIsBackendFilter } from '../util/filters.js';
+import type { CardTally } from '../types.ts';
+import type { Store } from '../store.ts';
+import { tabulateManualBallotCounts } from './manual_results.ts';
+import { rootDebug } from '../util/debug.ts';
+import { assertIsBackendFilter } from '../util/filters.ts';
 
 const debug = rootDebug.extend('card-counts');
 

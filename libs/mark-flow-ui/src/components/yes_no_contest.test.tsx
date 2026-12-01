@@ -10,8 +10,8 @@ import {
   WithScrollButtons,
   type WithScrollButtonsProps,
 } from '@votingworks/ui';
-import { screen, within, render } from '../../test/react_testing_library.js';
-import { YesNoContest } from './yes_no_contest.js';
+import { screen, within, render } from '../../test/react_testing_library.tsx';
+import { YesNoContest } from './yes_no_contest.tsx';
 
 const electionGeneral = readElectionGeneral();
 const electionTwoPartyPrimary = readElectionTwoPartyPrimary();

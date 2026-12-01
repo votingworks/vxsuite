@@ -2,12 +2,12 @@ import { LogEventId } from '@votingworks/logging';
 import type { UsbDrive } from '@votingworks/usb-drive';
 import { readdir } from 'node:fs/promises';
 import { afterEach, beforeEach, expect, vi } from 'vitest';
-import { test } from '../../../test/helpers/test.js';
+import { test } from '../../../test/helpers/test.ts';
 import {
   CARD_READ_AND_USB_DRIVE_WRITE_INTERVAL_SECONDS,
   runCardReadAndUsbDriveWriteTask,
   USB_DRIVE_FILE_NAME,
-} from './card_read_and_usb_drive_write_task.js';
+} from './card_read_and_usb_drive_write_task.ts';
 
 async function hasWrittenFileToUsbDrive(usbDrive: UsbDrive) {
   const status = await usbDrive.status();

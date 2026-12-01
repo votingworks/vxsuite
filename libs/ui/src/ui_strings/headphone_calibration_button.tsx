@@ -2,13 +2,13 @@
 
 import React from 'react';
 import { css } from 'styled-components';
-import { styled } from '../styled.js';
+import { styled } from '../styled.ts';
 
-import { Button } from '../button.js';
-import { Card } from '../card.js';
-import { Modal, ModalWidth } from '../modal.js';
-import { P, Font } from '../typography.js';
-import { getAudioGainRatio, AudioVolume } from './audio_volume.js';
+import { Button } from '../button.tsx';
+import { Card } from '../card.tsx';
+import { Modal, ModalWidth } from '../modal.tsx';
+import { P, Font } from '../typography.tsx';
+import { getAudioGainRatio, AudioVolume } from './audio_volume.ts';
 
 export interface HeadphoneCalibrationButtonProps {
   audioUrl: string;

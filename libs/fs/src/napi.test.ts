@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest';
 import { join } from 'node:path';
 import { makeTemporaryDirectory } from '@votingworks/fixtures';
-import { napi } from './napi.js';
+import { napi } from './napi.ts';
 
 const SYNC_PATH_BINDINGS = [
   ['fadviseDontNeed', napi.fadviseDontNeed],

@@ -13,8 +13,8 @@ import {
   unique,
   wrapException,
 } from '@votingworks/basics';
-import * as Cdf from './index.js';
-import * as Vxf from '../../election.js';
+import * as Cdf from './index.ts';
+import * as Vxf from '../../election.ts';
 import {
   DEFAULT_OPTION_BOUNDS_FROM_TARGET_MARK_OUTSET,
   flattenBallotPositions,
@@ -23,20 +23,20 @@ import {
   rectToGridRect,
   gridRectToRect,
   type FlatOptionPosition,
-} from '../../ballot_positions.js';
+} from '../../ballot_positions.ts';
 import {
   ballotPaperDimensions,
   getContests,
   getOrderedCandidates,
-} from '../../election_utils.js';
-import { type Id, safeParse } from '../../generic.js';
-import { safeParseInt } from '../../numeric.js';
+} from '../../election_utils.ts';
+import { type Id, safeParse } from '../../generic.ts';
+import { safeParseInt } from '../../numeric.ts';
 import {
   ElectionStringKey,
   type UiStringsPackage,
-} from '../../ui_string_translations.js';
-import { DEFAULT_LANGUAGE_CODE } from '../../languages.js';
-import { pollingPlaceMembers } from '../../polling_places.js';
+} from '../../ui_string_translations.ts';
+import { DEFAULT_LANGUAGE_CODE } from '../../languages.ts';
+import { pollingPlaceMembers } from '../../polling_places.ts';
 
 function officeId(contestId: Vxf.ContestId): string {
   return `office-${contestId}`;

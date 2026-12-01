@@ -1,18 +1,21 @@
 import { expect, test, vi } from 'vitest';
-import { MarkScanControllerSandbox } from './mark_scan_controller_sandbox.js';
-import { render, screen } from '../../test/react_testing_library.js';
-import { AccessibleControllerSandbox } from './accessible_controller_sandbox.js';
+import { MarkScanControllerSandbox } from './mark_scan_controller_sandbox.tsx';
+import { render, screen } from '../../test/react_testing_library.tsx';
+import { AccessibleControllerSandbox } from './accessible_controller_sandbox.tsx';
 import {
   MARK_SCAN_CONTROLLER_KEYBINDINGS,
   type MarkScanControllerButton,
-} from './types.js';
-import { Keybinding } from '../keybindings.js';
-import { MARK_SCAN_CONTROLLER_ILLUSTRATION_HIGHLIGHT_CLASS_NAME } from './index.js';
+} from './types.ts';
+import { Keybinding } from '../keybindings.ts';
+import { MARK_SCAN_CONTROLLER_ILLUSTRATION_HIGHLIGHT_CLASS_NAME } from './index.ts';
 
-vi.mock(import('./accessible_controller_sandbox.js'), async (importActual) => ({
-  ...(await importActual()),
-  AccessibleControllerSandbox: vi.fn(),
-}));
+vi.mock(
+  import('./accessible_controller_sandbox.tsx'),
+  async (importActual) => ({
+    ...(await importActual()),
+    AccessibleControllerSandbox: vi.fn(),
+  })
+);
 
 test('all relevant buttons configured', () => {
   vi.mocked(AccessibleControllerSandbox).mockImplementation((props) => {

@@ -4,10 +4,10 @@ import styled from 'styled-components';
 import type { Id, PollingPlace } from '@votingworks/types';
 import { assertDefined } from '@votingworks/basics';
 
-import type { LocationCvrs } from './cvrs_state.js';
-import { LocationCvrsPanel } from './location_cvrs_panel.js';
-import { LocationStatusCard } from './location_status_card.js';
-import { GAP, INSET_FOCUS_OUTLINE } from './styles.js';
+import type { LocationCvrs } from './cvrs_state.ts';
+import { LocationCvrsPanel } from './location_cvrs_panel.tsx';
+import { LocationStatusCard } from './location_status_card.tsx';
+import { GAP, INSET_FOCUS_OUTLINE } from './styles.ts';
 
 export interface LocationListProps {
   deleteImport?: (id: Id) => void;

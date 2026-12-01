@@ -5,7 +5,7 @@ import type { BallotStyleId, PrecinctId, VotesDict } from '@votingworks/types';
 import { assert } from '@votingworks/basics';
 
 import { CenteredCardPageLayout } from '@votingworks/mark-flow-ui';
-import * as api from '../api.js';
+import * as api from '../api.ts';
 
 export interface InsertedPreprintedBallotScreenProps {
   activateCardlessVoterSession: (

@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest';
 import type { BatchInfo } from '@votingworks/types';
-import { render, screen, within } from '../../test/react_testing_library.js';
-import { BatchSummaryTable } from './batch_summary_table.js';
+import { render, screen, within } from '../../test/react_testing_library.tsx';
+import { BatchSummaryTable } from './batch_summary_table.tsx';
 
 const pollingPlaceId = 'polling-place-1';
 

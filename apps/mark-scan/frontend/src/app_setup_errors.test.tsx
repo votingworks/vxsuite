@@ -2,14 +2,14 @@ import { afterEach, beforeEach, describe, test, vi } from 'vitest';
 
 import { readElectionGeneralDefinition } from '@votingworks/fixtures';
 import { anyPollingPlace } from '@votingworks/types';
-import { render, screen } from '../test/react_testing_library.js';
+import { render, screen } from '../test/react_testing_library.tsx';
 
-import { App } from './app.js';
+import { App } from './app.tsx';
 
 import {
   type ApiMock,
   createApiMock,
-} from '../test/helpers/mock_api_client.js';
+} from '../test/helpers/mock_api_client.tsx';
 
 const electionGeneralDefinition = readElectionGeneralDefinition();
 

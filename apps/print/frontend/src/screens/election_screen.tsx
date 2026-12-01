@@ -16,9 +16,9 @@ import {
   setPollingPlaceId,
   unconfigureMachine,
   ejectUsbDrive,
-} from '../api.js';
-import { TitleBar } from '../components/title_bar.js';
-import { ScreenWrapper } from '../components/screen_wrapper.js';
+} from '../api.ts';
+import { TitleBar } from '../components/title_bar.tsx';
+import { ScreenWrapper } from '../components/screen_wrapper.tsx';
 
 const Row = styled.div`
   display: flex;

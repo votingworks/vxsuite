@@ -3,18 +3,18 @@ import { readElectionGeneralDefinition } from '@votingworks/fixtures';
 import {
   createApiMock,
   type ApiMock,
-} from '../../test/helpers/mock_api_client.js';
-import { render, screen } from '../../test/react_testing_library.js';
-import { JamClearedPage } from './jam_cleared_page.js';
-import { ReplaceJammedSheetScreen } from './replace_jammed_sheet_screen.js';
+} from '../../test/helpers/mock_api_client.tsx';
+import { render, screen } from '../../test/react_testing_library.tsx';
+import { JamClearedPage } from './jam_cleared_page.tsx';
+import { ReplaceJammedSheetScreen } from './replace_jammed_sheet_screen.tsx';
 import {
   mockCardlessVoterLoggedInAuth,
   mockPollWorkerAuth,
-} from '../../test/helpers/mock_auth.js';
+} from '../../test/helpers/mock_auth.ts';
 
 const electionGeneralDefinition = readElectionGeneralDefinition();
 
-vi.mock(import('./replace_jammed_sheet_screen.js'));
+vi.mock(import('./replace_jammed_sheet_screen.tsx'));
 
 let apiMock: ApiMock;
 beforeEach(() => {

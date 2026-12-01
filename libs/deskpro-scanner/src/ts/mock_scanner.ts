@@ -16,8 +16,8 @@ import {
   encodeHello,
   encodeImage,
   encodeResponse,
-} from './protocol.js';
-import type { Transport } from './scanner_client.js';
+} from './protocol.ts';
+import type { Transport } from './scanner_client.ts';
 
 /** An in-process stand-in for `deskproctl` that speaks the same wire protocol. */
 export interface MockScannerDaemon {

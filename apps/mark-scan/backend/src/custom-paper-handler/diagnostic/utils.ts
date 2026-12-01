@@ -11,7 +11,7 @@ import { toGrayScale } from '@votingworks/image-utils';
 import { pdfToImages } from '@votingworks/image-utils/pdf';
 import { iter, assert, assertDefined } from '@votingworks/basics';
 
-import { renderTestModeBallotWithoutLanguageContext } from '../../util/render_ballot.js';
+import { renderTestModeBallotWithoutLanguageContext } from '../../util/render_ballot.tsx';
 
 export const DIAGNOSTIC_ELECTION_PATH = join(
   import.meta.dirname,

@@ -1,6 +1,6 @@
 import { test, expect } from 'vitest';
 import type { CheckInBallotParty, PartyAbbreviation } from '@votingworks/types';
-import { partyAbbreviationToString } from './strings.js';
+import { partyAbbreviationToString } from './strings.ts';
 
 const cases: Array<{
   abbreviation: PartyAbbreviation | CheckInBallotParty;

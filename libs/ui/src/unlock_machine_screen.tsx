@@ -4,18 +4,18 @@ import type {
   InsertedSmartCardAuth,
 } from '@votingworks/types';
 import { assert } from '@votingworks/basics';
-import { styled } from './styled.js';
+import { styled } from './styled.ts';
 
-import { Screen } from './screen.js';
-import { Main } from './main.js';
-import { Button } from './button.js';
-import { NumberPad } from './number_pad.js';
-import { useNow } from './hooks/use_now.js';
-import { usePinEntry } from './hooks/use_pin_entry.js';
-import { Timer } from './timer.js';
-import { H1, P } from './typography.js';
-import { Icons } from './icons.js';
-import { PinLength } from './utils/pin_length.js';
+import { Screen } from './screen.tsx';
+import { Main } from './main.tsx';
+import { Button } from './button.tsx';
+import { NumberPad } from './number_pad.tsx';
+import { useNow } from './hooks/use_now.ts';
+import { usePinEntry } from './hooks/use_pin_entry.ts';
+import { Timer } from './timer.tsx';
+import { H1, P } from './typography.tsx';
+import { Icons } from './icons.tsx';
+import { PinLength } from './utils/pin_length.ts';
 
 export const SECURITY_PIN_LENGTH = PinLength.exactly(6);
 

@@ -4,8 +4,8 @@ import type { StraightPartyContest as StraightPartyContestInterface } from '@vot
 import { find } from '@votingworks/basics';
 import { userEvent } from '@testing-library/user-event';
 import { act } from '@testing-library/react';
-import { screen, within, render } from '../../test/react_testing_library.js';
-import { StraightPartyContest } from './straight_party_contest.js';
+import { screen, within, render } from '../../test/react_testing_library.tsx';
+import { StraightPartyContest } from './straight_party_contest.tsx';
 
 const election = readElectionStraightParty();
 const contest = find(

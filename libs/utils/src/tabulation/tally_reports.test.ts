@@ -2,11 +2,11 @@ import { describe, expect, test } from 'vitest';
 import { electionTwoPartyPrimaryFixtures } from '@votingworks/fixtures';
 import { find } from '@votingworks/basics';
 import { type CandidateContest, Tabulation } from '@votingworks/types';
-import { buildContestResultsFixture } from './tabulation.js';
+import { buildContestResultsFixture } from './tabulation.ts';
 import {
   getTallyReportCandidateRows,
   shorthandTallyReportCandidateRow,
-} from './tally_reports.js';
+} from './tally_reports.ts';
 
 const electionDefinition =
   electionTwoPartyPrimaryFixtures.readElectionDefinition();

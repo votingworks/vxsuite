@@ -3,12 +3,12 @@
 
 import { type Result, err, resultBlock } from '@votingworks/basics';
 import type { Buffer } from 'node:buffer';
-import { BaseCoder } from './base_coder.js';
-import type { CoderError, EncodeResult, DecodeResult, Coder } from './types.js';
-import { BITS_PER_BYTE, toBitLength } from './bits.js';
-import { uint8 } from './uint8_coder.js';
-import { uint16 } from './uint16_coder.js';
-import { byteArray } from './byte_array.js';
+import { BaseCoder } from './base_coder.ts';
+import type { CoderError, EncodeResult, DecodeResult, Coder } from './types.ts';
+import { BITS_PER_BYTE, toBitLength } from './bits.ts';
+import { uint8 } from './uint8_coder.ts';
+import { uint16 } from './uint16_coder.ts';
+import { byteArray } from './byte_array.ts';
 
 /**
  * Coder for a sequence of bytes of variable length. Encoded with a length

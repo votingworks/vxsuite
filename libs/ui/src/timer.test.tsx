@@ -2,7 +2,7 @@ import { beforeEach, test, vi } from 'vitest';
 import { act, render, screen } from '@testing-library/react';
 import { hasTextAcrossElements } from '@votingworks/test-utils';
 
-import { Timer } from './timer.js';
+import { Timer } from './timer.tsx';
 
 beforeEach(() => {
   vi.useFakeTimers({

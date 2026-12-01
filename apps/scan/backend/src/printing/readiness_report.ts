@@ -10,9 +10,9 @@ import { renderToPdf } from '@votingworks/printing';
 import { generateReadinessReportFilename } from '@votingworks/utils';
 import { ScanReadinessReport } from '@votingworks/ui';
 import type { FujitsuThermalPrinterInterface } from '@votingworks/fujitsu-thermal-printer';
-import type { Workspace } from '../util/workspace.js';
-import { getCurrentTime } from '../util/get_current_time.js';
-import type { PrecinctScannerStateMachine } from '../types.js';
+import type { Workspace } from '../util/workspace.ts';
+import { getCurrentTime } from '../util/get_current_time.ts';
+import type { PrecinctScannerStateMachine } from '../types.ts';
 
 /**
  * Saves the VxCentralScan hardware readiness report to the USB drive.

@@ -26,23 +26,23 @@ import {
   SimulatedUsbPlatform,
 } from '@votingworks/usb-drive';
 import { listenForTest } from '@votingworks/grout-test-utils';
-import { startHostNetworking, startClientNetworking } from './networking.js';
-import { buildPeerApp, type PeerApi } from './peer_app.js';
-import { buildClientApp, type ClientApi } from './client_app.js';
-import type { Store } from './store.js';
-import { ClientConnectionStatus, type MachineMode } from './types.js';
-import { addMockCvrFileToStore } from '../test/mock_cvr_file.js';
+import { startHostNetworking, startClientNetworking } from './networking.ts';
+import { buildPeerApp, type PeerApi } from './peer_app.ts';
+import { buildClientApp, type ClientApi } from './client_app.ts';
+import type { Store } from './store.ts';
+import { ClientConnectionStatus, type MachineMode } from './types.ts';
+import { addMockCvrFileToStore } from '../test/mock_cvr_file.ts';
 import {
   buildMockLogger,
   writeTempElectionZip,
   mockElectionManagerAuth,
   mockMachineLocked,
-} from '../test/app.js';
+} from '../test/app.ts';
 
-import type { ClientStore } from './client_store.js';
-import { createClientWorkspace, createWorkspace } from './util/workspace.js';
-import { STALE_MACHINE_THRESHOLD_MS } from './globals.js';
-import { getCurrentTime } from './get_current_time.js';
+import type { ClientStore } from './client_store.ts';
+import { createClientWorkspace, createWorkspace } from './util/workspace.ts';
+import { STALE_MACHINE_THRESHOLD_MS } from './globals.ts';
+import { getCurrentTime } from './get_current_time.ts';
 
 vi.mock('./get_current_time');
 

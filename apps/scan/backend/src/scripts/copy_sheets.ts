@@ -11,8 +11,8 @@ import {
 import { safeParseInt } from '@votingworks/types';
 
 import { BaseLogger, LogSource } from '@votingworks/logging';
-import type { Store } from '../store.js';
-import { createWorkspace, getScanWorkspace } from '../util/workspace.js';
+import type { Store } from '../store.ts';
+import { createWorkspace, getScanWorkspace } from '../util/workspace.ts';
 
 const usageMessage = `Usage: copy-sheets <target-sheet-count>
 

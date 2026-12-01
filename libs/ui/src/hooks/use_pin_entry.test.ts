@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest';
 import { act, renderHook } from '@testing-library/react';
-import { usePinEntry } from './use_pin_entry.js';
-import { PinLength } from '../utils/pin_length.js';
+import { usePinEntry } from './use_pin_entry.ts';
+import { PinLength } from '../utils/pin_length.ts';
 
 test('defaults', () => {
   const pinEntry = renderHook(() =>

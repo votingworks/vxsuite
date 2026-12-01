@@ -68,21 +68,21 @@ import {
   useApiClient,
   getPatInputConnected,
   getCandidateOrderings,
-} from './api.js';
+} from './api.ts';
 
-import { Ballot } from './components/ballot.js';
-import { AccessibleControllerHelp } from './components/accessible_controller_help.js';
-import * as GLOBALS from './config/globals.js';
-import { BallotContext } from './contexts/ballot_context.js';
-import { AdminScreen } from './pages/admin_screen.js';
-import { PollWorkerScreen } from './pages/poll_worker_screen.js';
-import { SetupPrinterPage } from './pages/setup_printer_page.js';
-import { PrinterBlockedPage } from './pages/printer_blocked_page.js';
-import { UnconfiguredScreen } from './pages/unconfigured_screen.js';
-import { SystemAdministratorScreen } from './pages/system_administrator_screen.js';
-import { UnconfiguredElectionScreenWrapper } from './pages/unconfigured_election_screen_wrapper.js';
-import { InternalConnectionProblemScreen } from './pages/internal_connection_problem_screen.js';
-import type { BallotContextInterface } from './config/types.js';
+import { Ballot } from './components/ballot.tsx';
+import { AccessibleControllerHelp } from './components/accessible_controller_help.tsx';
+import * as GLOBALS from './config/globals.ts';
+import { BallotContext } from './contexts/ballot_context.ts';
+import { AdminScreen } from './pages/admin_screen.tsx';
+import { PollWorkerScreen } from './pages/poll_worker_screen.tsx';
+import { SetupPrinterPage } from './pages/setup_printer_page.tsx';
+import { PrinterBlockedPage } from './pages/printer_blocked_page.tsx';
+import { UnconfiguredScreen } from './pages/unconfigured_screen.tsx';
+import { SystemAdministratorScreen } from './pages/system_administrator_screen.tsx';
+import { UnconfiguredElectionScreenWrapper } from './pages/unconfigured_election_screen_wrapper.tsx';
+import { InternalConnectionProblemScreen } from './pages/internal_connection_problem_screen.tsx';
+import type { BallotContextInterface } from './config/types.ts';
 
 export interface VotingState {
   votes?: VotesDict;

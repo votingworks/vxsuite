@@ -1,7 +1,7 @@
 import React from 'react';
 import { assertDefined } from '@votingworks/basics';
 import { PartySelectionPage } from '@votingworks/mark-flow-ui';
-import { BallotContext } from '../contexts/ballot_context.js';
+import { BallotContext } from '../contexts/ballot_context.ts';
 
 export function PartySelectionScreen(): JSX.Element {
   const { electionDefinition, selectParty, selectedPartyId, votes } =

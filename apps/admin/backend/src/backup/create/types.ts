@@ -1,9 +1,9 @@
 import type { Id } from '@votingworks/types';
-import type { BackupStagingArea } from '../staging_area.js';
-import type { Store } from '../../store.js';
-import type { BackupManifest } from '../backup_manifest.js';
-import type { Workspace } from '../../util/workspace.js';
-import type { BackupProgressEvent, ProgressTracking } from '../progress.js';
+import type { BackupStagingArea } from '../staging_area.ts';
+import type { Store } from '../../store.ts';
+import type { BackupManifest } from '../backup_manifest.ts';
+import type { Workspace } from '../../util/workspace.ts';
+import type { BackupProgressEvent, ProgressTracking } from '../progress.ts';
 
 /**
  * Options for preparing a backup to copy from the given workspace to a target.

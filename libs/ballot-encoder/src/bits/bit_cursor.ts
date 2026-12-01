@@ -1,5 +1,5 @@
-import { Uint8Size, type Uint8, type Uint1, type Uint8Index } from './types.js';
-import { makeMasks } from './utils.js';
+import { Uint8Size, type Uint8, type Uint1, type Uint8Index } from './types.ts';
+import { makeMasks } from './utils.ts';
 
 /**
  * Represents a cursor for the bit offset into a byte array.

@@ -1,5 +1,5 @@
 import type { EnumValues } from '@votingworks/basics';
-import { FOCUSABLE_AUDIO_CLASS_NAME } from '../focusable_audio.js';
+import { FOCUSABLE_AUDIO_CLASS_NAME } from '../focusable_audio.tsx';
 
 export const PageNavigationButtonId = {
   NEXT: 'next',

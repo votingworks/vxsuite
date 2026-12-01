@@ -1,6 +1,6 @@
 import { Caption, H1, Icons, P, appStrings } from '@votingworks/ui';
-import { CenteredText, ScreenMainCenterChild } from '../components/layout.js';
-import { useAlarm } from '../utils/use_alarm.js';
+import { CenteredText, ScreenMainCenterChild } from '../components/layout.tsx';
+import { useAlarm } from '../utils/use_alarm.ts';
 
 interface Props {
   disableAlarm?: boolean;

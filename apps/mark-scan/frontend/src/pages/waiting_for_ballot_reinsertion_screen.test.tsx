@@ -1,12 +1,12 @@
 import { beforeEach, expect, test, vi } from 'vitest';
-import { render, screen } from '../../test/react_testing_library.js';
-import { ResetVoterSessionButton } from '../components/deactivate_voter_session_button.js';
-import { useIsVoterAuth } from '../hooks/use_is_voter_auth.js';
-import { WaitingForBallotReinsertionBallotScreen } from './waiting_for_ballot_reinsertion_screen.js';
+import { render, screen } from '../../test/react_testing_library.tsx';
+import { ResetVoterSessionButton } from '../components/deactivate_voter_session_button.tsx';
+import { useIsVoterAuth } from '../hooks/use_is_voter_auth.ts';
+import { WaitingForBallotReinsertionBallotScreen } from './waiting_for_ballot_reinsertion_screen.tsx';
 
-vi.mock(import('../api.js'));
-vi.mock(import('../hooks/use_is_voter_auth.js'));
-vi.mock(import('../components/deactivate_voter_session_button.js'));
+vi.mock(import('../api.ts'));
+vi.mock(import('../hooks/use_is_voter_auth.ts'));
+vi.mock(import('../components/deactivate_voter_session_button.tsx'));
 
 const mockUseIsVoterAuth = vi.mocked(useIsVoterAuth);
 

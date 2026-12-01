@@ -4,10 +4,10 @@ import path from 'node:path';
 import type { UsbDriveStatus } from '@votingworks/usb-drive';
 import type { ExportDataResult } from '@votingworks/backend';
 import type { UseMutationResult } from '@tanstack/react-query';
-import { Button } from './button.js';
-import { Modal } from './modal.js';
-import { P, Font } from './typography.js';
-import { Loading } from './loading.js';
+import { Button } from './button.tsx';
+import { Modal } from './modal.tsx';
+import { P, Font } from './typography.tsx';
+import { Loading } from './loading.tsx';
 
 export interface SaveReadinessReportProps {
   usbDriveStatus: UsbDriveStatus;

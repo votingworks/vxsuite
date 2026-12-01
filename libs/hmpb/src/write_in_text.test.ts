@@ -13,8 +13,8 @@ import {
   safeParseElection,
 } from '@votingworks/types';
 
-import { fixturesDir } from './ballot_fixtures.js';
-import { gridSpacing } from './marking.js';
+import { fixturesDir } from './ballot_fixtures.ts';
+import { gridSpacing } from './marking.ts';
 import {
   drawWriteInText,
   fitWriteInText,
@@ -22,7 +22,7 @@ import {
   WRITE_IN_FONT_SIZE_MIN,
   type WriteInArea,
   writeInLineBaselineOffset,
-} from './write_in_text.js';
+} from './write_in_text.ts';
 
 let font: PDFFont;
 

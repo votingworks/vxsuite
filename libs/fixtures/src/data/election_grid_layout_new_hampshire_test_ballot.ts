@@ -1,5 +1,5 @@
 import path from 'node:path';
-import * as builders from '../builders.js';
+import * as builders from '../builders.ts';
 
 export const definitionXml = builders.file(
   'data/electionGridLayoutNewHampshireTestBallot/definition.xml'

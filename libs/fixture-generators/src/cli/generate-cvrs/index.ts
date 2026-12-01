@@ -1,1 +1,1 @@
-export { main } from './main.js';
+export { main } from './main.ts';

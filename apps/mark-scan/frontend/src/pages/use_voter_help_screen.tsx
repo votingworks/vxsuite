@@ -11,7 +11,7 @@ import {
   VoterHelpScreenP as P,
 } from '@votingworks/ui';
 
-import { getIsPatDeviceConnected, getSystemSettings } from '../api.js';
+import { getIsPatDeviceConnected, getSystemSettings } from '../api.ts';
 
 type ScreenType =
   | 'StartScreen'

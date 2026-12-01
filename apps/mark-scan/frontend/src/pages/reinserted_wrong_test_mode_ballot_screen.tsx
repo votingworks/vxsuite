@@ -4,7 +4,7 @@ import { appStrings, Caption, Icons, P } from '@votingworks/ui';
 
 import { assert, assertDefined } from '@votingworks/basics';
 import { CenteredCardPageLayout } from '@votingworks/mark-flow-ui';
-import * as api from '../api.js';
+import * as api from '../api.ts';
 
 export function ReinsertedWrongTestModeBallotScreen(): React.ReactNode {
   const interpretationQuery = api.getInterpretation.useQuery();

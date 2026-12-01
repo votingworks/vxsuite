@@ -14,18 +14,18 @@ import type {
 } from '@votingworks/types';
 import { AUTH_STATUS_POLLING_INTERVAL_MS } from '@votingworks/ui';
 import { assertDefined } from '@votingworks/basics';
-import { screen, waitFor } from '../test/react_testing_library.js';
-import { advanceTimersAndPromises } from '../test/helpers/timers.js';
-import { render } from '../test/test_utils.js';
-import { App } from './app.js';
+import { screen, waitFor } from '../test/react_testing_library.tsx';
+import { advanceTimersAndPromises } from '../test/helpers/timers.ts';
+import { render } from '../test/test_utils.tsx';
+import { App } from './app.tsx';
 import {
   type ApiMock,
   createApiMock,
-} from '../test/helpers/mock_api_client.js';
-import { buildApp } from '../test/helpers/build_app.js';
-import { Ballot } from './components/ballot.js';
-import { BallotContext } from './contexts/ballot_context.js';
-import { AppRoot } from './app_root.js';
+} from '../test/helpers/mock_api_client.tsx';
+import { buildApp } from '../test/helpers/build_app.tsx';
+import { Ballot } from './components/ballot.tsx';
+import { BallotContext } from './contexts/ballot_context.ts';
+import { AppRoot } from './app_root.tsx';
 
 const electionGeneralDefinition = readElectionGeneralDefinition();
 
@@ -35,7 +35,7 @@ vi.mock(import('@votingworks/mark-flow-ui'), async (importActual) => ({
   useSessionSettingsManager: vi.fn(),
 }));
 
-vi.mock(import('./components/ballot.js'), async (importActual) => {
+vi.mock(import('./components/ballot.tsx'), async (importActual) => {
   const actual = await importActual();
   return { ...actual, Ballot: vi.fn(actual.Ballot) };
 });

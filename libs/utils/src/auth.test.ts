@@ -18,7 +18,7 @@ import {
   isPollWorkerAuth,
   isSystemAdministratorAuth,
   isVendorAuth,
-} from './auth.js';
+} from './auth.ts';
 
 const vendorAuthStatus: {
   dipped: DippedSmartCardAuth.VendorLoggedIn;

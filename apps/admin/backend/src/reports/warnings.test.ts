@@ -16,7 +16,7 @@ import {
   type TallyReportWarning,
   getBallotCountReportWarning,
   getTallyReportWarning,
-} from './warnings.js';
+} from './warnings.ts';
 
 const electionTwoPartyPrimary = readElectionTwoPartyPrimary();
 

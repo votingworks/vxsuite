@@ -22,13 +22,13 @@ import {
   getHostServiceName,
   startHostNetworking,
   startClientNetworking,
-} from './networking.js';
-import type { PeerApi } from './peer_app.js';
-import { Store } from './store.js';
-import { ClientConnectionStatus } from './types.js';
-import { ClientStore } from './client_store.js';
-import { getCurrentTime } from './get_current_time.js';
-import { STALE_MACHINE_THRESHOLD_MS } from './globals.js';
+} from './networking.ts';
+import type { PeerApi } from './peer_app.ts';
+import { Store } from './store.ts';
+import { ClientConnectionStatus } from './types.ts';
+import { ClientStore } from './client_store.ts';
+import { getCurrentTime } from './get_current_time.ts';
+import { STALE_MACHINE_THRESHOLD_MS } from './globals.ts';
 
 vi.mock('./get_current_time');
 // Partial mock: keep the pure service-name helpers real so the

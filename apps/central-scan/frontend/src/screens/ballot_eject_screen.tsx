@@ -20,14 +20,14 @@ import {
 } from '@votingworks/ui';
 import React, { useContext } from 'react';
 import styled from 'styled-components';
-import { AppContext } from '../contexts/app_context.js';
-import { Header } from '../navigation_screen.js';
+import { AppContext } from '../contexts/app_context.ts';
+import { Header } from '../navigation_screen.tsx';
 import {
   acceptSheet,
   getSheetForReview,
   getSystemSettings,
   rejectSheet,
-} from '../api.js';
+} from '../api.ts';
 
 const AdjudicationHeader = styled(Header)`
   position: static;

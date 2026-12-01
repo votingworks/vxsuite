@@ -1,4 +1,4 @@
-import type { LabeledScannerBatch } from '../src/reports/utils.js';
+import type { LabeledScannerBatch } from '../src/reports/utils.ts';
 
 export const mockScannerBatches: LabeledScannerBatch[] = [
   {

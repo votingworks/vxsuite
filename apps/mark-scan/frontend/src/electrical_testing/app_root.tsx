@@ -17,8 +17,8 @@ import {
   setPaperHandlerTaskRunning,
   setUsbDriveTaskRunning,
   useApiClient,
-} from './api.js';
-import { useSound } from '../hooks/use_sound.js';
+} from './api.ts';
+import { useSound } from '../hooks/use_sound.ts';
 
 const SOUND_INTERVAL_SECONDS = 5;
 

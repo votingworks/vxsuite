@@ -4,9 +4,9 @@ import {
   useRef,
   type KeyboardEventHandler,
 } from 'react';
-import { styled } from './styled.js';
-import { Button } from './button.js';
-import { Icons } from './icons.js';
+import { styled } from './styled.ts';
+import { Button } from './button.tsx';
+import { Icons } from './icons.tsx';
 
 export const NumberPadContainer = styled.div`
   display: flex;

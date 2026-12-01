@@ -1,24 +1,24 @@
 import React from 'react';
 import type { EnumValues } from '@votingworks/basics';
-import { styled } from '../styled.js';
-import { SettingsPane } from './settings_pane.js';
-import { Button } from '../button.js';
-import { VoterSettingsManagerContext } from '../voter_settings_manager_context.js';
+import { styled } from '../styled.ts';
+import { SettingsPane } from './settings_pane.tsx';
+import { Button } from '../button.tsx';
+import { VoterSettingsManagerContext } from '../voter_settings_manager_context.tsx';
 import {
   type AppStringKey,
   appStrings,
   RATE_CHANGE_FEEDBACK_STRING_KEYS,
   VOLUME_CHANGE_FEEDBACK_STRING_KEYS,
-} from '../ui_strings/app_strings.js';
-import { ToggleAudioButton, WithAltAudio } from '../ui_strings/index.js';
-import { useAudioControls } from '../hooks/use_audio_controls.js';
-import { useCurrentTheme } from '../hooks/use_current_theme.js';
-import { Font } from '../typography.js';
-import { useAudioContext } from '../ui_strings/audio_context.js';
-import { AssistiveTechInstructions } from '../accessible_controllers/index.js';
-import type { IconName } from '../icons.js';
-import type { AudioVolume } from '../ui_strings/audio_volume.js';
-import type { PlaybackRate } from '../ui_strings/audio_playback_rate.js';
+} from '../ui_strings/app_strings.tsx';
+import { ToggleAudioButton, WithAltAudio } from '../ui_strings/index.ts';
+import { useAudioControls } from '../hooks/use_audio_controls.ts';
+import { useCurrentTheme } from '../hooks/use_current_theme.tsx';
+import { Font } from '../typography.tsx';
+import { useAudioContext } from '../ui_strings/audio_context.tsx';
+import { AssistiveTechInstructions } from '../accessible_controllers/index.ts';
+import type { IconName } from '../icons.tsx';
+import type { AudioVolume } from '../ui_strings/audio_volume.ts';
+import type { PlaybackRate } from '../ui_strings/audio_playback_rate.ts';
 
 const Column = styled.div`
   align-items: start;

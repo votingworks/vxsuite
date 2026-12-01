@@ -12,22 +12,22 @@ import {
   isFeatureFlagEnabled,
   isIntegrationTest,
 } from '@votingworks/utils';
-import { rootDebug } from './debug.js';
+import { rootDebug } from './debug.ts';
 import {
   FujitsuThermalPrinterDriver,
   type FujitsuThermalPrinterDriverInterface,
   getDevice,
-} from './driver/index.js';
-import { IDLE_REPLY_PARAMETER, LINE_FEED_REPLY_PARAMETER } from './globals.js';
-import { logPrinterStatusIfChanged } from './logging.js';
-import { MockFileFujitsuPrinter } from './mocks/file_printer.js';
-import { printImageData, printPdf } from './printing.js';
-import { summarizeRawStatus, waitForPrintReadyStatus } from './status.js';
+} from './driver/index.ts';
+import { IDLE_REPLY_PARAMETER, LINE_FEED_REPLY_PARAMETER } from './globals.ts';
+import { logPrinterStatusIfChanged } from './logging.ts';
+import { MockFileFujitsuPrinter } from './mocks/file_printer.ts';
+import { printImageData, printPdf } from './printing.ts';
+import { summarizeRawStatus, waitForPrintReadyStatus } from './status.ts';
 import type {
   FujitsuThermalPrinterInterface,
   PrinterStatus,
   PrintResult,
-} from './types.js';
+} from './types.ts';
 
 const debug = rootDebug.extend('printer');
 

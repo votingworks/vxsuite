@@ -11,8 +11,8 @@ import type {
 import {
   configureFromElectionPackageOnUsbDrive,
   getUsbDriveStatus,
-} from '../api.js';
-import { NavigationScreen } from '../navigation_screen.js';
+} from '../api.ts';
+import { NavigationScreen } from '../navigation_screen.tsx';
 
 interface Props {
   isElectionManagerAuth: boolean;

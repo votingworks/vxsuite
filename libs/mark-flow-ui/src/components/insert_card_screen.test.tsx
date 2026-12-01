@@ -5,8 +5,8 @@ import { readElectionGeneralDefinition } from '@votingworks/fixtures';
 import type { PollsState } from '@votingworks/types';
 import { ElectionInfoBar, type ElectionInfoBarProps } from '@votingworks/ui';
 import { assertDefined } from '@votingworks/basics';
-import { render, screen } from '../../test/react_testing_library.js';
-import { InsertCardScreen } from './insert_card_screen.js';
+import { render, screen } from '../../test/react_testing_library.tsx';
+import { InsertCardScreen } from './insert_card_screen.tsx';
 
 vi.mock(import('@votingworks/ui'), async (importActual) => ({
   ...(await importActual()),

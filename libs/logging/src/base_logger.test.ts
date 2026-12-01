@@ -1,9 +1,9 @@
 /* eslint-disable no-console */
 import { beforeEach, expect, test, vi } from 'vitest';
 import { mockKiosk } from '@votingworks/test-utils';
-import { LogEventId, LogEventType, LogSource } from './log_event_enums.js';
-import { BaseLogger, CLIENT_SIDE_LOG_SOURCES } from './base_logger.js';
-import { DEVICE_TYPES_FOR_APP, LogDispositionStandardTypes } from './types.js';
+import { LogEventId, LogEventType, LogSource } from './log_event_enums.ts';
+import { BaseLogger, CLIENT_SIDE_LOG_SOURCES } from './base_logger.ts';
+import { DEVICE_TYPES_FOR_APP, LogDispositionStandardTypes } from './types.ts';
 
 vi.useFakeTimers();
 

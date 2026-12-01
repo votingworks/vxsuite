@@ -1,8 +1,8 @@
 import readline from 'node:readline';
 import { extractErrorMessage } from '@votingworks/basics';
 
-import { JavaCard } from '../java_card.js';
-import { waitForReadyCardStatus } from './utils.js';
+import { JavaCard } from '../java_card.ts';
+import { waitForReadyCardStatus } from './utils.ts';
 
 async function checkPin(): Promise<void> {
   const rl = readline.createInterface(process.stdin, process.stdout);

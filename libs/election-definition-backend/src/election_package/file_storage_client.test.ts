@@ -4,7 +4,7 @@ import { text } from 'node:stream/consumers';
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { makeTemporaryDirectory } from '@votingworks/fixtures';
-import { LocalFileStorageClient } from './file_storage_client.js';
+import { LocalFileStorageClient } from './file_storage_client.ts';
 
 test('LocalFileStorageClient writes and reads files under its root', async () => {
   const root = makeTemporaryDirectory();

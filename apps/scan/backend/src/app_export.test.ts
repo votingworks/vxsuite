@@ -33,12 +33,12 @@ import {
   scanBallot,
   toGrayscaleSheet,
   withApp,
-} from '../test/helpers/scanner_helpers.js';
+} from '../test/helpers/scanner_helpers.ts';
 import {
   configureApp,
   pdfToImageSheet,
-} from '../test/helpers/shared_helpers.js';
-import { BALLOT_AUDIT_ID_FILE_NAME } from './app.js';
+} from '../test/helpers/shared_helpers.ts';
+import { BALLOT_AUDIT_ID_FILE_NAME } from './app.ts';
 
 vi.setConfig({ testTimeout: 30_000 });
 

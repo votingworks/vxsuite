@@ -3,8 +3,8 @@ import { Buffer } from 'node:buffer';
 import { electionFamousNames2021Fixtures } from '@votingworks/fixtures';
 import { BallotType, LanguageCode } from '@votingworks/types';
 import { importElectionPackageForTest } from '@votingworks/backend/test-utils';
-import { Store } from './store.js';
-import { configureStore } from '../test/app.js';
+import { Store } from './store.ts';
+import { configureStore } from '../test/app.ts';
 
 const electionDefinition =
   electionFamousNames2021Fixtures.readElectionDefinition();

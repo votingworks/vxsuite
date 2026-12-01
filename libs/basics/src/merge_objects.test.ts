@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { mergeObjects } from './merge_objects.js';
+import { mergeObjects } from './merge_objects.ts';
 
 test('mergeObjects', () => {
   expect(mergeObjects({}, {})).toEqual({});

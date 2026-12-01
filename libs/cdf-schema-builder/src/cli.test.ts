@@ -2,8 +2,8 @@ import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, expect, test } from 'vitest';
-import { mockWritable } from '../test/mock_writable.js';
-import { main } from './cli.js';
+import { mockWritable } from '../test/mock_writable.ts';
+import { main } from './cli.ts';
 
 const USAGE = 'Usage: cdf-schema-builder <schema.xml> <schema.json>\n';
 

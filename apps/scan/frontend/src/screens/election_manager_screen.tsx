@@ -25,8 +25,8 @@ import type {
 } from '@votingworks/scan-backend';
 import type { UsbDriveStatus } from '@votingworks/usb-drive';
 import styled from 'styled-components';
-import { ExportResultsModal } from '../components/export_results_modal.js';
-import { Screen } from '../components/layout.js';
+import { ExportResultsModal } from '../components/export_results_modal.tsx';
+import { Screen } from '../components/layout.tsx';
 import {
   ejectUsbDrive,
   getAuthStatus,
@@ -45,10 +45,10 @@ import {
   useApiClient,
   setBallotCastingMode,
   setPollingPlaceId,
-} from '../api.js';
-import { ElectionManagerPrinterTabContent } from '../components/printer_management/election_manager_printer_tab_content.js';
-import { DiagnosticsScreen } from './diagnostics_screen.js';
-import { SaveBallotAuditIdSecretKeyButton } from '../components/save_ballot_audit_id_secret_key_button.js';
+} from '../api.ts';
+import { ElectionManagerPrinterTabContent } from '../components/printer_management/election_manager_printer_tab_content.tsx';
+import { DiagnosticsScreen } from './diagnostics_screen.tsx';
+import { SaveBallotAuditIdSecretKeyButton } from '../components/save_ballot_audit_id_secret_key_button.tsx';
 
 const TabPanel = styled.div`
   display: flex;

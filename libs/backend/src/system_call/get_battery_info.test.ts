@@ -3,7 +3,7 @@ import { createReadStream } from 'node:fs';
 import { Readable } from 'node:stream';
 import { makeTemporaryFile } from '@votingworks/fixtures';
 import { LogEventId, type MockLogger, mockLogger } from '@votingworks/logging';
-import { getBatteryInfo, parseBatteryInfo } from './get_battery_info.js';
+import { getBatteryInfo, parseBatteryInfo } from './get_battery_info.ts';
 
 vi.mock(import('node:fs'), async (importActual) => ({
   ...(await importActual()),

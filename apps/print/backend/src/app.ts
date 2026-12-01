@@ -57,19 +57,19 @@ import {
 } from '@votingworks/printing';
 import { AdminTallyReportByParty } from '@votingworks/ui';
 import { generateMarkOverlay, NO_PRINT_CALIBRATION } from '@votingworks/hmpb';
-import type { AppContext } from './context.js';
-import { constructAuthMachineState } from './util/auth.js';
+import type { AppContext } from './context.ts';
+import { constructAuthMachineState } from './util/auth.ts';
 import {
   printBallotsPrintedReport,
   exportBallotsPrintedReportPdf,
-} from './reports/ballots_printed_report.js';
-import { printTestPage } from './printing/test_print.js';
-import { saveReadinessReport } from './reports/readiness.js';
-import type { DeviceStatuses } from './types.js';
-import { getMachineConfig } from './machine_config.js';
-import { findBallotStyleId } from './util/ballot_styles.js';
-import { getCurrentTime } from './util/get_current_time.js';
-import type { IncrementBallotPrintCountParams } from './store.js';
+} from './reports/ballots_printed_report.ts';
+import { printTestPage } from './printing/test_print.ts';
+import { saveReadinessReport } from './reports/readiness.ts';
+import type { DeviceStatuses } from './types.ts';
+import { getMachineConfig } from './machine_config.ts';
+import { findBallotStyleId } from './util/ballot_styles.ts';
+import { getCurrentTime } from './util/get_current_time.ts';
+import type { IncrementBallotPrintCountParams } from './store.ts';
 
 interface TestDeckBallotToPrint {
   spec: TestDeckBallot;

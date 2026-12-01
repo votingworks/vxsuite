@@ -22,17 +22,17 @@ import {
   getUsbDriveStatus,
   logOut,
   useApiClient,
-} from './api.js';
+} from './api.ts';
 import {
   AppContext,
   type AppContextInterface,
-} from '../contexts/app_context.js';
-import { routerPaths } from '../router_paths.js';
-import { ClientMachineLockedScreen } from './screens/client_machine_locked_screen.js';
-import { ClientSettingsScreen } from './screens/client_settings_screen.js';
-import { ClientDiagnosticsScreen } from './screens/client_diagnostics_screen.js';
-import { ClientAdjudicationScreen } from './screens/client_adjudication_screen.js';
-import { ClientBallotAdjudicationScreen } from './screens/client_ballot_adjudication_screen.js';
+} from '../contexts/app_context.ts';
+import { routerPaths } from '../router_paths.ts';
+import { ClientMachineLockedScreen } from './screens/client_machine_locked_screen.tsx';
+import { ClientSettingsScreen } from './screens/client_settings_screen.tsx';
+import { ClientDiagnosticsScreen } from './screens/client_diagnostics_screen.tsx';
+import { ClientAdjudicationScreen } from './screens/client_adjudication_screen.tsx';
+import { ClientBallotAdjudicationScreen } from './screens/client_ballot_adjudication_screen.tsx';
 
 export function ClientAppRoot(): JSX.Element | null {
   const authStatusQuery = getAuthStatus.usePollingQuery();

@@ -10,13 +10,13 @@ import {
   generateAllPrecinctsTallyReportWithManualTallies,
   readFixture,
   stringifyAllPrecinctsTallyReportRows,
-} from '../test/helpers.js';
-import { convertMsElection } from './convert_ms_election.js';
+} from '../test/helpers.ts';
+import { convertMsElection } from './convert_ms_election.ts';
 import {
   convertMsResults,
   SEMS_RESULTS_COLUMNS,
   type SemsResultsRow,
-} from './convert_ms_results.js';
+} from './convert_ms_results.ts';
 
 const generalElection = convertMsElection(
   'election-id-1',

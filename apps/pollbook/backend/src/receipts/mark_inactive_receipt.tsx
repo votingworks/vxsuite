@@ -8,8 +8,8 @@ import {
   type ReceiptMetadataProps,
   ReceiptMetadata,
   ReceiptIcon,
-} from './receipt_helpers.js';
-import { getCurrentTime } from '../get_current_time.js';
+} from './receipt_helpers.tsx';
+import { getCurrentTime } from '../get_current_time.ts';
 
 export function MarkInactiveReceipt({
   voter,

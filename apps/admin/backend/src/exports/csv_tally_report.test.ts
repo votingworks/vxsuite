@@ -10,16 +10,16 @@ import { buildManualResultsFixture } from '@votingworks/utils';
 import {
   type MockCastVoteRecordFile,
   addMockCvrFileToStore,
-} from '../../test/mock_cvr_file.js';
+} from '../../test/mock_cvr_file.ts';
 import {
   type CsvTallyReportFilter,
   type CsvTallyReportGroupBy,
   generateTallyReportCsv,
-} from './csv_tally_report.js';
-import { iterableToString, mockFileName, parseCsv } from '../../test/csv.js';
-import { Store } from '../store.js';
-import { convertFrontendFilter } from '../util/filters.js';
-import { writeTempElectionZip } from '../../test/app.js';
+} from './csv_tally_report.ts';
+import { iterableToString, mockFileName, parseCsv } from '../../test/csv.ts';
+import { Store } from '../store.ts';
+import { convertFrontendFilter } from '../util/filters.ts';
+import { writeTempElectionZip } from '../../test/app.ts';
 
 test('uses appropriate headers', async () => {
   const store = Store.memoryStore(makeTemporaryDirectory());

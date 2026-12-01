@@ -3,7 +3,7 @@ import { useQueryChangeListener } from '@votingworks/ui';
 import {
   getCastVoteRecordsDataVersion,
   invalidateCastVoteRecordDerivedQueries,
-} from '../api.js';
+} from '../api.ts';
 
 /**
  * Refreshes cast-vote-record-derived data when it changes on the server

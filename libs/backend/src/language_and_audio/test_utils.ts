@@ -2,8 +2,8 @@
 
 import type { Mocked, vi } from 'vitest';
 import { assertDefined } from '@votingworks/basics';
-import type { MinimalGoogleCloudTextToSpeechClient } from './speech_synthesizer.js';
-import type { MinimalGoogleCloudTranslationClient } from './translator.js';
+import type { MinimalGoogleCloudTextToSpeechClient } from './speech_synthesizer.ts';
+import type { MinimalGoogleCloudTranslationClient } from './translator.ts';
 
 export function mockCloudTranslatedText(
   englishText: string,

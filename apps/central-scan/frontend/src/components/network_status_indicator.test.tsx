@@ -1,10 +1,10 @@
 import { expect, test } from 'vitest';
 import type { NetworkConnectionInfo } from '@votingworks/central-scan-backend';
 import { makeTheme } from '@votingworks/ui';
-import { renderInAppContext } from '../../test/render_in_app_context.js';
-import { createApiMock } from '../../test/api.js';
-import { screen, waitFor } from '../../test/react_testing_library.js';
-import { NetworkStatusIndicator } from './network_status_indicator.js';
+import { renderInAppContext } from '../../test/render_in_app_context.tsx';
+import { createApiMock } from '../../test/api.tsx';
+import { screen, waitFor } from '../../test/react_testing_library.tsx';
+import { NetworkStatusIndicator } from './network_status_indicator.tsx';
 
 const DANGER_COLOR = makeTheme({ colorMode: 'desktop', sizeMode: 'desktop' })
   .colors.inverseDangerAccent;

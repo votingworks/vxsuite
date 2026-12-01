@@ -3,8 +3,8 @@ import {
   type DiskSpaceSummary,
   format,
 } from '@votingworks/utils';
-import { H2, P } from '../typography.js';
-import { SuccessIcon, WarningIcon } from './icons.js';
+import { H2, P } from '../typography.tsx';
+import { SuccessIcon, WarningIcon } from './icons.tsx';
 
 function roundToGigabytes(kilobytes: number): number {
   return Math.round(kilobytes / 100_000) / 10;

@@ -48,7 +48,7 @@ import {
   generateCombinations,
   getBatchIdForScannerId,
   splitContestsByPage,
-} from './utils.js';
+} from './utils.ts';
 
 /**
  * Generates all possible contest choice options for a given CandidateContest

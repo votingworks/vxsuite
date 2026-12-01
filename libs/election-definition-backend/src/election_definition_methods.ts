@@ -21,8 +21,8 @@ import type {
   DuplicatePartyError,
   DuplicatePrecinctError,
   SetPollingPlaceError,
-} from './error_types.js';
-import type { StateFeaturesConfig } from './state_features.js';
+} from './error_types.ts';
+import type { StateFeaturesConfig } from './state_features.ts';
 import type {
   BallotLayoutSettings,
   BallotLayoutSettingsUpdate,
@@ -39,7 +39,7 @@ import type {
   PrecinctCreate,
   PrecinctDelete,
   PrecinctUpdate,
-} from './types.js';
+} from './types.ts';
 
 type MaybePromise<T> = T | Promise<T>;
 

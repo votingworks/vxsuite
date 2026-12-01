@@ -1,7 +1,7 @@
-import { useLayoutConfig } from './use_layout_config_hook.js';
-import { WarningsSummary } from './warnings_summary.js';
-import { WarningDetails } from './warning_details.js';
-import type { MisvoteWarningsProps } from './types.js';
+import { useLayoutConfig } from './use_layout_config_hook.ts';
+import { WarningsSummary } from './warnings_summary.tsx';
+import { WarningDetails } from './warning_details.tsx';
+import type { MisvoteWarningsProps } from './types.ts';
 
 export function MisvoteWarnings(props: MisvoteWarningsProps): JSX.Element {
   const {

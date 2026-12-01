@@ -15,14 +15,14 @@ import {
   electionMultiPartyPrimaryFixtures,
   electionSimpleSinglePrecinctFixtures,
 } from '@votingworks/fixtures';
-import { screen, waitFor, within } from '../test/react_testing_library.js';
+import { screen, waitFor, within } from '../test/react_testing_library.tsx';
 import {
   type ApiMock,
   createApiMock,
   createMockVoter,
-} from '../test/mock_api_client.js';
-import { renderInAppContext } from '../test/render_in_app_context.js';
-import { VoterDetailsScreen } from './voter_details_screen.js';
+} from '../test/mock_api_client.tsx';
+import { renderInAppContext } from '../test/render_in_app_context.tsx';
+import { VoterDetailsScreen } from './voter_details_screen.tsx';
 
 let apiMock: ApiMock;
 

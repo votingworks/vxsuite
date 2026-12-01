@@ -1,6 +1,6 @@
 import { H2, Icons, P } from '@votingworks/ui';
-import { getNetworkStatus } from '../api.js';
-import { isMultiStationAdjudicationEnabled } from '../shared_api.js';
+import { getNetworkStatus } from '../api.ts';
+import { isMultiStationAdjudicationEnabled } from '../shared_api.ts';
 
 export function NetworkSection(): JSX.Element | null {
   const isMultiStationEnabled =

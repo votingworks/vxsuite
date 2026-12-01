@@ -17,10 +17,10 @@ import {
   buildTestEnvironment,
   configureMachine,
   mockElectionManagerAuth,
-} from '../test/app.js';
-import { addMockCvrFileToStore } from '../test/mock_cvr_file.js';
-import { seedCombinedBallotPrimaryCvrsAndAdjudications } from '../test/combined_ballot_primary_fixture.js';
-import { getCardCounts } from './reports/report_data.js';
+} from '../test/app.ts';
+import { addMockCvrFileToStore } from '../test/mock_cvr_file.ts';
+import { seedCombinedBallotPrimaryCvrsAndAdjudications } from '../test/combined_ballot_primary_fixture.ts';
+import { getCardCounts } from './reports/report_data.ts';
 
 vi.setConfig({
   testTimeout: 60_000,

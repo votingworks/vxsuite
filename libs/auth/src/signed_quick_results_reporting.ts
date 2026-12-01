@@ -22,19 +22,19 @@ import {
 import {
   constructPrefixedMessage,
   deconstructPrefixedMessage,
-} from './signatures.js';
+} from './signatures.ts';
 import {
   extractPublicKeyFromCert,
   signMessage,
   verifyFirstCertWasSignedBySecondCert,
   verifySignature,
-} from './cryptography.js';
+} from './cryptography.ts';
 import {
   constructSignedQuickResultsReportingConfig,
   getVxCertAuthorityCertPath,
   type SignedQuickResultsReportingConfig,
-} from './config.js';
-import { parseCert } from './certs.js';
+} from './config.ts';
+import { parseCert } from './certs.ts';
 
 interface SignedQuickResultsReportingInput {
   electionDefinition: ElectionDefinition;

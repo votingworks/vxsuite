@@ -1,12 +1,12 @@
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { userEvent } from '@testing-library/user-event';
-import { render, screen } from '../../test/react_testing_library.js';
+import { render, screen } from '../../test/react_testing_library.tsx';
 import {
   type ApiMock,
   createApiMock,
   provideApi,
-} from '../../test/helpers/mock_api_client.js';
-import { SystemAudioDiagnosticScreen } from './system_audio_diagnostic_screen.js';
+} from '../../test/helpers/mock_api_client.tsx';
+import { SystemAudioDiagnosticScreen } from './system_audio_diagnostic_screen.tsx';
 
 let apiMock: ApiMock;
 let onComplete: () => void;

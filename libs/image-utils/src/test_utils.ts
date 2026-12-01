@@ -1,4 +1,4 @@
-import { createImageData } from './image_data.js';
+import { createImageData } from './image_data.ts';
 
 /**
  * ImageData for a 1x1 image for use in tests that mock a blank page.

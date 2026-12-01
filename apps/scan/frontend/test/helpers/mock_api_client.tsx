@@ -40,9 +40,9 @@ import type {
   PrinterStatus,
   PrintResult,
 } from '@votingworks/fujitsu-thermal-printer';
-import { mockPollsInfo } from './mock_polls_info.js';
-import { ApiProvider } from '../../src/api_provider.js';
-import { useStatusUpdates } from '../../src/api.js';
+import { mockPollsInfo } from './mock_polls_info.ts';
+import { ApiProvider } from '../../src/api_provider.tsx';
+import { useStatusUpdates } from '../../src/api.ts';
 
 export const machineConfig: MachineConfig = {
   machineId: '0002',

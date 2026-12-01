@@ -1,11 +1,11 @@
 import { H1 } from '@votingworks/ui';
 import { useParams } from 'react-router-dom';
 import { ContestsEditor } from '@votingworks/election-definition-ui';
-import { ElectionNavScreen, Header } from './nav_screen.js';
-import { type ElectionIdParams, electionParamRoutes } from './routes.js';
-import { getBallotsFinalizedAt } from './api.js';
-import { useTitle } from './hooks/use_title.js';
-import { ContestAudioPanel } from './contest_audio_panel.js';
+import { ElectionNavScreen, Header } from './nav_screen.tsx';
+import { type ElectionIdParams, electionParamRoutes } from './routes.ts';
+import { getBallotsFinalizedAt } from './api.ts';
+import { useTitle } from './hooks/use_title.ts';
+import { ContestAudioPanel } from './contest_audio_panel.tsx';
 
 export function ContestsScreen(): JSX.Element {
   const { electionId } = useParams<ElectionIdParams>();

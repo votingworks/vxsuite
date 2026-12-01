@@ -21,12 +21,12 @@ import {
   makeConfiguredWorkspace,
   mockDiskSpace,
   whileWriting,
-} from '../../../test/backup.js';
-import { createWorkspace } from '../../util/workspace.js';
-import { Store } from '../../store.js';
-import { BackupStagingArea } from '../staging_area.js';
-import { FileBackedMachineModeController } from '../../machine_mode.js';
-import { prepare } from './prepare_step.js';
+} from '../../../test/backup.ts';
+import { createWorkspace } from '../../util/workspace.ts';
+import { Store } from '../../store.ts';
+import { BackupStagingArea } from '../staging_area.ts';
+import { FileBackedMachineModeController } from '../../machine_mode.ts';
+import { prepare } from './prepare_step.ts';
 
 vi.mock(
   import('node:fs/promises'),

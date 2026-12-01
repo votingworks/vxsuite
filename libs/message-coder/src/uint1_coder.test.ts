@@ -2,9 +2,9 @@ import { expect, test } from 'vitest';
 import { err, ok } from '@votingworks/basics';
 import { Buffer } from 'node:buffer';
 import * as fc from 'fast-check';
-import { BITS_PER_BYTE, toByteOffset } from './bits.js';
-import type { CoderType } from './message_coder.js';
-import { uint1 } from './uint1_coder.js';
+import { BITS_PER_BYTE, toByteOffset } from './bits.ts';
+import type { CoderType } from './message_coder.ts';
+import { uint1 } from './uint1_coder.ts';
 
 test('uint1 offset=0', () => {
   const coder = uint1();

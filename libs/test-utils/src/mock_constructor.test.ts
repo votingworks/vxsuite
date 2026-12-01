@@ -1,6 +1,6 @@
 /* eslint-disable max-classes-per-file */
 import { expect, test, vi } from 'vitest';
-import { mockConstructor } from './mock_constructor.js';
+import { mockConstructor } from './mock_constructor.ts';
 
 class Original {
   private readonly value: number;

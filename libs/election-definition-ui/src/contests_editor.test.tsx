@@ -37,7 +37,7 @@ import {
   type MockApiClient,
   createMockApiClient,
   provideApi,
-} from '../test/api_helpers.js';
+} from '../test/api_helpers.tsx';
 import {
   act,
   fireEvent,
@@ -45,16 +45,19 @@ import {
   screen,
   waitFor,
   within,
-} from '../test/react_testing_library.js';
-import { withRoute } from '../test/routing_helpers.js';
-import { ContestsEditor, type ContestsEditorProps } from './contests_editor.js';
+} from '../test/react_testing_library.ts';
+import { withRoute } from '../test/routing_helpers.tsx';
+import {
+  ContestsEditor,
+  type ContestsEditorProps,
+} from './contests_editor.tsx';
 import {
   ContestList,
   type ContestListProps,
   type ReorderParams,
-} from './contest_list.js';
+} from './contest_list.tsx';
 
-vi.mock('./contest_list.js');
+vi.mock('./contest_list.tsx');
 const MockContestList = vi.mocked(ContestList);
 const MOCK_CONTEST_LIST_ID = 'MockContestList';
 

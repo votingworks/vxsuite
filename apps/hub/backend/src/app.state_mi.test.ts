@@ -8,14 +8,14 @@ import {
   exportElectionPackage,
   getExportedFile,
   testSetupHelpers,
-} from '../test/helpers.js';
+} from '../test/helpers.ts';
 import {
   jurisdictions,
   miJurisdiction,
   organizations,
   users,
-} from '../test/mocks.js';
-import type { JurisdictionUser } from './types.js';
+} from '../test/mocks.ts';
+import type { JurisdictionUser } from './types.ts';
 
 vi.setConfig({ testTimeout: 30_000 });
 

@@ -39,13 +39,13 @@ import type {
   MsEitherNeitherContestResultInterface,
   StraightPartyContestResultInterface,
   YesNoContestResultInterface,
-} from '../config/types.js';
+} from '../config/types.ts';
 
-import type { ContestsWithMsEitherNeither } from '../utils/ms_either_neither_contests.js';
-import { CandidateInfoCaption } from './candidate_info_caption.js';
-import { CandidateName } from './candidate_name.js';
-import { WriteInCandidateName } from './write_in_candidate_name.js';
-import { numVotesRemaining } from '../utils/vote.js';
+import type { ContestsWithMsEitherNeither } from '../utils/ms_either_neither_contests.ts';
+import { CandidateInfoCaption } from './candidate_info_caption.tsx';
+import { CandidateName } from './candidate_name.tsx';
+import { WriteInCandidateName } from './write_in_candidate_name.tsx';
+import { numVotesRemaining } from '../utils/vote.ts';
 
 const Contest = styled.div`
   display: block;

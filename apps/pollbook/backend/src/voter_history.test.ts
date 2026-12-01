@@ -2,12 +2,12 @@ import { beforeEach, afterEach, expect, test, vi } from 'vitest';
 import { readMultiPartyPrimaryElectionDefinition } from '@votingworks/fixtures';
 import type { VoterAddressChangeRequest } from '@votingworks/types';
 import { mockBaseLogger } from '@votingworks/logging';
-import { LocalStore } from './local_store.js';
+import { LocalStore } from './local_store.ts';
 import {
   getTestElectionDefinition,
   setupTestElectionAndVoters,
-} from '../test/test_helpers.js';
-import { generateVoterHistoryCsvContent } from './voter_history.js';
+} from '../test/test_helpers.ts';
+import { generateVoterHistoryCsvContent } from './voter_history.ts';
 
 const mockAddressDetails: VoterAddressChangeRequest = {
   streetName: 'MAIN',

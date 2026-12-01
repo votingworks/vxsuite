@@ -25,14 +25,14 @@ import {
   type CardDetails,
   type CardStatus,
   type CheckPinResponse,
-} from './card.js';
+} from './card.ts';
 import type {
   DippedSmartCardAuthApi,
   DippedSmartCardAuthConfig,
   DippedSmartCardAuthMachineState,
-} from './dipped_smart_card_auth_api.js';
-import { computeCardLockoutEndTime } from './lockout.js';
-import { computeSessionEndTime } from './sessions.js';
+} from './dipped_smart_card_auth_api.ts';
+import { computeCardLockoutEndTime } from './lockout.ts';
+import { computeSessionEndTime } from './sessions.ts';
 
 type CheckPinResponseExtended =
   | CheckPinResponse

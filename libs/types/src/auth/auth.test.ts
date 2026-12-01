@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest';
 import { DateWithoutTime } from '@votingworks/basics';
-import { constructElectionKey } from './auth.js';
-import { election } from '../../test/election.js';
+import { constructElectionKey } from './auth.ts';
+import { election } from '../../test/election.ts';
 
 test('constructElectionKey', () => {
   expect(constructElectionKey(election)).toEqual({

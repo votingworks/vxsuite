@@ -1,7 +1,7 @@
 import { DEV_JURISDICTION } from '@votingworks/auth';
 import { DEV_MACHINE_ID, TEST_JURISDICTION } from '@votingworks/types';
 import { isIntegrationTest, isNodeEnvProduction } from '@votingworks/utils';
-import type { MachineConfig } from './types.js';
+import type { MachineConfig } from './types.ts';
 
 /**
  * Returns the ID and jurisdiction of the current machine and the version of

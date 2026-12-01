@@ -40,21 +40,21 @@ import {
   SCANNER_RESULTS_FOLDER,
 } from '@votingworks/utils';
 import { LogEventId, type BaseLogger } from '@votingworks/logging';
-import type { Store } from './store.js';
+import type { Store } from './store.ts';
 import type {
   CastVoteRecordElectionDefinitionValidationError,
   CastVoteRecordFileMetadata,
   CvrFileImportInfo,
   CvrFileMode,
   ImportCastVoteRecordsError,
-} from './types.js';
+} from './types.ts';
 import {
   doesCvrNeedAdjudication,
   formatMarkScoreDistributionForLog,
   getCastVoteRecordAdjudicationFlags,
   type MarkScoreDistribution,
   updateMarkScoreDistributionFromMarkScores,
-} from './util/cast_vote_records.js';
+} from './util/cast_vote_records.ts';
 
 /**
  * Validates that the fields in a cast vote record and the election definition correspond

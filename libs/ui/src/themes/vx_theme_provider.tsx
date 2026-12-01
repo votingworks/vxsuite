@@ -3,7 +3,7 @@ import { ThemeProvider } from 'styled-components';
 
 import type { ColorMode, ScreenType, SizeMode } from '@votingworks/types';
 
-import { makeTheme } from './make_theme.js';
+import { makeTheme } from './make_theme.ts';
 
 export interface VxThemeProviderProps {
   children: React.ReactNode;

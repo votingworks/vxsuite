@@ -6,15 +6,15 @@ import {
   resultBlock,
 } from '@votingworks/basics';
 import { Buffer } from 'node:buffer';
-import { BaseCoder } from './base_coder.js';
-import { toBitLength, toByteOffset } from './bits.js';
+import { BaseCoder } from './base_coder.ts';
+import { toBitLength, toByteOffset } from './bits.ts';
 import type {
   BitLength,
   BitOffset,
   CoderError,
   DecodeResult,
   EncodeResult,
-} from './types.js';
+} from './types.ts';
 
 function concatLiteralParts<T extends Array<string | number | Buffer>>(
   ...values: T

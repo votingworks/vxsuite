@@ -1,7 +1,7 @@
 import { expect, test, vi } from 'vitest';
 import { userEvent } from '@testing-library/user-event';
-import { render, screen } from '../test/react_testing_library.js';
-import { PrintJobFailedModal } from './print_job_failed_modal.js';
+import { render, screen } from '../test/react_testing_library.tsx';
+import { PrintJobFailedModal } from './print_job_failed_modal.tsx';
 
 test('single ballot, with a reason', async () => {
   const onClose = vi.fn();

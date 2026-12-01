@@ -9,8 +9,8 @@ import {
 import { MockPaperHandlerDriver } from '@votingworks/custom-paper-handler';
 import { initializeSystemAudio } from '@votingworks/backend';
 import { testDetectDevices } from '@votingworks/backend/test-utils';
-import { resolveDriver, start } from './server.js';
-import { createWorkspace } from './util/workspace.js';
+import { resolveDriver, start } from './server.ts';
+import { createWorkspace } from './util/workspace.ts';
 
 const featureFlagMock = getFeatureFlagMock();
 vi.mock(import('@votingworks/usb-drive'), async (importActual) => {

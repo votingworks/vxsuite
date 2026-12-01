@@ -1,13 +1,13 @@
 import { expect, test, vi } from 'vitest';
 import { userEvent } from '@testing-library/user-event';
 
-import { render, screen } from '../test/react_testing_library.js';
+import { render, screen } from '../test/react_testing_library.tsx';
 import {
   VoterHelpScreen,
   VoterHelpScreenH2,
   VoterHelpScreenH3,
   VoterHelpScreenP,
-} from './voter_help_screen.js';
+} from './voter_help_screen.tsx';
 
 test('VoterHelpScreen', async () => {
   const onClose = vi.fn();

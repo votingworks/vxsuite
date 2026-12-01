@@ -17,8 +17,8 @@ import {
   type DippedSmartCardAuthMachineState,
 } from '@votingworks/auth';
 import type { BatteryInfo } from '@votingworks/backend';
-import { TEST_MACHINE_ID, withApp } from '../test/app.js';
-import { createValidStreetInfo, createVoter } from '../test/test_helpers.js';
+import { TEST_MACHINE_ID, withApp } from '../test/app.ts';
+import { createValidStreetInfo, createVoter } from '../test/test_helpers.ts';
 
 let mockNodeEnv: 'production' | 'test' = 'test';
 
@@ -67,8 +67,8 @@ const mockVoters = [
 ];
 
 vi.mock(
-  './globals.js',
-  async (importActual): Promise<typeof import('./globals.js')> => ({
+  './globals.ts',
+  async (importActual): Promise<typeof import('./globals.ts')> => ({
     ...(await importActual()),
     get NODE_ENV(): 'production' | 'test' {
       return mockNodeEnv;
@@ -77,7 +77,7 @@ vi.mock(
 );
 
 const reportPrintedTime = new Date('2021-01-01T00:00:00.000');
-vi.mock(import('./get_current_time.js'), async (importActual) => ({
+vi.mock(import('./get_current_time.ts'), async (importActual) => ({
   ...(await importActual()),
   getCurrentTime: () => reportPrintedTime.getTime(),
 }));

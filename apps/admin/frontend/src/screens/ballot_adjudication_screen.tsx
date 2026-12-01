@@ -38,15 +38,15 @@ import {
   getWriteInCandidates,
   releaseBallotAdjudicationClaim,
   useApiClient,
-} from '../api.js';
-import { routerPaths } from '../router_paths.js';
+} from '../api.ts';
+import { routerPaths } from '../router_paths.ts';
 import {
   BallotStaticImageViewer,
   UnableToLoadImageCallout,
-} from '../components/adjudication_ballot_image_viewer.js';
-import { AdjudicationContestList } from '../components/adjudication_contest_list.js';
-import { AppContext } from '../contexts/app_context.js';
-import { ContestAdjudicationScreen } from './contest_adjudication_screen.js';
+} from '../components/adjudication_ballot_image_viewer.tsx';
+import { AdjudicationContestList } from '../components/adjudication_contest_list.tsx';
+import { AppContext } from '../contexts/app_context.ts';
+import { ContestAdjudicationScreen } from './contest_adjudication_screen.tsx';
 import {
   type AdjudicatedContests,
   adjudicatedVotes,
@@ -55,8 +55,8 @@ import {
   isContestFlaggedForAdjudication,
   isContestTagOnlyUndervote,
   newWriteInNamesFromOtherContests,
-} from '../utils/adjudication.js';
-import { DiscardChangesModal } from '../components/discard_changes_modal.js';
+} from '../utils/adjudication.ts';
+import { DiscardChangesModal } from '../components/discard_changes_modal.tsx';
 
 const ADJUDICATION_PANEL_WIDTH = '23.5rem';
 const DEFAULT_PADDING = '0.75rem';

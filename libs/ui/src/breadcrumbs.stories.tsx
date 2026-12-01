@@ -5,8 +5,8 @@ import { MemoryRouter } from 'react-router-dom';
 import {
   type BreadcrumbsProps,
   Breadcrumbs as Component,
-} from './breadcrumbs.js';
-import { H1 } from './typography.js';
+} from './breadcrumbs.tsx';
+import { H1 } from './typography.tsx';
 
 const meta: Meta<typeof Component> = {
   title: 'libs-ui/Breadcrumbs',

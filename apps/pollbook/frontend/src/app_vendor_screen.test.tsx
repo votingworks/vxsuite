@@ -2,9 +2,9 @@ import { test, beforeEach, afterEach, expect, vi } from 'vitest';
 import { electionFamousNames2021Fixtures } from '@votingworks/fixtures';
 import type { ElectionDefinition } from '@votingworks/types';
 import { userEvent } from '@testing-library/user-event';
-import { render, screen, within } from '../test/react_testing_library.js';
-import { App } from './app.js';
-import { type ApiMock, createApiMock } from '../test/mock_api_client.js';
+import { render, screen, within } from '../test/react_testing_library.tsx';
+import { App } from './app.tsx';
+import { type ApiMock, createApiMock } from '../test/mock_api_client.tsx';
 
 let apiMock: ApiMock;
 let unmount: () => void = () => {

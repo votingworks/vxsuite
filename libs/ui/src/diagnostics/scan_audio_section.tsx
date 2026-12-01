@@ -1,7 +1,7 @@
 import { assert } from '@votingworks/basics';
 import type { DiagnosticRecord } from '@votingworks/types';
-import { H2, P } from '../typography.js';
-import { InfoIcon, SuccessIcon, WarningIcon } from './icons.js';
+import { H2, P } from '../typography.tsx';
+import { InfoIcon, SuccessIcon, WarningIcon } from './icons.tsx';
 
 export interface ScanAudioSectionProps {
   audioSectionAdditionalContents?: React.ReactNode;

@@ -30,7 +30,7 @@ import type {
   UsbDriveStatus,
   UsbPartitionMountpoint,
 } from '@votingworks/usb-drive';
-import { DEFAULT_QUERY_REFETCH_INTERVAL } from './utils/globals.js';
+import { DEFAULT_QUERY_REFETCH_INTERVAL } from './utils/globals.ts';
 
 export const PRINTER_STATUS_POLLING_INTERVAL_MS = 100;
 

@@ -1,6 +1,6 @@
 import { test } from 'vitest';
-import { render, screen } from '../../test/react_testing_library.js';
-import { ContinueToReviewPage } from './continue_to_review_page.js';
+import { render, screen } from '../../test/react_testing_library.tsx';
+import { ContinueToReviewPage } from './continue_to_review_page.tsx';
 
 test('renders', () => {
   render(<ContinueToReviewPage />);

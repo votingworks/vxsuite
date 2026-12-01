@@ -39,7 +39,7 @@ import {
 } from '@votingworks/types';
 import { DateWithoutTime, assertDefined, deepEqual } from '@votingworks/basics';
 import { createHash } from 'node:crypto';
-import { TestLanguageCode } from './test_language_code.js';
+import { TestLanguageCode } from './test_language_code.ts';
 
 /**
  * Builds arbitrary uint2 values.

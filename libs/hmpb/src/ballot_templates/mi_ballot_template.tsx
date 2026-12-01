@@ -31,13 +31,13 @@ import {
   electionStrings,
   RichText,
 } from '@votingworks/ui';
-import { styled } from '../styled.js';
+import { styled } from '../styled.ts';
 import type {
   BallotLayoutError,
   BallotPageTemplate,
   ContentComponentResult,
-} from '../render_common.js';
-import type { RenderScratchpad } from '../renderer.js';
+} from '../render_common.tsx';
+import type { RenderScratchpad } from '../renderer.tsx';
 import {
   type OptionInfo,
   Page,
@@ -53,18 +53,18 @@ import {
   CANDIDATE_OPTION_CLASS,
   BALLOT_MEASURE_OPTION_CLASS,
   PrecinctOrSplitName,
-} from '../ballot_components.js';
-import type { PixelDimensions, PixelMeasurements } from '../types.js';
+} from '../ballot_components.tsx';
+import type { PixelDimensions, PixelMeasurements } from '../types.ts';
 import {
   type Section,
   layOutSectionsInColumns,
   layOutSectionsInParallelColumns,
-} from '../layout_in_columns.js';
-import { hmpbStrings } from '../hmpb_strings.js';
-import { Watermark } from './watermark.js';
-import { BaseStyles as BaseStylesComponent } from '../base_styles.js';
-import { ArrowDown } from '../svg_assets.js';
-import * as defaults from './defaults.js';
+} from '../layout_in_columns.ts';
+import { hmpbStrings } from '../hmpb_strings.tsx';
+import { Watermark } from './watermark.tsx';
+import { BaseStyles as BaseStylesComponent } from '../base_styles.tsx';
+import { ArrowDown } from '../svg_assets.tsx';
+import * as defaults from './defaults.ts';
 
 // MI has specific ballot styling requirements (e.g. font sizes and tints for
 // various elements), so we encode those all as styled components here.

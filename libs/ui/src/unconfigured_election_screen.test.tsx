@@ -3,10 +3,10 @@ import {
   type ElectionPackageConfigurationError,
   SYSTEM_LIMITS,
 } from '@votingworks/types';
-import { render, screen } from '../test/react_testing_library.js';
+import { render, screen } from '../test/react_testing_library.tsx';
 
-import { UnconfiguredElectionScreen } from './unconfigured_election_screen.js';
-import { mockUsbDriveStatus } from './test-utils/mock_usb_drive.js';
+import { UnconfiguredElectionScreen } from './unconfigured_election_screen.tsx';
+import { mockUsbDriveStatus } from './test-utils/mock_usb_drive.ts';
 
 test('UnconfiguredElectionScreen shows an error message when no USB drive is inserted', async () => {
   render(

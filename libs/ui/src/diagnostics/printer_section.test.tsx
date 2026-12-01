@@ -5,9 +5,9 @@ import type {
   PrinterRichStatus,
   PrinterStatus,
 } from '@votingworks/types';
-import { render, screen } from '../../test/react_testing_library.js';
-import { PrinterSection } from './printer_section.js';
-import { expectTextWithIcon } from '../../test/expect_text_with_icon.js';
+import { render, screen } from '../../test/react_testing_library.tsx';
+import { PrinterSection } from './printer_section.tsx';
+import { expectTextWithIcon } from '../../test/expect_text_with_icon.ts';
 
 export const MOCK_PRINTER_CONFIG: PrinterConfig = {
   label: '',

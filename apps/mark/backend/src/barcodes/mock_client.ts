@@ -1,5 +1,5 @@
 import { EventEmitter } from 'node:events';
-import type { BarcodeReader } from './types.js';
+import type { BarcodeReader } from './types.ts';
 
 export class MockBarcodeClient
   extends EventEmitter<{

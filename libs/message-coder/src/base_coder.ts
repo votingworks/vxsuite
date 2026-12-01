@@ -1,6 +1,6 @@
 import { err, ok, type Result, resultBlock } from '@votingworks/basics';
 import { Buffer } from 'node:buffer';
-import { toByteLength } from './bits.js';
+import { toByteLength } from './bits.ts';
 import type {
   BitLength,
   BitOffset,
@@ -8,7 +8,7 @@ import type {
   CoderError,
   DecodeResult,
   EncodeResult,
-} from './types.js';
+} from './types.ts';
 
 /**
  * Base class for coders with default implementations for encoding and decoding.

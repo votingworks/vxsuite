@@ -17,8 +17,8 @@ import {
   buildTestEnvironment,
   configureMachine,
   mockElectionManagerAuth,
-} from '../test/app.js';
-import type { ManualResultsIdentifier } from './types.js';
+} from '../test/app.ts';
+import type { ManualResultsIdentifier } from './types.ts';
 
 beforeEach(() => {
   vi.clearAllMocks();

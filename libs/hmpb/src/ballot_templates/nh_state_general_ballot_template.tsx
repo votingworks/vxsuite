@@ -29,7 +29,7 @@ import {
   RichText,
 } from '@votingworks/ui';
 import { css } from 'styled-components';
-import { styled } from '../styled.js';
+import { styled } from '../styled.ts';
 import {
   primaryLanguageCode,
   Page,
@@ -42,15 +42,15 @@ import {
   CANDIDATE_OPTION_CLASS,
   WRITE_IN_OPTION_CLASS,
   SvgImage,
-} from '../ballot_components.js';
+} from '../ballot_components.tsx';
 import type {
   ContentComponentResult,
   BallotLayoutError,
-} from '../render_common.js';
-import { Watermark } from './watermark.js';
-import type { PixelDimensions } from '../types.js';
-import { layOutInColumns } from '../layout_in_columns.js';
-import type { RenderScratchpad } from '../renderer.js';
+} from '../render_common.tsx';
+import { Watermark } from './watermark.tsx';
+import type { PixelDimensions } from '../types.ts';
+import { layOutInColumns } from '../layout_in_columns.ts';
+import type { RenderScratchpad } from '../renderer.tsx';
 import {
   allCaps,
   HandCountInsignia,
@@ -60,7 +60,7 @@ import {
   type NhStateBallotVariant,
   isDemocraticParty,
   isRepublicanParty,
-} from './nh_state_ballot_components.js';
+} from './nh_state_ballot_components.tsx';
 
 export function Header({
   election,

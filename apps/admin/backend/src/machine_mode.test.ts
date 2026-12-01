@@ -6,9 +6,9 @@ import {
   makeTemporaryFile,
   makeTemporaryPath,
 } from '@votingworks/fixtures';
-import { FileBackedMachineModeController } from './machine_mode.js';
-import type { MachineMode } from './types.js';
-import { getWorkspaceControlPath } from './util/workspace.js';
+import { FileBackedMachineModeController } from './machine_mode.ts';
+import type { MachineMode } from './types.ts';
+import { getWorkspaceControlPath } from './util/workspace.ts';
 
 describe('FileBackedMachineModeController::get', () => {
   test('returns host when no mode file exists', () => {

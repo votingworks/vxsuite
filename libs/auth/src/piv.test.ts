@@ -7,7 +7,7 @@ import {
   isIncorrectPinStatusWord,
   numRemainingPinAttemptsFromIncorrectPinStatusWord,
   pivDataObjectId,
-} from './piv.js';
+} from './piv.ts';
 
 test('pivDataObjectId', () => {
   expect(pivDataObjectId(0x00)).toEqual(Buffer.of(0x5f, 0xc1, 0x00));

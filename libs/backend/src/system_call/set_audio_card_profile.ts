@@ -1,7 +1,7 @@
 import { type EnumValues, ok, type Result, sleep } from '@votingworks/basics';
 import { LogEventId, type Logger } from '@votingworks/logging';
-import { pactl } from './pulse_audio.js';
-import type { NODE_ENV } from '../globals.js';
+import { pactl } from './pulse_audio.ts';
+import type { NODE_ENV } from '../globals.ts';
 
 /** {@link setAudioCardProfile} params. */
 export interface SetAudioCardProfileParams {

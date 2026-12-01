@@ -2,8 +2,8 @@ import { expect, test, vi } from 'vitest';
 import { createPortal } from 'react-dom';
 import { userEvent } from '@testing-library/user-event';
 import { assertDefined } from '@votingworks/basics';
-import { fireEvent, render, screen } from '../test/react_testing_library.js';
-import { CardList, CardListItem } from './card_list.js';
+import { fireEvent, render, screen } from '../test/react_testing_library.ts';
+import { CardList, CardListItem } from './card_list.tsx';
 
 function renderCardListItem() {
   const onPress = vi.fn();

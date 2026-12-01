@@ -2,8 +2,8 @@ import { join } from 'node:path';
 import { prepareSignatureFile } from '@votingworks/auth';
 import type { Result } from '@votingworks/basics';
 import { type WriteFileError, writeFile } from '@votingworks/fs';
-import type { WriteManifestOptions } from './types.js';
-import { Backup } from '../backup.js';
+import type { WriteManifestOptions } from './types.ts';
+import { Backup } from '../backup.ts';
 
 /**
  * Writes a backup's manifest and the detached signature that authenticates it.

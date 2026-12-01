@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { sanitizeFilenameForUsbDrive } from './filenames.js';
+import { sanitizeFilenameForUsbDrive } from './filenames.ts';
 
 test('sanitizeFilenameForUsbDrive replaces separators and invalid characters', () => {
   expect(

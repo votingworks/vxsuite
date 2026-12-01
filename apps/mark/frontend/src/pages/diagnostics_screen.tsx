@@ -23,13 +23,13 @@ import {
   getUsbDriveStatus,
   saveReadinessReport,
   logUpsDiagnosticOutcome,
-} from '../api.js';
-import { AccessibleControllerDiagnosticScreen } from './accessible_controller_diagnostic_screen.js';
-import { HeadphoneInputDiagnosticScreen } from './headphone_input_diagnostic_screen.js';
-import { BarcodeReaderDiagnosticScreen } from './barcode_reader_diagnostic_screen.js';
-import { PatInputDiagnosticScreen } from './pat_input_diagnostic_screen.js';
-import { PrintTestPageButton } from '../components/print_test_page_button.js';
-import { SystemAudioDiagnosticScreen } from './system_audio_diagnostic_screen.js';
+} from '../api.ts';
+import { AccessibleControllerDiagnosticScreen } from './accessible_controller_diagnostic_screen.tsx';
+import { HeadphoneInputDiagnosticScreen } from './headphone_input_diagnostic_screen.tsx';
+import { BarcodeReaderDiagnosticScreen } from './barcode_reader_diagnostic_screen.tsx';
+import { PatInputDiagnosticScreen } from './pat_input_diagnostic_screen.tsx';
+import { PrintTestPageButton } from '../components/print_test_page_button.tsx';
+import { SystemAudioDiagnosticScreen } from './system_audio_diagnostic_screen.tsx';
 
 export interface DiagnosticsScreenProps {
   onBackButtonPress: () => void;

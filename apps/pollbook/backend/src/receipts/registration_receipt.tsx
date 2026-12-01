@@ -9,7 +9,7 @@ import {
   type ReceiptMetadataProps,
   ReceiptMetadata,
   ReceiptIcon,
-} from './receipt_helpers.js';
+} from './receipt_helpers.tsx';
 
 export function RegistrationReceipt({
   voter,

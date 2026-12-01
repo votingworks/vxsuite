@@ -2,10 +2,10 @@ import { expect, test } from 'vitest';
 import { err, ok } from '@votingworks/basics';
 import { Buffer } from 'node:buffer';
 import fc from 'fast-check';
-import { toBitOffset } from './bits.js';
-import { fixedString } from './fixed_string.js';
-import type { CoderType } from './message_coder.js';
-import type { DecodeResult } from './types.js';
+import { toBitOffset } from './bits.ts';
+import { fixedString } from './fixed_string.ts';
+import type { CoderType } from './message_coder.ts';
+import type { DecodeResult } from './types.ts';
 
 test('fixed string', () => {
   const coder = fixedString(5);

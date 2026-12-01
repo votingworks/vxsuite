@@ -1,6 +1,6 @@
 import React from 'react';
 import { Modal, Button, P } from '@votingworks/ui';
-import { deleteAllManualResults } from '../../api.js';
+import { deleteAllManualResults } from '../../api.ts';
 
 export function ConfirmRemoveAllManualTalliesModal({
   onClose,

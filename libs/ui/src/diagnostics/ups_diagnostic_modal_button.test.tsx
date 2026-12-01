@@ -1,7 +1,7 @@
 import { vi, test, expect } from 'vitest';
 import { userEvent } from '@testing-library/user-event';
-import { render, screen, waitFor } from '../../test/react_testing_library.js';
-import { UpsDiagnosticModalButton } from './ups_diagnostic_modal_button.js';
+import { render, screen, waitFor } from '../../test/react_testing_library.tsx';
+import { UpsDiagnosticModalButton } from './ups_diagnostic_modal_button.tsx';
 
 vi.mock('../utils/use_sound');
 

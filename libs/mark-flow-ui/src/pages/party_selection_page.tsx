@@ -18,8 +18,8 @@ import {
   ReadOnLoad,
   WithScrollButtons,
 } from '@votingworks/ui';
-import { VoterScreen } from '../components/voter_screen.js';
-import { useIsReviewMode } from './contest_page.js';
+import { VoterScreen } from '../components/voter_screen.tsx';
+import { useIsReviewMode } from './contest_page.tsx';
 
 const Header = styled.div`
   padding: 0.5rem;

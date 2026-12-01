@@ -1,8 +1,8 @@
 import { expect, test, vi } from 'vitest';
 import { userEvent } from '@testing-library/user-event';
-import { CheckboxGroup } from './checkbox_group.js';
-import { render, screen, within } from '../test/react_testing_library.js';
-import { Icons } from './icons.js';
+import { CheckboxGroup } from './checkbox_group.tsx';
+import { render, screen, within } from '../test/react_testing_library.tsx';
+import { Icons } from './icons.tsx';
 
 test('renders a message when there are no options', () => {
   render(

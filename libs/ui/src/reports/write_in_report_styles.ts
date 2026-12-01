@@ -1,4 +1,4 @@
-import { styled } from '../styled.js';
+import { styled } from '../styled.ts';
 
 export const ContestSection = styled.div`
   margin-top: 1.5em;

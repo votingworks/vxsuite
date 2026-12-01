@@ -1,3 +1,3 @@
-export * from './interpret.js';
-export * from './types.js';
-export type { QrCodePageResult } from './utils/qrcode.js';
+export * from './interpret.ts';
+export * from './types.ts';
+export type { QrCodePageResult } from './utils/qrcode.ts';

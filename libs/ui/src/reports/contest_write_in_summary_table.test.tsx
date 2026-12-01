@@ -1,9 +1,9 @@
 import { expect, test } from 'vitest';
 import { readElectionTwoPartyPrimary } from '@votingworks/fixtures';
 import { hasTextAcrossElements } from '@votingworks/test-utils';
-import { render, screen, within } from '../../test/react_testing_library.js';
+import { render, screen, within } from '../../test/react_testing_library.tsx';
 
-import { ContestWriteInSummaryTable } from './contest_write_in_summary_table.js';
+import { ContestWriteInSummaryTable } from './contest_write_in_summary_table.tsx';
 
 const electionTwoPartyPrimary = readElectionTwoPartyPrimary();
 

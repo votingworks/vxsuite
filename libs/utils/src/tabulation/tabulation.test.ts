@@ -46,8 +46,8 @@ import {
   areContestResultsValid,
   combineAndDecodeCompressedElectionResults,
   getScannedBallotCountForSheet,
-} from './tabulation.js';
-import { partisanContests } from './combined_ballot_primary.js';
+} from './tabulation.ts';
+import { partisanContests } from './combined_ballot_primary.ts';
 import {
   convertCastVoteRecordMarkMetricsToMarkScores,
   convertCastVoteRecordVotesToTabulationVotes,
@@ -55,12 +55,12 @@ import {
   getCurrentSnapshot,
   getExportedCastVoteRecordIds,
   getOriginalSnapshot,
-} from '../cast_vote_records.js';
-import { compressAndEncodeTally } from './compressed_tallies.js';
+} from '../cast_vote_records.ts';
+import { compressAndEncodeTally } from './compressed_tallies.ts';
 import {
   ALL_PRECINCTS_SELECTION,
   singlePrecinctSelectionFor,
-} from '../precinct_selection.js';
+} from '../precinct_selection.ts';
 
 const GROUP_KEY = getGroupKey({}, {});
 

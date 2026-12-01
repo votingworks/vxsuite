@@ -6,14 +6,14 @@ import type { PollingPlace } from '@votingworks/types';
 import {
   type ApiMock,
   createApiMock,
-} from '../../../test/helpers/mock_api_client.js';
-import { renderInAppContext } from '../../../test/render_in_app_context.js';
+} from '../../../test/helpers/mock_api_client.ts';
+import { renderInAppContext } from '../../../test/render_in_app_context.tsx';
 import {
   screen,
   waitFor,
   within,
-} from '../../../test/react_testing_library.js';
-import { SendTallyReportsScreen, TITLE } from './send_tally_reports_screen.js';
+} from '../../../test/react_testing_library.tsx';
+import { SendTallyReportsScreen, TITLE } from './send_tally_reports_screen.tsx';
 
 let apiMock: ApiMock;
 

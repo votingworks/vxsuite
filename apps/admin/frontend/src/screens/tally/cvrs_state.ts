@@ -4,8 +4,8 @@ import type { CastVoteRecordFileRecord } from '@votingworks/admin-backend';
 import type { Id, PollingPlace } from '@votingworks/types';
 import { assertDefined } from '@votingworks/basics';
 
-import * as api from '../../api.js';
-import { AppContext } from '../../contexts/app_context.js';
+import * as api from '../../api.ts';
+import { AppContext } from '../../contexts/app_context.ts';
 
 export interface CvrsState {
   files: CastVoteRecordFileRecord[];

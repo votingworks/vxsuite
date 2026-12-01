@@ -19,8 +19,8 @@ import {
   type VotesDict,
 } from '@votingworks/types';
 import { loadImageData, crop, toDataUrl } from '@votingworks/image-utils';
-import { Store } from '../store.js';
-import { configureStore } from '../../test/helpers/shared_helpers.js';
+import { Store } from '../store.ts';
+import { configureStore } from '../../test/helpers/shared_helpers.ts';
 
 vi.mock(import('@votingworks/image-utils'), async (importActual) => {
   const original = await importActual();

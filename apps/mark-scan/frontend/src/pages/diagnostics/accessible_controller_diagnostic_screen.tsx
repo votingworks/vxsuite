@@ -10,11 +10,11 @@ import {
   type MarkScanControllerButton,
   Keybinding,
 } from '@votingworks/ui';
-import { addDiagnosticRecord } from '../../api.js';
+import { addDiagnosticRecord } from '../../api.ts';
 import {
   CancelButtonContainer,
   StepContainer,
-} from './diagnostic_screen_components.js';
+} from './diagnostic_screen_components.tsx';
 
 interface DiagnosticStep {
   button: string;

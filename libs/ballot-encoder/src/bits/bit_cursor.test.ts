@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { BitCursor } from './bit_cursor.js';
+import { BitCursor } from './bit_cursor.ts';
 
 test('starts with bit offset 0', () => {
   expect(new BitCursor().bitOffset).toEqual(0);

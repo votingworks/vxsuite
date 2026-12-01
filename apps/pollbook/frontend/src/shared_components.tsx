@@ -16,7 +16,7 @@ import {
 } from '@votingworks/ui';
 import styled from 'styled-components';
 import { throwIllegalValue } from '@votingworks/basics';
-import { Column } from './layout.js';
+import { Column } from './layout.tsx';
 
 export function prependSpaceIfNeeded(text?: string): string {
   if (!text) {

@@ -5,7 +5,7 @@ import type {
   UiStringAudioIds,
   UiStringTranslations,
 } from '@votingworks/types';
-import type { UiStringsStore } from './ui_strings_store.js';
+import type { UiStringsStore } from './ui_strings_store.ts';
 
 /** App context for {@link UiStringsApiMethods} endpoints. */
 export interface UiStringsApiContext {

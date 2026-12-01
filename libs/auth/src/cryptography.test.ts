@@ -26,7 +26,7 @@ import {
   signMessageHelper,
   type SignMessageInput,
   type SignMessageInputExcludingMessage,
-} from './cryptography.js';
+} from './cryptography.ts';
 
 vi.mock('node:child_process');
 vi.mock('tmp');

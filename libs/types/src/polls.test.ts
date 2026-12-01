@@ -4,7 +4,7 @@ import {
   doesPollsStateSupportLiveReporting,
   type PollsState,
   type PollsStateSupportsLiveReporting,
-} from './polls.js';
+} from './polls.ts';
 
 test('doesPollsStateSupportLiveReporting', () => {
   expect(doesPollsStateSupportLiveReporting('polls_open')).toEqual(true);

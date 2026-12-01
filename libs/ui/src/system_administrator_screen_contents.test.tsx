@@ -1,11 +1,11 @@
 import { beforeEach, expect, test, vi } from 'vitest';
 import { isVxDev } from '@votingworks/utils';
 import { userEvent } from '@testing-library/user-event';
-import { screen, waitFor } from '../test/react_testing_library.js';
+import { screen, waitFor } from '../test/react_testing_library.tsx';
 
-import { SystemAdministratorScreenContents } from './system_administrator_screen_contents.js';
-import { newTestContext } from '../test/test_context.js';
-import { mockUsbDriveStatus } from './test-utils/mock_usb_drive.js';
+import { SystemAdministratorScreenContents } from './system_administrator_screen_contents.tsx';
+import { newTestContext } from '../test/test_context.tsx';
+import { mockUsbDriveStatus } from './test-utils/mock_usb_drive.ts';
 
 vi.mock(import('@votingworks/utils'), async (importActual) => ({
   ...(await importActual()),

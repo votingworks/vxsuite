@@ -2,7 +2,7 @@ import { expect, test } from 'vitest';
 import { Buffer } from 'node:buffer';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { PACKAGE_ROOT } from './package_root.js';
+import { PACKAGE_ROOT } from './package_root.ts';
 import {
   type Command,
   type DaemonEvent,
@@ -18,7 +18,7 @@ import {
   decodeResponse,
   encodeCommand,
   encodeFrame,
-} from './protocol.js';
+} from './protocol.ts';
 
 /** Must match `FIXTURE_ID` in the `protocol.rs` tests. */
 const FIXTURE_ID = 0x01020304;

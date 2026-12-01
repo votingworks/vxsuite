@@ -8,23 +8,23 @@ import {
   screen,
   waitFor,
   within,
-} from '../../test/react_testing_library.js';
+} from '../../test/react_testing_library.ts';
 import {
   type MockApiClient,
   createMockApiClient,
   provideApi,
   jurisdiction,
   supportUser,
-} from '../../test/api_helpers.js';
+} from '../../test/api_helpers.tsx';
 import {
   generalElectionRecord,
   primaryElectionRecord,
   electionListing,
   blankElectionRecord,
-} from '../../test/fixtures.js';
-import { withRoute } from '../../test/routing_helpers.js';
-import { routes } from '../routes.js';
-import { SupportHomeScreen } from './support_home_screen.js';
+} from '../../test/fixtures.ts';
+import { withRoute } from '../../test/routing_helpers.tsx';
+import { routes } from '../routes.ts';
+import { SupportHomeScreen } from './support_home_screen.tsx';
 
 let apiMock: MockApiClient;
 

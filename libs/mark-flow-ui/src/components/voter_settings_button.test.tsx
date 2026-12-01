@@ -1,8 +1,8 @@
 import { expect, test, vi } from 'vitest';
 import { userEvent } from '@testing-library/user-event';
 
-import { VoterSettingsButton } from './voter_settings_button.js';
-import { render, screen } from '../../test/react_testing_library.js';
+import { VoterSettingsButton } from './voter_settings_button.tsx';
+import { render, screen } from '../../test/react_testing_library.tsx';
 
 test('navigates to settings screen', async () => {
   const onPress = vi.fn();

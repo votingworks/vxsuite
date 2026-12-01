@@ -5,15 +5,15 @@ import {
 } from '@votingworks/fixtures';
 import { userEvent } from '@testing-library/user-event';
 import { UsbPartitionMountpointSchema } from '@votingworks/usb-drive';
-import { screen } from '../test/react_testing_library.js';
+import { screen } from '../test/react_testing_library.tsx';
 import {
   type ApiMock,
   createApiMock,
   createMockVoter,
-} from '../test/mock_api_client.js';
-import { renderInAppContext } from '../test/render_in_app_context.js';
-import { ElectionManagerScreen } from './election_manager_screen.js';
-import { getMockElectionManagerAuth } from '../test/auth.js';
+} from '../test/mock_api_client.tsx';
+import { renderInAppContext } from '../test/render_in_app_context.tsx';
+import { ElectionManagerScreen } from './election_manager_screen.tsx';
+import { getMockElectionManagerAuth } from '../test/auth.ts';
 
 let apiMock: ApiMock;
 const electionDefFamousNames =

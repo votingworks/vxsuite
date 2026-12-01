@@ -35,17 +35,17 @@ import type {
   BatchScanner,
   ScannedSheetFiles,
   ScannedSheetInfo,
-} from './batch_scanner.js';
-import type { Workspace } from './util/workspace.js';
+} from './batch_scanner.ts';
+import type { Workspace } from './util/workspace.ts';
 import {
   describeValidationError,
   validateSheetInterpretation,
-} from './validation.js';
+} from './validation.ts';
 import type {
   BatchErrorReason,
   BatchPauseReason,
   BatchScannerMachineStatus,
-} from './types.js';
+} from './types.ts';
 
 const debug = makeDebug('scan:state-machine');
 

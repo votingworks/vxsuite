@@ -10,19 +10,19 @@ import {
 } from '@votingworks/types';
 import { assertDefined, iter, throwIllegalValue } from '@votingworks/basics';
 import React from 'react';
-import type { RenderDocument } from './renderer.js';
+import type { RenderDocument } from './renderer.tsx';
 import {
   BUBBLE_CLASS,
   BubbleShape,
   MARK_OVERLAY_CLASS,
   type OptionInfo,
   PAGE_CLASS,
-} from './ballot_components.js';
+} from './ballot_components.tsx';
 import {
   gridHeightToPixels,
   gridWidthToPixels,
   measureTimingMarkGrid,
-} from './render_common.js';
+} from './render_common.tsx';
 
 function voteIsCandidate(vote: Vote[number]): vote is Candidate {
   return typeof vote !== 'string';

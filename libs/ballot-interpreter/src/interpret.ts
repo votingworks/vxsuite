@@ -54,8 +54,8 @@ import { join } from 'node:path';
 import {
   getAllPossibleAdjudicationReasons,
   getAllPossibleAdjudicationReasonsForBmdVotes,
-} from './adjudication_reasons.js';
-import { interpret as interpretVxBmdBallotSheet } from './summary-ballot/index.js';
+} from './adjudication_reasons.ts';
+import { interpret as interpretVxBmdBallotSheet } from './summary-ballot/index.ts';
 import {
   type Geometry,
   type InterpretedBallotCard,
@@ -69,10 +69,10 @@ import {
   type ScoredPositionArea,
   decodeGrayImage,
   writeImageDataToPng,
-} from './bubble-ballot-ts/index.js';
-import type { InterpreterOptions } from './types.js';
-import { normalizeBallotMode } from './validation.js';
-import { shouldSkipSummaryBallotInterpretation } from './should_skip_summary_ballot_interpretation.js';
+} from './bubble-ballot-ts/index.ts';
+import type { InterpreterOptions } from './types.ts';
+import { normalizeBallotMode } from './validation.ts';
+import { shouldSkipSummaryBallotInterpretation } from './should_skip_summary_ballot_interpretation.ts';
 
 const debug = makeDebug('ballot-interpreter:scan:interpreter');
 

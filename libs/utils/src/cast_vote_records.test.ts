@@ -20,7 +20,7 @@ import {
   getWriteInsFromCastVoteRecord,
   isBmdWriteIn,
   isCastVoteRecordWriteInValid,
-} from './cast_vote_records.js';
+} from './cast_vote_records.ts';
 
 const mockCastVoteRecord: CVR.CVR = {
   '@type': 'CVR.CVR',

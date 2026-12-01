@@ -18,7 +18,7 @@ import type {
   BatchScannerError,
   BatchScannerErrorCode,
   ScannedSheetInfo,
-} from './batch_scanner.js';
+} from './batch_scanner.ts';
 
 /** How long to wait for trailing images once the scanner reports the batch is over. */
 export const DEFAULT_BATCH_END_GRACE_MS = 1_000;

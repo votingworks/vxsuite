@@ -1,6 +1,6 @@
 import type React from 'react';
-import { styled } from './styled.js';
-import { CheckboxButton } from './checkbox_button.js';
+import { styled } from './styled.ts';
+import { CheckboxButton } from './checkbox_button.tsx';
 
 interface Option<T extends string> {
   label: string;

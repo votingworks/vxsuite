@@ -1,7 +1,7 @@
 import { type Result, err, ok, resultBlock } from '@votingworks/basics';
 import type { Buffer } from 'node:buffer';
-import { BaseCoder } from './base_coder.js';
-import { BITS_PER_BYTE, toByteOffset } from './bits.js';
+import { BaseCoder } from './base_coder.ts';
+import { BITS_PER_BYTE, toByteOffset } from './bits.ts';
 import type {
   BitLength,
   BitOffset,
@@ -11,8 +11,8 @@ import type {
   DecodeResult,
   EncodeResult,
   Uint2,
-} from './types.js';
-import { defaultEnumValue, validateEnumValue } from './uint_coder.js';
+} from './types.ts';
+import { defaultEnumValue, validateEnumValue } from './uint_coder.ts';
 
 /**
  * Coder for a uint2, aka a 2-bit unsigned integer.

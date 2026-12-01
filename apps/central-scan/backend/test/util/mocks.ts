@@ -10,7 +10,7 @@ import type {
   BatchScanner,
   BatchScannerError,
   ScannedSheetInfo,
-} from '../../src/batch_scanner.js';
+} from '../../src/batch_scanner.ts';
 
 type ScanSessionStep =
   | { type: 'sheet'; sheet: ScannedSheetInfo; onScanned: () => void }

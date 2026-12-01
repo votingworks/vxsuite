@@ -9,15 +9,15 @@ import {
   fireEvent,
   render,
   screen,
-} from '../test/react_testing_library.js';
-import { App } from './app.js';
-import { advanceTimers } from '../test/helpers/timers.js';
+} from '../test/react_testing_library.tsx';
+import { App } from './app.tsx';
+import { advanceTimers } from '../test/helpers/timers.ts';
 
-import { singleSeatContestWithWriteIn } from '../test/helpers/election.js';
+import { singleSeatContestWithWriteIn } from '../test/helpers/election.ts';
 import {
   type ApiMock,
   createApiMock,
-} from '../test/helpers/mock_api_client.js';
+} from '../test/helpers/mock_api_client.tsx';
 
 let apiMock: ApiMock;
 

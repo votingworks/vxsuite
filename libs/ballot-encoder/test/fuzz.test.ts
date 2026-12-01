@@ -1,8 +1,8 @@
 import { expect, test } from 'vitest';
 import fc from 'fast-check';
-import { WriteInEncoding } from '../src/index.js';
-import { BitReader, BitWriter, toUint8 } from '../src/bits/index.js';
-import { anyWritable, doReads, doWrites, writeInChar } from './utils.js';
+import { WriteInEncoding } from '../src/index.ts';
+import { BitReader, BitWriter, toUint8 } from '../src/bits/index.ts';
+import { anyWritable, doReads, doWrites, writeInChar } from './utils.ts';
 
 test('read/write booleans', () => {
   fc.assert(

@@ -3,8 +3,8 @@ import { join } from 'node:path';
 import {
   findAllMonorepoDependencies,
   getAllDependencies,
-} from './dependencies.js';
-import { getWorkspacePackageInfo } from './pnpm.js';
+} from './dependencies.ts';
+import { getWorkspacePackageInfo } from './pnpm.ts';
 
 test('getAllDependencies merges dependencies fields', () => {
   expect(

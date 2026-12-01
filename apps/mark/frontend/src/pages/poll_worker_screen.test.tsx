@@ -33,22 +33,22 @@ import type {
   BarcodeActivationMode,
   BarcodePrintRequest,
 } from '@votingworks/mark-backend';
-import { createQueryClient, getPrintJobStatus } from '../api.js';
-import { act, screen, waitFor } from '../../test/react_testing_library.js';
+import { createQueryClient, getPrintJobStatus } from '../api.ts';
+import { act, screen, waitFor } from '../../test/react_testing_library.tsx';
 
-import { render } from '../../test/test_utils.js';
+import { render } from '../../test/test_utils.tsx';
 
 import {
   PollWorkerScreen,
   type PollworkerScreenProps,
-} from './poll_worker_screen.js';
-import { mockMachineConfig } from '../../test/helpers/mock_machine_config.js';
+} from './poll_worker_screen.tsx';
+import { mockMachineConfig } from '../../test/helpers/mock_machine_config.ts';
 import {
   type ApiMock,
   createApiMock,
   MOCK_PRINT_JOB_ID,
-} from '../../test/helpers/mock_api_client.js';
-import { ApiProvider } from '../api_provider.js';
+} from '../../test/helpers/mock_api_client.tsx';
+import { ApiProvider } from '../api_provider.tsx';
 
 const MOCK_SECTION_SESSION_START_ID = 'MockSectionSessionStart';
 const MockSectionSessionStart = vi.spyOn(

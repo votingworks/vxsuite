@@ -1,17 +1,17 @@
 import { afterEach, beforeEach, test } from 'vitest';
 import { userEvent } from '@testing-library/user-event';
 import { readElectionGeneralDefinition } from '@votingworks/fixtures';
-import { render } from '../../test/test_utils.js';
+import { render } from '../../test/test_utils.tsx';
 import {
   createApiMock,
   type ApiMock,
-} from '../../test/helpers/mock_api_client.js';
-import { screen } from '../../test/react_testing_library.js';
-import { EmptyBallotBoxPage } from './empty_ballot_box_page.js';
+} from '../../test/helpers/mock_api_client.tsx';
+import { screen } from '../../test/react_testing_library.tsx';
+import { EmptyBallotBoxPage } from './empty_ballot_box_page.tsx';
 import {
   mockCardlessVoterLoggedInAuth,
   mockPollWorkerAuth,
-} from '../../test/helpers/mock_auth.js';
+} from '../../test/helpers/mock_auth.ts';
 
 const electionGeneralDefinition = readElectionGeneralDefinition();
 

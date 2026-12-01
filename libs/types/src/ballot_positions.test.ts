@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
-import type { SheetPositions } from './election.js';
-import { gridPositionsFromBallotPositions } from './ballot_positions.js';
+import type { SheetPositions } from './election.ts';
+import { gridPositionsFromBallotPositions } from './ballot_positions.ts';
 
 test('gridPositionsFromBallotPositions flattens sheets into per-bubble grid positions', () => {
   const ballotPositions: SheetPositions[] = [

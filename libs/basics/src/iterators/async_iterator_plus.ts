@@ -1,12 +1,12 @@
-import { assert } from '../assert.js';
-import type { MaybePromise, Optional } from '../types.js';
+import { assert } from '../assert.ts';
+import type { MaybePromise, Optional } from '../types.ts';
 import type {
   AsyncIteratorPlus,
   AsyncZipElements,
   Chunk,
   ExactChunk,
   Window,
-} from './types.js';
+} from './types.ts';
 
 /**
  * A wrapper around {@link AsyncIterable} that provides additional methods.

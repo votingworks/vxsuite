@@ -8,7 +8,7 @@ import type {
   BridgeDecodeBubbleBallotMetadataResult,
   BridgeInterpretResult,
   TimingMarks,
-} from './src/bubble-ballot-ts/types.js';
+} from './src/bubble-ballot-ts/types.ts';
 import type {
   BallotImageBitDepth,
   Election,

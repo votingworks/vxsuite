@@ -9,13 +9,13 @@ import type {
   SystemSettings,
 } from '@votingworks/types';
 
-import { styled } from './styled.js';
-import { Button } from './button.js';
-import { useNow } from './hooks/use_now.js';
-import { Modal } from './modal.js';
-import { Timer } from './timer.js';
-import { H1, P } from './typography.js';
-import { Card } from './card.js';
+import { styled } from './styled.ts';
+import { Button } from './button.tsx';
+import { useNow } from './hooks/use_now.ts';
+import { Modal } from './modal.tsx';
+import { Timer } from './timer.tsx';
+import { H1, P } from './typography.tsx';
+import { Card } from './card.tsx';
 
 const SECONDS_TO_WRAP_UP_AFTER_INACTIVE_SESSION_TIME_LIMIT = 60;
 const SECONDS_AHEAD_OF_OVERALL_SESSION_TIME_LIMIT_TO_WARN = 15 * 60;

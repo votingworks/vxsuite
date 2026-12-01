@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
 import fc from 'fast-check';
-import { safeParseInt, safeParseNumber } from './numeric.js';
+import { safeParseInt, safeParseNumber } from './numeric.ts';
 
 function isNotNegativeZero(value: number): boolean {
   return !Object.is(value, -0);

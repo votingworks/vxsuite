@@ -4,7 +4,7 @@ import { assert, assertDefined, find } from '@votingworks/basics';
 import { type Election, getContests, hasSplits } from '@votingworks/types';
 import { getMockUsbDriveHandler } from '@votingworks/usb-drive';
 import { getBallotStyleGroupsForPrecinctOrSplit } from '@votingworks/utils';
-import { logInAsElectionManager, logInAsPollWorker } from './auth.js';
+import { logInAsElectionManager, logInAsPollWorker } from './auth.ts';
 
 type ElectionPackageFileTree = Awaited<
   ReturnType<typeof mockElectionPackageFileTree>

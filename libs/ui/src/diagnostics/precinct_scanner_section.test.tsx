@@ -1,7 +1,7 @@
 import { test } from 'vitest';
-import { expectTextWithIcon } from '../../test/expect_text_with_icon.js';
-import { render } from '../../test/react_testing_library.js';
-import { PrecinctScannerSection } from './precinct_scanner_section.js';
+import { expectTextWithIcon } from '../../test/expect_text_with_icon.ts';
+import { render } from '../../test/react_testing_library.tsx';
+import { PrecinctScannerSection } from './precinct_scanner_section.tsx';
 
 test('State: waiting_for_ballot', async () => {
   render(

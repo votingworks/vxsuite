@@ -1,9 +1,9 @@
 import * as Sentry from '@sentry/node';
 import { format } from '@votingworks/utils';
 
-import { baseUrl, slackWebhookUrl } from './globals.js';
-import type { Store } from './store.js';
-import type { User, UserType } from './types.js';
+import { baseUrl, slackWebhookUrl } from './globals.ts';
+import type { Store } from './store.ts';
+import type { User, UserType } from './types.ts';
 
 interface UserContext {
   userName: string;

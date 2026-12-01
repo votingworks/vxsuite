@@ -1,14 +1,14 @@
 import type { Buffer } from 'node:buffer';
 import { type Result, assert, err } from '@votingworks/basics';
-import { BaseCoder } from './base_coder.js';
+import { BaseCoder } from './base_coder.ts';
 import type {
   BitLength,
   Coder,
   CoderError,
   DecodeResult,
   EncodeResult,
-} from './types.js';
-import type { CoderType } from './message_coder.js';
+} from './types.ts';
+import type { CoderType } from './message_coder.ts';
 
 /**
  * A coder that encodes/decodes one of a set of coders.

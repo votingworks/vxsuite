@@ -9,7 +9,7 @@ import {
   StyledReceipt,
   VoterAddress,
   VoterName,
-} from './receipt_helpers.js';
+} from './receipt_helpers.tsx';
 
 export function AddressChangeReceipt({
   voter,

@@ -71,7 +71,7 @@ import { writeMockFileTree } from '@votingworks/usb-drive';
 import {
   createElectionPackageZipArchive,
   mockElectionPackageFileTree,
-} from './test_utils.js';
+} from './test_utils.ts';
 import {
   type ElectionPackageZip,
   type ParsedElectionPackageWithHash,
@@ -80,7 +80,7 @@ import {
   readSignedElectionPackageFromDirectory,
   streamElectionPackageAudioClips,
   streamElectionPackageBallots,
-} from './election_package_io.js';
+} from './election_package_io.ts';
 
 const mockFeatureFlagger = getFeatureFlagMock();
 

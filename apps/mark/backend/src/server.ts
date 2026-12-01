@@ -11,20 +11,20 @@ import {
   isFeatureFlagEnabled,
   isIntegrationTest,
 } from '@votingworks/utils';
-import { buildApp, buildApi, type Context } from './app.js';
-import type { Workspace } from './util/workspace.js';
-import { getDefaultAuth, getUserRole } from './util/auth.js';
-import { BarcodeClient } from './barcodes/index.js';
-import { MockBarcodeClient } from './barcodes/mock_client.js';
+import { buildApp, buildApi, type Context } from './app.ts';
+import type { Workspace } from './util/workspace.ts';
+import { getDefaultAuth, getUserRole } from './util/auth.ts';
+import { BarcodeClient } from './barcodes/index.ts';
+import { MockBarcodeClient } from './barcodes/mock_client.ts';
 import {
   getMockPatInputConnected,
   setMockPatInputConnected,
-} from './util/mock_pat_input.js';
-import { getMockAudioPlayer, newAudioPlayer } from './audio/player.js';
+} from './util/mock_pat_input.ts';
+import { getMockAudioPlayer, newAudioPlayer } from './audio/player.ts';
 import {
   getMockAccessibleControllerConnected,
   setMockAccessibleControllerConnected,
-} from './util/mock_accessible_controller.js';
+} from './util/mock_accessible_controller.ts';
 
 export interface StartOptions {
   auth?: InsertedSmartCardAuthApi;

@@ -3,8 +3,8 @@ import styled from 'styled-components';
 
 import { Callout } from '@votingworks/ui';
 import { type PollingPlace, pollingPlaceGroups } from '@votingworks/types';
-import { EntityList } from './entity_list.js';
-import { Column } from './layout.js';
+import { EntityList } from './entity_list.tsx';
+import { Column } from './layout.tsx';
 
 const NoPollingPlaces = styled.div`
   padding: 1rem;

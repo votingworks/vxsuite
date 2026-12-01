@@ -1,4 +1,4 @@
-import './polyfills.js';
+import './polyfills.ts';
 import { useEffect, useMemo } from 'react';
 import {
   AppBase,
@@ -36,15 +36,15 @@ import {
   systemCallApi,
   unconfigure,
   useApiClient,
-} from './api.js';
-import { ErrorScreen } from './error_screen.js';
-import { PollWorkerScreen } from './poll_worker_screen.js';
-import { MachineLockedScreen } from './machine_locked_screen.js';
-import { ElectionManagerScreen } from './election_manager_screen.js';
-import { SystemAdministratorScreen } from './system_administrator_screen.js';
-import { UnconfiguredElectionManagerScreen } from './unconfigured_screen.js';
-import { SessionTimeLimitTracker } from './session_time_limit_tracker.js';
-import { AnomalyAlertScreen } from './anomaly_alert_screen.js';
+} from './api.ts';
+import { ErrorScreen } from './error_screen.tsx';
+import { PollWorkerScreen } from './poll_worker_screen.tsx';
+import { MachineLockedScreen } from './machine_locked_screen.tsx';
+import { ElectionManagerScreen } from './election_manager_screen.tsx';
+import { SystemAdministratorScreen } from './system_administrator_screen.tsx';
+import { UnconfiguredElectionManagerScreen } from './unconfigured_screen.tsx';
+import { SessionTimeLimitTracker } from './session_time_limit_tracker.tsx';
+import { AnomalyAlertScreen } from './anomaly_alert_screen.tsx';
 
 function AppRoot({ logger }: { logger: BaseLogger }): JSX.Element | null {
   const apiClient = useApiClient();

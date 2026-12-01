@@ -4,9 +4,9 @@ import { resolve } from 'node:path';
 import { BaseLogger, LogSource } from '@votingworks/logging';
 import { assertDefined } from '@votingworks/basics';
 import { generateId } from '@votingworks/utils';
-import { createWorkspace } from '../workspace.js';
-import { WORKSPACE } from '../globals.js';
-import type { Organization } from '../types.js';
+import { createWorkspace } from '../workspace.ts';
+import { WORKSPACE } from '../globals.ts';
+import type { Organization } from '../types.ts';
 
 const USAGE = `Usage: pnpm create-organization "<name>"`;
 

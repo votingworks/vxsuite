@@ -1,5 +1,5 @@
 import { Button, ButtonBar, H2, Main, P, Screen } from '@votingworks/ui';
-import { addDiagnosticRecord, playSound } from '../api.js';
+import { addDiagnosticRecord, playSound } from '../api.ts';
 
 interface SystemAudioDiagnosticScreenProps {
   onComplete: () => void;

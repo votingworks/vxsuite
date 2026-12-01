@@ -26,10 +26,10 @@ import {
   buildTestEnvironment,
   configureMachine,
   mockElectionManagerAuth,
-} from '../test/app.js';
-import type { Api } from './index.js';
-import { mockFileName } from '../test/csv.js';
-import { generateReportPath } from './util/filenames.js';
+} from '../test/app.ts';
+import type { Api } from './index.ts';
+import { mockFileName } from '../test/csv.ts';
+import { generateReportPath } from './util/filenames.ts';
 
 vi.setConfig({
   testTimeout: 60_000,

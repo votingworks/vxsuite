@@ -2,7 +2,7 @@ import { expect, test, vi } from 'vitest';
 import { join } from 'node:path';
 import { makeTemporaryDirectory } from '@votingworks/fixtures';
 import { mockBaseLogger } from '@votingworks/logging';
-import { createWorkspace } from './workspace.js';
+import { createWorkspace } from './workspace.ts';
 
 test('workspace.unconfigure resets the store', () => {
   using workspace = createWorkspace(

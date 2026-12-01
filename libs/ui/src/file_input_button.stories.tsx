@@ -6,7 +6,7 @@ import { useState } from 'react';
 import {
   FileInputButton as Component,
   type FileInputButtonProps,
-} from './file_input_button.js';
+} from './file_input_button.tsx';
 
 const meta: Meta<typeof Component> = {
   title: 'libs-ui/FileInputButton',

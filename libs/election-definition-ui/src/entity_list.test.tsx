@@ -1,7 +1,7 @@
 import { expect, test, vi } from 'vitest';
 import { userEvent } from '@testing-library/user-event';
-import { render, screen } from '../test/react_testing_library.js';
-import { EntityList } from './entity_list.js';
+import { render, screen } from '../test/react_testing_library.ts';
+import { EntityList } from './entity_list.tsx';
 
 test('renders a titled list of selectable items', async () => {
   const onSelect = vi.fn();

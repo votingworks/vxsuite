@@ -1,5 +1,5 @@
-import type { ContestId } from '../election.js';
-import type * as Tabulation from '../tabulation.js';
+import type { ContestId } from '../election.ts';
+import type * as Tabulation from '../tabulation.ts';
 
 export const ADJUDICATION_FLAGS = [
   'isBlank',

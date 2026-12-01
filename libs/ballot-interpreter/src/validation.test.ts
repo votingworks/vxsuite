@@ -5,8 +5,8 @@ import {
   DEFAULT_MARK_THRESHOLDS,
   type PageInterpretation,
 } from '@votingworks/types';
-import { normalizeBallotMode } from './validation.js';
-import type { InterpreterOptions } from './types.js';
+import { normalizeBallotMode } from './validation.ts';
+import type { InterpreterOptions } from './types.ts';
 
 const BLANK_INTERPRETATION: PageInterpretation = { type: 'BlankPage' };
 

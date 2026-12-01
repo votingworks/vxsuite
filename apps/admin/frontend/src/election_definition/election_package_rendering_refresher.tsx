@@ -1,7 +1,7 @@
 import {
   getCurrentInProgressElection,
   getElectionPackageRenderingStatus,
-} from '../api.js';
+} from '../api.ts';
 
 /**
  * Keeps polling a running election package build from any screen, so VxAdmin

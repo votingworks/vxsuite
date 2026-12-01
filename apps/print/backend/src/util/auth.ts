@@ -12,8 +12,8 @@ import {
   BooleanEnvironmentVariableName as Feature,
   isIntegrationTest,
 } from '@votingworks/utils';
-import type { Workspace } from './workspace.js';
-import type { Store } from '../store.js';
+import type { Workspace } from './workspace.ts';
+import type { Store } from '../store.ts';
 
 const ALLOWED_USER_ROLES: readonly UserRole[] = [
   'vendor',

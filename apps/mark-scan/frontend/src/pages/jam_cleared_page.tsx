@@ -1,10 +1,10 @@
 import { appStrings, P } from '@votingworks/ui';
 import type { InsertedSmartCardAuth } from '@votingworks/types';
-import { AskPollWorkerPage } from './ask_poll_worker_page.js';
+import { AskPollWorkerPage } from './ask_poll_worker_page.tsx';
 import {
   type JamClearedState,
   ReplaceJammedSheetScreen,
-} from './replace_jammed_sheet_screen.js';
+} from './replace_jammed_sheet_screen.tsx';
 
 export interface JamClearedPageProps {
   authStatus:

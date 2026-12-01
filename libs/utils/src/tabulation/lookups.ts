@@ -20,8 +20,8 @@ import type {
   OptionalCandidateOrderings,
   CandidateContest,
 } from '@votingworks/types';
-import { getGroupedBallotStyles } from '../ballot_styles.js';
-import { WRITE_IN_ID_PREFIX } from '../hmpb/all_contest_options.js';
+import { getGroupedBallotStyles } from '../ballot_styles.ts';
+import { WRITE_IN_ID_PREFIX } from '../hmpb/all_contest_options.ts';
 
 /**
  * Creates a lookup function for getting some election metadata based on a key.

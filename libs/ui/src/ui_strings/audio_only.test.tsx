@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest';
-import { Button } from '../button.js';
-import { AudioOnly } from './index.js';
-import { render, screen } from '../../test/react_testing_library.js';
+import { Button } from '../button.tsx';
+import { AudioOnly } from './index.ts';
+import { render, screen } from '../../test/react_testing_library.tsx';
 
 test('hides content without removing from a11y tree', () => {
   render(

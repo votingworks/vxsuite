@@ -9,7 +9,7 @@ import {
   type SystemSettings,
 } from '@votingworks/types';
 
-import type { StateCode } from './state_features.js';
+import type { StateCode } from './state_features.ts';
 
 /**
  * Default settings applied across customers and SLI

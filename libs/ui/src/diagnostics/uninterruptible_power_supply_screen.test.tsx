@@ -1,7 +1,7 @@
 import { beforeEach, expect, test, vi } from 'vitest';
 import { userEvent } from '@testing-library/user-event';
-import { UninterruptiblePowerSupplyScreen } from './uninterruptible_power_supply_screen.js';
-import { render, screen } from '../../test/react_testing_library.js';
+import { UninterruptiblePowerSupplyScreen } from './uninterruptible_power_supply_screen.tsx';
+import { render, screen } from '../../test/react_testing_library.tsx';
 
 let passTest: () => void;
 let failTest: () => void;

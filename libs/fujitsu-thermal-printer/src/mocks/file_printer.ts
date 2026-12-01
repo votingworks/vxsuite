@@ -22,12 +22,12 @@ import {
 import { writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { getMockStateRootDir } from '@votingworks/utils';
-import { logPrinterStatusIfChanged } from '../logging.js';
+import { logPrinterStatusIfChanged } from '../logging.ts';
 import type {
   FujitsuThermalPrinterInterface,
   PrintResult,
   PrinterStatus,
-} from '../types.js';
+} from '../types.ts';
 
 export const MOCK_FUJITSU_PRINTER_STATE_FILENAME = 'state.json';
 // libs/fujitsu-thermal-printer/src/mocks/ is 4 levels below the repo root

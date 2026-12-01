@@ -27,7 +27,7 @@ import {
   ResponseApduError,
   SELECT,
   STATUS_WORD,
-} from './apdu.js';
+} from './apdu.ts';
 import {
   arePollWorkerCardDetails,
   type Card,
@@ -35,20 +35,20 @@ import {
   type CardStatus,
   type CheckPinResponse,
   type ProgrammedCardDetails,
-} from './card.js';
-import { CardReader } from './card_reader.js';
+} from './card.ts';
+import { CardReader } from './card_reader.ts';
 import {
   CERT_EXPIRY_IN_DAYS,
   certDetailsToCardDetails,
   constructCardCertSubject,
   constructCardCertSubjectWithoutJurisdictionAndCardType,
   parseCert,
-} from './certs.js';
+} from './certs.ts';
 import {
   type CardProgrammingConfig,
   constructJavaCardConfig,
   type JavaCardConfig,
-} from './config.js';
+} from './config.ts';
 import {
   certDerToPem,
   certPemToDer,
@@ -59,7 +59,7 @@ import {
   publicKeyDerToPem,
   verifyFirstCertWasSignedBySecondCert,
   verifySignature,
-} from './cryptography.js';
+} from './cryptography.ts';
 import {
   construct8BytePinBuffer,
   CRYPTOGRAPHIC_ALGORITHM_IDENTIFIER,
@@ -72,7 +72,7 @@ import {
   PUT_DATA,
   RESET_RETRY_COUNTER,
   VERIFY,
-} from './piv.js';
+} from './piv.ts';
 
 /**
  * The OpenFIPS201 applet ID

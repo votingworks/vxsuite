@@ -1,5 +1,5 @@
 import { type Result, err, ok } from '@votingworks/basics';
-import { openRegularFileForWriting } from './open_regular_file.js';
+import { openRegularFileForWriting } from './open_regular_file.ts';
 
 /**
  * Possible errors that can occur when writing a file.

@@ -22,9 +22,9 @@ import {
   PageNavigationButtonId,
 } from '@votingworks/ui';
 import { find } from '@votingworks/basics';
-import type { UpdateVoteFunction } from '../config/types.js';
-import { ContestHeader } from './contest_header.js';
-import { ChoicesGrid } from './contest_screen_layout.js';
+import type { UpdateVoteFunction } from '../config/types.ts';
+import { ContestHeader } from './contest_header.tsx';
+import { ChoicesGrid } from './contest_screen_layout.tsx';
 
 interface Props {
   election: Election;

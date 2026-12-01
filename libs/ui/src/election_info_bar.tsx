@@ -5,11 +5,11 @@ import {
 } from '@votingworks/types';
 import { assertDefined } from '@votingworks/basics';
 import { format } from '@votingworks/utils';
-import { styled } from './styled.js';
-import { Seal } from './seal.js';
-import { Caption, Font } from './typography.js';
-import { LabelledText } from './labelled_text.js';
-import { electionStrings, PollingPlaceName } from './ui_strings/index.js';
+import { styled } from './styled.ts';
+import { Seal } from './seal.tsx';
+import { Caption, Font } from './typography.tsx';
+import { LabelledText } from './labelled_text.tsx';
+import { electionStrings, PollingPlaceName } from './ui_strings/index.ts';
 
 export const InfoBar = styled.div`
   place-content: flex-end space-between;

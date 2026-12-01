@@ -9,10 +9,10 @@ import {
   getWorkspaceControlPath,
   openWorkspaceStoreIfPresent,
   setRestoreState,
-} from '../../util/workspace.js';
-import type { BackupManifest } from '../backup_manifest.js';
-import { checkWorkspaceIsHostMode } from '../host_mode.js';
-import type { RestoreError } from './types.js';
+} from '../../util/workspace.ts';
+import type { BackupManifest } from '../backup_manifest.ts';
+import { checkWorkspaceIsHostMode } from '../host_mode.ts';
+import type { RestoreError } from './types.ts';
 
 const DEFAULT_MIN_AVAILABLE_STORAGE_BYTES = 50_000_000; // 50 MB
 

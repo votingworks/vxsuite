@@ -3,14 +3,14 @@ import { buildSchema } from '@votingworks/cdf-schema-builder';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { ok } from '@votingworks/basics';
-import { BallotDefinitionSchema } from './index.js';
-import { mockWritable } from '../../../test/helpers/mock_writable.js';
-import { testCdfBallotDefinition } from './fixtures.js';
+import { BallotDefinitionSchema } from './index.ts';
+import { mockWritable } from '../../../test/helpers/mock_writable.ts';
+import { testCdfBallotDefinition } from './fixtures.ts';
 import {
   findUnusedDefinitions,
   isSubsetCdfSchema,
   validateSchema,
-} from '../../../test/cdf_schema_utils.js';
+} from '../../../test/cdf_schema_utils.ts';
 
 const nistXsd = readFileSync(
   join(

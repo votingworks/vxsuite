@@ -17,8 +17,8 @@ import {
 import {
   type NormalizeParams,
   normalizeImageToSvg,
-} from './image_normalization.js';
-import { ElectionDefinitionContext } from './election_definition_context.js';
+} from './image_normalization.ts';
+import { ElectionDefinitionContext } from './election_definition_context.tsx';
 
 const MAX_IMAGE_UPLOAD_BYTES = 5 * 1_000 * 1_000; // 5 MB
 

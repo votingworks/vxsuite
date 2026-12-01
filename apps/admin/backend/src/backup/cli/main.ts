@@ -5,14 +5,14 @@ import { isNonExistentFileOrDirectoryError } from '@votingworks/basics';
 import { FileSystemEntryType, listDirectoryRecursive } from '@votingworks/fs';
 import { BaseLogger, Logger, LogSource } from '@votingworks/logging';
 import { getNodeEnv } from '@votingworks/backend';
-import { BackupRoot } from '../backup_root.js';
-import { StyledPrinter } from './styled_printer.js';
-import { type DisplayProgress, ProgressDisplay } from './progress_display.js';
-import * as views from './views.js';
-import type { BackupProgressEvent, RestoreProgressEvent } from '../progress.js';
-import { createBackup } from '../create/index.js';
-import { openWorkspace, type Workspace } from '../../util/workspace.js';
-import { restoreBackup } from '../restore/index.js';
+import { BackupRoot } from '../backup_root.ts';
+import { StyledPrinter } from './styled_printer.ts';
+import { type DisplayProgress, ProgressDisplay } from './progress_display.ts';
+import * as views from './views.ts';
+import type { BackupProgressEvent, RestoreProgressEvent } from '../progress.ts';
+import { createBackup } from '../create/index.ts';
+import { openWorkspace, type Workspace } from '../../util/workspace.ts';
+import { restoreBackup } from '../restore/index.ts';
 
 /**
  * IO streams given to the CLI.

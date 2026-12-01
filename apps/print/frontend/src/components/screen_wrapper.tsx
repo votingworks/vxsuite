@@ -12,14 +12,14 @@ import {
   Main,
 } from '@votingworks/ui';
 
-import { Toolbar } from './toolbar.js';
-import { electionManagerRoutes, routeMap } from '../routes.js';
+import { Toolbar } from './toolbar.tsx';
+import { electionManagerRoutes, routeMap } from '../routes.ts';
 import {
   getElectionRecord,
   getMachineConfig,
   getPollingPlaceId,
   getSystemSettings,
-} from '../api.js';
+} from '../api.ts';
 
 export function ScreenWrapper({
   children,

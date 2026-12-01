@@ -1,11 +1,11 @@
 import { expect, test } from 'vitest';
 import type { SystemSettings } from '@votingworks/types';
 
-import { StateCodes } from './state_features.js';
+import { StateCodes } from './state_features.ts';
 import {
   SLI_DEFAULT_SYSTEM_SETTINGS,
   stateDefaultSystemSettings,
-} from './system_settings.js';
+} from './system_settings.ts';
 
 const quickResultsReportingUrl = 'http://localhost:3000/report';
 

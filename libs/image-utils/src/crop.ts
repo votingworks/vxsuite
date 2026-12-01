@@ -9,7 +9,7 @@ import {
   createImageData,
   getImageChannelCount,
   isRgba,
-} from './image_data.js';
+} from './image_data.ts';
 
 /**
  * Returns a new grayscale image cropped to the specified bounds.

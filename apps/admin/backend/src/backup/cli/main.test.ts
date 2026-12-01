@@ -26,12 +26,12 @@ import { readFile, stat } from 'node:fs/promises';
 import {
   BackupManifest,
   BackupManifestStructSchema,
-} from '../backup_manifest.js';
-import { CANCELLED_EXIT_CODE, main } from './main.js';
-import { createWorkspace, type Workspace } from '../../util/workspace.js';
+} from '../backup_manifest.ts';
+import { CANCELLED_EXIT_CODE, main } from './main.ts';
+import { createWorkspace, type Workspace } from '../../util/workspace.ts';
 
 vi.mock(import('@votingworks/fs'), async () =>
-  (await import('../../../test/mock_fs.js')).mockFs()
+  (await import('../../../test/mock_fs.ts')).mockFs()
 );
 
 interface RunResult {

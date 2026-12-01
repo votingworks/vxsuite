@@ -1,12 +1,12 @@
 /* eslint-disable prefer-regex-literals */
 
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
-import { setClock } from './set_clock.js';
-import { execFile } from '../exec.js';
+import { setClock } from './set_clock.ts';
+import { execFile } from '../exec.ts';
 
 vi.mock(
-  import('../exec.js'),
-  async (importActual): Promise<typeof import('../exec.js')> => ({
+  import('../exec.ts'),
+  async (importActual): Promise<typeof import('../exec.ts')> => ({
     ...(await importActual()),
     execFile: vi.fn(),
   })

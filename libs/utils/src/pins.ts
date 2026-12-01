@@ -1,6 +1,6 @@
 import { randomInt } from 'node:crypto';
-import { BooleanEnvironmentVariableName } from './environment_variable.js';
-import { isFeatureFlagEnabled } from './features.js';
+import { BooleanEnvironmentVariableName } from './environment_variable.ts';
+import { isFeatureFlagEnabled } from './features.ts';
 
 /** See VVSG 2.0 - 11.3.2-B – Password complexity */
 export const MIN_PIN_LENGTH = 6;

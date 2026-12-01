@@ -1,7 +1,7 @@
 /* eslint-disable vx/gts-no-public-class-fields */
 import type { BaseLogger } from '@votingworks/logging';
-import type { PatConnectionStatusReaderInterface } from './connection_status_reader.js';
-import { GPIO_PATH_PREFIX } from './constants.js';
+import type { PatConnectionStatusReaderInterface } from './connection_status_reader.ts';
+import { GPIO_PATH_PREFIX } from './constants.ts';
 
 // This mock is intended for developing on PAT flows without PAT hardware.
 // It's also used to create a no-op mock for tests that just need

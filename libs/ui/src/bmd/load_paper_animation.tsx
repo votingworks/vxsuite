@@ -1,8 +1,8 @@
 // @coverage-defer-file
 import { rgba } from 'polished';
 import { css, keyframes } from 'styled-components';
-import { styled } from '../styled.js';
-import { Svg } from '../svg.js';
+import { styled } from '../styled.ts';
+import { Svg } from '../svg.tsx';
 
 const DURATION_SECONDS = 5;
 const BORDER_RADIUS_FRAME_CSS_VAL = '1vh';

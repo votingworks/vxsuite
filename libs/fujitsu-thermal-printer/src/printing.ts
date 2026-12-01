@@ -9,19 +9,19 @@ import { createImageData, rgbToGrayscale } from '@votingworks/image-utils';
 import { pdfToImages } from '@votingworks/image-utils/pdf';
 import type { RgbaImageData } from '@votingworks/types';
 import { BITS_PER_BYTE } from '@votingworks/message-coder';
-import type { FujitsuThermalPrinterDriverInterface } from './driver/driver.js';
+import type { FujitsuThermalPrinterDriverInterface } from './driver/driver.ts';
 import type {
   CompressedBitImage,
   UncompressedBitImage,
-} from './driver/types.js';
-import { rootDebug } from './debug.js';
-import type { RawPrinterStatus } from './driver/index.js';
+} from './driver/types.ts';
+import { rootDebug } from './debug.ts';
+import type { RawPrinterStatus } from './driver/index.ts';
 import {
   IDLE_REPLY_PARAMETER,
   PRINT_ONGOING_REPLY_PARAMETER,
   PRINT_PROCESSING_REPLY_PARAMETER,
-} from './globals.js';
-import { waitForPrintReadyStatus } from './status.js';
+} from './globals.ts';
+import { waitForPrintReadyStatus } from './status.ts';
 
 const debug = rootDebug.extend('printing');
 

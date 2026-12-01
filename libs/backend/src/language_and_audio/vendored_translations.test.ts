@@ -3,7 +3,7 @@ import { assertDefined, iter } from '@votingworks/basics';
 import {
   parseVendoredTranslations,
   type VendoredTranslations,
-} from './vendored_translations.js';
+} from './vendored_translations.ts';
 
 /**
  * Interpolation tags (`<1>`, `</1>`) are consumed by the `Trans` component. A

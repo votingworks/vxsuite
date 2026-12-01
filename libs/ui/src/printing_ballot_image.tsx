@@ -1,7 +1,7 @@
 import { keyframes } from 'styled-components';
-import { styled } from './styled.js';
+import { styled } from './styled.ts';
 
-import { Svg } from './svg.js';
+import { Svg } from './svg.tsx';
 
 // HACK: The content was originally drawn on a 512x512 canvas, but had a lot
 // of empty room on the x-axis - the viewBox width has been reduced to 395 to

@@ -42,16 +42,16 @@ import {
   getConfig,
   getQuickResultsReportingUrl,
   getScannerStatus,
-} from '../api.js';
-import { FullScreenPromptLayout } from '../components/full_screen_prompt_layout.js';
+} from '../api.ts';
+import { FullScreenPromptLayout } from '../components/full_screen_prompt_layout.tsx';
 import {
   type PollsFlowPrinterSummary,
   getPollsFlowPrinterSummary,
-} from '../utils/printer.js';
-import { PostPrintScreen } from './poll_worker_post_print_screen.js';
-import { Screen } from './poll_worker_shared.js';
-import { CenteredText, Screen as PlainScreen } from '../components/layout.js';
-import { PollWorkerLoadAndReprintButton } from '../components/printer_management/poll_worker_load_and_reprint_button.js';
+} from '../utils/printer.ts';
+import { PostPrintScreen } from './poll_worker_post_print_screen.tsx';
+import { Screen } from './poll_worker_shared.tsx';
+import { CenteredText, Screen as PlainScreen } from '../components/layout.tsx';
+import { PollWorkerLoadAndReprintButton } from '../components/printer_management/poll_worker_load_and_reprint_button.tsx';
 
 type PollWorkerFlowState =
   | {

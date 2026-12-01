@@ -5,10 +5,10 @@ import {
   type UsbDriveFilesystemType,
   type UsbDriveStatus,
   type UsbPartitionMountpoint,
-} from '../types.js';
-import type { MockFileTree } from './helpers.js';
-import { getMockUsbDirPath } from './mock_usb_dir.js';
-import { SimulatedUsbPlatform } from './simulated_usb_platform.js';
+} from '../types.ts';
+import type { MockFileTree } from './helpers.ts';
+import { getMockUsbDirPath } from './mock_usb_dir.ts';
+import { SimulatedUsbPlatform } from './simulated_usb_platform.ts';
 
 const DEFAULT_DISK_NAME = 'sdb';
 

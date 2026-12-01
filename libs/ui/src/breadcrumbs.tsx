@@ -1,6 +1,6 @@
 import type React from 'react';
 import { Link } from 'react-router-dom';
-import { styled } from './styled.js';
+import { styled } from './styled.ts';
 
 const Container = styled.div`
   margin-bottom: 0.5rem;

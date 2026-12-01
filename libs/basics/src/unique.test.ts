@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { unique, uniqueBy, uniqueDeep } from './unique.js';
+import { unique, uniqueBy, uniqueDeep } from './unique.ts';
 
 test('unique', () => {
   expect(unique([])).toEqual([]);

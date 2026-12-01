@@ -1,8 +1,8 @@
 import { expect, test } from 'vitest';
 import { renderHook } from '@testing-library/react';
-import { useAccessibleControllerHelpTrigger } from './index.js';
-import { simulateKeyPress } from '../test_utils.js';
-import { KEYBINDINGS, Keybinding } from '../keybindings.js';
+import { useAccessibleControllerHelpTrigger } from './index.ts';
+import { simulateKeyPress } from '../test_utils.ts';
+import { KEYBINDINGS, Keybinding } from '../keybindings.ts';
 
 const LOWERCASE_HELP_KEY = Keybinding.TOGGLE_HELP.toLowerCase();
 
