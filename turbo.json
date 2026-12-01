@@ -29,7 +29,7 @@
       "dependsOn": ["^build:self"],
       "env": ["VX_HUB_IMAGE", "REACT_APP_*"],
       "outputLogs": "new-only",
-      "outputs": ["build/**", "*.node"]
+      "outputs": ["build/**"]
     },
     "type-check:self": {
       "dependsOn": ["^build:self"],
