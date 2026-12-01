@@ -888,6 +888,34 @@ export const ElectionSchema = z
       }
     }
 
+    for (const [precinctIndex, precinct] of election.precincts.entries()) {
+      const precinctOrSplits = hasSplits(precinct)
+        ? precinct.splits.map((split, splitIndex) => ({
+            label: `Split '${split.id}' of precinct '${precinct.id}'`,
+            path: ['precincts', precinctIndex, 'splits', splitIndex],
+            districtIds: split.districtIds,
+          }))
+        : [
+            {
+              label: `Precinct '${precinct.id}'`,
+              path: ['precincts', precinctIndex],
+              districtIds: precinct.districtIds,
+            },
+          ];
+      for (const { label, path, districtIds } of precinctOrSplits) {
+        for (const [districtIndex, districtId] of districtIds.entries()) {
+          if (!definedDistrictIds.has(districtId)) {
+            ctx.issues.push({
+              code: 'custom',
+              path: [...path, 'districtIds', districtIndex],
+              message: `${label} has district '${districtId}', but no such district is defined.`,
+              input: election,
+            });
+          }
+        }
+      }
+    }
+
     for (const [
       ballotStyleIndex,
       { id, districts, precincts },

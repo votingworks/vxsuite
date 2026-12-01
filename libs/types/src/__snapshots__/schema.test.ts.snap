@@ -184,6 +184,16 @@ exports[`parsing validates district references 1`] = `
   {
     "code": "custom",
     "path": [
+      "precincts",
+      0,
+      "districtIds",
+      0
+    ],
+    "message": "Precinct 'P' has district 'D', but no such district is defined."
+  },
+  {
+    "code": "custom",
+    "path": [
       "ballotStyles",
       0,
       "districts",
@@ -196,6 +206,16 @@ exports[`parsing validates district references 1`] = `
 
 exports[`parsing validates precinct references 1`] = `
 [ZodError: [
+  {
+    "code": "custom",
+    "path": [
+      "precincts",
+      0,
+      "districtIds",
+      0
+    ],
+    "message": "Precinct 'PRE' has district 'DIS', but no such district is defined."
+  },
   {
     "code": "custom",
     "path": [

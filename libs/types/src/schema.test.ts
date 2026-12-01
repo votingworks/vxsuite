@@ -147,6 +147,55 @@ test('parsing validates precinct references', () => {
   ).toMatchSnapshot();
 });
 
+test('parsing validates precinct and split district references', () => {
+  function electionWithExtraPrecincts(precincts: unknown[]): unknown {
+    return {
+      ...electionGeneral,
+      precincts: [...electionGeneral.precincts, ...precincts],
+    };
+  }
+
+  t.safeParseVxfElection(
+    electionWithExtraPrecincts([
+      { id: 'P2', name: 'PRECINCT 2', districtIds: ['D'] },
+      {
+        id: 'P3',
+        name: 'PRECINCT 3',
+        splits: [{ id: 'S1', name: 'Split 1', districtIds: ['D'] }],
+      },
+    ])
+  ).unsafeUnwrap();
+
+  expect(
+    t
+      .safeParseVxfElection(
+        electionWithExtraPrecincts([
+          { id: 'P2', name: 'PRECINCT 2', districtIds: ['D', 'X'] },
+          {
+            id: 'P3',
+            name: 'PRECINCT 3',
+            splits: [
+              { id: 'S1', name: 'Split 1', districtIds: ['D'] },
+              { id: 'S2', name: 'Split 2', districtIds: ['Y'] },
+            ],
+          },
+        ])
+      )
+      .unsafeUnwrapErr().issues
+  ).toEqual([
+    expect.objectContaining({
+      path: ['precincts', 1, 'districtIds', 1],
+      message:
+        "Precinct 'P2' has district 'X', but no such district is defined.",
+    }),
+    expect.objectContaining({
+      path: ['precincts', 2, 'splits', 1, 'districtIds', 0],
+      message:
+        "Split 'S2' of precinct 'P3' has district 'Y', but no such district is defined.",
+    }),
+  ]);
+});
+
 test('parsing validates that ballot style districts match precinct districts', () => {
   const districts = [
     { id: 'D', name: 'District' },
