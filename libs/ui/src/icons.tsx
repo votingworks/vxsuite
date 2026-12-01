@@ -24,6 +24,7 @@ import {
   faExclamationCircle,
   faExclamationTriangle,
   faFile,
+  faFolder,
   faFloppyDisk,
   faGear,
   faBan,
@@ -495,6 +496,10 @@ export const Icons = {
 
   File(props) {
     return <FaIcon {...props} flipInRtlMode={false} type={faFile} />;
+  },
+
+  Folder(props) {
+    return <FaIcon {...props} flipInRtlMode={false} type={faFolder} />;
   },
 
   Flag(props) {

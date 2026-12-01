@@ -77,6 +77,8 @@ export * from './smart_card_images.js';
 export * from './print_job_failed_modal.js';
 export * from './print_job_status_api.js';
 export * from './system_call_api.js';
+export * from './usb_drive_files_api.js';
+export * from './usb_file_picker_modal.js';
 export * from './screen.js';
 export * from './seal.js';
 export * from './select.js';

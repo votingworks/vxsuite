@@ -4,6 +4,7 @@ import type { Api, ElectionDefinitionApi } from '@votingworks/admin-backend';
 import {
   AUTH_STATUS_POLLING_INTERVAL_MS,
   QUERY_CLIENT_DEFAULT_OPTIONS,
+  createUsbDriveFilesApi,
   usePollingQuery,
 } from '@votingworks/ui';
 import {
@@ -52,6 +53,8 @@ export function useApiClient(): ApiClient {
   }
   return apiClient;
 }
+
+export const usbDriveFilesApi = createUsbDriveFilesApi(useApiClient);
 
 export type ElectionDefinitionApiClient = grout.Client<ElectionDefinitionApi>;
 

@@ -19,6 +19,7 @@ export * from './system_call/index.js';
 export * from './globals.js';
 export * from './task_controller.js';
 export * from './ui_strings/index.js';
+export * from './usb_drive_files/index.js';
 export * from './language_and_audio/index.js';
 
 export type { Device } from 'usb';

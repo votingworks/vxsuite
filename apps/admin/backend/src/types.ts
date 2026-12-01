@@ -22,6 +22,7 @@ import {
   type ScannerMachineType,
   type UserRole,
 } from '@votingworks/types';
+import type { UsbDrivePathError } from '@votingworks/backend';
 import type { RegisterScannerError } from '@votingworks/networking';
 import { z } from 'zod/v4';
 import type { EnumValues } from '@votingworks/basics';
@@ -642,6 +643,11 @@ export type CastVoteRecordElectionDefinitionValidationError = {
 
 type WithIndex<T> = T & { index: number };
 
+/** Identifies a CVR export by absolute path or by path within the USB drive. */
+export type AddCastVoteRecordFileInput =
+  | { path: string }
+  | { usbDriveRelativePath: string };
+
 /**
  * An error encountered while importing cast vote records
  */
@@ -650,7 +656,8 @@ export type ImportCastVoteRecordsError =
   | WithIndex<ReadCastVoteRecordError>
   | WithIndex<CastVoteRecordElectionDefinitionValidationError>
   | { type: 'invalid-mode'; currentMode: 'official' | 'test' }
-  | WithIndex<{ type: 'ballot-id-already-exists-with-different-data' }>;
+  | WithIndex<{ type: 'ballot-id-already-exists-with-different-data' }>
+  | { type: 'usb-drive-path-error'; error: UsbDrivePathError };
 
 /**
  * An error encountered during import of an Election Results Reporting file.

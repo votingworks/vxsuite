@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, test, vi } from 'vitest';
+import { describe, expect, test, vi } from 'vitest';
 
 import type {
   CastVoteRecordFileRecord as CvrImport,
@@ -9,7 +9,6 @@ import type {
 import type { UsbDriveStatus } from '@votingworks/usb-drive';
 import { mockUsbDriveStatus } from '@votingworks/ui';
 import { userEvent } from '@testing-library/user-event';
-import { mockKiosk } from '@votingworks/test-utils';
 import { deferred, err, ok, type Result, sleep } from '@votingworks/basics';
 
 import {
@@ -31,10 +30,6 @@ import {
   location2,
   location2Export,
 } from '../../../test/helpers/cvrs.js';
-
-beforeEach(() => {
-  window.kiosk = mockKiosk(vi.fn);
-});
 
 describe('title reflects CVR mode', () => {
   async function expectTitle(api: ApiMock, title: string) {
@@ -263,17 +258,35 @@ test('supports manual file selection', async () => {
   render(<CvrImportPanel onClose={vi.fn()} />, { api, usbStatus: 'mounted' });
   await waitFor(() => api.assertComplete());
 
-  const mockPath = '/foo/metadata.json';
-  vi.mocked(window.kiosk)?.showOpenDialog.mockResolvedValueOnce({
-    canceled: false,
-    filePaths: [mockPath],
-  });
-
-  const res = resultFromExport(location1Export, {});
-  mockImportResult(api, mockPath, ok(res));
-  mockModeOfficial(api, []);
-
+  api.apiClient.searchUsbDrive
+    .expectCallWith({ selector: { type: 'cast-vote-record-export' } })
+    .resolves(
+      ok({
+        entries: [
+          {
+            type: 'cast-vote-record-export',
+            name: 'renamed-export',
+            relativePath: 'backup/renamed-export',
+            cvrCount: 10,
+            exportTimestamp: new Date('2024-11-05T20:00:00Z'),
+            isTestMode: false,
+            scannerIds: ['0000'],
+          },
+        ],
+        truncated: false,
+      })
+    );
   await userEvent.click(screen.getButton(/Select CVR Export Manually/));
+  const modal = await screen.findByRole('alertdialog');
+  await userEvent.click(await within(modal).findByText('renamed-export'));
+
+  api.apiClient.addCastVoteRecordFile
+    .expectCallWith({ usbDriveRelativePath: 'backup/renamed-export' })
+    .resolves(err({ type: 'usb-drive-path-error', error: 'not-found' }));
+  mockModeUnlocked(api);
+
+  await userEvent.click(within(modal).getButton('Select'));
+  await screen.findByText('backup/renamed-export');
   await waitFor(() => api.assertComplete());
 });
 
@@ -285,26 +298,18 @@ test('handles user cancellation in manual file selection', async () => {
   render(<CvrImportPanel onClose={vi.fn()} />, { api, usbStatus: 'mounted' });
   await waitFor(() => api.assertComplete());
 
-  vi.mocked(window.kiosk)?.showOpenDialog.mockResolvedValueOnce({
-    canceled: true,
-    filePaths: [],
-  });
-
+  api.apiClient.searchUsbDrive
+    .expectCallWith({ selector: { type: 'cast-vote-record-export' } })
+    .resolves(ok({ entries: [], truncated: false }));
   await userEvent.click(screen.getButton(/Select CVR Export Manually/));
-  await waitFor(() => api.assertComplete());
-});
+  const modal = await screen.findByRole('alertdialog');
+  await within(modal).findByText(/No matches found/);
 
-test('omits manual file selector when running outside kiosk-browser', async () => {
-  const api = createApiMock();
-  mockModeUnlocked(api);
-  mockUsbExports(api, []);
-
-  delete window.kiosk;
-
-  render(<CvrImportPanel onClose={vi.fn()} />, { api, usbStatus: 'mounted' });
-  await waitFor(() => api.assertComplete());
-
-  expect(screen.queryButton(/Select.+Manually/)).not.toBeInTheDocument();
+  await userEvent.click(within(modal).getButton('Cancel'));
+  await waitFor(() =>
+    expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument()
+  );
+  api.assertComplete();
 });
 
 type CvrImportResult = Result<CvrImportOk, CvrImportErr>;

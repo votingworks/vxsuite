@@ -8,12 +8,7 @@ import {
   makeTemporaryDirectory,
 } from '@votingworks/fixtures';
 import { LogEventId } from '@votingworks/logging';
-import {
-  type CVR,
-  CVR as CVRType,
-  CastVoteRecordExportFileName,
-  DEV_MACHINE_ID,
-} from '@votingworks/types';
+import { type CVR, CVR as CVRType, DEV_MACHINE_ID } from '@votingworks/types';
 import path, { basename } from 'node:path';
 import {
   BooleanEnvironmentVariableName,
@@ -781,18 +776,51 @@ test('error if cast vote records from different files share same ballot id but h
   expect(await apiClient.getTotalBallotCount()).toEqual(184);
 });
 
-test('specifying path to metadata file instead of path to export directory (for manual file selection)', async () => {
-  const { apiClient, auth } = buildTestEnvironment();
+test('importing a manually selected export by its path on the USB drive', async () => {
+  const { apiClient, auth, logger, usbPlatform } = buildTestEnvironment();
   await configureMachine(apiClient, auth, electionDefinition);
   mockElectionManagerAuth(auth, electionDefinition.election);
 
-  const importResult = await apiClient.addCastVoteRecordFile({
-    path: path.join(
-      castVoteRecordExport.asDirectoryPath(),
-      CastVoteRecordExportFileName.METADATA
-    ),
+  await attachUsbDrive(apiClient, usbPlatform, {
+    'renamed-export': castVoteRecordExport.asDirectoryPath(),
   });
-  expect(importResult).toEqual(ok(expect.anything()));
+
+  const searchResult = (
+    await apiClient.searchUsbDrive({
+      selector: { type: 'cast-vote-record-export' },
+    })
+  ).unsafeUnwrap();
+  expect(searchResult.entries).toEqual([
+    expect.objectContaining({
+      type: 'cast-vote-record-export',
+      relativePath: 'renamed-export',
+      cvrCount: 184,
+    }),
+  ]);
+
+  const importResult = await apiClient.addCastVoteRecordFile({
+    usbDriveRelativePath: 'renamed-export',
+  });
+  expect(importResult.unsafeUnwrap()).toMatchObject({
+    newlyAdded: 184,
+    fileName: 'renamed-export',
+  });
+
+  expect(
+    await apiClient.addCastVoteRecordFile({ usbDriveRelativePath: '../..' })
+  ).toEqual(err({ type: 'usb-drive-path-error', error: 'invalid-path' }));
+  expect(logger.log).toHaveBeenLastCalledWith(
+    LogEventId.ImportCastVoteRecordsComplete,
+    'election_manager',
+    {
+      disposition: 'failure',
+      message: 'Invalid cast vote record export path on USB drive.',
+      usbDriveRelativePath: '../..',
+      errorDetails: 'invalid-path',
+    }
+  );
+
+  usbPlatform.removeDrive(devsdb);
 });
 
 test.each<{

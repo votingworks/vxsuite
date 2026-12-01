@@ -4,7 +4,6 @@ import {
   ElectionPackageFileName,
   LATEST_METADATA,
   type ElectionRegisteredVoterCounts,
-  CastVoteRecordExportFileName,
   type ContestId,
   DEFAULT_SYSTEM_SETTINGS,
   type DiagnosticRecord,
@@ -42,7 +41,7 @@ import { randomUUID } from 'node:crypto';
 import { createReadStream, createWriteStream } from 'node:fs';
 import { rm, stat } from 'node:fs/promises';
 import { pipeline } from 'node:stream/promises';
-import path, { join, matchesGlob, normalize } from 'node:path';
+import { join, matchesGlob, normalize } from 'node:path';
 import {
   BooleanEnvironmentVariableName,
   isFeatureFlagEnabled,
@@ -59,8 +58,10 @@ import {
   type ElectionPackageError,
   type ExportDataError,
   createSystemCallApi,
+  createUsbDriveFilesApi,
   getNodeEnv,
   reboot,
+  resolveUsbDrivePath,
 } from '@votingworks/backend';
 import {
   type FileSystemEntry,
@@ -80,6 +81,7 @@ import {
 import ZipStream from 'zip-stream';
 import { AvahiService } from '@votingworks/networking';
 import type {
+  AddCastVoteRecordFileInput,
   CastVoteRecordFileRecord,
   CvrFileImportInfo,
   CvrFileMode,
@@ -781,18 +783,34 @@ function buildApi({
       return store.getCvrFiles(loadCurrentElectionIdOrThrow(workspace));
     },
 
-    async addCastVoteRecordFile(input: {
-      path: string;
-    }): Promise<Result<CvrFileImportInfo, ImportCastVoteRecordsError>> {
+    async addCastVoteRecordFile(
+      input: AddCastVoteRecordFileInput
+    ): Promise<Result<CvrFileImportInfo, ImportCastVoteRecordsError>> {
       await logger.logAsCurrentRole(LogEventId.ImportCastVoteRecordsInit, {
         message: 'Importing cast vote records...',
       });
-      const exportDirectoryPath =
-        // For manual export selection, users must select the contained metadata file as a proxy
-        // for the export directory since the UI doesn't support directory selection
-        path.basename(input.path) === CastVoteRecordExportFileName.METADATA
-          ? path.dirname(input.path)
-          : input.path;
+      let exportDirectoryPath: string;
+      if ('usbDriveRelativePath' in input) {
+        const resolved = await resolveUsbDrivePath(
+          usbDriveAdapter,
+          input.usbDriveRelativePath
+        );
+        if (resolved.isErr()) {
+          await logger.logAsCurrentRole(
+            LogEventId.ImportCastVoteRecordsComplete,
+            {
+              disposition: 'failure',
+              message: 'Invalid cast vote record export path on USB drive.',
+              usbDriveRelativePath: input.usbDriveRelativePath,
+              errorDetails: resolved.err(),
+            }
+          );
+          return err({ type: 'usb-drive-path-error', error: resolved.err() });
+        }
+        exportDirectoryPath = resolved.ok();
+      } else {
+        exportDirectoryPath = input.path;
+      }
       const importResult = await importCastVoteRecords(
         store,
         exportDirectoryPath,
@@ -1647,6 +1665,8 @@ function buildApi({
     },
 
     isElectionDefinitionEnabled,
+
+    ...createUsbDriveFilesApi({ usbDrive: usbDriveAdapter }),
 
     ...createSystemCallApi({
       usbDrive: usbDriveAdapter,

@@ -1,4 +1,4 @@
-import { useContext } from 'react';
+import React, { useContext, useState } from 'react';
 
 import {
   isElectionManagerAuth,
@@ -6,19 +6,24 @@ import {
 } from '@votingworks/utils';
 import { assert, assertDefined, throwIllegalValue } from '@votingworks/basics';
 import type {
+  AddCastVoteRecordFileInput,
   CastVoteRecordFileRecord as CvrImport,
   CastVoteRecordFileMetadata as CvrExport,
   CvrFileImportInfo,
   ImportCastVoteRecordsError,
   CvrFileMode,
 } from '@votingworks/admin-backend';
-import { Button } from '@votingworks/ui';
+import { Button, UsbFilePickerModal } from '@votingworks/ui';
 import type { ElectionDefinition } from '@votingworks/types';
 
 import { AppContext } from '../../contexts/app_context.js';
 import * as api from '../../api.js';
 
-export type ImportFn = (p: { path: string }) => void;
+export type ImportFn = (input: AddCastVoteRecordFileInput) => void;
+
+function importPath(input: AddCastVoteRecordFileInput): string {
+  return 'path' in input ? input.path : input.usbDriveRelativePath;
+}
 
 export type CvrImporter =
   | {
@@ -128,7 +133,7 @@ export function useCvrImporter(): CvrImporter {
       manualImportButton: (
         <ManualImportButton disabled importFn={importMutation.mutate} />
       ),
-      path: assertDefined(importMutation.variables).path,
+      path: importPath(assertDefined(importMutation.variables)),
       usbExports: usbExports.data,
     };
   }
@@ -140,7 +145,7 @@ export function useCvrImporter(): CvrImporter {
         electionDefinition,
         errorMessage: errorMessage(importMutation.data.err()),
         existingImports,
-        filename: assertDefined(importMutation.variables).path,
+        filename: importPath(assertDefined(importMutation.variables)),
         reset: importMutation.reset,
         usbExports: usbExports.data,
       };
@@ -185,28 +190,26 @@ export function useCvrImporter(): CvrImporter {
 
 function ManualImportButton(props: { disabled?: boolean; importFn: ImportFn }) {
   const { disabled, importFn } = props;
+  const [isPickerOpen, setIsPickerOpen] = useState(false);
 
   return (
-    window.kiosk && (
-      <Button
-        disabled={disabled}
-        onPress={async () => {
-          const kiosk = assertDefined(window.kiosk);
-          const dialogResult = await kiosk.showOpenDialog({
-            properties: ['openFile'],
-            filters: [{ name: '', extensions: ['json'] }],
-          });
-
-          if (dialogResult.canceled) return;
-
-          const path = dialogResult.filePaths[0];
-          // @coverage-defer
-          if (path) importFn({ path });
-        }}
-      >
+    <React.Fragment>
+      <Button disabled={disabled} onPress={() => setIsPickerOpen(true)}>
         Select CVR Export Manually…
       </Button>
-    )
+      {isPickerOpen && (
+        <UsbFilePickerModal
+          api={api.usbDriveFilesApi}
+          title="Select CVR Export"
+          selector={{ type: 'cast-vote-record-export' }}
+          onSelect={(entry) => {
+            setIsPickerOpen(false);
+            importFn({ usbDriveRelativePath: entry.relativePath });
+          }}
+          onCancel={() => setIsPickerOpen(false)}
+        />
+      )}
+    </React.Fragment>
   );
 }
 
@@ -319,6 +322,10 @@ export function errorMessage(err: ImportCastVoteRecordsError): string {
 
     case 'metadata-file-parse-error': {
       return 'Unable to parse metadata file.';
+    }
+
+    case 'usb-drive-path-error': {
+      return 'The selected export is no longer available on the USB drive.';
     }
 
     default: {
