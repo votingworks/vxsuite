@@ -1,5 +1,14 @@
 import React, { useEffect, useState } from 'react';
-import styled from 'styled-components';
+import {
+  styled,
+  RadioGroup,
+  SegmentedButton,
+  NumberInput,
+  Modal,
+  Loading,
+  getPrintJobDisplayStatus,
+  PrintJobFailedModal,
+} from '@votingworks/ui';
 
 import { format, getLanguageOptions } from '@votingworks/utils';
 import {
@@ -12,15 +21,6 @@ import {
   pollingPlaceFromElection,
   pollingPlacePrecinctIds,
 } from '@votingworks/types';
-import {
-  RadioGroup,
-  SegmentedButton,
-  NumberInput,
-  Modal,
-  Loading,
-  getPrintJobDisplayStatus,
-  PrintJobFailedModal,
-} from '@votingworks/ui';
 import { assertDefined } from '@votingworks/basics';
 import {
   Column,

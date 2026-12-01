@@ -1,7 +1,7 @@
 // @coverage-exclude-file: currently tested via apps
 
 import React from 'react';
-import styled from 'styled-components';
+import { styled, electionStrings, P, Font } from '@votingworks/ui';
 
 import { assertDefined, find } from '@votingworks/basics';
 import {
@@ -11,7 +11,6 @@ import {
   getPartyForBallotStyle,
   isCombinedBallotPrimary,
 } from '@votingworks/types';
-import { electionStrings, P, Font } from '@votingworks/ui';
 import { getPrecinctsAndSplitsForBallotStyle } from '@votingworks/utils';
 
 export interface BallotStyleLabelProps {

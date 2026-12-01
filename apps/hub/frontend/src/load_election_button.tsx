@@ -7,6 +7,7 @@ import {
   LoadingButton,
   Modal,
   SearchSelect,
+  styled,
 } from '@votingworks/ui';
 import { useHistory } from 'react-router-dom';
 import {
@@ -16,7 +17,6 @@ import {
   throwIllegalValue,
 } from '@votingworks/basics';
 import type { ElectionUpload, Jurisdiction } from '@votingworks/hub-backend';
-import styled from 'styled-components';
 import { InputGroup, Row, Column } from '@votingworks/election-definition-ui';
 import { listJurisdictions, loadElection } from './api.ts';
 

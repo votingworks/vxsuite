@@ -1,5 +1,6 @@
 // @coverage-exclude-file: purely presentational component
-import styled, { css } from 'styled-components';
+import { css } from 'styled-components';
+import { styled } from '@votingworks/ui';
 
 const portraitStyles = css`
   align-items: stretch;

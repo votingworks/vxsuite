@@ -2,8 +2,8 @@ import {
   CentralScanReadinessReportContents,
   SaveReadinessReportButton,
   UpsDiagnosticModalButton,
+  styled,
 } from '@votingworks/ui';
-import styled from 'styled-components';
 import { NavigationScreen } from '../navigation_screen.tsx';
 import {
   getDiskSpaceSummary,

@@ -13,6 +13,7 @@ import {
   LabelledText,
   Caption,
   Modal,
+  styled,
 } from '@votingworks/ui';
 import debounce from 'lodash.debounce';
 import React, { useState, useMemo, useEffect, useCallback } from 'react';
@@ -20,7 +21,6 @@ import type {
   AamvaDocument,
   VoterSearchParams,
 } from '@votingworks/pollbook-backend';
-import styled from 'styled-components';
 import { format } from '@votingworks/utils';
 import type { Optional } from '@votingworks/basics';
 import type {

@@ -1,8 +1,7 @@
 import type React from 'react';
-import styled from 'styled-components';
+import { styled, LinkButton } from '@votingworks/ui';
 import { Redirect, Route, Switch, useParams } from 'react-router-dom';
 import type { ElectionId, PrecinctId } from '@votingworks/types';
-import { LinkButton } from '@votingworks/ui';
 import { useElectionDefinitionApi } from './election_definition_context.tsx';
 import { FixedViewport, ListActionsRow } from './layout.tsx';
 import {

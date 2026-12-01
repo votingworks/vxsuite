@@ -1,5 +1,4 @@
-import { Button } from '@votingworks/ui';
-import styled from 'styled-components';
+import { Button, styled } from '@votingworks/ui';
 
 export const PrintButton = styled(Button)`
   height: 3rem;

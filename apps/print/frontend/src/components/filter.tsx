@@ -1,6 +1,5 @@
-import { Button, DesktopPalette, Icons } from '@votingworks/ui';
+import { Button, DesktopPalette, Icons, styled } from '@votingworks/ui';
 import { useRef } from 'react';
-import styled from 'styled-components';
 
 const ClearButton = styled(Button)`
   position: absolute;

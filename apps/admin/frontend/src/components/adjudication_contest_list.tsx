@@ -1,5 +1,13 @@
 import React from 'react';
-import styled from 'styled-components';
+import {
+  styled,
+  Button,
+  Callout,
+  Caption,
+  type FontProps,
+  Icons,
+  P,
+} from '@votingworks/ui';
 import {
   type Contest,
   type CandidateContest,
@@ -15,14 +23,6 @@ import type {
   CvrTag,
 } from '@votingworks/admin-backend';
 import { find, iter } from '@votingworks/basics';
-import {
-  Button,
-  Callout,
-  Caption,
-  type FontProps,
-  Icons,
-  P,
-} from '@votingworks/ui';
 import pluralize from 'pluralize';
 import { contestOptionName } from '@votingworks/utils';
 import { EntityList } from './entity_list.tsx';

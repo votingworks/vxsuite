@@ -25,6 +25,7 @@ import {
   TestModeBanner,
   TestModeReportBanner,
   useQueryChangeListener,
+  styled,
 } from '@votingworks/ui';
 import {
   Redirect,
@@ -48,7 +49,7 @@ import {
   getContestsForPrecinctAndElection,
   groupContestsByParty,
 } from '@votingworks/utils';
-import styled, { useTheme } from 'styled-components';
+import { useTheme } from 'styled-components';
 import type {
   GetExportedElectionError,
   QuickReportedPollStatus,

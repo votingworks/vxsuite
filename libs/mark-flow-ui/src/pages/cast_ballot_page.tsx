@@ -1,7 +1,6 @@
 import React from 'react';
-import styled from 'styled-components';
-
 import {
+  styled,
   Button,
   H1,
   Icons,
@@ -11,6 +10,7 @@ import {
   VerifyBallotImage,
   appStrings,
 } from '@votingworks/ui';
+
 import {
   type VoterHelpScreenType,
   VoterScreen,

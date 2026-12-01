@@ -1,7 +1,6 @@
 import { throwIllegalValue } from '@votingworks/basics';
 import type { NetworkConnectionInfo } from '@votingworks/central-scan-backend';
-import { H2, Icons, P } from '@votingworks/ui';
-import styled from 'styled-components';
+import { H2, Icons, P, styled } from '@votingworks/ui';
 
 const Section = styled.section`
   margin-top: 1.5em;

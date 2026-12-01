@@ -1,4 +1,4 @@
-import styled from 'styled-components';
+import { styled } from '@votingworks/ui';
 
 export const ContestFooter = styled.div`
   margin: 0 auto;

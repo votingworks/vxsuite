@@ -18,8 +18,8 @@ import {
   ToolbarButtons,
   UsbEjectButton,
   VerticalElectionInfoBar,
+  styled,
 } from '@votingworks/ui';
-import styled from 'styled-components';
 import { useContext, type ReactNode } from 'react';
 import {
   isSystemAdministratorAuth,

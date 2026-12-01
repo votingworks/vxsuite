@@ -1,13 +1,13 @@
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { userEvent } from '@testing-library/user-event';
 import { LanguageCode } from '@votingworks/types';
-import { render, screen } from '../../test/react_testing_library';
+import { render, screen } from '../../test/react_testing_library.tsx';
 import {
   type ApiMock,
   ApiMockProvider,
   createApiMock,
-} from '../../test/mock_api_client';
-import { ToggleTestModeButton } from './toggle_test_mode_button';
+} from '../../test/mock_api_client.tsx';
+import { ToggleTestModeButton } from './toggle_test_mode_button.tsx';
 
 const NO_TEST_BALLOTS_MESSAGE =
   'Configuration package does not contain test ballots required for test mode.';

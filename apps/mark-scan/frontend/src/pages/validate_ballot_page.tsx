@@ -1,8 +1,8 @@
 // @coverage-defer-file: placeholder component that will change
 import React from 'react';
 
-import styled from 'styled-components';
 import {
+  styled,
   H1,
   WithScrollButtons,
   Button,

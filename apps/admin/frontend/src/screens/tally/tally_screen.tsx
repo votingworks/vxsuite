@@ -9,9 +9,10 @@ import {
   DesktopPalette,
   Font,
   Card,
+  styled,
 } from '@votingworks/ui';
 import { Redirect, Route, Switch } from 'react-router-dom';
-import styled, { css } from 'styled-components';
+import { css } from 'styled-components';
 import { isCombinedBallotPrimary } from '@votingworks/types';
 import { AppContext } from '../../contexts/app_context.ts';
 import { NavScreenLite } from '../../components/navigation_screen.tsx';

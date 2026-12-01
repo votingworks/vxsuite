@@ -1,8 +1,7 @@
-import { SearchSelect } from '@votingworks/ui';
+import { SearchSelect, styled } from '@votingworks/ui';
 import { useContext, useState } from 'react';
 import { assert } from '@votingworks/basics';
 import { isElectionManagerAuth } from '@votingworks/utils';
-import styled from 'styled-components';
 import { AppContext } from '../../contexts/app_context.ts';
 import { NavigationScreen } from '../../components/navigation_screen.tsx';
 import { TallyReportViewer } from '../../components/reporting/tally_report_viewer.tsx';

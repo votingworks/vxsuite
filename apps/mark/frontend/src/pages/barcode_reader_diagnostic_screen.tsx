@@ -1,6 +1,14 @@
 import { useEffect, useRef } from 'react';
-import { Button, ButtonBar, H2, Icons, Main, P, Screen } from '@votingworks/ui';
-import styled from 'styled-components';
+import {
+  Button,
+  ButtonBar,
+  H2,
+  Icons,
+  Main,
+  P,
+  Screen,
+  styled,
+} from '@votingworks/ui';
 import {
   addDiagnosticRecord,
   clearLastBarcodeScan,

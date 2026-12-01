@@ -1,7 +1,6 @@
 import React from 'react';
-import styled from 'styled-components';
+import { styled, Callout } from '@votingworks/ui';
 
-import { Callout } from '@votingworks/ui';
 import { type PollingPlace, pollingPlaceGroups } from '@votingworks/types';
 import { EntityList } from './entity_list.tsx';
 import { Column } from './layout.tsx';

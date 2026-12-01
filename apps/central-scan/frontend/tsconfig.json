@@ -1,9 +1,5 @@
 {
   "extends": "../../../tsconfig.shared.json",
-  "compilerOptions": {
-    "module": "esnext",
-    "moduleResolution": "bundler"
-  },
   "exclude": [],
   "include": ["src", "prodserver", "script", "test", "types"],
   "references": [

@@ -1,7 +1,6 @@
 import { useEffect, useRef, type CSSProperties, type ChangeEvent } from 'react';
 
-import { DesktopPalette, Icons } from '@votingworks/ui';
-import styled from 'styled-components';
+import { DesktopPalette, Icons, styled } from '@votingworks/ui';
 
 const Container = styled.div`
   display: flex;

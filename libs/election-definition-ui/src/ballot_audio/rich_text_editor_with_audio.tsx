@@ -1,5 +1,5 @@
 import type React from 'react';
-import styled from 'styled-components';
+import { styled } from '@votingworks/ui';
 
 import type { TooltipProps } from '../tooltip.tsx';
 import { RichTextEditor } from '../rich_text_editor.tsx';

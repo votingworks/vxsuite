@@ -14,12 +14,12 @@ import {
   SignedHashValidationButton,
   Button,
   H2,
+  styled,
 } from '@votingworks/ui';
 import type { ElectionDefinition, PollsState } from '@votingworks/types';
 import type { MachineConfig } from '@votingworks/mark-scan-backend';
 import type { UsbDriveStatus } from '@votingworks/usb-drive';
 import { format } from '@votingworks/utils';
-import styled from 'styled-components';
 import { LocationPicker } from '@votingworks/mark-flow-ui';
 import {
   ejectUsbDrive,

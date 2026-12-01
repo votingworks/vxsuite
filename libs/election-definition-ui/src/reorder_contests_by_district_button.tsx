@@ -1,8 +1,7 @@
 import React, { useState } from 'react';
-import styled from 'styled-components';
+import { styled, Button, Modal } from '@votingworks/ui';
 import { assert, assertDefined } from '@votingworks/basics';
 import type { Contest, District, ElectionId } from '@votingworks/types';
-import { Button, Modal } from '@votingworks/ui';
 
 import { useElectionDefinitionApi } from './election_definition_context.tsx';
 import { Column, Row } from './layout.tsx';

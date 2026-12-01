@@ -14,6 +14,7 @@ import {
   MainContent,
   H1,
   Button,
+  styled,
 } from '@votingworks/ui';
 import { assert } from '@votingworks/basics';
 import type { PartyFilterAbbreviation } from '@votingworks/pollbook-backend';
@@ -29,8 +30,7 @@ import {
 } from 'chart.js';
 import { Bar } from 'react-chartjs-2';
 import 'chartjs-adapter-date-fns';
-import ChartDataLabels from 'chartjs-plugin-datalabels';
-import styled from 'styled-components';
+import chartDataLabelsModule from 'chartjs-plugin-datalabels';
 import {
   getThroughputStatistics,
   getGeneralSummaryStatistics,
@@ -43,6 +43,11 @@ import {
 import { Row, Column } from './layout.tsx';
 import { ElectionManagerNavScreen } from './nav_screen.tsx';
 import { TitledCard } from './shared_components.tsx';
+
+// Typed as CommonJS, so the plugin sits at `.default`; Vite hands us the plugin itself.
+const ChartDataLabels =
+  (chartDataLabelsModule as Partial<typeof chartDataLabelsModule>).default ??
+  (chartDataLabelsModule as unknown as typeof chartDataLabelsModule.default);
 
 ChartJS.register(TimeScale, LinearScale, BarElement, Title, Tooltip, Legend);
 ChartJS.defaults.font.size = 16;

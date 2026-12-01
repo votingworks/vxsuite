@@ -1,4 +1,4 @@
-import useSoundLib from 'use-sound';
+import { useSound as useSoundLib } from 'use-sound';
 
 /**
  * Downloads a file given a file path

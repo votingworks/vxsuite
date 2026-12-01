@@ -17,6 +17,7 @@ import {
   type Route,
   Breadcrumbs,
   ToolbarButtons,
+  styled,
 } from '@votingworks/ui';
 import {
   isElectionManagerAuth,
@@ -27,7 +28,6 @@ import {
 import type { MachineMode } from '@votingworks/admin-backend';
 import type { DippedSmartCardAuth } from '@votingworks/types';
 import { throwIllegalValue, assert } from '@votingworks/basics';
-import styled from 'styled-components';
 import { AppContext } from '../contexts/app_context.ts';
 import { routerPaths } from '../router_paths.ts';
 import {

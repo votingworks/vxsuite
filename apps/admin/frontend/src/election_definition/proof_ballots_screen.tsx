@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { assertDefined } from '@votingworks/basics';
 import { Redirect, Route, Switch, useParams } from 'react-router-dom';
-import styled from 'styled-components';
+import { styled, Button, RouterTabBar, TabPanel } from '@votingworks/ui';
 import {
   BallotLayoutForm,
   type BallotPreviewInput,
@@ -9,7 +9,6 @@ import {
   BallotViewer,
 } from '@votingworks/election-definition-ui';
 import type { BallotStyleId, ElectionId, PrecinctId } from '@votingworks/types';
-import { Button, RouterTabBar, TabPanel } from '@votingworks/ui';
 import { NavigationScreen } from '../components/navigation_screen.tsx';
 import { PrintButton } from '../components/print_button.tsx';
 import { SaveBackendFileModal } from '../components/save_backend_file_modal.tsx';

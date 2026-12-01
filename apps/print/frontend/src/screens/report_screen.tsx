@@ -1,7 +1,6 @@
 import React, { useState, useMemo } from 'react';
-import styled from 'styled-components';
-
 import {
+  styled,
   Table,
   TH,
   Button,
@@ -13,6 +12,7 @@ import {
   Modal,
   Loading,
 } from '@votingworks/ui';
+
 import { hasSplits } from '@votingworks/types';
 import { format, getLanguageOptions } from '@votingworks/utils';
 import { assert } from '@votingworks/basics';

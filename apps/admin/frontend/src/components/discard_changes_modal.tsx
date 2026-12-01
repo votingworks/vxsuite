@@ -1,6 +1,5 @@
-import { Button, Modal } from '@votingworks/ui';
+import { Button, Modal, styled } from '@votingworks/ui';
 import React from 'react';
-import styled from 'styled-components';
 
 const EqualWidthButton = styled(Button)`
   flex: 1 1 0;

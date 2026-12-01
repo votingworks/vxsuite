@@ -1,6 +1,10 @@
 import React from 'react';
-import styled from 'styled-components';
-import { Caption as CaptionBase, DesktopPalette, Font } from '@votingworks/ui';
+import {
+  styled,
+  Caption as CaptionBase,
+  DesktopPalette,
+  Font,
+} from '@votingworks/ui';
 
 const Box = styled.ul`
   --entity-list-border: ${(p) => p.theme.sizes.bordersRem.hairline}rem solid

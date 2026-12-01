@@ -1,7 +1,6 @@
 import React from 'react';
-import styled from 'styled-components';
-import type { BatteryInfo } from '@votingworks/backend';
 import {
+  styled,
   BatteryStatus,
   DateTimeDisplay,
   LockMachineButton,
@@ -10,6 +9,7 @@ import {
   Toolbar,
   ToolbarButtons,
 } from '@votingworks/ui';
+import type { BatteryInfo } from '@votingworks/backend';
 
 // During the backup and restore flows, which are a modal that takes over the
 // screen, we still want to show the usual toolbar at the top so that users can

@@ -1,6 +1,5 @@
 import React from 'react';
-import { H1, MainHeader, TestModeBanner } from '@votingworks/ui';
-import styled from 'styled-components';
+import { H1, MainHeader, TestModeBanner, styled } from '@votingworks/ui';
 import { getElectionRecord, getTestMode } from '../api.ts';
 
 const ButtonRow = styled.div`

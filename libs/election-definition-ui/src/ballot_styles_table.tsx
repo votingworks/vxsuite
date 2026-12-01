@@ -1,4 +1,4 @@
-import { Table, TH, TD, LinkButton, Font } from '@votingworks/ui';
+import { Table, TH, TD, LinkButton, Font, styled } from '@votingworks/ui';
 import { find } from '@votingworks/basics';
 import {
   type BallotStyle,
@@ -7,7 +7,6 @@ import {
   hasSplits,
   type PrecinctId,
 } from '@votingworks/types';
-import styled from 'styled-components';
 import { ballotStyleHasPrecinctOrSplit } from '@votingworks/utils';
 import { useElectionDefinitionApi } from './election_definition_context.tsx';
 

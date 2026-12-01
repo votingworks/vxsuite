@@ -11,6 +11,7 @@ import {
   LabeledValue,
   Callout,
   TestModeReportBanner,
+  styled,
 } from '@votingworks/ui';
 import { DateTime } from 'luxon';
 import { assertDefined, throwIllegalValue } from '@votingworks/basics';
@@ -32,7 +33,6 @@ import {
   groupContestsByParty,
   singlePrecinctSelectionFor,
 } from '@votingworks/utils';
-import styled from 'styled-components';
 import { processQrCodeReport } from './public_api.ts';
 
 const ColumnSpan = styled.span`

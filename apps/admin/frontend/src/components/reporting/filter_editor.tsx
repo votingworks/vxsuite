@@ -12,8 +12,8 @@ import {
   Tabulation,
 } from '@votingworks/types';
 import { useState } from 'react';
-import styled from 'styled-components';
 import {
+  styled,
   SearchSelect,
   type SelectOption,
   Button,

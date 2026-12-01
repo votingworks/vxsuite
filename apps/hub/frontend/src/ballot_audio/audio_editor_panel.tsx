@@ -1,11 +1,10 @@
-import styled from 'styled-components';
+import { styled, LinkButton, type LinkButtonProps } from '@votingworks/ui';
 import React from 'react';
 
 import { assertDefined } from '@votingworks/basics';
 import type { TtsStringDefault } from '@votingworks/hub-backend';
 import { ElectionStringKey, type YesNoContest } from '@votingworks/types';
 
-import { LinkButton, type LinkButtonProps } from '@votingworks/ui';
 import * as api from '../api.ts';
 import { UiStringPreview } from './ui_string_preview.tsx';
 import { AudioEditor } from './audio_editor.tsx';

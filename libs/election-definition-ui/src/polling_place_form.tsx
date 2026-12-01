@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
-import styled from 'styled-components';
-
 import {
+  styled,
   Button,
   Callout,
   P,
@@ -9,6 +8,7 @@ import {
   Modal,
   RadioGroup,
 } from '@votingworks/ui';
+
 import {
   type ElectionId,
   type PollingPlace,

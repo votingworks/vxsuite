@@ -1,7 +1,6 @@
 import React, { useContext } from 'react';
-import styled from 'styled-components';
-
 import {
+  styled,
   Button,
   Card as UiCard,
   H3,
@@ -14,6 +13,7 @@ import {
   TD,
   TH,
 } from '@votingworks/ui';
+
 import pluralize from 'pluralize';
 import { assertDefined, throwIllegalValue } from '@votingworks/basics';
 import { format } from '@votingworks/utils';

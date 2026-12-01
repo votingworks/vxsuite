@@ -14,22 +14,8 @@ import {
   useHistory,
   useParams,
 } from 'react-router-dom';
-import styled from 'styled-components';
 import {
-  type ContestOptionId,
-  getContestDistrictName,
-  getContests,
-  type Tabulation,
-  type CandidateId,
-  Admin as AdminTypes,
-  type Contest,
-  getPrecinctById,
-  type BallotStyleGroupId,
-  type Precinct,
-  type Election,
-  straightPartyNotYetImplemented,
-} from '@votingworks/types';
-import {
+  styled,
   Button,
   LinkButton,
   Icons,
@@ -45,6 +31,20 @@ import {
   Font,
   NumberInput,
 } from '@votingworks/ui';
+import {
+  type ContestOptionId,
+  getContestDistrictName,
+  getContests,
+  type Tabulation,
+  type CandidateId,
+  Admin as AdminTypes,
+  type Contest,
+  getPrecinctById,
+  type BallotStyleGroupId,
+  type Precinct,
+  type Election,
+  straightPartyNotYetImplemented,
+} from '@votingworks/types';
 import {
   format,
   getBallotStyleGroup,

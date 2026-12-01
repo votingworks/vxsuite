@@ -1,6 +1,6 @@
 import React, { forwardRef, useState } from 'react';
-import styled, { useTheme } from 'styled-components';
-import { CheckboxButton, Icons, SearchSelect } from '@votingworks/ui';
+import { useTheme } from 'styled-components';
+import { styled, CheckboxButton, Icons, SearchSelect } from '@votingworks/ui';
 import type { Candidate } from '@votingworks/types';
 import { assert, throwIllegalValue } from '@votingworks/basics';
 import { normalizeWriteInName } from '../utils/adjudication.ts';

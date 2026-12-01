@@ -1,11 +1,11 @@
-import styled from 'styled-components';
-
-import { ElectionStringKey } from '@votingworks/types';
 import {
+  styled,
   cssThemedScrollbars,
   DesktopPalette,
   richTextStyles,
 } from '@votingworks/ui';
+
+import { ElectionStringKey } from '@votingworks/types';
 
 const Container = styled.div`
   display: flex;

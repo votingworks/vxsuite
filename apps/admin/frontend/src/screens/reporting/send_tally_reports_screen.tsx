@@ -7,9 +7,9 @@ import {
   P,
   QrCode,
   SearchSelect,
+  styled,
 } from '@votingworks/ui';
 import { assert } from '@votingworks/basics';
-import styled from 'styled-components';
 import type { PollingPlace } from '@votingworks/types';
 import { NavigationScreen } from '../../components/navigation_screen.tsx';
 import {

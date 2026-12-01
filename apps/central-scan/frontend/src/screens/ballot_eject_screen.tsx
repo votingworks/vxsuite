@@ -17,9 +17,9 @@ import {
   Main,
   P,
   Screen,
+  styled,
 } from '@votingworks/ui';
 import React, { useContext } from 'react';
-import styled from 'styled-components';
 import { AppContext } from '../contexts/app_context.ts';
 import { Header } from '../navigation_screen.tsx';
 import {

@@ -4,10 +4,10 @@ import type { CastVoteRecordFileRecord as CvrImport } from '@votingworks/admin-b
 
 import { deferred } from '@votingworks/basics';
 import { userEvent } from '@testing-library/user-event';
-import { screen, waitFor } from '../../../test/react_testing_library';
-import { RemoveImportModal } from './remove_import_modal';
-import { renderInAppContext } from '../../../test/render_in_app_context';
-import { createApiMock } from '../../../test/helpers/mock_api_client';
+import { screen, waitFor } from '../../../test/react_testing_library.tsx';
+import { RemoveImportModal } from './remove_import_modal.tsx';
+import { renderInAppContext } from '../../../test/render_in_app_context.tsx';
+import { createApiMock } from '../../../test/helpers/mock_api_client.ts';
 
 const exportDate = new Date('2020-01-02T18:00:00');
 const fileId = 'import1';

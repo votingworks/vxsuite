@@ -2,9 +2,9 @@ import {
   AdminReadinessReportContents,
   Loading,
   SaveReadinessReportButton,
+  styled,
 } from '@votingworks/ui';
 
-import styled from 'styled-components';
 import { useContext } from 'react';
 import { NavigationScreen } from '../components/navigation_screen.tsx';
 import {

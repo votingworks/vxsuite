@@ -18,8 +18,9 @@ import {
   appStrings,
   type ElectionInfoBarProps,
   FocusableAudio,
+  styled,
 } from '@votingworks/ui';
-import styled, { type DefaultTheme, ThemeContext } from 'styled-components';
+import { type DefaultTheme, ThemeContext } from 'styled-components';
 import type { SizeMode } from '@votingworks/types';
 import { getConfig, getMachineConfig, getScannerStatus } from '../api.ts';
 import { ScannedBallotCount } from './scanned_ballot_count.tsx';

@@ -1,9 +1,6 @@
 import React from 'react';
-import styled from 'styled-components';
-
-import { assertDefined } from '@votingworks/basics';
-import type { TtsEdit } from '@votingworks/types';
 import {
+  styled,
   Icons,
   Button,
   cssThemedScrollbars,
@@ -11,6 +8,9 @@ import {
   Caption,
   Font,
 } from '@votingworks/ui';
+
+import { assertDefined } from '@votingworks/basics';
+import type { TtsEdit } from '@votingworks/types';
 
 import * as api from '../api.ts';
 

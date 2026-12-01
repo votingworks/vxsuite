@@ -2,8 +2,8 @@ import {
   PrintReadinessReportContents,
   SaveReadinessReportButton,
   Loading,
+  styled,
 } from '@votingworks/ui';
-import styled from 'styled-components';
 import { ScreenWrapper } from '../components/screen_wrapper.tsx';
 import { TitleBar } from '../components/title_bar.tsx';
 import {

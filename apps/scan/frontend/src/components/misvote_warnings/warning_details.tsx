@@ -1,6 +1,5 @@
-import styled from 'styled-components';
+import { styled, appStrings } from '@votingworks/ui';
 
-import { appStrings } from '@votingworks/ui';
 import type { SizeMode } from '@votingworks/types';
 import { ContestList } from './contest_list.tsx';
 import { useLayoutConfig } from './use_layout_config_hook.ts';

@@ -6,7 +6,16 @@ import {
   useRef,
   useState,
 } from 'react';
-import styled from 'styled-components';
+import {
+  styled,
+  Button,
+  Main,
+  Screen,
+  Icons,
+  H2,
+  H1,
+  P,
+} from '@votingworks/ui';
 import {
   type CandidateContest,
   type CandidateId,
@@ -15,7 +24,6 @@ import {
   type Id,
   type PartyId,
 } from '@votingworks/types';
-import { Button, Main, Screen, Icons, H2, H1, P } from '@votingworks/ui';
 import { assert, assertDefined, find } from '@votingworks/basics';
 import type {
   AdjudicatedContestOptions,

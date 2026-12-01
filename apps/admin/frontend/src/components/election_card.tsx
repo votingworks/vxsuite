@@ -1,9 +1,8 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import type { DateWithoutTime } from '@votingworks/basics';
-import { Card, H2, Icons, P, Seal } from '@votingworks/ui';
+import { Card, H2, Icons, P, Seal, styled } from '@votingworks/ui';
 import { format } from '@votingworks/utils';
-import styled from 'styled-components';
 
 const Container = styled(Card).attrs({ color: 'neutral' })`
   margin: 1rem 0;

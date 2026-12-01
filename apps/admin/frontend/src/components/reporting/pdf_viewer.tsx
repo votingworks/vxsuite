@@ -1,7 +1,6 @@
 import { Document, Page, pdfjs } from 'react-pdf';
-import styled from 'styled-components';
+import { styled, H3, Icons, P } from '@votingworks/ui';
 import { useMemo, useState, type UIEvent } from 'react';
-import { H3, Icons, P } from '@votingworks/ui';
 import { Buffer } from 'node:buffer';
 import { range } from '@votingworks/basics';
 

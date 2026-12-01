@@ -1,6 +1,6 @@
 import { useContext } from 'react';
-import styled from 'styled-components';
 import {
+  styled,
   ElectionInfoBar,
   InfoBar,
   Main,

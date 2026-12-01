@@ -7,10 +7,8 @@
 // - Optimized for use on block elements; doesn't handle inline elements without
 //   additional custom styling.
 
-import styled, {
-  css,
-  type FlattenSimpleInterpolation,
-} from 'styled-components';
+import { css, type FlattenSimpleInterpolation } from 'styled-components';
+import { styled } from '@votingworks/ui';
 
 export interface TooltipProps {
   attachTo?: TooltipAttach;

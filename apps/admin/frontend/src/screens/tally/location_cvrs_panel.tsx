@@ -1,7 +1,7 @@
 import React from 'react';
-import styled, { css } from 'styled-components';
-
+import { css } from 'styled-components';
 import {
+  styled,
   Button,
   Callout,
   Caption,
@@ -9,6 +9,7 @@ import {
   Font,
   Icons,
 } from '@votingworks/ui';
+
 import { format } from '@votingworks/utils';
 import {
   type Id,

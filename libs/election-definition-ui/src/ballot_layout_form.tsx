@@ -1,8 +1,7 @@
-import { Button, RadioGroup, Callout } from '@votingworks/ui';
+import { Button, RadioGroup, Callout, styled } from '@votingworks/ui';
 import { HmpbBallotPaperSize, type ElectionId } from '@votingworks/types';
 import type { BallotLayoutSettings } from '@votingworks/election-definition-backend';
 import { useState } from 'react';
-import styled from 'styled-components';
 import { useElectionDefinitionApi } from './election_definition_context.tsx';
 import { Row } from './layout.tsx';
 

@@ -1,5 +1,4 @@
-import { BigMetric, TextOnly, appStrings } from '@votingworks/ui';
-import styled from 'styled-components';
+import { BigMetric, TextOnly, appStrings, styled } from '@votingworks/ui';
 
 interface Props {
   count: number;

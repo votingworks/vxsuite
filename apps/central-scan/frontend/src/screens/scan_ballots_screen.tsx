@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
-import styled from 'styled-components';
-import { Button, Callout, H2, Icons, Modal, P } from '@votingworks/ui';
+import { styled, Button, Callout, H2, Icons, Modal, P } from '@votingworks/ui';
 import type {
   BatchErrorReason,
   BatchPauseReason,

@@ -1,6 +1,5 @@
 import type { ReactNode } from 'react';
-import styled from 'styled-components';
-import { Caption, H6, Icons, P } from '@votingworks/ui';
+import { styled, Caption, H6, Icons, P } from '@votingworks/ui';
 
 const Container = styled.div`
   margin-top: 1.25em;

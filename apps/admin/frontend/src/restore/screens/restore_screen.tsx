@@ -8,10 +8,10 @@ import {
   P,
   ProgressBar,
   UsbDriveImage,
+  styled,
 } from '@votingworks/ui';
 import { iter, throwIllegalValue } from '@votingworks/basics';
 import React, { useState } from 'react';
-import styled from 'styled-components';
 import type {
   AvailableBackup,
   RestoreStatus,

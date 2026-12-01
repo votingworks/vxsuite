@@ -7,9 +7,9 @@ import {
   Modal,
   P,
   ScrollTable,
+  styled,
 } from '@votingworks/ui';
 import type { BatchInfo } from '@votingworks/types';
-import styled from 'styled-components';
 import type {
   NetworkConnectionInfo,
   ScanStatus,

@@ -13,8 +13,8 @@ import {
   H4,
   Icons,
   SpanBreakWord,
+  styled,
 } from '@votingworks/ui';
-import styled from 'styled-components';
 import { throwIllegalValue } from '@votingworks/basics';
 import { Column } from './layout.tsx';
 

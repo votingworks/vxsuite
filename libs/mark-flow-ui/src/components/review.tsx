@@ -1,19 +1,6 @@
 import React from 'react';
-import styled from 'styled-components';
 import {
-  type CandidateVote,
-  type YesNoVote,
-  type OptionalYesNoVote,
-  type Election,
-  type VotesDict,
-  type PrecinctId,
-  getContestDistrict,
-  type ContestId,
-  getSortedCandidateVote,
-  type StraightPartyVote,
-  type OptionalCandidateOrderings,
-} from '@votingworks/types';
-import {
+  styled,
   Caption,
   Card,
   type ContestVote,
@@ -28,6 +15,19 @@ import {
   AudioOnly,
   Font,
 } from '@votingworks/ui';
+import {
+  type CandidateVote,
+  type YesNoVote,
+  type OptionalYesNoVote,
+  type Election,
+  type VotesDict,
+  type PrecinctId,
+  getContestDistrict,
+  type ContestId,
+  getSortedCandidateVote,
+  type StraightPartyVote,
+  type OptionalCandidateOrderings,
+} from '@votingworks/types';
 
 import {
   deriveStraightPartyVotesFromOrderedCandidates,

@@ -1,9 +1,9 @@
 // @coverage-exclude-file: presentational component
 
 import React from 'react';
-import styled, { type DefaultTheme } from 'styled-components';
-
+import type { DefaultTheme } from 'styled-components';
 import {
+  styled,
   FocusableAudio,
   LanguageSettingsButton,
   LanguageSettingsScreen,
@@ -12,6 +12,7 @@ import {
   VoterHelpButton,
   VoterSettings,
 } from '@votingworks/ui';
+
 import type { SizeMode } from '@votingworks/types';
 
 import { assert } from '@votingworks/basics';

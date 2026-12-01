@@ -14,12 +14,12 @@ import {
   SignedHashValidationButton,
   HeadphoneCalibrationButton,
   HWTA_SAFE_HEADPHONE_VOLUME_RATIO,
+  styled,
 } from '@votingworks/ui';
 import { format } from '@votingworks/utils';
 import { DateTime } from 'luxon';
 import React from 'react';
-import styled from 'styled-components';
-import useInterval from 'use-interval';
+import { useInterval } from 'use-interval';
 import { iter } from '@votingworks/basics';
 import { mapSheet, type SheetOf } from '@votingworks/types';
 import type { HWTA } from '@votingworks/scan-backend';

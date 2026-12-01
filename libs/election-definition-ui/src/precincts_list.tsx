@@ -1,8 +1,7 @@
 import React from 'react';
 import { useHistory, useParams } from 'react-router-dom';
-import styled from 'styled-components';
+import { styled, Icons, DesktopPalette, Callout } from '@votingworks/ui';
 
-import { Icons, DesktopPalette, Callout } from '@votingworks/ui';
 import {
   type ElectionId,
   hasSplits,

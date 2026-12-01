@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import useInterval from 'use-interval';
+import { useInterval } from 'use-interval';
 
 import {
   Button,

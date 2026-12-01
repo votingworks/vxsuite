@@ -1,5 +1,13 @@
 import React, { useContext, useState } from 'react';
-import styled, { css } from 'styled-components';
+import { css } from 'styled-components';
+import {
+  styled,
+  Button,
+  Callout,
+  Modal,
+  P,
+  useCurrentTheme,
+} from '@votingworks/ui';
 import {
   type CandidateContest,
   type ContestId,
@@ -7,7 +15,6 @@ import {
   type Id,
 } from '@votingworks/types';
 import { assertDefined } from '@votingworks/basics';
-import { Button, Callout, Modal, P, useCurrentTheme } from '@votingworks/ui';
 import type { QualifiedWriteInCandidateRecord } from '@votingworks/admin-backend';
 import { AppContext } from '../contexts/app_context.ts';
 import { EntityList } from '../components/entity_list.tsx';

@@ -9,8 +9,8 @@ import {
   type PrecinctId,
 } from '@votingworks/types';
 import { useMemo, useState, type ReactNode, type UIEvent } from 'react';
-import styled from 'styled-components';
 import {
+  styled,
   Button,
   Callout,
   H1,

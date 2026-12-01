@@ -1,5 +1,5 @@
-import styled from 'styled-components';
 import {
+  styled,
   Button,
   H1,
   Icons,

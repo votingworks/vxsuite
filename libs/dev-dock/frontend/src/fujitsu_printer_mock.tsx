@@ -1,6 +1,6 @@
 import type { PrinterStatus } from '@votingworks/fujitsu-thermal-printer';
 import { assert, assertDefined, throwIllegalValue } from '@votingworks/basics';
-import styled from 'styled-components';
+import { styled } from '@votingworks/ui';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type React from 'react';
 import {

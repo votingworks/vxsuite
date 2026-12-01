@@ -7,10 +7,8 @@ import {
   useQueryClient,
 } from '@tanstack/react-query';
 import { ReactQueryDevtools } from '@tanstack/react-query-devtools';
-import styled, {
-  css,
-  type FlattenSimpleInterpolation,
-} from 'styled-components';
+import { css, type FlattenSimpleInterpolation } from 'styled-components';
+import { styled, Button, Modal, P, VxThemeProvider } from '@votingworks/ui';
 import * as grout from '@votingworks/grout';
 import {
   assert,
@@ -50,7 +48,6 @@ import {
   isFeatureFlagEnabled,
   BooleanEnvironmentVariableName,
 } from '@votingworks/utils';
-import { Button, Modal, P, VxThemeProvider } from '@votingworks/ui';
 import type { UsbDrivePurpose } from '@votingworks/usb-drive';
 import { UsbDriveIcon } from './usb_drive_icon.tsx';
 import { Colors } from './colors.ts';

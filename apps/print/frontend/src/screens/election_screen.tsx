@@ -6,10 +6,10 @@ import {
   Seal,
   UnconfigureMachineButton,
   PollingPlacePicker,
+  styled,
 } from '@votingworks/ui';
 import { format } from '@votingworks/utils';
 import { assertDefined } from '@votingworks/basics';
-import styled from 'styled-components';
 import {
   getElectionRecord,
   getPollingPlaceId,

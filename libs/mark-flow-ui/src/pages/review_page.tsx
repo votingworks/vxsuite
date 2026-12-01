@@ -1,7 +1,7 @@
 // @coverage-exclude-file: tested via Mark/Mark-Scan
 import React from 'react';
-import styled from 'styled-components';
 import {
+  styled,
   Caption,
   electionStrings,
   Font,

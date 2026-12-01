@@ -1,7 +1,6 @@
 import React, { useContext } from 'react';
-import styled from 'styled-components';
+import { styled, Modal, ModalWidth, Button, P, Loading } from '@votingworks/ui';
 
-import { Modal, ModalWidth, Button, P, Loading } from '@votingworks/ui';
 import {
   isElectionManagerAuth,
   isSystemAdministratorAuth,

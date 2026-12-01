@@ -1,6 +1,5 @@
-import { Table as UiTable } from '@votingworks/ui';
+import { Table as UiTable, styled } from '@votingworks/ui';
 import { Row } from '@votingworks/election-definition-ui';
-import styled from 'styled-components';
 
 export const Form = styled.form`
   display: flex;

@@ -1,6 +1,5 @@
 import type React from 'react';
-import { Table as UiTable } from '@votingworks/ui';
-import styled from 'styled-components';
+import { Table as UiTable, styled } from '@votingworks/ui';
 
 export const Row = styled.div`
   display: flex;

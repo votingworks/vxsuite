@@ -1,5 +1,9 @@
-import { DesktopPalette, Icons, SegmentedButton } from '@votingworks/ui';
-import styled from 'styled-components';
+import {
+  DesktopPalette,
+  Icons,
+  SegmentedButton,
+  styled,
+} from '@votingworks/ui';
 import React from 'react';
 import { BORDER_LIGHT, BOX_SHADOW, INSET_FOCUS_OUTLINE } from './styles.ts';
 

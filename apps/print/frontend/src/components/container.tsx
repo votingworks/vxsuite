@@ -1,4 +1,4 @@
-import styled from 'styled-components';
+import { styled } from '@votingworks/ui';
 
 export const Container = styled.div`
   /* Adjusted for Toolbar height */

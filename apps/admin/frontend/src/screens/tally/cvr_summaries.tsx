@@ -1,6 +1,5 @@
-import styled from 'styled-components';
+import { styled, Card, ProgressBar } from '@votingworks/ui';
 
-import { Card, ProgressBar } from '@votingworks/ui';
 import { format } from '@votingworks/utils';
 import { BORDER_LIGHT, GAP } from './styles.ts';
 

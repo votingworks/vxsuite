@@ -1,5 +1,5 @@
 import React from 'react';
-import styled from 'styled-components';
+import { styled } from '@votingworks/ui';
 
 import type { Id, PollingPlace } from '@votingworks/types';
 import { assertDefined } from '@votingworks/basics';

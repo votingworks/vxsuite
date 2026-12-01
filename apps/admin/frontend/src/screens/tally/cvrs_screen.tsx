@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
-import styled, { css } from 'styled-components';
-
+import { css } from 'styled-components';
 import {
+  styled,
   Button,
   Caption,
   Card,
@@ -9,6 +9,7 @@ import {
   Font,
   Icons,
 } from '@votingworks/ui';
+
 import { assertDefined } from '@votingworks/basics';
 import type { CastVoteRecordFileRecord as CvrImport } from '@votingworks/admin-backend';
 

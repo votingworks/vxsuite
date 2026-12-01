@@ -1,5 +1,10 @@
-import { cssThemedScrollbars, DesktopPalette, H2 } from '@votingworks/ui';
-import styled, { css } from 'styled-components';
+import {
+  cssThemedScrollbars,
+  DesktopPalette,
+  H2,
+  styled,
+} from '@votingworks/ui';
+import { css } from 'styled-components';
 
 export const FormBody = styled.div`
   display: flex;

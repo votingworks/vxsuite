@@ -1,5 +1,11 @@
 import React, { useState } from 'react';
-import { Button, LinkButton, SearchSelect, Callout } from '@votingworks/ui';
+import {
+  Button,
+  LinkButton,
+  SearchSelect,
+  Callout,
+  styled,
+} from '@votingworks/ui';
 import {
   Redirect,
   Route,
@@ -8,7 +14,6 @@ import {
   useParams,
 } from 'react-router-dom';
 import type { Contest, ContestId, ElectionId } from '@votingworks/types';
-import styled from 'styled-components';
 import { useElectionDefinitionApi } from './election_definition_context.tsx';
 import { FixedViewport, ListActionsRow, Row } from './layout.tsx';
 import {

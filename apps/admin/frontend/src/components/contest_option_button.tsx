@@ -5,8 +5,7 @@ import {
   type RefAttributes,
 } from 'react';
 import type { Id } from '@votingworks/types';
-import { CheckboxButton } from '@votingworks/ui';
-import styled from 'styled-components';
+import { CheckboxButton, styled } from '@votingworks/ui';
 import { MarginalMarkFlag } from './marginal_mark_flag.tsx';
 import {
   isMarginalMarkPending,

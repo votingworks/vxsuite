@@ -1,7 +1,15 @@
 import type React from 'react';
-import styled from 'styled-components';
-
-import { Button, Card, Font, H3, H4, Icons, Modal, P } from '@votingworks/ui';
+import {
+  styled,
+  Button,
+  Card,
+  Font,
+  H3,
+  H4,
+  Icons,
+  Modal,
+  P,
+} from '@votingworks/ui';
 
 import { format } from '@votingworks/utils';
 import type {

@@ -1,6 +1,7 @@
 // @coverage-exclude-file: tested via Mark/Mark-Scan
-import styled, { keyframes } from 'styled-components';
+import { keyframes } from 'styled-components';
 import {
+  styled,
   Button,
   appStrings,
   AudioOnly,
