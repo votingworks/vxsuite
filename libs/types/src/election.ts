@@ -202,35 +202,21 @@ export const CandidateContestSchema: z.ZodSchema<CandidateContest> =
       });
     }
 
-    if (!contest.allowWriteIns) {
-      if (contest.candidates.length === 0) {
+    if (!contest.allowWriteIns && contest.candidates.length === 0) {
+      ctx.issues.push({
+        code: 'custom',
+        path: ['candidates'],
+        message: 'Contest must have at least one candidate or allow write-ins.',
+        input: contest,
+      });
+    }
+
+    for (const [index, candidate] of contest.candidates.entries()) {
+      if (candidate.isWriteIn) {
         ctx.issues.push({
           code: 'custom',
-          path: ['candidates'],
-          message:
-            'Contest must have at least one candidate or allow write-ins.',
-          input: contest,
-        });
-      }
-      for (const [index, candidate] of contest.candidates.entries()) {
-        if (candidate.isWriteIn) {
-          ctx.issues.push({
-            code: 'custom',
-            path: ['candidates', index, 'isWriteIn'],
-            message: `Contest '${contest.id}' does not allow write-ins.`,
-            input: contest,
-          });
-        }
-      }
-    } else {
-      const writeInsCount = contest.candidates.filter(
-        (c) => c.isWriteIn
-      ).length;
-      if (writeInsCount > 0 && writeInsCount !== contest.seats) {
-        ctx.issues.push({
-          code: 'custom',
-          path: ['candidates'],
-          message: `Contest has ${writeInsCount} write-in candidate(s), but ${contest.seats} seat(s) are available.`,
+          path: ['candidates', index, 'isWriteIn'],
+          message: `Contest '${contest.id}' lists write-in candidate '${candidate.id}'. Write-ins must be enabled with allowWriteIns instead.`,
           input: contest,
         });
       }
@@ -314,7 +300,6 @@ export const ContestsSchema = z.array(ContestSchema).check((ctx) => {
   for (const [contestIndex, contest] of contests.entries()) {
     if (contest.type !== 'candidate') continue;
     for (const [candidateIndex, candidate] of contest.candidates.entries()) {
-      if (candidate.isWriteIn) continue;
       const otherContestId = contestIdByCandidateId.get(candidate.id);
       if (otherContestId === undefined) {
         contestIdByCandidateId.set(candidate.id, contest.id);

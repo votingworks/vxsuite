@@ -482,32 +482,12 @@ test('validates uniqueness of candidate ids across contests', () => {
   ): unknown {
     return {
       ...electionGeneral,
-      contests: [
-        {
-          ...contest,
-          allowWriteIns: true,
-          seats: 1,
-          candidates: [
-            ...contest.candidates,
-            { id: 'write-in-0', name: 'Write-In', isWriteIn: true },
-          ],
-        },
-        {
-          ...contest,
-          id: 'CC2',
-          allowWriteIns: true,
-          seats: 1,
-          candidates,
-        },
-      ],
+      contests: [contest, { ...contest, id: 'CC2', candidates }],
     };
   }
 
   t.safeParseVxfElection(
-    electionWithSecondContestCandidates([
-      { id: 'C2', name: 'C2' },
-      { id: 'write-in-0', name: 'Write-In', isWriteIn: true },
-    ])
+    electionWithSecondContestCandidates([{ id: 'C2', name: 'C2' }])
   ).unsafeUnwrap();
 
   expect(
@@ -581,84 +561,32 @@ test('safeParseElection error result', () => {
   expect(t.safeParseElection('').err()).toBeDefined();
 });
 
-test('specifying write-in candidates', () => {
-  const candidateContest: t.CandidateContest = {
-    id: 'CC',
-    type: 'candidate',
-    title: 'CC',
-    districtId: unsafeParse(t.DistrictIdSchema, 'D'),
-    allowWriteIns: true,
-    seats: 1,
-    candidates: [
-      {
-        id: 'C',
-        name: 'C',
-      },
-      {
-        id: 'write-in-0',
-        name: 'W',
-        isWriteIn: true,
-      },
-    ],
-  };
+test('write-in candidates may not be listed in a contest', () => {
+  for (const allowWriteIns of [true, false]) {
+    const candidateContest: t.CandidateContest = {
+      id: 'CC',
+      type: 'candidate',
+      title: 'CC',
+      districtId: unsafeParse(t.DistrictIdSchema, 'D'),
+      allowWriteIns,
+      seats: 1,
+      candidates: [
+        { id: 'C', name: 'C' },
+        { id: 'write-in-0', name: 'W', isWriteIn: true },
+      ],
+    };
 
-  unsafeParse(t.CandidateContestSchema, candidateContest);
-});
-
-test('specifying all write-in candidates is required if any are specified', () => {
-  const candidateContest: t.CandidateContest = {
-    id: 'CC',
-    type: 'candidate',
-    title: 'CC',
-    districtId: unsafeParse(t.DistrictIdSchema, 'D'),
-    allowWriteIns: true,
-    seats: 2,
-    candidates: [
-      {
-        id: 'C',
-        name: 'C',
-      },
-      {
-        id: 'write-in-0',
-        name: 'W',
-        isWriteIn: true,
-      },
-    ],
-  };
-
-  expect(
-    safeParse(t.CandidateContestSchema, candidateContest).unsafeUnwrapErr()
-      .issues[0]!.message
-  ).toEqual(
-    'Contest has 1 write-in candidate(s), but 2 seat(s) are available.'
-  );
-});
-
-test('no write-in candidates may be specified if write-ins are not allowed', () => {
-  const candidateContest: t.CandidateContest = {
-    id: 'CC',
-    type: 'candidate',
-    title: 'CC',
-    districtId: unsafeParse(t.DistrictIdSchema, 'D'),
-    allowWriteIns: false,
-    seats: 1,
-    candidates: [
-      {
-        id: 'C',
-        name: 'C',
-      },
-      {
-        id: 'write-in-0',
-        name: 'W',
-        isWriteIn: true,
-      },
-    ],
-  };
-
-  expect(
-    safeParse(t.CandidateContestSchema, candidateContest).unsafeUnwrapErr()
-      .issues[0]!.message
-  ).toEqual(`Contest 'CC' does not allow write-ins.`);
+    expect(
+      safeParse(t.CandidateContestSchema, candidateContest).unsafeUnwrapErr()
+        .issues
+    ).toEqual([
+      expect.objectContaining({
+        path: ['candidates', 1, 'isWriteIn'],
+        message:
+          "Contest 'CC' lists write-in candidate 'write-in-0'. Write-ins must be enabled with allowWriteIns instead.",
+      }),
+    ]);
+  }
 });
 
 test('a contest must have at least one candidate option if write-ins are not allowed', () => {
