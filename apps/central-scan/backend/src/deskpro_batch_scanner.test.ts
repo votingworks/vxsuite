@@ -623,6 +623,183 @@ test('stops the scan when the batch ends while the scanner is feeding', async ()
   await ended;
 });
 
+test('stopping the feed stops the scanner and counts the sheets not yet returned', async () => {
+  const { batch, daemon, firstSheet } = await startFeeding({
+    batchEndGraceMs: 0,
+  });
+  daemon.sendSheet(1);
+  expect(await firstSheet).toEqual(sheetImages(1));
+  daemon.sendSheet(2);
+
+  const stopped = batch.stopFeeding?.();
+  await daemon.expectCommand({ kind: 'scanStop' });
+  daemon.sendSheet(3);
+  daemon.respondOk();
+  expect(await stopped).toEqual(ok(2));
+
+  await expectEndWithoutStopping(batch, daemon);
+});
+
+test('kills the daemon when the scanner refuses to stop feeding', async () => {
+  const { batch, daemon, firstSheet } = await startFeeding();
+  daemon.sendSheet(1);
+  expect(await firstSheet).toEqual(sheetImages(1));
+
+  const stopped = batch.stopFeeding?.();
+  await daemon.expectCommand({ kind: 'scanStop' });
+  daemon.respondError('other', 'stop failed');
+  expect(await stopped).toEqual(
+    err({
+      code: 'scan_failed',
+      message: 'DeskPro did not stop feeding when asked',
+    })
+  );
+
+  await batch.endBatch();
+  daemon.expectNoMoreCommands();
+});
+
+test('kills the daemon when the scanner does not stop feeding in time', async () => {
+  const { batch, daemon, firstSheet } = await startFeeding({
+    exitTimeoutMs: 1,
+  });
+  daemon.sendSheet(1);
+  expect(await firstSheet).toEqual(sheetImages(1));
+
+  const stopped = batch.stopFeeding?.();
+  await daemon.expectCommand({ kind: 'scanStop' });
+  expect(await stopped).toEqual(
+    err({
+      code: 'scan_failed',
+      message: 'DeskPro did not stop feeding when asked',
+    })
+  );
+
+  await batch.endBatch();
+  daemon.expectNoMoreCommands();
+});
+
+test('stopping the feed tolerates a refused stop once the feeder is empty', async () => {
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+  onTestFinished(() => {
+    vi.useRealTimers();
+  });
+  const { batch, daemon, firstSheet } = await startFeeding({
+    batchEndGraceMs: 1_000,
+  });
+  daemon.sendSheet(1);
+  daemon.sendBatchEnd();
+  expect(await firstSheet).toEqual(sheetImages(1));
+
+  const stopped = batch.stopFeeding?.();
+  await daemon.expectCommand({ kind: 'scanStop' });
+  daemon.respondError('other', 'not scanning');
+  await vi.advanceTimersByTimeAsync(1_000);
+  expect(await stopped).toEqual(ok(0));
+
+  await expectEndWithoutStopping(batch, daemon);
+});
+
+test('stopping the feed tolerates a refused stop after the feed has failed', async () => {
+  const { batch, daemon, firstSheet } = await startFeeding();
+  daemon.sendSheet(1);
+  expect(await firstSheet).toEqual(sheetImages(1));
+  daemon.sendEvent(control(ControlType.ScanErrorPaperJam, 0, '237'));
+
+  const stopped = batch.stopFeeding?.();
+  await daemon.expectCommand({ kind: 'scanStop' });
+  daemon.respondError('other', 'scanner error active');
+  expect(await stopped).toEqual(ok(0));
+
+  await expectEndWithoutStopping(batch, daemon);
+});
+
+test('kills the daemon when the scanner refuses to stop at the end of the batch', async () => {
+  const { batch, daemon, firstSheet } = await startFeeding();
+  daemon.sendSheet(1);
+  expect(await firstSheet).toEqual(sheetImages(1));
+
+  const ended = batch.endBatch();
+  await daemon.expectCommand({ kind: 'scanStop' });
+  daemon.respondError('other', 'stop failed');
+  await ended;
+  daemon.expectNoMoreCommands();
+});
+
+test('stops a scanner that starts feeding after the feed has already failed', async () => {
+  const { scanner, daemons } = setUpScanner();
+  const batch = scanner.startBatch();
+  const sheet = batch.scanSheet();
+  const daemon = await daemons.next();
+  await daemon.expectOpenSession();
+  await daemon.expectCommand({ kind: 'getStatus' });
+  daemon.respondFeederStatus(true);
+  await daemon.expectCommand({ kind: 'scanStart' });
+  daemon.sendEvent(control(ControlType.Error, 56));
+  daemon.respondOk();
+
+  expect(await sheet).toEqual(
+    err({ code: 'scan_failed', message: 'DeskPro driver error 56' })
+  );
+  const ended = batch.endBatch();
+  await daemon.expectCommand({ kind: 'scanStop' });
+  daemon.respondOk();
+  await daemon.expectExit();
+  await ended;
+});
+
+test('ignores the end of the batch and later images once the feed has failed', async () => {
+  const { batch, daemon, firstSheet } = await startFeeding();
+  daemon.sendSheet(1);
+  expect(await firstSheet).toEqual(sheetImages(1));
+  daemon.sendEvent(control(ControlType.ScanErrorPaperJam, 0, '237'));
+  daemon.sendBatchEnd();
+  daemon.sendSheet(2);
+
+  const stopped = batch.stopFeeding?.();
+  await daemon.expectCommand({ kind: 'scanStop' });
+  daemon.respondOk();
+  expect(await stopped).toEqual(ok(0));
+
+  await expectEndWithoutStopping(batch, daemon);
+});
+
+test('stopping the feed counts sheets the scanner sent only one side of', async () => {
+  const { batch, daemon, firstSheet } = await startFeeding({
+    batchEndGraceMs: 0,
+  });
+  daemon.sendSheet(1);
+  expect(await firstSheet).toEqual(sheetImages(1));
+  daemon.sendSheet(2);
+
+  const stopped = batch.stopFeeding?.();
+  await daemon.expectCommand({ kind: 'scanStop' });
+  daemon.sendSide(3, ScanSide.Front);
+  daemon.respondOk();
+  expect(await stopped).toEqual(ok(2));
+
+  await expectEndWithoutStopping(batch, daemon);
+});
+
+test('stopping the feed once the scanner has finished only counts the sheets not yet returned', async () => {
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+  onTestFinished(() => {
+    vi.useRealTimers();
+  });
+  const { batch, daemon, firstSheet } = await startFeeding({
+    batchEndGraceMs: 1_000,
+  });
+  daemon.sendSheet(1);
+  daemon.sendSheet(2);
+  daemon.sendBatchEnd();
+  expect(await firstSheet).toEqual(sheetImages(1));
+  await vi.advanceTimersByTimeAsync(1_000);
+
+  expect(await batch.stopFeeding?.()).toEqual(ok(1));
+
+  await expectEndWithoutStopping(batch, daemon);
+});
+
 test.each<[string, number, BatchScannerError['code']]>([
   ['an interlock', ControlType.ScanErrorInterlock, 'cover_open'],
   ['a jam', ControlType.ScanErrorPaperJam, 'jammed'],

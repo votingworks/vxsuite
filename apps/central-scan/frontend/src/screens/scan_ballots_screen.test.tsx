@@ -166,14 +166,34 @@ test('paused manually: Continue or Discard', () => {
 });
 
 test('paused after a ballot needed review: Continue or Discard', () => {
-  renderScreen({ status: pausedStatus({ type: 'review', sheetId: 's' }) });
+  renderScreen({
+    status: pausedStatus({
+      type: 'review',
+      sheetId: 's',
+      uncountedSheetCount: 0,
+    }),
+  });
   screen.getByText('Paused');
   screen.getByText('A ballot required review');
+  expect(screen.queryByText(/not counted/)).not.toBeInTheDocument();
   expect(
     screen.queryByRole('button', { name: 'Save Batch' })
   ).not.toBeInTheDocument();
   screen.getButton('Continue Scanning');
   screen.getButton('Discard Batch');
+});
+
+test('paused after a ballot needed review: says to move back the sheets fed after it', () => {
+  renderScreen({
+    status: pausedStatus({
+      type: 'review',
+      sheetId: 's',
+      uncountedSheetCount: 3,
+    }),
+  });
+  screen.getByText(
+    'The 3 sheets scanned after the ballot that needed review were not counted. Move them from the top of the output tray to the input tray.'
+  );
 });
 
 test('paused with the scanner disconnected: Continue is disabled', () => {

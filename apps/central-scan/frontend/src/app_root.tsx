@@ -212,7 +212,11 @@ export function AppRoot({ logger }: AppRootProps): JSX.Element | null {
   if (status.state === 'needsReview') {
     return (
       <AppContext.Provider value={currentContext}>
-        <BallotEjectScreen isTestMode={isTestMode} sheetId={status.sheetId} />
+        <BallotEjectScreen
+          isTestMode={isTestMode}
+          sheetId={status.sheetId}
+          uncountedSheetCount={status.uncountedSheetCount}
+        />
       </AppContext.Provider>
     );
   }

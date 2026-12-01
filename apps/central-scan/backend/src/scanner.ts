@@ -1,4 +1,4 @@
-import { assert, assertDefined } from '@votingworks/basics';
+import { assert, assertDefined, ok, type Result } from '@votingworks/basics';
 import {
   type AdjudicationReasonInfo,
   DEFAULT_MINIMUM_DETECTED_BALLOT_SCALE,
@@ -33,6 +33,7 @@ import { waitFor } from 'xstate/lib/waitFor.js';
 import type {
   BatchControl,
   BatchScanner,
+  BatchScannerError,
   ScannedSheetFiles,
   ScannedSheetInfo,
 } from './batch_scanner.ts';
@@ -89,6 +90,10 @@ type Event =
 type DoneEvent<F extends (...args: never[]) => Promise<unknown>> =
   DoneInvokeEvent<Awaited<ReturnType<F>>>;
 type ErrorEvent = DoneInvokeEvent<Error>;
+type ScannerResultDoneEvent = DoneInvokeEvent<
+  Result<unknown, BatchScannerError>
+>;
+type StopFeedingDoneEvent = DoneInvokeEvent<Result<number, BatchScannerError>>;
 
 const assignError = assign(
   (_context: Context, event: ErrorEvent): Partial<Context> => ({
@@ -357,6 +362,22 @@ function buildMachine({
     errorReason: undefined,
   });
 
+  const recordScannerError = [
+    assign<Context, ScannerResultDoneEvent>({
+      errorReason: (_context, event) => ({
+        type: 'scanner',
+        code: event.data.unsafeUnwrapErr().code,
+      }),
+    }),
+    (_context: Context, event: ScannerResultDoneEvent) => {
+      const { code, message } = event.data.unsafeUnwrapErr();
+      logger.log(LogEventId.ScannerEvent, 'system', {
+        message: `Scanner reported an error: ${code} (${message})`,
+        disposition: 'failure',
+      });
+    },
+  ];
+
   return createMachine<Context, Event>({
     id: 'batch_scanner',
     strict: true,
@@ -422,24 +443,7 @@ function buildMachine({
               cond: (_context, event: DoneEvent<BatchControl['scanSheet']>) =>
                 event.data.isErr(),
               target: 'error',
-              actions: [
-                assign({
-                  errorReason: (
-                    _context,
-                    event: DoneEvent<BatchControl['scanSheet']>
-                  ) => ({
-                    type: 'scanner',
-                    code: event.data.unsafeUnwrapErr().code,
-                  }),
-                }),
-                (_context, event: DoneEvent<BatchControl['scanSheet']>) => {
-                  const { code, message } = event.data.unsafeUnwrapErr();
-                  logger.log(LogEventId.ScannerEvent, 'system', {
-                    message: `Scanner reported an error: ${code} (${message})`,
-                    disposition: 'failure',
-                  });
-                },
-              ],
+              actions: recordScannerError,
             },
             {
               cond: (_context, event: DoneEvent<BatchControl['scanSheet']>) =>
@@ -495,12 +499,46 @@ function buildMachine({
               actions: incrementLifetimeSheetCountAction,
             },
             {
-              target: 'sheetNeedsReview',
+              target: 'stoppingForReview',
               actions: assign({
                 pauseReason: (
                   _context,
                   event: DoneEvent<typeof interpretAndSaveSheet>
-                ) => ({ type: 'review', sheetId: event.data.sheetId }),
+                ) => ({
+                  type: 'review',
+                  sheetId: event.data.sheetId,
+                  uncountedSheetCount: 0,
+                }),
+              }),
+            },
+          ],
+          onError: catchError,
+        },
+      },
+
+      stoppingForReview: {
+        invoke: {
+          src: async (context): Promise<Result<number, BatchScannerError>> =>
+            (await assertDefined(
+              context.batchContext
+            ).control.stopFeeding?.()) ?? ok(0),
+          onDone: [
+            {
+              cond: (_context, event: StopFeedingDoneEvent) =>
+                event.data.isErr(),
+              target: 'error',
+              actions: recordScannerError,
+            },
+            {
+              target: 'sheetNeedsReview',
+              actions: assign({
+                pauseReason: (context, event: StopFeedingDoneEvent) => {
+                  assert(context.pauseReason?.type === 'review');
+                  return {
+                    ...context.pauseReason,
+                    uncountedSheetCount: event.data.unsafeUnwrap(),
+                  };
+                },
               }),
             },
           ],
@@ -711,9 +749,12 @@ export function createBatchScannerStateMachine({
         return { state: 'idle' };
       }
       if (
-        ['startingBatch', 'scanningSheet', 'interpretingSheet'].some(
-          (scanningState) => state.matches(scanningState)
-        )
+        [
+          'startingBatch',
+          'scanningSheet',
+          'interpretingSheet',
+          'stoppingForReview',
+        ].some((scanningState) => state.matches(scanningState))
       ) {
         return { state: 'scanning', batchId: assertDefined(batchId) };
       }
@@ -723,6 +764,7 @@ export function createBatchScannerStateMachine({
           state: 'needsReview',
           batchId: assertDefined(batchId),
           sheetId: pauseReason.sheetId,
+          uncountedSheetCount: pauseReason.uncountedSheetCount,
         };
       }
       if (state.matches('paused')) {
@@ -756,7 +798,8 @@ export function createBatchScannerStateMachine({
           !(
             state.matches('startingBatch') ||
             state.matches('scanningSheet') ||
-            state.matches('interpretingSheet')
+            state.matches('interpretingSheet') ||
+            state.matches('stoppingForReview')
           )
       );
     },

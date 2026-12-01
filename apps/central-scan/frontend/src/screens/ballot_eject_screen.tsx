@@ -22,6 +22,7 @@ import {
 import React, { useContext } from 'react';
 import { AppContext } from '../contexts/app_context.ts';
 import { Header } from '../navigation_screen.tsx';
+import { UncountedSheetsNotice } from '../components/uncounted_sheets_notice.tsx';
 import {
   acceptSheet,
   getSheetForReview,
@@ -39,6 +40,7 @@ const AdjudicationHeader = styled(Header)`
 const AdjudicationExplanation = styled.div`
   padding: 1rem;
   flex: 1;
+  overflow-y: auto;
 
   button {
     white-space: nowrap;
@@ -56,6 +58,7 @@ const BallotImagesContainer = styled.div`
 interface Props {
   isTestMode: boolean;
   sheetId: Id;
+  uncountedSheetCount: number;
 }
 
 interface EjectInformation {
@@ -68,6 +71,7 @@ interface EjectInformation {
 export function BallotEjectScreen({
   isTestMode,
   sheetId,
+  uncountedSheetCount,
 }: Props): JSX.Element | null {
   const { electionDefinition } = useContext(AppContext);
   assert(electionDefinition);
@@ -311,6 +315,9 @@ export function BallotEjectScreen({
         <AdjudicationExplanation>
           <H2>{ejectInfo.header}</H2>
           {ejectInfo.body}
+          {uncountedSheetCount > 0 && (
+            <UncountedSheetsNotice count={uncountedSheetCount} />
+          )}
           {ejectInfo.allowBallotDuplication ? (
             <React.Fragment>
               <P>

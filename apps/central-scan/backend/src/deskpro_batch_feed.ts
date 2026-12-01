@@ -3,13 +3,16 @@ import {
   err,
   ok,
   type Result,
+  sleep,
   throwIllegalValue,
+  timeout,
 } from '@votingworks/basics';
 import {
   ControlType,
   type DaemonEvent,
   type ScannedImage,
   type ScannerClient,
+  type ScannerError,
   ScannerState,
   ScanSide,
 } from '@votingworks/deskpro-scanner';
@@ -24,6 +27,31 @@ import type {
 export const DEFAULT_BATCH_END_GRACE_MS = 1_000;
 
 type SheetResult = Result<ScannedSheetInfo | undefined, BatchScannerError>;
+
+/** A scanner command that failed, and which step of the session sent it. */
+export interface ScannerStepError {
+  readonly step: string;
+  readonly error: ScannerError;
+}
+
+export interface DeskProBatchFeedOptions {
+  readonly batchEndGraceMs: number;
+  readonly stopTimeoutMs: number;
+}
+
+/**
+ * - `idle`: before the scanner has accepted `scanStart`
+ * - `feeding`: scanning sheets
+ * - `draining`: feeder empty and scanner ready, waiting out the grace period for trailing images
+ * - `failed`: the feed has failed, but the scanner may still be moving
+ * - `done`: the feed has ended and the scanner has stopped
+ */
+type Phase = 'idle' | 'feeding' | 'draining' | 'failed' | 'done';
+
+interface SheetSides {
+  front?: EncodedImage;
+  back?: EncodedImage;
+}
 
 function scanErrorCode(controlType: number): BatchScannerErrorCode {
   switch (controlType) {
@@ -45,24 +73,31 @@ function isScanError(controlType: number): boolean {
 }
 
 /**
- * Pairs a session's images into sheets and ends the batch once the scanner has
- * scanned, emptied its feeder and gone ready again.
+ * Runs a session's scan: starts the scanner, pairs its images into sheets, and
+ * ends the feed once the scanner has scanned, emptied its feeder and gone ready
+ * again, or when asked to stop.
  */
 export class DeskProBatchFeed {
+  private readonly client: ScannerClient;
+  private readonly batchEndGraceMs: number;
+  private readonly stopTimeoutMs: number;
   private readonly sheets = deferredQueue<SheetResult>();
-  private readonly fronts = new Map<number, EncodedImage>();
-  private readonly backs = new Map<number, EncodedImage>();
-  private settled = false;
-  private scanning = false;
-  private ended = false;
+  private readonly sides = new Map<number, SheetSides>();
+  private phase: Phase = 'idle';
   private sawScanning = false;
   private feederEmpty = false;
   private ready = false;
+  private pairedSheets = 0;
+  private takenSheets = 0;
   private endTimer?: NodeJS.Timeout;
-  private readonly batchEndGraceMs: number;
 
-  constructor(client: ScannerClient, batchEndGraceMs: number) {
+  constructor(
+    client: ScannerClient,
+    { batchEndGraceMs, stopTimeoutMs }: DeskProBatchFeedOptions
+  ) {
+    this.client = client;
     this.batchEndGraceMs = batchEndGraceMs;
+    this.stopTimeoutMs = stopTimeoutMs;
     client.on('image', (image) => this.onImage(image));
     client.on('event', (event) => this.onEvent(event));
     client.on('close', (reason) =>
@@ -70,45 +105,68 @@ export class DeskProBatchFeed {
     );
   }
 
-  /** Whether the scanner may still be feeding sheets, including after a failure. */
-  isScanning(): boolean {
-    return this.scanning && !this.ended;
-  }
-
-  /** Marks the feed started, once the scanner has accepted `scanStart`. */
-  started(): void {
-    this.scanning = true;
-  }
-
-  /** Ends the feed, failing it if a sheet is missing a side. */
-  finish(): void {
-    this.ended = true;
-    const [unpaired] = [...this.fronts.keys(), ...this.backs.keys()];
-    if (unpaired !== undefined) {
-      this.fail(
-        'scan_failed',
-        `DeskPro sent only one side of sheet ${unpaired}`
-      );
-      return;
+  /** Starts the scanner feeding, or ends the feed at once if the feeder is empty. */
+  async start(): Promise<Result<void, ScannerStepError>> {
+    const status = await this.client.getStatus();
+    if (status.isErr()) {
+      return err({ step: 'getStatus', error: status.err() });
     }
-    this.settle(ok(undefined));
+    if (status.ok().feederLoaded === 0) {
+      this.finish();
+      return ok();
+    }
+    const started = await this.client.scanStart();
+    if (started.isErr()) {
+      return err({ step: 'scanStart', error: started.err() });
+    }
+    this.phase = this.phase === 'idle' ? 'feeding' : 'failed';
+    return ok();
   }
 
+  /** Resolves to the next sheet, `undefined` once the feed has ended, or the error that failed it. */
   next(): Promise<SheetResult> {
+    this.takenSheets += 1;
     return this.sheets.get();
   }
 
+  /**
+   * Stops the scanner and ends the feed, resolving to how many sheets the scanner fed that `next`
+   * hasn't returned, or an error if the scanner was feeding and wouldn't stop.
+   */
+  async stop(): Promise<Result<number, BatchScannerError>> {
+    if (this.phase === 'idle' || this.phase === 'done') {
+      return ok(this.queuedSheetCount());
+    }
+    const wasFeeding = this.phase === 'feeding';
+    const stopped = await timeout(this.stopTimeoutMs, this.client.scanStop());
+    if (wasFeeding && (stopped.type === 'timeout' || stopped.value.isErr())) {
+      this.finish();
+      return err({
+        code: 'scan_failed',
+        message: 'DeskPro did not stop feeding when asked',
+      });
+    }
+    await sleep(this.batchEndGraceMs);
+    this.finish();
+    return ok(this.queuedSheetCount());
+  }
+
+  private queuedSheetCount(): number {
+    return Math.max(0, this.pairedSheets - this.takenSheets) + this.sides.size;
+  }
+
   private onImage({ header, data }: ScannedImage): void {
-    if (this.settled) return;
+    if (this.isSettled()) return;
     // TODO: reject sheets whose header reports `doubleFeed` or a failed
     // `integrity`, once we've seen what values good sheets report.
     const image: EncodedImage = { encoded: data };
+    const sides = this.sides.get(header.seqId) ?? {};
     switch (header.scanSide) {
       case ScanSide.Front:
-        this.fronts.set(header.seqId, image);
+        sides.front = image;
         break;
       case ScanSide.Back:
-        this.backs.set(header.seqId, image);
+        sides.back = image;
         break;
       default:
         this.fail(
@@ -117,12 +175,13 @@ export class DeskProBatchFeed {
         );
         return;
     }
-    const front = this.fronts.get(header.seqId);
-    const back = this.backs.get(header.seqId);
+    const { front, back } = sides;
     if (front && back) {
-      this.fronts.delete(header.seqId);
-      this.backs.delete(header.seqId);
+      this.sides.delete(header.seqId);
+      this.pairedSheets += 1;
       this.sheets.resolve(ok({ images: [front, back] }));
+    } else {
+      this.sides.set(header.seqId, sides);
     }
   }
 
@@ -177,24 +236,50 @@ export class DeskProBatchFeed {
       default:
         return;
     }
+    if (this.isSettled()) return;
     if (this.sawScanning && this.feederEmpty && this.ready) {
-      // TODO: wait for a signal that every image has arrived (e.g.
-      // `getStatus().imagesAvailable` reaching 0) instead of a fixed grace period.
-      this.endTimer ??= setTimeout(() => this.finish(), this.batchEndGraceMs);
-    } else {
+      if (this.phase !== 'draining') {
+        this.phase = 'draining';
+        // TODO: wait for a signal that every image has arrived (e.g.
+        // `getStatus().imagesAvailable` reaching 0) instead of a fixed grace period.
+        this.endTimer = setTimeout(() => this.finish(), this.batchEndGraceMs);
+      }
+    } else if (this.phase === 'draining') {
+      this.phase = 'feeding';
       clearTimeout(this.endTimer);
-      this.endTimer = undefined;
     }
   }
 
-  private fail(code: BatchScannerErrorCode, message: string): void {
-    this.settle(err({ code, message }));
+  private isSettled(): boolean {
+    return this.phase === 'failed' || this.phase === 'done';
   }
 
-  private settle(result: SheetResult): void {
-    if (this.settled) return;
-    this.settled = true;
+  /** Ends the feed, failing it if a sheet is missing a side. */
+  private finish(): void {
+    const [unpaired] = this.sides.keys();
+    this.settle(
+      'done',
+      unpaired === undefined
+        ? ok(undefined)
+        : err({
+            code: 'scan_failed',
+            message: `DeskPro sent only one side of sheet ${unpaired}`,
+          })
+    );
+  }
+
+  private fail(code: BatchScannerErrorCode, message: string): void {
+    if (this.isSettled()) return;
+    this.settle(
+      this.phase === 'idle' ? 'done' : 'failed',
+      err({ code, message })
+    );
+  }
+
+  private settle(phase: 'failed' | 'done', result: SheetResult): void {
+    const wasSettled = this.isSettled();
+    this.phase = phase;
     clearTimeout(this.endTimer);
-    this.sheets.resolveAll(result);
+    if (!wasSettled) this.sheets.resolveAll(result);
   }
 }

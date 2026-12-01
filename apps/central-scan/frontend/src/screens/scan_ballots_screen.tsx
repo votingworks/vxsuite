@@ -10,6 +10,7 @@ import { format } from '@votingworks/utils';
 import { throwIllegalValue } from '@votingworks/basics';
 import { NavigationScreen } from '../navigation_screen.tsx';
 import { BatchSummaryStats } from '../components/batch_summary_stats.tsx';
+import { UncountedSheetsNotice } from '../components/uncounted_sheets_notice.tsx';
 import {
   discardBatch,
   getNetworkStatus,
@@ -392,6 +393,12 @@ export function ScanBallotsScreen({
                       batch={batch}
                     />
                   )}
+                  {status.pauseReason.type === 'review' &&
+                    status.pauseReason.uncountedSheetCount > 0 && (
+                      <UncountedSheetsNotice
+                        count={status.pauseReason.uncountedSheetCount}
+                      />
+                    )}
                   <ButtonStack>
                     {status.pauseReason.type === 'tray-empty' && (
                       <Button

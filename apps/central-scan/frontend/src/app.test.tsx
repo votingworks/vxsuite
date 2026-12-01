@@ -138,7 +138,12 @@ test('shows the ballot eject screen while a sheet needs review', async () => {
   apiMock.setStatus(
     mockStatus(
       {},
-      { state: 'needsReview', batchId: 'batch-id', sheetId: 'sheet-id' }
+      {
+        state: 'needsReview',
+        batchId: 'batch-id',
+        sheetId: 'sheet-id',
+        uncountedSheetCount: 0,
+      }
     )
   );
   apiMock.expectGetSheetForReview('sheet-id', {
@@ -156,7 +161,12 @@ test('shows the ballot eject screen while a sheet needs review', async () => {
   apiMock.setStatus(
     mockStatus(
       {},
-      { state: 'needsReview', batchId: 'batch-id', sheetId: 'sheet-id-2' }
+      {
+        state: 'needsReview',
+        batchId: 'batch-id',
+        sheetId: 'sheet-id-2',
+        uncountedSheetCount: 0,
+      }
     )
   );
   apiMock.expectGetSheetForReview('sheet-id-2', {
@@ -176,7 +186,11 @@ test('shows the ballot eject screen while a sheet needs review', async () => {
       {
         state: 'paused',
         batchId: 'batch-id',
-        pauseReason: { type: 'review', sheetId: 'sheet-id-2' },
+        pauseReason: {
+          type: 'review',
+          sheetId: 'sheet-id-2',
+          uncountedSheetCount: 0,
+        },
       }
     )
   );

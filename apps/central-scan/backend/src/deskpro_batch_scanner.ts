@@ -1,5 +1,12 @@
 import { readFile } from 'node:fs/promises';
-import { err, ok, type Result, sleep, timeout } from '@votingworks/basics';
+import {
+  assert,
+  err,
+  ok,
+  type Result,
+  sleep,
+  timeout,
+} from '@votingworks/basics';
 import { isDeviceAttached } from '@votingworks/backend';
 import {
   type ScannerClient,
@@ -14,6 +21,8 @@ import type {
 import {
   DEFAULT_BATCH_END_GRACE_MS,
   DeskProBatchFeed,
+  type DeskProBatchFeedOptions,
+  type ScannerStepError,
 } from './deskpro_batch_feed.ts';
 
 export const INOTEC_VENDOR_ID = 0x2bcc;
@@ -43,11 +52,6 @@ interface Session {
   readonly closed: Promise<void>;
 }
 
-interface SetupError {
-  readonly step: string;
-  readonly error: ScannerError;
-}
-
 function scanFailed(step: string, error: ScannerError): BatchScannerError {
   return {
     code: 'scan_failed',
@@ -55,13 +59,16 @@ function scanFailed(step: string, error: ScannerError): BatchScannerError {
   };
 }
 
-function startSession(client: ScannerClient, batchEndGraceMs: number): Session {
+function startSession(
+  client: ScannerClient,
+  feedOptions: DeskProBatchFeedOptions
+): Session {
   const closed = new Promise<void>((resolve) => {
     client.once('close', () => resolve());
   });
   return {
     client,
-    feed: new DeskProBatchFeed(client, batchEndGraceMs),
+    feed: new DeskProBatchFeed(client, feedOptions),
     closed,
   };
 }
@@ -144,16 +151,29 @@ export class DeskProBatchScanner implements BatchScanner {
         return opened.ok().feed.next();
       },
 
-      // TODO: stop the feed at pauses and review stops (`scanPause`, or one
-      // sheet per `scanStart`) so a resumed batch doesn't drop queued sheets.
+      stopFeeding: async () => {
+        const opened = await opening;
+        assert(opened?.isOk());
+        const session = opened.ok();
+        const stopped = await session.feed.stop();
+        if (stopped.isErr()) {
+          await killSession(session);
+        }
+        return stopped;
+      },
+
+      // TODO: stop the feed at manual pauses too, so a resumed batch doesn't
+      // drop queued sheets.
       endBatch: async () => {
         const opened = await opening;
         if (opened?.isOk()) {
           const session = opened.ok();
-          if (session.feed.isScanning()) {
-            await timeout(this.exitTimeoutMs, session.client.scanStop());
+          const stopped = await session.feed.stop();
+          if (stopped.isErr()) {
+            await killSession(session);
+          } else {
+            await endSession(session, this.exitTimeoutMs);
           }
-          await endSession(session, this.exitTimeoutMs);
         }
       },
     };
@@ -163,7 +183,10 @@ export class DeskProBatchScanner implements BatchScanner {
     const profile = await readFile(this.profilePath, 'utf8');
 
     for (let attempt = 1; ; attempt += 1) {
-      const session = startSession(this.createClient(), this.batchEndGraceMs);
+      const session = startSession(this.createClient(), {
+        batchEndGraceMs: this.batchEndGraceMs,
+        stopTimeoutMs: this.exitTimeoutMs,
+      });
       const setUpResult = await timeout(
         this.setupTimeoutMs,
         this.setUp(session.client, profile)
@@ -199,7 +222,7 @@ export class DeskProBatchScanner implements BatchScanner {
   ): Promise<Result<Session, BatchScannerError>> {
     const startResult = await timeout(
       this.setupTimeoutMs,
-      this.startScan(session)
+      session.feed.start()
     );
     if (startResult.type === 'timeout') {
       await killSession(session);
@@ -217,30 +240,10 @@ export class DeskProBatchScanner implements BatchScanner {
     return ok(session);
   }
 
-  private async startScan({
-    client,
-    feed,
-  }: Session): Promise<Result<void, SetupError>> {
-    const status = await client.getStatus();
-    if (status.isErr()) {
-      return err({ step: 'getStatus', error: status.err() });
-    }
-    if (status.ok().feederLoaded === 0) {
-      feed.finish();
-      return ok();
-    }
-    const started = await client.scanStart();
-    if (started.isErr()) {
-      return err({ step: 'scanStart', error: started.err() });
-    }
-    feed.started();
-    return ok();
-  }
-
   private async setUp(
     client: ScannerClient,
     profile: string
-  ): Promise<Result<void, SetupError>> {
+  ): Promise<Result<void, ScannerStepError>> {
     const started = await client.start();
     if (started.isErr()) {
       return err({ step: 'connect', error: started.err() });

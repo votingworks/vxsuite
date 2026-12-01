@@ -92,9 +92,12 @@ test('says the sheet is unreadable if it is', async () => {
     })
   );
 
-  renderInAppContext(<BallotEjectScreen isTestMode sheetId={SHEET_ID} />, {
-    apiMock,
-  });
+  renderInAppContext(
+    <BallotEjectScreen isTestMode sheetId={SHEET_ID} uncountedSheetCount={0} />,
+    {
+      apiMock,
+    }
+  );
 
   await screen.findByText('Unreadable');
   screen.getByText(
@@ -110,6 +113,39 @@ test('says the sheet is unreadable if it is', async () => {
   apiMock.expectRejectSheet();
   await userEvent.click(screen.getByText('Confirm Ballot Removed'));
 });
+
+test.each([
+  [
+    1,
+    'The sheet scanned after the ballot that needed review was not counted. Move it from the top of the output tray to the input tray.',
+  ],
+  [
+    4,
+    'The 4 sheets scanned after the ballot that needed review were not counted. Move them from the top of the output tray to the input tray.',
+  ],
+])(
+  'says how many sheets scanned after the ballot were not counted (%d)',
+  async (uncountedSheetCount, notice) => {
+    apiMock.expectGetSheetForReview(
+      SHEET_ID,
+      buildSheetForReview({
+        type: 'InvalidSheet',
+        reason: { type: 'unknown' },
+      })
+    );
+
+    renderInAppContext(
+      <BallotEjectScreen
+        isTestMode
+        sheetId={SHEET_ID}
+        uncountedSheetCount={uncountedSheetCount}
+      />,
+      { apiMock }
+    );
+
+    await screen.findByText(notice);
+  }
+);
 
 test('says the ballot sheet is overvoted if it is', async () => {
   apiMock.expectGetSheetForReview(
@@ -127,9 +163,12 @@ test('says the ballot sheet is overvoted if it is', async () => {
     })
   );
 
-  renderInAppContext(<BallotEjectScreen isTestMode sheetId={SHEET_ID} />, {
-    apiMock,
-  });
+  renderInAppContext(
+    <BallotEjectScreen isTestMode sheetId={SHEET_ID} uncountedSheetCount={0} />,
+    {
+      apiMock,
+    }
+  );
 
   await screen.findByText('Overvote');
   screen.getByText(
@@ -165,9 +204,12 @@ test('renders both ballot images with highlights on overvoted contests', async (
     )
   );
 
-  renderInAppContext(<BallotEjectScreen isTestMode sheetId={SHEET_ID} />, {
-    apiMock,
-  });
+  renderInAppContext(
+    <BallotEjectScreen isTestMode sheetId={SHEET_ID} uncountedSheetCount={0} />,
+    {
+      apiMock,
+    }
+  );
 
   await screen.findByText('Overvote');
 
@@ -210,9 +252,12 @@ test('says the ballot sheet is undervoted if it is', async () => {
     )
   );
 
-  renderInAppContext(<BallotEjectScreen isTestMode sheetId={SHEET_ID} />, {
-    apiMock,
-  });
+  renderInAppContext(
+    <BallotEjectScreen isTestMode sheetId={SHEET_ID} uncountedSheetCount={0} />,
+    {
+      apiMock,
+    }
+  );
 
   await screen.findByText('Undervote');
   screen.getByText(
@@ -253,9 +298,12 @@ test('says the ballot sheet is blank if it is', async () => {
     )
   );
 
-  renderInAppContext(<BallotEjectScreen isTestMode sheetId={SHEET_ID} />, {
-    apiMock,
-  });
+  renderInAppContext(
+    <BallotEjectScreen isTestMode sheetId={SHEET_ID} uncountedSheetCount={0} />,
+    {
+      apiMock,
+    }
+  );
 
   await screen.findByText('Blank Ballot');
   screen.getByText(
@@ -300,9 +348,12 @@ test('says the ballot sheet has a marginal mark if it does', async () => {
     )
   );
 
-  renderInAppContext(<BallotEjectScreen isTestMode sheetId={SHEET_ID} />, {
-    apiMock,
-  });
+  renderInAppContext(
+    <BallotEjectScreen isTestMode sheetId={SHEET_ID} uncountedSheetCount={0} />,
+    {
+      apiMock,
+    }
+  );
 
   await screen.findByText('Marginal Mark');
   screen.getByText(
@@ -347,9 +398,12 @@ test('reports an undervote ahead of a marginal mark', async () => {
     )
   );
 
-  renderInAppContext(<BallotEjectScreen isTestMode sheetId={SHEET_ID} />, {
-    apiMock,
-  });
+  renderInAppContext(
+    <BallotEjectScreen isTestMode sheetId={SHEET_ID} uncountedSheetCount={0} />,
+    {
+      apiMock,
+    }
+  );
 
   await screen.findByText('Undervote');
   expect(screen.queryByText('Marginal Mark')).not.toBeInTheDocument();
@@ -367,9 +421,12 @@ test('says the ballot sheet has crossover voting if it does', async () => {
     })
   );
 
-  renderInAppContext(<BallotEjectScreen isTestMode sheetId={SHEET_ID} />, {
-    apiMock,
-  });
+  renderInAppContext(
+    <BallotEjectScreen isTestMode sheetId={SHEET_ID} uncountedSheetCount={0} />,
+    {
+      apiMock,
+    }
+  );
 
   await screen.findByText('Crossover Voting');
   screen.getByText(
@@ -395,9 +452,12 @@ test('calls out official ballot sheets in test mode', async () => {
     })
   );
 
-  renderInAppContext(<BallotEjectScreen isTestMode sheetId={SHEET_ID} />, {
-    apiMock,
-  });
+  renderInAppContext(
+    <BallotEjectScreen isTestMode sheetId={SHEET_ID} uncountedSheetCount={0} />,
+    {
+      apiMock,
+    }
+  );
 
   await screen.findByText('Official Ballot');
   screen.getByText(
@@ -422,7 +482,11 @@ test('calls out test ballot sheets in live mode', async () => {
   );
 
   renderInAppContext(
-    <BallotEjectScreen isTestMode={false} sheetId={SHEET_ID} />,
+    <BallotEjectScreen
+      isTestMode={false}
+      sheetId={SHEET_ID}
+      uncountedSheetCount={0}
+    />,
     { apiMock }
   );
 
@@ -452,7 +516,11 @@ test('shows invalid election screen when appropriate', async () => {
   );
 
   renderInAppContext(
-    <BallotEjectScreen isTestMode={false} sheetId={SHEET_ID} />,
+    <BallotEjectScreen
+      isTestMode={false}
+      sheetId={SHEET_ID}
+      uncountedSheetCount={0}
+    />,
     { apiMock }
   );
 
@@ -492,9 +560,12 @@ test('does not allow tabulating the overvote if disallowCastingOvervotes is set'
     })
   );
 
-  renderInAppContext(<BallotEjectScreen isTestMode sheetId={SHEET_ID} />, {
-    apiMock,
-  });
+  renderInAppContext(
+    <BallotEjectScreen isTestMode sheetId={SHEET_ID} uncountedSheetCount={0} />,
+    {
+      apiMock,
+    }
+  );
 
   await screen.findByText('Overvote');
   screen.getByText(
@@ -516,9 +587,12 @@ test('says the scanner needs cleaning if a streak is detected', async () => {
     })
   );
 
-  renderInAppContext(<BallotEjectScreen isTestMode sheetId={SHEET_ID} />, {
-    apiMock,
-  });
+  renderInAppContext(
+    <BallotEjectScreen isTestMode sheetId={SHEET_ID} uncountedSheetCount={0} />,
+    {
+      apiMock,
+    }
+  );
 
   await screen.findByText('Streak Detected');
   screen.getByText(
@@ -542,9 +616,12 @@ test('falls through to "Unreadable" for an UnreadablePage with an unrecognized r
     })
   );
 
-  renderInAppContext(<BallotEjectScreen isTestMode sheetId={SHEET_ID} />, {
-    apiMock,
-  });
+  renderInAppContext(
+    <BallotEjectScreen isTestMode sheetId={SHEET_ID} uncountedSheetCount={0} />,
+    {
+      apiMock,
+    }
+  );
 
   await screen.findByText('Unreadable');
   screen.getByText(
@@ -567,9 +644,12 @@ test('ballot with invalid scale', async () => {
     })
   );
 
-  renderInAppContext(<BallotEjectScreen isTestMode sheetId={SHEET_ID} />, {
-    apiMock,
-  });
+  renderInAppContext(
+    <BallotEjectScreen isTestMode sheetId={SHEET_ID} uncountedSheetCount={0} />,
+    {
+      apiMock,
+    }
+  );
 
   await screen.findByText('Invalid Scale');
   screen.getByText('The last scanned ballot was printed at an invalid scale.');
@@ -591,9 +671,12 @@ test('ballot from a precinct not in the selected polling place', async () => {
     })
   );
 
-  renderInAppContext(<BallotEjectScreen isTestMode sheetId={SHEET_ID} />, {
-    apiMock,
-  });
+  renderInAppContext(
+    <BallotEjectScreen isTestMode sheetId={SHEET_ID} uncountedSheetCount={0} />,
+    {
+      apiMock,
+    }
+  );
 
   await screen.findByText('Wrong Precinct');
   screen.getByText(
@@ -614,9 +697,12 @@ test('disables the buttons while a sheet action is in progress', async () => {
     })
   );
 
-  renderInAppContext(<BallotEjectScreen isTestMode sheetId={SHEET_ID} />, {
-    apiMock,
-  });
+  renderInAppContext(
+    <BallotEjectScreen isTestMode sheetId={SHEET_ID} uncountedSheetCount={0} />,
+    {
+      apiMock,
+    }
+  );
 
   await screen.findByText('Blank Ballot');
   const rejectButton = screen.getButton('Confirm Ballot Removed');
