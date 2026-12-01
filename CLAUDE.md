@@ -252,6 +252,14 @@ current, so later builds never repair it (fixed in 7.1 by
 [microsoft/typescript-go#4665](https://github.com/microsoft/typescript-go/pull/4665)).
 Starting clean also drops outputs of deleted source files.
 
+**Concurrent runs:** don't run turbo commands concurrently in one checkout. A
+`build:self` cache miss starts with `rm -rf build`, so another run's tasks
+compiling against that package fail (e.g.
+`TS2307: Cannot find module '@votingworks/logging'`). The same applies to a
+running `pnpm start` or watch-mode `pnpm test` while a shared library rebuilds.
+For parallel work, use separate git worktrees: each has its own `build/` outputs
+and they still share the turbo cache.
+
 **Cross-worktree cache:** Turbo automatically shares its local cache across git
 worktrees of this repo (stored in the main checkout's `.turbo/cache`, i.e.
 `$(git rev-parse --git-common-dir)/../.turbo/cache`; a linked worktree's own

@@ -141,6 +141,18 @@ pnpm --filter @votingworks/<pkg> run clean:self   # rm -rf build
 `rm -rf build` is also safe on its own — the incremental `tsc` build-info lives
 inside `build/`, so deleting the directory fully resets the package.
 
+### "Cannot find module" while another command is running
+
+Turbo doesn't coordinate separate invocations in the same checkout. When a
+shared library's `build:self` misses the cache, it starts with `rm -rf build`,
+so a second command running at the same time (another `pnpm lint`,
+`pnpm type-check`, `pnpm test:run`, or a `pnpm start` watcher rebuilding on
+save) can fail with errors like
+`TS2307: Cannot find module '@votingworks/logging'`. Re-run the failed command
+on its own. To work on several things in parallel, use a separate git worktree
+for each: worktrees have their own `build/` outputs and still share the turbo
+cache.
+
 ### A cache hit looks wrong
 
 A cache hit is a result you didn't recompute. If turbo restores something that
