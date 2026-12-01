@@ -9,7 +9,6 @@ import {
   BallotViewer,
 } from '@votingworks/election-definition-ui';
 import type { BallotStyleId, ElectionId, PrecinctId } from '@votingworks/types';
-import { NavigationScreen } from '../components/navigation_screen.tsx';
 import { PrintButton } from '../components/print_button.tsx';
 import { SaveBackendFileModal } from '../components/save_backend_file_modal.tsx';
 import { routerPaths } from '../router_paths.ts';
@@ -19,7 +18,7 @@ import {
   printBallotPreviewPdf,
   saveBallotPreviewPdf,
 } from '../api.ts';
-import { getNavItems } from './nav_items.ts';
+import { ElectionDefinitionNavigationScreen } from './election_definition_navigation_screen.tsx';
 
 const BallotStylesPanel = styled.div`
   max-width: 40rem;
@@ -114,10 +113,9 @@ function ProofBallotsTabs({
   const isLocked = !!electionPackage && electionPackage.status !== 'failed';
 
   return (
-    <NavigationScreen
+    <ElectionDefinitionNavigationScreen
+      electionId={electionId}
       title="Proof Ballots"
-      navItems={getNavItems(electionId)}
-      backRouterPath={routerPaths.election}
     >
       <RouterTabBar
         tabs={[
@@ -155,7 +153,7 @@ function ProofBallotsTabs({
         </Route>
         <Redirect to={routerPaths.proofBallotsBallotStyles(electionId)} />
       </Switch>
-    </NavigationScreen>
+    </ElectionDefinitionNavigationScreen>
   );
 }
 

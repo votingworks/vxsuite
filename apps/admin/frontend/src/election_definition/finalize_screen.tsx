@@ -22,10 +22,9 @@ import {
   getElectionPackageRenderingStatus,
   saveElectionPackageBallots,
 } from '../api.ts';
-import { NavigationScreen } from '../components/navigation_screen.tsx';
 import { SaveBackendFileModal } from '../components/save_backend_file_modal.tsx';
 import { routerPaths } from '../router_paths.ts';
-import { getNavItems } from './nav_items.ts';
+import { ElectionDefinitionNavigationScreen } from './election_definition_navigation_screen.tsx';
 
 const Content = styled.div`
   display: flex;
@@ -346,10 +345,9 @@ function FinalizeElection({
   }
 
   return (
-    <NavigationScreen
+    <ElectionDefinitionNavigationScreen
+      electionId={electionId}
       title="Finalize"
-      navItems={getNavItems(electionId)}
-      backRouterPath={routerPaths.election}
     >
       <Content>
         <FinalizeContent
@@ -357,7 +355,7 @@ function FinalizeElection({
           electionPackage={getElectionPackageQuery.data}
         />
       </Content>
-    </NavigationScreen>
+    </ElectionDefinitionNavigationScreen>
   );
 }
 
