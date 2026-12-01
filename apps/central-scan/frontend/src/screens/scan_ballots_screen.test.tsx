@@ -166,7 +166,13 @@ test('paused manually: Continue or Discard', () => {
 });
 
 test('paused after a ballot needed review: Continue or Discard', () => {
-  renderScreen({ status: pausedStatus({ type: 'review', sheetId: 's' }) });
+  renderScreen({
+    status: pausedStatus({
+      type: 'review',
+      sheetId: 's',
+      uncountedSheetCount: 0,
+    }),
+  });
   screen.getByText('Paused');
   screen.getByText('A ballot required review');
   expect(

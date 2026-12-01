@@ -10,6 +10,7 @@ import {
   BallotImage,
   type BallotImageHighlight,
   Button,
+  Callout,
   H1,
   H2,
   H6,
@@ -18,6 +19,7 @@ import {
   P,
   Screen,
 } from '@votingworks/ui';
+import { format } from '@votingworks/utils';
 import React, { useContext } from 'react';
 import styled from 'styled-components';
 import { AppContext } from '../contexts/app_context.ts';
@@ -39,6 +41,7 @@ const AdjudicationHeader = styled(Header)`
 const AdjudicationExplanation = styled.div`
   padding: 1rem;
   flex: 1;
+  overflow-y: auto;
 
   button {
     white-space: nowrap;
@@ -56,6 +59,7 @@ const BallotImagesContainer = styled.div`
 interface Props {
   isTestMode: boolean;
   sheetId: Id;
+  uncountedSheetCount: number;
 }
 
 interface EjectInformation {
@@ -65,9 +69,20 @@ interface EjectInformation {
   highlightedContestIds?: Set<ContestId>;
 }
 
+function UncountedSheetsNotice({ count }: { count: number }): JSX.Element {
+  return (
+    <Callout icon="Warning" color="warning">
+      {count === 1
+        ? 'The sheet scanned after this ballot was not counted. Move it from the top of the output tray to the input tray.'
+        : `The ${format.count(count)} sheets scanned after this ballot were not counted. Move them from the top of the output tray to the input tray.`}
+    </Callout>
+  );
+}
+
 export function BallotEjectScreen({
   isTestMode,
   sheetId,
+  uncountedSheetCount,
 }: Props): JSX.Element | null {
   const { electionDefinition } = useContext(AppContext);
   assert(electionDefinition);
@@ -311,6 +326,9 @@ export function BallotEjectScreen({
         <AdjudicationExplanation>
           <H2>{ejectInfo.header}</H2>
           {ejectInfo.body}
+          {uncountedSheetCount > 0 && (
+            <UncountedSheetsNotice count={uncountedSheetCount} />
+          )}
           {ejectInfo.allowBallotDuplication ? (
             <React.Fragment>
               <P>

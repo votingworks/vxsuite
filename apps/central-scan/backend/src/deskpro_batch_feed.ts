@@ -58,6 +58,8 @@ export class DeskProBatchFeed {
   private sawScanning = false;
   private feederEmpty = false;
   private ready = false;
+  private pairedSheets = 0;
+  private takenSheets = 0;
   private endTimer?: NodeJS.Timeout;
   private readonly batchEndGraceMs: number;
 
@@ -95,7 +97,13 @@ export class DeskProBatchFeed {
   }
 
   next(): Promise<SheetResult> {
+    this.takenSheets += 1;
     return this.sheets.get();
+  }
+
+  /** How many sheets are paired and waiting for `next`. */
+  queuedSheetCount(): number {
+    return Math.max(0, this.pairedSheets - this.takenSheets);
   }
 
   private onImage({ header, data }: ScannedImage): void {
@@ -122,6 +130,7 @@ export class DeskProBatchFeed {
     if (front && back) {
       this.fronts.delete(header.seqId);
       this.backs.delete(header.seqId);
+      this.pairedSheets += 1;
       this.sheets.resolve(ok({ images: [front, back] }));
     }
   }

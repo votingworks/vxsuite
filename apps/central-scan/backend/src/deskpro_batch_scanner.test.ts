@@ -623,6 +623,42 @@ test('stops the scan when the batch ends while the scanner is feeding', async ()
   await ended;
 });
 
+test('stopping the feed stops the scanner and counts the sheets not yet returned', async () => {
+  const { batch, daemon, firstSheet } = await startFeeding({
+    batchEndGraceMs: 0,
+  });
+  daemon.sendSheet(1);
+  expect(await firstSheet).toEqual(sheetImages(1));
+  daemon.sendSheet(2);
+
+  const stopped = batch.stopFeeding?.();
+  await daemon.expectCommand({ kind: 'scanStop' });
+  daemon.sendSheet(3);
+  daemon.respondOk();
+  expect(await stopped).toEqual(2);
+
+  await expectEndWithoutStopping(batch, daemon);
+});
+
+test('stopping the feed once the scanner has finished only counts the sheets not yet returned', async () => {
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+  onTestFinished(() => {
+    vi.useRealTimers();
+  });
+  const { batch, daemon, firstSheet } = await startFeeding({
+    batchEndGraceMs: 1_000,
+  });
+  daemon.sendSheet(1);
+  daemon.sendSheet(2);
+  daemon.sendBatchEnd();
+  expect(await firstSheet).toEqual(sheetImages(1));
+  await vi.advanceTimersByTimeAsync(1_000);
+
+  expect(await batch.stopFeeding?.()).toEqual(1);
+
+  await expectEndWithoutStopping(batch, daemon);
+});
+
 test.each<[string, number, BatchScannerError['code']]>([
   ['an interlock', ControlType.ScanErrorInterlock, 'cover_open'],
   ['a jam', ControlType.ScanErrorPaperJam, 'jammed'],

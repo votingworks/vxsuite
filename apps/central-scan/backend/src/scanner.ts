@@ -495,15 +495,41 @@ function buildMachine({
               actions: incrementLifetimeSheetCountAction,
             },
             {
-              target: 'sheetNeedsReview',
+              target: 'stoppingForReview',
               actions: assign({
                 pauseReason: (
                   _context,
                   event: DoneEvent<typeof interpretAndSaveSheet>
-                ) => ({ type: 'review', sheetId: event.data.sheetId }),
+                ) => ({
+                  type: 'review',
+                  sheetId: event.data.sheetId,
+                  uncountedSheetCount: 0,
+                }),
               }),
             },
           ],
+          onError: catchError,
+        },
+      },
+
+      stoppingForReview: {
+        invoke: {
+          src: async (context) =>
+            (await assertDefined(
+              context.batchContext
+            ).control.stopFeeding?.()) ?? 0,
+          onDone: {
+            target: 'sheetNeedsReview',
+            actions: assign({
+              pauseReason: (context, event: DoneInvokeEvent<number>) => {
+                assert(context.pauseReason?.type === 'review');
+                return {
+                  ...context.pauseReason,
+                  uncountedSheetCount: event.data,
+                };
+              },
+            }),
+          },
           onError: catchError,
         },
       },
@@ -711,9 +737,12 @@ export function createBatchScannerStateMachine({
         return { state: 'idle' };
       }
       if (
-        ['startingBatch', 'scanningSheet', 'interpretingSheet'].some(
-          (scanningState) => state.matches(scanningState)
-        )
+        [
+          'startingBatch',
+          'scanningSheet',
+          'interpretingSheet',
+          'stoppingForReview',
+        ].some((scanningState) => state.matches(scanningState))
       ) {
         return { state: 'scanning', batchId: assertDefined(batchId) };
       }
@@ -723,6 +752,7 @@ export function createBatchScannerStateMachine({
           state: 'needsReview',
           batchId: assertDefined(batchId),
           sheetId: pauseReason.sheetId,
+          uncountedSheetCount: pauseReason.uncountedSheetCount,
         };
       }
       if (state.matches('paused')) {
@@ -756,7 +786,8 @@ export function createBatchScannerStateMachine({
           !(
             state.matches('startingBatch') ||
             state.matches('scanningSheet') ||
-            state.matches('interpretingSheet')
+            state.matches('interpretingSheet') ||
+            state.matches('stoppingForReview')
           )
       );
     },

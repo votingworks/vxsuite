@@ -7,7 +7,7 @@ export interface MachineConfig {
 }
 export type BatchPauseReason =
   | { type: 'tray-empty' }
-  | { type: 'review'; sheetId: Id }
+  | { type: 'review'; sheetId: Id; uncountedSheetCount: number }
   | { type: 'manual' };
 
 export type BatchErrorReason =
@@ -17,7 +17,12 @@ export type BatchErrorReason =
 export type BatchScannerMachineStatus =
   | { state: 'idle' }
   | { state: 'scanning'; batchId: Id }
-  | { state: 'needsReview'; batchId: Id; sheetId: Id }
+  | {
+      state: 'needsReview';
+      batchId: Id;
+      sheetId: Id;
+      uncountedSheetCount: number;
+    }
   | { state: 'paused'; batchId: Id; pauseReason: BatchPauseReason }
   | { state: 'error'; batchId: Id; errorReason: BatchErrorReason };
 

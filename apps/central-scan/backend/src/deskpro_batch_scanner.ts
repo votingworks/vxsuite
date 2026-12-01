@@ -1,5 +1,12 @@
 import { readFile } from 'node:fs/promises';
-import { err, ok, type Result, sleep, timeout } from '@votingworks/basics';
+import {
+  assert,
+  err,
+  ok,
+  type Result,
+  sleep,
+  timeout,
+} from '@votingworks/basics';
 import { isDeviceAttached } from '@votingworks/backend';
 import {
   type ScannerClient,
@@ -144,8 +151,20 @@ export class DeskProBatchScanner implements BatchScanner {
         return opened.ok().feed.next();
       },
 
-      // TODO: stop the feed at pauses and review stops (`scanPause`, or one
-      // sheet per `scanStart`) so a resumed batch doesn't drop queued sheets.
+      stopFeeding: async () => {
+        const opened = await opening;
+        assert(opened?.isOk());
+        const { client, feed } = opened.ok();
+        if (feed.isScanning()) {
+          await timeout(this.exitTimeoutMs, client.scanStop());
+          await sleep(this.batchEndGraceMs);
+          feed.finish();
+        }
+        return feed.queuedSheetCount();
+      },
+
+      // TODO: stop the feed at manual pauses too, so a resumed batch doesn't
+      // drop queued sheets.
       endBatch: async () => {
         const opened = await opening;
         if (opened?.isOk()) {

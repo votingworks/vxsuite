@@ -110,7 +110,12 @@ test('poll worker can adjudicate a sheet that needs review', async () => {
   apiMock.setStatus(
     mockStatus(
       {},
-      { state: 'needsReview', batchId: 'batch-id', sheetId: 'sheet-id' }
+      {
+        state: 'needsReview',
+        batchId: 'batch-id',
+        sheetId: 'sheet-id',
+        uncountedSheetCount: 0,
+      }
     )
   );
   apiMock.expectGetSheetForReview('sheet-id', {
@@ -136,7 +141,11 @@ test('poll worker can adjudicate a sheet that needs review', async () => {
       {
         state: 'paused',
         batchId: 'batch-id',
-        pauseReason: { type: 'review', sheetId: 'sheet-id' },
+        pauseReason: {
+          type: 'review',
+          sheetId: 'sheet-id',
+          uncountedSheetCount: 0,
+        },
       }
     )
   );
