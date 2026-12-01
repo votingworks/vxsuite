@@ -13,7 +13,6 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
   # Runtime deps:
   ca-certificates \
   ghostscript \
-  libpcsclite1 \
   unzip \
   zip \
   # Node/PNPM:

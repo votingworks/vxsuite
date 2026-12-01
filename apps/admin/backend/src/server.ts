@@ -7,10 +7,10 @@ import {
 } from '@votingworks/logging';
 import {
   DippedSmartCardAuth,
-  JavaCard,
   manageOpensslConfig,
   MockFileCard,
 } from '@votingworks/auth';
+import { JavaCard } from '@votingworks/auth/java-card';
 import type { Server } from 'node:http';
 import {
   BooleanEnvironmentVariableName,
@@ -27,7 +27,11 @@ import {
   type Printer,
   detectPrinter,
 } from '@votingworks/printing';
-import { detectDevices, startCpuMetricsLogging } from '@votingworks/backend';
+import {
+  detectDevices,
+  getNodeEnv,
+  startCpuMetricsLogging,
+} from '@votingworks/backend';
 import { useDevDockRouter } from '@votingworks/dev-dock-backend';
 import { assert, assertDefined, throwIllegalValue } from '@votingworks/basics';
 import { PEER_PORT, PORT } from './globals.ts';
@@ -62,7 +66,8 @@ function createAuth(baseLogger: BaseLogger): DippedSmartCardAuth {
     card:
       // @coverage-defer
       isFeatureFlagEnabled(BooleanEnvironmentVariableName.USE_MOCK_CARDS) ||
-      isIntegrationTest()
+      isIntegrationTest() ||
+      getNodeEnv() === 'test'
         ? new MockFileCard()
         : new JavaCard(),
     config: {
