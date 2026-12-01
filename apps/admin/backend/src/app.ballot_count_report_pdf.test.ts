@@ -16,10 +16,14 @@ import {
 import { assert, err } from '@votingworks/basics';
 import { LogEventId } from '@votingworks/logging';
 import type { Client } from '@votingworks/grout';
-import type { BallotStyleGroupId } from '@votingworks/types';
+import {
+  type BallotStyleGroupId,
+  DEFAULT_SYSTEM_SETTINGS,
+} from '@votingworks/types';
 import {
   attachUsbDrive,
   buildTestEnvironment,
+  countCertificationSignaturesInLastPrint,
   configureMachine,
   devsdb,
   mockElectionManagerAuth,
@@ -394,3 +398,32 @@ test('ballot count report logging', async () => {
     }
   );
 });
+
+test.each([
+  { includeSignatureLinesOnVxAdminReports: false, expectedCount: 0 },
+  { includeSignatureLinesOnVxAdminReports: true, expectedCount: 1 },
+])(
+  'ballot count report signature lines when setting is $includeSignatureLinesOnVxAdminReports',
+  async ({ includeSignatureLinesOnVxAdminReports, expectedCount }) => {
+    const electionDefinition =
+      electionTwoPartyPrimaryFixtures.readElectionDefinition();
+    const { apiClient, auth, mockPrinterHandler } = buildTestEnvironment();
+    await configureMachine(apiClient, auth, electionDefinition, {
+      systemSettings: {
+        ...DEFAULT_SYSTEM_SETTINGS,
+        includeSignatureLinesOnVxAdminReports,
+      },
+    });
+    mockElectionManagerAuth(auth, electionDefinition.election);
+    mockPrinterHandler.connectPrinter(HP_4001_PRINTER_CONFIG);
+
+    await apiClient.printBallotCountReport({
+      filter: {},
+      groupBy: {},
+      includeSheetCounts: false,
+    });
+    expect(
+      await countCertificationSignaturesInLastPrint(mockPrinterHandler)
+    ).toEqual(expectedCount);
+  }
+);

@@ -40,6 +40,7 @@ function buildWriteInAdjudicationReport({
     generatedAtTime: new Date(getCurrentTime()),
     electionWriteInSummary,
     showZeroTallyCandidates: systemSettings.areWriteInCandidatesQualified,
+    includeSignatureLines: systemSettings.includeSignatureLinesOnVxAdminReports,
   });
 }
 

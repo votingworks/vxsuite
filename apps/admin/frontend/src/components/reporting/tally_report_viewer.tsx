@@ -50,14 +50,9 @@ export function TallyReportViewer({
   const exportCdfReportMutation = exportCdfElectionResultsReport.useMutation();
 
   const isFullElectionReport = isFilterEmpty(filter) && isGroupByEmpty(groupBy);
-  const includeSignatureLines = isFullElectionReport;
 
   const previewQuery = getTallyReportPreview.useQuery(
-    {
-      filter,
-      groupBy,
-      includeSignatureLines,
-    },
+    { filter, groupBy },
     { enabled: !disabled && autoGenerateReport }
   );
 
@@ -87,13 +82,7 @@ export function TallyReportViewer({
         <ExportActions>
           <PrintButton
             disabled={disableActionButtons || disablePdfExport}
-            print={() =>
-              printReportMutation.mutateAsync({
-                filter,
-                groupBy,
-                includeSignatureLines,
-              })
-            }
+            print={() => printReportMutation.mutateAsync({ filter, groupBy })}
             variant={autoGenerateReport ? 'primary' : undefined}
           >
             Print Report
@@ -101,11 +90,7 @@ export function TallyReportViewer({
           <ExportFileButton
             buttonText="Export Report PDF"
             exportMutation={exportReportPdfMutation}
-            exportParameters={{
-              filter,
-              groupBy,
-              includeSignatureLines,
-            }}
+            exportParameters={{ filter, groupBy }}
             generateFilename={(sharedFilenameProps) =>
               generateTallyReportPdfFilename({
                 filter,

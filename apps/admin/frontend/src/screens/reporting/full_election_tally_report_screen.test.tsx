@@ -31,7 +31,6 @@ test('displays report', async () => {
     reportSpec: {
       filter: {},
       groupBy: {},
-      includeSignatureLines: true,
     },
     pdfContent: 'Full Election Tally Report Mock Preview',
   });

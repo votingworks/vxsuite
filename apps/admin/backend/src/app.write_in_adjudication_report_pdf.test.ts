@@ -12,9 +12,11 @@ import {
 import { HP_4001_PRINTER_CONFIG, renderToPdf } from '@votingworks/printing';
 import { assert, assertDefined, err, ok } from '@votingworks/basics';
 import { LogEventId } from '@votingworks/logging';
+import { DEFAULT_SYSTEM_SETTINGS } from '@votingworks/types';
 import {
   attachUsbDrive,
   buildTestEnvironment,
+  countCertificationSignaturesInLastPrint,
   configureMachine,
   devsdb,
   mockElectionManagerAuth,
@@ -388,3 +390,28 @@ test('combined ballot primary: crossover ballots write-ins on partisan contests 
     isWriteIn: true,
   });
 });
+
+test.each([
+  { includeSignatureLinesOnVxAdminReports: false, expectedCount: 0 },
+  { includeSignatureLinesOnVxAdminReports: true, expectedCount: 1 },
+])(
+  'write-in adjudication report signature lines when setting is $includeSignatureLinesOnVxAdminReports',
+  async ({ includeSignatureLinesOnVxAdminReports, expectedCount }) => {
+    const electionDefinition =
+      electionGridLayoutNewHampshireTestBallotFixtures.readElectionDefinition();
+    const { apiClient, auth, mockPrinterHandler } = buildTestEnvironment();
+    await configureMachine(apiClient, auth, electionDefinition, {
+      systemSettings: {
+        ...DEFAULT_SYSTEM_SETTINGS,
+        includeSignatureLinesOnVxAdminReports,
+      },
+    });
+    mockElectionManagerAuth(auth, electionDefinition.election);
+    mockPrinterHandler.connectPrinter(HP_4001_PRINTER_CONFIG);
+
+    await apiClient.printWriteInAdjudicationReport();
+    expect(
+      await countCertificationSignaturesInLastPrint(mockPrinterHandler)
+    ).toEqual(expectedCount);
+  }
+);

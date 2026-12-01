@@ -20,6 +20,7 @@ import { zipFile } from '@votingworks/test-utils';
 import {
   attachUsbDrive,
   buildTestEnvironment,
+  countCertificationSignaturesInLastPrint,
   configureMachine,
   devsdb,
   mockElectionManagerAuth,
@@ -296,3 +297,32 @@ test('voter turnout report with split precinct registered voter counts', async (
     registeredVoterCounts
   );
 });
+
+test.each([
+  { includeSignatureLinesOnVxAdminReports: false, expectedCount: 0 },
+  { includeSignatureLinesOnVxAdminReports: true, expectedCount: 1 },
+])(
+  'voter turnout report signature lines when setting is $includeSignatureLinesOnVxAdminReports',
+  async ({ includeSignatureLinesOnVxAdminReports, expectedCount }) => {
+    const electionDefinition =
+      electionTwoPartyPrimaryFixtures.readElectionDefinition();
+    const { apiClient, auth, mockPrinterHandler } = buildTestEnvironment();
+    await configureMachine(apiClient, auth, electionDefinition, {
+      registeredVoterCounts: {
+        'precinct-1': { total: 500 },
+        'precinct-2': { total: 400 },
+      },
+      systemSettings: {
+        ...DEFAULT_SYSTEM_SETTINGS,
+        includeSignatureLinesOnVxAdminReports,
+      },
+    });
+    mockElectionManagerAuth(auth, electionDefinition.election);
+    mockPrinterHandler.connectPrinter(HP_4001_PRINTER_CONFIG);
+
+    await apiClient.printVoterTurnoutReport();
+    expect(
+      await countCertificationSignaturesInLastPrint(mockPrinterHandler)
+    ).toEqual(expectedCount);
+  }
+);

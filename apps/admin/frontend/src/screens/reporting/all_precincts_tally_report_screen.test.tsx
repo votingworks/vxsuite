@@ -30,7 +30,6 @@ test('displays report', async () => {
     reportSpec: {
       filter: {},
       groupBy: { groupByPrecinct: true },
-      includeSignatureLines: false,
     },
     pdfContent: 'All Precincts Tally Report Mock Preview',
   });

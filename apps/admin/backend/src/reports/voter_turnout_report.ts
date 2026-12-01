@@ -30,6 +30,8 @@ function buildVoterTurnoutReport({
     electionRecord;
   const isTest = store.getCurrentCvrFileModeForElection(electionId) === 'test';
   const registeredVoterCounts = store.getRegisteredVoterCounts(electionId);
+  const { includeSignatureLinesOnVxAdminReports } =
+    store.getSystemSettings(electionId);
   assert(
     registeredVoterCounts !== undefined,
     'Voter turnout report requires registered voter counts'
@@ -43,6 +45,7 @@ function buildVoterTurnoutReport({
     cardCountsList,
     registeredVoterCounts,
     generatedAtTime: new Date(getCurrentTime()),
+    includeSignatureLines: includeSignatureLinesOnVxAdminReports,
   });
 }
 

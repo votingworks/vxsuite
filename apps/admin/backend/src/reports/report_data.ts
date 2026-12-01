@@ -36,7 +36,7 @@ export function convertFrontendFilter(
 /** Tabulates tally report results for the current election. */
 export async function getTallyReportResults(
   store: Store,
-  input: Pick<TallyReportSpec, 'filter' | 'groupBy'>
+  input: TallyReportSpec
 ): Promise<Tabulation.GroupList<Admin.TallyReportResults>> {
   const { electionId } = loadCurrentElection(store);
   return tabulateTallyReportResults({
