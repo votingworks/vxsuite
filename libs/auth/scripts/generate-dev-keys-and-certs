@@ -1,5 +1,5 @@
 #!/usr/bin/env node
 
-import { main } from '../build/scripts/generate_dev_keys_and_certs.js';
+import { main } from '../src/scripts/generate_dev_keys_and_certs.ts';
 
 main(process.argv.slice(2));

@@ -1,7 +1,6 @@
 #!/usr/bin/env node
 
-// Runs the compiled output; run `pnpm build:self` first.
-import { main } from '../build/cli/generate-voters/index.js';
+import { main } from '../src/cli/generate-voters/index.ts';
 
 process.exitCode = main(process.argv, {
   stdin: process.stdin,

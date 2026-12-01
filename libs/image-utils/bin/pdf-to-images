@@ -2,8 +2,7 @@
 
 // @ts-check
 
-// Runs the compiled output; run `pnpm build:self` first.
-import { main } from '../build/cli/pdf_to_images.js';
+import { main } from '../src/cli/pdf_to_images.ts';
 
 main(process.argv.slice(2), {
   stderr: process.stderr,

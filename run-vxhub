@@ -19,7 +19,7 @@ mkdir -p "$(dirname "${GOOGLE_APPLICATION_CREDENTIALS}")"
 echo "${GOOGLE_APPLICATION_CREDENTIALS_CONTENTS}" > "${GOOGLE_APPLICATION_CREDENTIALS}"
 
 if [[ "${APP}" == "web" ]]; then
-  node /vx/code/vxsuite/apps/hub/backend/build/index.js
+  node --import /vx/code/vxsuite/apps/hub/backend/node_modules/@votingworks/tsx-hook/src/register.ts /vx/code/vxsuite/apps/hub/backend/src/index.ts
 elif [[ "${APP}" == "worker" ]]; then
-  node --max-old-space-size=8192 /vx/code/vxsuite/apps/hub/backend/build/worker/index.js
+  node --import /vx/code/vxsuite/apps/hub/backend/node_modules/@votingworks/tsx-hook/src/register.ts --max-old-space-size=8192 /vx/code/vxsuite/apps/hub/backend/src/worker/index.ts
 fi

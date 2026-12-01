@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 
-// Runs the compiled output; run `pnpm build:self` first.
-import { main } from '../build/scripts/synthesize_speech.js';
+import '@votingworks/tsx-hook';
+
+const { main } = await import('../src/scripts/synthesize_speech.ts');
 
 main(process.argv.slice(2));

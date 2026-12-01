@@ -59,7 +59,7 @@
     // Use the automatic React 17+ JSX runtime.
     "jsx": "react-jsx",
 
-    // Type-check only; `tsconfig.build.json` files re-enable emit.
+    // Type-check only.
     "noEmit": true,
 
     // Don't type-check `.d.ts` files from dependencies.

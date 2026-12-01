@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 
-// Runs the compiled output; run `pnpm build:self` first.
-import { main } from '../build/generate_fixtures.js';
+import '@votingworks/tsx-hook';
+
+const { main } = await import('../src/generate_fixtures.ts');
 
 main()
   .then((exitCode) => {

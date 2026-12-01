@@ -3,7 +3,7 @@ import { writeFileSync } from 'node:fs';
 import { generateAllConfigs } from '../circleci.ts';
 import { getWorkspacePackageInfo } from '../pnpm.ts';
 
-// This file compiles to `build/bin/`, so the repo root is four levels up.
+// The repo root is four levels up from `src/bin/`.
 const workspaceRoot = join(import.meta.dirname, '..', '..', '..', '..');
 
 const packageInfo = getWorkspacePackageInfo(workspaceRoot);

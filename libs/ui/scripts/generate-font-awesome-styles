@@ -1,5 +1,5 @@
 #!/usr/bin/env node
 
-import { main } from '../build/scripts/generate_font_awesome_styles.js';
+import { main } from '../src/scripts/generate_font_awesome_styles.ts';
 
 main();

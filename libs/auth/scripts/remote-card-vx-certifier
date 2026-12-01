@@ -1,5 +1,5 @@
 #!/usr/bin/env node
 
-import { main } from '../build/scripts/remote_card_vx_certifier.js';
+import { main } from '../src/scripts/remote_card_vx_certifier.ts';
 
 main();

@@ -437,9 +437,9 @@ ${rustJobLines.map((line) => `  ${line}\n`).join('')}
       - checkout-and-install:
           is_node_package: true
       - run:
-          name: Build
+          name: Type Check
           command: |
-            pnpm --dir script build
+            pnpm type-check
       - run:
           name: Validate
           command: |

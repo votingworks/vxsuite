@@ -1,6 +1,5 @@
 #!/usr/bin/env node
 
-// Runs the compiled output; run `pnpm build:self` first.
-import { main } from '../build/scripts/copy_sheets.js';
+import { main } from '../src/scripts/copy_sheets.ts';
 
 main(process.argv.slice(2));

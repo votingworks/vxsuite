@@ -123,6 +123,7 @@
     "libs/test-decks/src",
     "libs/test-decks/test",
     "libs/test-utils/src",
+    "libs/tsx-hook/src",
     "libs/types/src",
     "libs/types/test",
     "libs/ui/.storybook/*",

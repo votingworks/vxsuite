@@ -8,6 +8,5 @@ import path from 'node:path';
 export function intermediateScript(
   script: 'avahi-publish-service' | 'avahi-browse' | 'is-online'
 ): string {
-  // At runtime we're in build/, so go up one level to reach intermediate-scripts/
   return path.join(import.meta.dirname, '../intermediate-scripts', script);
 }

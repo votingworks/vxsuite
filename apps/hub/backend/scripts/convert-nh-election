@@ -1,6 +1,5 @@
 #!/usr/bin/env node
 
-// Runs the compiled output; run `pnpm build:self` first.
-import { main } from '../build/scripts/convert_nh_election.js';
+import { main } from '../src/scripts/convert_nh_election.ts';
 
 main(process.argv.slice(2));

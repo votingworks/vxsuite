@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 
-// Runs the compiled output; run `pnpm build:self` first.
-import { main } from '../build/generate_vxprint_test_print.js';
+import '@votingworks/tsx-hook';
+
+const { main } = await import('../src/generate_vxprint_test_print.ts');
 
 main()
   .then((exitCode) => {

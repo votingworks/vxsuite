@@ -156,17 +156,23 @@ compiler, installed via the `@typescript/native` alias (`npm:typescript@7.0.2`):
 ```sh
 # Type-check everything (from repo root) as one program over the root tsconfig.json
 pnpm type-check
-
-# Type-check a specific package, tests included (lint runs type-check:self)
-pnpm --filter @votingworks/<package-name> lint
 ```
 
-A package's `type-check:self` doesn't build its dependencies, and `build` skips
-tests (`tsconfig.build.json` excludes them), so use `lint` instead.
+Type-checking happens only through the root program (locally and in CI's
+`validate-monorepo` job). There is no per-package type-check: a package's
+program would include its dependencies' sources and re-check them all. The
+per-package `tsconfig.json` files only scope typed ESLint rules and the editor.
 
 The root `tsconfig.json` includes every package's own `include` paths;
-`validate-monorepo` keeps the two in sync. Workspace imports still resolve to
-each dependency's built `.d.ts`, so `pnpm type-check` builds first.
+`validate-monorepo` keeps the two in sync. Nothing emits: every workspace
+package's `exports` point at its `src/*.ts`, so workspace imports resolve to
+source and no type-check needs a build first.
+
+`tsc` builds nothing. `build:self` exists only where something other than `tsc`
+produces output: Rust addons/binaries (`napi`/`vx-cargo-build`) and the Vite
+frontend bundles. Backends and `bin/` scripts run their `src/` under Node's type
+stripping, with `--import @votingworks/tsx-hook` (oxc) wherever the import graph
+reaches a `.tsx` file.
 
 TypeScript 7 does not ship the classic JavaScript compiler API. The `typescript`
 package is therefore aliased to `@typescript/typescript6`, which provides that
@@ -207,21 +213,20 @@ Task orchestration and caching are handled by [Turborepo](https://turborepo.com)
 
 Tasks and their wiring (`turbo.json`):
 
-| Task              | Depends on    | Cached outputs                                     |
-| ----------------- | ------------- | -------------------------------------------------- |
-| `build:self`      | `^build:self` | `build/**`, `*.node`                               |
-| `type-check:self` | `^build:self` | (logs only)                                        |
-| `lint:self`       | `^build:self` | (logs only)                                        |
-| `test:run:self`   | `build:self`  | `reports/**` (junit)                               |
-| `test:ci:self`    | `build:self`  | `reports/**`; hub's Postgres/migration CI steps    |
-| `clean:self`      | —             | not cached                                         |
-| `dev:server`      | `^build:self` | not cached (persistent; frontend Vite dev server)  |
-| `dev`             | `build:self`  | not cached (persistent + interruptible; a backend) |
+| Task            | Depends on    | Cached outputs                                     |
+| --------------- | ------------- | -------------------------------------------------- |
+| `build:self`    | `^build:self` | `build/**`, `*.node`                               |
+| `lint:self`     | `^build:self` | (logs only)                                        |
+| `test:run:self` | `build:self`  | `reports/**` (junit)                               |
+| `test:ci:self`  | `build:self`  | `reports/**`; hub's Postgres/migration CI steps    |
+| `clean:self`    | —             | not cached                                         |
+| `dev:server`    | `^build:self` | not cached (persistent; frontend Vite dev server)  |
+| `dev`           | `build:self`  | not cached (persistent + interruptible; a backend) |
 
 Run any task directly with `turbo run <task> [--filter=<pkg>]`. Root scripts
 (`pnpm build`, `pnpm lint`, `pnpm test`, `pnpm clean`) wrap the corresponding
-Turbo task across all packages; `pnpm type-check` builds and then checks the
-root `tsconfig.json`.
+Turbo task across all packages; `pnpm type-check` runs `tsc` on the root
+`tsconfig.json`.
 
 **The `:self` split and `vx-task` delegation:** each package's public
 `build`/`clean`/`lint`/`test:run`/`test:ci` script is a thin delegation of the
@@ -240,22 +245,6 @@ directly with the args. `validate-monorepo` enforces that any package defining a
 `pnpm test` is not a delegated task (it's persistent and interactive); it
 prefixes `pnpm -w vx-task build $npm_package_name` and then execs `vitest`
 directly, so deps are built once up front while the watcher keeps its native UI.
-
-`build:self` and `type-check:self` run `tsc -p`, never `tsc --build`. Turbo
-already orders dependency builds, and `--build`'s up-to-date check compares only
-mtimes, which Turbo's cache restores (fresh mtimes) defeat.
-
-Neither task trusts `tsc`'s incremental build-info. `composite` (required by
-project references) forces `tsc` to write one, but `build:self` starts with
-`rm -rf build` (its build-info is `build/tsconfig.build.tsbuildinfo`, enforced
-by `validate-monorepo`) and `type-check:self` with `rm -f tsconfig.tsbuildinfo`,
-which Turbo doesn't cache, so every cache miss compiles from scratch. TypeScript
-7.0's incremental build can skip re-checking and re-emitting a module whose
-inferred declarations depend on a changed import when a global declaration file
-(e.g. `types/env.d.ts`) changes in the same build, and records the module as
-current, so later builds never repair it (fixed in 7.1 by
-[microsoft/typescript-go#4665](https://github.com/microsoft/typescript-go/pull/4665)).
-Starting clean also drops outputs of deleted source files.
 
 **Concurrent runs:** don't run turbo commands concurrently in one checkout. A
 `build:self` cache miss starts with `rm -rf build`, so another run's tasks

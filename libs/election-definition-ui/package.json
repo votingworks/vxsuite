@@ -8,32 +8,30 @@
   "type": "module",
   "exports": {
     ".": {
-      "types": "./build/index.d.ts",
-      "default": "./build/index.js"
+      "types": "./src/index.ts",
+      "default": "./src/index.ts"
     },
     "./vitest-setup": {
-      "types": "./build/vitest_setup.d.ts",
-      "default": "./build/vitest_setup.js"
+      "types": "./src/vitest_setup.ts",
+      "default": "./src/vitest_setup.ts"
     },
     "./package.json": "./package.json"
   },
   "files": [
-    "build"
+    "src"
   ],
   "scripts": {
     "build": "pnpm -w vx-task build $npm_package_name",
-    "build:self": "rm -rf build && tsc -p tsconfig.build.json",
     "clean": "pnpm -w vx-task clean $npm_package_name",
     "clean:self": "rm -rf build",
     "lint": "pnpm -w vx-task lint $npm_package_name",
-    "lint:fix": "pnpm -w vx-task deps $npm_package_name && pnpm type-check:self && eslint --cache . --fix && pnpm stylelint:run:fix",
-    "lint:self": "pnpm type-check:self && eslint --cache . && pnpm stylelint:run",
+    "lint:fix": "pnpm -w vx-task deps $npm_package_name && eslint --cache . --fix && pnpm stylelint:run:fix",
+    "lint:self": "eslint --cache . && pnpm stylelint:run",
     "stylelint:run": "stylelint 'src/**/*.{js,jsx,ts,tsx}'",
     "stylelint:run:fix": "stylelint 'src/**/*.{js,jsx,ts,tsx}' --fix",
     "test": "pnpm -w vx-task build $npm_package_name && vitest",
     "test:run": "pnpm -w vx-task test:run $npm_package_name",
-    "test:run:self": "vitest run --passWithNoTests",
-    "type-check:self": "rm -f tsconfig.tsbuildinfo && tsc -p tsconfig.json"
+    "test:run:self": "vitest run --passWithNoTests"
   },
   "dependencies": {
     "@tiptap/extension-bold": "^3.32.0",

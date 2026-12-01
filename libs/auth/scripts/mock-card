@@ -1,5 +1,5 @@
 #!/usr/bin/env node
 
-import { main } from '../build/scripts/mock_card.js';
+import { main } from '../src/scripts/mock_card.ts';
 
 main(process.argv.slice(2));

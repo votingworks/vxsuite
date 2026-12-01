@@ -80,7 +80,7 @@ export class BarcodeClient
     });
 
   start(): Worker {
-    return new Worker(`${import.meta.dirname}/monitor`)
+    return new Worker(`${import.meta.dirname}/monitor.ts`)
       .on('error', this.onError)
       .on('exit', this.onExit)
       .on('message', this.onMessage)

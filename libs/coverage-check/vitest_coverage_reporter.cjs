@@ -1,1 +1,1 @@
-module.exports = require('./build/index.js').CoverageCheckReporter;
+module.exports = require('./src/index.ts').CoverageCheckReporter;

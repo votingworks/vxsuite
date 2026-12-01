@@ -1,5 +1,5 @@
 #!/usr/bin/env node
 
-import { main } from '../build/scripts/decrypt_cvr_ballot_audit_ids.js';
+import { main } from '../src/scripts/decrypt_cvr_ballot_audit_ids.ts';
 
 main(process.argv.slice(2));

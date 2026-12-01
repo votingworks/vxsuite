@@ -1,4 +1,3 @@
-import { join } from 'node:path';
 import { defineConfig } from '../../../vitest.config.shared.mjs';
 
 export default defineConfig({
@@ -18,19 +17,5 @@ export default defineConfig({
         'src/electrical_testing/**', // TODO: Add tests for this directory and remove this exclude
       ],
     },
-    alias: [
-      {
-        find: '@votingworks/ui/test-utils',
-        replacement: join(__dirname, '../../../libs/ui/src/test_utils.ts'),
-      },
-      {
-        find: '@votingworks/ui',
-        replacement: join(__dirname, '../../../libs/ui/src/index.ts'),
-      },
-      {
-        find: '@votingworks/mark-flow-ui',
-        replacement: join(__dirname, '../../../libs/mark-flow-ui/src/index.ts'),
-      },
-    ],
   },
 });

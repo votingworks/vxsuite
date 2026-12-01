@@ -107,27 +107,9 @@ export async function main({ stderr }: IO): Promise<number> {
         );
         break;
 
-      case 'MissingReference':
+      case 'UnexpectedConfigFile':
         stderr.write(
-          `${relative(
-            cwd,
-            issue.tsconfigPath
-          )}: missing expected reference to ${relative(
-            cwd,
-            issue.expectedReferencePath
-          )} (from ${relative(cwd, issue.referencingPath)})\n`
-        );
-        break;
-
-      case 'UnexpectedReference':
-        stderr.write(
-          `${relative(cwd, issue.tsconfigPath)}: unexpected reference to ${relative(
-            cwd,
-            issue.referencePath
-          )} (not a workspace dependency in ${relative(
-            cwd,
-            issue.packageJsonPath
-          )})\n`
+          `${relative(cwd, issue.tsconfigPath)}: unexpected build configuration; packages export their TypeScript source\n`
         );
         break;
 

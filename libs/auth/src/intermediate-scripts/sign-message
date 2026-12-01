@@ -1,5 +1,5 @@
 #!/usr/bin/env node
 
-import { main } from '../../build/intermediate-scripts/sign_message.js';
+import { main } from './sign_message.ts';
 
 main();

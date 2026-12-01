@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 
-// Runs the compiled output; run `pnpm build:self` first.
-import { main } from '../build/cli/generate-election-package/index.js';
+import '@votingworks/tsx-hook';
+
+const { main } = await import('../src/cli/generate-election-package/index.ts');
 
 const exitCode = await main(process.argv, {
   stdin: process.stdin,

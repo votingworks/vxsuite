@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 
-import { main } from '../build/printer/cli.js';
+import { main } from '../src/printer/cli.ts';
 
 main(process.argv)
   .then((code) => {

@@ -1,4 +1,4 @@
-import { basename, dirname, join, relative } from 'node:path';
+import { dirname, join, relative } from 'node:path';
 import * as ts from 'typescript';
 import { statSync } from 'node:fs';
 import type { PnpmPackageInfo } from '@votingworks/monorepo-utils';
@@ -23,18 +23,9 @@ export interface InvalidPropertyValueIssue {
   readonly expectedValue: unknown;
 }
 
-export interface MissingReferenceIssue {
-  readonly kind: 'MissingReference';
+export interface UnexpectedConfigFileIssue {
+  readonly kind: 'UnexpectedConfigFile';
   readonly tsconfigPath: string;
-  readonly referencingPath: string;
-  readonly expectedReferencePath: string;
-}
-
-export interface UnexpectedReferenceIssue {
-  readonly kind: 'UnexpectedReference';
-  readonly tsconfigPath: string;
-  readonly packageJsonPath: string;
-  readonly referencePath: string;
 }
 
 export interface MissingWorkspaceDependencyIssue {
@@ -54,8 +45,7 @@ export type ValidationIssue =
   | RootIncludeMismatchIssue
   | MissingConfigFileIssue
   | InvalidPropertyValueIssue
-  | MissingReferenceIssue
-  | UnexpectedReferenceIssue
+  | UnexpectedConfigFileIssue
   | MissingWorkspaceDependencyIssue;
 
 export type ValidationIssueKind = ValidationIssue['kind'];
@@ -80,91 +70,38 @@ export function* checkTsconfig(
   tsconfig: Tsconfig,
   tsconfigPath: string
 ): Generator<ValidationIssue> {
-  const isBuild = basename(tsconfigPath) === 'tsconfig.build.json';
-  const {
-    noEmit,
-    rootDir,
-    outDir,
-    declaration,
-    declarationMap,
-    tsBuildInfoFile,
-    ...otherCompilerOptions
-  } = tsconfig.compilerOptions ?? {};
+  const { noEmit, composite } = tsconfig.compilerOptions ?? {};
 
-  // `tsconfig.shared.json` sets `noEmit: true`; only build configs may re-enable
-  // emit, and they must do so explicitly.
-  if (isBuild ? noEmit !== false : noEmit !== undefined) {
+  // Nothing emits: `tsconfig.shared.json` sets `noEmit: true` and packages
+  // export their `src/*.ts` directly, so there are no project references.
+  if (noEmit !== undefined) {
     yield {
       kind: 'InvalidPropertyValue',
       tsconfigPath,
       propertyKeyPath: 'compilerOptions.noEmit',
       actualValue: noEmit,
-      expectedValue: isBuild ? false : 'inherited (unset)',
+      expectedValue: 'inherited (unset)',
     };
   }
 
-  if (isBuild) {
-    if (!rootDir) {
-      yield {
-        kind: 'InvalidPropertyValue',
-        tsconfigPath,
-        propertyKeyPath: 'compilerOptions.rootDir',
-        actualValue: rootDir,
-        expectedValue: 'e.g. "src"',
-      };
-    }
+  if (composite !== undefined) {
+    yield {
+      kind: 'InvalidPropertyValue',
+      tsconfigPath,
+      propertyKeyPath: 'compilerOptions.composite',
+      actualValue: composite,
+      expectedValue: 'unset',
+    };
+  }
 
-    if (!outDir) {
-      yield {
-        kind: 'InvalidPropertyValue',
-        tsconfigPath,
-        propertyKeyPath: 'compilerOptions.outDir',
-        actualValue: rootDir,
-        expectedValue: 'e.g. "build"',
-      };
-    }
-
-    if (declaration !== true) {
-      yield {
-        kind: 'InvalidPropertyValue',
-        tsconfigPath,
-        propertyKeyPath: 'compilerOptions.declaration',
-        actualValue: declaration,
-        expectedValue: true,
-      };
-    }
-
-    if (!(declarationMap === true || declarationMap === undefined)) {
-      yield {
-        kind: 'InvalidPropertyValue',
-        tsconfigPath,
-        propertyKeyPath: 'compilerOptions.declarationMap',
-        actualValue: declarationMap,
-        expectedValue: 'true or undefined',
-      };
-    }
-
-    // `composite` forces a build-info file; keeping it in `build/` means
-    // `build:self`'s `rm -rf build` discards it, so builds never trust it.
-    if (tsBuildInfoFile !== 'build/tsconfig.build.tsbuildinfo') {
-      yield {
-        kind: 'InvalidPropertyValue',
-        tsconfigPath,
-        propertyKeyPath: 'compilerOptions.tsBuildInfoFile',
-        actualValue: tsBuildInfoFile,
-        expectedValue: 'build/tsconfig.build.tsbuildinfo',
-      };
-    }
-
-    for (const [key, value] of Object.entries(otherCompilerOptions)) {
-      yield {
-        kind: 'InvalidPropertyValue',
-        tsconfigPath,
-        propertyKeyPath: `compilerOptions.${key}`,
-        actualValue: value,
-        expectedValue: 'none',
-      };
-    }
+  if (tsconfig.references !== undefined) {
+    yield {
+      kind: 'InvalidPropertyValue',
+      tsconfigPath,
+      propertyKeyPath: 'references',
+      actualValue: JSON.stringify(tsconfig.references),
+      expectedValue: 'unset',
+    };
   }
 
   if (!Array.isArray(tsconfig.include)) {
@@ -185,92 +122,6 @@ export function* checkTsconfig(
       actualValue: tsconfig.exclude,
       expectedValue: 'an array of paths',
     };
-  }
-}
-
-export async function* checkTsconfigMatchesPackageJson(
-  tsconfig: Tsconfig,
-  tsconfigPath: string,
-  workspaceDependencyPackages: readonly PnpmPackageInfo[],
-  packageJsonPath: string
-): AsyncGenerator<ValidationIssue> {
-  const tsconfigReferencesPaths = new Set(
-    tsconfig.references?.map(({ path }) => join(tsconfigPath, '..', path)) ?? []
-  );
-
-  const expectedReferencePaths = new Set<string>();
-
-  for (const workspaceDependencyPackage of workspaceDependencyPackages) {
-    if (workspaceDependencyPackage.name.startsWith('@types/')) {
-      continue;
-    }
-
-    const expectedWorkspaceDependencyTsconfigBuildPath = join(
-      workspaceDependencyPackage.path,
-      'tsconfig.build.json'
-    );
-    expectedReferencePaths.add(expectedWorkspaceDependencyTsconfigBuildPath);
-
-    if (
-      maybeReadTsconfig(expectedWorkspaceDependencyTsconfigBuildPath) &&
-      !tsconfigReferencesPaths.has(expectedWorkspaceDependencyTsconfigBuildPath)
-    ) {
-      yield {
-        kind: 'MissingReference',
-        tsconfigPath,
-        referencingPath: packageJsonPath,
-        expectedReferencePath: expectedWorkspaceDependencyTsconfigBuildPath,
-      };
-    }
-  }
-
-  for (const referencePath of tsconfigReferencesPaths) {
-    if (!expectedReferencePaths.has(referencePath)) {
-      yield {
-        kind: 'UnexpectedReference',
-        tsconfigPath,
-        packageJsonPath,
-        referencePath,
-      };
-    }
-  }
-}
-
-export function* checkTsconfigReferencesMatch(
-  tsconfig: Tsconfig,
-  tsconfigPath: string,
-  otherTsconfig: Tsconfig,
-  otherTsconfigPath: string
-): Generator<ValidationIssue> {
-  const tsconfigReferencesPaths = new Set(
-    tsconfig.references?.map(({ path }) => join(tsconfigPath, '..', path)) ?? []
-  );
-  const otherTsconfigReferencesPaths = new Set(
-    otherTsconfig.references?.map(({ path }) =>
-      join(otherTsconfigPath, '..', path)
-    ) ?? []
-  );
-
-  for (const tsconfigReferencePath of tsconfigReferencesPaths) {
-    if (!otherTsconfigReferencesPaths.has(tsconfigReferencePath)) {
-      yield {
-        kind: 'MissingReference',
-        tsconfigPath: otherTsconfigPath,
-        referencingPath: tsconfigPath,
-        expectedReferencePath: tsconfigReferencePath,
-      };
-    }
-  }
-
-  for (const otherTsconfigReferencePath of otherTsconfigReferencesPaths) {
-    if (!tsconfigReferencesPaths.has(otherTsconfigReferencePath)) {
-      yield {
-        kind: 'MissingReference',
-        tsconfigPath,
-        referencingPath: otherTsconfigPath,
-        expectedReferencePath: otherTsconfigReferencePath,
-      };
-    }
   }
 }
 
@@ -321,10 +172,6 @@ export async function* checkConfig(
       continue;
     }
 
-    const workspaceDependencyPackages = workspaceDependencies.map((name) =>
-      workspacePackages.get(name)
-    ) as PnpmPackageInfo[];
-
     const tsconfigPath = join(pkg.path, 'tsconfig.json');
     const tsconfig = maybeReadTsconfig(tsconfigPath);
 
@@ -338,32 +185,9 @@ export async function* checkConfig(
 
     yield* checkTsconfig(tsconfig, tsconfigPath);
 
-    yield* checkTsconfigMatchesPackageJson(
-      tsconfig,
-      tsconfigPath,
-      workspaceDependencyPackages,
-      packageJsonPath
-    );
-
     const tsconfigBuildPath = join(pkg.path, 'tsconfig.build.json');
-    const tsconfigBuild = maybeReadTsconfig(tsconfigBuildPath);
-
-    if (tsconfigBuild) {
-      yield* checkTsconfig(tsconfigBuild, tsconfigBuildPath);
-
-      yield* checkTsconfigMatchesPackageJson(
-        tsconfigBuild,
-        tsconfigBuildPath,
-        workspaceDependencyPackages,
-        packageJsonPath
-      );
-
-      yield* checkTsconfigReferencesMatch(
-        tsconfig,
-        tsconfigPath,
-        tsconfigBuild,
-        tsconfigBuildPath
-      );
+    if (ts.sys.fileExists(tsconfigBuildPath)) {
+      yield { kind: 'UnexpectedConfigFile', tsconfigPath: tsconfigBuildPath };
     }
   }
 }

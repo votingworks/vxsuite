@@ -1,5 +1,5 @@
 #!/usr/bin/env node
 
-import { main } from '../build/scripts/finalize_app_strings_catalog.js';
+import { main } from '../src/scripts/finalize_app_strings_catalog.ts';
 
 main();

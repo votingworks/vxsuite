@@ -1,5 +1,7 @@
 #!/usr/bin/env node
 
-import { main } from '../build/scripts/render_tally_report.js';
+import '@votingworks/tsx-hook';
+
+const { main } = await import('../src/scripts/render_tally_report.tsx');
 
 main(process.argv.slice(2));

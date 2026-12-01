@@ -1,6 +1,8 @@
 #!/usr/bin/env node
 
-import { main, CANCELLED_EXIT_CODE } from '../build/backup/cli/main.js';
+import '@votingworks/tsx-hook';
+
+const { main, CANCELLED_EXIT_CODE } = await import('../src/backup/cli/main.ts');
 
 // Ctrl-C cancels the running command rather than killing the process: a
 // backup or restore stopped partway leaves debris behind unless it is given

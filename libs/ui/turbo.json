@@ -1,0 +1,8 @@
+{
+  "extends": ["//"],
+  "tasks": {
+    "build:self": {
+      "outputs": ["src/ui_strings/app_strings_catalog/latest.json"]
+    }
+  }
+}
