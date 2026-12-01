@@ -1882,71 +1882,73 @@ export class Store {
   async getRegisteredVoterCounts(
     electionId: ElectionId
   ): Promise<ElectionRegisteredVoterCountsByParty> {
-    return this.db.withClient(async (client) => {
-      const precinctRows = (
-        await client.query(
-          `
-            select p.id, prc.count
-            from precincts p
-            left join precinct_registered_voter_counts prc on prc.precinct_id = p.id
-            where p.election_id = $1
-          `,
-          electionId
-        )
-      ).rows as Array<{ id: PrecinctId; count: number | null }>;
+    return this.db.withClient((client) =>
+      client.withReadOnlySnapshot(async () => {
+        const precinctRows = (
+          await client.query(
+            `
+              select p.id, prc.count
+              from precincts p
+              left join precinct_registered_voter_counts prc on prc.precinct_id = p.id
+              where p.election_id = $1
+            `,
+            electionId
+          )
+        ).rows as Array<{ id: PrecinctId; count: number | null }>;
 
-      const splitRows = (
-        await client.query(
-          `
-            select
-              ps.id,
-              ps.precinct_id as "precinctId",
-              psrc.count
-            from precinct_splits ps
-            join precincts p on ps.precinct_id = p.id
-            left join precinct_split_registered_voter_counts psrc on psrc.split_id = ps.id
-            where p.election_id = $1
-          `,
-          electionId
-        )
-      ).rows as Array<{
-        id: string;
-        precinctId: PrecinctId;
-        count: number | null;
-      }>;
+        const splitRows = (
+          await client.query(
+            `
+              select
+                ps.id,
+                ps.precinct_id as "precinctId",
+                psrc.count
+              from precinct_splits ps
+              join precincts p on ps.precinct_id = p.id
+              left join precinct_split_registered_voter_counts psrc on psrc.split_id = ps.id
+              where p.election_id = $1
+            `,
+            electionId
+          )
+        ).rows as Array<{
+          id: string;
+          precinctId: PrecinctId;
+          count: number | null;
+        }>;
 
-      const splitsByPrecinctId = new Map<
-        PrecinctId,
-        Array<{ id: string; count: number | null }>
-      >();
-      for (const split of splitRows) {
-        const group = splitsByPrecinctId.get(split.precinctId);
-        if (group) {
-          group.push(split);
-        } else {
-          splitsByPrecinctId.set(split.precinctId, [split]);
+        const splitsByPrecinctId = new Map<
+          PrecinctId,
+          Array<{ id: string; count: number | null }>
+        >();
+        for (const split of splitRows) {
+          const group = splitsByPrecinctId.get(split.precinctId);
+          if (group) {
+            group.push(split);
+          } else {
+            splitsByPrecinctId.set(split.precinctId, [split]);
+          }
         }
-      }
 
-      const counts: ElectionRegisteredVoterCountsByParty = {};
-      for (const row of precinctRows) {
-        const splits = splitsByPrecinctId.get(row.id) ?? [];
-        if (splits.length > 0) {
-          const splitCounts: Record<string, RegisteredVoterCount> = {};
-          for (const split of splits) {
-            if (split.count !== null) {
-              splitCounts[split.id] = { total: split.count };
+        const counts: ElectionRegisteredVoterCountsByParty = {};
+        for (const row of precinctRows) {
+          const splits = splitsByPrecinctId.get(row.id) ?? [];
+          if (splits.length > 0) {
+            const splitCounts: Record<string, RegisteredVoterCount> = {};
+            for (const split of splits) {
+              if (split.count !== null) {
+                splitCounts[split.id] = { total: split.count };
+              }
             }
+            if (Object.keys(splitCounts).length > 0) {
+              counts[row.id] = { splits: splitCounts };
+            }
+          } else if (row.count !== null) {
+            counts[row.id] = { total: row.count };
           }
-          if (Object.keys(splitCounts).length > 0) {
-            counts[row.id] = { splits: splitCounts };
-          }
-        } else if (row.count !== null) {
-          counts[row.id] = { total: row.count };
         }
-      }
-      return counts;
-    });
+        return counts;
+      })
+    );
   }
 
   async listBallotStyles(
