@@ -317,7 +317,7 @@ function createElectionDefinitionApiMethods({
         getNodeEnv() === 'production' && !isIntegrationTest()
           ? matchesGlob(normalize(input.filePath), getRealUsbDriveGlobPattern())
           : true,
-        'Can only clone elections from removable media in production'
+        'Can only create an election from a file on removable media in production'
       );
       assert(
         store.getCurrentElectionId() === undefined,

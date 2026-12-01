@@ -30,7 +30,7 @@ import {
 import type { BallotTemplateId } from '@votingworks/hmpb';
 import type { ElectionDefinitionStore, ElectionWriteError } from './store.ts';
 
-/** Why an election file could not be cloned into a new election definition. */
+/** Why an election definition could not be created from an election file. */
 export type ElectionImportError =
   | { type: 'invalid-package'; error: ElectionPackageError }
   | { type: 'invalid-election-file' }
@@ -92,7 +92,7 @@ async function readElectionFile(
     }
     default:
       throw new Error(
-        `Only election package (.zip) and election (.json) files can be cloned, not ${filePath}`
+        `Only election package (.zip) and election (.json) files can be used to create an election, not ${filePath}`
       );
   }
 }

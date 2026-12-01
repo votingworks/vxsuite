@@ -2647,7 +2647,7 @@ describe('createInProgressElectionFromFile', () => {
           filePath: saveTmpFile('text', '.txt'),
         })
       ).rejects.toThrow(
-        'Only election package (.zip) and election (.json) files can be cloned'
+        'Only election package (.zip) and election (.json) files can be used to create an election'
       )
     );
 
@@ -2885,7 +2885,7 @@ describe('createInProgressElectionFromFile', () => {
       expect(
         api.createInProgressElectionFromFile({ filePath })
       ).rejects.toThrow(
-        'Can only clone elections from removable media in production'
+        'Can only create an election from a file on removable media in production'
       )
     );
     vi.stubEnv('NODE_ENV', 'test');
