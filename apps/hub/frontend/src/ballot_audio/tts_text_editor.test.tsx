@@ -10,13 +10,13 @@ import {
   render,
   screen,
   waitFor,
-} from '../../test/react_testing_library.js';
-import { TtsTextEditor } from './tts_text_editor.js';
+} from '../../test/react_testing_library.ts';
+import { TtsTextEditor } from './tts_text_editor.tsx';
 import {
   createMockApiClient,
   type MockApiClient,
   provideApi,
-} from '../../test/api_helpers.js';
+} from '../../test/api_helpers.tsx';
 
 const jurisdictionId = 'jurisdiction-1';
 const languageCode = 'en';

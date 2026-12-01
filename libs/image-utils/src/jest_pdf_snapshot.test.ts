@@ -7,8 +7,8 @@ import { join } from 'node:path';
 import {
   PDF_SNAPSHOTS_DIR,
   buildToMatchPdfSnapshot,
-} from './jest_pdf_snapshot.js';
-import { normalizePdf } from './normalize_pdf.js';
+} from './jest_pdf_snapshot.ts';
+import { normalizePdf } from './normalize_pdf.ts';
 
 const MS_BALLOT_PDF_PATH = join(
   import.meta.dirname,

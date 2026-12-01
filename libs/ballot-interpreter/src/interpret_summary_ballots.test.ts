@@ -38,11 +38,11 @@ import { assert } from 'node:console';
 import { assertDefined, throwIllegalValue } from '@votingworks/basics';
 import { loadImageMetadata, toImageBuffer } from '@votingworks/image-utils';
 import { readFile } from 'node:fs/promises';
-import { pdfToPageImages } from '../test/helpers/interpretation.js';
-import { interpretSheet, interpretSimplexBmdBallot } from './interpret.js';
-import type { InterpreterOptions } from './types.js';
-import { normalizeBallotMode } from './validation.js';
-import { rotateImageData180 } from './summary-ballot/utils/rotate.js';
+import { pdfToPageImages } from '../test/helpers/interpretation.ts';
+import { interpretSheet, interpretSimplexBmdBallot } from './interpret.ts';
+import type { InterpreterOptions } from './types.ts';
+import { normalizeBallotMode } from './validation.ts';
+import { rotateImageData180 } from './summary-ballot/utils/rotate.ts';
 
 const electionGeneralDefinition = readElectionGeneralDefinition();
 

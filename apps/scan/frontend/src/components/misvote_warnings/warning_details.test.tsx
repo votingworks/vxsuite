@@ -1,10 +1,14 @@
 import { vi, expect, beforeEach, afterEach, test } from 'vitest';
 import type { Contest } from '@votingworks/types';
-import { ContestList } from './contest_list.js';
-import { render, screen, within } from '../../../test/react_testing_library.js';
-import { WarningDetails } from './warning_details.js';
-import { generateContests } from './test_utils.test.js';
-import { useLayoutConfig } from './use_layout_config_hook.js';
+import { ContestList } from './contest_list.tsx';
+import {
+  render,
+  screen,
+  within,
+} from '../../../test/react_testing_library.tsx';
+import { WarningDetails } from './warning_details.tsx';
+import { generateContests } from './test_utils.test.ts';
+import { useLayoutConfig } from './use_layout_config_hook.ts';
 
 vi.mock('./contest_list', async () => ({
   ...(await vi.importActual('./contest_list')),

@@ -1,5 +1,5 @@
-import { Button } from './button.js';
-import { appStrings } from './ui_strings/index.js';
+import { Button } from './button.tsx';
+import { appStrings } from './ui_strings/index.ts';
 
 export function VoterHelpButton({
   disabled,

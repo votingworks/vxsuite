@@ -8,16 +8,16 @@ import {
 import { assertDefined } from '@votingworks/basics';
 import { BaseLogger, LogSource } from '@votingworks/logging';
 import { Client as DbClient } from '@votingworks/db';
-import type { Store } from '../src/store.js';
+import type { Store } from '../src/store.ts';
 import {
   tabulateElectionResults,
   tabulateCastVoteRecords,
-} from '../src/tabulation/full_results.js';
-import { tabulateFullCardCounts } from '../src/tabulation/card_counts.js';
-import { tabulateTallyReportResults } from '../src/tabulation/tally_reports.js';
-import { getOverallElectionWriteInSummary } from '../src/tabulation/write_ins.js';
-import { DEFAULT_CVR_COUNT, openPerfStore } from './seed.js';
-import { benchmarkRegressionTest } from './benchmarking.js';
+} from '../src/tabulation/full_results.ts';
+import { tabulateFullCardCounts } from '../src/tabulation/card_counts.ts';
+import { tabulateTallyReportResults } from '../src/tabulation/tally_reports.ts';
+import { getOverallElectionWriteInSummary } from '../src/tabulation/write_ins.ts';
+import { DEFAULT_CVR_COUNT, openPerfStore } from './seed.ts';
+import { benchmarkRegressionTest } from './benchmarking.ts';
 
 /**
  * Benchmarks for tabulation — ballot counts, tally reports, and write-in

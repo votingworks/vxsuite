@@ -24,22 +24,22 @@ import {
   configureMachine,
   devsdb,
   mockElectionManagerAuth,
-} from '../test/app.js';
+} from '../test/app.ts';
 import {
   type MockCastVoteRecordFile,
   addMockCvrFileToStore,
-} from '../test/mock_cvr_file.js';
-import type { Api } from './app.js';
-import type { TallyReportSpec } from './reports/tally_report.js';
-import { mockFileName } from '../test/csv.js';
-import { generateReportPath } from './util/filenames.js';
+} from '../test/mock_cvr_file.ts';
+import type { Api } from './app.ts';
+import type { TallyReportSpec } from './reports/tally_report.ts';
+import { mockFileName } from '../test/csv.ts';
+import { generateReportPath } from './util/filenames.ts';
 
 vi.setConfig({
   testTimeout: 60_000,
 });
 
 const reportPrintedTime = new Date('2021-01-01T00:00:00.000');
-vi.mock(import('./util/get_current_time.js'), async (importActual) => ({
+vi.mock(import('./util/get_current_time.ts'), async (importActual) => ({
   ...(await importActual()),
   getCurrentTime: () => reportPrintedTime.getTime(),
 }));

@@ -10,11 +10,11 @@ import type {
   BatchControl,
   BatchScanner,
   BatchScannerError,
-} from './batch_scanner.js';
+} from './batch_scanner.ts';
 import {
   DEFAULT_BATCH_END_GRACE_MS,
   DeskProBatchFeed,
-} from './deskpro_batch_feed.js';
+} from './deskpro_batch_feed.ts';
 
 export const INOTEC_VENDOR_ID = 0x2bcc;
 export const INOTEC_DESKPRO_PRODUCT_ID = 0x0001;

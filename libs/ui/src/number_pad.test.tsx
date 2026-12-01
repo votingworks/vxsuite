@@ -1,8 +1,8 @@
 import { expect, test, vi } from 'vitest';
 import { userEvent } from '@testing-library/user-event';
-import { fireEvent, render, screen } from '../test/react_testing_library.js';
+import { fireEvent, render, screen } from '../test/react_testing_library.tsx';
 
-import { NumberPad } from './number_pad.js';
+import { NumberPad } from './number_pad.tsx';
 
 test('click all pad buttons', async () => {
   const onPress = vi.fn();

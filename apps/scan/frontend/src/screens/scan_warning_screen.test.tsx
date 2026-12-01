@@ -6,18 +6,18 @@ import {
   type CandidateContest,
   DEFAULT_SYSTEM_SETTINGS,
 } from '@votingworks/types';
-import { render, screen } from '../../test/react_testing_library.js';
-import { ScanWarningScreen, type Props } from './scan_warning_screen.js';
+import { render, screen } from '../../test/react_testing_library.tsx';
+import { ScanWarningScreen, type Props } from './scan_warning_screen.tsx';
 import {
   type ApiMock,
   createApiMock,
   provideApi,
   statusNoPaper,
-} from '../../test/helpers/mock_api_client.js';
+} from '../../test/helpers/mock_api_client.tsx';
 import {
   WarningDetails as MisvoteWarningDetails,
   MisvoteWarnings,
-} from '../components/misvote_warnings/index.js';
+} from '../components/misvote_warnings/index.ts';
 
 const electionGeneralDefinition = readElectionGeneralDefinition();
 

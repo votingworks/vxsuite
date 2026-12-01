@@ -1,6 +1,6 @@
 import React from 'react';
-import { styled } from '../styled.js';
-import { TabBar, type TabInfo } from './tab_bar.js';
+import { styled } from '../styled.ts';
+import { TabBar, type TabInfo } from './tab_bar.tsx';
 
 export interface TabbedSectionProps<Id extends string = string> {
   'aria-label': string;

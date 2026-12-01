@@ -39,10 +39,10 @@ import {
   printGeneralStatisticsSummaryReceipt,
   printPrimaryStatisticsSummaryReceipt,
   getDeviceStatuses,
-} from './api.js';
-import { Row, Column } from './layout.js';
-import { ElectionManagerNavScreen } from './nav_screen.js';
-import { TitledCard } from './shared_components.js';
+} from './api.ts';
+import { Row, Column } from './layout.tsx';
+import { ElectionManagerNavScreen } from './nav_screen.tsx';
+import { TitledCard } from './shared_components.tsx';
 
 ChartJS.register(TimeScale, LinearScale, BarElement, Title, Tooltip, Legend);
 ChartJS.defaults.font.size = 16;

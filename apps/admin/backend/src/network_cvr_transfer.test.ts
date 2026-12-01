@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { NetworkCvrImportQueue } from './network_cvr_transfer.js';
+import { NetworkCvrImportQueue } from './network_cvr_transfer.ts';
 
 test('NetworkCvrImportQueue keeps running after a rejected task', async () => {
   const queue = new NetworkCvrImportQueue();

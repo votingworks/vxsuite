@@ -1,6 +1,6 @@
 import { useInterval } from 'use-interval';
 
-import * as api from '../api.js';
+import * as api from '../api.ts';
 
 export function useAlarm(enableAlarm: boolean): void {
   const playSound = api.playSound.useMutation().mutate;

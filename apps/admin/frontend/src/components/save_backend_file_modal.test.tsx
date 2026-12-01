@@ -4,13 +4,13 @@ import { userEvent } from '@testing-library/user-event';
 import { err, ok } from '@votingworks/basics';
 import type { UsbDriveStatus } from '@votingworks/usb-drive';
 import { mockUsbDriveStatus } from '@votingworks/ui';
-import { screen } from '../../test/react_testing_library.js';
-import { SaveBackendFileModal } from './save_backend_file_modal.js';
-import { renderInAppContext } from '../../test/render_in_app_context.js';
+import { screen } from '../../test/react_testing_library.tsx';
+import { SaveBackendFileModal } from './save_backend_file_modal.tsx';
+import { renderInAppContext } from '../../test/render_in_app_context.tsx';
 import {
   type ApiMock,
   createApiMock,
-} from '../../test/helpers/mock_api_client.js';
+} from '../../test/helpers/mock_api_client.ts';
 
 let apiMock: ApiMock;
 

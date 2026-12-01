@@ -16,8 +16,8 @@ import {
 import { Buffer } from 'node:buffer';
 import type { StateFeaturesConfig } from '@votingworks/election-definition-backend';
 import { generateId } from '@votingworks/utils';
-import { MAX_POSTGRES_INDEX_KEY_BYTES } from './globals.js';
-import type { Jurisdiction, User } from './types.js';
+import { MAX_POSTGRES_INDEX_KEY_BYTES } from './globals.ts';
+import type { Jurisdiction, User } from './types.ts';
 
 /**
  * Regenerate the IDs of all entities in an election, ensuring that all

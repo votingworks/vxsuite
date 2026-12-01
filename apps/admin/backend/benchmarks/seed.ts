@@ -17,8 +17,8 @@ import { electionTwoPartyPrimaryFixtures } from '@votingworks/fixtures';
 import {
   addMockCvrFileToStore,
   type MockCastVoteRecordFile,
-} from '../test/mock_cvr_file.js';
-import { Store } from '../src/store.js';
+} from '../test/mock_cvr_file.ts';
+import { Store } from '../src/store.ts';
 
 /** The number of CVRs benchmarks run against. */
 export const DEFAULT_CVR_COUNT = 1_000_000;

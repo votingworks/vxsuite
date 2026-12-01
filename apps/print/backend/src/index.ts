@@ -4,11 +4,11 @@ import {
   handleUncaughtExceptions,
   loadEnvVarsFromDotenvFiles,
 } from '@votingworks/backend';
-import * as server from './server.js';
-import { getPrintWorkspace } from './globals.js';
-import { createWorkspace, type Workspace } from './util/workspace.js';
+import * as server from './server.ts';
+import { getPrintWorkspace } from './globals.ts';
+import { createWorkspace, type Workspace } from './util/workspace.ts';
 
-export type { Api } from './app.js';
+export type { Api } from './app.ts';
 
 loadEnvVarsFromDotenvFiles();
 

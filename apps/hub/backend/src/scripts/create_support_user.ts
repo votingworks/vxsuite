@@ -3,9 +3,9 @@ import util from 'node:util';
 import { assert, assertDefined } from '@votingworks/basics';
 import { resolve } from 'node:path';
 import { BaseLogger, LogSource } from '@votingworks/logging';
-import { Auth0Client } from '../auth0_client.js';
-import { createWorkspace } from '../workspace.js';
-import { WORKSPACE } from '../globals.js';
+import { Auth0Client } from '../auth0_client.ts';
+import { createWorkspace } from '../workspace.ts';
+import { WORKSPACE } from '../globals.ts';
 
 const USAGE = `Usage: pnpm create-support-user <email address>; Support users must have a @voting.works or @vx.support email`;
 

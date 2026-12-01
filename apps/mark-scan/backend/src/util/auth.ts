@@ -13,7 +13,7 @@ import {
   isIntegrationTest,
 } from '@votingworks/utils';
 import { DEFAULT_SYSTEM_SETTINGS } from '@votingworks/types';
-import type { Workspace } from './workspace.js';
+import type { Workspace } from './workspace.ts';
 
 export function getDefaultAuth(logger: BaseLogger): {
   auth: InsertedSmartCardAuth;

@@ -2,7 +2,7 @@ import type { BallotStyleId, ElectionId, PrecinctId } from '@votingworks/types';
 import type {
   ManualTallyFormContestParams,
   ManualTallyFormParams,
-} from './config/types.js';
+} from './config/types.ts';
 
 export const routerPaths = {
   root: '/',

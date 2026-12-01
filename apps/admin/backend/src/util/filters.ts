@@ -5,7 +5,7 @@ import {
   pollingPlacePrecinctIds,
 } from '@votingworks/types';
 import { getGroupedBallotStyles } from '@votingworks/utils';
-import type { ScannerBatch } from '../types.js';
+import type { ScannerBatch } from '../types.ts';
 
 /**
  * Intersects two lists of values. The second list is optional; when it is

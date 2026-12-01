@@ -1,9 +1,9 @@
 import { H1, H3, InsertCardImage, Main, Screen } from '@votingworks/ui';
 import styled from 'styled-components';
 import React from 'react';
-import { ElectionInfoBar } from './election_info_bar.js';
-import { getElection, getPollbookConfigurationInformation } from './api.js';
-import { DeviceStatusBar } from './nav_screen.js';
+import { ElectionInfoBar } from './election_info_bar.tsx';
+import { getElection, getPollbookConfigurationInformation } from './api.ts';
+import { DeviceStatusBar } from './nav_screen.tsx';
 
 const LockedImage = styled.img`
   margin-right: auto;

@@ -1,5 +1,5 @@
 import { LogEventId, type Logger } from '@votingworks/logging';
-import { execFile } from '../exec.js';
+import { execFile } from '../exec.ts';
 
 /** {@link AudioPlayer} interface. */
 export interface AudioPlayerInterface {

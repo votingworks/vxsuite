@@ -1,6 +1,6 @@
 import { mapObject } from '@votingworks/basics';
-import type { Election } from '../src/election.js';
-import { ElectionStringKey } from '../src/ui_string_translations.js';
+import type { Election } from '../src/election.ts';
+import { ElectionStringKey } from '../src/ui_string_translations.ts';
 
 export function normalizeVxfAfterCdfConversion(
   vxfElection: Election

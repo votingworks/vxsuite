@@ -44,14 +44,14 @@ import type {
   PrecinctScannerStateMachine,
   PrecinctScannerConfig,
   PrecinctScannerPollsInfo,
-} from './types.js';
-import { constructAuthMachineState } from './util/auth.js';
-import type { Workspace } from './util/workspace.js';
-import { getMachineConfig } from './machine_config.js';
+} from './types.ts';
+import { constructAuthMachineState } from './util/auth.ts';
+import type { Workspace } from './util/workspace.ts';
+import { getMachineConfig } from './machine_config.ts';
 import {
   exportCastVoteRecordsToUsbDrive,
   type ExportCastVoteRecordsToUsbDriveResult,
-} from './export.js';
+} from './export.ts';
 import {
   openPolls,
   type OpenPollsResult,
@@ -59,21 +59,21 @@ import {
   pauseVoting,
   resumeVoting,
   resetPollsToPaused,
-} from './polls.js';
-import { printTestPage } from './printing/test_print.js';
-import { printReport } from './printing/print_report.js';
-import { printWriteInImageReport } from './printing/print_write_in_image_report.js';
+} from './polls.ts';
+import { printTestPage } from './printing/test_print.ts';
+import { printReport } from './printing/print_report.ts';
+import { printWriteInImageReport } from './printing/print_write_in_image_report.ts';
 import {
   TEST_AUDIO_USER_FAIL_REASON,
   TEST_PRINT_USER_FAIL_REASON,
   TEST_UPS_USER_FAIL_REASON,
   TEST_UPS_USER_PASS_REASON,
   testPrintFailureDiagnosticMessage,
-} from './util/diagnostics.js';
-import { saveReadinessReport } from './printing/readiness_report.js';
-import type { AudioPlayer, SoundName } from './audio/audio.js';
-import { getScannerResultsByPrecinctMemoized } from './util/results.js';
-import { createStatusUpdates, type StatusUpdate } from './status_updates.js';
+} from './util/diagnostics.ts';
+import { saveReadinessReport } from './printing/readiness_report.ts';
+import type { AudioPlayer, SoundName } from './audio/audio.ts';
+import { getScannerResultsByPrecinctMemoized } from './util/results.ts';
+import { createStatusUpdates, type StatusUpdate } from './status_updates.ts';
 
 export const BALLOT_AUDIT_ID_FILE_NAME = 'ballot-audit-id-secret-key.txt';
 

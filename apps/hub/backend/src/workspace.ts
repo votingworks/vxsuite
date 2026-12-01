@@ -2,7 +2,7 @@ import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 
 import type { BaseLogger } from '@votingworks/logging';
-import { Store } from './store.js';
+import { Store } from './store.ts';
 
 export interface Workspace {
   assetDirectoryPath: string;

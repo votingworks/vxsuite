@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { join } from 'node:path';
-import { getMockStateRootDir } from './mocking.js';
+import { getMockStateRootDir } from './mocking.ts';
 
 const FAKE_REPO_ROOT = '/fake/repo';
 

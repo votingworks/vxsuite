@@ -16,13 +16,13 @@ import {
   getFeatureFlagMock,
 } from '@votingworks/utils';
 
-import { getImageHash } from './build_cast_vote_record.js';
-import { TEST_OTHER_REPORT_TYPE } from './build_report_metadata.js';
-import { isTestReport, readCastVoteRecordExport } from './import.js';
+import { getImageHash } from './build_cast_vote_record.ts';
+import { TEST_OTHER_REPORT_TYPE } from './build_report_metadata.ts';
+import { isTestReport, readCastVoteRecordExport } from './import.ts';
 import {
   type CastVoteRecordExportModifications,
   modifyCastVoteRecordExport,
-} from './test_utils.js';
+} from './test_utils.ts';
 
 const mockFeatureFlagger = getFeatureFlagMock();
 

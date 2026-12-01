@@ -1,16 +1,16 @@
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { act, type ReactNode } from 'react';
-import { ReadOnIdle } from './read_on_idle.js';
-import { render, screen } from '../../test/react_testing_library.js';
-import { UiStringsAudioContext } from './audio_context.js';
-import { UiStringScreenReaderContext } from './ui_string_screen_reader.js';
+import { ReadOnIdle } from './read_on_idle.tsx';
+import { render, screen } from '../../test/react_testing_library.tsx';
+import { UiStringsAudioContext } from './audio_context.tsx';
+import { UiStringScreenReaderContext } from './ui_string_screen_reader.tsx';
 import {
   type UiStringsReactQueryApi,
   createUiStringsApi,
-} from '../hooks/ui_strings_api.js';
-import { DEFAULT_AUDIO_VOLUME } from './audio_volume.js';
-import { PlaybackRate } from './audio_playback_rate.js';
-import { newTestContext } from '../../test/test_context.js';
+} from '../hooks/ui_strings_api.ts';
+import { DEFAULT_AUDIO_VOLUME } from './audio_volume.ts';
+import { PlaybackRate } from './audio_playback_rate.ts';
+import { newTestContext } from '../../test/test_context.tsx';
 
 const DELAY_MS = 5_000;
 

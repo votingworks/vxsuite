@@ -15,7 +15,7 @@ import {
   inferPartyFromVotes,
   partisanContests,
   votedPartyIds,
-} from './combined_ballot_primary.js';
+} from './combined_ballot_primary.ts';
 
 const combinedBallotPrimary = readElectionCombinedBallotPrimary();
 const closedPrimary = readElectionTwoPartyPrimary();

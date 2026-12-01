@@ -24,7 +24,7 @@ import {
 
 import { hasTextAcrossElements } from '@votingworks/test-utils';
 import { assertDefined, find } from '@votingworks/basics';
-import { render, screen, within } from '../test/react_testing_library.js';
+import { render, screen, within } from '../test/react_testing_library.tsx';
 import {
   ORDERED_BMD_BALLOT_LAYOUTS,
   type MachineType,
@@ -39,8 +39,8 @@ import {
   needsMultiplePages,
   filterVotesForContests,
   MAX_CONTESTS_PER_MULTI_PAGE_BALLOT_PAGE,
-} from './bmd_paper_ballot.js';
-import * as QrCodeModule from './qrcode.js';
+} from './bmd_paper_ballot.tsx';
+import * as QrCodeModule from './qrcode.tsx';
 
 const electionGeneralDefinition = readElectionGeneralDefinition();
 const electionTwoPartyPrimaryDefinition =

@@ -1,5 +1,5 @@
-import { assert } from './assert.js';
-import { isBoolean, isNumber, isPlainObject, isString } from './type_guards.js';
+import { assert } from './assert.ts';
+import { isBoolean, isNumber, isPlainObject, isString } from './type_guards.ts';
 
 function isPrimitive(value: unknown): boolean {
   return (

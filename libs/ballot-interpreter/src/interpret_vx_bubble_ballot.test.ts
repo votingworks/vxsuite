@@ -55,15 +55,15 @@ import {
   sortVotesDict,
   unmarkedWriteInsForSheet,
   votesForSheet,
-} from '../test/helpers/interpretation.js';
-import { interpretSheet } from './interpret.js';
-import type { InterpreterOptions } from './types.js';
-import { normalizeBallotMode } from './validation.js';
-import { getAllPossibleAdjudicationReasons } from './adjudication_reasons.js';
+} from '../test/helpers/interpretation.ts';
+import { interpretSheet } from './interpret.ts';
+import type { InterpreterOptions } from './types.ts';
+import { normalizeBallotMode } from './validation.ts';
+import { getAllPossibleAdjudicationReasons } from './adjudication_reasons.ts';
 
 vi.mock('./validation');
 
-vi.mock(import('./adjudication_reasons.js'), async (importActual) => {
+vi.mock(import('./adjudication_reasons.ts'), async (importActual) => {
   const actual = await importActual();
   return {
     ...actual,

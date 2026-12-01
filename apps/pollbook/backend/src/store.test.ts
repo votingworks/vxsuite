@@ -1,20 +1,20 @@
 import { describe, expect, test, vi } from 'vitest';
 import { assert, sleep } from '@votingworks/basics';
 import { mockBaseLogger } from '@votingworks/logging';
-import { HybridLogicalClock } from './hybrid_logical_clock.js';
+import { HybridLogicalClock } from './hybrid_logical_clock.ts';
 import {
   createTestPeerStore,
   createUndoCheckInEvent,
   createVoter,
   createVoterCheckInEvent,
   getTestElectionDefinition,
-} from '../test/test_helpers.js';
-import { PeerStore } from './peer_store.js';
+} from '../test/test_helpers.ts';
+import { PeerStore } from './peer_store.ts';
 import {
   sortedByVoterName,
   sortedByVoterNameAndMatchingPrecinct,
-} from './store.js';
-import type { DuplicateCheckInDetailsDb } from './types.js';
+} from './store.ts';
+import type { DuplicateCheckInDetailsDb } from './types.ts';
 
 export const myMachineId = 'machine-1';
 const otherMachineId = 'machine-2';

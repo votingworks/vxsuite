@@ -17,23 +17,23 @@ import {
   jurisdiction,
   provideApi,
   user,
-} from '../test/api_helpers.js';
+} from '../test/api_helpers.tsx';
 import {
   electionInfoFromElection,
   generalElectionRecord,
-} from '../test/fixtures.js';
-import { withRoute } from '../test/routing_helpers.js';
-import { routes } from './routes.js';
+} from '../test/fixtures.ts';
+import { withRoute } from '../test/routing_helpers.tsx';
+import { routes } from './routes.ts';
 import {
   render,
   screen,
   waitFor,
   within,
-} from '../test/react_testing_library.js';
-import { PrecinctsScreen } from './precincts_screen.js';
-import { PrecinctAudioPanel } from './precinct_audio_panel.js';
+} from '../test/react_testing_library.ts';
+import { PrecinctsScreen } from './precincts_screen.tsx';
+import { PrecinctAudioPanel } from './precinct_audio_panel.tsx';
 
-vi.mock('./precinct_audio_panel.js');
+vi.mock('./precinct_audio_panel.tsx');
 const MockPrecinctAudioPanel = vi.mocked(PrecinctAudioPanel);
 const MOCK_AUDIO_PANEL_ID = 'MockPrecinctAudioPanel';
 

@@ -11,17 +11,17 @@ import { Router } from 'react-router-dom';
 import { userEvent } from '@testing-library/user-event';
 import { getGroupedBallotStyles } from '@votingworks/utils';
 import { DEFAULT_SYSTEM_SETTINGS } from '@votingworks/types';
-import { screen, within } from '../../../test/react_testing_library.js';
+import { screen, within } from '../../../test/react_testing_library.tsx';
 import {
   ALL_MANUAL_TALLY_BALLOT_TYPES,
   ManualTalliesTab,
-} from './manual_tallies_tab.js';
-import { renderInAppContext } from '../../../test/render_in_app_context.js';
+} from './manual_tallies_tab.tsx';
+import { renderInAppContext } from '../../../test/render_in_app_context.tsx';
 import {
   type ApiMock,
   createApiMock,
-} from '../../../test/helpers/mock_api_client.js';
-import { mockManualResultsMetadata } from '../../../test/api_mock_data.js';
+} from '../../../test/helpers/mock_api_client.ts';
+import { mockManualResultsMetadata } from '../../../test/api_mock_data.ts';
 
 let apiMock: ApiMock;
 

@@ -24,8 +24,8 @@ import {
 import { readFile } from 'node:fs/promises';
 import { makeTemporaryFile } from '@votingworks/fixtures';
 import { expect, test, vi } from 'vitest';
-import { mockElectionManagerAuth } from '../test/helpers/auth.js';
-import { waitForStatus, withApp } from '../test/helpers/setup_app.js';
+import { mockElectionManagerAuth } from '../test/helpers/auth.ts';
+import { waitForStatus, withApp } from '../test/helpers/setup_app.ts';
 
 // we need more time for ballot interpretation
 vi.setConfig({

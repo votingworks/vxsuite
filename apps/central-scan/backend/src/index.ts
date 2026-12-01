@@ -5,12 +5,12 @@ import {
   handleUncaughtExceptions,
   loadEnvVarsFromDotenvFiles,
 } from '@votingworks/backend';
-import * as server from './server.js';
+import * as server from './server.ts';
 
-export type { Api } from './app.js';
-export type { ScanDiagnosticOutcome } from './diagnostic.js';
-export * from './types.js';
-export type { BatchScannerErrorCode } from './batch_scanner.js';
+export type { Api } from './app.ts';
+export type { ScanDiagnosticOutcome } from './diagnostic.ts';
+export * from './types.ts';
+export type { BatchScannerErrorCode } from './batch_scanner.ts';
 
 loadEnvVarsFromDotenvFiles();
 

@@ -1,6 +1,6 @@
 import type { UsbDriveStatus } from '@votingworks/usb-drive';
-import { Button } from './button.js';
-import type { IconName } from './icons.js';
+import { Button } from './button.tsx';
+import type { IconName } from './icons.tsx';
 
 type ExtendedUsbDriveStatus = UsbDriveStatus['status'] | 'ejecting';
 

@@ -23,9 +23,9 @@ import {
   setUsbDriveTaskRunning,
   systemCallApi,
   useApiClient,
-} from './api.js';
-import * as api from './api.js';
-import { useSound } from '../hooks/use_sound.js';
+} from './api.ts';
+import * as api from './api.ts';
+import { useSound } from '../hooks/use_sound.ts';
 
 const SOUND_INTERVAL_SECONDS = 10;
 

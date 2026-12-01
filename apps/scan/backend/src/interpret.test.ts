@@ -36,7 +36,7 @@ import {
   ElectionPackageStore,
   type ElectionPackageIncluding,
 } from '@votingworks/backend';
-import { interpret } from './interpret.js';
+import { interpret } from './interpret.ts';
 
 vi.mock(import('@votingworks/ballot-interpreter'), async (importActual) => {
   const actual = await importActual();

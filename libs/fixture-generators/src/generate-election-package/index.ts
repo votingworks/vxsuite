@@ -1,1 +1,1 @@
-export * from './generate_election_package.js';
+export * from './generate_election_package.ts';

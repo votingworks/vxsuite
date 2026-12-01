@@ -17,9 +17,9 @@ import type {
   PrecinctUpdate,
 } from '@votingworks/election-definition-backend';
 import { HmpbBallotPaperSize, LanguageCode } from '@votingworks/types';
-import { createMockApiClient, provideApi } from '../test/api_helpers.js';
-import { render, screen, waitFor } from '../test/react_testing_library.js';
-import { useElectionDefinitionApi } from './election_definition_context.js';
+import { createMockApiClient, provideApi } from '../test/api_helpers.tsx';
+import { render, screen, waitFor } from '../test/react_testing_library.ts';
+import { useElectionDefinitionApi } from './election_definition_context.tsx';
 
 const electionInfoUpdate: ElectionInfoUpdate = {
   electionId: 'election-1',

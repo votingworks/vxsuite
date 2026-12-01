@@ -29,9 +29,9 @@ import {
   mockSessionExpiresAt,
 } from '@votingworks/test-utils';
 import { assertDefined } from '@votingworks/basics';
-import { createApp } from '../test/app_helpers.js';
-import type { Api } from './app.js';
-import type { MockBarcodeClient } from './barcodes/mock_client.js';
+import { createApp } from '../test/app_helpers.ts';
+import type { Api } from './app.ts';
+import type { MockBarcodeClient } from './barcodes/mock_client.ts';
 
 const mockFeatureFlagger = getFeatureFlagMock();
 
@@ -40,7 +40,7 @@ vi.mock(import('@votingworks/utils'), async (importActual) => ({
   isFeatureFlagEnabled: (flag) => mockFeatureFlagger.isEnabled(flag),
 }));
 
-vi.mock(import('./util/accessible_controller.js'), async (importActual) => ({
+vi.mock(import('./util/accessible_controller.ts'), async (importActual) => ({
   ...(await importActual()),
   isAccessibleControllerAttached: vi.fn().mockReturnValue(true),
   isPatInputAttached: vi.fn().mockReturnValue(true),
@@ -100,7 +100,7 @@ async function wrapWithFakeSystemTime<T>(fn: () => Promise<T>): Promise<T> {
 }
 
 const reportPrintedTime = new Date('2021-01-01T00:00:00.000');
-vi.mock(import('./util/get_current_time.js'), async (importActual) => ({
+vi.mock(import('./util/get_current_time.ts'), async (importActual) => ({
   ...(await importActual()),
   getCurrentTime: () => reportPrintedTime.getTime(),
 }));

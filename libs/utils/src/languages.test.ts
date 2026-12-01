@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest';
 import { assert } from '@votingworks/basics';
 import { LanguageCode, type Election } from '@votingworks/types';
-import { languageSort, getLanguageOptions } from './languages.js';
+import { languageSort, getLanguageOptions } from './languages.ts';
 
 test('languageSort', () => {
   const languages: LanguageCode[] = [

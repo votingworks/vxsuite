@@ -8,9 +8,9 @@ import {
   makeTemporaryPath,
 } from '@votingworks/fixtures';
 import fc from 'fast-check';
-import * as openRegularFile from './open_regular_file.js';
-import { type ReadFileError, readFile } from './read_file.js';
-import { READ_CHUNK_SIZE } from './read_chunks.js';
+import * as openRegularFile from './open_regular_file.ts';
+import { type ReadFileError, readFile } from './read_file.ts';
+import { READ_CHUNK_SIZE } from './read_chunks.ts';
 
 afterEach(() => {
   vi.restoreAllMocks();

@@ -33,11 +33,11 @@ import path from 'node:path';
 import { makeTemporaryDirectory } from '@votingworks/fixtures';
 import { buildCastVoteRecordFiles } from '@votingworks/backend';
 import { toSplitFileElection } from '@votingworks/test-utils';
-import { generateHmpbFixture } from '../test/helpers/ballots.js';
-import { startCvrSync } from './cvr_sync.js';
-import { Store } from './store.js';
-import type { NetworkConnectionInfo } from './types.js';
-import { configureStore } from '../test/helpers/setup_app.js';
+import { generateHmpbFixture } from '../test/helpers/ballots.ts';
+import { startCvrSync } from './cvr_sync.ts';
+import { Store } from './store.ts';
+import type { NetworkConnectionInfo } from './types.ts';
+import { configureStore } from '../test/helpers/setup_app.ts';
 
 vi.setConfig({
   testTimeout: 60_000,

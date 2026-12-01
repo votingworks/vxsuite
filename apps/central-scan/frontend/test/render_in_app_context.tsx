@@ -16,17 +16,17 @@ import {
   mockSessionExpiresAt,
 } from '@votingworks/test-utils';
 import type { UsbDriveStatus } from '@votingworks/usb-drive';
-import { render, type RenderResult } from './react_testing_library.js';
+import { render, type RenderResult } from './react_testing_library.tsx';
 import {
   ApiClientContext,
   createQueryClient,
   systemCallApi,
-} from '../src/api.js';
+} from '../src/api.ts';
 import {
   AppContext,
   type AppContextInterface,
-} from '../src/contexts/app_context.js';
-import type { ApiMock } from './api.js';
+} from '../src/contexts/app_context.ts';
+import type { ApiMock } from './api.tsx';
 
 interface RenderInAppContextParams {
   route?: string;

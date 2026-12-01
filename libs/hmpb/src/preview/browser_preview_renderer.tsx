@@ -7,9 +7,9 @@ import {
   type Renderer,
   createDocument,
   createScratchpad,
-} from '../renderer.js';
-import { PAGE_CLASS } from '../ballot_components.js';
-import { inlineBallotFonts } from '../ballot_fonts.js';
+} from '../renderer.tsx';
+import { PAGE_CLASS } from '../ballot_components.tsx';
+import { inlineBallotFonts } from '../ballot_fonts.ts';
 
 function browserPage(): Page {
   return {

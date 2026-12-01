@@ -1,12 +1,12 @@
 import { afterEach, beforeEach, expect, test, vi, type Mock } from 'vitest';
 import { AUTH_STATUS_POLLING_INTERVAL_MS } from '@votingworks/ui';
-import { act, screen } from '../test/react_testing_library.js';
-import { buildApp } from '../test/helpers/build_app.js';
+import { act, screen } from '../test/react_testing_library.tsx';
+import { buildApp } from '../test/helpers/build_app.ts';
 import {
   type ApiMock,
   createApiMock,
-} from '../test/helpers/mock_api_client.js';
-import { PRINTER_STATUS_POLLING_INTERVAL_MS } from './api.js';
+} from '../test/helpers/mock_api_client.ts';
+import { PRINTER_STATUS_POLLING_INTERVAL_MS } from './api.ts';
 
 // `usePollingQuery` consolidates polling: no matter how many components
 // subscribe to a polled query, exactly one refetch timer runs per query.

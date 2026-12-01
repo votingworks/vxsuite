@@ -1,7 +1,7 @@
 import { expect, type MatchersObject } from 'vitest';
 import * as matchers from '@testing-library/jest-dom/matchers';
 import type { TestingLibraryMatchers } from '@testing-library/jest-dom/matchers';
-import { blockifyDisplay } from './blockify_display.js';
+import { blockifyDisplay } from './blockify_display.ts';
 
 declare module 'vitest' {
   /* eslint-disable-next-line @typescript-eslint/no-unused-vars,

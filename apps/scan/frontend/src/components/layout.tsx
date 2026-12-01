@@ -21,9 +21,9 @@ import {
 } from '@votingworks/ui';
 import styled, { type DefaultTheme, ThemeContext } from 'styled-components';
 import type { SizeMode } from '@votingworks/types';
-import { getConfig, getMachineConfig, getScannerStatus } from '../api.js';
-import { ScannedBallotCount } from './scanned_ballot_count.js';
-import { VoterHelpScreen } from './voter_help_screen.js';
+import { getConfig, getMachineConfig, getScannerStatus } from '../api.ts';
+import { ScannedBallotCount } from './scanned_ballot_count.tsx';
+import { VoterHelpScreen } from './voter_help_screen.tsx';
 
 /**
  * At larger text sizes, the election info bar takes up too much valuable screen

@@ -2,11 +2,11 @@ import { expect, test } from 'vitest';
 import {
   CITIZEN_E351_PRINTER_CONFIG,
   HP_4001_PRINTER_CONFIG,
-} from '../index.js';
+} from '../index.ts';
 import {
   MOCK_PRINTER_RICH_STATUS,
   getMockConnectedPrinterStatus,
-} from './fixtures.js';
+} from './fixtures.ts';
 
 test('getMockConnectedPrinterStatus', () => {
   expect(getMockConnectedPrinterStatus(HP_4001_PRINTER_CONFIG)).toEqual({

@@ -1,16 +1,16 @@
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { userEvent } from '@testing-library/user-event';
 import { hasTextAcrossElements } from '@votingworks/test-utils';
-import { render as renderWithBallotContext } from '../../test/test_utils.js';
-import { createQueryClient, getPrintJobStatus } from '../api.js';
-import { screen, waitFor } from '../../test/react_testing_library.js';
-import { PrintPage } from './print_page.js';
+import { render as renderWithBallotContext } from '../../test/test_utils.tsx';
+import { createQueryClient, getPrintJobStatus } from '../api.ts';
+import { screen, waitFor } from '../../test/react_testing_library.tsx';
+import { PrintPage } from './print_page.tsx';
 import {
   type ApiMock,
   createApiMock,
   MOCK_PRINT_JOB_ID,
   provideApi,
-} from '../../test/helpers/mock_api_client.js';
+} from '../../test/helpers/mock_api_client.tsx';
 
 vi.useFakeTimers({ shouldAdvanceTime: true });
 

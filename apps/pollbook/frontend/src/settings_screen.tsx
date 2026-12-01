@@ -15,7 +15,7 @@ import {
   getUsbDriveStatus,
   logOut,
   useApiClient,
-} from './api.js';
+} from './api.ts';
 
 interface SettingsScreenProps {
   showFormatUsbButton: boolean;

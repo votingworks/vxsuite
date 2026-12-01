@@ -1,13 +1,13 @@
 import type { Context, ReportNode } from 'istanbul-lib-report';
 import { relative } from 'node:path';
-import type { IstanbulFileCoverageData } from './istanbul.js';
+import type { IstanbulFileCoverageData } from './istanbul.ts';
 import {
   checkPackage,
   type PackageCheckResult,
   type SummaryCounts,
   type Issue,
-} from './check.js';
-import { assertDefined } from './utils.js';
+} from './check.ts';
+import { assertDefined } from './utils.ts';
 
 function lineAndColumn(
   sourceText: string,

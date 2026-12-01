@@ -1,5 +1,5 @@
 import { expect, test, vi } from 'vitest';
-import { asSheet, mapSheet } from './hmpb.js';
+import { asSheet, mapSheet } from './hmpb.ts';
 
 test('mapSheet sync', () => {
   expect(mapSheet([1, 2], (x) => x + 1)).toEqual([2, 3]);

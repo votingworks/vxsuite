@@ -61,15 +61,15 @@ import type {
   ElectionDefinitionApi,
   MachineMode,
   PeerApi,
-} from '../src/index.js';
-import type { BaseStore } from '../src/types.js';
-import { Store } from '../src/store.js';
-import type { MachineModeController } from '../src/machine_mode.js';
-import { createWorkspace, type Workspace } from '../src/util/workspace.js';
-import { buildApp } from '../src/app.js';
-import { buildPeerApp } from '../src/peer_app.js';
-import { getMachineConfig } from '../src/machine_config.js';
-import { getUserRole } from '../src/util/auth.js';
+} from '../src/index.ts';
+import type { BaseStore } from '../src/types.ts';
+import { Store } from '../src/store.ts';
+import type { MachineModeController } from '../src/machine_mode.ts';
+import { createWorkspace, type Workspace } from '../src/util/workspace.ts';
+import { buildApp } from '../src/app.ts';
+import { buildPeerApp } from '../src/peer_app.ts';
+import { getMachineConfig } from '../src/machine_config.ts';
+import { getUserRole } from '../src/util/auth.ts';
 
 type ActualDirectory = string;
 type MockFileTree = MockFile | MockDirectory | ActualDirectory;

@@ -11,18 +11,18 @@ import {
 } from '@votingworks/types';
 import { mockUsbDriveStatus } from '@votingworks/ui';
 import type { UsbDriveStatus } from '@votingworks/usb-drive';
-import { render, screen } from '../../test/react_testing_library.js';
+import { render, screen } from '../../test/react_testing_library.tsx';
 import {
   type ApiMock,
   ApiMockProvider,
   createApiMock,
-} from '../../test/mock_api_client.js';
+} from '../../test/mock_api_client.tsx';
 import {
   type ApiClient,
   createQueryClient,
   getDeviceStatuses,
-} from '../api.js';
-import { UnconfiguredElectionManagerScreen } from './unconfigured_election_manager_screen.js';
+} from '../api.ts';
+import { UnconfiguredElectionManagerScreen } from './unconfigured_election_manager_screen.tsx';
 
 type DeviceStatuses = Awaited<ReturnType<ApiClient['getDeviceStatuses']>>;
 

@@ -73,26 +73,26 @@ import { listenForTest } from '@votingworks/grout-test-utils';
 import {
   createApp,
   waitForStatus as waitForStatusHelper,
-} from '../test/app_helpers.js';
-import { type Api, buildApp } from './app.js';
+} from '../test/app_helpers.ts';
+import { type Api, buildApp } from './app.ts';
 import {
   ACCEPTED_PAPER_TYPES,
   delays,
   type PaperHandlerStateMachine,
   type SimpleServerStatus,
-} from './custom-paper-handler/index.js';
-import type { ElectionState } from './types.js';
+} from './custom-paper-handler/index.ts';
+import type { ElectionState } from './types.ts';
 import {
   mockCardlessVoterAuth,
   mockElectionManagerAuth,
   mockPollWorkerAuth,
-} from '../test/auth_helpers.js';
-import { PatConnectionStatusReader } from './pat-input/connection_status_reader.js';
-import { createWorkspace, type Workspace } from './util/workspace.js';
+} from '../test/auth_helpers.ts';
+import { PatConnectionStatusReader } from './pat-input/connection_status_reader.ts';
+import { createWorkspace, type Workspace } from './util/workspace.ts';
 
 const TEST_POLLING_INTERVAL_MS = 15;
 
-vi.mock(import('./pat-input/connection_status_reader.js'));
+vi.mock(import('./pat-input/connection_status_reader.ts'));
 
 const featureFlagMock = getFeatureFlagMock();
 vi.mock(import('@votingworks/utils'), async (importActual) => ({

@@ -20,9 +20,9 @@ import {
 import { mockBaseLogger } from '@votingworks/logging';
 import { importElectionPackageForTest } from '@votingworks/backend/test-utils';
 import { asStoredElectionDefinition } from '@votingworks/test-utils';
-import { zeroRect } from '../test/fixtures/zero_rect.js';
-import { Store } from './store.js';
-import { configureStore } from '../test/helpers/setup_app.js';
+import { zeroRect } from '../test/fixtures/zero_rect.ts';
+import { Store } from './store.ts';
+import { configureStore } from '../test/helpers/setup_app.ts';
 
 function sha256(data: string): string {
   return createHash('sha256').update(data).digest('hex');

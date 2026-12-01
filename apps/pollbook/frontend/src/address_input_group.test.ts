@@ -1,5 +1,5 @@
 import { expect, test, describe } from 'vitest';
-import { splitStreetNumberDetails } from './address_input_group.js';
+import { splitStreetNumberDetails } from './address_input_group.tsx';
 
 interface TestCase {
   description: string;

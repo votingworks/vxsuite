@@ -15,23 +15,23 @@ import { generateBallotStyleId } from '@votingworks/utils';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { assert } from '@votingworks/basics';
 import electionGeneralData from '@fixtures/electionGeneral/election.json?raw';
-import { styled } from './styled.js';
+import { styled } from './styled.ts';
 import {
   BmdPaperBallot as Component,
   type BmdPaperBallotProps,
   MAX_BMD_PAPER_BALLOT_CONTESTS,
-} from './bmd_paper_ballot.js';
+} from './bmd_paper_ballot.tsx';
 import {
   type UiStringsReactQueryApi,
   createUiStringsApi,
-} from './hooks/ui_strings_api.js';
-import { QUERY_CLIENT_DEFAULT_OPTIONS } from './react_query.js';
-import { UiStringsContextProvider } from './ui_strings/index.js';
+} from './hooks/ui_strings_api.ts';
+import { QUERY_CLIENT_DEFAULT_OPTIONS } from './react_query.ts';
+import { UiStringsContextProvider } from './ui_strings/index.ts';
 import {
   generateCandidateVotes,
   generateYesNoVote,
-} from './bmd_paper_ballot_test_utils.js';
-import { TouchscreenPalette } from './themes/make_theme.js';
+} from './bmd_paper_ballot_test_utils.ts';
+import { TouchscreenPalette } from './themes/make_theme.ts';
 
 const electionGeneral = safeParseElection(electionGeneralData).unsafeUnwrap();
 const ORIGINAL_CONTESTS = electionGeneral.contests;

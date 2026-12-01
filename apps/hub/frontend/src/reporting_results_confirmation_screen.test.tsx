@@ -5,14 +5,14 @@ import { buildElectionResultsFixture } from '@votingworks/utils';
 import type { ReceivedReportInfo } from '@votingworks/hub-backend';
 import { electionPrimaryPrecinctSplitsFixtures } from '@votingworks/fixtures';
 import type { Election, PollingPlace } from '@votingworks/types';
-import { render } from '../test/react_testing_library.js';
-import { generalElectionRecord } from '../test/fixtures.js';
-import { ReportingResultsConfirmationScreen } from './reporting_results_confirmation_screen.js';
+import { render } from '../test/react_testing_library.ts';
+import { generalElectionRecord } from '../test/fixtures.ts';
+import { ReportingResultsConfirmationScreen } from './reporting_results_confirmation_screen.tsx';
 import {
   createMockUnauthenticatedApiClient,
   type MockUnauthenticatedApiClient,
   provideUnauthenticatedApi,
-} from '../test/unauthenticated_api_helpers.js';
+} from '../test/unauthenticated_api_helpers.tsx';
 
 const electionRecord = generalElectionRecord('test-jurisdiction');
 const { election } = electionRecord;

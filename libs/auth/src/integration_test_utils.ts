@@ -1,6 +1,6 @@
 import { type Election, TEST_JURISDICTION } from '@votingworks/types';
 
-import { mockCard } from './mock_file_card.js';
+import { mockCard } from './mock_file_card.ts';
 
 /**
  * The default PIN used in integration tests

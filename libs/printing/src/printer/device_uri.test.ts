@@ -1,7 +1,7 @@
 import { beforeEach, expect, test, vi } from 'vitest';
 import { err, ok } from '@votingworks/basics';
-import { exec } from '../utils/exec.js';
-import { getConnectedDeviceUris, LPINFO_ARGS } from './device_uri.js';
+import { exec } from '../utils/exec.ts';
+import { getConnectedDeviceUris, LPINFO_ARGS } from './device_uri.ts';
 
 vi.mock('../utils/exec');
 

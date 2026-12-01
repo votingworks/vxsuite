@@ -19,16 +19,16 @@ import {
 } from '@votingworks/types';
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
-import { createWorkspace, type Workspace } from './util/workspace.js';
-import { makeMockScanner, type MockScanner } from '../test/util/mocks.js';
-import type { BatchScanner } from './batch_scanner.js';
+import { createWorkspace, type Workspace } from './util/workspace.ts';
+import { makeMockScanner, type MockScanner } from '../test/util/mocks.ts';
+import type { BatchScanner } from './batch_scanner.ts';
 import {
   type BatchScannerStateMachine,
   cleanLogData,
   createBatchScannerStateMachine,
-} from './scanner.js';
-import type { BatchScannerMachineStatus } from './types.js';
-import { configureStore } from '../test/helpers/setup_app.js';
+} from './scanner.ts';
+import type { BatchScannerMachineStatus } from './types.ts';
+import { configureStore } from '../test/helpers/setup_app.ts';
 
 const electionDefinition = readElectionGeneralDefinition();
 const { election } = electionDefinition;

@@ -4,7 +4,7 @@
  */
 
 import { throwIllegalValue } from '@votingworks/basics';
-import type { BaseLogEventDetails } from './base_types.js';
+import type { BaseLogEventDetails } from './base_types.ts';
 
 export interface LogDetails extends Omit<BaseLogEventDetails, 'eventId'> {
   // LogEventId is generated later in this file

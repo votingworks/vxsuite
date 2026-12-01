@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { assertDefined, throwIllegalValue } from './utils.js';
+import { assertDefined, throwIllegalValue } from './utils.ts';
 
 test('throwIllegalValue throws with the value', () => {
   expect(() => throwIllegalValue('oops' as never)).toThrow(

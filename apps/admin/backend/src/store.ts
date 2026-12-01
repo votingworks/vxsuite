@@ -140,14 +140,14 @@ import {
   type ContestOptionAdjudicationData,
   type AdjudicatedCvrContest,
   type AdjudicationError,
-} from './types.js';
-import { ElectionDefinitionStore } from './election_definition/store.js';
-import { buildAdjudicatedContestOption } from './adjudication.js';
-import { deriveCvrContestTag } from './util/cast_vote_records.js';
-import { rootDebug } from './util/debug.js';
-import { getCurrentTime } from './get_current_time.js';
-import { STALE_MACHINE_THRESHOLD_MS } from './globals.js';
-import type { ElectionMetadata } from './backup/backup_manifest.js';
+} from './types.ts';
+import { ElectionDefinitionStore } from './election_definition/store.ts';
+import { buildAdjudicatedContestOption } from './adjudication.ts';
+import { deriveCvrContestTag } from './util/cast_vote_records.ts';
+import { rootDebug } from './util/debug.ts';
+import { getCurrentTime } from './get_current_time.ts';
+import { STALE_MACHINE_THRESHOLD_MS } from './globals.ts';
+import type { ElectionMetadata } from './backup/backup_manifest.ts';
 
 const debug = rootDebug.extend('store');
 

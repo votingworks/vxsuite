@@ -16,8 +16,8 @@ import {
 import { isElectionManagerAuth } from '@votingworks/utils';
 import { useHistory } from 'react-router-dom';
 import styled from 'styled-components';
-import { ToggleTestModeButton } from '../components/toggle_test_mode_button.js';
-import { AppContext } from '../contexts/app_context.js';
+import { ToggleTestModeButton } from '../components/toggle_test_mode_button.tsx';
+import { AppContext } from '../contexts/app_context.ts';
 import {
   ejectUsbDrive,
   getImprintingStatus,
@@ -27,8 +27,8 @@ import {
   setPollingPlaceId,
   unconfigure,
   useApiClient,
-} from '../api.js';
-import { NavigationScreen } from '../navigation_screen.js';
+} from '../api.ts';
+import { NavigationScreen } from '../navigation_screen.tsx';
 
 const ButtonRow = styled.div`
   &:not(:last-child) {

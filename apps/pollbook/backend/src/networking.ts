@@ -4,7 +4,7 @@ import { assert, assertDefined, sleep } from '@votingworks/basics';
 import { shuffle } from '@votingworks/utils';
 import { LogEventId } from '@votingworks/logging';
 import { AvahiService, hasOnlineInterface } from '@votingworks/networking';
-import { rootDebug } from './debug.js';
+import { rootDebug } from './debug.ts';
 import {
   CommunicatingPollbookConnectionStatuses,
   createConnectedPollbookServiceFromConfiguration,
@@ -13,16 +13,16 @@ import {
   PollbookConnectionStatus,
   transitionPollbookToConnectedStatus,
   transitionPollbookToDisconnectedStatus,
-} from './types.js';
+} from './types.ts';
 import {
   EVENT_POLLING_INTERVAL,
   NETWORK_GOSSIP_BRANCHING_FACTOR,
   NETWORK_POLLING_INTERVAL,
   NETWORK_REQUEST_TIMEOUT,
   PEER_PORT,
-} from './globals.js';
-import type { PeerApi } from './peer_app.js';
-import { intermediateScript } from './intermediate_scripts.js';
+} from './globals.ts';
+import type { PeerApi } from './peer_app.ts';
+import { intermediateScript } from './intermediate_scripts.ts';
 
 const debug = rootDebug.extend('networking');
 

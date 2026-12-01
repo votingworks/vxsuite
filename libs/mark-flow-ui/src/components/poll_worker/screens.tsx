@@ -4,9 +4,9 @@ import type React from 'react';
 
 import { Icons, P, RemoveCardImage } from '@votingworks/ui';
 import type { Election, CardlessVoterUser } from '@votingworks/types';
-import { CenteredCardPageLayout } from '../centered_card_page_layout.js';
+import { CenteredCardPageLayout } from '../centered_card_page_layout.tsx';
 
-import { BallotStyleLabel } from './elements.js';
+import { BallotStyleLabel } from './elements.tsx';
 
 export interface ScreenBeginVotingProps {
   election: Election;

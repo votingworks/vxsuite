@@ -22,13 +22,13 @@ import {
   convertPdfToGrayscale,
   convertPdfToSpotColor,
   type SpotColor,
-} from './pdf_conversion.js';
-import { fixturesDir } from './ballot_fixtures.js';
-import { Colors } from './ballot_components.js';
+} from './pdf_conversion.ts';
+import { fixturesDir } from './ballot_fixtures.ts';
+import { Colors } from './ballot_components.tsx';
 import {
   ColorTints,
   NhStateSpotColors,
-} from './ballot_templates/nh_state_primary_ballot_template.js';
+} from './ballot_templates/nh_state_primary_ballot_template.tsx';
 
 const PMS_293 = NhStateSpotColors.BLUE;
 

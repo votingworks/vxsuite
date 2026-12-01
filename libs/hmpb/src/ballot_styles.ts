@@ -18,8 +18,8 @@ import {
   generateBallotStyleGroupId,
   generateBallotStyleId,
 } from '@votingworks/utils';
-import type { BallotTemplateId } from './ballot_templates/index.js';
-import { getAllPossibleCandidateOrderings } from './ballot_rotation.js';
+import type { BallotTemplateId } from './ballot_templates/index.ts';
+import { getAllPossibleCandidateOrderings } from './ballot_rotation.ts';
 
 /**
  * - For general elections, generates ballot styles based on geography data

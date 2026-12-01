@@ -1,3 +1,3 @@
-export * from './concatenate_pdfs.js';
-export * from './normalize_pdf.js';
-export * from './pdf_to_images.js';
+export * from './concatenate_pdfs.ts';
+export * from './normalize_pdf.ts';
+export * from './pdf_to_images.ts';

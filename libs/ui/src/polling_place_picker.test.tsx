@@ -2,12 +2,12 @@ import type { PollingPlace, PollingPlaceType } from '@votingworks/types';
 import { describe, expect, test, vi } from 'vitest';
 import { deferred } from '@votingworks/basics';
 import { userEvent } from '@testing-library/user-event';
-import { render, screen, waitFor } from '../test/react_testing_library.js';
+import { render, screen, waitFor } from '../test/react_testing_library.tsx';
 import {
   POLLING_PLACE_PICKER_LABEL,
   PollingPlacePicker,
   type PollingPlacePickerMode,
-} from './polling_place_picker.js';
+} from './polling_place_picker.tsx';
 
 let lastId = 0;
 function nextId() {

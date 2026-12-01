@@ -1,15 +1,15 @@
 import { expect, test, vi } from 'vitest';
 import { userEvent } from '@testing-library/user-event';
-import { render, screen } from '../test/react_testing_library.js';
+import { render, screen } from '../test/react_testing_library.tsx';
 
-import { mockUsbDriveStatus } from './test-utils/mock_usb_drive.js';
+import { mockUsbDriveStatus } from './test-utils/mock_usb_drive.ts';
 import {
   BatteryStatus,
   DateTimeDisplay,
   LockMachineButton,
   Toolbar,
   UsbEjectButton,
-} from './toolbar.js';
+} from './toolbar.tsx';
 
 vi.useFakeTimers({
   shouldAdvanceTime: true,

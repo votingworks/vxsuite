@@ -2,10 +2,10 @@ import { useState, useEffect } from 'react';
 import type { BatteryInfo } from '@votingworks/backend';
 import type { UsbDriveStatus } from '@votingworks/usb-drive';
 import { format } from '@votingworks/utils';
-import { styled } from './styled.js';
-import { Button } from './button.js';
-import { getBatteryIcon } from './battery_display.js';
-import { type IconName, Icons } from './icons.js';
+import { styled } from './styled.ts';
+import { Button } from './button.tsx';
+import { getBatteryIcon } from './battery_display.tsx';
+import { type IconName, Icons } from './icons.tsx';
 
 export const Toolbar = styled.div`
   display: flex;

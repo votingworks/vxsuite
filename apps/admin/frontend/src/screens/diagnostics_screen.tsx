@@ -6,18 +6,18 @@ import {
 
 import styled from 'styled-components';
 import { useContext } from 'react';
-import { NavigationScreen } from '../components/navigation_screen.js';
+import { NavigationScreen } from '../components/navigation_screen.tsx';
 import {
   getMostRecentPrinterDiagnostic,
   getPrinterStatus,
   getDiskSpaceSummary,
   saveReadinessReport,
   getUsbDriveStatus,
-} from '../api.js';
-import { systemCallApi } from '../shared_api.js';
-import { PrintTestPageButton } from '../components/print_test_page_button.js';
-import { NetworkSection } from '../components/network_section.js';
-import { AppContext } from '../contexts/app_context.js';
+} from '../api.ts';
+import { systemCallApi } from '../shared_api.ts';
+import { PrintTestPageButton } from '../components/print_test_page_button.tsx';
+import { NetworkSection } from '../components/network_section.tsx';
+import { AppContext } from '../contexts/app_context.ts';
 
 const PageLayout = styled.div`
   display: flex;

@@ -1,6 +1,6 @@
 import { z } from 'zod/v4';
 import type { Result } from '@votingworks/basics';
-import { safeParse } from './generic.js';
+import { safeParse } from './generic.ts';
 
 export interface SafeParseNumberOptions {
   min?: number;

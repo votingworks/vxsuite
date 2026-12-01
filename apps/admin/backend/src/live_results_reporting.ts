@@ -19,8 +19,8 @@ import {
   groupMapToGroupList,
   mergeWriteInTallies,
 } from '@votingworks/utils';
-import type { Store } from './store.js';
-import { tabulateElectionResults } from './tabulation/full_results.js';
+import type { Store } from './store.ts';
+import { tabulateElectionResults } from './tabulation/full_results.ts';
 
 /**
  * Returns the polling places that the loaded central scanner CVRs are

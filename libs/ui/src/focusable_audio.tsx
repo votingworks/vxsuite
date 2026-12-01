@@ -5,9 +5,9 @@ import {
   type MouseEvent,
   useState,
 } from 'react';
-import { styled } from './styled.js';
+import { styled } from './styled.ts';
 
-import { ReadOnLoad } from './ui_strings/read_on_load.js';
+import { ReadOnLoad } from './ui_strings/read_on_load.tsx';
 
 export const FOCUSABLE_AUDIO_CLASS_NAME = 'FocusableAudio';
 

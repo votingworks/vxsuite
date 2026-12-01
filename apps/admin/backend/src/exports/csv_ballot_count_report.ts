@@ -13,7 +13,7 @@ import {
   getScannedBallotCountForSheet,
   groupMapToGroupList,
 } from '@votingworks/utils';
-import type { Store } from '../store.js';
+import type { Store } from '../store.ts';
 import {
   type CsvMetadataStructure,
   determineCsvMetadataStructure,
@@ -21,8 +21,8 @@ import {
   generateCsvMetadataHeaders,
   generateCsvTitleRow,
   getCsvMetadataRowValues,
-} from './csv_shared.js';
-import { tabulateFullCardCounts } from '../tabulation/card_counts.js';
+} from './csv_shared.ts';
+import { tabulateFullCardCounts } from '../tabulation/card_counts.ts';
 
 function generateHeaders({
   election,

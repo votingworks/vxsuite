@@ -6,7 +6,7 @@ import {
   DEFAULT_MARK_THRESHOLDS,
   DEFAULT_SYSTEM_SETTINGS,
   safeParseSystemSettings,
-} from './system_settings.js';
+} from './system_settings.ts';
 
 const systemSettingsString = JSON.stringify(DEFAULT_SYSTEM_SETTINGS);
 

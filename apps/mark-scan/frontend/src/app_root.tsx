@@ -56,27 +56,27 @@ import {
   updateCardlessVoterBallotStyle,
   unconfigureMachine,
   useApiClient,
-} from './api.js';
+} from './api.ts';
 
-import { handleKeyboardEvent } from './lib/assistive_technology.js';
-import { AdminScreen } from './pages/admin_screen.js';
-import { PollWorkerScreen } from './pages/poll_worker_screen.js';
-import { UnconfiguredScreen } from './pages/unconfigured_screen.js';
-import { SystemAdministratorScreen } from './pages/system_administrator_screen.js';
-import { UnconfiguredElectionScreenWrapper } from './pages/unconfigured_election_screen_wrapper.js';
-import { JammedPage } from './pages/jammed_page.js';
-import { JamClearedPage } from './pages/jam_cleared_page.js';
-import { BallotInvalidatedPage } from './pages/ballot_invalidated_page.js';
-import { BlankPageInterpretationPage } from './pages/blank_page_interpretation_page.js';
-import { PaperReloadedPage } from './pages/paper_reloaded_page.js';
-import { CastingBallotPage } from './pages/casting_ballot_page.js';
-import { BallotSuccessfullyCastPage } from './pages/ballot_successfully_cast_page.js';
-import { EmptyBallotBoxPage } from './pages/empty_ballot_box_page.js';
-import { PollWorkerAuthEndedUnexpectedlyPage } from './pages/poll_worker_auth_ended_unexpectedly_page.js';
-import { VoterFlow } from './voter_flow.js';
-import { NoPaperHandlerPage } from './pages/no_paper_handler_page.js';
-import { ScannerOpenAlarmScreen } from './pages/scanner_open_alarm_screen.js';
-import { UnrecoverableErrorPage } from './pages/unrecoverable_error_page.js';
+import { handleKeyboardEvent } from './lib/assistive_technology.ts';
+import { AdminScreen } from './pages/admin_screen.tsx';
+import { PollWorkerScreen } from './pages/poll_worker_screen.tsx';
+import { UnconfiguredScreen } from './pages/unconfigured_screen.tsx';
+import { SystemAdministratorScreen } from './pages/system_administrator_screen.tsx';
+import { UnconfiguredElectionScreenWrapper } from './pages/unconfigured_election_screen_wrapper.tsx';
+import { JammedPage } from './pages/jammed_page.tsx';
+import { JamClearedPage } from './pages/jam_cleared_page.tsx';
+import { BallotInvalidatedPage } from './pages/ballot_invalidated_page.tsx';
+import { BlankPageInterpretationPage } from './pages/blank_page_interpretation_page.tsx';
+import { PaperReloadedPage } from './pages/paper_reloaded_page.tsx';
+import { CastingBallotPage } from './pages/casting_ballot_page.tsx';
+import { BallotSuccessfullyCastPage } from './pages/ballot_successfully_cast_page.tsx';
+import { EmptyBallotBoxPage } from './pages/empty_ballot_box_page.tsx';
+import { PollWorkerAuthEndedUnexpectedlyPage } from './pages/poll_worker_auth_ended_unexpectedly_page.tsx';
+import { VoterFlow } from './voter_flow.tsx';
+import { NoPaperHandlerPage } from './pages/no_paper_handler_page.tsx';
+import { ScannerOpenAlarmScreen } from './pages/scanner_open_alarm_screen.tsx';
+import { UnrecoverableErrorPage } from './pages/unrecoverable_error_page.tsx';
 
 /**
  * These states require the poll worker to stay logged in until the voter

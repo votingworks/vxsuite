@@ -2,8 +2,8 @@ import { expect, test } from 'vitest';
 import { Buffer } from 'node:buffer';
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { concatenatePdfs } from './concatenate_pdfs.js';
-import { getPdfPageCount } from './pdf_to_images.js';
+import { concatenatePdfs } from './concatenate_pdfs.ts';
+import { getPdfPageCount } from './pdf_to_images.ts';
 
 const MS_BALLOT_PDF_PATH = join(
   import.meta.dirname,

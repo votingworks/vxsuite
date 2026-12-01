@@ -6,9 +6,9 @@ import { mockUsbDriveStatus } from '@votingworks/ui';
 import {
   type ApiMock,
   createApiMock,
-} from '../test/helpers/mock_api_client.js';
-import { render, screen } from '../test/react_testing_library.js';
-import { App } from './app.js';
+} from '../test/helpers/mock_api_client.tsx';
+import { render, screen } from '../test/react_testing_library.tsx';
+import { App } from './app.tsx';
 
 let apiMock: ApiMock;
 

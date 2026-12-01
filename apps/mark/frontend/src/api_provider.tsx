@@ -10,7 +10,7 @@ import {
   createQueryClient,
   systemCallApi,
   uiStringsApi,
-} from './api.js';
+} from './api.ts';
 
 export function ApiProvider({
   queryClient = createQueryClient(),

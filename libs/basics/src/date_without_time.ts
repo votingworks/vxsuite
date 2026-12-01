@@ -1,4 +1,4 @@
-import { assertDefined } from './assert.js';
+import { assertDefined } from './assert.ts';
 
 /**
  * Models a date only (no time). This is safer to use than a Date object when

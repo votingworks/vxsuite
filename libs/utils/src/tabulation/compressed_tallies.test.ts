@@ -27,15 +27,15 @@ import {
   decodeAndReadPerPrecinctCompressedTally,
   readPrecinctBitmap,
   splitPerPrecinctTallyIntoSinglePrecinctTallies,
-} from './compressed_tallies.js';
+} from './compressed_tallies.ts';
 import {
   buildElectionResultsFixture,
   getEmptyElectionResults,
-} from './tabulation.js';
+} from './tabulation.ts';
 import {
   ALL_PRECINCTS_SELECTION,
   singlePrecinctSelectionFor,
-} from '../precinct_selection.js';
+} from '../precinct_selection.ts';
 
 function getZeroCompressedTally(
   election: Election,

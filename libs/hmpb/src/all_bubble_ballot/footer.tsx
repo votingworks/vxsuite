@@ -6,10 +6,10 @@ import {
   DualLanguageText,
   PAGE_CLASS,
   QrCodeSlot,
-} from '../ballot_components.js';
-import { hmpbStrings } from '../hmpb_strings.js';
-import { ArrowRightCircle } from '../svg_assets.js';
-import type { RenderDocument } from '../renderer.js';
+} from '../ballot_components.tsx';
+import { hmpbStrings } from '../hmpb_strings.tsx';
+import { ArrowRightCircle } from '../svg_assets.tsx';
+import type { RenderDocument } from '../renderer.tsx';
 
 const FOOTER_SLOT_CLASS = 'footer-slot';
 

@@ -1,6 +1,6 @@
 import type React from 'react';
-import { styled } from './styled.js';
-import { Caption } from './typography.js';
+import { styled } from './styled.ts';
+import { Caption } from './typography.tsx';
 
 /** Props for {@link LabelledText}. */
 export interface LabelledTextProps {

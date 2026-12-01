@@ -21,12 +21,12 @@ import type {
 import type { UsbDrive } from '@votingworks/usb-drive';
 import { join } from 'node:path';
 import type { Buffer } from 'node:buffer';
-import type { Store } from '../store.js';
-import { getCurrentTime } from '../util/get_current_time.js';
-import type { ExportDataResult, WriteInRecord } from '../types.js';
-import { buildExporter } from '../util/exporter.js';
-import { generateReportsDirectoryPath } from '../util/filenames.js';
-import { rootDebug } from '../util/debug.js';
+import type { Store } from '../store.ts';
+import { getCurrentTime } from '../util/get_current_time.ts';
+import type { ExportDataResult, WriteInRecord } from '../types.ts';
+import { buildExporter } from '../util/exporter.ts';
+import { generateReportsDirectoryPath } from '../util/filenames.ts';
+import { rootDebug } from '../util/debug.ts';
 
 const debug = rootDebug.extend('write-in-image-report');
 

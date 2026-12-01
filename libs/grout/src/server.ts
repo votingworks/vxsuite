@@ -9,8 +9,8 @@ import {
   ok,
   type Result,
 } from '@votingworks/basics';
-import { rootDebug } from './debug.js';
-import { serialize, deserialize } from './serialization.js';
+import { rootDebug } from './debug.ts';
+import { serialize, deserialize } from './serialization.ts';
 
 const debug = rootDebug.extend('server');
 const perfDebug = debug.extend('perf');

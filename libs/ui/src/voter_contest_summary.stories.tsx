@@ -5,7 +5,7 @@ import type { Meta } from '@storybook/react-vite' with {
 import {
   VoterContestSummary,
   type VoterContestSummaryProps,
-} from './voter_contest_summary.js';
+} from './voter_contest_summary.tsx';
 
 const initialProps: VoterContestSummaryProps = {
   districtName: 'East Fullerton',

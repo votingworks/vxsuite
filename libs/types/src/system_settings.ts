@@ -1,6 +1,6 @@
 import type { Result } from '@votingworks/basics';
 import { z } from 'zod/v4';
-import { AdjudicationReasonSchema } from './election.js';
+import { AdjudicationReasonSchema } from './election.ts';
 import {
   DEFAULT_INACTIVE_SESSION_TIME_LIMIT_MINUTES,
   DEFAULT_NUM_INCORRECT_PIN_ATTEMPTS_ALLOWED_BEFORE_CARD_LOCKOUT,
@@ -14,8 +14,8 @@ import {
   OverallSessionTimeLimitHoursSchema,
   type StartingCardLockoutDurationSeconds,
   StartingCardLockoutDurationSecondsSchema,
-} from './auth/index.js';
-import { safeParseJson } from './generic.js';
+} from './auth/index.ts';
+import { safeParseJson } from './generic.ts';
 
 interface AuthSettings {
   readonly arePollWorkerCardPinsEnabled: boolean;

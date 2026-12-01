@@ -18,7 +18,7 @@ import {
   deriveStraightPartyVotes,
   deriveStraightPartyVotesForContest,
   selectedStraightPartyId,
-} from './straight_party.js';
+} from './straight_party.ts';
 
 // These tests encode the Michigan straight-party tabulation rules from Michigan
 // Administrative Rule R 168.773, Rule 3(6) using the examples provided in that

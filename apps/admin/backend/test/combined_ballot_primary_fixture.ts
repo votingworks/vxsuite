@@ -1,12 +1,12 @@
 import type { Id, Tabulation } from '@votingworks/types';
 import type * as grout from '@votingworks/grout';
 import { assertDefined } from '@votingworks/basics';
-import type { Store } from '../src/store.js';
-import type { Api } from '../src/app.js';
+import type { Store } from '../src/store.ts';
+import type { Api } from '../src/app.ts';
 import {
   type MockCastVoteRecordFile,
   addMockCvrFileToStore,
-} from './mock_cvr_file.js';
+} from './mock_cvr_file.ts';
 
 const baseCvr: Omit<MockCastVoteRecordFile[number], 'card' | 'votes'> = {
   ballotStyleGroupId: 'ballot-style-1',

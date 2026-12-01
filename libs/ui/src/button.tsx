@@ -5,8 +5,8 @@ import type { SizeMode, SizeTheme, UiTheme } from '@votingworks/types';
 
 import { assertDefined, throwIllegalValue } from '@votingworks/basics';
 import { rgba } from 'polished';
-import { styled } from './styled.js';
-import { type IconName, Icons } from './icons.js';
+import { styled } from './styled.ts';
+import { type IconName, Icons } from './icons.tsx';
 
 const FONT_SIZE_REM = 1;
 

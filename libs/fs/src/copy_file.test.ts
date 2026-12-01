@@ -9,10 +9,10 @@ import {
   makeTemporaryDirectory,
   makeTemporaryFile,
 } from '@votingworks/fixtures';
-import { type CopyFileError, copyFile } from './copy_file.js';
-import * as openFile from './open_file.js';
-import * as openRegularFile from './open_regular_file.js';
-import { READ_CHUNK_SIZE } from './read_chunks.js';
+import { type CopyFileError, copyFile } from './copy_file.ts';
+import * as openFile from './open_file.ts';
+import * as openRegularFile from './open_regular_file.ts';
+import { READ_CHUNK_SIZE } from './read_chunks.ts';
 
 afterEach(() => {
   vi.restoreAllMocks();

@@ -28,16 +28,16 @@ import {
   UsbPartitionDevPathSchema,
   type UsbPartitionMountpoint,
   UsbPartitionMountpointSchema,
-} from '../types.js';
+} from '../types.ts';
 import {
   type DriveWatcher,
   type UsbPlatform,
   type UsbPlatformDrive,
   UsbPlatformDriveSchema,
   type UsbPlatformPartition,
-} from '../usb_platform_types.js';
-import { getSpaceAtPath } from '../usb_platform.js';
-import { type MockFileTree, writeMockFileTree } from './helpers.js';
+} from '../usb_platform_types.ts';
+import { getSpaceAtPath } from '../usb_platform.ts';
+import { type MockFileTree, writeMockFileTree } from './helpers.ts';
 
 const debug = makeDebug('SimulatedUsbPlatform');
 

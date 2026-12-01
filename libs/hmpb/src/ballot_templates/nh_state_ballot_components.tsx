@@ -11,16 +11,16 @@ import {
   type Party,
 } from '@votingworks/types';
 import { electionStrings } from '@votingworks/ui';
-import { styled } from '../styled.js';
-import { hmpbStrings } from '../hmpb_strings.js';
-import { servedFontDeclarations } from '../ballot_fonts.js';
+import { styled } from '../styled.ts';
+import { hmpbStrings } from '../hmpb_strings.tsx';
+import { servedFontDeclarations } from '../ballot_fonts.ts';
 import {
   BallotHashSlot,
   BubbleShape,
   pageMarginsInches,
   QrCodeSlot,
   TIMING_MARK_DIMENSIONS,
-} from '../ballot_components.js';
+} from '../ballot_components.tsx';
 
 // Federal Office Only (FOO) and UOCAVA absentee ballot variants
 // FOO: only federal-level offices

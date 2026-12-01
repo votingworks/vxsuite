@@ -6,15 +6,15 @@ import {
   createApiMock,
   provideApi,
   statusNoPaper,
-} from '../../test/helpers/mock_api_client.js';
+} from '../../test/helpers/mock_api_client.tsx';
 import {
   render as baseRender,
   screen,
-} from '../../test/react_testing_library.js';
+} from '../../test/react_testing_library.tsx';
 import {
   InsertUsbScreen,
   type InsertUsbScreenProps,
-} from './insert_usb_screen.js';
+} from './insert_usb_screen.tsx';
 
 vi.useFakeTimers({ shouldAdvanceTime: true });
 

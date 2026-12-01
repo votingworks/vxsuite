@@ -10,11 +10,11 @@ import {
 } from 'auth0';
 import crypto from 'node:crypto';
 import { Buffer } from 'node:buffer';
-import { Auth0Client, type ConnectionType } from './auth0_client.js';
+import { Auth0Client, type ConnectionType } from './auth0_client.ts';
 
 vi.mock(import('auth0'));
 vi.mock(import('node:crypto'));
-vi.mock(import('./globals.js'));
+vi.mock(import('./globals.ts'));
 
 const mockDatabase = vi.mocked(Database.prototype);
 const mockUsers = vi.mocked(UsersManager.prototype);

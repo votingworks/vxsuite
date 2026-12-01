@@ -5,10 +5,10 @@ import {
   fireEvent,
   render,
   type RenderOptions,
-} from '../test/react_testing_library.js';
-import { mockUsbDriveStatus } from './test-utils/mock_usb_drive.js';
+} from '../test/react_testing_library.tsx';
+import { mockUsbDriveStatus } from './test-utils/mock_usb_drive.ts';
 
-import { UsbControllerButton } from './usbcontroller_button.js';
+import { UsbControllerButton } from './usbcontroller_button.tsx';
 
 beforeAll(() => {
   vi.useFakeTimers({

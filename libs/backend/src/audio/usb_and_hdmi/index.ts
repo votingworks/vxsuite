@@ -1,1 +1,1 @@
-export * from './player.js';
+export * from './player.ts';

@@ -1,7 +1,7 @@
 import {
   DEFAULT_LANGUAGE_CODE,
   useFrontendLanguageContext,
-} from '../ui_strings/language_context.js';
+} from '../ui_strings/language_context.tsx';
 
 export function useAvailableLanguages(): string[] {
   return (

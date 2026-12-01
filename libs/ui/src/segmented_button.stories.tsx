@@ -7,7 +7,7 @@ import {
   SegmentedButton as Component,
   type SegmentedButtonOptionId,
   type SegmentedButtonProps,
-} from './segmented_button.js';
+} from './segmented_button.tsx';
 
 const initialProps: SegmentedButtonProps<string> = {
   label: 'Ballot Mode:',

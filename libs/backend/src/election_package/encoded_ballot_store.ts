@@ -9,7 +9,7 @@ import type {
 import {
   streamElectionPackageBallots,
   type ElectionPackageZip,
-} from './election_package_io.js';
+} from './election_package_io.ts';
 
 /** Identifies one pre-rendered ballot PDF. */
 export interface EncodedBallotKey {

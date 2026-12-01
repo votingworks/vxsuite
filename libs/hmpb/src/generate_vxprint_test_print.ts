@@ -11,9 +11,9 @@ import {
 } from '@votingworks/types';
 import { writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
-import { ballotTemplates } from './ballot_templates/index.js';
-import { createPlaywrightRenderer } from './playwright_renderer.js';
-import { renderBallotTemplate } from './render_common.js';
+import { ballotTemplates } from './ballot_templates/index.ts';
+import { createPlaywrightRenderer } from './playwright_renderer.tsx';
+import { renderBallotTemplate } from './render_common.tsx';
 
 const DISTRICT_ID = 'district-1' as DistrictId;
 const PRECINCT_ID = 'precinct-1' as PrecinctId;

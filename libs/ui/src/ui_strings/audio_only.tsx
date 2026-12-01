@@ -1,7 +1,7 @@
 import type React from 'react';
-import { styled } from '../styled.js';
+import { styled } from '../styled.ts';
 
-import { AUDIO_ONLY_STYLES } from '../global_styles.js';
+import { AUDIO_ONLY_STYLES } from '../global_styles.tsx';
 
 const Container = styled.span`
   ${AUDIO_ONLY_STYLES}

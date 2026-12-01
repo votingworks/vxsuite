@@ -5,14 +5,14 @@ import {
   makeTempPackage,
   openTempPackage,
   parseSnippet,
-} from '../test/helpers.js';
-import { assertDefined } from './utils.js';
+} from '../test/helpers.ts';
+import { assertDefined } from './utils.ts';
 import {
   astNodeDescendants,
   astNodeStatements,
   collectComments,
   startTypescriptCompilerSession,
-} from './typescript.js';
+} from './typescript.ts';
 
 test('opening a directory without a tsconfig fails', () => {
   const directory = makeTempPackage({});

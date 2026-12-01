@@ -26,13 +26,13 @@ import {
   getElection,
   getPollbookConfigurationInformation,
   registerVoter,
-} from './api.js';
-import { useAutomaticFlowReset } from './use_automatic_flow_reset.js';
-import { ElectionManagerNavScreen, NoNavScreen } from './nav_screen.js';
-import { Column, FieldName, Row } from './layout.js';
-import { RequiredStaticInput, VoterName } from './shared_components.js';
-import { AddressInputGroup } from './address_input_group.js';
-import { NameInputGroup } from './name_input_group.js';
+} from './api.ts';
+import { useAutomaticFlowReset } from './use_automatic_flow_reset.ts';
+import { ElectionManagerNavScreen, NoNavScreen } from './nav_screen.tsx';
+import { Column, FieldName, Row } from './layout.tsx';
+import { RequiredStaticInput, VoterName } from './shared_components.tsx';
+import { AddressInputGroup } from './address_input_group.tsx';
+import { NameInputGroup } from './name_input_group.tsx';
 
 function createBlankVoter(): VoterRegistrationRequest {
   return {

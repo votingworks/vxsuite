@@ -32,8 +32,8 @@ import {
 import styled from 'styled-components';
 import React, { useState } from 'react';
 import { Buffer } from 'node:buffer';
-import { ImageInputButton } from './image_input.js';
-import type { NormalizeParams } from './image_normalization.js';
+import { ImageInputButton } from './image_input.tsx';
+import type { NormalizeParams } from './image_normalization.ts';
 
 const ControlGroup = styled.div`
   display: flex;

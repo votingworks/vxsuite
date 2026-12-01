@@ -1,5 +1,5 @@
 import { describe, test, expect } from 'vitest';
-import { padWithZeroes } from './strings.js';
+import { padWithZeroes } from './strings.ts';
 
 describe('padWithZeroes', () => {
   test('pads a valid number string with 0s when no targetDigits argument is provided', () => {

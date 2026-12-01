@@ -10,15 +10,15 @@ import {
 import { fromGrayScale, writeImageData } from '@votingworks/image-utils';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
-import { getPaperHandlerDriver } from '../driver/helpers.js';
+import { getPaperHandlerDriver } from '../driver/helpers.ts';
 import {
   MaxPrintWidthDots,
   type PaperHandlerDriverInterface,
-} from '../driver/index.js';
+} from '../driver/index.ts';
 import {
   type ScanDirection,
   scanDirections,
-} from '../driver/scanner_config.js';
+} from '../driver/scanner_config.ts';
 
 /**
  * Command line interface for interacting with the paper handler driver.

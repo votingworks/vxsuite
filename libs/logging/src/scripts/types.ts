@@ -2,7 +2,7 @@ import type toml from '@iarna/toml';
 import { assert } from '@votingworks/basics';
 import { execFile } from 'node:child_process';
 import * as fs from 'node:fs';
-import { AppName, type BaseLogEventDetails } from '../index.js';
+import { AppName, type BaseLogEventDetails } from '../index.ts';
 
 export interface AppDetails {
   name: string;

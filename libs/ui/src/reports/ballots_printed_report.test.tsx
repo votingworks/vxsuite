@@ -13,8 +13,8 @@ import {
 } from '@votingworks/types';
 import { format } from '@votingworks/utils';
 import { assertDefined } from '@votingworks/basics';
-import { render, screen } from '../../test/react_testing_library.js';
-import { BallotsPrintedReport } from './ballots_printed_report.js';
+import { render, screen } from '../../test/react_testing_library.tsx';
+import { BallotsPrintedReport } from './ballots_printed_report.tsx';
 
 const electionDefinitionPrimary =
   electionPrimaryPrecinctSplitsFixtures.readElectionDefinition();

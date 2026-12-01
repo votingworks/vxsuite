@@ -55,8 +55,8 @@ import {
   mockElectionManagerAuth,
   mockSystemAdministratorAuth,
   saveTmpFile,
-} from '../test/app.js';
-import { getElectionPackageFilesPath } from './election_definition/election_package.js';
+} from '../test/app.ts';
+import { getElectionPackageFilesPath } from './election_definition/election_package.ts';
 
 const featureFlagMock = getFeatureFlagMock();
 vi.mock(import('@votingworks/utils'), async (importActual) => ({

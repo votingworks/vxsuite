@@ -4,7 +4,7 @@ import {
   createStatusUpdates,
   STATUS_UPDATE_TIMEOUT_MS,
   type StatusUpdate,
-} from './status_updates.js';
+} from './status_updates.ts';
 
 beforeEach(() => {
   vi.useFakeTimers();

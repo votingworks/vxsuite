@@ -4,13 +4,13 @@ import { userEvent } from '@testing-library/user-event';
 import {
   type ApiMock,
   createApiMock,
-} from '../../../test/helpers/mock_api_client.js';
-import { renderInAppContext } from '../../../test/render_in_app_context.js';
-import { screen } from '../../../test/react_testing_library.js';
+} from '../../../test/helpers/mock_api_client.ts';
+import { renderInAppContext } from '../../../test/render_in_app_context.tsx';
+import { screen } from '../../../test/react_testing_library.tsx';
 import {
   TITLE,
   SinglePrecinctTallyReportScreen,
-} from './single_precinct_tally_report_screen.js';
+} from './single_precinct_tally_report_screen.tsx';
 
 let apiMock: ApiMock;
 

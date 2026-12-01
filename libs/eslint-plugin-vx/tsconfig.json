@@ -1,9 +1,7 @@
 {
   "extends": "../../tsconfig.shared.json",
   "compilerOptions": {
-    "jsx": "preserve",
-    "composite": true,
-    "allowImportingTsExtensions": true
+    "composite": true
   },
   "include": ["src", "tests"],
   "exclude": [],

@@ -1,13 +1,13 @@
 import { expect } from 'vitest';
 import fc from 'fast-check';
-import { WriteInEncoding } from '../src/index.js';
+import { WriteInEncoding } from '../src/index.ts';
 import {
   type BitReader,
   type BitWriter,
   toUint8,
   type Uint1,
   type Uint8,
-} from '../src/bits/index.js';
+} from '../src/bits/index.ts';
 
 /**
  * Generates arbitrary write-in characters.

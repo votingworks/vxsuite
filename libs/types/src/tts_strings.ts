@@ -4,7 +4,7 @@ import {
   type IpaPhoneme,
   IpaPhonemeSchema,
   type PhoneticSyllableStress,
-} from './tts_phonemes.js';
+} from './tts_phonemes.ts';
 
 /**
  * Loosely represents a distinct syllable in a word, to which stress can be

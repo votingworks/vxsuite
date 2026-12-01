@@ -1,1 +1,1 @@
-export * from './load_paper_animation.js';
+export * from './load_paper_animation.tsx';

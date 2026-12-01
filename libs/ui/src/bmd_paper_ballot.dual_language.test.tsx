@@ -13,23 +13,23 @@ import { readElectionGeneralDefinition } from '@votingworks/fixtures';
 
 import { generateBallotStyleId } from '@votingworks/utils';
 import { assertDefined, find } from '@votingworks/basics';
-import { BmdPaperBallot } from './bmd_paper_ballot.js';
-import { newTestContext as newUiStringsTestContext } from '../test/test_context.js';
-import { UiString, type UiStringProps } from './ui_strings/ui_string.js';
-import { useLanguageContext } from './ui_strings/language_context.js';
-import { act, screen, waitFor } from '../test/react_testing_library.js';
-import type { AppStringKey } from './index.js';
+import { BmdPaperBallot } from './bmd_paper_ballot.tsx';
+import { newTestContext as newUiStringsTestContext } from '../test/test_context.tsx';
+import { UiString, type UiStringProps } from './ui_strings/ui_string.tsx';
+import { useLanguageContext } from './ui_strings/language_context.tsx';
+import { act, screen, waitFor } from '../test/react_testing_library.tsx';
+import type { AppStringKey } from './index.ts';
 import {
   generateCandidateVotes,
   generateYesNoVote,
-} from './bmd_paper_ballot_test_utils.js';
+} from './bmd_paper_ballot_test_utils.ts';
 
-vi.mock(import('./qrcode.js'), async (importActual) => ({
+vi.mock(import('./qrcode.tsx'), async (importActual) => ({
   ...(await importActual()),
   QrCode: () => <span>QR code</span>,
 }));
 
-vi.mock(import('./ui_strings/ui_string.js'), async (importActual) => ({
+vi.mock(import('./ui_strings/ui_string.tsx'), async (importActual) => ({
   ...(await importActual()),
   UiString: vi.fn(),
 }));

@@ -12,9 +12,9 @@ import {
   type Precinct,
   type YesNoContest,
 } from '@votingworks/types';
-import type { ElectionDefinitionMethods } from './election_definition_methods.js';
-import type { StateFeaturesConfig } from './state_features.js';
-import type { ElectionInfoUpdate } from './types.js';
+import type { ElectionDefinitionMethods } from './election_definition_methods.ts';
+import type { StateFeaturesConfig } from './state_features.ts';
+import type { ElectionInfoUpdate } from './types.ts';
 
 export interface ElectionDefinitionMethodsHarness {
   methods: ElectionDefinitionMethods;

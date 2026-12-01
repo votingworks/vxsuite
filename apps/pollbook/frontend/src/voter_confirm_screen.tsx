@@ -21,9 +21,9 @@ import type {
   Election,
 } from '@votingworks/types';
 import { assert, throwIllegalValue } from '@votingworks/basics';
-import { Column, Row } from './layout.js';
-import { NoNavScreen } from './nav_screen.js';
-import { usJurisdictions } from './us_states.js';
+import { Column, Row } from './layout.tsx';
+import { NoNavScreen } from './nav_screen.tsx';
+import { usJurisdictions } from './us_states.ts';
 import {
   AbsenteeModeCallout,
   AddressChange,
@@ -35,12 +35,12 @@ import {
   hasMailingAddress,
   MailingAddressChange,
   VoterStatusLabel,
-} from './shared_components.js';
-import { useAutomaticFlowReset } from './use_automatic_flow_reset.js';
-import { UpdateAddressFlow } from './update_address_flow.js';
-import { UpdateMailingAddressFlow } from './update_mailing_address_flow.js';
-import { getVoter } from './api.js';
-import { getVoterPrecinct } from './types.js';
+} from './shared_components.tsx';
+import { useAutomaticFlowReset } from './use_automatic_flow_reset.ts';
+import { UpdateAddressFlow } from './update_address_flow.tsx';
+import { UpdateMailingAddressFlow } from './update_mailing_address_flow.tsx';
+import { getVoter } from './api.ts';
+import { getVoterPrecinct } from './types.ts';
 
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
 const { NH, ...usJurisdictionsWithoutNewHampshire } = usJurisdictions;

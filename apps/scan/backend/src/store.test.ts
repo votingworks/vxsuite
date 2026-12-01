@@ -32,8 +32,8 @@ import { expect, test, vi } from 'vitest';
 import { assertDefined } from '@votingworks/basics';
 import { importElectionPackageForTest } from '@votingworks/backend/test-utils';
 import { asStoredElectionDefinition } from '@votingworks/test-utils';
-import { Store } from './store.js';
-import { configureStore } from '../test/helpers/shared_helpers.js';
+import { Store } from './store.ts';
+import { configureStore } from '../test/helpers/shared_helpers.ts';
 
 function sha256(data: string): string {
   return createHash('sha256').update(data).digest('hex');

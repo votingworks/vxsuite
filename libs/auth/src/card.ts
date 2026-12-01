@@ -6,8 +6,8 @@ import type {
   VendorUser,
 } from '@votingworks/types';
 
-import type { ResponseApduError } from './apdu.js';
-import { UNIVERSAL_VENDOR_CARD_JURISDICTION } from './jurisdictions.js';
+import type { ResponseApduError } from './apdu.ts';
+import { UNIVERSAL_VENDOR_CARD_JURISDICTION } from './jurisdictions.ts';
 
 interface VendorCardDetails {
   user: VendorUser;

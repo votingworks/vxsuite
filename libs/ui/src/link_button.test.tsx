@@ -3,8 +3,8 @@ import { Router, StaticRouter } from 'react-router-dom';
 import { createMemoryHistory } from 'history';
 
 import { userEvent } from '@testing-library/user-event';
-import { fireEvent, render, screen } from '../test/react_testing_library.js';
-import { LinkButton } from './link_button.js';
+import { fireEvent, render, screen } from '../test/react_testing_library.tsx';
+import { LinkButton } from './link_button.tsx';
 
 test('navigates to page', async () => {
   const history = createMemoryHistory();

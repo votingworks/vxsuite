@@ -8,7 +8,7 @@ import type {
   StartingCardLockoutDurationSeconds,
 } from '@votingworks/types';
 
-import type { MachineType } from './certs.js';
+import type { MachineType } from './certs.ts';
 
 /**
  * The API for an inserted smart card auth instance, "inserted" meaning that the card needs to be

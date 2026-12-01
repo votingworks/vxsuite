@@ -14,7 +14,7 @@ import {
   Screen,
 } from '@votingworks/ui';
 import type React from 'react';
-import { endDoubleFeedCalibration, getScannerStatus } from '../api.js';
+import { endDoubleFeedCalibration, getScannerStatus } from '../api.ts';
 
 function CalibrationScreen({ children }: { children: React.ReactNode }) {
   return (

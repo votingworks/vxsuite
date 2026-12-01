@@ -5,10 +5,10 @@ import { describe, expect, test, vi } from 'vitest';
 import { electionPrimaryPrecinctSplitsFixtures } from '@votingworks/fixtures';
 import { LanguageCode, type BallotLanguageConfigs } from '@votingworks/types';
 import { assert } from '@votingworks/basics';
-import { getAllStringsForElectionPackage } from './election_package_strings.js';
-import { GoogleCloudTranslator } from './translator.js';
-import { makeMockGoogleCloudTranslationClient } from './test_utils.js';
-import { mockHmpbStringsCatalog } from '../../test/fixtures/hmpb_strings_catalog.js';
+import { getAllStringsForElectionPackage } from './election_package_strings.ts';
+import { GoogleCloudTranslator } from './translator.ts';
+import { makeMockGoogleCloudTranslationClient } from './test_utils.ts';
+import { mockHmpbStringsCatalog } from '../../test/fixtures/hmpb_strings_catalog.ts';
 
 const allBallotLanguages: BallotLanguageConfigs = [
   {

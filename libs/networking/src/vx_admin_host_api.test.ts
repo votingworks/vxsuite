@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { getCvrTransferUploadPath } from './vx_admin_host_api.js';
+import { getCvrTransferUploadPath } from './vx_admin_host_api.ts';
 
 test('getCvrTransferUploadPath encodes each path component', () => {
   expect(getCvrTransferUploadPath('CS-01', 'batch-1', 'cvr-1')).toEqual(

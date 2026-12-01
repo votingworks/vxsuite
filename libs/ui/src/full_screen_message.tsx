@@ -1,7 +1,7 @@
 import type React from 'react';
-import { styled } from './styled.js';
-import { H1 } from './typography.js';
-import { type ScreenInfo, useScreenInfo } from './hooks/use_screen_info.js';
+import { styled } from './styled.ts';
+import { H1 } from './typography.tsx';
+import { type ScreenInfo, useScreenInfo } from './hooks/use_screen_info.ts';
 
 const Container = styled.div<{ screenInfo: ScreenInfo }>`
   padding: 1.5rem;

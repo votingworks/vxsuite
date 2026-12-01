@@ -3,29 +3,29 @@ import { useContext, useState } from 'react';
 import { assert } from '@votingworks/basics';
 import { isElectionManagerAuth, isGroupByEmpty } from '@votingworks/utils';
 import type { Admin, Tabulation } from '@votingworks/types';
-import { AppContext } from '../../contexts/app_context.js';
-import { NavigationScreen } from '../../components/navigation_screen.js';
+import { AppContext } from '../../contexts/app_context.ts';
+import { NavigationScreen } from '../../components/navigation_screen.tsx';
 import {
   FilterEditor,
   type FilterType,
-} from '../../components/reporting/filter_editor.js';
+} from '../../components/reporting/filter_editor.tsx';
 import {
   GroupByEditor,
   type GroupByEditorOption,
-} from '../../components/reporting/group_by_editor.js';
+} from '../../components/reporting/group_by_editor.tsx';
 import {
   canonicalizeFilter,
   canonicalizeGroupBy,
   isFilterEmpty,
-} from '../../utils/reporting.js';
-import { BallotCountReportViewer } from '../../components/reporting/ballot_count_report_viewer.js';
-import { getMaxSheetsPerBallot, getSystemSettings } from '../../api.js';
+} from '../../utils/reporting.ts';
+import { BallotCountReportViewer } from '../../components/reporting/ballot_count_report_viewer.tsx';
+import { getMaxSheetsPerBallot, getSystemSettings } from '../../api.ts';
 import {
   ControlLabel,
   ReportBuilderControls,
   reportParentRoutes,
   ReportScreenContainer,
-} from '../../components/reporting/shared.js';
+} from '../../components/reporting/shared.tsx';
 
 export const TITLE = 'Ballot Count Report Builder';
 

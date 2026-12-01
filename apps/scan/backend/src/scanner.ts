@@ -49,19 +49,19 @@ import {
 } from 'xstate';
 import type { Clock } from 'xstate/lib/interpreter.js';
 import { runBlankPaperDiagnosticFromImage } from '@votingworks/ballot-interpreter';
-import { isReadyToScan } from './app_flow.js';
-import { interpret } from './interpret.js';
+import { isReadyToScan } from './app_flow.ts';
+import { interpret } from './interpret.ts';
 import type {
   InterpretationResult,
   PrecinctScannerStateMachine,
   PrecinctScannerStatus,
-} from './types.js';
-import { rootDebug } from './util/debug.js';
-import { getCurrentTime } from './util/get_current_time.js';
-import type { Workspace } from './util/workspace.js';
-import { constructAuthMachineState } from './util/auth.js';
-import type { Store } from './store.js';
-import { encryptBallotAuditId } from './export.js';
+} from './types.ts';
+import { rootDebug } from './util/debug.ts';
+import { getCurrentTime } from './util/get_current_time.ts';
+import type { Workspace } from './util/workspace.ts';
+import { constructAuthMachineState } from './util/auth.ts';
+import type { Store } from './store.ts';
+import { encryptBallotAuditId } from './export.ts';
 
 const debug = rootDebug.extend('state-machine');
 

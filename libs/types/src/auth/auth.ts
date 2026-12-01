@@ -6,7 +6,7 @@ import type {
   Election,
   ElectionId,
   PrecinctId,
-} from '../election.js';
+} from '../election.ts';
 
 export type ProgrammingMachineType = 'admin' | 'poll-book';
 

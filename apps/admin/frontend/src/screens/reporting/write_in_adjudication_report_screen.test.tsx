@@ -4,16 +4,16 @@ import { electionGridLayoutNewHampshireTestBallotFixtures } from '@votingworks/f
 import { userEvent } from '@testing-library/user-event';
 import { ok } from '@votingworks/basics';
 import { mockUsbDriveStatus } from '@votingworks/ui';
-import { renderInAppContext } from '../../../test/render_in_app_context.js';
+import { renderInAppContext } from '../../../test/render_in_app_context.tsx';
 import {
   type ApiMock,
   createApiMock,
-} from '../../../test/helpers/mock_api_client.js';
+} from '../../../test/helpers/mock_api_client.ts';
 import {
   TITLE,
   TallyWriteInReportScreen,
-} from './write_in_adjudication_report_screen.js';
-import { screen, within } from '../../../test/react_testing_library.js';
+} from './write_in_adjudication_report_screen.tsx';
+import { screen, within } from '../../../test/react_testing_library.tsx';
 
 let apiMock: ApiMock;
 

@@ -6,8 +6,8 @@ import {
 } from '@votingworks/grout-test-utils';
 import { TestErrorBoundary } from '@votingworks/ui';
 import { QueryClientProvider } from '@tanstack/react-query';
-import { UnauthenticatedApiClientContext } from '../src/public_api.js';
-import { createQueryClient } from '../src/api.js';
+import { UnauthenticatedApiClientContext } from '../src/public_api.ts';
+import { createQueryClient } from '../src/api.ts';
 
 export type MockUnauthenticatedApiClient = MockClient<UnauthenticatedApi>;
 

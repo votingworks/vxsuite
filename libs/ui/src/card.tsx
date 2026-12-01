@@ -1,6 +1,6 @@
 import type { UiTheme } from '@votingworks/types';
 import type React from 'react';
-import { styled } from './styled.js';
+import { styled } from './styled.ts';
 
 export type CardFooterAlign = 'left' | 'center' | 'right';
 

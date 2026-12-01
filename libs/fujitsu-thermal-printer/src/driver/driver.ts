@@ -13,8 +13,8 @@ import {
 } from '@votingworks/message-coder';
 import { Buffer } from 'node:buffer';
 import { inspect } from 'node:util';
-import { Lock } from './lock.js';
-import type { MinimalWebUsbDevice } from './minimal_web_usb_device.js';
+import { Lock } from './lock.ts';
+import type { MinimalWebUsbDevice } from './minimal_web_usb_device.ts';
 import {
   BitImagePrintMode,
   PrinterResetCommand,
@@ -25,11 +25,11 @@ import {
   type PrintQuality,
   SetPrintQuality,
   convertPrintQualityToCoderValue,
-} from './coders.js';
-import { Uint16toUint8, type Uint8 } from '../bits.js';
-import type { CompressedBitImage } from './types.js';
-import { isInconsistentStatus } from './status.js';
-import { rootDebug } from '../debug.js';
+} from './coders.ts';
+import { Uint16toUint8, type Uint8 } from '../bits.ts';
+import type { CompressedBitImage } from './types.ts';
+import { isInconsistentStatus } from './status.ts';
+import { rootDebug } from '../debug.ts';
 
 const debug = rootDebug.extend('driver');
 

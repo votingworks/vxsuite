@@ -34,7 +34,7 @@ import {
   CustomEncoding,
   type Uint8,
   Uint8Size,
-} from './bits/index.js';
+} from './bits/index.ts';
 
 /**
  * Maximum number of characters in a write-in.

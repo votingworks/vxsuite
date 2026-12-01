@@ -8,7 +8,7 @@ import {
   createSystemCallApi,
   DISK_SPACE_POLLING_INTERVAL_MS,
   useSystemCallApi,
-} from './system_call_api.js';
+} from './system_call_api.tsx';
 
 vi.useFakeTimers({
   shouldAdvanceTime: true,

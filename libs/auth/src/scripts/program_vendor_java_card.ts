@@ -4,10 +4,10 @@ import { getRequiredEnvVar, isNodeEnvProduction } from '@votingworks/utils';
 import {
   constructJavaCardConfigForVxProgramming,
   type JavaCardConfig,
-} from '../config.js';
-import { JavaCard } from '../java_card.js';
-import { DEV_JURISDICTION } from '../jurisdictions.js';
-import { programJavaCard } from './utils.js';
+} from '../config.ts';
+import { JavaCard } from '../java_card.ts';
+import { DEV_JURISDICTION } from '../jurisdictions.ts';
+import { programJavaCard } from './utils.ts';
 
 interface ScriptEnvVars {
   isProduction: boolean;

@@ -20,8 +20,8 @@ import {
   unconfigure,
   getPollbookConfigurationInformation,
   getHaveElectionEventsOccurred,
-} from './api.js';
-import { Column, FieldName, Row } from './layout.js';
+} from './api.ts';
+import { Column, FieldName, Row } from './layout.tsx';
 
 export function ElectionScreen(): JSX.Element | null {
   const getElectionQuery = getElection.useQuery();

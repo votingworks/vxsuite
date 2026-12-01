@@ -13,9 +13,9 @@ import {
   simulateScan,
   toGrayscaleSheet,
   withApp,
-} from '../test/helpers/scanner_helpers.js';
-import { configureApp, waitForStatus } from '../test/helpers/shared_helpers.js';
-import { delays } from './scanner.js';
+} from '../test/helpers/scanner_helpers.ts';
+import { configureApp, waitForStatus } from '../test/helpers/shared_helpers.ts';
+import { delays } from './scanner.ts';
 
 vi.setConfig({
   testTimeout: 10_000,

@@ -1,6 +1,6 @@
 import { z } from 'zod/v4';
 
-import type { Dictionary } from './generic.js';
+import type { Dictionary } from './generic.ts';
 
 type AudioIdList = string[];
 

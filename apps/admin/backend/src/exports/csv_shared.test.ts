@@ -3,7 +3,7 @@ import type { Tabulation } from '@votingworks/types';
 import {
   type CsvMetadataStructure,
   determineCsvMetadataStructure,
-} from './csv_shared.js';
+} from './csv_shared.ts';
 
 const ALL: CsvMetadataStructure = {
   precinct: 'all',

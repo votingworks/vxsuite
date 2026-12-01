@@ -2,7 +2,7 @@ import type { Meta } from '@storybook/react-vite' with {
   'resolution-mode': 'import',
 };
 
-import { LoadingAnimation } from './loading_animation.js';
+import { LoadingAnimation } from './loading_animation.tsx';
 
 const meta: Meta<typeof LoadingAnimation> = {
   title: 'libs-ui/Images',

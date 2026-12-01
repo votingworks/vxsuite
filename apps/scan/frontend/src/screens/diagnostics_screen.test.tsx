@@ -7,9 +7,9 @@ import {
   createApiMock,
   provideApi,
   statusNoPaper,
-} from '../../test/helpers/mock_api_client.js';
-import { render, screen, waitFor } from '../../test/react_testing_library.js';
-import { DiagnosticsScreen } from './diagnostics_screen.js';
+} from '../../test/helpers/mock_api_client.tsx';
+import { render, screen, waitFor } from '../../test/react_testing_library.tsx';
+import { DiagnosticsScreen } from './diagnostics_screen.tsx';
 
 let apiMock: ApiMock;
 

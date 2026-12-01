@@ -4,15 +4,15 @@ import {
   FIXTURES_DIR,
   fixtureReport,
   makeTempPackage,
-} from '../test/helpers.js';
-import type { IstanbulFileCoverageData } from './istanbul.js';
-import { checkPackage, type SummaryCounts } from './check.js';
+} from '../test/helpers.ts';
+import type { IstanbulFileCoverageData } from './istanbul.ts';
+import { checkPackage, type SummaryCounts } from './check.ts';
 import {
   CoverageCheckReporter,
   printResult,
   formatIssue,
   formatSummary,
-} from './reporter.js';
+} from './reporter.ts';
 
 interface MockContext {
   getTree(): {

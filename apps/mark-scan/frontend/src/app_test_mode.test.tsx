@@ -6,13 +6,13 @@ import {
 } from '@votingworks/fixtures';
 import { DateWithoutTime } from '@votingworks/basics';
 import { anyPollingPlace } from '@votingworks/types';
-import { render, screen, waitFor } from '../test/react_testing_library.js';
+import { render, screen, waitFor } from '../test/react_testing_library.tsx';
 
 import {
   type ApiMock,
   createApiMock,
-} from '../test/helpers/mock_api_client.js';
-import { App } from './app.js';
+} from '../test/helpers/mock_api_client.tsx';
+import { App } from './app.tsx';
 
 let apiMock: ApiMock;
 

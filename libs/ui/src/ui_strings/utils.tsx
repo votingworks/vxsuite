@@ -8,7 +8,7 @@ import {
   pollingPlaceFromElection,
 } from '@votingworks/types';
 
-import { electionStrings } from './election_strings.js';
+import { electionStrings } from './election_strings.tsx';
 
 /**
  * Convenience component for rendering a translated list of parties associated

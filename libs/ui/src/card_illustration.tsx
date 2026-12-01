@@ -1,5 +1,5 @@
-import { styled } from './styled.js';
-import { SmartCardChipImage } from './smart_card_images.js';
+import { styled } from './styled.ts';
+import { SmartCardChipImage } from './smart_card_images.tsx';
 
 const CardIllustrationContainer = styled.div<{
   inserted?: boolean;

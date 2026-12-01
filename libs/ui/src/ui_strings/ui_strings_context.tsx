@@ -1,10 +1,10 @@
 import React from 'react';
 
-import type { UiStringsReactQueryApi } from '../hooks/ui_strings_api.js';
-import { FrontendLanguageContextProvider } from './language_context.js';
-import { UiStringsAudioContextProvider } from './audio_context.js';
-import { UiStringScreenReader } from './ui_string_screen_reader.js';
-import { KeyboardShortcutHandlers } from './keyboard_shortcut_handlers.js';
+import type { UiStringsReactQueryApi } from '../hooks/ui_strings_api.ts';
+import { FrontendLanguageContextProvider } from './language_context.tsx';
+import { UiStringsAudioContextProvider } from './audio_context.tsx';
+import { UiStringScreenReader } from './ui_string_screen_reader.tsx';
+import { KeyboardShortcutHandlers } from './keyboard_shortcut_handlers.tsx';
 
 export interface UiStringsContextProviderProps {
   api: UiStringsReactQueryApi;

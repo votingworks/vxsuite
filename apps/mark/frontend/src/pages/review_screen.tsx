@@ -4,8 +4,8 @@ import { useHistory, useLocation } from 'react-router-dom';
 import { ReviewPage } from '@votingworks/mark-flow-ui';
 import { assertDefined } from '@votingworks/basics';
 
-import { getSystemSettings } from '../api.js';
-import { BallotContext } from '../contexts/ballot_context.js';
+import { getSystemSettings } from '../api.ts';
+import { BallotContext } from '../contexts/ballot_context.ts';
 
 export function ReviewScreen(): JSX.Element {
   const history = useHistory();

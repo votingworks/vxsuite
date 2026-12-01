@@ -5,8 +5,8 @@ import {
   type ElectionPackageZip,
   type ParsedElectionPackage,
   streamElectionPackageAudioClips,
-} from '../election_package/election_package_io.js';
-import type { UiStringsStore } from './ui_strings_store.js';
+} from '../election_package/election_package_io.ts';
+import type { UiStringsStore } from './ui_strings_store.ts';
 
 /** Input for {@link configureUiStrings}. */
 export interface ElectionPackageProcessorInput {

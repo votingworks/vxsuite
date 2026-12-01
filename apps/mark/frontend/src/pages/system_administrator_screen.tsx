@@ -13,8 +13,8 @@ import {
 import type { UsbDriveStatus } from '@votingworks/usb-drive';
 import type { MachineConfig } from '@votingworks/mark-backend';
 import type { ElectionDefinition } from '@votingworks/types';
-import { logOut, useApiClient } from '../api.js';
-import { DiagnosticsScreen } from './diagnostics_screen.js';
+import { logOut, useApiClient } from '../api.ts';
+import { DiagnosticsScreen } from './diagnostics_screen.tsx';
 
 const resetPollsToPausedText =
   'The polls are closed and voting is complete. After resetting the polls to paused, it will be possible to re-open the polls and resume voting. The printed ballots count will be preserved.';

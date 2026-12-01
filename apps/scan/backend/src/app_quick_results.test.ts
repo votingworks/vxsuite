@@ -8,9 +8,9 @@ import {
   BooleanEnvironmentVariableName,
   getFeatureFlagMock,
 } from '@votingworks/utils';
-import { configureApp } from '../test/helpers/shared_helpers.js';
-import { withApp } from '../test/helpers/scanner_helpers.js';
-import type { PrecinctScannerPollsInfo } from './index.js';
+import { configureApp } from '../test/helpers/shared_helpers.ts';
+import { withApp } from '../test/helpers/scanner_helpers.ts';
+import type { PrecinctScannerPollsInfo } from './index.ts';
 
 const mockFeatureFlagger = getFeatureFlagMock();
 
@@ -34,7 +34,7 @@ const electionPackageWithoutQuickResults =
   );
 
 const pollsTransitionTime = new Date('2021-01-01T00:00:00.000').getTime();
-vi.mock(import('./util/get_current_time.js'), async (importActual) => ({
+vi.mock(import('./util/get_current_time.ts'), async (importActual) => ({
   ...(await importActual()),
   getCurrentTime: () => pollsTransitionTime,
 }));

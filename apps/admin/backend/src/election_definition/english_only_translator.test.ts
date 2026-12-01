@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
 import { LanguageCode } from '@votingworks/types';
-import { createEnglishOnlyTranslator } from './english_only_translator.js';
+import { createEnglishOnlyTranslator } from './english_only_translator.ts';
 
 test('rejects any translation', async () => {
   await expect(

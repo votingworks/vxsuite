@@ -15,15 +15,15 @@ import {
   pollingPlaceFromElection,
 } from '@votingworks/types';
 
-import type { BarcodeReader } from './types.js';
+import type { BarcodeReader } from './types.ts';
 import {
   type BallotStyleQrCode,
   parseBallotStyleQrCode,
-} from './ballot_style_qr_code.js';
-import type { BarcodePrintRequest } from './activation_mode.js';
-import type { Workspace } from '../util/workspace.js';
-import { constructAuthMachineState } from '../util/auth.js';
-import type { AudioPlayer } from '../audio/player.js';
+} from './ballot_style_qr_code.ts';
+import type { BarcodePrintRequest } from './activation_mode.ts';
+import type { Workspace } from '../util/workspace.ts';
+import { constructAuthMachineState } from '../util/auth.ts';
+import type { AudioPlayer } from '../audio/player.ts';
 
 interface Context {
   audioPlayer?: AudioPlayer;

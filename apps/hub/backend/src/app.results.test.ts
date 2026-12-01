@@ -37,23 +37,23 @@ import {
   renderAllBallotPdfsAndCreateElectionDefinition,
 } from '@votingworks/hmpb';
 import type * as grout from '@votingworks/grout';
-import type { UnauthenticatedApi } from './app.js';
+import type { UnauthenticatedApi } from './app.ts';
 import {
   type ApiClient,
   exportElectionPackage,
   getExportedFile,
   type MockFileStorageClient,
   testSetupHelpers,
-} from '../test/helpers.js';
-import type { Workspace } from './workspace.js';
+} from '../test/helpers.ts';
+import type { Workspace } from './workspace.ts';
 import {
   jurisdictions,
   nonVxJurisdiction,
   nonVxUser,
   organizations,
   users,
-} from '../test/mocks.js';
-import { MAX_LIVE_REPORT_ACTIVITY_ITEMS } from './globals.js';
+} from '../test/mocks.ts';
+import { MAX_LIVE_REPORT_ACTIVITY_ITEMS } from './globals.ts';
 
 const mockFeatureFlagger = getFeatureFlagMock();
 

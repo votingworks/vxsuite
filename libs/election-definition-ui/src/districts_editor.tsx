@@ -18,13 +18,13 @@ import {
   P,
   useCurrentTheme,
 } from '@votingworks/ui';
-import { useAudioPanelRoutes } from './audio_panel_routes.js';
-import { useEditModeRoutes } from './edit_mode_routes.js';
-import { InputWithAudio } from './ballot_audio/input_with_audio.js';
-import { useElectionDefinitionApi } from './election_definition_context.js';
-import { FormBody, FormFixed, FormFooter } from './form_fixed.js';
-import { FixedViewport, ListActionsRow } from './layout.js';
-import { Tooltip, TooltipContainer } from './tooltip.js';
+import { useAudioPanelRoutes } from './audio_panel_routes.ts';
+import { useEditModeRoutes } from './edit_mode_routes.ts';
+import { InputWithAudio } from './ballot_audio/input_with_audio.tsx';
+import { useElectionDefinitionApi } from './election_definition_context.tsx';
+import { FormBody, FormFixed, FormFooter } from './form_fixed.tsx';
+import { FixedViewport, ListActionsRow } from './layout.tsx';
+import { Tooltip, TooltipContainer } from './tooltip.tsx';
 
 export interface DistrictsEditorProps {
   electionId: ElectionId;

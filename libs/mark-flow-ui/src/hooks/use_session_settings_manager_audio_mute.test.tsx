@@ -17,8 +17,8 @@ import {
   mockSessionExpiresAt,
 } from '@votingworks/test-utils';
 import type { InsertedSmartCardAuth } from '@votingworks/types';
-import { act, renderHook, waitFor } from '../../test/react_testing_library.js';
-import { useSessionSettingsManager } from './use_session_settings_manager.js';
+import { act, renderHook, waitFor } from '../../test/react_testing_library.tsx';
+import { useSessionSettingsManager } from './use_session_settings_manager.ts';
 
 const VOTER_AUTH: InsertedSmartCardAuth.AuthStatus = {
   status: 'logged_in',

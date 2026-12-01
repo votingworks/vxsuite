@@ -32,24 +32,24 @@ import { LogEventId, type Logger } from '@votingworks/logging';
 import type { UsbDrive, UsbDriveStatus } from '@votingworks/usb-drive';
 import { readFile } from 'node:fs/promises';
 import { loadImageMetadata } from '@votingworks/image-utils';
-import type { BatchScannerStateMachine } from './scanner.js';
-import type { Workspace } from './util/workspace.js';
+import type { BatchScannerStateMachine } from './scanner.ts';
+import type { Workspace } from './util/workspace.ts';
 import type {
   BallotImage,
   ImprintingStatus,
   MachineConfig,
   NetworkStatus,
   ScanStatus,
-} from './types.js';
-import { isCentralScanNetworkingEnabled } from './networking_config.js';
-import { getMachineConfig } from './machine_config.js';
-import { constructAuthMachineState } from './util/auth.js';
-import { saveReadinessReport } from './readiness_report.js';
+} from './types.ts';
+import { isCentralScanNetworkingEnabled } from './networking_config.ts';
+import { getMachineConfig } from './machine_config.ts';
+import { constructAuthMachineState } from './util/auth.ts';
+import { saveReadinessReport } from './readiness_report.ts';
 import {
   performScanDiagnostic,
   type ScanDiagnosticOutcome,
-} from './diagnostic.js';
-import type { BatchScanner } from './batch_scanner.js';
+} from './diagnostic.ts';
+import type { BatchScanner } from './batch_scanner.ts';
 
 export interface AppOptions {
   auth: DippedSmartCardAuthApi;

@@ -3,16 +3,16 @@ import { MemoryRouter } from 'react-router-dom';
 import { userEvent } from '@testing-library/user-event';
 import { readElectionGeneralDefinition } from '@votingworks/fixtures';
 import { deferred } from '@votingworks/basics';
-import { render, screen } from '../../test/react_testing_library.js';
+import { render, screen } from '../../test/react_testing_library.tsx';
 import {
   type ApiMock,
   createApiMock,
   provideApi,
-} from '../../test/helpers/mock_api_client.js';
+} from '../../test/helpers/mock_api_client.tsx';
 import {
   TestDeckScreen,
   type TestDeckScreenProps,
-} from './test_deck_screen.js';
+} from './test_deck_screen.tsx';
 
 const electionDefinition = readElectionGeneralDefinition();
 

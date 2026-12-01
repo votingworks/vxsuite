@@ -9,12 +9,12 @@ import { assertDefined } from '@votingworks/basics';
 import {
   UiString as Component,
   type UiStringProps as Props,
-} from './ui_string.js';
+} from './ui_string.tsx';
 import {
   TEST_UI_STRING_TRANSLATIONS,
   testUiStrings,
   NumPlanets,
-} from '../../test/test_ui_strings.js';
+} from '../../test/test_ui_strings.tsx';
 import {
   Caption,
   H4,
@@ -24,8 +24,8 @@ import {
   UiStringsContextProvider,
   type UiStringsReactQueryApi,
   createUiStringsApi,
-} from '../index.js';
-import { useFrontendLanguageContext } from './language_context.js';
+} from '../index.ts';
+import { useFrontendLanguageContext } from './language_context.tsx';
 
 const initialProps: Partial<Props> = {
   children: null,

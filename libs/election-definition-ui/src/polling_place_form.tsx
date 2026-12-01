@@ -18,17 +18,17 @@ import {
 import { assertDefined, find, throwIllegalValue } from '@votingworks/basics';
 import { generateId } from '@votingworks/utils';
 
-import { InputWithAudio } from './ballot_audio/input_with_audio.js';
-import { useElectionDefinitionApi } from './election_definition_context.js';
+import { InputWithAudio } from './ballot_audio/input_with_audio.tsx';
+import { useElectionDefinitionApi } from './election_definition_context.tsx';
 import {
   FormBody,
   FormErrorContainer,
   FormFixed,
   FormFooter,
   FormTitle,
-} from './form_fixed.js';
-import { FieldName, InputGroup, Row } from './layout.js';
-import type { ListDetailAudioParams } from './list_detail_routes.js';
+} from './form_fixed.tsx';
+import { FieldName, InputGroup, Row } from './layout.tsx';
+import type { ListDetailAudioParams } from './list_detail_routes.ts';
 
 export interface PollingPlaceFormProps {
   audioUrl?: (params: ListDetailAudioParams) => string;

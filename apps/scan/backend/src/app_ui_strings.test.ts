@@ -25,14 +25,14 @@ import {
 } from '@votingworks/types';
 import { mockBaseLogger } from '@votingworks/logging';
 import { createMockFujitsuPrinterHandler } from '@votingworks/fujitsu-thermal-printer';
-import { Store } from './store.js';
-import { buildApi } from './app.js';
-import { createWorkspace, type Workspace } from './util/workspace.js';
+import { Store } from './store.ts';
+import { buildApi } from './app.ts';
+import { createWorkspace, type Workspace } from './util/workspace.ts';
 import {
   buildMockLogger,
   createPrecinctScannerStateMachineMock,
-} from '../test/helpers/shared_helpers.js';
-import { getMockAudioPlayer } from './audio/audio.js';
+} from '../test/helpers/shared_helpers.ts';
+import { getMockAudioPlayer } from './audio/audio.ts';
 
 const mockFeatureFlagger = getFeatureFlagMock();
 

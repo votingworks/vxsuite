@@ -1,7 +1,7 @@
 import type { DefaultTheme } from 'styled-components';
 import { assert } from '@votingworks/basics';
 import type { SizeMode } from '@votingworks/types';
-import { styled } from './styled.js';
+import { styled } from './styled.ts';
 
 export type JustifyContent =
   | 'start'

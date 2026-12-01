@@ -6,13 +6,13 @@ import {
   type LogEventId,
   LogSource,
   getDetailsForEventId,
-} from './log_event_enums.js';
+} from './log_event_enums.ts';
 import {
   type LogDisposition,
   LogDispositionStandardTypes,
   type LogLine,
   type LoggingUserRole,
-} from './types.js';
+} from './types.ts';
 
 export const LOGS_ROOT_LOCATION = '/var/log';
 export const LOG_NAME = 'vx-logs';

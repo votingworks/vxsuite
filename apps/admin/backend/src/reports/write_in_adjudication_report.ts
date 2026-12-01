@@ -10,11 +10,11 @@ import { LogEventId, type Logger } from '@votingworks/logging';
 import type { Tabulation } from '@votingworks/types';
 import type { UsbDrive } from '@votingworks/usb-drive';
 import { join } from 'node:path';
-import type { Store } from '../store.js';
-import { getCurrentTime } from '../util/get_current_time.js';
-import type { ExportDataResult } from '../types.js';
-import { buildExporter } from '../util/exporter.js';
-import { generateReportsDirectoryPath } from '../util/filenames.js';
+import type { Store } from '../store.ts';
+import { getCurrentTime } from '../util/get_current_time.ts';
+import type { ExportDataResult } from '../types.ts';
+import { buildExporter } from '../util/exporter.ts';
+import { generateReportsDirectoryPath } from '../util/filenames.ts';
 
 function buildWriteInAdjudicationReport({
   store,

@@ -1,4 +1,4 @@
-import { CDF_ERR_VX_ID_PREFIX } from './constants.js';
+import { CDF_ERR_VX_ID_PREFIX } from './constants.ts';
 import type {
   Candidate,
   CandidateId,
@@ -7,7 +7,7 @@ import type {
   Election,
   Party,
   YesNoContest,
-} from '../../election.js';
+} from '../../election.ts';
 
 // Helpers for formatting IDs as xmlschema NCNames.
 

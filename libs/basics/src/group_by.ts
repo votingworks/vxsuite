@@ -1,4 +1,4 @@
-import { deepEqual } from './equality.js';
+import { deepEqual } from './equality.ts';
 
 /**
  * Groups items by a key function. Uses deepEqual to compare keys in order to

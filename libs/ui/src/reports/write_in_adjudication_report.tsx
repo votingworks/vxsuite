@@ -11,18 +11,18 @@ import {
   printedReportThemeFn,
   PrintedReport,
   TallyReportColumns,
-} from './layout.js';
-import { LogoMark } from '../logo_mark.js';
-import { ContestWriteInSummaryTable } from './contest_write_in_summary_table.js';
-import { prefixedTitle } from './utils.js';
+} from './layout.tsx';
+import { LogoMark } from '../logo_mark.tsx';
+import { ContestWriteInSummaryTable } from './contest_write_in_summary_table.tsx';
+import { prefixedTitle } from './utils.ts';
 import {
   ReportElectionInfo,
   ReportHeader,
   ReportSubtitle,
   ReportTitle,
   TestModeReportBanner,
-} from './report_header.js';
-import { ReportGeneratedMetadata } from './report_generated_metadata.js';
+} from './report_header.tsx';
+import { ReportGeneratedMetadata } from './report_generated_metadata.tsx';
 
 function getEmptyContestWriteInSummary(
   contest: Contest

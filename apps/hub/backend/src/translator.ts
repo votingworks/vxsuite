@@ -7,9 +7,9 @@ import {
   restoreImagesInTranslation,
 } from '@votingworks/backend';
 import type { NonEnglishLanguageCode } from '@votingworks/types';
-import type { Store } from './store.js';
-import { TranslationSourceCounts } from './translation_source_counts.js';
-import { isValidPrimaryKey } from './utils.js';
+import type { Store } from './store.ts';
+import { TranslationSourceCounts } from './translation_source_counts.ts';
+import { isValidPrimaryKey } from './utils.ts';
 
 /**
  * An implementation of {@link GoogleCloudTranslator} that uses the Google Cloud Translation API

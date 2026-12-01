@@ -15,17 +15,17 @@ import type {
   ScanStatus,
 } from '@votingworks/central-scan-backend';
 import { format, isElectionManagerAuth } from '@votingworks/utils';
-import { AppContext } from '../contexts/app_context.js';
-import { DeleteBatchModal } from '../components/delete_batch_modal.js';
-import { NavigationScreen } from '../navigation_screen.js';
-import { ExportResultsModal } from '../components/export_results_modal.js';
-import { BatchSummaryStats } from '../components/batch_summary_stats.js';
+import { AppContext } from '../contexts/app_context.ts';
+import { DeleteBatchModal } from '../components/delete_batch_modal.tsx';
+import { NavigationScreen } from '../navigation_screen.tsx';
+import { ExportResultsModal } from '../components/export_results_modal.tsx';
+import { BatchSummaryStats } from '../components/batch_summary_stats.tsx';
 import {
   clearBallotData,
   getNetworkStatus,
   resendBatchToAdmin,
   retrySendBatchToAdmin,
-} from '../api.js';
+} from '../api.ts';
 
 const Content = styled.div`
   display: flex;

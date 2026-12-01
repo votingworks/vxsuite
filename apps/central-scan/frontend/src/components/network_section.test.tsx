@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest';
 import type { NetworkConnectionInfo } from '@votingworks/central-scan-backend';
-import { render, screen } from '../../test/react_testing_library.js';
-import { NetworkSection } from './network_section.js';
+import { render, screen } from '../../test/react_testing_library.tsx';
+import { NetworkSection } from './network_section.tsx';
 
 const testCases: Array<{
   connection: NetworkConnectionInfo;

@@ -1,6 +1,6 @@
 import { PrinterAlert } from '@votingworks/ui';
 import { isElectionManagerAuth } from '@votingworks/utils';
-import { getAuthStatus, getPrinterStatus } from '../api.js';
+import { getAuthStatus, getPrinterStatus } from '../api.ts';
 
 export function PrinterAlertWrapper(): JSX.Element | null {
   const printerStatusQuery = getPrinterStatus.usePollingQuery();

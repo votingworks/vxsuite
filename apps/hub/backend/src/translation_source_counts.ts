@@ -1,4 +1,4 @@
-import { rootDebug } from './debug.js';
+import { rootDebug } from './debug.ts';
 
 const debug = rootDebug.extend('translation');
 

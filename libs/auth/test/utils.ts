@@ -7,14 +7,14 @@ import {
   mockFunction,
 } from '@votingworks/test-utils';
 
-import type { Card, CardStatus } from '../src/card.js';
+import type { Card, CardStatus } from '../src/card.ts';
 import type {
   CardReader,
   OnReaderStatusChange,
   ReaderStatus,
-} from '../src/card_reader.js';
-import type { CardType } from '../src/certs.js';
-import { JavaCard } from '../src/java_card.js';
+} from '../src/card_reader.ts';
+import type { CardType } from '../src/certs.ts';
+import { JavaCard } from '../src/java_card.ts';
 
 /**
  * A mock card reader

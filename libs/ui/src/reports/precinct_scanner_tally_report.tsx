@@ -8,15 +8,15 @@ import type {
 } from '@votingworks/types';
 import { assert } from '@votingworks/basics';
 import { ThemeProvider } from 'styled-components';
-import { BatchSummaryTable } from './batch_summary_table.js';
-import { PrecinctScannerReportHeader } from './precinct_scanner_report_header.js';
+import { BatchSummaryTable } from './batch_summary_table.tsx';
+import { PrecinctScannerReportHeader } from './precinct_scanner_report_header.tsx';
 import {
   PrintedReport,
   TallyReportColumns,
   printedReportThemeFn,
-} from './layout.js';
-import { TallyReportCardCounts } from './tally_report_card_counts.js';
-import { ContestResultsTable } from './contest_results_table.js';
+} from './layout.tsx';
+import { TallyReportCardCounts } from './tally_report_card_counts.tsx';
+import { ContestResultsTable } from './contest_results_table.tsx';
 
 interface Props {
   electionDefinition: ElectionDefinition;

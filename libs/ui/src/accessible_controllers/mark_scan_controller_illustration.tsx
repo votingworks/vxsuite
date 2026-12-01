@@ -1,7 +1,7 @@
-import { styled } from '../styled.js';
+import { styled } from '../styled.ts';
 
-import { Keybinding } from '../keybindings.js';
-import type { MarkScanControllerButton } from './types.js';
+import { Keybinding } from '../keybindings.ts';
+import type { MarkScanControllerButton } from './types.ts';
 
 interface MarkScanControllerIllustrationProps {
   highlight?: MarkScanControllerButton;

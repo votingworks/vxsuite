@@ -1,8 +1,8 @@
 import React from 'react';
 import { keyframes } from 'styled-components';
 import { assert } from '@votingworks/basics';
-import { cssThemedScrollbars, SCROLLBAR_THICKNESS_REM } from './scrollbars.js';
-import { styled } from './styled.js';
+import { cssThemedScrollbars, SCROLLBAR_THICKNESS_REM } from './scrollbars.ts';
+import { styled } from './styled.ts';
 
 const Grid = styled.div.attrs({ role: 'table' })<{ columnTemplate: string }>`
   display: grid;

@@ -6,15 +6,15 @@ import {
   type ValidStreetInfo,
   type VoterAddressChangeRequest,
 } from '@votingworks/types';
-import { Row, FieldName } from './layout.js';
+import { Row, FieldName } from './layout.tsx';
 import {
   RequiredStaticInput,
   TextField,
   RequiredExpandableInput,
   StaticInput,
   ExpandableInput,
-} from './shared_components.js';
-import { getValidStreetInfo } from './api.js';
+} from './shared_components.tsx';
+import { getValidStreetInfo } from './api.ts';
 
 function findDetailsFromStreetAddress(
   validStreetInfo: ValidStreetInfo[],

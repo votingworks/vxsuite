@@ -14,13 +14,13 @@ import {
   hasTextAcrossElements,
   TestLanguageCode,
 } from '@votingworks/test-utils';
-import { render, screen } from '../../test/react_testing_library.js';
-import { BallotStyleReadinessReport } from './ballot_style_readiness_report.js';
+import { render, screen } from '../../test/react_testing_library.tsx';
+import { BallotStyleReadinessReport } from './ballot_style_readiness_report.tsx';
 
 const electionGeneralDefinition = readElectionGeneralDefinition();
 const electionGeneral = electionGeneralDefinition.election;
 
-vi.mock(import('./report_header.js'));
+vi.mock(import('./report_header.tsx'));
 
 const { ENGLISH, SPANISH } = TestLanguageCode;
 

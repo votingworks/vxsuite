@@ -17,7 +17,7 @@ import {
 } from '@votingworks/ui';
 
 import type { MutationStatus } from '@tanstack/react-query';
-import { AppContext } from '../contexts/app_context.js';
+import { AppContext } from '../contexts/app_context.ts';
 
 export interface SaveBackendFileModalProps {
   saveFileStatus: MutationStatus;

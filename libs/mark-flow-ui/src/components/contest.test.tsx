@@ -13,13 +13,13 @@ import type {
   YesNoContest,
 } from '@votingworks/types';
 import { hasTextAcrossElements } from '@votingworks/test-utils';
-import { render, screen, within } from '../../test/react_testing_library.js';
+import { render, screen, within } from '../../test/react_testing_library.tsx';
 
-import { Contest } from './contest.js';
+import { Contest } from './contest.tsx';
 import {
   type MsEitherNeitherContest,
   mergeMsEitherNeitherContests,
-} from '../utils/ms_either_neither_contests.js';
+} from '../utils/ms_either_neither_contests.ts';
 
 const electionGeneral = readElectionGeneral();
 const electionWithMsEitherNeither = readElectionWithMsEitherNeither();

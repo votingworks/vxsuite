@@ -5,13 +5,13 @@ import {
   type SheetOf,
   type SheetValidationError,
 } from '@votingworks/types';
-import { canonicalizeSheet } from './canonicalize.js';
+import { canonicalizeSheet } from './canonicalize.ts';
 import {
   interpretedBmdPage1,
   interpretedBmdPage,
   interpretedHmpbPage1,
   interpretedHmpbPage2,
-} from '../../test/fixtures/interpretations.js';
+} from '../../test/fixtures/interpretations.ts';
 
 const blankPage: BlankPage = {
   type: 'BlankPage',

@@ -1,13 +1,13 @@
 import { useContext } from 'react';
 import { isElectionManagerAuth } from '@votingworks/utils';
 import { assert } from '@votingworks/basics';
-import { AppContext } from '../../contexts/app_context.js';
-import { NavigationScreen } from '../../components/navigation_screen.js';
-import { TallyReportViewer } from '../../components/reporting/tally_report_viewer.js';
+import { AppContext } from '../../contexts/app_context.ts';
+import { NavigationScreen } from '../../components/navigation_screen.tsx';
+import { TallyReportViewer } from '../../components/reporting/tally_report_viewer.tsx';
 import {
   reportParentRoutes,
   ReportScreenContainer,
-} from '../../components/reporting/shared.js';
+} from '../../components/reporting/shared.tsx';
 
 export const TITLE = 'Full Election Tally Report';
 

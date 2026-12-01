@@ -3,8 +3,8 @@ import { truncateSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { expect, test } from 'vitest';
 import { makeTemporaryDirectory } from '@votingworks/fixtures';
-import { BackupManifestFile } from './backup_manifest_file.js';
-import { BACKUP_MANIFEST_VERSION } from './backup_manifest.js';
+import { BackupManifestFile } from './backup_manifest_file.ts';
+import { BACKUP_MANIFEST_VERSION } from './backup_manifest.ts';
 
 const validManifestJson = JSON.stringify({
   version: BACKUP_MANIFEST_VERSION,

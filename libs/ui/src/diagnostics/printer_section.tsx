@@ -1,12 +1,12 @@
 import type { DiagnosticRecord, PrinterStatus } from '@votingworks/types';
 import React from 'react';
 import { assert, throwIllegalValue } from '@votingworks/basics';
-import { H2, P } from '../typography.js';
-import { InfoIcon, LoadingIcon, SuccessIcon, WarningIcon } from './icons.js';
+import { H2, P } from '../typography.tsx';
+import { InfoIcon, LoadingIcon, SuccessIcon, WarningIcon } from './icons.tsx';
 import {
   IPP_PRINTER_STATE_REASON_MESSAGES,
   parseHighestPriorityIppPrinterStateReason,
-} from '../utils/printer_state_reasons.js';
+} from '../utils/printer_state_reasons.ts';
 
 export function PrinterStatusDisplay({
   printerStatus,

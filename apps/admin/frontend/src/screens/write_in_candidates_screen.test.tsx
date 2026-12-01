@@ -3,13 +3,13 @@ import { electionTwoPartyPrimaryFixtures } from '@votingworks/fixtures';
 import { userEvent } from '@testing-library/user-event';
 import type { QualifiedWriteInCandidateRecord } from '@votingworks/admin-backend';
 import type { Election } from '@votingworks/types';
-import { screen, within, waitFor } from '../../test/react_testing_library.js';
-import { renderInAppContext } from '../../test/render_in_app_context.js';
-import { WriteInCandidatesScreen } from './write_in_candidates_screen.js';
+import { screen, within, waitFor } from '../../test/react_testing_library.tsx';
+import { renderInAppContext } from '../../test/render_in_app_context.tsx';
+import { WriteInCandidatesScreen } from './write_in_candidates_screen.tsx';
 import {
   type ApiMock,
   createApiMock,
-} from '../../test/helpers/mock_api_client.js';
+} from '../../test/helpers/mock_api_client.ts';
 
 let apiMock: ApiMock;
 

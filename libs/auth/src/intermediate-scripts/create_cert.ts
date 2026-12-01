@@ -1,7 +1,7 @@
 import type { Buffer } from 'node:buffer';
 import { extractErrorMessage } from '@votingworks/basics';
 
-import { createCertHelper, parseCreateCertInput } from '../cryptography.js';
+import { createCertHelper, parseCreateCertInput } from '../cryptography.ts';
 
 /**
  * An intermediate component of createCert in src/cryptography.ts, needed for permissions purposes.

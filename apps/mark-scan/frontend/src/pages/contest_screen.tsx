@@ -4,9 +4,9 @@ import { ContestPage, useIsReviewMode } from '@votingworks/mark-flow-ui';
 import type { ContestId } from '@votingworks/types';
 
 import { AccessibilityMode } from '@votingworks/ui';
-import * as api from '../api.js';
-import { BallotContext } from '../contexts/ballot_context.js';
-import { useVoterHelpScreen } from './use_voter_help_screen.js';
+import * as api from '../api.ts';
+import { BallotContext } from '../contexts/ballot_context.ts';
+import { useVoterHelpScreen } from './use_voter_help_screen.tsx';
 
 /**
  * A cap to ensure that the summary ballot QR code remains readable

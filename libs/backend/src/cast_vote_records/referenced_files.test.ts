@@ -12,11 +12,11 @@ import {
   type ReadCastVoteRecordError,
 } from '@votingworks/types';
 
-import { directoryFileSource } from './file_source.js';
+import { directoryFileSource } from './file_source.ts';
 import {
   referencedImageFile,
   referencedLayoutFile,
-} from './referenced_files.js';
+} from './referenced_files.ts';
 
 vi.mock(import('node:fs/promises'), async (importActual) => ({
   ...(await importActual()),

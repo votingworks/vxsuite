@@ -1,5 +1,5 @@
 import { DEV_MACHINE_ID } from '@votingworks/types';
-import type { MachineConfig } from './types.js';
+import type { MachineConfig } from './types.ts';
 
 export function getMachineConfig(): MachineConfig {
   return {

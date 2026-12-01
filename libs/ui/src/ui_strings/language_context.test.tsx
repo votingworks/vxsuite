@@ -4,17 +4,17 @@ import {
   screen,
   waitFor,
   render as genericRender,
-} from '../../test/react_testing_library.js';
-import { newTestContext } from '../../test/test_context.js';
+} from '../../test/react_testing_library.tsx';
+import { newTestContext } from '../../test/test_context.tsx';
 import {
   TEST_UI_STRING_TRANSLATIONS,
   testUiStrings,
-} from '../../test/test_ui_strings.js';
+} from '../../test/test_ui_strings.tsx';
 import {
   BackendLanguageContextProvider,
   DEFAULT_I18NEXT_NAMESPACE,
   DEFAULT_LANGUAGE_CODE,
-} from './language_context.js';
+} from './language_context.tsx';
 
 function setUp() {
   const testContext = newTestContext();

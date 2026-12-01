@@ -1,8 +1,8 @@
 import { sleep } from '@votingworks/basics';
 import { readFileSync } from 'node:fs';
 import { LogSource, BaseLogger } from '@votingworks/logging';
-import { detectPrinter } from './printer.js';
-import type { Printer } from './types.js';
+import { detectPrinter } from './printer.ts';
+import type { Printer } from './types.ts';
 
 async function printStatus(printer: Printer, stdout: NodeJS.WriteStream) {
   const status = await printer.status();

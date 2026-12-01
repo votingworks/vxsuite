@@ -1,9 +1,9 @@
 import { expect, test } from 'vitest';
-import { render, screen } from '../test/react_testing_library.js';
+import { render, screen } from '../test/react_testing_library.tsx';
 
-import { Card } from './card.js';
-import { makeTheme } from './themes/make_theme.js';
-import { P } from './typography.js';
+import { Card } from './card.tsx';
+import { makeTheme } from './themes/make_theme.ts';
+import { P } from './typography.tsx';
 
 test('renders without footer', () => {
   render(

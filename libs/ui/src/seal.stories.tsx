@@ -3,7 +3,7 @@ import type { Meta } from '@storybook/react-vite' with {
 };
 import electionGeneralData from '@fixtures/electionGeneral/election.json?raw';
 import { safeParseElection } from '@votingworks/types';
-import { Seal, type SealProps } from './seal.js';
+import { Seal, type SealProps } from './seal.tsx';
 
 const electionGeneral = safeParseElection(electionGeneralData).unsafeUnwrap();
 

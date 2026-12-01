@@ -1,7 +1,7 @@
 import { expect, test, vi } from 'vitest';
 import { userEvent } from '@testing-library/user-event';
-import { render, screen } from '../test/react_testing_library.js';
-import { ContestChoiceButton } from './contest_choice_button.js';
+import { render, screen } from '../test/react_testing_library.tsx';
+import { ContestChoiceButton } from './contest_choice_button.tsx';
 
 test('renders with default accessible name', () => {
   render(

@@ -14,14 +14,14 @@ import {
 import { readElectionGeneralDefinition } from '@votingworks/fixtures';
 import type { QueryClient } from '@tanstack/react-query';
 import { SystemCallContextProvider } from '@votingworks/ui';
-import { screen, render } from '../../test/react_testing_library.js';
+import { screen, render } from '../../test/react_testing_library.tsx';
 import {
   type ClientApiMock,
   createClientApiMock,
-} from '../../test/helpers/mock_client_api_client.js';
-import { ClientApp } from './client_app.js';
-import { createQueryClient, type ApiClient } from './api.js';
-import { SharedApiClientContext, systemCallApi } from '../shared_api.js';
+} from '../../test/helpers/mock_client_api_client.ts';
+import { ClientApp } from './client_app.tsx';
+import { createQueryClient, type ApiClient } from './api.ts';
+import { SharedApiClientContext, systemCallApi } from '../shared_api.ts';
 
 // Stub the ballot adjudication screen so the URL-clearing test doesn't have to
 // wire up its data-loader queries — the behavior under test lives in

@@ -2,16 +2,16 @@ import type { ElectionDefinition, SystemSettings } from '@votingworks/types';
 import { assert, throwIllegalValue } from '@votingworks/basics';
 import { useQueryChangeListener, useScreenReaderActive } from '@votingworks/ui';
 import { useEffect, useState } from 'react';
-import { getScannerStatus, readyForNextBallot, playSound } from '../api.js';
-import { InsertBallotScreen } from './insert_ballot_screen.js';
-import { ScanBusyScreen } from './scan_busy_screen.js';
-import { ScanErrorScreen } from './scan_error_screen.js';
-import { ScanJamScreen } from './scan_jam_screen.js';
-import { ScanProcessingScreen } from './scan_processing_screen.js';
-import { ScanReturnedBallotScreen } from './scan_returned_ballot_screen.js';
-import { ScanSuccessScreen } from './scan_success_screen.js';
-import { ScanWarningScreen } from './scan_warning_screen.js';
-import { useScanFeedbackAudio } from '../utils/use_scan_feedback_audio.js';
+import { getScannerStatus, readyForNextBallot, playSound } from '../api.ts';
+import { InsertBallotScreen } from './insert_ballot_screen.tsx';
+import { ScanBusyScreen } from './scan_busy_screen.tsx';
+import { ScanErrorScreen } from './scan_error_screen.tsx';
+import { ScanJamScreen } from './scan_jam_screen.tsx';
+import { ScanProcessingScreen } from './scan_processing_screen.tsx';
+import { ScanReturnedBallotScreen } from './scan_returned_ballot_screen.tsx';
+import { ScanSuccessScreen } from './scan_success_screen.tsx';
+import { ScanWarningScreen } from './scan_warning_screen.tsx';
+import { useScanFeedbackAudio } from '../utils/use_scan_feedback_audio.ts';
 
 /**
  * How long to show the accepted screen after a ballot is accepted before

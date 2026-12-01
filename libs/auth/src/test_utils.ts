@@ -4,10 +4,10 @@ import {
 } from '@votingworks/types';
 import type { Mocked, vi } from 'vitest';
 
-import type { MachineCustomCertFields } from './certs.js';
-import { DEV_JURISDICTION } from './jurisdictions.js';
-import type { DippedSmartCardAuthApi } from './dipped_smart_card_auth_api.js';
-import type { InsertedSmartCardAuthApi } from './inserted_smart_card_auth_api.js';
+import type { MachineCustomCertFields } from './certs.ts';
+import { DEV_JURISDICTION } from './jurisdictions.ts';
+import type { DippedSmartCardAuthApi } from './dipped_smart_card_auth_api.ts';
+import type { InsertedSmartCardAuthApi } from './inserted_smart_card_auth_api.ts';
 
 /**
  * Builds a mock dipped smart card auth instance for application-level tests

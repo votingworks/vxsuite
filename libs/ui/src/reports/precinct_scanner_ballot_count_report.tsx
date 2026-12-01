@@ -4,10 +4,10 @@ import type {
   PollsSuspensionTransitionType,
 } from '@votingworks/types';
 import { ThemeProvider } from 'styled-components';
-import { styled } from '../styled.js';
-import { BatchSummaryTable } from './batch_summary_table.js';
-import { PrecinctScannerReportHeader } from './precinct_scanner_report_header.js';
-import { printedReportThemeFn, PrintedReport } from './layout.js';
+import { styled } from '../styled.ts';
+import { BatchSummaryTable } from './batch_summary_table.tsx';
+import { PrecinctScannerReportHeader } from './precinct_scanner_report_header.tsx';
+import { printedReportThemeFn, PrintedReport } from './layout.tsx';
 
 const Contents = styled.div`
   padding-top: 2em;

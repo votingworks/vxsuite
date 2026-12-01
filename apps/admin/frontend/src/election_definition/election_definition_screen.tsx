@@ -16,14 +16,14 @@ import {
 } from '@votingworks/election-definition-ui';
 import type { ElectionId } from '@votingworks/types';
 import { DesktopPalette, RouterTabBar } from '@votingworks/ui';
-import { NavScreenLite } from '../components/navigation_screen.js';
-import { routerPaths } from '../router_paths.js';
+import { NavScreenLite } from '../components/navigation_screen.tsx';
+import { routerPaths } from '../router_paths.ts';
 import {
   electionDefinitionApi,
   getCurrentInProgressElection,
   getElectionPackageRenderingStatus,
-} from '../api.js';
-import { getNavItems } from './nav_items.js';
+} from '../api.ts';
+import { getNavItems } from './nav_items.ts';
 
 const Container = styled.div`
   display: grid;

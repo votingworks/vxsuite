@@ -9,13 +9,13 @@ import {
   getMachineId,
 } from '@votingworks/backend';
 import { type Printer, renderToPdf } from '@votingworks/printing';
-import type { Workspace } from './util/workspace.js';
+import type { Workspace } from './util/workspace.ts';
 import {
   isAccessibleControllerAttached,
   isPatInputAttached,
-} from './util/accessible_controller.js';
-import type * as barcodes from './barcodes/index.js';
-import { getCurrentTime } from './util/get_current_time.js';
+} from './util/accessible_controller.ts';
+import type * as barcodes from './barcodes/index.ts';
+import { getCurrentTime } from './util/get_current_time.ts';
 
 /**
  * Saves the VxMark hardware readiness report to the USB drive.

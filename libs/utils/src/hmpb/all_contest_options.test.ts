@@ -21,7 +21,7 @@ import {
   contestOptionName,
   uniqueCandidateOptions,
   uniqueContestOptions,
-} from './all_contest_options.js';
+} from './all_contest_options.ts';
 
 const parties: Party[] = [
   { id: 'party-1', name: 'Party 1', fullName: 'Party One', abbrev: 'P1' },

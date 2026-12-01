@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import type { ElectionId } from '@votingworks/types';
 import { Button, Modal, P } from '@votingworks/ui';
-import { useElectionDefinitionApi } from './election_definition_context.js';
+import { useElectionDefinitionApi } from './election_definition_context.tsx';
 
 export interface DeleteElectionButtonProps {
   electionId: ElectionId;

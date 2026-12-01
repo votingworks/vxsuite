@@ -6,10 +6,10 @@ import type { Card } from '@votingworks/auth';
 import type {
   ScanningMode,
   ServerContext,
-} from '../../src/electrical_testing/context.js';
-import { ScanningSession } from '../../src/electrical_testing/analysis/scan.js';
-import type { SimpleScannerClient } from '../../src/electrical_testing/simple_scanner_client.js';
-import { type AppContext, withApp } from './scanner_helpers.js';
+} from '../../src/electrical_testing/context.ts';
+import { ScanningSession } from '../../src/electrical_testing/analysis/scan.ts';
+import type { SimpleScannerClient } from '../../src/electrical_testing/simple_scanner_client.ts';
+import { type AppContext, withApp } from './scanner_helpers.ts';
 
 function createMockSimpleScannerClient(): Mocked<SimpleScannerClient> {
   return {

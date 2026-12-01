@@ -8,8 +8,8 @@ import {
   pollingPlaceTypeName,
 } from '@votingworks/types';
 
-import { TIME_FORMAT } from '../../config/globals.js';
-import { LocationCvrCard } from './location_cvr_card.js';
+import { TIME_FORMAT } from '../../config/globals.ts';
+import { LocationCvrCard } from './location_cvr_card.tsx';
 
 export type LocationImportCardProps = Props;
 interface Props {

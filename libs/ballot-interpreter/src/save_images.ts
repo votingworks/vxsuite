@@ -2,7 +2,7 @@ import { type ImageData, mapSheet, type SheetOf } from '@votingworks/types';
 import { time } from '@votingworks/utils';
 import makeDebug from 'debug';
 import { join } from 'node:path';
-import { writeImageDataToPng } from './bubble-ballot-ts/index.js';
+import { writeImageDataToPng } from './bubble-ballot-ts/index.ts';
 
 const debug = makeDebug('ballot-interpreter:save-images');
 

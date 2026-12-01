@@ -7,12 +7,12 @@ import {
   pollingPlaceMembers,
 } from '@votingworks/types';
 import { assertDefined } from '@votingworks/basics';
-import { render, screen } from '../../../test/react_testing_library.js';
-import { SectionSessionStart } from './sections.js';
+import { render, screen } from '../../../test/react_testing_library.tsx';
+import { SectionSessionStart } from './sections.tsx';
 import {
   BallotStyleSelect,
   type BallotStyleSelectProps,
-} from './ballot_style_select.js';
+} from './ballot_style_select.tsx';
 
 const fixtures = electionFamousNames2021Fixtures;
 const electionDefinition = fixtures.readElectionDefinition();

@@ -9,11 +9,11 @@ import {
   VisualModeDisabledOverlay,
 } from '@votingworks/ui';
 import React from 'react';
-import { AppRoot } from './app_root.js';
-import { type ApiClient, createApiClient, createQueryClient } from './api.js';
-import { ScanAppBase } from './scan_app_base.js';
-import { SessionTimeLimitTracker } from './components/session_time_limit_tracker.js';
-import { ApiProvider } from './api_provider.js';
+import { AppRoot } from './app_root.tsx';
+import { type ApiClient, createApiClient, createQueryClient } from './api.ts';
+import { ScanAppBase } from './scan_app_base.tsx';
+import { SessionTimeLimitTracker } from './components/session_time_limit_tracker.tsx';
+import { ApiProvider } from './api_provider.tsx';
 
 export interface AppProps {
   logger?: BaseLogger;

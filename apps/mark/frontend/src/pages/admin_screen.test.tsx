@@ -9,17 +9,17 @@ import {
 } from '@votingworks/mark-flow-ui';
 import { assertDefined } from '@votingworks/basics';
 import { suppressingConsoleOutput } from '@votingworks/test-utils';
-import { screen, within } from '../../test/react_testing_library.js';
-import { render } from '../../test/test_utils.js';
-import { election } from '../../test/helpers/election.js';
+import { screen, within } from '../../test/react_testing_library.tsx';
+import { render } from '../../test/test_utils.tsx';
+import { election } from '../../test/helpers/election.ts';
 
-import { AdminScreen, type AdminScreenProps } from './admin_screen.js';
-import { mockMachineConfig } from '../../test/helpers/mock_machine_config.js';
+import { AdminScreen, type AdminScreenProps } from './admin_screen.tsx';
+import { mockMachineConfig } from '../../test/helpers/mock_machine_config.ts';
 import {
   type ApiMock,
   createApiMock,
   provideApi,
-} from '../../test/helpers/mock_api_client.js';
+} from '../../test/helpers/mock_api_client.tsx';
 
 vi.mock('@votingworks/mark-flow-ui', async (importActual) => ({
   ...(await importActual()),

@@ -9,13 +9,13 @@ import {
   configFilepath,
   rustEnumsOutputFilepath,
   rustEnumsTemplateFilepath,
-} from './filepaths.js';
+} from './filepaths.ts';
 import {
   type GenerateTypesArgs,
   type LoggingConfig,
   diffAndCleanUp,
   parseConfig,
-} from './types.js';
+} from './types.ts';
 
 const RUST_STRING_ESCAPES: ReadonlyMap<string, string> = new Map([
   ['\\', '\\\\'],

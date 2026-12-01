@@ -2,9 +2,9 @@ import styled from 'styled-components';
 
 import { appStrings } from '@votingworks/ui';
 import type { SizeMode } from '@votingworks/types';
-import { ContestList } from './contest_list.js';
-import { useLayoutConfig } from './use_layout_config_hook.js';
-import type { MisvoteWarningsProps } from './types.js';
+import { ContestList } from './contest_list.tsx';
+import { useLayoutConfig } from './use_layout_config_hook.ts';
+import type { MisvoteWarningsProps } from './types.ts';
 
 interface ContainerProps {
   numCardsPerRow: number;

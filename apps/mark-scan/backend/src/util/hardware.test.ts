@@ -19,7 +19,7 @@ import {
   getMarkScanBmdModel,
   isAccessibleControllerDaemonRunning,
   PID_FILENAME,
-} from './hardware.js';
+} from './hardware.ts';
 
 vi.mock(import('@votingworks/backend'));
 const featureFlagMock = getFeatureFlagMock();

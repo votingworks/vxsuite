@@ -1,7 +1,7 @@
 import { test } from 'vitest';
-import { render, screen } from '../test/react_testing_library.js';
+import { render, screen } from '../test/react_testing_library.tsx';
 
-import { SetupCardReaderPage } from './setup_card_reader_page.js';
+import { SetupCardReaderPage } from './setup_card_reader_page.tsx';
 
 test('SetupCardReaderPage', () => {
   render(<SetupCardReaderPage />);

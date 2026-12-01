@@ -6,7 +6,7 @@ import {
   makeTemporaryFile,
   makeTemporaryPath,
 } from '@votingworks/fixtures';
-import { type ReadElectionError, readElection } from './election.js';
+import { type ReadElectionError, readElection } from './election.ts';
 
 test('syntax error', async () => {
   const path = makeTemporaryFile({ content: 'invalid json' });

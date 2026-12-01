@@ -13,19 +13,19 @@ import {
   user,
   mockUserFeatures,
   mockStateFeatures,
-} from '../test/api_helpers.js';
+} from '../test/api_helpers.tsx';
 import {
   electionInfoFromRecord,
   generalElectionRecord,
   combinedBallotPrimaryElectionRecord,
   primaryElectionRecord,
   type ElectionRecord,
-} from '../test/fixtures.js';
-import { render, screen, within } from '../test/react_testing_library.js';
-import { withRoute } from '../test/routing_helpers.js';
-import { BallotsScreen } from './ballots_screen.js';
-import { routes } from './routes.js';
-import { BallotsStatus } from './ballots_status.js';
+} from '../test/fixtures.ts';
+import { render, screen, within } from '../test/react_testing_library.ts';
+import { withRoute } from '../test/routing_helpers.tsx';
+import { BallotsScreen } from './ballots_screen.tsx';
+import { routes } from './routes.ts';
+import { BallotsStatus } from './ballots_status.tsx';
 
 vi.mock('./ballots_status');
 const MockBallotsStatus = vi.mocked(BallotsStatus);

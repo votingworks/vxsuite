@@ -4,9 +4,9 @@ import { assert } from '@votingworks/basics';
 import { existsSync } from 'node:fs';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { basename, dirname, join } from 'node:path';
-import { getPdfPageCount, pdfToImages } from './pdf_to_images.js';
-import { toImageBuffer } from './image_data.js';
-import { normalizePdf } from './normalize_pdf.js';
+import { getPdfPageCount, pdfToImages } from './pdf_to_images.ts';
+import { toImageBuffer } from './image_data.ts';
+import { normalizePdf } from './normalize_pdf.ts';
 
 declare module 'vitest' {
   // `jest-image-snapshot` only declares its matcher on Jest's `jest.Matchers`.

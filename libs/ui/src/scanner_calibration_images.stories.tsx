@@ -5,7 +5,7 @@ import type { Meta } from '@storybook/react-vite' with {
 import {
   CalibrationInsertSingleSheetIllustration,
   CalibrationInsertDoubleSheetIllustration,
-} from './scanner_calibration_images.js';
+} from './scanner_calibration_images.tsx';
 
 function ScannerCalibrationImages(): JSX.Element {
   return (

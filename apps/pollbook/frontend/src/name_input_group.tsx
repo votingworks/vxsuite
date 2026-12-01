@@ -2,13 +2,13 @@ import {
   type VoterNameChangeRequest,
   VOTER_INPUT_FIELD_LIMITS,
 } from '@votingworks/types';
-import { Row, FieldName } from './layout.js';
+import { Row, FieldName } from './layout.tsx';
 import {
   RequiredExpandableInput,
   TextField,
   ExpandableInput,
   StaticInput,
-} from './shared_components.js';
+} from './shared_components.tsx';
 
 export function NameInputGroup({
   name,

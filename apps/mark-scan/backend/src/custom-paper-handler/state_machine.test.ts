@@ -66,39 +66,39 @@ import {
   delays,
   getPaperHandlerStateMachine,
   paperHandlerStatusToEvent,
-} from './state_machine.js';
-import { type Workspace, createWorkspace } from '../util/workspace.js';
+} from './state_machine.ts';
+import { type Workspace, createWorkspace } from '../util/workspace.ts';
 import {
   PatConnectionStatusReader,
   type PatConnectionStatusReaderInterface,
-} from '../pat-input/connection_status_reader.js';
-import { getPaperInRearStatus } from './test_utils/index.js';
-import type { SimpleServerStatus } from './index.js';
+} from '../pat-input/connection_status_reader.ts';
+import { getPaperInRearStatus } from './test_utils/index.ts';
+import type { SimpleServerStatus } from './index.ts';
 import {
   loadAndParkPaper,
   printBallotChunks,
   resetAndReconnect,
   scanSheet,
-} from './application_driver.js';
+} from './application_driver.ts';
 import {
   mockCardlessVoterAuth,
   mockElectionManagerAuth,
   mockLoggedOutAuth,
   mockPollWorkerAuth,
   mockSystemAdminAuth,
-} from '../../test/auth_helpers.js';
-import { MAX_BALLOT_BOX_CAPACITY } from './constants.js';
+} from '../../test/auth_helpers.ts';
+import { MAX_BALLOT_BOX_CAPACITY } from './constants.ts';
 import {
   GPIO_PATH_PREFIX,
   ORIGIN_SWIFTY_PRODUCT_ID,
   ORIGIN_VENDOR_ID,
-} from '../pat-input/constants.js';
+} from '../pat-input/constants.ts';
 import {
   BLANK_PAGE_INTERPRETATION_MOCK,
   BLANK_PAGE_MOCK,
-} from '../../test/ballot_helpers.js';
-import type { BmdModelNumber } from '../types.js';
-import { configureStore } from '../../test/store_helpers.js';
+} from '../../test/ballot_helpers.ts';
+import type { BmdModelNumber } from '../types.ts';
+import { configureStore } from '../../test/store_helpers.ts';
 
 const electionGeneralDefinition = readElectionGeneralDefinition();
 const BLANK_SCAN = toGrayScale(
@@ -119,7 +119,7 @@ vi.mock(import('@votingworks/ballot-interpreter'), async (importActual) => ({
   ...(await importActual()),
   interpretSimplexBmdBallot: vi.fn(),
 }));
-vi.mock(import('./application_driver.js'), async (importActual) => ({
+vi.mock(import('./application_driver.ts'), async (importActual) => ({
   ...(await importActual()),
   loadAndParkPaper: vi.fn(),
   printBallotChunks: vi.fn(),
@@ -128,7 +128,7 @@ vi.mock(import('./application_driver.js'), async (importActual) => ({
   scanAndInterpretBallot: vi.fn(),
 }));
 vi.mock(
-  import('../pat-input/connection_status_reader.js'),
+  import('../pat-input/connection_status_reader.ts'),
   async (importActual) => ({
     ...(await importActual()),
     PatConnectionStatusReader: class implements PatConnectionStatusReader {
@@ -462,8 +462,8 @@ async function executeLoadPaper(
   // mock paper handler.
   vi.mocked(loadAndParkPaper).mockImplementation(
     (
-      await vi.importActual<typeof import('./application_driver.js')>(
-        './application_driver.js'
+      await vi.importActual<typeof import('./application_driver.ts')>(
+        './application_driver.ts'
       )
     ).loadAndParkPaper
   );
@@ -1213,7 +1213,7 @@ describe('open cover detection', () => {
     // mock paper handler.
     vi.mocked(loadAndParkPaper).mockImplementation(
       (
-        await vi.importActual<typeof import('./application_driver.js')>(
+        await vi.importActual<typeof import('./application_driver.ts')>(
           './application_driver'
         )
       ).loadAndParkPaper

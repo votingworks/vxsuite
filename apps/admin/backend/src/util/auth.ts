@@ -5,8 +5,8 @@ import type {
 import { throwIllegalValue } from '@votingworks/basics';
 import { DEFAULT_SYSTEM_SETTINGS, type UserRole } from '@votingworks/types';
 import type { LoggingUserRole } from '@votingworks/logging';
-import { getMachineConfig } from '../machine_config.js';
-import type { AppMode, BaseStore } from '../types.js';
+import { getMachineConfig } from '../machine_config.ts';
+import type { AppMode, BaseStore } from '../types.ts';
 
 function getAllowedUserRoles(appMode: AppMode): readonly UserRole[] {
   switch (appMode) {

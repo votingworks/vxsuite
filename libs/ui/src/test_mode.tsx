@@ -1,14 +1,14 @@
 import { ThemeProvider } from 'styled-components';
 import { isTouchSizeMode } from '@votingworks/types';
-import { styled } from './styled.js';
+import { styled } from './styled.ts';
 import {
   DesktopPalette,
   makeTheme,
   TouchscreenPalette,
-} from './themes/make_theme.js';
-import { Icons } from './icons.js';
-import { TextOnly } from './ui_strings/index.js';
-import { H3 } from './typography.js';
+} from './themes/make_theme.ts';
+import { Icons } from './icons.tsx';
+import { TextOnly } from './ui_strings/index.ts';
+import { H3 } from './typography.tsx';
 
 const BannerStrip = styled.div`
   display: flex;

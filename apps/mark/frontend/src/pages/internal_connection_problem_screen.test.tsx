@@ -1,10 +1,10 @@
 import { expect, test } from 'vitest';
-import { render, screen } from '../../test/react_testing_library.js';
+import { render, screen } from '../../test/react_testing_library.tsx';
 import {
   createApiMock,
   provideApi,
-} from '../../test/helpers/mock_api_client.js';
-import { InternalConnectionProblemScreen } from './internal_connection_problem_screen.js';
+} from '../../test/helpers/mock_api_client.tsx';
+import { InternalConnectionProblemScreen } from './internal_connection_problem_screen.tsx';
 
 function renderWithProviders(child: React.ReactElement) {
   const apiMock = createApiMock();

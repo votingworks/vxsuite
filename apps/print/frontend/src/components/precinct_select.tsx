@@ -1,6 +1,6 @@
 import type { Precinct, PrecinctId } from '@votingworks/types';
 import React from 'react';
-import { ExpandedSelect } from './expanded_select.js';
+import { ExpandedSelect } from './expanded_select.tsx';
 
 interface PrecinctSelectProps {
   searchValue?: string;

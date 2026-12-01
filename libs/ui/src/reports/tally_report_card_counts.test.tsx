@@ -1,8 +1,8 @@
 import { expect, test } from 'vitest';
 import { within } from '@testing-library/react';
-import { render, screen } from '../../test/react_testing_library.js';
+import { render, screen } from '../../test/react_testing_library.tsx';
 
-import { TallyReportCardCounts } from './tally_report_card_counts.js';
+import { TallyReportCardCounts } from './tally_report_card_counts.tsx';
 
 test('all counts, multiple sheets', () => {
   render(

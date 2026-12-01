@@ -9,13 +9,13 @@ import {
   type ElectionDefinitionWithData,
   type PrecinctId,
   PrecinctIdSchema,
-} from './election.js';
-import type { SystemSettings } from './system_settings.js';
-import type { ElectionPackageMetadata } from './election_package_metadata.js';
-import type { ElectionRegisteredVoterCounts } from './registered_voter_counts.js';
-import type { UiStringAudioIdsPackage } from './ui_string_audio_ids.js';
-import type { UiStringsPackage } from './ui_string_translations.js';
-import { BALLOT_MODES, type BaseBallotProps } from './hmpb.js';
+} from './election.ts';
+import type { SystemSettings } from './system_settings.ts';
+import type { ElectionPackageMetadata } from './election_package_metadata.ts';
+import type { ElectionRegisteredVoterCounts } from './registered_voter_counts.ts';
+import type { UiStringAudioIdsPackage } from './ui_string_audio_ids.ts';
+import type { UiStringsPackage } from './ui_string_translations.ts';
+import { BALLOT_MODES, type BaseBallotProps } from './hmpb.ts';
 
 export const ElectionPackageFileName = {
   APP_STRINGS: 'appStrings.json',

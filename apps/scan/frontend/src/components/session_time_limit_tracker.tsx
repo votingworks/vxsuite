@@ -5,7 +5,7 @@ import {
   getConfig,
   logOut,
   updateSessionExpiry,
-} from '../api.js';
+} from '../api.ts';
 
 export function SessionTimeLimitTracker(): JSX.Element {
   const authStatusQuery = getAuthStatus.useQuery();

@@ -5,7 +5,7 @@ import type {
   SystemAdministratorUser,
   UserWithCard,
   VendorUser,
-} from './auth.js';
+} from './auth.ts';
 
 export interface LoggedOut {
   readonly status: 'logged_out';

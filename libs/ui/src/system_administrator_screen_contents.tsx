@@ -2,14 +2,14 @@ import React from 'react';
 import { isVxDev } from '@votingworks/utils';
 
 import type { UsbDriveStatus } from '@votingworks/usb-drive';
-import { styled } from './styled.js';
-import { Button } from './button.js';
-import { UnconfigureMachineButton } from './unconfigure_machine_button.js';
-import { ResetPollsToPausedButton } from './reset_polls_to_paused_button.js';
-import { P } from './typography.js';
-import { SetClockButton } from './set_clock.js';
-import { ExportLogsButton } from './export_logs_modal.js';
-import { ToggleUsbPortsButton } from './toggle_usb_ports_button.js';
+import { styled } from './styled.ts';
+import { Button } from './button.tsx';
+import { UnconfigureMachineButton } from './unconfigure_machine_button.tsx';
+import { ResetPollsToPausedButton } from './reset_polls_to_paused_button.tsx';
+import { P } from './typography.tsx';
+import { SetClockButton } from './set_clock.tsx';
+import { ExportLogsButton } from './export_logs_modal.tsx';
+import { ToggleUsbPortsButton } from './toggle_usb_ports_button.tsx';
 
 interface Props {
   displayRemoveCardToLeavePrompt?: boolean;

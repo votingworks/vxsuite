@@ -9,16 +9,16 @@ import {
   render,
   screen,
   within,
-} from '../test/react_testing_library.js';
-import { App } from './app.js';
+} from '../test/react_testing_library.tsx';
+import { App } from './app.tsx';
 
-import { withMarkup } from '../test/helpers/with_markup.js';
-import { advanceTimersAndPromises } from '../test/helpers/timers.js';
+import { withMarkup } from '../test/helpers/with_markup.ts';
+import { advanceTimersAndPromises } from '../test/helpers/timers.ts';
 
 import {
   type ApiMock,
   createApiMock,
-} from '../test/helpers/mock_api_client.js';
+} from '../test/helpers/mock_api_client.tsx';
 
 let apiMock: ApiMock;
 const electionDefinition = readElectionWithMsEitherNeitherDefinition();

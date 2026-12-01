@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, expect, test } from 'vitest';
-import { getRequiredEnvVar, isNodeEnvProduction } from './env_vars.js';
+import { getRequiredEnvVar, isNodeEnvProduction } from './env_vars.ts';
 
 const originalNodeEnv = process.env.NODE_ENV;
 

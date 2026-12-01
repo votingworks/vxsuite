@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
-import { render } from '../test/react_testing_library.js';
-import { useReorderAnimation } from './use_reorder_animation.js';
+import { render } from '../test/react_testing_library.ts';
+import { useReorderAnimation } from './use_reorder_animation.ts';
 
 const ROW_HEIGHT = 10;
 const animate = vi.fn();

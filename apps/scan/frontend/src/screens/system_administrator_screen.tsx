@@ -7,7 +7,7 @@ import {
 } from '@votingworks/ui';
 import type { ElectionDefinition, PollsState } from '@votingworks/types';
 import type { UsbDriveStatus } from '@votingworks/usb-drive';
-import { Screen } from '../components/layout.js';
+import { Screen } from '../components/layout.tsx';
 import {
   unconfigureElection,
   logOut,
@@ -15,8 +15,8 @@ import {
   useApiClient,
   getScannerStatus,
   beginImageSensorCalibration,
-} from '../api.js';
-import { DiagnosticsScreen } from './diagnostics_screen.js';
+} from '../api.ts';
+import { DiagnosticsScreen } from './diagnostics_screen.tsx';
 
 interface SystemAdministratorScreenProps {
   electionDefinition?: ElectionDefinition;

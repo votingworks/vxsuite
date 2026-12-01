@@ -3,8 +3,8 @@ import { useTheme } from 'styled-components';
 
 import { isTouchSizeMode } from '@votingworks/types';
 import { assert } from '@votingworks/basics';
-import { CONFIG } from './constants.js';
-import type { Layout, MisvoteWarningsProps } from './types.js';
+import { CONFIG } from './constants.ts';
+import type { Layout, MisvoteWarningsProps } from './types.ts';
 
 export function useLayoutConfig(props: MisvoteWarningsProps): Layout {
   const {

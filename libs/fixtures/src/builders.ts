@@ -14,7 +14,7 @@ import type { Buffer } from 'node:buffer';
 import { createHash } from 'node:crypto';
 import { cpSync, existsSync, mkdirSync, readFileSync } from 'node:fs';
 import { basename, dirname, join } from 'node:path';
-import { getPathForFile } from './tmpdir.js';
+import { getPathForFile } from './tmpdir.ts';
 
 /**
  * A generic file fixture.

@@ -1,8 +1,8 @@
 import { beforeEach, expect, test, vi } from 'vitest';
 import { err } from '@votingworks/basics';
-import { exportBackupVoterChecklist } from './backup_worker.js';
-import { withApp } from '../test/app.js';
-import { setupTestElectionAndVoters } from '../test/test_helpers.js';
+import { exportBackupVoterChecklist } from './backup_worker.ts';
+import { withApp } from '../test/app.ts';
+import { setupTestElectionAndVoters } from '../test/test_helpers.ts';
 
 beforeEach(() => {
   vi.clearAllMocks();

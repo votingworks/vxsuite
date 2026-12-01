@@ -1,4 +1,4 @@
-import { styled } from '../../styled.js';
+import { styled } from '../../styled.ts';
 
 export const PortraitStepInnerContainer = styled.div`
   width: 100%;

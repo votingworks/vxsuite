@@ -1,5 +1,5 @@
 import { JSDOM } from 'jsdom';
-import type { DocumentedEntity } from './types.js';
+import type { DocumentedEntity } from './types.ts';
 
 /**
  * Gets the first child element with the given name.

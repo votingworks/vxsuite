@@ -40,27 +40,27 @@ import type {
   MockPaperHandlerStatus,
   PaperHandlerDriverInterface,
 } from '@votingworks/custom-paper-handler';
-import { getMachineConfig } from './machine_config.js';
-import type { Workspace } from './util/workspace.js';
+import { getMachineConfig } from './machine_config.ts';
+import type { Workspace } from './util/workspace.ts';
 import {
   type PaperHandlerStateMachine,
   type AcceptedPaperType,
   type SimpleServerStatus,
   buildMockPaperHandlerApi,
-} from './custom-paper-handler/index.js';
+} from './custom-paper-handler/index.ts';
 import type {
   BmdModelNumber,
   ElectionState,
   PrintBallotProps,
-} from './types.js';
+} from './types.ts';
 import {
   getMarkScanBmdModel,
   isAccessibleControllerDaemonRunning,
-} from './util/hardware.js';
-import { saveReadinessReport } from './readiness_report.js';
-import { renderBallot } from './util/render_ballot.js';
-import type { Store } from './store.js';
-import { constructAuthMachineState } from './util/auth.js';
+} from './util/hardware.ts';
+import { saveReadinessReport } from './readiness_report.ts';
+import { renderBallot } from './util/render_ballot.tsx';
+import type { Store } from './store.ts';
+import { constructAuthMachineState } from './util/auth.ts';
 
 function addDiagnosticRecordAndLog(
   store: Store,

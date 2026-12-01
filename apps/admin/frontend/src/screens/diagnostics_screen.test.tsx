@@ -3,14 +3,14 @@ import { userEvent } from '@testing-library/user-event';
 import type { PrinterConfig } from '@votingworks/types';
 import { ok } from '@votingworks/basics';
 import { readElectionTwoPartyPrimaryDefinition } from '@votingworks/fixtures';
-import { screen, within, act } from '../../test/react_testing_library.js';
-import { renderInAppContext } from '../../test/render_in_app_context.js';
+import { screen, within, act } from '../../test/react_testing_library.tsx';
+import { renderInAppContext } from '../../test/render_in_app_context.tsx';
 import {
   type ApiMock,
   createApiMock,
-} from '../../test/helpers/mock_api_client.js';
-import { DiagnosticsScreen } from './diagnostics_screen.js';
-import { TEST_PAGE_PRINT_DELAY_SECONDS } from '../components/print_test_page_button.js';
+} from '../../test/helpers/mock_api_client.ts';
+import { DiagnosticsScreen } from './diagnostics_screen.tsx';
+import { TEST_PAGE_PRINT_DELAY_SECONDS } from '../components/print_test_page_button.tsx';
 
 const electionTwoPartyPrimaryDefinition =
   readElectionTwoPartyPrimaryDefinition();

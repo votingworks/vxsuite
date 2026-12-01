@@ -10,23 +10,23 @@ import {
   type ApiMock,
   createApiMock,
   createMockVoter,
-} from '../test/mock_api_client.js';
-import { renderInAppContext } from '../test/render_in_app_context.js';
+} from '../test/mock_api_client.tsx';
+import { renderInAppContext } from '../test/render_in_app_context.tsx';
 import {
   act,
   getDefaultNormalizer,
   screen,
-} from '../test/react_testing_library.js';
+} from '../test/react_testing_library.tsx';
 import {
   createEmptySearchParams,
   validateUsState,
   VoterSearch,
-} from './voter_search_screen.js';
-import { DEFAULT_QUERY_REFETCH_INTERVAL } from './api.js';
+} from './voter_search_screen.tsx';
+import { DEFAULT_QUERY_REFETCH_INTERVAL } from './api.ts';
 import {
   getMockAamvaDocument,
   getMockExactSearchParams,
-} from '../test/aamva_fixtures.js';
+} from '../test/aamva_fixtures.ts';
 
 let apiMock: ApiMock;
 let unmount: () => void;

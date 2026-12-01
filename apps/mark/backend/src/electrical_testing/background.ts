@@ -12,10 +12,10 @@ import {
 } from '@votingworks/basics';
 import { LogEventId } from '@votingworks/logging';
 import { renderToPdf } from '@votingworks/printing';
-import { isBarcodeDeviceConnected } from './devices.js';
-import type { ServerContext } from './context.js';
-import { getMachineConfig } from '../machine_config.js';
-import { TestPrintPage } from './test_print_page.js';
+import { isBarcodeDeviceConnected } from './devices.ts';
+import type { ServerContext } from './context.ts';
+import { getMachineConfig } from '../machine_config.ts';
+import { TestPrintPage } from './test_print_page.tsx';
 
 const CARD_READ_AND_USB_DRIVE_WRITE_INTERVAL_SECONDS = 10;
 const PRINTER_TEST_INTERVAL_SECONDS = 10 * 60; // 10 minutes

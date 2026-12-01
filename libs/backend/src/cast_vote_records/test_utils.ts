@@ -20,11 +20,11 @@ import {
   SCANNER_RESULTS_FOLDER,
 } from '@votingworks/utils';
 
-import { readCastVoteRecordExportMetadata } from './import.js';
+import { readCastVoteRecordExportMetadata } from './import.ts';
 import {
   buildBatchManifest,
   buildCastVoteRecordReportMetadata,
-} from './build_report_metadata.js';
+} from './build_report_metadata.ts';
 
 function identifyFunction<T>(input: T): T {
   return input;

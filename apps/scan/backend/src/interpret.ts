@@ -12,7 +12,7 @@ import {
   type SheetOf,
 } from '@votingworks/types';
 import { time } from '@votingworks/utils';
-import { rootDebug } from './util/debug.js';
+import { rootDebug } from './util/debug.ts';
 
 export async function interpret(
   sheetId: string,

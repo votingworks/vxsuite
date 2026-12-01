@@ -6,11 +6,11 @@ import type {
   Organization,
   User,
   SupportUser,
-} from '../src/types.js';
+} from '../src/types.ts';
 import {
   votingWorksOrganizationId,
   sliOrganizationId,
-} from '../src/globals.js';
+} from '../src/globals.ts';
 
 export const vxOrganization: Organization = {
   id: votingWorksOrganizationId(),

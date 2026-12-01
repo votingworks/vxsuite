@@ -7,8 +7,8 @@ import {
   screen,
   waitFor,
   within,
-} from '../test/react_testing_library.js';
-import { VendorScreen } from './vendor_screen.js';
+} from '../test/react_testing_library.tsx';
+import { VendorScreen } from './vendor_screen.tsx';
 
 let mockApiClient: {
   generateSignedHashValidationQrCodeValue: Mock;

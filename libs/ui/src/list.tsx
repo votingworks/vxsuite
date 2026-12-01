@@ -1,7 +1,7 @@
 import type { SizeMode } from '@votingworks/types';
 import React from 'react';
 import type { DefaultTheme } from 'styled-components';
-import { styled } from './styled.js';
+import { styled } from './styled.ts';
 
 export interface ListProps {
   children: React.ReactNode;

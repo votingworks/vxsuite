@@ -19,10 +19,10 @@ import {
 } from '@votingworks/types';
 import { userEvent } from '@testing-library/user-event';
 import { mockUsbDriveStatus } from '@votingworks/ui';
-import { render, within, screen } from '../test/react_testing_library.js';
-import { App } from './app.js';
-import { type ApiMock, createApiMock } from '../test/api.js';
-import { mockBatch, mockStatus } from '../test/fixtures.js';
+import { render, within, screen } from '../test/react_testing_library.tsx';
+import { App } from './app.tsx';
+import { type ApiMock, createApiMock } from '../test/api.tsx';
+import { mockBatch, mockStatus } from '../test/fixtures.ts';
 
 const electionDefinition = readElectionGeneralDefinition();
 const electionKey = constructElectionKey(electionDefinition.election);

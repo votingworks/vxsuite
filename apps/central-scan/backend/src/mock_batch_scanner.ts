@@ -5,7 +5,7 @@ import type {
   BatchScanner,
   BatchScannerError,
   ScannedSheetInfo,
-} from './batch_scanner.js';
+} from './batch_scanner.ts';
 
 export interface MockBatchScannerApi {
   addSheets(sheets: readonly ScannedSheetInfo[]): void;

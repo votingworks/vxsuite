@@ -6,7 +6,7 @@ import {
   ProgressDisplay,
   renderProgressLine,
   shouldRedraw,
-} from './progress_display.js';
+} from './progress_display.ts';
 
 // \u001b is ESC; [2K erases the line, so this is what a redraw in place
 // writes before the bar.

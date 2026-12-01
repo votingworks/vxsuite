@@ -1,9 +1,9 @@
 import type React from 'react';
 import styled from 'styled-components';
 
-import type { TooltipProps } from '../tooltip.js';
-import { RichTextEditor } from '../rich_text_editor.js';
-import { AudioLinkButton } from './audio_link_button.js';
+import type { TooltipProps } from '../tooltip.tsx';
+import { RichTextEditor } from '../rich_text_editor.tsx';
+import { AudioLinkButton } from './audio_link_button.tsx';
 
 export type RickTextEditorWithAudioProps = {
   audioScreenUrl?: string;

@@ -9,9 +9,9 @@ import {
 } from '@votingworks/backend';
 import { generateReadinessReportFilename } from '@votingworks/utils';
 import type { UsbDrive } from '@votingworks/usb-drive';
-import type { Workspace } from '../util/workspace.js';
-import { getCurrentTime } from '../util/get_current_time.js';
-import { getPrintAllowedExportPatterns } from '../globals.js';
+import type { Workspace } from '../util/workspace.ts';
+import { getCurrentTime } from '../util/get_current_time.ts';
+import { getPrintAllowedExportPatterns } from '../globals.ts';
 
 async function getReadinessReport({
   workspace,

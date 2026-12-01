@@ -13,14 +13,14 @@ import {
 } from '@votingworks/types';
 import React, { useEffect, useState } from 'react';
 import { useMutation } from '@tanstack/react-query';
-import { styled } from './styled.js';
-import { Callout } from './callout.js';
-import { H1, H2, H3, P } from './typography.js';
-import { Button } from './button.js';
-import { Modal } from './modal.js';
-import { Icons } from './icons.js';
-import { CardIllustration } from './card_illustration.js';
-import { InsertCardImage, RotateCardImage } from './smart_card_images.js';
+import { styled } from './styled.ts';
+import { Callout } from './callout.tsx';
+import { H1, H2, H3, P } from './typography.tsx';
+import { Button } from './button.tsx';
+import { Modal } from './modal.tsx';
+import { Icons } from './icons.tsx';
+import { CardIllustration } from './card_illustration.tsx';
+import { InsertCardImage, RotateCardImage } from './smart_card_images.tsx';
 
 const SmartCardsScreenButtonList = styled.div`
   display: flex;

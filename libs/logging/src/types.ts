@@ -10,7 +10,7 @@ import {
   type LogEventId,
   type LogEventType,
   LogSource,
-} from './log_event_enums.js';
+} from './log_event_enums.ts';
 
 export const LogDispositionStandardTypes = {
   Success: 'success',

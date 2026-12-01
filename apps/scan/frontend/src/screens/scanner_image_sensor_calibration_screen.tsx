@@ -13,7 +13,7 @@ import {
   Screen,
 } from '@votingworks/ui';
 import type React from 'react';
-import { endImageSensorCalibration, getScannerStatus } from '../api.js';
+import { endImageSensorCalibration, getScannerStatus } from '../api.ts';
 
 function CalibrationScreen({ children }: { children: React.ReactNode }) {
   return (

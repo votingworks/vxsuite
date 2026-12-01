@@ -6,19 +6,19 @@ import {
   classifyPartition,
   createBlockDeviceChangeWatcher,
   getAllDiskDevices,
-} from './block_devices.js';
-import { exec } from './exec.js';
+} from './block_devices.ts';
+import { exec } from './exec.ts';
 import type {
   UsbDiskDevPath,
   UsbDriveFormatFilesystemType,
   UsbPartitionDevPath,
   UsbPartitionMountpoint,
-} from './types.js';
+} from './types.ts';
 import type {
   DriveWatcher,
   UsbPlatform,
   UsbPlatformDrive,
-} from './usb_platform_types.js';
+} from './usb_platform_types.ts';
 
 const MOUNT_SCRIPT_PATH = join(import.meta.dirname, '../scripts');
 

@@ -6,13 +6,13 @@ import {
   type KeyboardEvent,
   type MutableRefObject,
 } from 'react';
-import { styled } from '../styled.js';
+import { styled } from '../styled.ts';
 
-import { Button, type ButtonProps } from '../button.js';
-import { WithAltAudio, appStrings } from '../ui_strings/index.js';
-import { ActionKey, getBorderWidthRem, type Key } from './common.js';
-import { advanceElementFocus } from '../accessible_controllers/index.js';
-import { Keybinding } from '../keybindings.js';
+import { Button, type ButtonProps } from '../button.tsx';
+import { WithAltAudio, appStrings } from '../ui_strings/index.ts';
+import { ActionKey, getBorderWidthRem, type Key } from './common.ts';
+import { advanceElementFocus } from '../accessible_controllers/index.ts';
+import { Keybinding } from '../keybindings.ts';
 
 const Keyboard = styled.div`
   & button {

@@ -10,8 +10,8 @@ import {
   FUJITSU_VENDOR_ID,
   FujitsuScanner,
   ScannerMode,
-} from './fujitsu_scanner.js';
-import { streamExecFile } from './exec.js';
+} from './fujitsu_scanner.ts';
+import { streamExecFile } from './exec.ts';
 
 vi.mock(import('@votingworks/backend'), async (importActual) => ({
   ...(await importActual()),
@@ -20,7 +20,7 @@ vi.mock(import('@votingworks/backend'), async (importActual) => ({
 
 const isDeviceAttachedMock = vi.mocked(isDeviceAttached);
 
-vi.mock(import('./exec.js'));
+vi.mock(import('./exec.ts'));
 
 beforeEach(() => {
   vi.clearAllMocks();

@@ -1,5 +1,5 @@
 import { H1, P, RotateCardImage } from '@votingworks/ui';
-import { CenteredText, ScreenMainCenterChild } from '../components/layout.js';
+import { CenteredText, ScreenMainCenterChild } from '../components/layout.tsx';
 
 export function CardErrorScreen(): JSX.Element {
   return (

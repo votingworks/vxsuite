@@ -6,8 +6,8 @@ import {
   GET_JOB_ATTRIBUTES_QUERY_PATH,
   classifyJobState,
   queryJobStatus,
-} from './job_status.js';
-import { exec } from '../utils/exec.js';
+} from './job_status.ts';
+import { exec } from '../utils/exec.ts';
 
 vi.mock('../utils/exec', async () => ({
   ...(await vi.importActual('../utils/exec')),

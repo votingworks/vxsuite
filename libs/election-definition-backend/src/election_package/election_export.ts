@@ -11,7 +11,7 @@ import {
   type UiStringsPackage,
 } from '@votingworks/types';
 import { createHash } from 'node:crypto';
-import { getStateFeaturesConfig, type StateCode } from '../state_features.js';
+import { getStateFeaturesConfig, type StateCode } from '../state_features.ts';
 
 function allPrecinctsWhole(election: Election): PollingPlace['precincts'] {
   return Object.fromEntries(

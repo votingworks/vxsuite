@@ -23,19 +23,19 @@ import {
   configureMachine,
   devsdb,
   mockElectionManagerAuth,
-} from '../test/app.js';
-import type { Api } from './app.js';
-import type { BallotCountReportSpec } from './reports/ballot_count_report.js';
-import { mockFileName } from '../test/csv.js';
-import { generateReportPath } from './util/filenames.js';
-import { seedCombinedBallotPrimaryCvrsAndAdjudications } from '../test/combined_ballot_primary_fixture.js';
+} from '../test/app.ts';
+import type { Api } from './app.ts';
+import type { BallotCountReportSpec } from './reports/ballot_count_report.ts';
+import { mockFileName } from '../test/csv.ts';
+import { generateReportPath } from './util/filenames.ts';
+import { seedCombinedBallotPrimaryCvrsAndAdjudications } from '../test/combined_ballot_primary_fixture.ts';
 
 vi.setConfig({
   testTimeout: 60_000,
 });
 
 const reportPrintedTime = new Date('2021-01-01T00:00:00.000');
-vi.mock(import('./util/get_current_time.js'), async (importActual) => ({
+vi.mock(import('./util/get_current_time.ts'), async (importActual) => ({
   ...(await importActual()),
   getCurrentTime: () => reportPrintedTime.getTime(),
 }));

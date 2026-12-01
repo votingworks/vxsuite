@@ -13,17 +13,17 @@ import {
   provideApi,
   jurisdiction2,
   organizationUser,
-} from '../test/api_helpers.js';
+} from '../test/api_helpers.tsx';
 import {
   blankElectionRecord,
   electionListing,
   generalElectionRecord,
-} from '../test/fixtures.js';
-import { render, screen, within } from '../test/react_testing_library.js';
-import { CloneElectionButton } from './clone_election_button.js';
-import { withRoute } from '../test/routing_helpers.js';
-import { routes } from './routes.js';
-import * as api from './api.js';
+} from '../test/fixtures.ts';
+import { render, screen, within } from '../test/react_testing_library.ts';
+import { CloneElectionButton } from './clone_election_button.tsx';
+import { withRoute } from '../test/routing_helpers.tsx';
+import { routes } from './routes.ts';
+import * as api from './api.ts';
 
 vi.mock(import('@votingworks/utils'), async (importActual) => ({
   ...(await importActual()),

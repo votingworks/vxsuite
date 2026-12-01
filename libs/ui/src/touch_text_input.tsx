@@ -1,5 +1,5 @@
 import { keyframes } from 'styled-components';
-import { styled } from './styled.js';
+import { styled } from './styled.ts';
 
 export interface TouchTextInputProps {
   value: string;

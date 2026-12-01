@@ -25,40 +25,40 @@ import {
   fireEvent,
   screen,
   waitFor,
-} from '../../test/react_testing_library.js';
+} from '../../test/react_testing_library.tsx';
 
-import { render } from '../../test/test_utils.js';
+import { render } from '../../test/test_utils.tsx';
 
 import {
   PollWorkerScreen,
   type PollworkerScreenProps,
-} from './poll_worker_screen.js';
-import { mockMachineConfig } from '../../test/helpers/mock_machine_config.js';
+} from './poll_worker_screen.tsx';
+import { mockMachineConfig } from '../../test/helpers/mock_machine_config.ts';
 import {
   type ApiMock,
   createApiMock,
-} from '../../test/helpers/mock_api_client.js';
+} from '../../test/helpers/mock_api_client.tsx';
 import {
   mockCardlessVoterAuth,
   mockPollWorkerAuth,
-} from '../../test/helpers/mock_auth.js';
-import { ApiProvider } from '../api_provider.js';
-import { InsertedInvalidNewSheetScreen } from './inserted_invalid_new_sheet_screen.js';
-import { InsertedPreprintedBallotScreen } from './inserted_preprinted_ballot_screen.js';
-import { BallotReadyForReviewScreen } from './ballot_ready_for_review_screen.js';
-import { BALLOT_REINSERTION_SCREENS } from '../ballot_reinsertion_flow.js';
+} from '../../test/helpers/mock_auth.ts';
+import { ApiProvider } from '../api_provider.tsx';
+import { InsertedInvalidNewSheetScreen } from './inserted_invalid_new_sheet_screen.tsx';
+import { InsertedPreprintedBallotScreen } from './inserted_preprinted_ballot_screen.tsx';
+import { BallotReadyForReviewScreen } from './ballot_ready_for_review_screen.tsx';
+import { BALLOT_REINSERTION_SCREENS } from '../ballot_reinsertion_flow.tsx';
 
 const electionGeneralDefinition = readElectionGeneralDefinition();
 const { election } = electionGeneralDefinition;
 
 let apiMock: ApiMock;
 
-vi.mock(import('./inserted_invalid_new_sheet_screen.js'));
-vi.mock(import('./inserted_preprinted_ballot_screen.js'));
-vi.mock(import('./ballot_ready_for_review_screen.js'));
+vi.mock(import('./inserted_invalid_new_sheet_screen.tsx'));
+vi.mock(import('./inserted_preprinted_ballot_screen.tsx'));
+vi.mock(import('./ballot_ready_for_review_screen.tsx'));
 
 const MOCK_BALLOT_REINSERTION_FLOW_CONTENT = 'MockBallotReinsertionFlow';
-vi.mock(import('../ballot_reinsertion_flow.js'), async (importActual) => ({
+vi.mock(import('../ballot_reinsertion_flow.tsx'), async (importActual) => ({
   ...(await importActual()),
   BallotReinsertionFlow: () => <div>MockBallotReinsertionFlow</div>,
 }));

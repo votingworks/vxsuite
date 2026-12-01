@@ -31,9 +31,9 @@ import type {
   ElectionDefinition,
 } from '@votingworks/types';
 import { Link, useRouteMatch } from 'react-router-dom';
-import { AppContext } from './contexts/app_context.js';
-import { ejectUsbDrive, getStatus, logOut, systemCallApi } from './api.js';
-import { NetworkStatusIndicator } from './components/network_status_indicator.js';
+import { AppContext } from './contexts/app_context.ts';
+import { ejectUsbDrive, getStatus, logOut, systemCallApi } from './api.ts';
+import { NetworkStatusIndicator } from './components/network_status_indicator.tsx';
 
 interface Props {
   children: ReactNode;

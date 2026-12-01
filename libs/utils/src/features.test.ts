@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, test, vi } from 'vitest';
-import { BooleanEnvironmentVariableName } from './environment_variable.js';
-import { isFeatureFlagEnabled, isStagingDeploy, isVxDev } from './features.js';
+import { BooleanEnvironmentVariableName } from './environment_variable.ts';
+import { isFeatureFlagEnabled, isStagingDeploy, isVxDev } from './features.ts';
 
 describe('features', () => {
   test('isVxDev returns true when expected', () => {

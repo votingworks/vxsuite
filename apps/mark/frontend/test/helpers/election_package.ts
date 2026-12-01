@@ -5,7 +5,7 @@ import {
 import { mockUsbDriveStatus } from '@votingworks/ui';
 import type { VxScreen } from '@votingworks/ui/test-utils';
 import { vi } from 'vitest';
-import type { ApiMock } from './mock_api_client.js';
+import type { ApiMock } from './mock_api_client.tsx';
 
 /**
  * Simulates inserting a USB drive, configuring the backend with an election definition,

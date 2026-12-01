@@ -14,9 +14,9 @@ import {
   type Result,
 } from '@votingworks/basics';
 import { copyFile, type CopyFileError } from '@votingworks/fs';
-import { AuthenticatedBackup } from './authenticated_backup.js';
-import type { ReadManifestError } from './backup_manifest_file.js';
-import type { BackupDetails } from './backup_manifest.js';
+import { AuthenticatedBackup } from './authenticated_backup.ts';
+import type { ReadManifestError } from './backup_manifest_file.ts';
+import type { BackupDetails } from './backup_manifest.ts';
 
 const BACKUP_MANIFEST_MAX_SIZE = 100_000_000; // 100 MB
 const BACKUP_MANIFEST_SIGNATURE_MAX_SIZE = 100_000; // 100 KB

@@ -12,8 +12,8 @@ import {
   GPIO_PATH_PREFIX,
   PAT_CONNECTION_STATUS_PIN,
   PAT_GPIO_OFFSET,
-} from './constants.js';
-import type { BmdModelNumber } from '../types.js';
+} from './constants.ts';
+import type { BmdModelNumber } from '../types.ts';
 
 export const CONNECTION_TIMEOUT_MS = 5000;
 export const CONNECTION_RETRY_INTERVAL_MS = 500;

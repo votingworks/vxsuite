@@ -5,9 +5,9 @@ import {
   BooleanEnvironmentVariableName,
   isFeatureFlagEnabled,
 } from '@votingworks/utils';
-import { getPaperHandlerWebDevice, PaperHandlerDriver } from './driver.js';
-import { setUpMockWebUsbDevice } from './test_utils.js';
-import { MaxPrintWidthDots } from './constants.js';
+import { getPaperHandlerWebDevice, PaperHandlerDriver } from './driver.ts';
+import { setUpMockWebUsbDevice } from './test_utils.ts';
+import { MaxPrintWidthDots } from './constants.ts';
 
 vi.mock('usb');
 const findByIdsMock = findByIds as MockedFunction<typeof findByIds>;

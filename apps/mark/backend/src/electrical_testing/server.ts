@@ -1,13 +1,13 @@
 import { LogEventId } from '@votingworks/logging';
 
 import { cleanupCachedBrowser } from '@votingworks/printing';
-import { PORT } from '../globals.js';
-import { buildApp } from './app.js';
+import { PORT } from '../globals.ts';
+import { buildApp } from './app.ts';
 import {
   runCardReadAndUsbDriveWriteTask,
   runPrinterTestTask,
-} from './background.js';
-import type { ServerContext } from './context.js';
+} from './background.ts';
+import type { ServerContext } from './context.ts';
 
 export function startElectricalTestingServer(context: ServerContext): void {
   const { logger, barcodeClient } = context;

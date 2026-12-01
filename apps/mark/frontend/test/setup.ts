@@ -2,8 +2,8 @@ import { afterAll, beforeEach, vi } from 'vitest';
 import '@votingworks/test-utils/vitest-setup';
 import '@votingworks/fixtures/vitest-setup';
 import { TextDecoder, TextEncoder } from 'node:util';
-import { cleanup, configure } from './react_testing_library.js';
-import '../src/polyfills.js';
+import { cleanup, configure } from './react_testing_library.tsx';
+import '../src/polyfills.ts';
 
 configure({ asyncUtilTimeout: 5_000, reactStrictMode: true });
 

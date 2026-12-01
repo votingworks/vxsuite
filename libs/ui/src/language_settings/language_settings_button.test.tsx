@@ -3,14 +3,14 @@ import { ElectionStringKey, type UiStringsPackage } from '@votingworks/types';
 import React from 'react';
 import { advancePromises, TestLanguageCode } from '@votingworks/test-utils';
 import { userEvent } from '@testing-library/user-event';
-import { newTestContext } from '../../test/test_context.js';
-import { LanguageSettingsButton } from './language_settings_button.js';
-import { act, screen } from '../../test/react_testing_library.js';
+import { newTestContext } from '../../test/test_context.tsx';
+import { LanguageSettingsButton } from './language_settings_button.tsx';
+import { act, screen } from '../../test/react_testing_library.tsx';
 
 const MOCK_ALT_AUDIO_PRIMARY_TEXT_TEST_ID = 'MockAltAudioPrimaryText';
 const MOCK_ALT_AUDIO_ALT_TEXT_TEST_ID = 'MockAltAudioAltText';
 
-vi.mock(import('../ui_strings/index.js'), async (importActual) => ({
+vi.mock(import('../ui_strings/index.ts'), async (importActual) => ({
   ...(await importActual()),
 
   WithAltAudio: ({ audioText, children }) => (

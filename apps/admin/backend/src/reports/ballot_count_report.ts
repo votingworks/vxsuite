@@ -6,16 +6,16 @@ import { LogEventId, type Logger } from '@votingworks/logging';
 import { type Printer, renderToPdf } from '@votingworks/printing';
 import type { UsbDrive } from '@votingworks/usb-drive';
 import { join } from 'node:path';
-import type { Store } from '../store.js';
-import { generateTitleForReport } from './titles.js';
-import { getCurrentTime } from '../util/get_current_time.js';
-import type { ExportDataResult } from '../types.js';
+import type { Store } from '../store.ts';
+import { generateTitleForReport } from './titles.ts';
+import { getCurrentTime } from '../util/get_current_time.ts';
+import type { ExportDataResult } from '../types.ts';
 import {
   type BallotCountReportWarning,
   getBallotCountReportWarning,
-} from './warnings.js';
-import { generateReportsDirectoryPath } from '../util/filenames.js';
-import { buildExporter } from '../util/exporter.js';
+} from './warnings.ts';
+import { generateReportsDirectoryPath } from '../util/filenames.ts';
+import { buildExporter } from '../util/exporter.ts';
 
 /**
  * Parameters that define a ballot count report.

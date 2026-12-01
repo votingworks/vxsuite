@@ -10,7 +10,7 @@ import type {
   PrecinctSplit,
   PrecinctWithoutSplits,
   PrecinctWithSplits,
-} from './election.js';
+} from './election.ts';
 import {
   anyPollingPlace,
   pollingPlaceBallotStyles,
@@ -25,7 +25,7 @@ import {
   getPrecinctsWithoutAbsenteePollingPlace,
   centralScanningPollingPlaceId,
   earlyVotingPollingPlaceId,
-} from './polling_places.js';
+} from './polling_places.ts';
 
 test('deterministic default polling place ids', () => {
   expect(centralScanningPollingPlaceId('election-1')).toEqual(

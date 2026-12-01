@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { Tabulation } from './index.js';
+import { Tabulation } from './index.ts';
 
 test('formatBatchId returns first and last segments for hyphenated IDs', () => {
   expect(

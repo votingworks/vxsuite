@@ -13,12 +13,12 @@ import { format } from '@votingworks/utils';
 import React from 'react';
 import { iter, range } from '@votingworks/basics';
 import type { Election, Precinct, Voter } from '@votingworks/types';
-import type { VoterGroup } from './types.js';
+import type { VoterGroup } from './types.ts';
 import {
   type ExternalToInternalPrecinctIdMapping,
   getExternalPrecinctIdMappingFromElection,
-} from './pollbook_package.js';
-import { padWithZeroes } from './strings.js';
+} from './pollbook_package.ts';
+import { padWithZeroes } from './strings.ts';
 
 // styled-components is CJS with an ESM `export default`. Its default-import shape
 // differs between native node (the namespace) and vitest (the callable), so load it

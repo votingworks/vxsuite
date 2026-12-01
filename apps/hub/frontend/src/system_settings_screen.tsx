@@ -42,16 +42,16 @@ import {
 } from '@votingworks/types';
 import { z } from 'zod/v4';
 import { Row, InputGroup, Column } from '@votingworks/election-definition-ui';
-import { Form, FormActionsRow } from './layout.js';
-import { ElectionNavScreen, Header } from './nav_screen.js';
-import { type ElectionIdParams, routes } from './routes.js';
+import { Form, FormActionsRow } from './layout.tsx';
+import { ElectionNavScreen, Header } from './nav_screen.tsx';
+import { type ElectionIdParams, routes } from './routes.ts';
 import {
   updateSystemSettings,
   getUserFeatures,
   getSystemSettings,
   getResultsReportingUrl,
-} from './api.js';
-import { useTitle } from './hooks/use_title.js';
+} from './api.ts';
+import { useTitle } from './hooks/use_title.ts';
 
 function safeParseFormValue<T>(
   schema: z.ZodSchema<T>,

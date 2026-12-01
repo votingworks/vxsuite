@@ -6,7 +6,7 @@ import {
   loadImageMetadata,
   toImageBuffer,
 } from '@votingworks/image-utils';
-import { decodeGrayImage } from './index.js';
+import { decodeGrayImage } from './index.ts';
 
 const jpegPath = join(
   import.meta.dirname,

@@ -7,10 +7,10 @@ import type { PrintResult } from '@votingworks/fujitsu-thermal-printer';
 import {
   Screen,
   getPostPollsTransitionHeaderText,
-} from './poll_worker_shared.js';
-import { getPrinterStatus, printReport } from '../api.js';
-import { PollWorkerLoadAndReprintButton } from '../components/printer_management/poll_worker_load_and_reprint_button.js';
-import { CenteredText } from '../components/layout.js';
+} from './poll_worker_shared.tsx';
+import { getPrinterStatus, printReport } from '../api.ts';
+import { PollWorkerLoadAndReprintButton } from '../components/printer_management/poll_worker_load_and_reprint_button.tsx';
+import { CenteredText } from '../components/layout.tsx';
 
 /**
  * Drives printing of report copies one at a time so the poll worker can tear

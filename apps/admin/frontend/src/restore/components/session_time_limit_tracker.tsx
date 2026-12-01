@@ -1,6 +1,6 @@
 import { SessionTimeLimitTracker as SessionTimeLimitTrackerBase } from '@votingworks/ui';
 import { DEFAULT_SYSTEM_SETTINGS } from '@votingworks/types';
-import { getAuthStatus, logOut, updateSessionExpiry } from '../api.js';
+import { getAuthStatus, logOut, updateSessionExpiry } from '../api.ts';
 
 export function SessionTimeLimitTracker(): JSX.Element {
   const authStatusQuery = getAuthStatus.usePollingQuery();

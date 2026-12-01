@@ -1,4 +1,4 @@
-import './polyfills.js';
+import './polyfills.ts';
 import React from 'react';
 import { createRoot } from 'react-dom/client';
 import { QueryClientProvider } from '@tanstack/react-query';
@@ -14,17 +14,17 @@ import {
   SystemCallContextProvider,
 } from '@votingworks/ui';
 import { assert, throwIllegalValue } from '@votingworks/basics';
-import { App as HostApp } from './app.js';
-import { ClientApp } from './client/client_app.js';
-import { RestoreApp } from './restore/restore_app.js';
-import { createApiClient } from './api.js';
+import { App as HostApp } from './app.tsx';
+import { ClientApp } from './client/client_app.tsx';
+import { RestoreApp } from './restore/restore_app.tsx';
+import { createApiClient } from './api.ts';
 import {
   SharedApiClientContext,
   createSharedQueryClient,
   getAppMode,
   systemCallApi,
-} from './shared_api.js';
-import { logger } from './logger.js';
+} from './shared_api.ts';
+import { logger } from './logger.ts';
 
 function PrimaryApp(): JSX.Element | null {
   const appModeQuery = getAppMode.useQuery();

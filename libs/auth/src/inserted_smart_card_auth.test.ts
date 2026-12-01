@@ -34,18 +34,18 @@ import {
   getFeatureFlagMock,
 } from '@votingworks/utils';
 
-import { buildMockCard, mockCardAssertComplete } from '../test/utils.js';
+import { buildMockCard, mockCardAssertComplete } from '../test/utils.ts';
 import type {
   Card,
   CardDetails,
   CardStatus,
   ProgrammedCardDetails,
-} from './card.js';
-import { InsertedSmartCardAuth } from './inserted_smart_card_auth.js';
+} from './card.ts';
+import { InsertedSmartCardAuth } from './inserted_smart_card_auth.ts';
 import type {
   InsertedSmartCardAuthConfig,
   InsertedSmartCardAuthMachineState,
-} from './inserted_smart_card_auth_api.js';
+} from './inserted_smart_card_auth_api.ts';
 
 const mockFeatureFlagger = getFeatureFlagMock();
 

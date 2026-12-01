@@ -1,6 +1,6 @@
 import { type Result, ok, resultBlock } from '@votingworks/basics';
 import type { Buffer } from 'node:buffer';
-import { MAX_UINT8, MIN_UINT8 } from './constants.js';
+import { MAX_UINT8, MIN_UINT8 } from './constants.ts';
 import type {
   BitLength,
   BitOffset,
@@ -9,8 +9,8 @@ import type {
   DecodeResult,
   EncodeResult,
   Uint8,
-} from './types.js';
-import { UintCoder } from './uint_coder.js';
+} from './types.ts';
+import { UintCoder } from './uint_coder.ts';
 
 /**
  * Coder for a uint8, aka an 8-bit unsigned integer.

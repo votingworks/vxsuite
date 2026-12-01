@@ -11,7 +11,7 @@ import {
   getBlockingPrinterStateReason,
   isPrinterTonerLow,
   parseHighestPriorityIppPrinterStateReason,
-} from './printer_state_reasons.js';
+} from './printer_state_reasons.ts';
 
 const MOCK_PRINTER_CONFIG: PrinterConfig = {
   label: '',

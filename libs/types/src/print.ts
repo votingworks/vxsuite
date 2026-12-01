@@ -1,5 +1,5 @@
-import type { Id } from './generic.js';
-import type { LanguageCode } from './language_code.js';
+import type { Id } from './generic.ts';
+import type { LanguageCode } from './language_code.ts';
 
 export interface BallotPrintCount {
   ballotStyleId: Id;

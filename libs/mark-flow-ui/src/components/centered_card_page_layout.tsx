@@ -7,7 +7,7 @@ import styled from 'styled-components';
 import {
   CenteredPageLayout,
   type CenteredPageLayoutProps,
-} from './centered_page_layout.js';
+} from './centered_page_layout.tsx';
 
 export type CenteredCardPageLayoutProps = Omit<
   CenteredPageLayoutProps,

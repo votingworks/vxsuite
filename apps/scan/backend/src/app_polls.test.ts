@@ -5,9 +5,9 @@ import {
   getFeatureFlagMock,
 } from '@votingworks/utils';
 import { find, iter } from '@votingworks/basics';
-import { configureApp } from '../test/helpers/shared_helpers.js';
-import { scanBallot, withApp } from '../test/helpers/scanner_helpers.js';
-import type { PrecinctScannerPollsInfo } from './index.js';
+import { configureApp } from '../test/helpers/shared_helpers.ts';
+import { scanBallot, withApp } from '../test/helpers/scanner_helpers.ts';
+import type { PrecinctScannerPollsInfo } from './index.ts';
 
 vi.setConfig({ testTimeout: 60_000 });
 
@@ -19,7 +19,7 @@ vi.mock(import('@votingworks/utils'), async (importActual) => ({
 }));
 
 const pollsTransitionTime = new Date('2021-01-01T00:00:00.000').getTime();
-vi.mock(import('./util/get_current_time.js'), async (importActual) => ({
+vi.mock(import('./util/get_current_time.ts'), async (importActual) => ({
   ...(await importActual()),
   getCurrentTime: () => pollsTransitionTime,
 }));

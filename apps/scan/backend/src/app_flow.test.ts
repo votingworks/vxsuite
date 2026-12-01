@@ -11,9 +11,9 @@ import { readElectionGeneralDefinition } from '@votingworks/fixtures';
 import { constructElectionKey, TEST_JURISDICTION } from '@votingworks/types';
 import { doesUsbDriveRequireCastVoteRecordSync } from '@votingworks/backend';
 import { assertDefined } from '@votingworks/basics';
-import { isReadyToScan } from './app_flow.js';
-import { Store } from './store.js';
-import { configureStore } from '../test/helpers/shared_helpers.js';
+import { isReadyToScan } from './app_flow.ts';
+import { Store } from './store.ts';
+import { configureStore } from '../test/helpers/shared_helpers.ts';
 
 const electionDefinition = readElectionGeneralDefinition();
 const electionKey = constructElectionKey(electionDefinition.election);

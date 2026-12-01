@@ -1,5 +1,5 @@
 import { test } from 'vitest';
-import { electricalTest } from './electrical_test.js';
+import { electricalTest } from './electrical_test.ts';
 
 export type ExtendedTest = typeof test & {
   electrical: typeof electricalTest;

@@ -90,13 +90,13 @@ import {
   getExportedFile,
   processNextBackgroundTaskIfAny,
   testSetupHelpers,
-} from '../test/helpers.js';
+} from '../test/helpers.ts';
 import {
   createPrecinctTestDeck,
   createTestDeckTallyReports,
-} from './test_decks.js';
-import type { Jurisdiction, JurisdictionUser } from './types.js';
-import type { MainExportTaskMetadata } from './store.js';
+} from './test_decks.ts';
+import type { Jurisdiction, JurisdictionUser } from './types.ts';
+import type { MainExportTaskMetadata } from './store.ts';
 import {
   organizations,
   jurisdictions,
@@ -104,7 +104,7 @@ import {
   nonVxUser,
   nonVxJurisdiction,
   anotherNonVxUser,
-} from '../test/mocks.js';
+} from '../test/mocks.ts';
 
 vi.setConfig({
   testTimeout: 120_000,
@@ -140,7 +140,7 @@ vi.mock('@votingworks/auth', async (importActual) => ({
 }));
 
 // Spy on test deck functions so we can mock them in specific tests
-vi.mock(import('./test_decks.js'), async (importActual) => {
+vi.mock(import('./test_decks.ts'), async (importActual) => {
   const original = await importActual();
   return {
     ...original,

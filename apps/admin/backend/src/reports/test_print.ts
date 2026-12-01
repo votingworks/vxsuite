@@ -12,7 +12,7 @@ import {
 } from '@votingworks/basics';
 import { type Printer, renderToPdf } from '@votingworks/printing';
 import { LogEventId, type Logger } from '@votingworks/logging';
-import { getCurrentTime } from '../util/get_current_time.js';
+import { getCurrentTime } from '../util/get_current_time.ts';
 
 const REPORT_NUM_ROWS = 30;
 const REPORT_ROW_RANGE = range(0, REPORT_NUM_ROWS);

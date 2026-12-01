@@ -3,11 +3,11 @@
 
 import type { Logger } from '@votingworks/logging';
 
-import { newAudioPlayer } from '../player.js';
-import type { NODE_ENV } from '../../globals.js';
-import type { BuiltinAudio } from '../../system_call/get_audio_info.js';
-import { DEFAULT_SPEAKER_VOLUME_PCT } from '../config.js';
-import { setAudioVolume } from '../../system_call/set_audio_volume.js';
+import { newAudioPlayer } from '../player.ts';
+import type { NODE_ENV } from '../../globals.ts';
+import type { BuiltinAudio } from '../../system_call/get_audio_info.ts';
+import { DEFAULT_SPEAKER_VOLUME_PCT } from '../config.ts';
+import { setAudioVolume } from '../../system_call/set_audio_volume.ts';
 
 export interface PlayerInterface<Sound extends string> {
   play(soundName: Sound): Promise<void>;

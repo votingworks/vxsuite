@@ -1,18 +1,18 @@
 import React from 'react';
-import { styled } from '../styled.js';
+import { styled } from '../styled.ts';
 
-import type { SettingsPaneId } from './types.js';
-import { TabBar } from './tab_bar.js';
-import { ColorSettings, type ColorSettingsProps } from './color_settings.js';
-import { SizeSettings, type SizeSettingsProps } from './size_settings.js';
-import { H2 } from '../typography.js';
-import { Button } from '../button.js';
-import { VoterSettingsManagerContext } from '../voter_settings_manager_context.js';
-import { useScreenInfo } from '../hooks/use_screen_info.js';
-import { appStrings } from '../ui_strings/index.js';
-import { Header } from './header.js';
-import { AudioSettings } from './audio_settings.js';
-import { useAudioControls } from '../hooks/use_audio_controls.js';
+import type { SettingsPaneId } from './types.ts';
+import { TabBar } from './tab_bar.tsx';
+import { ColorSettings, type ColorSettingsProps } from './color_settings.tsx';
+import { SizeSettings, type SizeSettingsProps } from './size_settings.tsx';
+import { H2 } from '../typography.tsx';
+import { Button } from '../button.tsx';
+import { VoterSettingsManagerContext } from '../voter_settings_manager_context.tsx';
+import { useScreenInfo } from '../hooks/use_screen_info.ts';
+import { appStrings } from '../ui_strings/index.ts';
+import { Header } from './header.tsx';
+import { AudioSettings } from './audio_settings.tsx';
+import { useAudioControls } from '../hooks/use_audio_controls.ts';
 
 export interface VoterSettingsProps {
   /** @default ['contrastLow', 'contrastMedium', 'contrastHighLight', 'contrastHighDark'] */

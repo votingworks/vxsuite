@@ -18,11 +18,11 @@ import type { DippedSmartCardAuthApi } from '@votingworks/auth';
 import type { Printer } from '@votingworks/printing';
 import type { BaseLogger } from '@votingworks/logging';
 import type { EnumValues } from '@votingworks/basics';
-import type { PeerApi } from './peer_app.js';
-import type { HlcTimestamp } from './hybrid_logical_clock.js';
-import type { LocalStore } from './local_store.js';
-import type { PeerStore } from './peer_store.js';
-import { getCurrentTime } from './get_current_time.js';
+import type { PeerApi } from './peer_app.ts';
+import type { HlcTimestamp } from './hybrid_logical_clock.ts';
+import type { LocalStore } from './local_store.ts';
+import type { PeerStore } from './peer_store.ts';
+import { getCurrentTime } from './get_current_time.ts';
 
 export interface MachineConfig {
   machineId: string;

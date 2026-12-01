@@ -2,8 +2,8 @@ import { expect, test } from 'vitest';
 import { readElectionGeneral } from '@votingworks/fixtures';
 import type { Candidate, CandidateContest } from '@votingworks/types';
 import { find } from '@votingworks/basics';
-import { render, screen } from '../../test/react_testing_library.js';
-import { CandidateInfoCaption } from './candidate_info_caption.js';
+import { render, screen } from '../../test/react_testing_library.tsx';
+import { CandidateInfoCaption } from './candidate_info_caption.tsx';
 
 const election = readElectionGeneral();
 const contest = find(

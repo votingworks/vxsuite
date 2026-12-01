@@ -1,13 +1,13 @@
 import { format } from '@votingworks/utils';
 import { assert } from '@votingworks/basics';
-import { useLanguageContext } from './language_context.js';
-import { Font, type FontProps } from '../typography.js';
-import { WithAudio } from './with_audio.js';
+import { useLanguageContext } from './language_context.tsx';
+import { Font, type FontProps } from '../typography.tsx';
+import { WithAudio } from './with_audio.tsx';
 import {
   MAXIMUM_SUPPORTED_NUMBER_FOR_TTS,
   getI18nKeyForNumber,
-} from './number_strings.js';
-import { useAudioContext } from './audio_context.js';
+} from './number_strings.ts';
+import { useAudioContext } from './audio_context.tsx';
 
 export interface NumberStringProps extends FontProps {
   value: number;

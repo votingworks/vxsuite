@@ -1,9 +1,9 @@
 import { makeTemporaryDirectory } from '@votingworks/fixtures';
 import { mockLogger } from '@votingworks/logging';
 import { expect, test, vi } from 'vitest';
-import { SimulatedUsbPlatform } from './mocks/simulated_usb_platform.js';
-import { mountedUsbDriveStatus, UsbDiskDevPathSchema } from './types.js';
-import { detectUsbDrive } from './usb_drive.js';
+import { SimulatedUsbPlatform } from './mocks/simulated_usb_platform.ts';
+import { mountedUsbDriveStatus, UsbDiskDevPathSchema } from './types.ts';
+import { detectUsbDrive } from './usb_drive.ts';
 
 test('returns no_drive when no drives are connected', async () => {
   const platform = new SimulatedUsbPlatform(makeTemporaryDirectory());

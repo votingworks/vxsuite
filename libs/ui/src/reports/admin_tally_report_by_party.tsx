@@ -3,8 +3,8 @@ import React from 'react';
 
 import { unique } from '@votingworks/basics';
 import { CachedElectionLookups, getEmptyCardCounts } from '@votingworks/utils';
-import { AdminTallyReport } from './admin_tally_report.js';
-import type { LabeledScannerBatch } from './utils.js';
+import { AdminTallyReport } from './admin_tally_report.tsx';
+import type { LabeledScannerBatch } from './utils.ts';
 
 export interface AdminTallyReportByPartyProps {
   electionDefinition: ElectionDefinition;

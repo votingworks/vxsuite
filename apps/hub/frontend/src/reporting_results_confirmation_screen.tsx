@@ -33,7 +33,7 @@ import {
   singlePrecinctSelectionFor,
 } from '@votingworks/utils';
 import styled from 'styled-components';
-import { processQrCodeReport } from './public_api.js';
+import { processQrCodeReport } from './public_api.ts';
 
 const ColumnSpan = styled.span`
   display: flex;

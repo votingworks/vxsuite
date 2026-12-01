@@ -1,5 +1,5 @@
 import { safeParseInt } from '@votingworks/types';
-import { styled } from './styled.js';
+import { styled } from './styled.ts';
 
 // if we used a number input here, there is default browser behavior that
 // increases and decreases the value on scroll. instead of preventing this

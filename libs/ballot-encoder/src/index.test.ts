@@ -28,8 +28,8 @@ import {
   encodeSummaryBallotPageInto,
   decodeSummaryBallotPage,
   type SummaryBallotPage,
-} from './index.js';
-import { BitReader, BitWriter } from './bits/index.js';
+} from './index.ts';
+import { BitReader, BitWriter } from './bits/index.ts';
 
 test('sliceBallotHashForEncoding', () => {
   expect(sliceBallotHashForEncoding('0000000000000000000000000')).toEqual(

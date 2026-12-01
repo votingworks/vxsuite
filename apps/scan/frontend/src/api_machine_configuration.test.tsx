@@ -2,14 +2,14 @@ import { afterAll, expect, test, vi } from 'vitest';
 import { QueryClient } from '@tanstack/react-query';
 import { ok } from '@votingworks/basics';
 import type React from 'react';
-import { renderHook, waitFor } from '../test/react_testing_library.js';
+import { renderHook, waitFor } from '../test/react_testing_library.tsx';
 import {
   type ApiClient,
   configureFromElectionPackageOnUsbDrive,
   createApiClient,
   uiStringsApi,
-} from './api.js';
-import { ApiProvider } from './api_provider.js';
+} from './api.ts';
+import { ApiProvider } from './api_provider.tsx';
 
 const queryClient = new QueryClient();
 const mockBackendApi: ApiClient = {

@@ -1,7 +1,7 @@
 import { expect, expectTypeOf, test, vi } from 'vitest';
 import type { MockFunction } from '@votingworks/test-utils';
 import { createApi, createClient } from '@votingworks/grout';
-import { createMockClient } from './mock_client.js';
+import { createMockClient } from './mock_client.ts';
 
 // Mirrors normal grout usage: build the API to derive its type via `typeof`.
 // eslint-disable-next-line @typescript-eslint/no-unused-vars

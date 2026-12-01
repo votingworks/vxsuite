@@ -5,7 +5,7 @@ import {
   BooleanEnvironmentVariableName,
   getFeatureFlagMock,
 } from '@votingworks/utils';
-import { isNetworkingEnabled } from './config.js';
+import { isNetworkingEnabled } from './config.ts';
 
 const featureFlagMock = getFeatureFlagMock();
 vi.mock(import('@votingworks/utils'), async (importActual) => ({

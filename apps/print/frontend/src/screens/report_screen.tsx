@@ -22,13 +22,13 @@ import {
   getBallotPrintCounts,
   printBallotsPrintedReport,
   getDeviceStatuses,
-} from '../api.js';
-import { isPrinterReady } from '../utils.js';
-import { Row } from '../layout.js';
-import { TitleBar } from '../components/title_bar.js';
-import { Filter } from '../components/filter.js';
-import { ExportReportButton } from '../components/export_report_button.js';
-import { ScreenWrapper } from '../components/screen_wrapper.js';
+} from '../api.ts';
+import { isPrinterReady } from '../utils.ts';
+import { Row } from '../layout.tsx';
+import { TitleBar } from '../components/title_bar.tsx';
+import { Filter } from '../components/filter.tsx';
+import { ExportReportButton } from '../components/export_report_button.tsx';
+import { ScreenWrapper } from '../components/screen_wrapper.tsx';
 
 const DEFAULT_PROGRESS_MODAL_DELAY_SECONDS = 3;
 

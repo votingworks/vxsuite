@@ -3,17 +3,17 @@ import { userEvent } from '@testing-library/user-event';
 import { readElectionGeneralDefinition } from '@votingworks/fixtures';
 import type { InsertedSmartCardAuth } from '@votingworks/types';
 import type { VxRenderResult } from '@votingworks/ui/test-utils';
-import { render } from '../../test/test_utils.js';
+import { render } from '../../test/test_utils.tsx';
 import {
   createApiMock,
   type ApiMock,
-} from '../../test/helpers/mock_api_client.js';
-import { screen } from '../../test/react_testing_library.js';
-import { BallotInvalidatedPage } from './ballot_invalidated_page.js';
+} from '../../test/helpers/mock_api_client.tsx';
+import { screen } from '../../test/react_testing_library.tsx';
+import { BallotInvalidatedPage } from './ballot_invalidated_page.tsx';
 import {
   mockCardlessVoterLoggedInAuth,
   mockPollWorkerAuth,
-} from '../../test/helpers/mock_auth.js';
+} from '../../test/helpers/mock_auth.ts';
 
 const electionGeneralDefinition = readElectionGeneralDefinition();
 

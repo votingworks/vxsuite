@@ -1,7 +1,7 @@
 import { test } from 'vitest';
-import { render, screen } from '../../test/react_testing_library.js';
-import { expectTextWithIcon } from '../../test/expect_text_with_icon.js';
-import { BatterySection } from './battery_section.js';
+import { render, screen } from '../../test/react_testing_library.tsx';
+import { expectTextWithIcon } from '../../test/expect_text_with_icon.ts';
+import { BatterySection } from './battery_section.tsx';
 
 test('undefined battery info', async () => {
   render(<BatterySection />);

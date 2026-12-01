@@ -1,6 +1,6 @@
 import { PatDeviceCalibrationPage } from '@votingworks/ui';
 import { VoterScreen } from '@votingworks/mark-flow-ui';
-import { addDiagnosticRecord } from '../api.js';
+import { addDiagnosticRecord } from '../api.ts';
 
 interface PatInputDiagnosticScreenProps {
   onComplete: () => void;

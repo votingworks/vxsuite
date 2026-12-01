@@ -7,7 +7,7 @@ import {
   createMockPdiScanner,
   type MockScanner,
   mockScannerStatus,
-} from './mock_scanner.js';
+} from './mock_scanner.ts';
 
 const mockSheetImageDatas = asSheet([
   createGrayImageData(Uint8ClampedArray.from([0, 1, 0, 1]), 2, 2),

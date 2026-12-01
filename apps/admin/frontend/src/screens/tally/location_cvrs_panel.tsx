@@ -16,7 +16,7 @@ import {
   pollingPlaceTypeName,
 } from '@votingworks/types';
 import type { CastVoteRecordFileRecord } from '@votingworks/admin-backend';
-import { GAP, INSET_FOCUS_OUTLINE } from './styles.js';
+import { GAP, INSET_FOCUS_OUTLINE } from './styles.ts';
 
 export interface LocationCvrsPanelProps {
   closePanel: () => void;

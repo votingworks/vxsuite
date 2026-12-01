@@ -6,7 +6,7 @@ import { writeFile } from 'node:fs/promises';
 import { makeTemporaryFile } from '@votingworks/fixtures';
 import { randomFillSync } from 'node:crypto';
 import { err, ok, type MaybePromise } from '@votingworks/basics';
-import { arbitraryImageData } from '../test/arbitraries.js';
+import { arbitraryImageData } from '../test/arbitraries.ts';
 import {
   RGBA_CHANNEL_COUNT,
   createGrayImageData,
@@ -23,7 +23,7 @@ import {
   toGrayScale,
   toImageBuffer,
   writeImageData,
-} from './image_data.js';
+} from './image_data.ts';
 
 test('createGrayImageData with dimensions', () => {
   const image = createGrayImageData(3, 2);

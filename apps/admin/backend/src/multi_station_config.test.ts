@@ -1,7 +1,7 @@
 import { expect, test, vi } from 'vitest';
 import { BooleanEnvironmentVariableName } from '@votingworks/utils';
 import { isNetworkingEnabled } from '@votingworks/networking';
-import { isMultiStationAdjudicationEnabled } from './multi_station_config.js';
+import { isMultiStationAdjudicationEnabled } from './multi_station_config.ts';
 
 vi.mock(import('@votingworks/networking'), async (importActual) => ({
   ...(await importActual()),

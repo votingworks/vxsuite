@@ -25,7 +25,7 @@ import { createHash } from 'node:crypto';
 import JsZip from 'jszip';
 import { writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import { GoogleCloudTranslatorWithElectionCache } from './translator_with_election_cache.js';
+import { GoogleCloudTranslatorWithElectionCache } from './translator_with_election_cache.ts';
 
 // In order for the zip files generated to hash to the same value when the contents
 // are the same we need to make sure the date on the files is always kept static.

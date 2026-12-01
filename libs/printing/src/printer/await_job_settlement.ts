@@ -1,6 +1,6 @@
 import type { PrintJobId, PrintJobStatus } from '@votingworks/types';
-import { rootDebug } from '../utils/debug.js';
-import type { Printer } from './types.js';
+import { rootDebug } from '../utils/debug.ts';
+import type { Printer } from './types.ts';
 
 const debug = rootDebug.extend('await-job-settlement');
 

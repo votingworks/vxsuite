@@ -17,8 +17,8 @@ import {
 } from '@votingworks/backend';
 import type { UsbDrive } from '@votingworks/usb-drive';
 import { encryptAes256 } from '@votingworks/auth';
-import type { Workspace } from './util/workspace.js';
-import type { Store } from './store.js';
+import type { Workspace } from './util/workspace.ts';
+import type { Store } from './store.ts';
 
 export async function encryptBallotAuditId(
   store: Store,

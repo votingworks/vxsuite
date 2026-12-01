@@ -6,7 +6,7 @@ import { useEffect, useState } from 'react';
 import {
   NumberInput as Component,
   type NumberInputProps as Props,
-} from './number_input.js';
+} from './number_input.tsx';
 
 const initialProps: Props = {
   id: 'number-input-story',

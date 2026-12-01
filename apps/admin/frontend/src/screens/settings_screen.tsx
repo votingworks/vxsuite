@@ -18,16 +18,16 @@ import {
   useSystemCallApi,
 } from '@votingworks/ui';
 import { isSystemAdministratorAuth } from '@votingworks/utils';
-import { AppContext } from '../contexts/app_context.js';
-import { NavigationScreen } from '../components/navigation_screen.js';
+import { AppContext } from '../contexts/app_context.ts';
+import { NavigationScreen } from '../components/navigation_screen.tsx';
 import {
   ejectUsbDrive,
   formatUsbDrive,
   logOut,
   setMachineMode,
   useApiClient,
-} from '../api.js';
-import { isMultiStationAdjudicationEnabled } from '../shared_api.js';
+} from '../api.ts';
+import { isMultiStationAdjudicationEnabled } from '../shared_api.ts';
 
 export function SettingsScreen(): JSX.Element | null {
   const { auth, electionDefinition, usbDriveStatus } = useContext(AppContext);

@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { makeIdFactory } from './id_factory.js';
+import { makeIdFactory } from './id_factory.ts';
 
 test('makeIdFactory makes sequential ids until reset', () => {
   const idFactory = makeIdFactory();

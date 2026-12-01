@@ -4,18 +4,18 @@ import { userEvent } from '@testing-library/user-event';
 import { hasTextAcrossElements } from '@votingworks/test-utils';
 import type { PollingPlace, VotesDict } from '@votingworks/types';
 import { find } from '@votingworks/basics';
-import { render, screen } from '../test/react_testing_library.js';
-import * as GLOBALS from './config/globals.js';
+import { render, screen } from '../test/react_testing_library.tsx';
+import * as GLOBALS from './config/globals.ts';
 
-import { App } from './app.js';
+import { App } from './app.tsx';
 
-import { presidentContest, voterContests } from '../test/helpers/election.js';
-import { withMarkup } from '../test/helpers/with_markup.js';
-import { advanceTimersAndPromises } from '../test/helpers/timers.js';
+import { presidentContest, voterContests } from '../test/helpers/election.ts';
+import { withMarkup } from '../test/helpers/with_markup.ts';
+import { advanceTimersAndPromises } from '../test/helpers/timers.ts';
 import {
   type ApiMock,
   createApiMock,
-} from '../test/helpers/mock_api_client.js';
+} from '../test/helpers/mock_api_client.tsx';
 
 let apiMock: ApiMock;
 

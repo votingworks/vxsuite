@@ -9,8 +9,8 @@ import type {
 } from '@votingworks/central-scan-backend';
 import { format } from '@votingworks/utils';
 import { throwIllegalValue } from '@votingworks/basics';
-import { NavigationScreen } from '../navigation_screen.js';
-import { BatchSummaryStats } from '../components/batch_summary_stats.js';
+import { NavigationScreen } from '../navigation_screen.tsx';
+import { BatchSummaryStats } from '../components/batch_summary_stats.tsx';
 import {
   discardBatch,
   getNetworkStatus,
@@ -18,7 +18,7 @@ import {
   resumeBatch,
   saveBatch,
   scanBatch,
-} from '../api.js';
+} from '../api.ts';
 
 const Container = styled.div`
   display: flex;

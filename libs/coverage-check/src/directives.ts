@@ -14,8 +14,8 @@ import {
   astNodeDescendants,
   collectComments,
   type Span,
-} from './typescript.js';
-import { throwIllegalValue } from './utils.js';
+} from './typescript.ts';
+import { throwIllegalValue } from './utils.ts';
 
 /**
  * How the coverage checker should treat the code a directive applies to

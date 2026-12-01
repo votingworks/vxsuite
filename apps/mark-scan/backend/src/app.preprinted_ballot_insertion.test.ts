@@ -6,11 +6,11 @@ import { createMockUsbDrive } from '@votingworks/usb-drive/mocks';
 import { typedAs } from '@votingworks/basics';
 
 import { mockBaseLogger } from '@votingworks/logging';
-import { Store } from './store.js';
-import { createWorkspace } from './util/workspace.js';
-import { buildApi } from './app.js';
-import { buildMockLogger } from '../test/app_helpers.js';
-import type { PaperHandlerStateMachine } from './custom-paper-handler/index.js';
+import { Store } from './store.ts';
+import { createWorkspace } from './util/workspace.ts';
+import { buildApi } from './app.ts';
+import { buildMockLogger } from '../test/app_helpers.ts';
+import type { PaperHandlerStateMachine } from './custom-paper-handler/index.ts';
 
 function getMockStateMachine() {
   return typedAs<Partial<PaperHandlerStateMachine>>({

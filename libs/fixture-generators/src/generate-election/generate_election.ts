@@ -20,8 +20,8 @@ import {
 } from '@votingworks/types';
 import { customAlphabet } from 'nanoid';
 import { randomElement } from '@votingworks/utils';
-import { defaultConfig, type GenerateElectionConfig } from './config.js';
-import { ballotMeasureText, seal, words } from './source_text.js';
+import { defaultConfig, type GenerateElectionConfig } from './config.ts';
+import { ballotMeasureText, seal, words } from './source_text.ts';
 
 const generateId = customAlphabet('0123456789abcdefghijklmnopqrstuvwxyz', 12);
 

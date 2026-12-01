@@ -28,13 +28,13 @@ import {
   RichText,
 } from '@votingworks/ui';
 import React from 'react';
-import { styled } from '../styled.js';
+import { styled } from '../styled.ts';
 import type {
   BallotLayoutError,
   ContentComponentResult,
-} from '../render_common.js';
-import type { RenderScratchpad } from '../renderer.js';
-import type { SpotColor } from '../pdf_conversion.js';
+} from '../render_common.tsx';
+import type { RenderScratchpad } from '../renderer.tsx';
+import type { SpotColor } from '../pdf_conversion.ts';
 import {
   type OptionInfo,
   Page,
@@ -48,10 +48,10 @@ import {
   primaryLanguageCode,
   WriteInLabel,
   SvgImage,
-} from '../ballot_components.js';
-import type { PixelDimensions } from '../types.js';
-import { layOutInColumns } from '../layout_in_columns.js';
-import { Watermark } from './watermark.js';
+} from '../ballot_components.tsx';
+import type { PixelDimensions } from '../types.ts';
+import { layOutInColumns } from '../layout_in_columns.ts';
+import { Watermark } from './watermark.tsx';
 import {
   allCaps,
   HandCountInsignia,
@@ -61,7 +61,7 @@ import {
   isDemocraticParty,
   isRepublicanParty,
   voteForText,
-} from './nh_state_ballot_components.js';
+} from './nh_state_ballot_components.tsx';
 
 export const ColorTints = {
   BLUE: '#8FD0F1',

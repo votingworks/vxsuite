@@ -23,12 +23,12 @@ import {
   getAllPrecinctsAndSplits,
   getOrderedCandidates,
   getSortedCandidateVote,
-} from './election_utils.js';
+} from './election_utils.ts';
 import {
   election,
   electionTwoPartyPrimary,
   primaryElection,
-} from '../test/election.js';
+} from '../test/election.ts';
 import {
   BallotIdSchema,
   HmpbBallotPaperSize,
@@ -48,19 +48,19 @@ import {
   type PollingPlace,
   PollingPlacesSchema,
   type Party,
-} from './election.js';
-import { safeParse, safeParseJson, unsafeParse } from './generic.js';
+} from './election.ts';
+import { safeParse, safeParseJson, unsafeParse } from './generic.ts';
 import {
   testCdfBallotDefinition,
   testVxfElection,
-} from './cdf/ballot-definition/fixtures.js';
+} from './cdf/ballot-definition/fixtures.ts';
 import {
   decodeElectionData,
   hashElectionData,
   parseValidatedElection,
   safeParseElection,
-} from './election_parsing.js';
-import { normalizeVxfAfterCdfConversion } from '../test/cdf_conversion_helpers.js';
+} from './election_parsing.ts';
+import { normalizeVxfAfterCdfConversion } from '../test/cdf_conversion_helpers.ts';
 
 test('can build votes from a candidate ID', () => {
   const contests = election.contests.filter((c) => c.id === 'CC');

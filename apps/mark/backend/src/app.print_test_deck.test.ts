@@ -32,13 +32,13 @@ import {
   mockSessionExpiresAt,
 } from '@votingworks/test-utils';
 import { mockElectionPackageFileTree } from '@votingworks/backend/test-utils';
-import { createApp } from '../test/app_helpers.js';
-import type { Api } from './app.js';
+import { createApp } from '../test/app_helpers.ts';
+import type { Api } from './app.ts';
 
 vi.setConfig({ testTimeout: 90_000 });
 
 const reportPrintedTime = new Date('2021-01-01T00:00:00.000');
-vi.mock(import('./util/get_current_time.js'), async (importActual) => ({
+vi.mock(import('./util/get_current_time.ts'), async (importActual) => ({
   ...(await importActual()),
   getCurrentTime: () => reportPrintedTime.getTime(),
 }));

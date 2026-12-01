@@ -7,8 +7,8 @@ import { safeParseElection, type ElectionDefinition } from '@votingworks/types';
 import {
   WriteInAdjudicationReport,
   type WriteInAdjudicationReportProps,
-} from './write_in_adjudication_report.js';
-import { PrintedReportPreview } from './layout.js';
+} from './write_in_adjudication_report.tsx';
+import { PrintedReportPreview } from './layout.tsx';
 
 const electionTwoPartyPrimaryDefinition = mockElectionDef(
   electionTwoPartyPrimaryData

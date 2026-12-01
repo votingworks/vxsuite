@@ -5,11 +5,11 @@ import { extractErrorMessage } from '@votingworks/basics';
 import { DEV_MACHINE_ID } from '@votingworks/types';
 import { getRequiredEnvVar } from '@votingworks/utils';
 
-import { CERT_EXPIRY_IN_DAYS, constructMachineCertSubject } from '../certs.js';
-import { PROD_VX_CERT_AUTHORITY_CERT_PATH } from '../config.js';
-import { createCert } from '../cryptography.js';
-import { JavaCard } from '../java_card.js';
-import { generatePrivateKey, programJavaCard } from './utils.js';
+import { CERT_EXPIRY_IN_DAYS, constructMachineCertSubject } from '../certs.ts';
+import { PROD_VX_CERT_AUTHORITY_CERT_PATH } from '../config.ts';
+import { createCert } from '../cryptography.ts';
+import { JavaCard } from '../java_card.ts';
+import { generatePrivateKey, programJavaCard } from './utils.ts';
 
 interface ScriptEnvVars {
   jurisdiction: string;

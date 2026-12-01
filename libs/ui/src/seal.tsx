@@ -2,7 +2,7 @@ import { css } from 'styled-components';
 import { Buffer } from 'node:buffer';
 
 import type { ColorMode } from '@votingworks/types';
-import { styled } from './styled.js';
+import { styled } from './styled.ts';
 
 const DARK_COLOR_MODES: ReadonlySet<ColorMode> = new Set<ColorMode>([
   'contrastHighDark',

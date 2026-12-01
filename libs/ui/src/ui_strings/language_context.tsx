@@ -9,8 +9,8 @@ import {
   assertDefined,
   mapObject,
 } from '@votingworks/basics';
-import { Screen } from '../screen.js';
-import type { UiStringsReactQueryApi } from '../hooks/ui_strings_api.js';
+import { Screen } from '../screen.tsx';
+import type { UiStringsReactQueryApi } from '../hooks/ui_strings_api.ts';
 
 // i18next declares one `types` entry for both its CommonJS and ESM builds, so
 // TypeScript models the default import as CommonJS `module.exports` even though

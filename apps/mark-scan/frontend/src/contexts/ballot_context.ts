@@ -1,6 +1,6 @@
 import { createContext } from 'react';
 
-import type { BallotContextInterface } from '../config/types.js';
+import type { BallotContextInterface } from '../config/types.ts';
 
 const ballot: BallotContextInterface = {
   machineConfig: {

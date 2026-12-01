@@ -7,7 +7,7 @@ import {
   isVxDev,
 } from '@votingworks/utils';
 
-import type { FileKey, RemoteKey, TpmKey } from './keys.js';
+import type { FileKey, RemoteKey, TpmKey } from './keys.ts';
 
 /**
  * The path to the dev root cert

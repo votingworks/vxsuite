@@ -7,8 +7,8 @@ import type {
   AdjudicatedCvrContest,
   WriteInAdjudicationAction,
   WriteInRecord,
-} from './types.js';
-import type { Store } from './store.js';
+} from './types.ts';
+import type { Store } from './store.ts';
 
 /**
  * Builds an adjudicated contest option for a given option.

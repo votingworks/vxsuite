@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs';
-import { buildSchema } from './index.js';
+import { buildSchema } from './index.ts';
 
 function usage(out: NodeJS.WritableStream) {
   out.write(`Usage: cdf-schema-builder <schema.xml> <schema.json>\n`);

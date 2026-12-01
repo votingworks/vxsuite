@@ -12,7 +12,7 @@ import {
   Font,
 } from '@votingworks/ui';
 
-import * as api from '../api.js';
+import * as api from '../api.ts';
 
 const Container = styled.div`
   display: grid;

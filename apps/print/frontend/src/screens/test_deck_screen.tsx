@@ -13,15 +13,15 @@ import {
   PrintButton,
   ScreenWrapper,
   TitleBar,
-} from '../components/index.js';
+} from '../components/index.ts';
 import {
   getDeviceStatuses,
   getElectionRecord,
   getTestDeckBallotCount,
   hasTestBallots,
   printTestDeck,
-} from '../api.js';
-import { isPrinterReady } from '../utils.js';
+} from '../api.ts';
+import { isPrinterReady } from '../utils.ts';
 
 const DEFAULT_PROGRESS_MODAL_DELAY_SECONDS = 3;
 

@@ -4,15 +4,15 @@ import {
   LowDiskSpaceWarning,
   SystemCallContextProvider,
 } from '@votingworks/ui';
-import { RestoreAppRoot } from './restore_app_root.js';
+import { RestoreAppRoot } from './restore_app_root.tsx';
 import {
   type ApiClient,
   ApiClientContext,
   createApiClient,
   createQueryClient,
   systemCallApi,
-} from './api.js';
-import { SessionTimeLimitTracker } from './components/session_time_limit_tracker.js';
+} from './api.ts';
+import { SessionTimeLimitTracker } from './components/session_time_limit_tracker.tsx';
 
 const defaultApiClient = createApiClient();
 const defaultQueryClient = createQueryClient();

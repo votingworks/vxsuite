@@ -4,12 +4,12 @@ import { assert } from '@votingworks/basics';
 import type { SignedHashValidationQrCodeValue } from '@votingworks/types';
 
 import { DateTime } from 'luxon';
-import { styled } from './styled.js';
-import { Button } from './button.js';
-import { Icons } from './icons.js';
-import { Modal } from './modal.js';
-import { QrCode } from './qrcode.js';
-import { Caption, Font, P } from './typography.js';
+import { styled } from './styled.ts';
+import { Button } from './button.tsx';
+import { Icons } from './icons.tsx';
+import { Modal } from './modal.tsx';
+import { QrCode } from './qrcode.tsx';
+import { Caption, Font, P } from './typography.tsx';
 
 const Content = styled.div`
   display: flex;

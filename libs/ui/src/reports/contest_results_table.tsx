@@ -13,10 +13,10 @@ import {
   type Optional,
   find,
 } from '@votingworks/basics';
-import { styled } from '../styled.js';
+import { styled } from '../styled.ts';
 
-import { ReportTable } from './layout.js';
-import { Font } from '../typography.js';
+import { ReportTable } from './layout.tsx';
+import { Font } from '../typography.tsx';
 
 const DistrictName = styled.p`
   margin-bottom: 0;

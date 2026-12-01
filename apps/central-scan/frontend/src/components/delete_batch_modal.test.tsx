@@ -1,8 +1,8 @@
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { userEvent } from '@testing-library/user-event';
-import { type ApiMock, createApiMock, provideApi } from '../../test/api.js';
-import { render, screen } from '../../test/react_testing_library.js';
-import { DeleteBatchModal } from './delete_batch_modal.js';
+import { type ApiMock, createApiMock, provideApi } from '../../test/api.tsx';
+import { render, screen } from '../../test/react_testing_library.tsx';
+import { DeleteBatchModal } from './delete_batch_modal.tsx';
 
 let apiMock: ApiMock;
 

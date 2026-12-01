@@ -1,4 +1,4 @@
-import { deferred } from './deferred.js';
+import { deferred } from './deferred.ts';
 
 /** The outcome of {@link timeout}. */
 export type TimeoutResult<T> =

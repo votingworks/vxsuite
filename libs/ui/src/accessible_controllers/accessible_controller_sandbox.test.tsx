@@ -2,25 +2,25 @@ import { beforeAll, expect, test, vi } from 'vitest';
 import { mockUseAudioControls } from '@votingworks/test-utils';
 import type React from 'react';
 import { assert } from '@votingworks/basics';
-import { simulateKeyPress as baseSimulateKeyPress } from './test_utils.js';
-import { UiString } from '../ui_strings/ui_string.js';
+import { simulateKeyPress as baseSimulateKeyPress } from './test_utils.tsx';
+import { UiString } from '../ui_strings/ui_string.tsx';
 import {
   type AccessibleControllerHelpStrings,
   type AccessibleControllerIllustrationProps,
   AccessibleControllerSandbox,
-} from './accessible_controller_sandbox.js';
-import { act, screen } from '../../test/react_testing_library.js';
-import { Keybinding } from '../keybindings.js';
-import { newTestContext } from '../../test/test_context.js';
+} from './accessible_controller_sandbox.tsx';
+import { act, screen } from '../../test/react_testing_library.tsx';
+import { Keybinding } from '../keybindings.ts';
+import { newTestContext } from '../../test/test_context.tsx';
 
 const mockAudioControls = mockUseAudioControls(vi.fn);
 
-vi.mock(import('../ui_strings/ui_string.js'), async (importActual) => ({
+vi.mock(import('../ui_strings/ui_string.tsx'), async (importActual) => ({
   ...(await importActual()),
   UiString: vi.fn(),
 }));
 
-vi.mock(import('../hooks/use_audio_controls.js'), async (importActual) => ({
+vi.mock(import('../hooks/use_audio_controls.ts'), async (importActual) => ({
   ...(await importActual()),
   useAudioControls: () => mockAudioControls,
 }));

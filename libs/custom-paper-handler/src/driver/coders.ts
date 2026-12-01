@@ -9,7 +9,7 @@ import {
   uint8,
 } from '@votingworks/message-coder';
 import type { EnumValues } from '@votingworks/basics';
-import { ScanTypes, START_OF_PACKET, TOKEN } from './constants.js';
+import { ScanTypes, START_OF_PACKET, TOKEN } from './constants.ts';
 
 export const INVALID_ARGUMENT_RESPONSE_CODE = 0x12;
 

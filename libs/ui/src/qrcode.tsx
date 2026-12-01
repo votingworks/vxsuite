@@ -1,5 +1,5 @@
-import { QrCodeSvg } from './qrcode_react.js';
-import { styled } from './styled.js';
+import { QrCodeSvg } from './qrcode_react.ts';
+import { styled } from './styled.ts';
 
 const ResponsiveSvgWrapper = styled.div`
   & > svg {

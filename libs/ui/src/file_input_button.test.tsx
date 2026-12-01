@@ -1,8 +1,8 @@
 import type { ChangeEvent } from 'react';
 import { expect, test, vi } from 'vitest';
 import { userEvent } from '@testing-library/user-event';
-import { render, screen } from '../test/react_testing_library.js';
-import { FileInputButton } from './file_input_button.js';
+import { render, screen } from '../test/react_testing_library.tsx';
+import { FileInputButton } from './file_input_button.tsx';
 
 const mockFile = new File(['mock contents'], 'mock-file.txt', {
   type: 'text/plain',

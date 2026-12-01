@@ -10,7 +10,7 @@ import {
   type SpeechSynthesizer,
   convertHtmlToAudioCues,
 } from '@votingworks/backend';
-import type { Workspace } from './workspace.js';
+import type { Workspace } from './workspace.ts';
 
 export type DataUrl = string;
 

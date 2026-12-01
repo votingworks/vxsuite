@@ -3,14 +3,14 @@ import styled from 'styled-components';
 import { Redirect, Route, Switch, useParams } from 'react-router-dom';
 import type { ElectionId, PrecinctId } from '@votingworks/types';
 import { LinkButton } from '@votingworks/ui';
-import { useElectionDefinitionApi } from './election_definition_context.js';
-import { FixedViewport, ListActionsRow } from './layout.js';
+import { useElectionDefinitionApi } from './election_definition_context.tsx';
+import { FixedViewport, ListActionsRow } from './layout.tsx';
 import {
   type ListDetailRoutes,
   useListDetailRoutes,
-} from './list_detail_routes.js';
-import { PrecinctForm } from './precincts_form.js';
-import { PrecinctList } from './precincts_list.js';
+} from './list_detail_routes.ts';
+import { PrecinctForm } from './precincts_form.tsx';
+import { PrecinctList } from './precincts_list.tsx';
 
 export interface PrecinctsEditorProps {
   electionId: ElectionId;

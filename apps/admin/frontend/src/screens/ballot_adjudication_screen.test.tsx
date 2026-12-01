@@ -36,18 +36,18 @@ import {
   screen,
   waitFor,
   within,
-} from '../../test/react_testing_library.js';
-import { renderInAppContext } from '../../test/render_in_app_context.js';
+} from '../../test/react_testing_library.tsx';
+import { renderInAppContext } from '../../test/render_in_app_context.tsx';
 import {
   type ApiMock,
   createApiMock,
-} from '../../test/helpers/mock_api_client.js';
+} from '../../test/helpers/mock_api_client.ts';
 import {
   BallotAdjudicationScreen,
   BallotAdjudicationScreenWrapper,
-} from './ballot_adjudication_screen.js';
-import { AdjudicationStartScreen } from './adjudication_start_screen.js';
-import { routerPaths } from '../router_paths.js';
+} from './ballot_adjudication_screen.tsx';
+import { AdjudicationStartScreen } from './adjudication_start_screen.tsx';
+import { routerPaths } from '../router_paths.ts';
 
 const electionDefinition = readElectionTwoPartyPrimaryDefinition();
 const { election: primaryElection } = electionDefinition;

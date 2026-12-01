@@ -11,7 +11,7 @@ import {
   TEST_JURISDICTION,
 } from '@votingworks/types';
 
-import { getTestFilePath } from '../test/utils.js';
+import { getTestFilePath } from '../test/utils.ts';
 import {
   type ArtifactToExport,
   type ArtifactToImport,
@@ -19,9 +19,9 @@ import {
   prepareSignatureFile,
   SIGNATURE_FILE_EXTENSION,
   VXADMIN_BACKUP_MANIFEST_FILE_NAME,
-} from './artifact_authentication.js';
-import type { MachineCustomCertFields } from './certs.js';
-import type { ArtifactAuthenticationConfig } from './config.js';
+} from './artifact_authentication.ts';
+import type { MachineCustomCertFields } from './certs.ts';
+import type { ArtifactAuthenticationConfig } from './config.ts';
 
 vi.mock(
   '@votingworks/types',

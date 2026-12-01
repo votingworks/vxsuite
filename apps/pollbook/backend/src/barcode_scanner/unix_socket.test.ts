@@ -7,8 +7,8 @@ import {
   type MockLogger,
 } from '@votingworks/logging';
 import * as net from 'node:net';
-import { tryConnect } from './unix_socket.js';
-import { MockSocket } from '../../test/mock_socket.js';
+import { tryConnect } from './unix_socket.ts';
+import { MockSocket } from '../../test/mock_socket.ts';
 
 vi.mock('node:net', async () => {
   const actual = await vi.importActual<typeof import('node:net')>('node:net');

@@ -5,14 +5,14 @@ import { readElectionGeneralDefinition } from '@votingworks/fixtures';
 import {
   type ApiMock,
   createApiMock,
-} from '../test/helpers/mock_api_client.js';
+} from '../test/helpers/mock_api_client.tsx';
 import {
   render,
   screen,
   waitFor,
   within,
-} from '../test/react_testing_library.js';
-import { App } from './app.js';
+} from '../test/react_testing_library.tsx';
+import { App } from './app.tsx';
 
 let apiMock: ApiMock;
 

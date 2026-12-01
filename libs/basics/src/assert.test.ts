@@ -5,7 +5,7 @@ import {
   fail,
   throwIllegalValue,
   assertFalsy,
-} from './assert.js';
+} from './assert.ts';
 
 test('assert', () => {
   assert(true);

@@ -1,10 +1,10 @@
 import React, { useState } from 'react';
 import { sleep } from '@votingworks/basics';
 
-import { Button } from './button.js';
-import { Loading } from './loading.js';
-import { Modal } from './modal.js';
-import { Font, H2, P } from './typography.js';
+import { Button } from './button.tsx';
+import { Loading } from './loading.tsx';
+import { Modal } from './modal.tsx';
+import { Font, H2, P } from './typography.tsx';
 
 interface Props {
   unconfigureMachine: () => Promise<void>;

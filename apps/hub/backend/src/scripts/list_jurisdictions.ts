@@ -2,8 +2,8 @@ import { loadEnvVarsFromDotenvFiles } from '@votingworks/backend';
 import { assertDefined } from '@votingworks/basics';
 import { BaseLogger, LogSource } from '@votingworks/logging';
 import { resolve } from 'node:path';
-import { WORKSPACE } from '../globals.js';
-import { createWorkspace } from '../workspace.js';
+import { WORKSPACE } from '../globals.ts';
+import { createWorkspace } from '../workspace.ts';
 
 async function main(): Promise<void> {
   loadEnvVarsFromDotenvFiles();

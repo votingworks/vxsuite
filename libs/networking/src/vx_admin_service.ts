@@ -1,5 +1,5 @@
-import { AvahiService } from './avahi.js';
-import { isValidIpv4Address } from './utils.js';
+import { AvahiService } from './avahi.ts';
+import { isValidIpv4Address } from './utils.ts';
 
 const VX_ADMIN_SERVICE_NAME_PREFIX = 'VxAdmin-';
 

@@ -12,13 +12,13 @@ import {
 import {
   isVoterTurnoutReportEnabled,
   ReportsScreen,
-} from './reports_screen.js';
-import { renderInAppContext } from '../../../test/render_in_app_context.js';
+} from './reports_screen.tsx';
+import { renderInAppContext } from '../../../test/render_in_app_context.tsx';
 import {
   type ApiMock,
   createApiMock,
-} from '../../../test/helpers/mock_api_client.js';
-import { screen } from '../../../test/react_testing_library.js';
+} from '../../../test/helpers/mock_api_client.ts';
+import { screen } from '../../../test/react_testing_library.tsx';
 
 let apiMock: ApiMock;
 

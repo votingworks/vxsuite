@@ -1,6 +1,6 @@
 import { type Result, ok, resultBlock } from '@votingworks/basics';
 import type { Buffer } from 'node:buffer';
-import { MAX_UINT24, MIN_UINT24 } from './constants.js';
+import { MAX_UINT24, MIN_UINT24 } from './constants.ts';
 import type {
   BitOffset,
   Coder,
@@ -8,8 +8,8 @@ import type {
   DecodeResult,
   EncodeResult,
   Uint24,
-} from './types.js';
-import { UintCoder } from './uint_coder.js';
+} from './types.ts';
+import { UintCoder } from './uint_coder.ts';
 
 /**
  * Coder for a uint24, aka a 24-bit unsigned integer. Uses little-endian byte

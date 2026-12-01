@@ -13,7 +13,7 @@ import {
   listDirectory,
   type ListDirectoryError,
   listDirectoryRecursive,
-} from './list_directory.js';
+} from './list_directory.ts';
 
 async function unwrapAndSortEntries(
   generator: AsyncGenerator<Result<FileSystemEntry, ListDirectoryError>>

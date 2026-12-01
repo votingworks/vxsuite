@@ -1,10 +1,10 @@
 import { expect, test, vi } from 'vitest';
-import { execFile } from './exec.js';
-import { initializeSystemAudio } from './initialize_system_audio.js';
+import { execFile } from './exec.ts';
+import { initializeSystemAudio } from './initialize_system_audio.ts';
 
 vi.mock(
-  import('./exec.js'),
-  async (importActual): Promise<typeof import('./exec.js')> => ({
+  import('./exec.ts'),
+  async (importActual): Promise<typeof import('./exec.ts')> => ({
     ...(await importActual()),
     execFile: vi.fn(),
   })

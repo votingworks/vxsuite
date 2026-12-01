@@ -1,18 +1,18 @@
 import type { UsbDriveStatus } from '@votingworks/usb-drive';
 import type { DateTime } from 'luxon';
 import React from 'react';
-import { styled } from './styled.js';
-import { Button } from './button.js';
-import { Card } from './card.js';
-import { Icons } from './icons.js';
-import { Main } from './main.js';
-import { Screen } from './screen.js';
-import { Caption, H6 } from './typography.js';
-import { ExportLogsModal } from './export_logs_modal.js';
+import { styled } from './styled.ts';
+import { Button } from './button.tsx';
+import { Card } from './card.tsx';
+import { Icons } from './icons.tsx';
+import { Main } from './main.tsx';
+import { Screen } from './screen.tsx';
+import { Caption, H6 } from './typography.tsx';
+import { ExportLogsModal } from './export_logs_modal.tsx';
 import {
   type SignedHashValidationApiClient,
   SignedHashValidationButton,
-} from './signed_hash_validation_button.js';
+} from './signed_hash_validation_button.tsx';
 
 const Row = styled.div<{ gap?: string }>`
   display: flex;

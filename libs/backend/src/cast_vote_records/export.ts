@@ -49,24 +49,24 @@ import {
   SCANNER_RESULTS_FOLDER,
 } from '@votingworks/utils';
 
-import { Exporter } from '../exporter.js';
-import { getScanAllowedExportPatterns, getMachineId } from '../globals.js';
+import { Exporter } from '../exporter.ts';
+import { getScanAllowedExportPatterns, getMachineId } from '../globals.ts';
 import {
   buildCastVoteRecord as baseBuildCastVoteRecord,
   type CvrImageDataInput,
-} from './build_cast_vote_record.js';
+} from './build_cast_vote_record.ts';
 import {
   buildBatchManifest,
   buildCastVoteRecordReportMetadata as baseBuildCastVoteRecordReportMetadata,
-} from './build_report_metadata.js';
-import { type CanonicalizedSheet, canonicalizeSheet } from './canonicalize.js';
+} from './build_report_metadata.ts';
+import { type CanonicalizedSheet, canonicalizeSheet } from './canonicalize.ts';
 import {
   recoverAfterInterruptedCreationTimestampUpdate,
   updateCreationTimestampOfDirectoryAndChildrenFiles,
-} from './file_system_utils.js';
-import { readCastVoteRecordExportMetadata } from './import.js';
-import type { CandidateOrderingsStore } from '../ballot_meta/index.js';
-import type { ElectionRecord } from '../election_package/store.js';
+} from './file_system_utils.ts';
+import { readCastVoteRecordExportMetadata } from './import.ts';
+import type { CandidateOrderingsStore } from '../ballot_meta/index.ts';
+import type { ElectionRecord } from '../election_package/store.ts';
 
 /** {@link CandidateOrderingsStore} subset */
 export type CvrCandidateOrderingsStore = Pick<

@@ -4,11 +4,11 @@ import type {
   ElectionDefinition,
   OptionalCandidateOrderings,
 } from '@votingworks/types';
-import { render, screen } from '../../test/react_testing_library.js';
-import { ReviewPage } from './review_page.js';
-import { Review } from '../components/review.js';
+import { render, screen } from '../../test/react_testing_library.tsx';
+import { ReviewPage } from './review_page.tsx';
+import { Review } from '../components/review.tsx';
 
-vi.mock(import('../components/review.js'), async (importActual) => {
+vi.mock(import('../components/review.tsx'), async (importActual) => {
   const actual = await importActual();
   return { ...actual, Review: vi.fn(actual.Review) };
 });

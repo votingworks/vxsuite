@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
 import type { Candidate, GridPositionOption } from '@votingworks/types';
-import { voteMatchesGridPosition } from './vote_matching.js';
+import { voteMatchesGridPosition } from './vote_matching.ts';
 
 const gridPositions: GridPositionOption[] = [
   {

@@ -14,8 +14,8 @@ import {
   mockConstructor,
 } from '@votingworks/test-utils';
 import { encodeSummaryBallotPage } from '@votingworks/ballot-encoder';
-import { createSummaryBallotTestDeck } from './summary_ballots.js';
-import { generateTestDeckBallots } from './test_decks.js';
+import { createSummaryBallotTestDeck } from './summary_ballots.ts';
+import { generateTestDeckBallots } from './test_decks.ts';
 
 vi.setConfig({
   testTimeout: 90_000,

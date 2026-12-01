@@ -1,5 +1,5 @@
 import type { TouchSizeMode } from '@votingworks/types';
-import type { MisvoteWarningsConfig } from './types.js';
+import type { MisvoteWarningsConfig } from './types.ts';
 
 /**
  * Layout configuration params for each {@link TouchSizeMode} - these were manually

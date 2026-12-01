@@ -1,5 +1,5 @@
 import { afterEach, expect, test, vi } from 'vitest';
-import { getWorkspace } from './globals.js';
+import { getWorkspace } from './globals.ts';
 
 afterEach(() => {
   vi.unstubAllEnvs();

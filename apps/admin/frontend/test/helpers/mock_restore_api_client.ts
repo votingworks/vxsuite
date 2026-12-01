@@ -15,7 +15,7 @@ import {
 import { mockUsbDriveStatus } from '@votingworks/ui';
 import type { UsbDriveStatus } from '@votingworks/usb-drive';
 import { type Mock, vi } from 'vitest';
-import type { ApiClient } from '../../src/restore/api.js';
+import type { ApiClient } from '../../src/restore/api.ts';
 
 type ListAvailableBackupsResult = Awaited<ReturnType<ApiClient['listBackups']>>;
 

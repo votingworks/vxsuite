@@ -1,11 +1,11 @@
 import { expect, test } from 'vitest';
-import { parseSnippet } from '../test/helpers.js';
+import { parseSnippet } from '../test/helpers.ts';
 import {
   collectIstanbulCoverageCounters,
   hasUncovered,
   type IstanbulFileCoverageData,
   type IstanbulRange,
-} from './istanbul.js';
+} from './istanbul.ts';
 
 function range(line: number, column: number | null = 0): IstanbulRange {
   return { start: { line, column }, end: { line: null, column: null } };

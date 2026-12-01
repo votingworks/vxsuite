@@ -9,11 +9,11 @@ import {
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { onTestFinished, vi } from 'vitest';
-import type { IstanbulFileCoverageData } from '../src/istanbul.js';
+import type { IstanbulFileCoverageData } from '../src/istanbul.ts';
 import {
   startTypescriptCompilerSession,
   type TypescriptCompilerSession,
-} from '../src/typescript.js';
+} from '../src/typescript.ts';
 
 /**
  * The fixture project: `fixtures/src` holds small sources covering the

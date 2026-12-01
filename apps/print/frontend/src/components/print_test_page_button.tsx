@@ -4,8 +4,8 @@ import {
   addDiagnosticRecord,
   getDeviceStatuses,
   printTestPage,
-} from '../api.js';
-import { isPrinterReady } from '../utils.js';
+} from '../api.ts';
+import { isPrinterReady } from '../utils.ts';
 
 export { TEST_PAGE_PRINT_DELAY_SECONDS } from '@votingworks/ui';
 

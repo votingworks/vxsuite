@@ -14,18 +14,18 @@ import {
   addCvrWithBallotImage,
   makeConfiguredWorkspace,
   mockDiskSpace,
-} from '../../../test/backup.js';
-import { Store } from '../../store.js';
-import { createBackup, startBackup } from './index.js';
-import { BackupRoot } from '../backup_root.js';
-import { copy } from './copy_step.js';
-import { writeManifest } from './manifest_step.js';
-import { swap } from './swap_step.js';
-import { BackupManifestStructSchema } from '../backup_manifest.js';
-import type { BackupProgressEvent } from '../progress.js';
+} from '../../../test/backup.ts';
+import { Store } from '../../store.ts';
+import { createBackup, startBackup } from './index.ts';
+import { BackupRoot } from '../backup_root.ts';
+import { copy } from './copy_step.ts';
+import { writeManifest } from './manifest_step.ts';
+import { swap } from './swap_step.ts';
+import { BackupManifestStructSchema } from '../backup_manifest.ts';
+import type { BackupProgressEvent } from '../progress.ts';
 
 vi.mock(import('@votingworks/fs'), async () =>
-  (await import('../../../test/mock_fs.js')).mockFs()
+  (await import('../../../test/mock_fs.ts')).mockFs()
 );
 
 vi.mock(
@@ -48,24 +48,24 @@ vi.mock(
 );
 
 vi.mock(
-  import('./copy_step.js'),
-  async (importActual): Promise<typeof import('./copy_step.js')> => {
+  import('./copy_step.ts'),
+  async (importActual): Promise<typeof import('./copy_step.ts')> => {
     const actual = await importActual();
     return { ...actual, copy: vi.fn(actual.copy) };
   }
 );
 
 vi.mock(
-  import('./swap_step.js'),
-  async (importActual): Promise<typeof import('./swap_step.js')> => {
+  import('./swap_step.ts'),
+  async (importActual): Promise<typeof import('./swap_step.ts')> => {
     const actual = await importActual();
     return { ...actual, swap: vi.fn(actual.swap) };
   }
 );
 
 vi.mock(
-  import('./manifest_step.js'),
-  async (importActual): Promise<typeof import('./manifest_step.js')> => {
+  import('./manifest_step.ts'),
+  async (importActual): Promise<typeof import('./manifest_step.ts')> => {
     const actual = await importActual();
     return { ...actual, writeManifest: vi.fn(actual.writeManifest) };
   }

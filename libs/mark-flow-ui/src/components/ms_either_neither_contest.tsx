@@ -18,9 +18,9 @@ import {
   type YesNoOption,
 } from '@votingworks/types';
 
-import type { UpdateVoteFunction } from '../config/types.js';
-import type { MsEitherNeitherContest as MsEitherNeitherContestInterface } from '../utils/ms_either_neither_contests.js';
-import { ContestHeader } from './contest_header.js';
+import type { UpdateVoteFunction } from '../config/types.ts';
+import type { MsEitherNeitherContest as MsEitherNeitherContestInterface } from '../utils/ms_either_neither_contests.ts';
+import { ContestHeader } from './contest_header.tsx';
 
 const ChoicesGrid = styled.div`
   display: grid;

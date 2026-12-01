@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest';
-import { render, screen } from '../test/react_testing_library.js';
+import { render, screen } from '../test/react_testing_library.tsx';
 
-import { Table, TD, TH } from './table.js';
+import { Table, TD, TH } from './table.tsx';
 
 test('default table', () => {
   render(

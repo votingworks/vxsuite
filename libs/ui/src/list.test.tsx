@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest';
-import { List } from './list.js';
-import { ListItem } from './list_item.js';
-import { render, screen } from '../test/react_testing_library.js';
+import { List } from './list.tsx';
+import { ListItem } from './list_item.tsx';
+import { render, screen } from '../test/react_testing_library.tsx';
 
 test('renders number of specified columns', () => {
   render(

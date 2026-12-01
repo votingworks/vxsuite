@@ -11,7 +11,7 @@ import {
   validateSheetInterpretation,
   type ValidationError,
   ValidationErrorType,
-} from './validation.js';
+} from './validation.ts';
 
 const BmdPage: InterpretedBmdPage = {
   type: 'InterpretedBmdPage',

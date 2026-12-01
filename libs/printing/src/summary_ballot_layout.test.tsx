@@ -21,8 +21,8 @@ import { assertDefined } from '@votingworks/basics';
 import {
   SummaryBallotLayoutRenderer,
   type SummaryBallotPageLayout,
-} from './summary_ballot_layout.js';
-import { renderToPdf } from './render.js';
+} from './summary_ballot_layout.tsx';
+import { renderToPdf } from './render.tsx';
 
 const ballotStyleId = 'ballot-style-1';
 

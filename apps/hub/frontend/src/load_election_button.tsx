@@ -18,7 +18,7 @@ import {
 import type { ElectionUpload, Jurisdiction } from '@votingworks/hub-backend';
 import styled from 'styled-components';
 import { InputGroup, Row, Column } from '@votingworks/election-definition-ui';
-import { listJurisdictions, loadElection } from './api.js';
+import { listJurisdictions, loadElection } from './api.ts';
 
 interface VxUploadFormState {
   format: 'vxf';

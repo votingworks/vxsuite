@@ -5,7 +5,7 @@ import {
   formatBallotHash,
   formatElectionHashes,
 } from '@votingworks/types';
-import { LabeledValue, ReportMetadata } from './report_header.js';
+import { LabeledValue, ReportMetadata } from './report_header.tsx';
 
 export function ReportGeneratedMetadata({
   generatedAtTime,

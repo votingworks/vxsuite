@@ -1,8 +1,8 @@
 import { SmartCardsScreen as SmartCardsScreenComponent } from '@votingworks/ui';
 import { isSystemAdministratorAuth } from '@votingworks/utils';
 import { assert } from '@votingworks/basics';
-import { SystemAdministratorNavScreen } from './nav_screen.js';
-import { getAuthStatus, getElection, useApiClient } from './api.js';
+import { SystemAdministratorNavScreen } from './nav_screen.tsx';
+import { getAuthStatus, getElection, useApiClient } from './api.ts';
 
 export function SmartCardsScreen(): JSX.Element | null {
   const authQuery = getAuthStatus.useQuery();

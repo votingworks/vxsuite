@@ -1,5 +1,5 @@
 import { Caption, H1, appStrings } from '@votingworks/ui';
-import { CenteredText, ScreenMainCenterChild } from '../components/layout.js';
+import { CenteredText, ScreenMainCenterChild } from '../components/layout.tsx';
 
 export interface ScanReturnedBallotScreenProps {
   isTestMode: boolean;

@@ -6,10 +6,10 @@ import {
   BooleanEnvironmentVariableName,
   isFeatureFlagEnabled,
 } from '@votingworks/utils';
-import type { BatchScanner } from './batch_scanner.js';
-import { DeskProBatchScanner } from './deskpro_batch_scanner.js';
-import { FujitsuScanner, ScannerMode } from './fujitsu_scanner.js';
-import { MockBatchScanner } from './mock_batch_scanner.js';
+import type { BatchScanner } from './batch_scanner.ts';
+import { DeskProBatchScanner } from './deskpro_batch_scanner.ts';
+import { FujitsuScanner, ScannerMode } from './fujitsu_scanner.ts';
+import { MockBatchScanner } from './mock_batch_scanner.ts';
 
 export interface CreatedBatchScanner {
   readonly scanner: BatchScanner;

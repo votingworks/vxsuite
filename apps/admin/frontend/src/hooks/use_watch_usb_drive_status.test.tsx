@@ -4,8 +4,8 @@ import { renderHook, screen, waitFor } from '@testing-library/react';
 import { assertDefined, type Deferred, deferred } from '@votingworks/basics';
 import { mockUsbDriveStatus, TestErrorBoundary } from '@votingworks/ui';
 import { suppressingConsoleOutput } from '@votingworks/test-utils';
-import { type ApiClient, ApiClientContext, createQueryClient } from '../api.js';
-import { useWatchUsbDriveStatus } from './use_watch_usb_drive_status.js';
+import { type ApiClient, ApiClientContext, createQueryClient } from '../api.ts';
+import { useWatchUsbDriveStatus } from './use_watch_usb_drive_status.ts';
 
 const USB_DRIVE_STATUS_QUERY_KEY = ['getUsbDriveStatus'];
 

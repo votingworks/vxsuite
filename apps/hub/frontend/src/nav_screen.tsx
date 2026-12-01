@@ -17,14 +17,14 @@ import {
 import { Link, useRouteMatch } from 'react-router-dom';
 import styled from 'styled-components';
 import { Row } from '@votingworks/election-definition-ui';
-import { adminElectionNavRoutes, electionNavRoutes } from './routes.js';
+import { adminElectionNavRoutes, electionNavRoutes } from './routes.ts';
 import {
   getElectionInfo,
   getSystemSettings,
   getUser,
   getUserFeatures,
   electionDefinitionApi,
-} from './api.js';
+} from './api.ts';
 
 const UserInfo = styled.div`
   display: flex;

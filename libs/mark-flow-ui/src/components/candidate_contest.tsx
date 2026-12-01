@@ -41,15 +41,15 @@ import {
 import { assert, assertDefined, deepEqual } from '@votingworks/basics';
 import { deriveStraightPartyVotesFromOrderedCandidates } from '@votingworks/utils';
 
-import type { UpdateVoteFunction } from '../config/types.js';
+import type { UpdateVoteFunction } from '../config/types.ts';
 
-import { WRITE_IN_CANDIDATE_MAX_LENGTH } from '../config/globals.js';
-import { ChoicesGrid } from './contest_screen_layout.js';
-import { ContestHeader } from './contest_header.js';
-import { CandidateName } from './candidate_name.js';
-import { WriteInCandidateName } from './write_in_candidate_name.js';
-import { numVotesRemaining } from '../utils/vote.js';
-import { CandidateInfoCaption } from './candidate_info_caption.js';
+import { WRITE_IN_CANDIDATE_MAX_LENGTH } from '../config/globals.ts';
+import { ChoicesGrid } from './contest_screen_layout.tsx';
+import { ContestHeader } from './contest_header.tsx';
+import { CandidateName } from './candidate_name.tsx';
+import { WriteInCandidateName } from './write_in_candidate_name.tsx';
+import { numVotesRemaining } from '../utils/vote.ts';
+import { CandidateInfoCaption } from './candidate_info_caption.tsx';
 
 export interface WriteInCharacterLimitAcrossContests {
   numCharactersAllowed: number;

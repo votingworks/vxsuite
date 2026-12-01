@@ -11,11 +11,11 @@ import { makeTemporaryDirectory } from '@votingworks/fixtures';
 import { buildMockInsertedSmartCardAuth } from '@votingworks/auth';
 import type { Application } from 'express';
 import { expectToHaveBeenCalledWith } from '@votingworks/test-utils/expect';
-import { start } from './server.js';
-import { createWorkspace, type Workspace } from './util/workspace.js';
-import { buildApp } from './app.js';
-import { getMockAudioPlayer, newAudioPlayer } from './audio/player.js';
-import { buildMockLogger } from '../test/app_helpers.js';
+import { start } from './server.ts';
+import { createWorkspace, type Workspace } from './util/workspace.ts';
+import { buildApp } from './app.ts';
+import { getMockAudioPlayer, newAudioPlayer } from './audio/player.ts';
+import { buildMockLogger } from '../test/app_helpers.ts';
 
 vi.mock(import('@votingworks/usb-drive'), async (importActual) => {
   const actual = await importActual();
@@ -49,7 +49,7 @@ vi.mock('./barcodes', async () => {
   };
 });
 
-vi.mock(import('./audio/player.js'), async (importActual) => {
+vi.mock(import('./audio/player.ts'), async (importActual) => {
   const actual = await importActual();
   return {
     ...actual,

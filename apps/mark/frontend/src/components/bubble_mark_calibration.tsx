@@ -4,7 +4,7 @@ import styled from 'styled-components';
 import type { PrintCalibration } from '@votingworks/mark-backend';
 import { Button, buttonStyles, Font } from '@votingworks/ui';
 
-import * as api from '../api.js';
+import * as api from '../api.ts';
 
 const Container = styled.div`
   align-items: center;

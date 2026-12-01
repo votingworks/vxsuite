@@ -4,8 +4,8 @@ import { ContestPage } from '@votingworks/mark-flow-ui';
 
 import type { ContestId } from '@votingworks/types';
 import { AccessibilityMode, useIsPatDeviceConnected } from '@votingworks/ui';
-import { getSystemSettings } from '../api.js';
-import { BallotContext } from '../contexts/ballot_context.js';
+import { getSystemSettings } from '../api.ts';
+import { BallotContext } from '../contexts/ballot_context.ts';
 
 function getContestUrl(contestIndex: number) {
   return `/contests/${contestIndex}`;

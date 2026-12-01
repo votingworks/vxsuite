@@ -1,6 +1,6 @@
-import { styled } from './styled.js';
-import { Screen } from './screen.js';
-import { Main } from './main.js';
+import { styled } from './styled.ts';
+import { Screen } from './screen.tsx';
+import { Main } from './main.tsx';
 
 interface TaskScreenProps {
   children: React.ReactNode;

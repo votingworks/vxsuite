@@ -4,8 +4,8 @@ import type {
 } from '@votingworks/auth';
 import { DEFAULT_SYSTEM_SETTINGS } from '@votingworks/types';
 import type { LoggingUserRole } from '@votingworks/logging';
-import type { Store } from '../store.js';
-import type { Workspace } from './workspace.js';
+import type { Store } from '../store.ts';
+import type { Workspace } from './workspace.ts';
 
 export function constructAuthMachineState(
   store: Store

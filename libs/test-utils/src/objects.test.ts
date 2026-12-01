@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { countObjectLeaves, getObjectLeaves } from './objects.js';
+import { countObjectLeaves, getObjectLeaves } from './objects.ts';
 
 const testObject: unknown = {
   a: 1,

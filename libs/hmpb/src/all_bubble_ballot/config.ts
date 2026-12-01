@@ -2,7 +2,7 @@ import {
   ballotPaperDimensions,
   type HmpbBallotPaperSize,
 } from '@votingworks/types';
-import { timingMarkCounts } from '../ballot_components.js';
+import { timingMarkCounts } from '../ballot_components.tsx';
 
 export interface AllBubbleBallotConfig {
   ballotPaperSize: HmpbBallotPaperSize;

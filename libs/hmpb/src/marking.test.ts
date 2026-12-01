@@ -10,14 +10,14 @@ import { assertDefined, find, iter } from '@votingworks/basics';
 import { overlayImages, toImageBuffer } from '@votingworks/image-utils';
 import { pdfToImages } from '@votingworks/image-utils/pdf';
 
-import { generateMarkOverlay } from './marking.js';
+import { generateMarkOverlay } from './marking.ts';
 import {
   miGeneralElectionFixtures,
   nhGeneralElectionFixtures,
   nhStateGeneralElectionFixtures,
   vxGeneralElectionFixtures,
-} from './ballot_fixtures.js';
-import { NO_PRINT_CALIBRATION } from './types.js';
+} from './ballot_fixtures.ts';
+import { NO_PRINT_CALIBRATION } from './types.ts';
 
 test('places marks consistently', async () => {
   const fixture = find(

@@ -10,8 +10,8 @@ import {
   type BallotStyleGroupId,
   Tabulation,
 } from '@votingworks/types';
-import { generateTitleForReport } from './titles.js';
-import type { ScannerBatch } from '../types.js';
+import { generateTitleForReport } from './titles.ts';
+import type { ScannerBatch } from '../types.ts';
 
 const electionTwoPartyPrimaryDefinition =
   readElectionTwoPartyPrimaryDefinition();

@@ -34,15 +34,15 @@ import {
   configureApp,
   makeHmpbSheet,
   pdfToImageSheet,
-} from '../test/helpers/shared_helpers.js';
-import type { Store } from './store.js';
+} from '../test/helpers/shared_helpers.ts';
+import type { Store } from './store.ts';
 import {
   POLLING_PLACE_ID_COMPETE_BMD,
   scanBallot,
   toGrayscaleSheet,
   withApp,
-} from '../test/helpers/scanner_helpers.js';
-import { getScannerResults } from './util/results.js';
+} from '../test/helpers/scanner_helpers.ts';
+import { getScannerResults } from './util/results.ts';
 
 // UUIDs and timestamps are displayed on the polls reports.
 // Mock them so snapshots are deterministic.
@@ -59,7 +59,7 @@ vi.mock('node:crypto', async (importActual) => ({
 }));
 
 const reportPrintedTime = new Date('2021-01-01T00:00:00.000');
-vi.mock(import('./util/get_current_time.js'), async (importActual) => ({
+vi.mock(import('./util/get_current_time.ts'), async (importActual) => ({
   ...(await importActual()),
   getCurrentTime: () => {
     timeCounter += 1;

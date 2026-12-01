@@ -25,19 +25,19 @@ import {
   buildMockLogger,
   mockMachineLocked,
   mockSystemAdministratorAuth,
-} from '../test/app.js';
-import { makeBackup, mockDiskSpace } from '../test/backup.js';
-import { copyBackupFiles } from './backup/restore/copy_step.js';
-import type { RestoreStatus } from './backup/restore/index.js';
+} from '../test/app.ts';
+import { makeBackup, mockDiskSpace } from '../test/backup.ts';
+import { copyBackupFiles } from './backup/restore/copy_step.ts';
+import type { RestoreStatus } from './backup/restore/index.ts';
 import {
   buildRestoreApp,
   type RestoreApi,
   RESTORE_MODE_STORE,
-} from './restore_app.js';
+} from './restore_app.ts';
 import {
   ADMIN_WORKSPACE_DATABASE_NAME,
   openWorkspace,
-} from './util/workspace.js';
+} from './util/workspace.ts';
 
 vi.setConfig({ testTimeout: 30_000 });
 
@@ -52,14 +52,14 @@ vi.mock(
 );
 
 vi.mock(import('@votingworks/fs'), async () =>
-  (await import('../test/mock_fs.js')).mockFs()
+  (await import('../test/mock_fs.ts')).mockFs()
 );
 
 vi.mock(
-  import('./backup/restore/copy_step.js'),
+  import('./backup/restore/copy_step.ts'),
   async (
     importActual
-  ): Promise<typeof import('./backup/restore/copy_step.js')> => {
+  ): Promise<typeof import('./backup/restore/copy_step.ts')> => {
     const actual = await importActual();
     return { ...actual, copyBackupFiles: vi.fn(actual.copyBackupFiles) };
   }

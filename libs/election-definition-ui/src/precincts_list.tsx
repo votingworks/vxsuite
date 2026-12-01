@@ -9,10 +9,10 @@ import {
   type PrecinctId,
 } from '@votingworks/types';
 
-import { useElectionDefinitionApi } from './election_definition_context.js';
-import { EntityList } from './entity_list.js';
-import { Column } from './layout.js';
-import type { ListDetailRoutes } from './list_detail_routes.js';
+import { useElectionDefinitionApi } from './election_definition_context.tsx';
+import { EntityList } from './entity_list.tsx';
+import { Column } from './layout.tsx';
+import type { ListDetailRoutes } from './list_detail_routes.ts';
 
 const NoPrecincts = styled.div`
   padding: 1rem;

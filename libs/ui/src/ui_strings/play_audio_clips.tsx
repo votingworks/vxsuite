@@ -2,8 +2,8 @@ import React from 'react';
 
 import { assertDefined } from '@votingworks/basics';
 
-import { useAudioContext } from './audio_context.js';
-import { type AudioPlayer, newAudioPlayer } from './audio_player.js';
+import { useAudioContext } from './audio_context.tsx';
+import { type AudioPlayer, newAudioPlayer } from './audio_player.ts';
 
 export interface ClipParams {
   audioId: string;

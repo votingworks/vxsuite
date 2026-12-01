@@ -5,13 +5,13 @@ import {
   type ApiMock,
   createApiMock,
   provideApi,
-} from '../../../test/helpers/mock_api_client.js';
+} from '../../../test/helpers/mock_api_client.tsx';
 import {
   render,
   screen,
   waitFor,
-} from '../../../test/react_testing_library.js';
-import { PrintTestPageButton } from './print_test_page_button.js';
+} from '../../../test/react_testing_library.tsx';
+import { PrintTestPageButton } from './print_test_page_button.tsx';
 
 let apiMock: ApiMock;
 

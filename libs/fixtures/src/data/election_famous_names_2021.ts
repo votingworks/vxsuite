@@ -4,8 +4,8 @@ import type {
   ElectionDefinitionWithData,
   SheetPositions,
 } from '@votingworks/types';
-import * as builders from '../builders.js';
-import { asElectionDefinition } from '../util.js';
+import * as builders from '../builders.ts';
+import { asElectionDefinition } from '../util.ts';
 
 export const electionJson = builders.election(
   'data/electionFamousNames2021/electionGeneratedWithGridLayoutsEnglishOnly.json'

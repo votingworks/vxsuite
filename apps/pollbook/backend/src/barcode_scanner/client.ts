@@ -13,8 +13,8 @@ import {
   type BarcodeScannerPayload,
   BarcodeScannerPayloadSchema,
   isAamvaDocument,
-} from '../types.js';
-import { tryConnect } from './unix_socket.js';
+} from '../types.ts';
+import { tryConnect } from './unix_socket.ts';
 
 export const UDS_CONNECTION_ATTEMPT_DELAY_MS = 1000;
 export const UDS_CONNECTION_TIMEOUT_MS = 60 * 60 * 1000; // 1 hour

@@ -12,7 +12,7 @@ import {
   areSystemAdministratorCardDetails,
   areVendorCardDetails,
   type CardDetails,
-} from './card.js';
+} from './card.ts';
 
 const vendorUser = mockVendorUser();
 const systemAdministratorUser = mockSystemAdministratorUser();

@@ -1,11 +1,11 @@
 import { expect, test } from 'vitest';
 import { err, ok } from '@votingworks/basics';
-import { safeParseJson } from './generic.js';
+import { safeParseJson } from './generic.ts';
 import {
   type UiStringsPackage,
   UiStringsPackageSchema,
   mergeUiStrings,
-} from './ui_string_translations.js';
+} from './ui_string_translations.ts';
 
 test('valid structure', () => {
   const testPackage: UiStringsPackage = {

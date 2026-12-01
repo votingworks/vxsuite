@@ -8,8 +8,8 @@ import {
 import { DateTime } from 'luxon';
 import { importElectionPackageForTest } from '@votingworks/backend/test-utils';
 import { asStoredElectionDefinition } from '@votingworks/test-utils';
-import { Store } from './store.js';
-import { configureStore } from '../test/store_helpers.js';
+import { Store } from './store.ts';
+import { configureStore } from '../test/store_helpers.ts';
 
 // We pause in some of these tests so we need to increase the timeout
 vi.setConfig({ testTimeout: 20000 });

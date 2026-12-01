@@ -33,20 +33,20 @@ import {
   getFeatureFlagMock,
 } from '@votingworks/utils';
 
-import { buildMockCard, mockCardAssertComplete } from '../test/utils.js';
+import { buildMockCard, mockCardAssertComplete } from '../test/utils.ts';
 import type {
   Card,
   CardDetails,
   CardStatus,
   ProgrammableCard,
   ProgrammedCardDetails,
-} from './card.js';
-import { DippedSmartCardAuth } from './dipped_smart_card_auth.js';
+} from './card.ts';
+import { DippedSmartCardAuth } from './dipped_smart_card_auth.ts';
 import type {
   DippedSmartCardAuthConfig,
   DippedSmartCardAuthMachineState,
-} from './dipped_smart_card_auth_api.js';
-import { UNIVERSAL_VENDOR_CARD_JURISDICTION } from './jurisdictions.js';
+} from './dipped_smart_card_auth_api.ts';
+import { UNIVERSAL_VENDOR_CARD_JURISDICTION } from './jurisdictions.ts';
 
 const mockFeatureFlagger = getFeatureFlagMock();
 

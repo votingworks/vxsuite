@@ -7,11 +7,11 @@ import type {
 } from '@votingworks/types';
 import type { MockUsbDrive } from '@votingworks/usb-drive/mocks';
 import { type Result, assertDefined } from '@votingworks/basics';
-import type { UiStringsStore } from './ui_strings_store.js';
+import type { UiStringsStore } from './ui_strings_store.ts';
 import {
   mockElectionPackageFileTree,
   type PartialElectionPackage,
-} from '../election_package/test_utils.js';
+} from '../election_package/test_utils.ts';
 
 type MockUsbDriveLike = Pick<MockUsbDrive, 'insertUsbDrive'>;
 

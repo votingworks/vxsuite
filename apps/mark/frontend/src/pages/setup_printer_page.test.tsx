@@ -1,12 +1,12 @@
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { useMuteAudio } from '@votingworks/ui';
-import { render, screen } from '../../test/react_testing_library.js';
-import { SetupPrinterPage } from './setup_printer_page.js';
+import { render, screen } from '../../test/react_testing_library.tsx';
+import { SetupPrinterPage } from './setup_printer_page.tsx';
 import {
   type ApiMock,
   createApiMock,
   provideApi,
-} from '../../test/helpers/mock_api_client.js';
+} from '../../test/helpers/mock_api_client.tsx';
 
 vi.useFakeTimers({ shouldAdvanceTime: true });
 

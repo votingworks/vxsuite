@@ -4,7 +4,7 @@ import type {
 } from '@votingworks/auth';
 import { DEFAULT_SYSTEM_SETTINGS, type UserRole } from '@votingworks/types';
 import type { LoggingUserRole } from '@votingworks/logging';
-import type { Workspace } from './workspace.js';
+import type { Workspace } from './workspace.ts';
 
 const DEFAULT_ALLOWED_USER_ROLES: readonly UserRole[] = [
   'vendor',

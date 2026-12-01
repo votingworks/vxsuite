@@ -1,1 +1,1 @@
-export * from './reporter.js';
+export * from './reporter.ts';

@@ -13,18 +13,18 @@ import {
   createMockApiClient,
   type MockApiClient,
   provideApi,
-} from '../test/api_helpers.js';
+} from '../test/api_helpers.tsx';
 import {
   render,
   screen,
   waitFor,
   within,
-} from '../test/react_testing_library.js';
-import { withRoute } from '../test/routing_helpers.js';
+} from '../test/react_testing_library.ts';
+import { withRoute } from '../test/routing_helpers.tsx';
 import {
   BallotStylesTable,
   type BallotStylesTableProps,
-} from './ballot_styles_table.js';
+} from './ballot_styles_table.tsx';
 
 const electionId = 'election-1';
 

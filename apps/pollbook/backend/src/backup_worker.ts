@@ -9,14 +9,14 @@ import { concatenatePdfs } from '@votingworks/image-utils/pdf';
 
 import { BaseLogger, LogEventId, LogSource } from '@votingworks/logging';
 import type { PartyAbbreviation } from '@votingworks/types';
-import type { LocalWorkspace } from './types.js';
+import type { LocalWorkspace } from './types.ts';
 import {
   CertificationPage,
   CoverPage,
   VoterChecklist,
   VoterChecklistHeader,
-} from './voter_checklist.js';
-import type { LocalStore } from './local_store.js';
+} from './voter_checklist.tsx';
+import type { LocalStore } from './local_store.ts';
 
 const BACKUP_INTERVAL = 1_000 * 60; // 1 minute
 

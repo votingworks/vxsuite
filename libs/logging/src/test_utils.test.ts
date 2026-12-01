@@ -1,7 +1,7 @@
 import { expect, test, vi } from 'vitest';
-import { LogEventType, type LogLine, LogSource } from './index.js';
-import { LogEventId } from './log_event_enums.js';
-import { mockBaseLogger, mockLogger } from './test_utils.js';
+import { LogEventType, type LogLine, LogSource } from './index.ts';
+import { LogEventId } from './log_event_enums.ts';
+import { mockBaseLogger, mockLogger } from './test_utils.ts';
 
 test('mockBaseLogger returns a logger with a spy on logger.log', () => {
   const logger = mockBaseLogger({ fn: vi.fn });

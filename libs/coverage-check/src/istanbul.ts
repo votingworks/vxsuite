@@ -4,7 +4,7 @@ import {
   astClosestParentNodeForSpan,
   astNodeStatements,
   astNodeTerminates,
-} from './typescript.js';
+} from './typescript.ts';
 
 /**
  * A report position. Lines are 1-based, columns 0-based UTF-16 code units —

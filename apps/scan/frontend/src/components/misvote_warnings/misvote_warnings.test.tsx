@@ -1,10 +1,10 @@
 import { beforeEach, afterEach, test, expect, vi } from 'vitest';
-import { render, screen } from '../../../test/react_testing_library.js';
-import { WarningDetails } from './warning_details.js';
-import { generateContests } from './test_utils.test.js';
-import { WarningsSummary } from './warnings_summary.js';
-import { useLayoutConfig } from './use_layout_config_hook.js';
-import { MisvoteWarnings } from './misvote_warnings.js';
+import { render, screen } from '../../../test/react_testing_library.tsx';
+import { WarningDetails } from './warning_details.tsx';
+import { generateContests } from './test_utils.test.ts';
+import { WarningsSummary } from './warnings_summary.tsx';
+import { useLayoutConfig } from './use_layout_config_hook.ts';
+import { MisvoteWarnings } from './misvote_warnings.tsx';
 
 vi.mock('./warning_details', async () => ({
   ...(await vi.importActual('./warning_details')),

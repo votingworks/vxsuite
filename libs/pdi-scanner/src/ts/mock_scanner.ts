@@ -14,7 +14,7 @@ import type {
   ScannerClient,
   ScannerEvent,
   ScannerStatus,
-} from './scanner_client.js';
+} from './scanner_client.ts';
 
 const debug = makeDebug('mock-pdi-scanner');
 

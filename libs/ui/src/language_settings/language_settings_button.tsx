@@ -1,14 +1,14 @@
 import React from 'react';
 
-import { useCurrentLanguage } from '../hooks/use_current_language.js';
-import { useAvailableLanguages } from '../hooks/use_available_languages.js';
-import { Button } from '../button.js';
+import { useCurrentLanguage } from '../hooks/use_current_language.ts';
+import { useAvailableLanguages } from '../hooks/use_available_languages.ts';
+import { Button } from '../button.tsx';
 import {
   appStrings,
   electionStrings,
   LanguageOverride,
   WithAltAudio,
-} from '../ui_strings/index.js';
+} from '../ui_strings/index.ts';
 
 export interface LanguageSettingsButtonProps {
   disabled?: boolean;

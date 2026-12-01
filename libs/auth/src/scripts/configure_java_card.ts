@@ -4,11 +4,11 @@ import path from 'node:path';
 import { extractErrorMessage, lines } from '@votingworks/basics';
 import type { Byte } from '@votingworks/types';
 
-import { CommandApdu, constructTlv } from '../apdu.js';
+import { CommandApdu, constructTlv } from '../apdu.ts';
 import {
   constructJavaCardConfigForVxProgramming,
   type JavaCardConfig,
-} from '../config.js';
+} from '../config.ts';
 import {
   CARD_IDENTITY_CERT,
   CARD_VX_CERT,
@@ -19,13 +19,13 @@ import {
   OPEN_FIPS_201_AID,
   PROGRAMMING_MACHINE_CERT_AUTHORITY_CERT,
   PUK,
-} from '../java_card.js';
+} from '../java_card.ts';
 import {
   construct8BytePinBuffer,
   CRYPTOGRAPHIC_ALGORITHM_IDENTIFIER,
-} from '../piv.js';
-import { runCommand } from '../shell.js';
-import { waitForReadyCardStatus } from './utils.js';
+} from '../piv.ts';
+import { runCommand } from '../shell.ts';
+import { waitForReadyCardStatus } from './utils.ts';
 
 const APPLET_PATH = path.join(
   import.meta.dirname,

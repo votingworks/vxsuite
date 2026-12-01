@@ -7,24 +7,24 @@ import {
   isGroupByEmpty,
 } from '@votingworks/utils';
 import type { Admin, Tabulation } from '@votingworks/types';
-import { AppContext } from '../../contexts/app_context.js';
-import { NavigationScreen } from '../../components/navigation_screen.js';
+import { AppContext } from '../../contexts/app_context.ts';
+import { NavigationScreen } from '../../components/navigation_screen.tsx';
 import {
   FilterEditor,
   type FilterType,
-} from '../../components/reporting/filter_editor.js';
-import { GroupByEditor } from '../../components/reporting/group_by_editor.js';
-import { TallyReportViewer } from '../../components/reporting/tally_report_viewer.js';
+} from '../../components/reporting/filter_editor.tsx';
+import { GroupByEditor } from '../../components/reporting/group_by_editor.tsx';
+import { TallyReportViewer } from '../../components/reporting/tally_report_viewer.tsx';
 import {
   canonicalizeFilter,
   canonicalizeGroupBy,
-} from '../../utils/reporting.js';
+} from '../../utils/reporting.ts';
 import {
   ReportBuilderControls,
   ControlLabel,
   reportParentRoutes,
   ReportScreenContainer,
-} from '../../components/reporting/shared.js';
+} from '../../components/reporting/shared.tsx';
 
 const TITLE = 'Tally Report Builder';
 

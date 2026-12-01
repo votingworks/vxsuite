@@ -4,7 +4,7 @@ import {
   mockChildProcess,
   mockReadable,
   mockWritable,
-} from './child_process.js';
+} from './child_process.ts';
 
 test('mockReadable', () => {
   const onReadable = vi.fn();

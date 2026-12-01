@@ -1,11 +1,11 @@
 import type React from 'react';
-import { styled } from '../../styled.js';
+import { styled } from '../../styled.ts';
 
-import { H1, P, Font } from '../../typography.js';
-import { Icons } from '../../icons.js';
-import { Button } from '../../button.js';
-import { ReadOnLoad, appStrings } from '../../ui_strings/index.js';
-import { DiagnosticScreenHeader } from './pat_device_identification_page.js';
+import { H1, P, Font } from '../../typography.tsx';
+import { Icons } from '../../icons.tsx';
+import { Button } from '../../button.tsx';
+import { ReadOnLoad, appStrings } from '../../ui_strings/index.ts';
+import { DiagnosticScreenHeader } from './pat_device_identification_page.tsx';
 
 interface ConfirmExitPatDeviceIdentificationPageProps {
   isDiagnostic?: boolean;

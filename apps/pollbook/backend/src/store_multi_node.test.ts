@@ -14,10 +14,10 @@ import {
   getTestElectionDefinition,
   syncEventsForAllPollbooks,
   syncEventsFromTo,
-} from '../test/test_helpers.js';
-import { HybridLogicalClock } from './hybrid_logical_clock.js';
-import { LocalStore } from './local_store.js';
-import { PeerStore } from './peer_store.js';
+} from '../test/test_helpers.ts';
+import { HybridLogicalClock } from './hybrid_logical_clock.ts';
+import { LocalStore } from './local_store.ts';
+import { PeerStore } from './peer_store.ts';
 
 function setupFileStores(machineId: string): [LocalStore, PeerStore] {
   const workspacePath = makeTemporaryDirectory();

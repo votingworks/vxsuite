@@ -13,7 +13,7 @@ import {
   SCAN_IMAGE_WIDTH,
   type ScannerEvent,
   type ScannerStatus,
-} from './scanner_client.js';
+} from './scanner_client.ts';
 
 vi.mock('node:child_process');
 let mockChildProcess: MockChildProcess;

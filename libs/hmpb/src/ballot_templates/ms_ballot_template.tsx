@@ -32,8 +32,8 @@ import type {
   BallotLayoutError,
   BallotPageTemplate,
   ContentComponentResult,
-} from '../render_common.js';
-import type { RenderScratchpad } from '../renderer.js';
+} from '../render_common.tsx';
+import type { RenderScratchpad } from '../renderer.tsx';
 import {
   type OptionInfo,
   Page,
@@ -59,13 +59,13 @@ import {
   FooterVoterInstruction,
   QrCodeSlot,
   SvgImage,
-} from '../ballot_components.js';
-import type { PixelDimensions } from '../types.js';
-import { layOutInColumns } from '../layout_in_columns.js';
-import { hmpbStrings } from '../hmpb_strings.js';
-import { Watermark } from './watermark.js';
-import { BaseStyles } from '../base_styles.js';
-import * as defaults from './defaults.js';
+} from '../ballot_components.tsx';
+import type { PixelDimensions } from '../types.ts';
+import { layOutInColumns } from '../layout_in_columns.ts';
+import { hmpbStrings } from '../hmpb_strings.tsx';
+import { Watermark } from './watermark.tsx';
+import { BaseStyles } from '../base_styles.tsx';
+import * as defaults from './defaults.ts';
 
 function Header({
   election,

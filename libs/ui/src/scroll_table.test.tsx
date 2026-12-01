@@ -2,9 +2,9 @@ import React from 'react';
 import { expect, test } from 'vitest';
 import { range } from '@votingworks/basics';
 import { suppressingConsoleOutput } from '@votingworks/test-utils';
-import { render, screen, within } from '../test/react_testing_library.js';
-import { ScrollTable } from './scroll_table.js';
-import { styled } from './styled.js';
+import { render, screen, within } from '../test/react_testing_library.tsx';
+import { ScrollTable } from './scroll_table.tsx';
+import { styled } from './styled.ts';
 
 test('renders header and rows with table semantics and derives column sizes', () => {
   render(

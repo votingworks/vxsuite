@@ -5,11 +5,11 @@ import {
   IPP_PRINTER_STATE_REASON_MESSAGES,
   getBlockingPrinterStateReason,
   parseHighestPriorityIppPrinterStateReason,
-} from './utils/printer_state_reasons.js';
-import { Modal } from './modal.js';
-import { Icons } from './icons.js';
-import { P } from './typography.js';
-import { Button } from './button.js';
+} from './utils/printer_state_reasons.ts';
+import { Modal } from './modal.tsx';
+import { Icons } from './icons.tsx';
+import { P } from './typography.tsx';
+import { Button } from './button.tsx';
 
 function getPrinterBlockedReason(
   printerStatus?: PrinterStatus

@@ -2,22 +2,22 @@ import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import type { SimpleServerStatus } from '@votingworks/mark-scan-backend';
 import React from 'react';
 import { anyPollingPlace } from '@votingworks/types';
-import { electionDefinition } from '../test/helpers/election.js';
-import { render, screen } from '../test/react_testing_library.js';
-import { App } from './app.js';
+import { electionDefinition } from '../test/helpers/election.ts';
+import { render, screen } from '../test/react_testing_library.tsx';
+import { App } from './app.tsx';
 import {
   createApiMock,
   type ApiMock,
-} from '../test/helpers/mock_api_client.js';
-import { JammedPage } from './pages/jammed_page.js';
-import { JamClearedPage } from './pages/jam_cleared_page.js';
-import { BallotContext } from './contexts/ballot_context.js';
-import { StartScreen } from './pages/start_screen.js';
-import { JAM_CLEARED_STATES } from './pages/replace_jammed_sheet_screen.js';
+} from '../test/helpers/mock_api_client.tsx';
+import { JammedPage } from './pages/jammed_page.tsx';
+import { JamClearedPage } from './pages/jam_cleared_page.tsx';
+import { BallotContext } from './contexts/ballot_context.ts';
+import { StartScreen } from './pages/start_screen.tsx';
+import { JAM_CLEARED_STATES } from './pages/replace_jammed_sheet_screen.tsx';
 
-vi.mock(import('./pages/jam_cleared_page.js'));
-vi.mock(import('./pages/jammed_page.js'));
-vi.mock(import('./pages/start_screen.js'));
+vi.mock(import('./pages/jam_cleared_page.tsx'));
+vi.mock(import('./pages/jammed_page.tsx'));
+vi.mock(import('./pages/start_screen.tsx'));
 
 let apiMock: ApiMock;
 

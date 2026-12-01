@@ -3,7 +3,7 @@ import type { Meta } from '@storybook/react-vite' with {
   'resolution-mode': 'import',
 };
 
-import { Select, type SelectProps } from './select.js';
+import { Select, type SelectProps } from './select.tsx';
 
 const initialProps: SelectProps = {
   children: (

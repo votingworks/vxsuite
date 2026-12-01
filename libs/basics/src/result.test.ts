@@ -8,9 +8,9 @@ import {
   ok,
   resultBlock,
   wrapException,
-} from './result.js';
-import type { Optional } from './types.js';
-import { assert } from './assert.js';
+} from './result.ts';
+import type { Optional } from './types.ts';
+import { assert } from './assert.ts';
 
 test('ok is Ok', () => {
   expect(ok(0).isOk()).toEqual(true);

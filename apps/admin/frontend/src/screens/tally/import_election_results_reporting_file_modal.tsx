@@ -13,8 +13,8 @@ import type {
   ManualResultsVotingMethod,
 } from '@votingworks/admin-backend';
 import type { BallotStyleGroupId } from '@votingworks/types';
-import { AppContext } from '../../contexts/app_context.js';
-import { importElectionResultsReportingFile } from '../../api.js';
+import { AppContext } from '../../contexts/app_context.ts';
+import { importElectionResultsReportingFile } from '../../api.ts';
 
 const Content = styled.div`
   overflow: hidden;

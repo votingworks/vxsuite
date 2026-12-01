@@ -15,16 +15,16 @@ import {
 import { type UsbDrive, detectUsbDriveFromEnv } from '@votingworks/usb-drive';
 import { detectDevices, startCpuMetricsLogging } from '@votingworks/backend';
 import { useDevDockRouter } from '@votingworks/dev-dock-backend';
-import { getScanWorkspace, PORT } from './globals.js';
-import { createBatchScannerStateMachine } from './scanner.js';
-import type { MockBatchScanner } from './mock_batch_scanner.js';
-import { createWorkspace, type Workspace } from './util/workspace.js';
-import { buildCentralScannerApp } from './app.js';
-import { getUserRole } from './util/auth.js';
-import { isCentralScanNetworkingEnabled } from './networking_config.js';
-import { startScannerNetworking } from './networking.js';
-import { startCvrSync } from './cvr_sync.js';
-import { createBatchScanner } from './create_batch_scanner.js';
+import { getScanWorkspace, PORT } from './globals.ts';
+import { createBatchScannerStateMachine } from './scanner.ts';
+import type { MockBatchScanner } from './mock_batch_scanner.ts';
+import { createWorkspace, type Workspace } from './util/workspace.ts';
+import { buildCentralScannerApp } from './app.ts';
+import { getUserRole } from './util/auth.ts';
+import { isCentralScanNetworkingEnabled } from './networking_config.ts';
+import { startScannerNetworking } from './networking.ts';
+import { startCvrSync } from './cvr_sync.ts';
+import { createBatchScanner } from './create_batch_scanner.ts';
 
 export interface StartOptions {
   port: number | string;

@@ -7,19 +7,19 @@ import {
   type YesNoContest,
 } from '@votingworks/types';
 
-import { AudioEditor, type AudioEditorProps } from './audio_editor.js';
+import { AudioEditor, type AudioEditorProps } from './audio_editor.tsx';
 import {
   createMockApiClient,
   type MockApiClient,
   provideApi,
-} from '../../test/api_helpers.js';
+} from '../../test/api_helpers.tsx';
 import {
   AudioEditorPanel,
   type AudioEditorPanelProps,
-} from './audio_editor_panel.js';
-import { render, screen } from '../../test/react_testing_library.js';
+} from './audio_editor_panel.tsx';
+import { render, screen } from '../../test/react_testing_library.ts';
 
-vi.mock('./audio_editor.js');
+vi.mock('./audio_editor.tsx');
 
 const EDITOR_TEST_ID = 'TtsTextEditor';
 

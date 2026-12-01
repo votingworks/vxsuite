@@ -8,9 +8,9 @@ import type {
 import type { Logger } from '@votingworks/logging';
 import type { UsbDrive } from '@votingworks/usb-drive';
 import type { Printer } from '@votingworks/printing';
-import type { Workspace } from '../util/workspace.js';
-import type * as barcodes from '../barcodes/index.js';
-import type { AudioPlayer } from '../audio/player.js';
+import type { Workspace } from '../util/workspace.ts';
+import type * as barcodes from '../barcodes/index.ts';
+import type { AudioPlayer } from '../audio/player.ts';
 
 export interface ServerContext {
   audioPlayer?: AudioPlayer;

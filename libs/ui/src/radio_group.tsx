@@ -1,9 +1,9 @@
 import React from 'react';
 import { isTouchscreen } from '@votingworks/types';
-import { styled } from './styled.js';
+import { styled } from './styled.ts';
 
-import { Button, type ButtonProps } from './button.js';
-import { useCurrentTheme } from './hooks/use_current_theme.js';
+import { Button, type ButtonProps } from './button.tsx';
+import { useCurrentTheme } from './hooks/use_current_theme.tsx';
 
 /** Option value type for the RadioGroup component. */
 type RadioGroupValue = string | number;

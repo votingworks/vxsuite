@@ -12,15 +12,15 @@ import type { ElectionInfo } from '@votingworks/hub-backend';
 import { userEvent } from '@testing-library/user-event';
 import { DateWithoutTime, sleep } from '@votingworks/basics';
 import { createMemoryHistory } from 'history';
-import { routes } from './routes.js';
-import { withRoute } from '../test/routing_helpers.js';
+import { routes } from './routes.ts';
+import { withRoute } from '../test/routing_helpers.tsx';
 import {
   createMockApiClient,
   type MockApiClient,
   provideApi,
-} from '../test/api_helpers.js';
-import { render, screen, within } from '../test/react_testing_library.js';
-import { BallotsStatus } from './ballots_status.js';
+} from '../test/api_helpers.tsx';
+import { render, screen, within } from '../test/react_testing_library.ts';
+import { BallotsStatus } from './ballots_status.tsx';
 
 const electionId = 'election-1';
 

@@ -1,8 +1,8 @@
 import { test } from 'vitest';
 import type { DiskSpaceSummary } from '@votingworks/utils';
-import { render, screen } from '../../test/react_testing_library.js';
-import { expectTextWithIcon } from '../../test/expect_text_with_icon.js';
-import { StorageSection } from './storage_section.js';
+import { render, screen } from '../../test/react_testing_library.tsx';
+import { expectTextWithIcon } from '../../test/expect_text_with_icon.ts';
+import { StorageSection } from './storage_section.tsx';
 
 const mockDiskSpaceSummary: DiskSpaceSummary = {
   total: 1000000000,

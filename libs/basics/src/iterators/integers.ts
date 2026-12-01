@@ -1,5 +1,5 @@
-import { iter } from './iter.js';
-import type { IteratorPlus } from './types.js';
+import { iter } from './iter.ts';
+import type { IteratorPlus } from './types.ts';
 
 /**
  * Builds an infinite generator starting at 0 yielding successive integers.

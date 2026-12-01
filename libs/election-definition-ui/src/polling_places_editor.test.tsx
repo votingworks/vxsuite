@@ -7,27 +7,27 @@ import {
   createMockApiClient,
   type MockApiClient,
   provideApi,
-} from '../test/api_helpers.js';
-import { act, render, screen, waitFor } from '../test/react_testing_library.js';
-import { withRoute } from '../test/routing_helpers.js';
+} from '../test/api_helpers.tsx';
+import { act, render, screen, waitFor } from '../test/react_testing_library.ts';
+import { withRoute } from '../test/routing_helpers.tsx';
 import {
   PollingPlacesEditor,
   type PollingPlacesEditorProps,
-} from './polling_places_editor.js';
+} from './polling_places_editor.tsx';
 import {
   PollingPlaceList,
   type PollingPlaceListProps,
-} from './polling_place_list.js';
+} from './polling_place_list.tsx';
 import {
   PollingPlaceForm,
   type PollingPlaceFormProps,
-} from './polling_place_form.js';
+} from './polling_place_form.tsx';
 
-vi.mock('./polling_place_list.js');
+vi.mock('./polling_place_list.tsx');
 const MockList = vi.mocked(PollingPlaceList);
 const MOCK_LIST_ID = 'MockPollingPlaceList';
 
-vi.mock('./polling_place_form.js');
+vi.mock('./polling_place_form.tsx');
 const MockForm = vi.mocked(PollingPlaceForm);
 const MOCK_FORM_ID = 'MockPollingPlaceForm';
 

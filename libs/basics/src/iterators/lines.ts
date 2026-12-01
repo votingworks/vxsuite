@@ -1,7 +1,7 @@
 import { Buffer } from 'node:buffer';
-import { AsyncIteratorPlusImpl } from './async_iterator_plus.js';
-import { IteratorPlusImpl } from './iterator_plus.js';
-import type { AsyncIteratorPlus, IteratorPlus } from './types.js';
+import { AsyncIteratorPlusImpl } from './async_iterator_plus.ts';
+import { IteratorPlusImpl } from './iterator_plus.ts';
+import type { AsyncIteratorPlus, IteratorPlus } from './types.ts';
 
 interface ToString {
   toString(): string;

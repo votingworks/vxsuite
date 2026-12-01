@@ -35,15 +35,15 @@ import {
 } from '@votingworks/usb-drive/mocks';
 import { SimulatedClock } from 'xstate/lib/SimulatedClock.js';
 import { listenForTest } from '@votingworks/grout-test-utils';
-import { type Api, buildApp } from '../src/app.js';
-import { createWorkspace, type Workspace } from '../src/util/workspace.js';
+import { type Api, buildApp } from '../src/app.ts';
+import { createWorkspace, type Workspace } from '../src/util/workspace.ts';
 import {
   getPaperHandlerStateMachine,
   type PaperHandlerStateMachine,
-} from '../src/custom-paper-handler/index.js';
-import type { PatConnectionStatusReaderInterface } from '../src/pat-input/connection_status_reader.js';
-import { getUserRole } from '../src/util/auth.js';
-import { MockPatConnectionStatusReader } from '../src/pat-input/mock_connection_status_reader.js';
+} from '../src/custom-paper-handler/index.ts';
+import type { PatConnectionStatusReaderInterface } from '../src/pat-input/connection_status_reader.ts';
+import { getUserRole } from '../src/util/auth.ts';
+import { MockPatConnectionStatusReader } from '../src/pat-input/mock_connection_status_reader.ts';
 
 export function buildMockLogger(
   auth: InsertedSmartCardAuthApi,

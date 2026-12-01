@@ -1,8 +1,8 @@
 import React from 'react';
 import type { DiagnosticOutcome } from '@votingworks/types';
-import { Modal } from '../modal.js';
-import { Button } from '../button.js';
-import { P } from '../typography.js';
+import { Modal } from '../modal.tsx';
+import { Button } from '../button.tsx';
+import { P } from '../typography.tsx';
 
 export interface UpsDiagnosticModalProps {
   setVisible: (visible: boolean) => void;

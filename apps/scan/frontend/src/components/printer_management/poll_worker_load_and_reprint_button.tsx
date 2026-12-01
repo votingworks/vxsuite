@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Button } from '@votingworks/ui';
-import { getPrinterStatus } from '../../api.js';
-import { LoadPaperModal } from './load_paper_modal.js';
+import { getPrinterStatus } from '../../api.ts';
+import { LoadPaperModal } from './load_paper_modal.tsx';
 
 export interface PollWorkerLoadAndReprintButtonProps {
   reprint: () => void;

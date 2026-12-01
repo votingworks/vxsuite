@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, test, vi, type Mock } from 'vitest';
-import { CircleCiClient } from './circleci_client.js';
-import { QaConfig, type QaConfigParams } from './qa_config.js';
+import { CircleCiClient } from './circleci_client.ts';
+import { QaConfig, type QaConfigParams } from './qa_config.ts';
 
 const configParams: QaConfigParams = {
   apiBaseUrl: 'https://circleci.com',

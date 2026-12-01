@@ -13,14 +13,14 @@ import {
 import { Redirect, Route, Switch } from 'react-router-dom';
 import styled, { css } from 'styled-components';
 import { isCombinedBallotPrimary } from '@votingworks/types';
-import { AppContext } from '../../contexts/app_context.js';
-import { NavScreenLite } from '../../components/navigation_screen.js';
-import { ManualTalliesTab } from './manual_tallies_tab.js';
-import { routerPaths } from '../../router_paths.js';
-import { ConfirmRemoveAllResultsModal } from './confirm_remove_all_results_modal.js';
-import { BORDER_LIGHT, GAP } from './styles.js';
-import { CvrsScreen } from './cvrs_screen.js';
-import { ScannersTab } from './scanners_tab.js';
+import { AppContext } from '../../contexts/app_context.ts';
+import { NavScreenLite } from '../../components/navigation_screen.tsx';
+import { ManualTalliesTab } from './manual_tallies_tab.tsx';
+import { routerPaths } from '../../router_paths.ts';
+import { ConfirmRemoveAllResultsModal } from './confirm_remove_all_results_modal.tsx';
+import { BORDER_LIGHT, GAP } from './styles.ts';
+import { CvrsScreen } from './cvrs_screen.tsx';
+import { ScannersTab } from './scanners_tab.tsx';
 
 const Container = styled.div`
   display: grid;

@@ -30,20 +30,20 @@ import type {
   ManualResultsVotingMethod,
   ManualResultsIdentifier,
 } from '@votingworks/admin-backend';
-import { routerPaths } from '../../router_paths.js';
+import { routerPaths } from '../../router_paths.ts';
 
-import { AppContext } from '../../contexts/app_context.js';
-import { ConfirmRemoveAllManualTalliesModal } from './confirm_remove_all_manual_tallies_modal.js';
+import { AppContext } from '../../contexts/app_context.ts';
+import { ConfirmRemoveAllManualTalliesModal } from './confirm_remove_all_manual_tallies_modal.tsx';
 import {
   deleteManualResults,
   getManualResultsMetadata,
   getSystemSettings,
-} from '../../api.js';
-import { ImportElectionsResultReportingFileModal } from './import_election_results_reporting_file_modal.js';
+} from '../../api.ts';
+import { ImportElectionsResultReportingFileModal } from './import_election_results_reporting_file_modal.tsx';
 import {
   BallotStyleLabel,
   VotingMethodLabel,
-} from './manual_tallies_shared_components.js';
+} from './manual_tallies_shared_components.tsx';
 
 export const ALL_MANUAL_TALLY_BALLOT_TYPES: ManualResultsVotingMethod[] = [
   'precinct',

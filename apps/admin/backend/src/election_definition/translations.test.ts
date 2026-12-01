@@ -18,13 +18,13 @@ import {
 } from '@votingworks/usb-drive/mocks';
 import { parse as parseCsv } from 'csv-parse/sync';
 import { stringify as stringifyCsv } from 'csv-stringify/sync';
-import { Store } from '../store.js';
-import type { ElectionDefinitionStore } from './store.js';
+import { Store } from '../store.ts';
+import type { ElectionDefinitionStore } from './store.ts';
 import {
   exportTranslations,
   importTranslations,
   type TranslationsImportError,
-} from './translations.js';
+} from './translations.ts';
 
 const ELECTION_ID = 'election-1';
 const { SPANISH, CHINESE_SIMPLIFIED: CHINESE } = LanguageCode;

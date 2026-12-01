@@ -8,10 +8,10 @@ import {
   MAX_CONSECUTIVE_QUERY_FAILURES,
   TERMINAL_STATUS_RETENTION_MS,
   startPrintJobMonitor,
-} from './job_monitor.js';
-import { queryJobStatus } from './job_status.js';
+} from './job_monitor.ts';
+import { queryJobStatus } from './job_status.ts';
 
-vi.mock(import('./job_status.js'), async (importActual) => ({
+vi.mock(import('./job_status.ts'), async (importActual) => ({
   ...(await importActual()),
   queryJobStatus: vi.fn(),
 }));

@@ -18,7 +18,7 @@ import {
   type InsertedSmartCardAuthMachineState,
 } from '@votingworks/auth';
 import { LogEventId } from '@votingworks/logging';
-import { configureApp, createApp } from '../test/app_helpers.js';
+import { configureApp, createApp } from '../test/app_helpers.ts';
 
 vi.mock('@votingworks/auth', async (importActual) => ({
   ...(await importActual()),

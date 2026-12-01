@@ -6,9 +6,9 @@ import {
 import { assertDefined } from '@votingworks/basics';
 import { format } from '@votingworks/utils';
 import React from 'react';
-import { styled } from '../styled.js';
-import { Font, H2, H3 } from '../typography.js';
-import { SuccessIcon } from './icons.js';
+import { styled } from '../styled.ts';
+import { Font, H2, H3 } from '../typography.tsx';
+import { SuccessIcon } from './icons.tsx';
 
 export interface BallotStyleReadinessReportProps {
   electionDefinition: ElectionDefinition;

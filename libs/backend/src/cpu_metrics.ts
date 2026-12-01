@@ -3,7 +3,7 @@ import { safeParseInt, safeParseNumber } from '@votingworks/types';
 import { extractErrorMessage, lines, type Optional } from '@votingworks/basics';
 import { type BaseLogger, LogEventId } from '@votingworks/logging';
 import { format } from '@votingworks/utils';
-import { execFile } from './exec.js';
+import { execFile } from './exec.ts';
 
 // Temperature validation constants
 const MIN_REALISTIC_TEMP_C = 0;

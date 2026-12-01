@@ -11,13 +11,13 @@ import {
   configFilepath,
   logEventIdsOutputFilepath,
   logEventIdsTemplateFilepath,
-} from './filepaths.js';
+} from './filepaths.ts';
 import {
   type GenerateTypesArgs,
   type LoggingConfig,
   diffAndCleanUp,
   parseConfig,
-} from './types.js';
+} from './types.ts';
 
 const execFile = promisify(callbackExecFile);
 

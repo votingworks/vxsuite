@@ -53,8 +53,8 @@ import {
   type PartyFilterAbbreviation,
   type Anomaly,
   EventType,
-} from './types.js';
-import { rootDebug } from './debug.js';
+} from './types.ts';
+import { rootDebug } from './debug.ts';
 import {
   CheckInReceipt,
   RegistrationReceipt,
@@ -62,18 +62,18 @@ import {
   MailingAddressChangeReceipt,
   NameChangeReceipt,
   StatisticsSummaryReceipt,
-} from './receipts/index.js';
-import { pollUsbDriveForPollbookPackage } from './pollbook_package.js';
-import { UndoCheckInReceipt } from './receipts/undo_check_in_receipt.js';
-import { renderAndPrintReceipt } from './receipts/printing.js';
-import { UNCONFIGURE_LOCKOUT_TIMEOUT } from './globals.js';
-import { generateVoterHistoryCsvContent } from './voter_history.js';
-import { getCurrentTime } from './get_current_time.js';
-import { MarkInactiveReceipt } from './receipts/mark_inactive_receipt.js';
-import { InvalidateRegistrationReceipt } from './receipts/invalidate_registration_receipt.js';
-import type { BarcodeScannerClient } from './barcode_scanner/client.js';
-import { securityHeadersMiddleware } from './security_middleware.js';
-import { constructAuthMachineState } from './auth.js';
+} from './receipts/index.tsx';
+import { pollUsbDriveForPollbookPackage } from './pollbook_package.ts';
+import { UndoCheckInReceipt } from './receipts/undo_check_in_receipt.tsx';
+import { renderAndPrintReceipt } from './receipts/printing.ts';
+import { UNCONFIGURE_LOCKOUT_TIMEOUT } from './globals.ts';
+import { generateVoterHistoryCsvContent } from './voter_history.ts';
+import { getCurrentTime } from './get_current_time.ts';
+import { MarkInactiveReceipt } from './receipts/mark_inactive_receipt.tsx';
+import { InvalidateRegistrationReceipt } from './receipts/invalidate_registration_receipt.tsx';
+import type { BarcodeScannerClient } from './barcode_scanner/client.ts';
+import { securityHeadersMiddleware } from './security_middleware.ts';
+import { constructAuthMachineState } from './auth.ts';
 
 const debug = rootDebug.extend('local_app');
 

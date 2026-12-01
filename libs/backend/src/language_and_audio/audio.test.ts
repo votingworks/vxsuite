@@ -9,11 +9,11 @@ import { deferred } from '@votingworks/basics';
 import {
   GoogleCloudSpeechSynthesizer,
   type SpeechSynthesizer,
-} from './speech_synthesizer.js';
-import { generateAudioIdsAndClips } from './audio.js';
-import { audioIdForText } from './utils.js';
-import { makeMockGoogleCloudTextToSpeechClient } from './test_utils.js';
-import { convertHtmlToAudioCues } from './rich_text.js';
+} from './speech_synthesizer.ts';
+import { generateAudioIdsAndClips } from './audio.ts';
+import { audioIdForText } from './utils.ts';
+import { makeMockGoogleCloudTextToSpeechClient } from './test_utils.ts';
+import { convertHtmlToAudioCues } from './rich_text.ts';
 
 const mockFeatureFlagger = getFeatureFlagMock();
 vi.mock(

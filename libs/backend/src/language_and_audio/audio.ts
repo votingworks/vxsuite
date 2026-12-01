@@ -10,15 +10,15 @@ import {
 } from '@votingworks/types';
 
 import { assert } from '@votingworks/basics';
-import type { SpeechSynthesizer } from './speech_synthesizer.js';
+import type { SpeechSynthesizer } from './speech_synthesizer.ts';
 import {
   audioIdForText,
   cleanText,
   forEachUiString,
   prepareTextForSpeechSynthesis,
   setUiStringAudioIds,
-} from './utils.js';
-import { convertHtmlToAudioCues } from './rich_text.js';
+} from './utils.ts';
+import { convertHtmlToAudioCues } from './rich_text.ts';
 
 /**
  * Generates audio IDs and clips for all app and election strings provided with

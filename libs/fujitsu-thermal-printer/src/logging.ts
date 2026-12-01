@@ -1,6 +1,6 @@
 import { type BaseLogger, LogEventId } from '@votingworks/logging';
 import { deepEqual } from '@votingworks/basics';
-import type { PrinterStatus } from './types.js';
+import type { PrinterStatus } from './types.ts';
 
 export function logPrinterStatusIfChanged(
   logger: BaseLogger,

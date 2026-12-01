@@ -3,7 +3,7 @@ import { Buffer } from 'node:buffer';
 import { join } from 'node:path';
 import { Readable } from 'node:stream';
 import { err, iter, ok, sleep } from '@votingworks/basics';
-import { exec } from './exec.js';
+import { exec } from './exec.ts';
 
 const argsWorkerPath = join(import.meta.dirname, '../../test/args_worker.ts');
 const echoWorkerPath = join(import.meta.dirname, '../../test/echo_worker.ts');

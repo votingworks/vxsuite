@@ -19,17 +19,17 @@ import {
 } from '@votingworks/fixtures';
 import { err } from '@votingworks/basics';
 import { DEFAULT_SYSTEM_SETTINGS, type PollsState } from '@votingworks/types';
-import { screen, render } from '../../test/react_testing_library.js';
+import { screen, render } from '../../test/react_testing_library.tsx';
 import {
   PollWorkerScreen,
   type PollWorkerScreenProps,
-} from './poll_worker_screen.js';
+} from './poll_worker_screen.tsx';
 import {
   type ApiMock,
   createApiMock,
   provideApi,
   statusNoPaper,
-} from '../../test/helpers/mock_api_client.js';
+} from '../../test/helpers/mock_api_client.tsx';
 
 const electionTwoPartyPrimaryDefinition =
   readElectionTwoPartyPrimaryDefinition();

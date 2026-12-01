@@ -4,7 +4,7 @@ import type {
   Resolution,
   ScanDataFormat,
   ScanLight,
-} from './scanner_config.js';
+} from './scanner_config.ts';
 
 type ScanLightCapabilityOption = ScanLight | 'UV';
 type ScanDataFormatCapabilityOption = ScanDataFormat | 'RGB' | 'RGBU';

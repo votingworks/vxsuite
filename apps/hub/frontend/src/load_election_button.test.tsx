@@ -13,11 +13,11 @@ import {
   provideApi,
   createMockApiClient,
   organization,
-} from '../test/api_helpers.js';
-import { withRoute } from '../test/routing_helpers.js';
-import { routes } from './routes.js';
-import { render, screen, waitFor } from '../test/react_testing_library.js';
-import { LoadElectionButton } from './load_election_button.js';
+} from '../test/api_helpers.tsx';
+import { withRoute } from '../test/routing_helpers.tsx';
+import { routes } from './routes.ts';
+import { render, screen, waitFor } from '../test/react_testing_library.ts';
+import { LoadElectionButton } from './load_election_button.tsx';
 
 // Change global File to ensure File.text exists
 global.File = NodeFile as unknown as typeof global.File;

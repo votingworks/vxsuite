@@ -25,12 +25,12 @@ import {
   mockElectionManagerAuth,
   mockSystemAdministratorAuth,
   saveTmpFile,
-} from '../test/app.js';
-import { mockFileName } from '../test/csv.js';
-import { generateReportPath } from './util/filenames.js';
+} from '../test/app.ts';
+import { mockFileName } from '../test/csv.ts';
+import { generateReportPath } from './util/filenames.ts';
 
 const reportPrintedTime = new Date('2021-01-01T00:00:00.000');
-vi.mock(import('./util/get_current_time.js'), async (importActual) => ({
+vi.mock(import('./util/get_current_time.ts'), async (importActual) => ({
   ...(await importActual()),
   getCurrentTime: () => reportPrintedTime.getTime(),
 }));

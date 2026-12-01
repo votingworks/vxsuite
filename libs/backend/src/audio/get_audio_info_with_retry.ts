@@ -1,9 +1,9 @@
 import { sleep } from '@votingworks/basics';
 import { LogEventId, type Logger } from '@votingworks/logging';
 import { isIntegrationTest } from '@votingworks/utils';
-import * as audio from '../system_call/get_audio_info.js';
-import { MOCK_AUDIO_INFO } from '../system_call/get_audio_info.js';
-import type { NODE_ENV } from '../globals.js';
+import * as audio from '../system_call/get_audio_info.ts';
+import { MOCK_AUDIO_INFO } from '../system_call/get_audio_info.ts';
+import type { NODE_ENV } from '../globals.ts';
 
 /**
  * Audio info with a guaranteed builtin audio device.

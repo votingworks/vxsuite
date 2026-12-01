@@ -3,7 +3,7 @@
 import {
   ROBOTO_REGULAR_FONT_DECLARATIONS,
   ROBOTO_ITALIC_FONT_DECLARATIONS,
-} from './roboto.js';
+} from './roboto.ts';
 
 const VX_FONTS_NODE_ID = 'vx-font-declarations';
 

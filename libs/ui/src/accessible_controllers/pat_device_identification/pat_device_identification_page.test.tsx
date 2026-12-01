@@ -1,8 +1,8 @@
 import type React from 'react';
 import { test, vi } from 'vitest';
 import { userEvent } from '@testing-library/user-event';
-import { render, screen } from '../../../test/react_testing_library.js';
-import { PatDeviceIdentificationPage } from './pat_device_identification_page.js';
+import { render, screen } from '../../../test/react_testing_library.tsx';
+import { PatDeviceIdentificationPage } from './pat_device_identification_page.tsx';
 
 // Simple mock screen wrapper for testing
 function MockScreenWrapper({

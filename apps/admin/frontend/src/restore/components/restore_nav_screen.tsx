@@ -14,14 +14,14 @@ import {
   ToolbarButtons,
   VerticalElectionInfoBar,
 } from '@votingworks/ui';
-import { Header } from '../../components/navigation_screen.js';
+import { Header } from '../../components/navigation_screen.tsx';
 import {
   getAuthStatus,
   getMachineConfig,
   logOut,
   systemCallApi,
-} from '../api.js';
-import { ScreenWithBanner } from './restore_mode_banner.js';
+} from '../api.ts';
+import { ScreenWithBanner } from './restore_mode_banner.tsx';
 
 const Body = styled.div`
   display: flex;

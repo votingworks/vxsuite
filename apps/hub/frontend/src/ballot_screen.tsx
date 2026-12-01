@@ -11,8 +11,8 @@ import { z } from 'zod/v4';
 import type { BallotPreviewPdf } from '@votingworks/hmpb';
 import { Button } from '@votingworks/ui';
 import { BallotViewer } from '@votingworks/election-definition-ui';
-import { getBallotTemplate } from './api.js';
-import { routes } from './routes.js';
+import { getBallotTemplate } from './api.ts';
+import { routes } from './routes.ts';
 
 function BallotPreviewActions({
   preview,

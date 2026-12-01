@@ -1,8 +1,8 @@
 import { describe, test } from 'vitest';
 import { mockFunction } from '@votingworks/test-utils';
 import type { UseQueryResult } from '@tanstack/react-query';
-import { useQueryChangeListener } from './use_change_listener.js';
-import { renderHook } from '../../test/react_testing_library.js';
+import { useQueryChangeListener } from './use_change_listener.ts';
+import { renderHook } from '../../test/react_testing_library.tsx';
 
 describe('useQueryChangeListener', () => {
   test('calls the onChange function when the query data changes', () => {

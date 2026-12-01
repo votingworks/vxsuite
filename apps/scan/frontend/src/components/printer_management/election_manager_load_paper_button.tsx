@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
 import { Button } from '@votingworks/ui';
-import { getPrinterStatus, printTestPage } from '../../api.js';
-import { PrintTestPageModal } from './print_test_page_modal.js';
-import { LoadPaperModal } from './load_paper_modal.js';
+import { getPrinterStatus, printTestPage } from '../../api.ts';
+import { PrintTestPageModal } from './print_test_page_modal.tsx';
+import { LoadPaperModal } from './load_paper_modal.tsx';
 
 function ElectionManagerLoadPaperModal({
   onClose,

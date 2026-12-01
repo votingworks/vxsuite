@@ -6,13 +6,13 @@ import {
   DEFAULT_SYSTEM_SETTINGS,
   type SystemSettings,
 } from '@votingworks/types';
-import { render, screen } from '../test/react_testing_library.js';
+import { render, screen } from '../test/react_testing_library.tsx';
 import {
   type ApiMock,
   ApiMockProvider,
   createApiMock,
-} from '../test/mock_api_client.js';
-import { ElectionManagerApp } from './election_manager_app.js';
+} from '../test/mock_api_client.tsx';
+import { ElectionManagerApp } from './election_manager_app.tsx';
 
 const electionDefinition =
   electionFamousNames2021Fixtures.readElectionDefinition();

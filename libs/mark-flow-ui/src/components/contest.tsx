@@ -9,12 +9,12 @@ import type {
 } from '@votingworks/types';
 import { AccessibilityMode } from '@votingworks/ui';
 import { selectedStraightPartyId } from '@votingworks/utils';
-import { CandidateContest } from './candidate_contest.js';
-import { MsEitherNeitherContest } from './ms_either_neither_contest.js';
-import { YesNoContest } from './yes_no_contest.js';
-import type { ContestsWithMsEitherNeither } from '../utils/ms_either_neither_contests.js';
-import type { UpdateVoteFunction } from '../config/types.js';
-import { StraightPartyContest } from './straight_party_contest.js';
+import { CandidateContest } from './candidate_contest.tsx';
+import { MsEitherNeitherContest } from './ms_either_neither_contest.tsx';
+import { YesNoContest } from './yes_no_contest.tsx';
+import type { ContestsWithMsEitherNeither } from '../utils/ms_either_neither_contests.ts';
+import type { UpdateVoteFunction } from '../config/types.ts';
+import { StraightPartyContest } from './straight_party_contest.tsx';
 
 export interface ContestProps {
   /**

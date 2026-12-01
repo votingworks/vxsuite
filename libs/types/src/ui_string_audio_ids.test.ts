@@ -1,10 +1,10 @@
 import { expect, test } from 'vitest';
 import { err, ok } from '@votingworks/basics';
-import { safeParseJson } from './generic.js';
+import { safeParseJson } from './generic.ts';
 import {
   type UiStringAudioIdsPackage,
   UiStringAudioIdsPackageSchema,
-} from './ui_string_audio_ids.js';
+} from './ui_string_audio_ids.ts';
 
 test('valid structure', () => {
   const testPackage: UiStringAudioIdsPackage = {

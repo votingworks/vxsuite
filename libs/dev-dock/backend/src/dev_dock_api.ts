@@ -70,12 +70,12 @@ import {
   writeImageData,
 } from '@votingworks/image-utils';
 import { getPdfPageCount, pdfToImages } from '@votingworks/image-utils/pdf';
-import { execFile } from './utils.js';
-import { ScreenRecordingFile } from './screen_recording.js';
+import { execFile } from './utils.ts';
+import { ScreenRecordingFile } from './screen_recording.ts';
 import {
   findLatestVxHubElectionPackage,
   stageElectionPackageOnMockUsbDrive,
-} from './quick_configure.js';
+} from './quick_configure.ts';
 
 export interface MockBatchScannerApi {
   addSheets(sheets: Array<{ frontPath: string; backPath: string }>): void;

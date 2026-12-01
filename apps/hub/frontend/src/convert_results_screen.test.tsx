@@ -15,15 +15,15 @@ import {
   provideApi,
   user,
   mockStateFeatures,
-} from '../test/api_helpers.js';
-import { render, screen } from '../test/react_testing_library.js';
-import { withRoute } from '../test/routing_helpers.js';
-import { ConvertResultsScreen } from './convert_results_screen.js';
-import { routes } from './routes.js';
+} from '../test/api_helpers.tsx';
+import { render, screen } from '../test/react_testing_library.ts';
+import { withRoute } from '../test/routing_helpers.tsx';
+import { ConvertResultsScreen } from './convert_results_screen.tsx';
+import { routes } from './routes.ts';
 import {
   electionInfoFromRecord,
   generalElectionRecord,
-} from '../test/fixtures.js';
+} from '../test/fixtures.ts';
 
 vi.mock('js-file-download');
 

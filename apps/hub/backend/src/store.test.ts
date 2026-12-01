@@ -26,12 +26,12 @@ import type {
   Store,
   TaskName,
   TestDecksTaskMetadata,
-} from './store.js';
-import { TestStore } from '../test/test_store.js';
+} from './store.ts';
+import { TestStore } from '../test/test_store.ts';
 import {
   processNextBackgroundTaskIfAny,
   testSetupHelpers,
-} from '../test/helpers.js';
+} from '../test/helpers.ts';
 import {
   jurisdictions,
   nonVxJurisdiction,
@@ -41,7 +41,7 @@ import {
   supportUser,
   users,
   vxJurisdiction,
-} from '../test/mocks.js';
+} from '../test/mocks.ts';
 
 const logger = mockBaseLogger({ fn: vi.fn });
 const testStore = new TestStore(logger);

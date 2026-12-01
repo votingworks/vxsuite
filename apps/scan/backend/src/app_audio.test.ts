@@ -1,5 +1,5 @@
 import { expect, test, vi } from 'vitest';
-import { withApp } from '../test/helpers/scanner_helpers.js';
+import { withApp } from '../test/helpers/scanner_helpers.ts';
 
 test('playAudio() uses configured audio player', () =>
   withApp(async ({ apiClient, mockAudioPlayer }) => {

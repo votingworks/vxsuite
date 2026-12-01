@@ -1,9 +1,9 @@
 import { err, ok, type Result } from '@votingworks/basics';
 import { syncFilesystem } from '@votingworks/fs';
 import type { Logger } from '@votingworks/logging';
-import { createWorkspace } from '../../util/workspace.js';
-import type { BackupManifest } from '../backup_manifest.js';
-import type { RestoreError } from './types.js';
+import { createWorkspace } from '../../util/workspace.ts';
+import type { BackupManifest } from '../backup_manifest.ts';
+import type { RestoreError } from './types.ts';
 
 /**
  * Verifies that the restored workspace holds what the manifest promised: a

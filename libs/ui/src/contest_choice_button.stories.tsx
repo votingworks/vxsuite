@@ -6,7 +6,7 @@ import type { Meta } from '@storybook/react-vite' with {
 import {
   ContestChoiceButton as Component,
   type ContestChoiceButtonProps as Props,
-} from './contest_choice_button.js';
+} from './contest_choice_button.tsx';
 
 const initialProps: Props<string> = {
   onPress: () => undefined,

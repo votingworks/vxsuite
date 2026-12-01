@@ -12,11 +12,11 @@ import {
   H4,
 } from '@votingworks/ui';
 import { useState } from 'react';
-import { Column, Row } from './layout.js';
-import { NoNavScreen } from './nav_screen.js';
-import { TitledCard, VoterName } from './shared_components.js';
-import { MailingAddressInputGroup } from './mailing_address_input_group.js';
-import { changeVoterMailingAddress } from './api.js';
+import { Column, Row } from './layout.tsx';
+import { NoNavScreen } from './nav_screen.tsx';
+import { TitledCard, VoterName } from './shared_components.tsx';
+import { MailingAddressInputGroup } from './mailing_address_input_group.tsx';
+import { changeVoterMailingAddress } from './api.ts';
 
 type UpdateMailingAddressFlowState =
   | { step: 'update' }

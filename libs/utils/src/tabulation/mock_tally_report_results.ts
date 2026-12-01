@@ -8,7 +8,7 @@ import { mapObject } from '@votingworks/basics';
 import {
   type ContestResultsSummaries,
   buildElectionResultsFixture,
-} from './tabulation.js';
+} from './tabulation.ts';
 
 function buildSimpleMockElectionResults(
   election: Election,

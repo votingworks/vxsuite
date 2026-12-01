@@ -11,8 +11,8 @@ import {
   MAX_RESPONSE_APDU_DATA_LENGTH,
   ResponseApduError,
   STATUS_WORD,
-} from './apdu.js';
-import { CardReader, type PcscLite } from './card_reader.js';
+} from './apdu.ts';
+import { CardReader, type PcscLite } from './card_reader.ts';
 
 vi.mock('pcsclite');
 

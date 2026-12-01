@@ -44,9 +44,9 @@ import type { DiskSpaceSummary } from '@votingworks/utils';
 import { TestErrorBoundary } from '@votingworks/ui';
 import type { UsbDriveStatus } from '@votingworks/usb-drive';
 import type { QueryClient } from '@tanstack/react-query';
-import { mockMachineConfig } from './mock_machine_config.js';
-import { initialElectionState } from '../../src/app_root.js';
-import { ApiProvider } from '../../src/api_provider.js';
+import { mockMachineConfig } from './mock_machine_config.ts';
+import { initialElectionState } from '../../src/app_root.tsx';
+import { ApiProvider } from '../../src/api_provider.tsx';
 
 export const MOCK_PRINT_JOB_ID: PrintJobId = 1;
 

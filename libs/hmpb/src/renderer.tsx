@@ -4,8 +4,8 @@ import ReactDomServer from 'react-dom/server';
 import { ServerStyleSheet } from 'styled-components';
 import { assert } from '@votingworks/basics';
 import { normalizePdf } from '@votingworks/image-utils/pdf';
-import type { PixelMeasurements } from './types.js';
-import { PAGE_CLASS } from './ballot_components.js';
+import type { PixelMeasurements } from './types.ts';
+import { PAGE_CLASS } from './ballot_components.tsx';
 
 export type Page = Pick<
   PlaywrightPage,

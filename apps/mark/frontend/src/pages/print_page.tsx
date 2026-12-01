@@ -9,8 +9,8 @@ import {
   P,
   useCurrentLanguage,
 } from '@votingworks/ui';
-import { BallotContext } from '../contexts/ballot_context.js';
-import { getPrintJobStatus, printBallot } from '../api.js';
+import { BallotContext } from '../contexts/ballot_context.ts';
+import { getPrintJobStatus, printBallot } from '../api.ts';
 
 export function PrintPage(): JSX.Element {
   const {

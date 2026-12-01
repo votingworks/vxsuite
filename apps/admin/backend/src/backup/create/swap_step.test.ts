@@ -10,11 +10,11 @@ import {
   syncFilesystem,
   type SyscallError,
 } from '@votingworks/fs';
-import { swap } from './swap_step.js';
-import type { BackupProgressEvent } from '../progress.js';
+import { swap } from './swap_step.ts';
+import type { BackupProgressEvent } from '../progress.ts';
 
 vi.mock(import('@votingworks/fs'), async () => {
-  const { mockFs } = await import('../../../test/mock_fs.js');
+  const { mockFs } = await import('../../../test/mock_fs.ts');
   const fs = await mockFs();
   return { ...fs, exchangePaths: vi.fn(fs.exchangePaths) };
 });

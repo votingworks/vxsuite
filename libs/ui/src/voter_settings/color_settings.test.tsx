@@ -2,9 +2,9 @@ import { expect, test } from 'vitest';
 import type { UiTheme } from '@votingworks/types';
 import { ThemeConsumer } from 'styled-components';
 import { userEvent } from '@testing-library/user-event';
-import { render, screen } from '../../test/react_testing_library.js';
-import { ColorSettings } from './color_settings.js';
-import { H1 } from '../typography.js';
+import { render, screen } from '../../test/react_testing_library.tsx';
+import { ColorSettings } from './color_settings.tsx';
+import { H1 } from '../typography.tsx';
 
 test('renders with default color options', () => {
   render(<ColorSettings />, {

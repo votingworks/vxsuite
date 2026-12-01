@@ -1,7 +1,7 @@
 import { sleep, type EnumValues } from '@votingworks/basics';
 import { LogEventId, type Logger } from '@votingworks/logging';
-import { execFile } from '../exec.js';
-import type { NODE_ENV } from '../globals.js';
+import { execFile } from '../exec.ts';
+import type { NODE_ENV } from '../globals.ts';
 
 const PULSE_AUDIO_SINK_ID_BUILTIN_SOUND_CARD = '0';
 

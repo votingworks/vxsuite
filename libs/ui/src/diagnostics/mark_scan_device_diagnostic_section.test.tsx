@@ -1,11 +1,11 @@
 import { describe, test } from 'vitest';
-import { expectTextWithIcon } from '../../test/expect_text_with_icon.js';
-import { render, screen } from '../../test/react_testing_library.js';
+import { expectTextWithIcon } from '../../test/expect_text_with_icon.ts';
+import { render, screen } from '../../test/react_testing_library.tsx';
 import {
   MarkScanDeviceDiagnosticSection,
   type MarkScanDeviceDiagnosticSectionProps,
-} from './mark_scan_device_diagnostic_section.js';
-import { DiagnosticSectionTitle } from './types.js';
+} from './mark_scan_device_diagnostic_section.tsx';
+import { DiagnosticSectionTitle } from './types.ts';
 
 function renderComponent(
   props: Partial<MarkScanDeviceDiagnosticSectionProps> = {}

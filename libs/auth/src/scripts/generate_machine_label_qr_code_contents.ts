@@ -7,9 +7,9 @@ import {
   extractPublicKeyFromCert,
   signMessage,
   verifySignature,
-} from '../cryptography.js';
-import type { FileKey } from '../keys.js';
-import { constructPrefixedMessage } from '../signatures.js';
+} from '../cryptography.ts';
+import type { FileKey } from '../keys.ts';
+import { constructPrefixedMessage } from '../signatures.ts';
 
 interface CommandLineArgs {
   privateKeyPath: string;

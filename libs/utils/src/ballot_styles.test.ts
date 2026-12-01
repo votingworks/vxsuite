@@ -23,7 +23,7 @@ import {
   getRelatedBallotStyle,
   determinePartyId,
   ballotStyleHasPrecinctOrSplit,
-} from './ballot_styles.js';
+} from './ballot_styles.ts';
 
 const electionGeneral = readElectionGeneral();
 

@@ -1,1 +1,1 @@
-export * from './bmd_ballot_fixtures.js';
+export * from './bmd_ballot_fixtures.tsx';

@@ -16,17 +16,17 @@ import {
   mockLoggedOut,
   setupUnconfiguredPollbooksOnNetwork,
   withManyApps,
-} from '../test/app.js';
+} from '../test/app.ts';
 import {
   parseValidStreetsFromCsvString,
   parseVotersFromCsvString,
-} from './pollbook_package.js';
-import { PollbookConnectionStatus } from './types.js';
+} from './pollbook_package.ts';
+import { PollbookConnectionStatus } from './types.ts';
 import {
   NETWORK_POLLING_INTERVAL,
   UNCONFIGURE_LOCKOUT_TIMEOUT,
-} from './globals.js';
-import { mockPollbookPackageZip } from '../test/pollbook_package.js';
+} from './globals.ts';
+import { mockPollbookPackageZip } from '../test/pollbook_package.ts';
 
 let mockNodeEnv: 'production' | 'test' = 'test';
 const singlePrecinctElectionDefinition =
@@ -42,8 +42,8 @@ const testStreets = parseValidStreetsFromCsvString(
 );
 
 vi.mock(
-  './globals.js',
-  async (importActual): Promise<typeof import('./globals.js')> => ({
+  './globals.ts',
+  async (importActual): Promise<typeof import('./globals.ts')> => ({
     ...(await importActual()),
     get NODE_ENV(): 'production' | 'test' {
       return mockNodeEnv;

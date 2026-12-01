@@ -4,8 +4,8 @@ import {
   runBlankPaperDiagnosticFromImage,
 } from '@votingworks/ballot-interpreter';
 import { mapSheet } from '@votingworks/types';
-import type { BatchScanner, ScannedSheetInfo } from './batch_scanner.js';
-import type { Store } from './store.js';
+import type { BatchScanner, ScannedSheetInfo } from './batch_scanner.ts';
+import type { Store } from './store.ts';
 
 export type ScanDiagnosticOutcome = 'no-paper' | 'pass' | 'fail';
 

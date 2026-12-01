@@ -1,5 +1,5 @@
 import { type Mocked, vi } from 'vitest';
-import type { MinimalWebUsbDevice } from '../src/driver/minimal_web_usb_device.js';
+import type { MinimalWebUsbDevice } from '../src/driver/minimal_web_usb_device.ts';
 
 export function mockMinimalWebUsbDevice(): Mocked<MinimalWebUsbDevice> {
   return {

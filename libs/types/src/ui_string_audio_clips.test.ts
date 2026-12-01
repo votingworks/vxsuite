@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest';
 import { err, ok } from '@votingworks/basics';
-import { safeParseJson } from './generic.js';
-import { UiStringAudioClipSchema } from './ui_string_audio_clips.js';
+import { safeParseJson } from './generic.ts';
+import { UiStringAudioClipSchema } from './ui_string_audio_clips.ts';
 
 test('valid structure', () => {
   const result = safeParseJson(

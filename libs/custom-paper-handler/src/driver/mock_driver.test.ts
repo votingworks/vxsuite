@@ -1,15 +1,15 @@
 import { beforeEach, describe, expect, test, vi } from 'vitest';
 import { createImageData, toGrayScale } from '@votingworks/image-utils';
 
-import type { PaperHandlerStatus } from './coders.js';
+import type { PaperHandlerStatus } from './coders.ts';
 import {
   MockPaperHandlerDriver,
   type MockPaperHandlerStatus,
   isMockPaperHandler,
-} from './mock_driver.js';
-import * as statusHelpers from './scanner_status.js';
-import type { MinimalWebUsbDevice } from './minimal_web_usb_device.js';
-import { PaperHandlerDriver } from './driver.js';
+} from './mock_driver.ts';
+import * as statusHelpers from './scanner_status.ts';
+import type { MinimalWebUsbDevice } from './minimal_web_usb_device.ts';
+import { PaperHandlerDriver } from './driver.ts';
 
 function expectMockStatus(params: {
   mockDriver: MockPaperHandlerDriver;

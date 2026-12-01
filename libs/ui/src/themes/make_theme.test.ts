@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest';
 import type { ColorMode, ColorString, SizeMode } from '@votingworks/types';
 
-import { DesktopPalette, TouchscreenPalette, makeTheme } from './make_theme.js';
+import { DesktopPalette, TouchscreenPalette, makeTheme } from './make_theme.ts';
 
 test('defaults', () => {
   const theme = makeTheme({});

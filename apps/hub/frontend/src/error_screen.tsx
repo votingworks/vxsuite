@@ -7,7 +7,7 @@ import {
 } from '@votingworks/ui';
 import { throwIllegalValue } from '@votingworks/basics';
 import { Row, Column } from '@votingworks/election-definition-ui';
-import { isAuthError } from './api.js';
+import { isAuthError } from './api.ts';
 
 export function ErrorScreen({ error }: { error: unknown }): JSX.Element | null {
   let errorMessage = 'Something went wrong';

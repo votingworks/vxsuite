@@ -9,17 +9,17 @@ import {
 } from '@votingworks/utils';
 import { DateTime } from 'luxon';
 import { ThemeProvider } from 'styled-components';
-import { styled } from '../styled.js';
+import { styled } from '../styled.ts';
 import {
   ContestHeading,
   ContestSection,
   WriteInGrid,
   WriteInImage,
   WriteInTextBox,
-} from './write_in_report_styles.js';
-import { LogoMark } from '../logo_mark.js';
-import { Font } from '../typography.js';
-import { PrintedReport, printedReportThemeFn } from './layout.js';
+} from './write_in_report_styles.ts';
+import { LogoMark } from '../logo_mark.tsx';
+import { Font } from '../typography.tsx';
+import { PrintedReport, printedReportThemeFn } from './layout.tsx';
 import {
   LabeledValue,
   ReportElectionInfo,
@@ -28,8 +28,8 @@ import {
   ReportSubtitle,
   ReportTitle,
   TestModeReportBanner,
-} from './report_header.js';
-import { precinctScannerLocationName } from './precinct_scanner_report_header.js';
+} from './report_header.tsx';
+import { precinctScannerLocationName } from './precinct_scanner_report_header.tsx';
 
 export interface WriteInEntry {
   type: 'image' | 'text';

@@ -25,8 +25,8 @@ import type {
   CentralScannerStore,
   PrecinctScannerStore,
   ScannerStoreBase,
-} from '../src/cast_vote_records/export.js';
-import type { ElectionRecord } from '../src/election_package/store.js';
+} from '../src/cast_vote_records/export.ts';
+import type { ElectionRecord } from '../src/election_package/store.ts';
 
 class MockScannerStoreBase implements ScannerStoreBase {
   private batches: BatchInfo[];

@@ -16,44 +16,44 @@ import {
 import type { ManualResultsVotingMethod } from '@votingworks/admin-backend';
 import { assert } from '@votingworks/basics';
 import { ElectionDefinitionContextProvider } from '@votingworks/election-definition-ui';
-import { AppContext } from '../contexts/app_context.js';
-import { routerPaths } from '../router_paths.js';
-import { ElectionScreen } from '../screens/election_screen.js';
-import { UnconfiguredScreen } from '../screens/unconfigured_screen.js';
-import { TallyScreen } from '../screens/tally/tally_screen.js';
-import { TallyWriteInReportScreen } from '../screens/reporting/write_in_adjudication_report_screen.js';
-import { WriteInImageReportScreen } from '../screens/reporting/write_in_image_report_screen.js';
-import { VoterTurnoutReportScreen } from '../screens/reporting/voter_turnout_report_screen.js';
-import { SendTallyReportsScreen } from '../screens/reporting/send_tally_reports_screen.js';
-import { ManualTalliesFormScreen } from '../screens/tally/manual_tallies_form_screen.js';
-import { SmartCardsScreen } from '../screens/smart_cards_screen.js';
-import { MachineLockedScreen } from '../screens/machine_locked_screen.js';
-import { SettingsScreen } from '../screens/settings_screen.js';
-import { ReportsScreen } from '../screens/reporting/reports_screen.js';
+import { AppContext } from '../contexts/app_context.ts';
+import { routerPaths } from '../router_paths.ts';
+import { ElectionScreen } from '../screens/election_screen.tsx';
+import { UnconfiguredScreen } from '../screens/unconfigured_screen.tsx';
+import { TallyScreen } from '../screens/tally/tally_screen.tsx';
+import { TallyWriteInReportScreen } from '../screens/reporting/write_in_adjudication_report_screen.tsx';
+import { WriteInImageReportScreen } from '../screens/reporting/write_in_image_report_screen.tsx';
+import { VoterTurnoutReportScreen } from '../screens/reporting/voter_turnout_report_screen.tsx';
+import { SendTallyReportsScreen } from '../screens/reporting/send_tally_reports_screen.tsx';
+import { ManualTalliesFormScreen } from '../screens/tally/manual_tallies_form_screen.tsx';
+import { SmartCardsScreen } from '../screens/smart_cards_screen.tsx';
+import { MachineLockedScreen } from '../screens/machine_locked_screen.tsx';
+import { SettingsScreen } from '../screens/settings_screen.tsx';
+import { ReportsScreen } from '../screens/reporting/reports_screen.tsx';
 import {
   checkPin,
   electionDefinitionApi,
   logOut,
   unconfigure,
   useApiClient,
-} from '../api.js';
-import { TallyReportBuilder } from '../screens/reporting/tally_report_builder.js';
-import { BallotCountReportBuilder } from '../screens/reporting/ballot_count_report_builder.js';
-import { AllPrecinctsTallyReportScreen } from '../screens/reporting/all_precincts_tally_report_screen.js';
-import { SinglePrecinctTallyReportScreen } from '../screens/reporting/single_precinct_tally_report_screen.js';
-import { PrecinctBallotCountReport } from '../screens/reporting/precinct_ballot_count_report_screen.js';
-import { VotingMethodBallotCountReport } from '../screens/reporting/voting_method_ballot_count_report_screen.js';
-import { FullElectionTallyReportScreen } from '../screens/reporting/full_election_tally_report_screen.js';
-import { DiagnosticsScreen } from '../screens/diagnostics_screen.js';
-import { AdjudicationStartScreen } from '../screens/adjudication_start_screen.js';
-import { BallotAdjudicationScreenWrapper as BallotAdjudicationScreen } from '../screens/ballot_adjudication_screen.js';
-import { WriteInCandidatesScreen } from '../screens/write_in_candidates_screen.js';
-import { ElectionDefinitionScreen } from '../election_definition/election_definition_screen.js';
-import { ElectionPackageRenderingRefresher } from '../election_definition/election_package_rendering_refresher.js';
-import { FinalizeScreen } from '../election_definition/finalize_screen.js';
-import { ProofBallotsScreen } from '../election_definition/proof_ballots_screen.js';
-import { reportUnexpectedError } from '../logger.js';
-import { CvrDataRefresher } from './cvr_data_refresher.js';
+} from '../api.ts';
+import { TallyReportBuilder } from '../screens/reporting/tally_report_builder.tsx';
+import { BallotCountReportBuilder } from '../screens/reporting/ballot_count_report_builder.tsx';
+import { AllPrecinctsTallyReportScreen } from '../screens/reporting/all_precincts_tally_report_screen.tsx';
+import { SinglePrecinctTallyReportScreen } from '../screens/reporting/single_precinct_tally_report_screen.tsx';
+import { PrecinctBallotCountReport } from '../screens/reporting/precinct_ballot_count_report_screen.tsx';
+import { VotingMethodBallotCountReport } from '../screens/reporting/voting_method_ballot_count_report_screen.tsx';
+import { FullElectionTallyReportScreen } from '../screens/reporting/full_election_tally_report_screen.tsx';
+import { DiagnosticsScreen } from '../screens/diagnostics_screen.tsx';
+import { AdjudicationStartScreen } from '../screens/adjudication_start_screen.tsx';
+import { BallotAdjudicationScreenWrapper as BallotAdjudicationScreen } from '../screens/ballot_adjudication_screen.tsx';
+import { WriteInCandidatesScreen } from '../screens/write_in_candidates_screen.tsx';
+import { ElectionDefinitionScreen } from '../election_definition/election_definition_screen.tsx';
+import { ElectionPackageRenderingRefresher } from '../election_definition/election_package_rendering_refresher.tsx';
+import { FinalizeScreen } from '../election_definition/finalize_screen.tsx';
+import { ProofBallotsScreen } from '../election_definition/proof_ballots_screen.tsx';
+import { reportUnexpectedError } from '../logger.ts';
+import { CvrDataRefresher } from './cvr_data_refresher.tsx';
 
 export function AppRoutes(): JSX.Element | null {
   const {

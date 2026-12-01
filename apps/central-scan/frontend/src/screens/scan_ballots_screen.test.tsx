@@ -2,14 +2,14 @@ import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { userEvent } from '@testing-library/user-event';
 import { deferred } from '@votingworks/basics';
 import type { BatchPauseReason } from '@votingworks/central-scan-backend';
-import { screen, within } from '../../test/react_testing_library.js';
+import { screen, within } from '../../test/react_testing_library.tsx';
 import {
   ScanBallotsScreen,
   type ScanBallotsScreenProps,
-} from './scan_ballots_screen.js';
-import { renderInAppContext } from '../../test/render_in_app_context.js';
-import { type ApiMock, createApiMock } from '../../test/api.js';
-import { mockBatch, mockStatus } from '../../test/fixtures.js';
+} from './scan_ballots_screen.tsx';
+import { renderInAppContext } from '../../test/render_in_app_context.tsx';
+import { type ApiMock, createApiMock } from '../../test/api.tsx';
+import { mockBatch, mockStatus } from '../../test/fixtures.ts';
 
 let apiMock: ApiMock;
 

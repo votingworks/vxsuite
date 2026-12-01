@@ -1,6 +1,6 @@
 import { Card, H3, Icons } from '@votingworks/ui';
 import styled from 'styled-components';
-import { routerPaths } from '../../router_paths.js';
+import { routerPaths } from '../../router_paths.ts';
 
 export const ExportActions = styled.div`
   display: flex;

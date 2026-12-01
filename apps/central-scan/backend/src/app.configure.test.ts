@@ -13,8 +13,8 @@ import {
   BooleanEnvironmentVariableName as Feature,
 } from '@votingworks/utils';
 import { toSplitFileElection } from '@votingworks/test-utils';
-import { mockElectionManagerAuth } from '../test/helpers/auth.js';
-import { testWithApp, type TestAppContext } from '../test/helpers/setup_app.js';
+import { mockElectionManagerAuth } from '../test/helpers/auth.ts';
+import { testWithApp, type TestAppContext } from '../test/helpers/setup_app.ts';
 
 const mockFeatures = getFeatureFlagMock();
 vi.mock(import('@votingworks/utils'), async (importActual) => ({

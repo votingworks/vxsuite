@@ -8,8 +8,8 @@ import {
   rotateCandidatesByStatute,
   rotateCandidatesByPrecinct,
   getCandidateOrderingSetsForNhBallot,
-} from './nh_ballot_template.js';
-import type { RotationParams } from '../types.js';
+} from './nh_ballot_template.tsx';
+import type { RotationParams } from '../types.ts';
 
 const electionGeneral = readElectionGeneral();
 const electionFamousNames = electionFamousNames2021Fixtures.readElection();

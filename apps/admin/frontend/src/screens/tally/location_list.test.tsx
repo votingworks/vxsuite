@@ -4,10 +4,10 @@ import type { PollingPlace } from '@votingworks/types';
 import type { CastVoteRecordFileRecord } from '@votingworks/admin-backend';
 import { userEvent } from '@testing-library/user-event';
 
-import { render, screen } from '../../../test/react_testing_library.js';
-import { LocationList } from './location_list.js';
-import type { LocationCvrs } from './cvrs_state.js';
-import type { LocationCvrImport } from './location_cvrs_panel.js';
+import { render, screen } from '../../../test/react_testing_library.tsx';
+import { LocationList } from './location_list.tsx';
+import type { LocationCvrs } from './cvrs_state.ts';
+import type { LocationCvrImport } from './location_cvrs_panel.tsx';
 
 const place1 = mockPlace({ id: 'place1', name: 'Place 1', type: 'absentee' });
 const place2 = mockPlace({ id: 'place2', name: 'Place 2', type: 'absentee' });

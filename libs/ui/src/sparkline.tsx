@@ -1,5 +1,5 @@
 // @coverage-defer-file
-import { styled } from './styled.js';
+import { styled } from './styled.ts';
 
 const SparklineContainer = styled.div`
   display: inline-block;

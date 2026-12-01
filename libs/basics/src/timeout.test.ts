@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
-import { deferred } from './deferred.js';
-import { timeout } from './timeout.js';
+import { deferred } from './deferred.ts';
+import { timeout } from './timeout.ts';
 
 beforeEach(() => {
   vi.useFakeTimers();

@@ -1,11 +1,11 @@
 import { type Result, err, ok, resultBlock } from '@votingworks/basics';
 import type { Buffer } from 'node:buffer';
-import { BaseCoder } from './base_coder.js';
+import { BaseCoder } from './base_coder.ts';
 import {
   BITS_PER_BYTE,
   bufferContainsBitOffset,
   toByteOffset,
-} from './bits.js';
+} from './bits.ts';
 import type {
   BitLength,
   BitOffset,
@@ -13,7 +13,7 @@ import type {
   CoderError,
   DecodeResult,
   EncodeResult,
-} from './types.js';
+} from './types.ts';
 
 /**
  * Coder for a uint1, aka a boolean.

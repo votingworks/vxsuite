@@ -7,7 +7,7 @@ import type {
 import {
   maybeGetStreetInfoForAddressChange,
   maybeGetStreetInfoForVoterRegistration,
-} from './street_helpers.js';
+} from './street_helpers.ts';
 
 const mockStreetInfo: ValidStreetInfo[] = [
   {

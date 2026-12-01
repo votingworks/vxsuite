@@ -5,11 +5,11 @@ import {
   type VxAdminCustomCertFields,
 } from '@votingworks/auth';
 import type { Result } from '@votingworks/basics';
-import type { BackupManifest } from './backup_manifest.js';
+import type { BackupManifest } from './backup_manifest.ts';
 import {
   BackupManifestFile,
   type ReadManifestError,
-} from './backup_manifest_file.js';
+} from './backup_manifest_file.ts';
 
 /**
  * A backup whose manifest has been authenticated, and the only way to read one.

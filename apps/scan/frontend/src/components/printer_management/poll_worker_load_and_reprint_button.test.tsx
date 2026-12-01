@@ -4,16 +4,16 @@ import {
   type ApiMock,
   createApiMock,
   provideApi,
-} from '../../../test/helpers/mock_api_client.js';
+} from '../../../test/helpers/mock_api_client.tsx';
 import {
   render,
   screen,
   waitFor,
-} from '../../../test/react_testing_library.js';
+} from '../../../test/react_testing_library.tsx';
 import {
   PollWorkerLoadAndReprintButton,
   type PollWorkerLoadAndReprintButtonProps,
-} from './poll_worker_load_and_reprint_button.js';
+} from './poll_worker_load_and_reprint_button.tsx';
 
 let apiMock: ApiMock;
 

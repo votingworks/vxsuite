@@ -4,7 +4,7 @@ import {
   formatFullDateTimeZone,
   formatTimeZoneName,
   getDaysInMonth,
-} from './date.js';
+} from './date.ts';
 
 test('formatTimeZoneName', () => {
   expect(

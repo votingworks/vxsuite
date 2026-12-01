@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { asyncDisposable, disposable } from './disposable.js';
+import { asyncDisposable, disposable } from './disposable.ts';
 
 test('disposable', () => {
   let disposed = false;

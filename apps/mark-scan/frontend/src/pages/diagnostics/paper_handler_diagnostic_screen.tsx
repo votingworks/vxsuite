@@ -4,8 +4,8 @@ import React from 'react';
 import {
   CancelButtonContainer,
   StepContainer,
-} from './diagnostic_screen_components.js';
-import { getStateMachineState } from '../../api.js';
+} from './diagnostic_screen_components.tsx';
+import { getStateMachineState } from '../../api.ts';
 
 export interface PaperHandlerDiagnosticProps {
   onClose: () => void;

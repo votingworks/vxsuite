@@ -1,5 +1,5 @@
 import React from 'react';
-import { useAudioContext } from '../ui_strings/audio_context.js';
+import { useAudioContext } from '../ui_strings/audio_context.tsx';
 
 /**
  * Silences screen reader audio while {@link shouldMute} is true, without

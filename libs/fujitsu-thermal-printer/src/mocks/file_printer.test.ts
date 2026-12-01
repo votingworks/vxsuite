@@ -8,8 +8,8 @@ import {
   MOCK_PRINTER_OUTPUT_DIR,
   MockFileFujitsuPrinter,
   getMockFileFujitsuPrinterHandler,
-} from './file_printer.js';
-import type { PrinterStatus } from '../types.js';
+} from './file_printer.ts';
+import type { PrinterStatus } from '../types.ts';
 
 beforeEach(() => {
   getMockFileFujitsuPrinterHandler().cleanup();

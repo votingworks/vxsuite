@@ -1,5 +1,5 @@
 import { expect, test, vi } from 'vitest';
-import { getCurrentTime } from './get_current_time.js';
+import { getCurrentTime } from './get_current_time.ts';
 
 test('getCurrentTime', () => {
   vi.useFakeTimers({

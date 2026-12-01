@@ -30,7 +30,7 @@ import {
 import { detectDevices, startCpuMetricsLogging } from '@votingworks/backend';
 import { useDevDockRouter } from '@votingworks/dev-dock-backend';
 import { assert, assertDefined, throwIllegalValue } from '@votingworks/basics';
-import { PEER_PORT, PORT } from './globals.js';
+import { PEER_PORT, PORT } from './globals.ts';
 import {
   createWorkspace,
   createClientWorkspace,
@@ -38,22 +38,22 @@ import {
   clearRestoreState,
   getRestoreState,
   resolveWorkspacePath,
-} from './util/workspace.js';
-import { buildApp } from './app.js';
-import { failInterruptedElectionPackageBuilds } from './election_definition/election_package.js';
-import { buildClientApp } from './client_app.js';
-import { buildPeerApp } from './peer_app.js';
-import { buildRestoreApp, RESTORE_MODE_STORE } from './restore_app.js';
-import { getMachineConfig } from './machine_config.js';
-import { isMultiStationAdjudicationEnabled } from './multi_station_config.js';
-import { startHostNetworking, startClientNetworking } from './networking.js';
-import { rootDebug } from './util/debug.js';
-import { getUserRole } from './util/auth.js';
-import type { AppMode } from './types.js';
+} from './util/workspace.ts';
+import { buildApp } from './app.ts';
+import { failInterruptedElectionPackageBuilds } from './election_definition/election_package.ts';
+import { buildClientApp } from './client_app.ts';
+import { buildPeerApp } from './peer_app.ts';
+import { buildRestoreApp, RESTORE_MODE_STORE } from './restore_app.ts';
+import { getMachineConfig } from './machine_config.ts';
+import { isMultiStationAdjudicationEnabled } from './multi_station_config.ts';
+import { startHostNetworking, startClientNetworking } from './networking.ts';
+import { rootDebug } from './util/debug.ts';
+import { getUserRole } from './util/auth.ts';
+import type { AppMode } from './types.ts';
 import {
   FileBackedMachineModeController,
   type MachineModeController,
-} from './machine_mode.js';
+} from './machine_mode.ts';
 
 const debug = rootDebug.extend('server');
 

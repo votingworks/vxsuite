@@ -13,22 +13,22 @@ import {
   jurisdiction2,
   provideApi,
   user,
-} from '../test/api_helpers.js';
+} from '../test/api_helpers.tsx';
 import {
   blankElectionRecord,
   electionListing,
   generalElectionRecord,
   primaryElectionRecord,
-} from '../test/fixtures.js';
+} from '../test/fixtures.ts';
 import {
   render,
   screen,
   waitFor,
   within,
-} from '../test/react_testing_library.js';
-import { withRoute } from '../test/routing_helpers.js';
-import { ElectionsScreen } from './elections_screen.js';
-import { routes } from './routes.js';
+} from '../test/react_testing_library.ts';
+import { withRoute } from '../test/routing_helpers.tsx';
+import { ElectionsScreen } from './elections_screen.tsx';
+import { routes } from './routes.ts';
 
 // Pin all IDs to a known value for deterministic tests.
 const ID = 'ID';
@@ -42,7 +42,7 @@ const TEST_ID_CLONE_ELECTION_BUTTON = 'CloneElectionButton';
 function getCloneButtonText(election: ElectionListing) {
   return `[clone button] ${election.electionId}`;
 }
-vi.mock(import('./clone_election_button.js'), async (importActual) => ({
+vi.mock(import('./clone_election_button.tsx'), async (importActual) => ({
   ...(await importActual()),
   CloneElectionButton: (props) => (
     <div data-testid={TEST_ID_CLONE_ELECTION_BUTTON}>

@@ -22,7 +22,7 @@ import {
   ApiClientContext,
   createQueryClient,
   electionDefinitionApi,
-} from '../src/api.js';
+} from '../src/api.ts';
 
 export type MockApiClient = MockClient<Api>;
 

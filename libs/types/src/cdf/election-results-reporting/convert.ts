@@ -1,21 +1,21 @@
 import { assertDefined, find, err, ok, type Result } from '@votingworks/basics';
-import type { Candidate, CandidateId } from '../../election.js';
-import type * as ResultsReporting from './index.js';
-import type * as VxTabulation from '../../tabulation.js';
+import type { Candidate, CandidateId } from '../../election.ts';
+import type * as ResultsReporting from './index.ts';
+import type * as VxTabulation from '../../tabulation.ts';
 import {
   type BallotMeasureContest,
   type CandidateContest,
   CountItemType,
   type PartyContest,
   type RetentionContest,
-} from './index.js';
+} from './index.ts';
 import {
   isBallotMeasureContest,
   isCandidateContest,
   isRetentionContest,
-} from './types.js';
-import { TEMPORARY_WRITE_IN_ID_PREFIX } from '../../admin/index.js';
-import { CDF_ERR_VX_ID_PREFIX } from './constants.js';
+} from './types.ts';
+import { TEMPORARY_WRITE_IN_ID_PREFIX } from '../../admin/index.ts';
+import { CDF_ERR_VX_ID_PREFIX } from './constants.ts';
 
 type CandidateNameRecord = Record<CandidateId, Candidate['name']>;
 

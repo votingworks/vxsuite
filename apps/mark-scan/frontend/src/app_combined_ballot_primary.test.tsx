@@ -4,13 +4,13 @@ import { userEvent } from '@testing-library/user-event';
 import type { BallotStyleId, CandidateContest } from '@votingworks/types';
 import { find } from '@votingworks/basics';
 import { hasTextAcrossElements } from '@votingworks/test-utils';
-import { render, screen } from '../test/react_testing_library.js';
+import { render, screen } from '../test/react_testing_library.tsx';
 
-import { App } from './app.js';
+import { App } from './app.tsx';
 import {
   type ApiMock,
   createApiMock,
-} from '../test/helpers/mock_api_client.js';
+} from '../test/helpers/mock_api_client.tsx';
 
 vi.setConfig({ testTimeout: 30_000 });
 

@@ -1,7 +1,7 @@
 import type { Meta } from '@storybook/react-vite' with {
   'resolution-mode': 'import',
 };
-import { InvalidCardScreen, type Props } from './invalid_card_screen.js';
+import { InvalidCardScreen, type Props } from './invalid_card_screen.tsx';
 
 const args: Props = {
   reasonAndContext: {

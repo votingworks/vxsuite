@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import { type BallotPrintCount, LanguageCode } from '@votingworks/types';
-import { sortBallotPrintCounts } from './sort.js';
+import { sortBallotPrintCounts } from './sort.ts';
 
 let ballotStyleCounter = 0;
 

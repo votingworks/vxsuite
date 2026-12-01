@@ -1,5 +1,5 @@
-import { Uint8Size } from './types.js';
-import { sizeof } from './utils.js';
+import { Uint8Size } from './types.ts';
+import { sizeof } from './utils.ts';
 
 /**
  * Encoding to be used for encoding and decoding text.

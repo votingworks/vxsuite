@@ -4,10 +4,10 @@ import {
   getFeatureFlagMock,
   isFeatureFlagEnabled,
 } from '@votingworks/utils';
-import { useHeadphonesPluggedIn } from './use_headphones_plugged_in.js';
-import { AUDIO_INFO_POLLING_INTERVAL_MS } from '../system_call_api.js';
-import { newTestContext } from '../../test/test_context.js';
-import { act, waitFor } from '../../test/react_testing_library.js';
+import { useHeadphonesPluggedIn } from './use_headphones_plugged_in.ts';
+import { AUDIO_INFO_POLLING_INTERVAL_MS } from '../system_call_api.tsx';
+import { newTestContext } from '../../test/test_context.tsx';
+import { act, waitFor } from '../../test/react_testing_library.tsx';
 
 vi.mock(import('@votingworks/utils'), async (importActual) => ({
   ...(await importActual()),

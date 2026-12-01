@@ -11,8 +11,8 @@ import {
   buildTestEnvironment,
   configureMachine,
   mockSystemAdministratorAuth,
-} from '../test/app.js';
-import { getRestoreState } from './util/workspace.js';
+} from '../test/app.ts';
+import { getRestoreState } from './util/workspace.ts';
 
 vi.setConfig({ testTimeout: 30_000 });
 

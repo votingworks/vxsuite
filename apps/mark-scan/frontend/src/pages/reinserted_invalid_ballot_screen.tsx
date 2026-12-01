@@ -3,11 +3,11 @@ import type React from 'react';
 import { assertDefined } from '@votingworks/basics';
 import type { PageInterpretationType } from '@votingworks/types';
 
-import * as api from '../api.js';
-import { ReinsertedNonBallotScreen } from './reinserted_non_ballot_screen.js';
-import { ReinsertedWrongElectionBallotScreen } from './reinserted_wrong_election_ballot_screen.js';
-import { ReinsertedWrongTestModeBallotScreen } from './reinserted_wrong_test_mode_ballot_screen.js';
-import { ReinsertedWrongPrecinctBallotScreen } from './reinserted_wrong_precinct_ballot_screen.js';
+import * as api from '../api.ts';
+import { ReinsertedNonBallotScreen } from './reinserted_non_ballot_screen.tsx';
+import { ReinsertedWrongElectionBallotScreen } from './reinserted_wrong_election_ballot_screen.tsx';
+import { ReinsertedWrongTestModeBallotScreen } from './reinserted_wrong_test_mode_ballot_screen.tsx';
+import { ReinsertedWrongPrecinctBallotScreen } from './reinserted_wrong_precinct_ballot_screen.tsx';
 
 const SCREENS: Readonly<
   Record<PageInterpretationType, JSX.Element | undefined>

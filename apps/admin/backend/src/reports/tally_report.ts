@@ -8,13 +8,13 @@ import { LogEventId, type Logger } from '@votingworks/logging';
 import { type Printer, renderToPdf } from '@votingworks/printing';
 import type { UsbDrive } from '@votingworks/usb-drive';
 import { join } from 'node:path';
-import { generateTitleForReport } from './titles.js';
-import type { Store } from '../store.js';
-import { getCurrentTime } from '../util/get_current_time.js';
-import { type TallyReportWarning, getTallyReportWarning } from './warnings.js';
-import type { ExportDataResult } from '../types.js';
-import { generateReportsDirectoryPath } from '../util/filenames.js';
-import { buildExporter } from '../util/exporter.js';
+import { generateTitleForReport } from './titles.ts';
+import type { Store } from '../store.ts';
+import { getCurrentTime } from '../util/get_current_time.ts';
+import { type TallyReportWarning, getTallyReportWarning } from './warnings.ts';
+import type { ExportDataResult } from '../types.ts';
+import { generateReportsDirectoryPath } from '../util/filenames.ts';
+import { buildExporter } from '../util/exporter.ts';
 
 /**
  * Parameters that define a tally report.

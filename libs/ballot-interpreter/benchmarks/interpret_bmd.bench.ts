@@ -13,12 +13,12 @@ import {
   type ElectionPackageIncluding,
   ElectionPackageStore,
 } from '@votingworks/backend';
-import { interpretSheet } from '../src/index.js';
+import { interpretSheet } from '../src/index.ts';
 import {
   makeInterpreterDb,
   pdfToPageImages,
-} from '../test/helpers/interpretation.js';
-import { benchmarkRegressionTest } from './benchmarking.js';
+} from '../test/helpers/interpretation.ts';
+import { benchmarkRegressionTest } from './benchmarking.ts';
 
 const { electionDefinition, precinctId } = vxFamousNamesFixtures;
 let dbPath: string;

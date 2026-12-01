@@ -1,19 +1,19 @@
 import type { Logger } from '@votingworks/logging';
 
-import type { NODE_ENV } from '../../globals.js';
+import type { NODE_ENV } from '../../globals.ts';
 import {
   AUDIO_DEVICE_DEFAULT_SINK,
   AudioCardProfile,
   getAudioCardName,
   setAudioCardProfile,
   setAudioVolume,
-} from '../../system_call/index.js';
+} from '../../system_call/index.ts';
 import {
   DEFAULT_HEADPHONE_VOLUME_PCT,
   DEFAULT_SPEAKER_VOLUME_PCT,
   MAX_AUDIO_DETECTION_RETRIES,
   MIN_AUDIO_DETECTION_RETRY_DELAY_MS,
-} from '../config.js';
+} from '../config.ts';
 
 /**
  * Control interface for the builtin audio card on VxComputer boards

@@ -16,7 +16,7 @@ import {
 } from '@testing-library/react';
 import type { ColorMode, ScreenType, SizeMode } from '@votingworks/types';
 import type { OnTestFinishedHandler } from 'vitest';
-import { AppBase } from '../app_base.js';
+import { AppBase } from '../app_base.tsx';
 
 /**
  * React Testing Library render options with additional VX-specific parameters.

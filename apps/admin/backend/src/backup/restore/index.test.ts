@@ -44,7 +44,7 @@ import {
   makeBackup,
   makeConfiguredWorkspace,
   mockDiskSpace,
-} from '../../../test/backup.js';
+} from '../../../test/backup.ts';
 import {
   ADMIN_WORKSPACE_DATABASE_NAME,
   createWorkspace,
@@ -52,19 +52,19 @@ import {
   getRestoreStatePath,
   setRestoreState,
   WORKSPACE_CONTROL_DIRECTORY_NAME,
-} from '../../util/workspace.js';
-import { createBackup } from '../create/index.js';
-import { Backup } from '../backup.js';
-import { FileBackedMachineModeController } from '../../machine_mode.js';
+} from '../../util/workspace.ts';
+import { createBackup } from '../create/index.ts';
+import { Backup } from '../backup.ts';
+import { FileBackedMachineModeController } from '../../machine_mode.ts';
 import {
   type BackupManifest,
   BACKUP_MANIFEST_VERSION,
   type BackupManifestStruct,
   BackupManifestStructSchema,
-} from '../backup_manifest.js';
-import { restoreBackup, startRestore } from './index.js';
-import { copyBackupFiles } from './copy_step.js';
-import type { RestoreProgressEvent } from '../progress.js';
+} from '../backup_manifest.ts';
+import { restoreBackup, startRestore } from './index.ts';
+import { copyBackupFiles } from './copy_step.ts';
+import type { RestoreProgressEvent } from '../progress.ts';
 
 vi.setConfig({ testTimeout: 30_000 });
 
@@ -80,10 +80,10 @@ vi.mock(
 );
 
 vi.mock(import('@votingworks/fs'), async () =>
-  (await import('../../../test/mock_fs.js')).mockFs()
+  (await import('../../../test/mock_fs.ts')).mockFs()
 );
 
-vi.mock(import('./copy_step.js'), async (importActual) => {
+vi.mock(import('./copy_step.ts'), async (importActual) => {
   const actual = await importActual();
   return { ...actual, copyBackupFiles: vi.fn(actual.copyBackupFiles) };
 });

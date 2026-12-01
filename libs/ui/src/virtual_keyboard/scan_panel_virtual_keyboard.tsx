@@ -1,18 +1,18 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { DefaultTheme, StyledComponent } from 'styled-components';
 import type { EnumValues } from '@votingworks/basics';
-import { styled } from '../styled.js';
-import { Icons } from '../icons.js';
-import { appStrings } from '../ui_strings/index.js';
-import { DELETE_KEY, SPACE_BAR_KEY } from './virtual_keyboard.js';
-import type { Key } from './common.js';
-import { ScanPanelRow } from './scan_panels/scan_panel_row.js';
-import { KeyButton } from './scan_panels/key_button.js';
+import { styled } from '../styled.ts';
+import { Icons } from '../icons.tsx';
+import { appStrings } from '../ui_strings/index.ts';
+import { DELETE_KEY, SPACE_BAR_KEY } from './virtual_keyboard.tsx';
+import type { Key } from './common.ts';
+import { ScanPanelRow } from './scan_panels/scan_panel_row.tsx';
+import { KeyButton } from './scan_panels/key_button.tsx';
 import {
   ScanPanel,
   type ScanPanelRenderOption,
-} from './scan_panels/scan_panel.js';
-import { type Button, buttonStyles, gapStyles } from '../button.js';
+} from './scan_panels/scan_panel.tsx';
+import { type Button, buttonStyles, gapStyles } from '../button.tsx';
 
 const Keyboard = styled.div`
   display: flex;

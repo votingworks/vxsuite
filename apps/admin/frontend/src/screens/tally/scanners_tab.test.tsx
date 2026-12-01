@@ -3,10 +3,10 @@ import { readElectionGeneralDefinition } from '@votingworks/fixtures';
 import { Admin } from '@votingworks/types';
 import type { MachineRecord } from '@votingworks/admin-backend';
 
-import { renderInAppContext } from '../../../test/render_in_app_context.js';
-import { ScannersTab } from './scanners_tab.js';
-import { createApiMock } from '../../../test/helpers/mock_api_client.js';
-import { screen, waitFor } from '../../../test/react_testing_library.js';
+import { renderInAppContext } from '../../../test/render_in_app_context.tsx';
+import { ScannersTab } from './scanners_tab.tsx';
+import { createApiMock } from '../../../test/helpers/mock_api_client.ts';
+import { screen, waitFor } from '../../../test/react_testing_library.tsx';
 
 const electionDefinition = readElectionGeneralDefinition();
 const { election } = electionDefinition;

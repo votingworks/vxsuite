@@ -10,7 +10,7 @@ import type { ElectionPackageConfigurationError } from '@votingworks/types';
 import {
   configureFromElectionPackageOnUsbDrive,
   getUsbDriveStatus,
-} from '../api.js';
+} from '../api.ts';
 
 interface Props {
   isElectionManagerAuth: boolean;

@@ -6,9 +6,9 @@ import {
 } from '@votingworks/fixtures';
 import { hasTextAcrossElements } from '@votingworks/test-utils';
 import { assert, find } from '@votingworks/basics';
-import { render, screen, within } from '../../test/react_testing_library.js';
+import { render, screen, within } from '../../test/react_testing_library.tsx';
 
-import { ContestResultsTable } from './contest_results_table.js';
+import { ContestResultsTable } from './contest_results_table.tsx';
 
 const election = electionTwoPartyPrimaryFixtures.readElection();
 

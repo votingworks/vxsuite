@@ -11,9 +11,9 @@ import {
   inlineBallotFonts,
   serveBallotFonts,
   servedFontDeclarations,
-} from './ballot_fonts.js';
-import { BaseStyles } from './base_styles.js';
-import { BaseStyles as NhStateBaseStyles } from './ballot_templates/nh_state_ballot_components.js';
+} from './ballot_fonts.ts';
+import { BaseStyles } from './base_styles.tsx';
+import { BaseStyles as NhStateBaseStyles } from './ballot_templates/nh_state_ballot_components.tsx';
 
 const INLINE_FONT_DECLARATIONS = [
   ROBOTO_REGULAR_FONT_DECLARATIONS,

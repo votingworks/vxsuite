@@ -10,10 +10,10 @@ import { ok } from '@votingworks/basics';
 import {
   type ApiMock,
   createApiMock,
-} from '../../../test/helpers/mock_api_client.js';
-import { screen, within } from '../../../test/react_testing_library.js';
-import { renderInAppContext } from '../../../test/render_in_app_context.js';
-import { BallotCountReportViewer } from './ballot_count_report_viewer.js';
+} from '../../../test/helpers/mock_api_client.ts';
+import { screen, within } from '../../../test/react_testing_library.tsx';
+import { renderInAppContext } from '../../../test/render_in_app_context.tsx';
+import { BallotCountReportViewer } from './ballot_count_report_viewer.tsx';
 
 let apiMock: ApiMock;
 

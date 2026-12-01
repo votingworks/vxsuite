@@ -1,6 +1,6 @@
 // @coverage-defer-file
 import { useState } from 'react';
-import { Button } from './button.js';
+import { Button } from './button.tsx';
 
 /**
  * A button that displays and increments a tap counter.

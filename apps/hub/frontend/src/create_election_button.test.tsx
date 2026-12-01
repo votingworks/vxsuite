@@ -13,16 +13,16 @@ import {
   provideApi,
   user,
   organizationUser,
-} from '../test/api_helpers.js';
-import { CreateElectionButton } from './create_election_button.js';
-import { routes } from './routes.js';
+} from '../test/api_helpers.tsx';
+import { CreateElectionButton } from './create_election_button.tsx';
+import { routes } from './routes.ts';
 import {
   screen,
   render,
   waitFor,
   within,
-} from '../test/react_testing_library.js';
-import { withRoute } from '../test/routing_helpers.js';
+} from '../test/react_testing_library.ts';
+import { withRoute } from '../test/routing_helpers.tsx';
 
 const idFactory = makeIdFactory();
 

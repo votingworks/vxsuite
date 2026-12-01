@@ -13,7 +13,7 @@ import {
   getElectionRecord,
   getMachineConfig,
   getPollingPlaceId,
-} from '../api.js';
+} from '../api.ts';
 
 const LockedImage = styled.img`
   margin-right: auto;

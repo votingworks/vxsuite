@@ -23,29 +23,29 @@ import { assertDefined, deferred, ok } from '@votingworks/basics';
 import { interpretSimplexBmdBallot } from '@votingworks/ballot-interpreter';
 import { readElection } from '@votingworks/fs';
 import type { SimulatedClock } from 'xstate/lib/SimulatedClock.js';
-import type { Api } from './app.js';
-import { PatConnectionStatusReader } from './pat-input/connection_status_reader.js';
+import type { Api } from './app.ts';
+import { PatConnectionStatusReader } from './pat-input/connection_status_reader.ts';
 import {
   configureApp,
   createApp,
   waitForStatus as waitForStatusHelper,
-} from '../test/app_helpers.js';
-import type { Workspace } from './util/workspace.js';
+} from '../test/app_helpers.ts';
+import type { Workspace } from './util/workspace.ts';
 import {
   delays,
   type PaperHandlerStateMachine,
-} from './custom-paper-handler/state_machine.js';
-import { isAccessibleControllerDaemonRunning } from './util/hardware.js';
-import { mockSystemAdminAuth } from '../test/auth_helpers.js';
+} from './custom-paper-handler/state_machine.ts';
+import { isAccessibleControllerDaemonRunning } from './util/hardware.ts';
+import { mockSystemAdminAuth } from '../test/auth_helpers.ts';
 import {
   DIAGNOSTIC_ELECTION_PATH,
   getDiagnosticMockBallotImage,
-} from './custom-paper-handler/diagnostic/index.js';
+} from './custom-paper-handler/diagnostic/index.ts';
 import {
   loadAndParkPaper,
   scanSheet,
-} from './custom-paper-handler/application_driver.js';
-import { BLANK_PAGE_MOCK } from '../test/ballot_helpers.js';
+} from './custom-paper-handler/application_driver.ts';
+import { BLANK_PAGE_MOCK } from '../test/ballot_helpers.ts';
 
 vi.setConfig({ testTimeout: 60_000, hookTimeout: 15_000 });
 
@@ -93,9 +93,9 @@ vi.mock(
   }
 );
 
-vi.mock(import('./pat-input/connection_status_reader.js'));
-vi.mock(import('./util/hardware.js'));
-vi.mock(import('./custom-paper-handler/application_driver.js'));
+vi.mock(import('./pat-input/connection_status_reader.ts'));
+vi.mock(import('./util/hardware.ts'));
+vi.mock(import('./custom-paper-handler/application_driver.ts'));
 vi.mock(import('@votingworks/ballot-interpreter'));
 
 let apiClient: grout.Client<Api>;
@@ -221,7 +221,7 @@ test('getIsAccessibleControllerInputDetected', async () => {
 });
 
 const reportPrintedTime = new Date('2021-01-01T00:00:00.000');
-vi.mock(import('./util/get_current_time.js'), async (importActual) => ({
+vi.mock(import('./util/get_current_time.ts'), async (importActual) => ({
   ...(await importActual()),
   getCurrentTime: () => reportPrintedTime.getTime(),
 }));

@@ -7,7 +7,7 @@ import {
   getPollsTransitionDestinationState,
   getPollTransitionsFromState,
   isPollsSuspensionTransition,
-} from './polls.js';
+} from './polls.ts';
 
 test('getPollsTransitionDestinationState', () => {
   expect(getPollsTransitionDestinationState('close_polls')).toEqual(

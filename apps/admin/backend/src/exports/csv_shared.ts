@@ -8,8 +8,8 @@ import {
 } from '@votingworks/types';
 import { assert, assertDefined } from '@votingworks/basics';
 import { CachedElectionLookups } from '@votingworks/utils';
-import type { ScannerBatchLookup } from '../types.js';
-import type { Store } from '../store.js';
+import type { ScannerBatchLookup } from '../types.ts';
+import type { Store } from '../store.ts';
 
 /**
  * Possible metadata attributes that can be included in the CSV, in the order

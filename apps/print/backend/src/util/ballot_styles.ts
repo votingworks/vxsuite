@@ -19,7 +19,7 @@ import {
   getBallotStyleGroupsForPrecinctOrSplit,
   getPrecinctsAndSplitsForBallotStyle,
 } from '@votingworks/utils';
-import type { BallotPrintCountRow } from '../store.js';
+import type { BallotPrintCountRow } from '../store.ts';
 
 interface FindBallotStyleArgs {
   precinctId: PrecinctId;

@@ -1,7 +1,7 @@
-import { buildApp } from './app.js';
-import type { AppContext } from './context.js';
-import { PORT } from './globals.js';
-import { QaConfig } from './qa_config.js';
+import { buildApp } from './app.ts';
+import type { AppContext } from './context.ts';
+import { PORT } from './globals.ts';
+import { QaConfig } from './qa_config.ts';
 
 /**
  * Starts the server.

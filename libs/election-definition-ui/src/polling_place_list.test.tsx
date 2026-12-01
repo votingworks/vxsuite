@@ -3,8 +3,8 @@ import { describe, expect, test, vi } from 'vitest';
 import type { PollingPlace } from '@votingworks/types';
 import { userEvent } from '@testing-library/user-event';
 
-import { render, screen } from '../test/react_testing_library.js';
-import { PollingPlaceList } from './polling_place_list.js';
+import { render, screen } from '../test/react_testing_library.ts';
+import { PollingPlaceList } from './polling_place_list.tsx';
 
 const withNoPrecincts: PollingPlace = {
   id: 'withNoPrecincts',

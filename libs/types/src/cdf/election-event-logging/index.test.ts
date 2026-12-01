@@ -2,7 +2,7 @@ import { expect, test } from 'vitest';
 import { buildSchema } from '@votingworks/cdf-schema-builder';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { mockWritable } from '../../../test/helpers/mock_writable.js';
+import { mockWritable } from '../../../test/helpers/mock_writable.ts';
 import {
   type Device,
   DeviceSchema,
@@ -17,7 +17,7 @@ import {
   EventSchema,
   type EventTypeDescription,
   HashType,
-} from './index.js';
+} from './index.ts';
 
 const event: Event = {
   '@type': 'EventLogging.Event',

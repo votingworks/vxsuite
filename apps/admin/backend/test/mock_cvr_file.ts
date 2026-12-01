@@ -10,11 +10,11 @@ import {
 import { randomUUID as uuid } from 'node:crypto';
 import { Buffer } from 'node:buffer';
 import { assertDefined } from '@votingworks/basics';
-import type { Store } from '../src/store.js';
+import type { Store } from '../src/store.ts';
 import {
   doesCvrNeedAdjudication,
   getCastVoteRecordAdjudicationFlags,
-} from '../src/util/cast_vote_records.js';
+} from '../src/util/cast_vote_records.ts';
 
 export type MockCastVoteRecordFile = Array<
   Tabulation.CastVoteRecord & {

@@ -9,12 +9,12 @@ import {
 import { type DefaultTheme, ThemeContext } from 'styled-components';
 import React from 'react';
 import { mockUseAudioControls } from '@votingworks/test-utils';
-import { useSessionSettingsManager } from './use_session_settings_manager.js';
-import { renderHook, act } from '../../test/react_testing_library.js';
+import { useSessionSettingsManager } from './use_session_settings_manager.ts';
+import { renderHook, act } from '../../test/react_testing_library.tsx';
 import {
   type ApiMock,
   createApiMock,
-} from '../../test/helpers/mock_api_client.js';
+} from '../../test/helpers/mock_api_client.tsx';
 
 let apiMock: ApiMock;
 const mockAudioControls = mockUseAudioControls(vi.fn);

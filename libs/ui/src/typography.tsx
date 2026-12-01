@@ -1,7 +1,7 @@
 import type React from 'react';
 import { css } from 'styled-components';
 import type { SizeTheme } from '@votingworks/types';
-import { styled } from './styled.js';
+import { styled } from './styled.ts';
 
 export type Align = 'left' | 'center' | 'right';
 type HeadingType = 'h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6';

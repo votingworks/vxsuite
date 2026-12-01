@@ -4,16 +4,16 @@ import type {
   BallotPageTemplate,
   ContentComponent,
   FrameComponent,
-} from '../render_common.js';
-import * as General from './nh_state_general_ballot_template.js';
-import * as Primary from './nh_state_primary_ballot_template.js';
+} from '../render_common.tsx';
+import * as General from './nh_state_general_ballot_template.tsx';
+import * as Primary from './nh_state_primary_ballot_template.tsx';
 import {
   BaseStyles,
   isFederalOfficeContest,
   type NhStateBallotProps,
   type NhStateBallotVariant,
-} from './nh_state_ballot_components.js';
-import * as defaults from './defaults.js';
+} from './nh_state_ballot_components.tsx';
+import * as defaults from './defaults.ts';
 
 const BallotPageFrame: FrameComponent<NhStateBallotProps> = (props) => {
   switch (props.election.type) {

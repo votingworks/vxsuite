@@ -4,11 +4,11 @@ import express from 'express';
 import { CITIZEN_E351_PRINTER_CONFIG } from '@votingworks/printing';
 import { BaseLogger, Logger, LogSource } from '@votingworks/logging';
 import { startCpuMetricsLogging } from '@votingworks/backend';
-import { buildLocalApp } from './app.js';
-import { PORT } from './globals.js';
-import type { LocalAppContext } from './types.js';
-import { getUserRole } from './auth.js';
-import { BarcodeScannerClient } from './barcode_scanner/client.js';
+import { buildLocalApp } from './app.ts';
+import { PORT } from './globals.ts';
+import type { LocalAppContext } from './types.ts';
+import { getUserRole } from './auth.ts';
+import { BarcodeScannerClient } from './barcode_scanner/client.ts';
 
 /**
  * Starts the server.

@@ -1,1 +1,1 @@
-export * from './generate-cvrs/generate_cvrs.js';
+export * from './generate-cvrs/generate_cvrs.ts';

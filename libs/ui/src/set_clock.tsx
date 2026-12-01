@@ -10,16 +10,16 @@ import {
 } from '@votingworks/utils';
 import type { SelectChangeEventFunction } from '@votingworks/types';
 import { assertDefined, integers } from '@votingworks/basics';
-import { styled } from './styled.js';
-import { Select } from './select.js';
-import { Modal } from './modal.js';
-import { Button, type ButtonProps } from './button.js';
-import { useNow } from './hooks/use_now.js';
-import { H2, P } from './typography.js';
-import { Icons } from './icons.js';
-import { Card } from './card.js';
-import { type ScreenInfo, useScreenInfo } from './hooks/use_screen_info.js';
-import { useSystemCallApi } from './system_call_api.js';
+import { styled } from './styled.ts';
+import { Select } from './select.tsx';
+import { Modal } from './modal.tsx';
+import { Button, type ButtonProps } from './button.tsx';
+import { useNow } from './hooks/use_now.ts';
+import { H2, P } from './typography.tsx';
+import { Icons } from './icons.tsx';
+import { Card } from './card.tsx';
+import { type ScreenInfo, useScreenInfo } from './hooks/use_screen_info.ts';
+import { useSystemCallApi } from './system_call_api.tsx';
 
 const InputGroup = styled.div`
   display: inline-flex;

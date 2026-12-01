@@ -12,8 +12,8 @@ import * as canvas from 'canvas';
 import makeDebug from 'debug';
 import { open, writeFile } from 'node:fs/promises';
 
-import { assertInteger } from './numeric.js';
-import type { int, u8, usize } from './types.js';
+import { assertInteger } from './numeric.ts';
+import type { int, u8, usize } from './types.ts';
 
 const debug = makeDebug('image-utils');
 

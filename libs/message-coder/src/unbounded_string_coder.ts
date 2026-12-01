@@ -5,7 +5,7 @@ import {
   toBitLength,
   toBitOffset,
   toByteOffset,
-} from './bits.js';
+} from './bits.ts';
 import type {
   BitLength,
   BitOffset,
@@ -13,7 +13,7 @@ import type {
   CoderError,
   DecodeResult,
   EncodeResult,
-} from './types.js';
+} from './types.ts';
 
 /**
  * Represents a string of unknown length. As it is not terminated, it is

@@ -33,16 +33,16 @@ import {
   PrintButton,
   ScreenWrapper,
   TitleBar,
-} from '../components/index.js';
+} from '../components/index.ts';
 import {
   getDeviceStatuses,
   getElectionRecord,
   getPollingPlaceId,
   getPrintJobStatus,
   printBallot,
-} from '../api.js';
-import { getPartyOptions, isPrinterReady } from '../utils.js';
-import { PRINT_HANDOFF_MODAL_LINGER_SECONDS } from '../constants.js';
+} from '../api.ts';
+import { getPartyOptions, isPrinterReady } from '../utils.ts';
+import { PRINT_HANDOFF_MODAL_LINGER_SECONDS } from '../constants.ts';
 
 const FormSection = styled.div`
   display: flex;

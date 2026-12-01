@@ -2,7 +2,7 @@ import styled from 'styled-components';
 
 import { Card, ProgressBar } from '@votingworks/ui';
 import { format } from '@votingworks/utils';
-import { BORDER_LIGHT, GAP } from './styles.js';
+import { BORDER_LIGHT, GAP } from './styles.ts';
 
 const Container = styled.div`
   display: grid;

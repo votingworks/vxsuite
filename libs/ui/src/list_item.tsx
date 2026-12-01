@@ -1,5 +1,5 @@
 import type React from 'react';
-import { styled } from './styled.js';
+import { styled } from './styled.ts';
 
 export interface ListItemProps {
   children: React.ReactNode;

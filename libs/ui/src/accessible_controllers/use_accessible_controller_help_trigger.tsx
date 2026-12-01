@@ -1,5 +1,5 @@
 import React from 'react';
-import { Keybinding } from '../keybindings.js';
+import { Keybinding } from '../keybindings.ts';
 
 export interface UseAccessibleControllerHelpTriggerResult {
   shouldShowControllerSandbox: boolean;

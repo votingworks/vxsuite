@@ -11,7 +11,7 @@ import {
   type SystemLimitViolation,
 } from '@votingworks/types';
 
-import { validateElectionDefinitionAgainstSystemLimits } from './system_limits.js';
+import { validateElectionDefinitionAgainstSystemLimits } from './system_limits.ts';
 
 const straightPartyElectionDefinition = readElectionStraightPartyDefinition();
 

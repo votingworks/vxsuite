@@ -6,9 +6,9 @@ import type { TtsStringDefault } from '@votingworks/hub-backend';
 import { ElectionStringKey, type YesNoContest } from '@votingworks/types';
 
 import { LinkButton, type LinkButtonProps } from '@votingworks/ui';
-import * as api from '../api.js';
-import { UiStringPreview } from './ui_string_preview.js';
-import { AudioEditor } from './audio_editor.js';
+import * as api from '../api.ts';
+import { UiStringPreview } from './ui_string_preview.tsx';
+import { AudioEditor } from './audio_editor.tsx';
 
 const Container = styled.div`
   display: grid;

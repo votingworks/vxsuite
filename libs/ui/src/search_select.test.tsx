@@ -6,13 +6,13 @@ import {
   render,
   screen,
   within,
-} from '../test/react_testing_library.js';
+} from '../test/react_testing_library.tsx';
 import {
   SearchSelect,
   type SearchSelectProps,
   type SearchSelectSingleProps,
-} from './search_select.js';
-import { makeTheme } from './themes/make_theme.js';
+} from './search_select.tsx';
+import { makeTheme } from './themes/make_theme.ts';
 
 const options = [
   { value: 'apple', label: 'Apple' },

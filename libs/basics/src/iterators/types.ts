@@ -1,4 +1,4 @@
-import type { MaybePromise, Optional } from '../types.js';
+import type { MaybePromise, Optional } from '../types.ts';
 
 /**
  * The elements of a tuple of iterables: what one round of zipping them yields.

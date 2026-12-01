@@ -18,25 +18,25 @@ import {
   provideApi,
   user,
   mockStateFeatures,
-} from '../test/api_helpers.js';
+} from '../test/api_helpers.tsx';
 import {
   blankElectionRecord,
   electionInfoFromElection,
   electionInfoFromRecord,
   generalElectionRecord,
-} from '../test/fixtures.js';
+} from '../test/fixtures.ts';
 import {
   render,
   screen,
   waitFor,
   within,
-} from '../test/react_testing_library.js';
-import { withRoute } from '../test/routing_helpers.js';
-import { ElectionInfoScreen } from './election_info_screen.js';
-import { routes } from './routes.js';
-import { ElectionInfoAudioPanel } from './election_info_audio_panel.js';
+} from '../test/react_testing_library.ts';
+import { withRoute } from '../test/routing_helpers.tsx';
+import { ElectionInfoScreen } from './election_info_screen.tsx';
+import { routes } from './routes.ts';
+import { ElectionInfoAudioPanel } from './election_info_audio_panel.tsx';
 
-vi.mock('./election_info_audio_panel.js');
+vi.mock('./election_info_audio_panel.tsx');
 const MockAudioPanel = vi.mocked(ElectionInfoAudioPanel);
 const MOCK_AUDIO_PANEL_ID = 'MockElectionInfoAudioPanel';
 

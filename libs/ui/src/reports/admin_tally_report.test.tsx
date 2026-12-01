@@ -7,9 +7,9 @@ import {
 } from '@votingworks/utils';
 import { hasTextAcrossElements } from '@votingworks/test-utils';
 import { formatElectionHashes } from '@votingworks/types';
-import { render, screen, within } from '../../test/react_testing_library.js';
-import { AdminTallyReport } from './admin_tally_report.js';
-import { mockScannerBatches } from '../../test/fixtures.js';
+import { render, screen, within } from '../../test/react_testing_library.tsx';
+import { AdminTallyReport } from './admin_tally_report.tsx';
+import { mockScannerBatches } from '../../test/fixtures.ts';
 
 const electionDefinition = readElectionTwoPartyPrimaryDefinition();
 const { election } = electionDefinition;

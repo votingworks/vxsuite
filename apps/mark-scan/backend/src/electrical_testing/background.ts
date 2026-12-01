@@ -29,8 +29,8 @@ import {
   printBallotChunks,
   resetAndReconnect,
   scanSheet,
-} from '../custom-paper-handler/application_driver.js';
-import type { ServerContext } from './context.js';
+} from '../custom-paper-handler/application_driver.ts';
+import type { ServerContext } from './context.ts';
 
 const CARD_READ_AND_USB_DRIVE_WRITE_INTERVAL_SECONDS = 5;
 const PAPER_HANDLER_POLL_INTERVAL_MS = 250;

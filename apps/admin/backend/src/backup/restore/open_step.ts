@@ -1,15 +1,15 @@
 import { err, ok, type Result, throwIllegalValue } from '@votingworks/basics';
 import { type Logger, LogEventId } from '@votingworks/logging';
 import { LATEST_SOFTWARE_VERSION } from '@votingworks/types';
-import { getMachineConfig } from '../../machine_config.js';
-import type { AuthenticatedBackup } from '../authenticated_backup.js';
-import { Backup } from '../backup.js';
+import { getMachineConfig } from '../../machine_config.ts';
+import type { AuthenticatedBackup } from '../authenticated_backup.ts';
+import { Backup } from '../backup.ts';
 import {
   BACKUP_WORKSPACE_DIR,
   type BackupManifest,
-} from '../backup_manifest.js';
-import { WORKSPACE_CONTROL_DIRECTORY_NAME } from '../../util/workspace.js';
-import type { RestoreError } from './types.js';
+} from '../backup_manifest.ts';
+import { WORKSPACE_CONTROL_DIRECTORY_NAME } from '../../util/workspace.ts';
+import type { RestoreError } from './types.ts';
 
 /**
  * Opens and authenticates the backup to restore. Dispose of the result when

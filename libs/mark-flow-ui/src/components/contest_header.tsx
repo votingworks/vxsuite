@@ -10,7 +10,7 @@ import {
   electionStrings,
 } from '@votingworks/ui';
 import type { Contest, District } from '@votingworks/types';
-import type { MsEitherNeitherContest } from '../utils/ms_either_neither_contests.js';
+import type { MsEitherNeitherContest } from '../utils/ms_either_neither_contests.ts';
 
 export interface ContestHeaderProps {
   children?: React.ReactNode;

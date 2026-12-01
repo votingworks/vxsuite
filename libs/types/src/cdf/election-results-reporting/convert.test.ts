@@ -1,12 +1,12 @@
 import { describe, expect, test } from 'vitest';
 import { assert, assertDefined, err, ok } from '@votingworks/basics';
-import type { ResultsReporting } from '../../index.js';
+import type { ResultsReporting } from '../../index.ts';
 import {
   findBallotMeasureSelectionWithContent,
   findLanguageString,
   convertElectionResultsReportingReportToVxManualResults,
   type LanguageStringQueryParams,
-} from './convert.js';
+} from './convert.ts';
 import {
   testElectionReport,
   testElectionReportExportedFromVxAdmin,
@@ -17,9 +17,9 @@ import {
   testElectionReportYesNoContest,
   testElectionReportYesNoContestThreeOptions,
   testElectionReportYesNoContestWithoutTextMatch,
-} from './fixtures.js';
-import type { ManualElectionResults } from '../../tabulation.js';
-import type { ElectionReport } from './index.js';
+} from './fixtures.ts';
+import type { ManualElectionResults } from '../../tabulation.ts';
+import type { ElectionReport } from './index.ts';
 
 function makeLanguageString(
   content: string,

@@ -2,14 +2,14 @@ import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 
 import { LogEventId, mockLogger } from '@votingworks/logging';
 import { err, ok } from '@votingworks/basics';
-import { pactl } from './pulse_audio.js';
+import { pactl } from './pulse_audio.ts';
 import {
   AudioCardProfile,
   setAudioCardProfile,
   type SetAudioCardProfileResult,
-} from './set_audio_card_profile.js';
+} from './set_audio_card_profile.ts';
 
-vi.mock(import('./pulse_audio.js'));
+vi.mock(import('./pulse_audio.ts'));
 const mockPactl = vi.mocked(pactl);
 
 const cardName = 'alsa_output.pci';

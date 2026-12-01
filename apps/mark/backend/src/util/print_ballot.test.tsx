@@ -54,8 +54,8 @@ import {
 import { mockConstructor } from '@votingworks/test-utils';
 import { encodeSummaryBallotPage } from '@votingworks/ballot-encoder';
 import { makeDerivedStraightPartyVotesExplicit } from '@votingworks/utils';
-import type { Store } from '../store.js';
-import { closeLayoutRenderer, printBallot } from './print_ballot.js';
+import type { Store } from '../store.ts';
+import { closeLayoutRenderer, printBallot } from './print_ballot.tsx';
 
 vi.mock('@votingworks/hmpb');
 vi.mock('@votingworks/printing');

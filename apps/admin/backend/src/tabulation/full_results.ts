@@ -10,16 +10,16 @@ import {
 import { assert, assertDefined } from '@votingworks/basics';
 import memoize from 'lodash.memoize';
 import hash from 'object-hash';
-import type { Store } from '../store.js';
+import type { Store } from '../store.ts';
 import {
   getEmptyElectionWriteInSummary,
   modifyElectionResultsWithWriteInSummary,
   tabulateWriteInTallies,
-} from './write_ins.js';
-import { tabulateManualResults } from './manual_results.js';
-import { rootDebug } from '../util/debug.js';
-import { assertIsBackendFilter } from '../util/filters.js';
-import { LeastRecentlyUsedMap } from '../util/lru_map.js';
+} from './write_ins.ts';
+import { tabulateManualResults } from './manual_results.ts';
+import { rootDebug } from '../util/debug.ts';
+import { assertIsBackendFilter } from '../util/filters.ts';
+import { LeastRecentlyUsedMap } from '../util/lru_map.ts';
 
 const debug = rootDebug.extend('tabulation');
 

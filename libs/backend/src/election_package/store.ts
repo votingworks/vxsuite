@@ -13,21 +13,21 @@ import {
 import {
   BallotPositionsStore,
   CandidateOrderingsStore,
-} from '../ballot_meta/store.js';
-import { EncodedBallotStore } from './encoded_ballot_store.js';
+} from '../ballot_meta/store.ts';
+import { EncodedBallotStore } from './encoded_ballot_store.ts';
 import {
   createUiStringStore,
   type UiStringsStore,
-} from '../ui_strings/ui_strings_store.js';
+} from '../ui_strings/ui_strings_store.ts';
 import {
   configureUiStrings,
   configureUiStringAudioClipsStreaming,
-} from '../ui_strings/ui_strings_machine_configuration.js';
+} from '../ui_strings/ui_strings_machine_configuration.ts';
 import {
   withElectionPackageZip,
   type ParsedElectionPackageWithFilePath,
-} from './election_package_io.js';
-import { ELECTION_PACKAGE_SCHEMA_PATH } from './schema.js';
+} from './election_package_io.ts';
+import { ELECTION_PACKAGE_SCHEMA_PATH } from './schema.ts';
 
 /** An election definition and the election package hash. */
 export interface ElectionRecord {

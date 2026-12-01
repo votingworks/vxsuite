@@ -17,7 +17,7 @@ import { assertDefined } from '@votingworks/basics';
 import {
   addPollingPlacesForExport,
   formatElectionForExport,
-} from './election_export.js';
+} from './election_export.ts';
 
 const election = readElectionGeneral();
 

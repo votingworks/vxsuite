@@ -1,15 +1,15 @@
 export type {
   ElectionDefinitionMethods,
   ElectionInput,
-} from './election_definition_methods.js';
-export * from './ballot_templates.js';
-export * from './contests.js';
-export * from './election_package/ballot_pdfs.js';
-export * from './election_package/election_export.js';
-export * from './election_package/file_storage_client.js';
-export * from './election_package/render_election_package_and_ballots.js';
-export * from './election_package/zip.js';
-export * from './error_types.js';
-export * from './state_features.js';
-export * from './system_settings.js';
-export * from './types.js';
+} from './election_definition_methods.ts';
+export * from './ballot_templates.ts';
+export * from './contests.ts';
+export * from './election_package/ballot_pdfs.ts';
+export * from './election_package/election_export.ts';
+export * from './election_package/file_storage_client.ts';
+export * from './election_package/render_election_package_and_ballots.ts';
+export * from './election_package/zip.ts';
+export * from './error_types.ts';
+export * from './state_features.ts';
+export * from './system_settings.ts';
+export * from './types.ts';

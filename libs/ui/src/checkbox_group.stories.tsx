@@ -5,7 +5,7 @@ import type { Meta } from '@storybook/react-vite' with {
 import {
   type CheckboxGroupProps,
   CheckboxGroup as Component,
-} from './checkbox_group.js';
+} from './checkbox_group.tsx';
 
 const meta: Meta<typeof Component> = {
   title: 'libs-ui/CheckboxGroup',

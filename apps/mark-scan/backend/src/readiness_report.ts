@@ -9,13 +9,13 @@ import {
 } from '@votingworks/backend';
 import { renderToPdf } from '@votingworks/printing';
 import { generateReadinessReportFilename } from '@votingworks/utils';
-import type { Workspace } from './util/workspace.js';
-import { getCurrentTime } from './util/get_current_time.js';
+import type { Workspace } from './util/workspace.ts';
+import { getCurrentTime } from './util/get_current_time.ts';
 import {
   getMarkScanBmdModel,
   isAccessibleControllerDaemonRunning,
-} from './util/hardware.js';
-import type { PaperHandlerStateMachine } from './custom-paper-handler/index.js';
+} from './util/hardware.ts';
+import type { PaperHandlerStateMachine } from './custom-paper-handler/index.ts';
 
 /**
  * Saves the VxMarkScan hardware readiness report to the USB drive.

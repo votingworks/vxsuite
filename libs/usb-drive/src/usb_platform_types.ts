@@ -8,7 +8,7 @@ import {
   type UsbPartitionDevPath,
   type UsbPartitionMountpoint,
   UsbPartitionMountpointSchema,
-} from './types.js';
+} from './types.ts';
 
 export interface DriveWatcher {
   stop(): void;

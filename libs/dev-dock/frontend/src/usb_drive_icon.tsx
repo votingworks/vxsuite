@@ -1,4 +1,4 @@
-import { Colors } from './colors.js';
+import { Colors } from './colors.ts';
 
 export function UsbDriveIcon({
   isInserted,

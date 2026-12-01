@@ -6,7 +6,7 @@ import {
   type InternationalizedText,
   ReportDetailLevel,
   ResultsStatus,
-} from './index.js';
+} from './index.ts';
 
 function asInternationalizedText(text: string): InternationalizedText {
   return {

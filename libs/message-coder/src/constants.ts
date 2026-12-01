@@ -1,4 +1,4 @@
-import type { Uint16, Uint2, Uint24, Uint32, Uint4, Uint8 } from './types.js';
+import type { Uint16, Uint2, Uint24, Uint32, Uint4, Uint8 } from './types.ts';
 
 /**
  * Minimum uint2 value.

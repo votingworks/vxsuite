@@ -5,7 +5,7 @@ import {
   safeParseElection,
 } from '@votingworks/types';
 import type { ZodError } from 'zod/v4';
-import { type ReadFileError, readFile } from './read_file.js';
+import { type ReadFileError, readFile } from './read_file.ts';
 
 /**
  * The largest election definition we will read. Generous relative to any real

@@ -7,15 +7,15 @@ import {
 import { userEvent } from '@testing-library/user-event';
 import { assertDefined } from '@votingworks/basics';
 import { hasTextAcrossElements } from '@votingworks/test-utils';
-import { screen, waitFor } from '../../../test/react_testing_library.js';
-import { TallyScreen } from './tally_screen.js';
-import { AppRoutes } from '../../components/app_routes.js';
-import { renderInAppContext } from '../../../test/render_in_app_context.js';
+import { screen, waitFor } from '../../../test/react_testing_library.tsx';
+import { TallyScreen } from './tally_screen.tsx';
+import { AppRoutes } from '../../components/app_routes.tsx';
+import { renderInAppContext } from '../../../test/render_in_app_context.tsx';
 import {
   type ApiMock,
   createApiMock,
-} from '../../../test/helpers/mock_api_client.js';
-import { mockCastVoteRecordFileRecord } from '../../../test/api_mock_data.js';
+} from '../../../test/helpers/mock_api_client.ts';
+import { mockCastVoteRecordFileRecord } from '../../../test/api_mock_data.ts';
 
 const electionTwoPartyPrimaryDefinition =
   readElectionTwoPartyPrimaryDefinition();

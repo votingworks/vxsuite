@@ -1,5 +1,5 @@
 import React from 'react';
-import { BALLOT_FONT_DECLARATIONS } from './ballot_fonts.js';
+import { BALLOT_FONT_DECLARATIONS } from './ballot_fonts.ts';
 
 export interface BaseStylesProps {
   compact?: boolean;

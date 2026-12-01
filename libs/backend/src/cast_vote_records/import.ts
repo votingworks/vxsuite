@@ -37,18 +37,18 @@ import {
   isFeatureFlagEnabled,
 } from '@votingworks/utils';
 
-import { TEST_OTHER_REPORT_TYPE } from './build_report_metadata.js';
+import { TEST_OTHER_REPORT_TYPE } from './build_report_metadata.ts';
 import {
   type ReferencedFile,
   type ReferencedFiles,
   referencedImageFile,
   referencedLayoutFile,
-} from './referenced_files.js';
-import { getImageHash, getLayoutHash } from './build_cast_vote_record.js';
+} from './referenced_files.ts';
+import { getImageHash, getLayoutHash } from './build_cast_vote_record.ts';
 import {
   type CastVoteRecordFileSource,
   directoryFileSource,
-} from './file_source.js';
+} from './file_source.ts';
 
 /**
  * A parsed cast vote record and references to its image/layout files

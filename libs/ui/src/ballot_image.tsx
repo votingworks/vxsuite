@@ -1,6 +1,6 @@
 import type { Rect } from '@votingworks/types';
-import { styled } from './styled.js';
-import { DesktopPalette } from './themes/make_theme.js';
+import { styled } from './styled.ts';
+import { DesktopPalette } from './themes/make_theme.ts';
 
 type HighlightVariant = 'warning' | 'primary';
 

@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { iter } from './iter.js';
+import { iter } from './iter.ts';
 
 test('iter with array', () => {
   expect(iter([]).toArray()).toEqual([]);

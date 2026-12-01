@@ -1,9 +1,9 @@
 import type React from 'react';
-import { styled } from './styled.js';
+import { styled } from './styled.ts';
 
-import { Checkbox } from './checkbox.js';
-import { Icons } from './icons.js';
-import { Caption, Font, H5, type HeadingProps, P } from './typography.js';
+import { Checkbox } from './checkbox.tsx';
+import { Icons } from './icons.tsx';
+import { Caption, Font, H5, type HeadingProps, P } from './typography.tsx';
 
 export interface VoterContestSummaryProps {
   districtName: React.ReactNode;

@@ -11,15 +11,15 @@ import {
 import { assert } from '@votingworks/basics';
 import styled from 'styled-components';
 import type { PollingPlace } from '@votingworks/types';
-import { NavigationScreen } from '../../components/navigation_screen.js';
+import { NavigationScreen } from '../../components/navigation_screen.tsx';
 import {
   reportParentRoutes,
   ReportScreenContainer,
-} from '../../components/reporting/shared.js';
+} from '../../components/reporting/shared.tsx';
 import {
   getLiveReportsPollingPlaces,
   getLiveResultsReportingUrl,
-} from '../../api.js';
+} from '../../api.ts';
 
 export const TITLE = 'Send Tally Reports';
 

@@ -28,14 +28,14 @@ import type { MockUsbDrive } from '@votingworks/usb-drive/mocks';
 import { mockLogger, LogSource, type MockLogger } from '@votingworks/logging';
 import { pdfToImages } from '@votingworks/image-utils/pdf';
 
-import type { Api } from '../../src/app.js';
+import type { Api } from '../../src/app.ts';
 import type {
   PrecinctScannerStateMachine,
   PrecinctScannerStatus,
-} from '../../src/types.js';
-import type { Store } from '../../src/store.js';
-import { getUserRole } from '../../src/util/auth.js';
-import type { Workspace } from '../../src/util/workspace.js';
+} from '../../src/types.ts';
+import type { Store } from '../../src/store.ts';
+import { getUserRole } from '../../src/util/auth.ts';
+import type { Workspace } from '../../src/util/workspace.ts';
 
 export interface ExpectedScannerStatus extends Partial<PrecinctScannerStatus> {
   state: PrecinctScannerState;

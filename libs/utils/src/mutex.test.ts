@@ -1,5 +1,5 @@
 import { expect, test, vi } from 'vitest';
-import { Mutex } from './mutex.js';
+import { Mutex } from './mutex.ts';
 
 test('sync lock flow', () => {
   const mutex = new Mutex();

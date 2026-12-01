@@ -10,9 +10,9 @@ import {
 import { type Id, safeParseInt } from '@votingworks/types';
 
 import { BaseLogger, LogSource } from '@votingworks/logging';
-import { getScanWorkspace } from '../globals.js';
-import type { Store } from '../store.js';
-import { createWorkspace } from '../util/workspace.js';
+import { getScanWorkspace } from '../globals.ts';
+import type { Store } from '../store.ts';
+import { createWorkspace } from '../util/workspace.ts';
 
 const usageMessage = `Usage: copy-batch '<batch-name>' <num-copies>
 

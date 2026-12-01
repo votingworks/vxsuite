@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest';
-import { parseSnippet } from '../test/helpers.js';
-import type { Span } from './typescript.js';
-import { bindDirectives, parseDirective } from './directives.js';
+import { parseSnippet } from '../test/helpers.ts';
+import type { Span } from './typescript.ts';
+import { bindDirectives, parseDirective } from './directives.ts';
 
 function bindingsOf(text: string, name?: string) {
   const source = parseSnippet(text, name);

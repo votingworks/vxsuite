@@ -1,7 +1,7 @@
 import { assert, err, ok, type Result, resultBlock } from '@votingworks/basics';
 import type { Buffer } from 'node:buffer';
-import { BaseCoder } from './base_coder.js';
-import { bufferContainsBitOffset, toByteOffset } from './bits.js';
+import { BaseCoder } from './base_coder.ts';
+import { bufferContainsBitOffset, toByteOffset } from './bits.ts';
 import type {
   BitLength,
   BitOffset,
@@ -9,7 +9,7 @@ import type {
   CoderError,
   DecodeResult,
   EncodeResult,
-} from './types.js';
+} from './types.ts';
 
 /**
  * Validates that a value is a valid enum value.

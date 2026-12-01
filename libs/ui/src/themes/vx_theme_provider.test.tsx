@@ -3,8 +3,8 @@ import React from 'react';
 import { type DefaultTheme, ThemeContext } from 'styled-components';
 
 import { render } from '@testing-library/react';
-import { VxThemeProvider } from './vx_theme_provider.js';
-import { makeTheme } from './make_theme.js';
+import { VxThemeProvider } from './vx_theme_provider.tsx';
+import { makeTheme } from './make_theme.ts';
 
 let currentTheme: DefaultTheme;
 

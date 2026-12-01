@@ -7,9 +7,9 @@ import {
   mockElectionManagerUser,
   mockSessionExpiresAt,
 } from '@votingworks/test-utils';
-import { configureApp, waitForStatus } from '../test/helpers/shared_helpers.js';
-import { withApp } from '../test/helpers/scanner_helpers.js';
-import { delays } from './scanner.js';
+import { configureApp, waitForStatus } from '../test/helpers/shared_helpers.ts';
+import { withApp } from '../test/helpers/scanner_helpers.ts';
+import { delays } from './scanner.ts';
 
 vi.setConfig({ testTimeout: 20_000 });
 

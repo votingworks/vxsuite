@@ -4,8 +4,8 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { expect, test } from 'vitest';
 import { err, ok } from '@votingworks/basics';
-import { MockBatchScanner } from './mock_batch_scanner.js';
-import type { ScannedSheetInfo } from './batch_scanner.js';
+import { MockBatchScanner } from './mock_batch_scanner.ts';
+import type { ScannedSheetInfo } from './batch_scanner.ts';
 
 function sheet(id: number): ScannedSheetInfo {
   return { frontPath: `/front-${id}.jpg`, backPath: `/back-${id}.jpg` };

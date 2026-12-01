@@ -7,11 +7,11 @@ import type {
   PaperHandlerStatus,
   PrinterStatusRealTimeExchangeResponse,
   SensorStatusRealTimeExchangeResponse,
-} from './coders.js';
-import type { ScannerCapability } from './scanner_capability.js';
-import type { PaperHandlerDriverInterface } from './driver_interface.js';
-import type { PrintingSpeed } from './constants.js';
-import { defaultPaperHandlerStatus } from './test_utils.js';
+} from './coders.ts';
+import type { ScannerCapability } from './scanner_capability.ts';
+import type { PaperHandlerDriverInterface } from './driver_interface.ts';
+import type { PrintingSpeed } from './constants.ts';
+import { defaultPaperHandlerStatus } from './test_utils.ts';
 
 const debug = makeDebug('custom-paper-handler:mock-driver');
 

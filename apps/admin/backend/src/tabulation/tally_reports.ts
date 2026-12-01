@@ -15,10 +15,10 @@ import {
   groupMapToGroupList,
   mergeTabulationGroupMaps,
 } from '@votingworks/utils';
-import type { Store } from '../store.js';
-import { tabulateElectionResults } from './full_results.js';
-import { tabulateManualResults } from './manual_results.js';
-import { rootDebug } from '../util/debug.js';
+import type { Store } from '../store.ts';
+import { tabulateElectionResults } from './full_results.ts';
+import { tabulateManualResults } from './manual_results.ts';
+import { rootDebug } from '../util/debug.ts';
 
 const debug = rootDebug.extend('tabulation');
 

@@ -9,14 +9,14 @@ import { Router } from 'react-router-dom';
 import {
   render as testRender,
   type RenderResult,
-} from './react_testing_library.js';
-import type { ApiMock } from './mock_api_client.js';
+} from './react_testing_library.tsx';
+import type { ApiMock } from './mock_api_client.tsx';
 import {
   type ApiClient,
   ApiClientContext,
   createQueryClient,
   systemCallApi,
-} from '../src/api.js';
+} from '../src/api.ts';
 
 export interface RenderInAppContextParams {
   route?: string;

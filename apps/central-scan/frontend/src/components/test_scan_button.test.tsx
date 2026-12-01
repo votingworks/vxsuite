@@ -2,11 +2,11 @@ import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { userEvent } from '@testing-library/user-event';
 import { deferred } from '@votingworks/basics';
 import type { ScanDiagnosticOutcome } from '@votingworks/central-scan-backend';
-import { type ApiMock, createApiMock } from '../../test/api.js';
-import { mockStatus } from '../../test/fixtures.js';
-import { screen } from '../../test/react_testing_library.js';
-import { renderInAppContext } from '../../test/render_in_app_context.js';
-import { TestScanButton } from './test_scan_button.js';
+import { type ApiMock, createApiMock } from '../../test/api.tsx';
+import { mockStatus } from '../../test/fixtures.ts';
+import { screen } from '../../test/react_testing_library.tsx';
+import { renderInAppContext } from '../../test/render_in_app_context.tsx';
+import { TestScanButton } from './test_scan_button.tsx';
 
 let apiMock: ApiMock;
 

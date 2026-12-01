@@ -14,13 +14,13 @@ import {
   render,
   screen,
   waitFor,
-} from '../test/react_testing_library.js';
+} from '../test/react_testing_library.tsx';
 import {
   type ApiMock,
   createApiMock,
   statusNoPaper,
-} from '../test/helpers/mock_api_client.js';
-import { App, type AppProps } from './app.js';
+} from '../test/helpers/mock_api_client.tsx';
+import { App, type AppProps } from './app.tsx';
 
 configure({ asyncUtilTimeout: 800 });
 

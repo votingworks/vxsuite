@@ -34,8 +34,8 @@ import {
   BackendLanguageContextProvider,
   filterVotesForContests,
 } from '@votingworks/ui';
-import type { Store } from '../store.js';
-import type { PrintBallotProps as ClientParams } from '../types.js';
+import type { Store } from '../store.ts';
+import type { PrintBallotProps as ClientParams } from '../types.ts';
 
 /**
  * Shared renderer instance for measuring ballot layouts.

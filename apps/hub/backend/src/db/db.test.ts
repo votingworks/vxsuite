@@ -1,6 +1,6 @@
 import { expect, test, vi } from 'vitest';
 import { mockBaseLogger } from '@votingworks/logging';
-import { Db } from './db.js';
+import { Db } from './db.ts';
 
 test('withClient discards a connection left in a failed transaction', async () => {
   const db = new Db(mockBaseLogger({ fn: vi.fn }), {

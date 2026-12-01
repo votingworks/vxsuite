@@ -2,14 +2,14 @@ import { expect, test, vi } from 'vitest';
 import { ElectionStringKey, type UiStringsPackage } from '@votingworks/types';
 import { TestLanguageCode } from '@votingworks/test-utils';
 import { userEvent } from '@testing-library/user-event';
-import { newTestContext } from '../../test/test_context.js';
-import { LanguageSettingsScreen } from './language_settings_screen.js';
+import { newTestContext } from '../../test/test_context.tsx';
+import { LanguageSettingsScreen } from './language_settings_screen.tsx';
 import {
   act,
   render as renderWithoutContext,
   screen,
   waitFor,
-} from '../../test/react_testing_library.js';
+} from '../../test/react_testing_library.tsx';
 
 test('displays all available languages', async () => {
   const { CHINESE_SIMPLIFIED, ENGLISH, SPANISH } = TestLanguageCode;

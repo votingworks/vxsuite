@@ -1,5 +1,5 @@
 // @coverage-defer-file
-import './polyfills.js';
+import './polyfills.ts';
 import {
   AppBase,
   AppErrorBoundary,
@@ -26,7 +26,7 @@ import {
   isVendorAuth,
 } from '@votingworks/utils';
 import { assert } from '@votingworks/basics';
-import { MachineLockedScreen } from './screens/machine_locked_screen.js';
+import { MachineLockedScreen } from './screens/machine_locked_screen.tsx';
 import {
   type ApiClient,
   ApiClientContext,
@@ -38,12 +38,12 @@ import {
   logOut,
   systemCallApi,
   unconfigureMachine,
-} from './api.js';
-import { ElectionManagerApp } from './election_manager_app.js';
-import { UnconfiguredElectionManagerScreen } from './screens/unconfigured_election_manager_screen.js';
-import { SystemAdministratorApp } from './system_administrator_app.js';
-import { PollWorkerApp } from './poll_worker_app.js';
-import { SessionTimeLimitTracker } from './components/session_time_limit_tracker.js';
+} from './api.ts';
+import { ElectionManagerApp } from './election_manager_app.tsx';
+import { UnconfiguredElectionManagerScreen } from './screens/unconfigured_election_manager_screen.tsx';
+import { SystemAdministratorApp } from './system_administrator_app.tsx';
+import { PollWorkerApp } from './poll_worker_app.tsx';
+import { SessionTimeLimitTracker } from './components/session_time_limit_tracker.tsx';
 
 function AppRoot({
   logger: _logger,

@@ -1,7 +1,7 @@
 // @coverage-defer-file
-import { buildPeerApp } from './peer_app.js';
-import { PEER_PORT } from './globals.js';
-import type { PeerAppContext } from './types.js';
+import { buildPeerApp } from './peer_app.ts';
+import { PEER_PORT } from './globals.ts';
+import type { PeerAppContext } from './types.ts';
 
 /**
  * Starts the server. Returns the port being listened on

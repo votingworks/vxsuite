@@ -4,8 +4,8 @@ import {
   type ComponentType,
   type ReactNode,
 } from 'react';
-import { ConfirmExitPatDeviceIdentificationPage } from './confirm_exit_pat_device_identification_page.js';
-import { PatDeviceIdentificationPage } from './pat_device_identification_page.js';
+import { ConfirmExitPatDeviceIdentificationPage } from './confirm_exit_pat_device_identification_page.tsx';
+import { PatDeviceIdentificationPage } from './pat_device_identification_page.tsx';
 
 export interface PatDeviceCalibrationPageProps {
   isDiagnostic?: boolean;

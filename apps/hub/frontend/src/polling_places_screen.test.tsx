@@ -17,23 +17,23 @@ import {
   jurisdiction,
   provideApi,
   user,
-} from '../test/api_helpers.js';
+} from '../test/api_helpers.tsx';
 import {
   electionInfoFromElection,
   generalElectionRecord,
-} from '../test/fixtures.js';
-import { withRoute } from '../test/routing_helpers.js';
-import { routes } from './routes.js';
+} from '../test/fixtures.ts';
+import { withRoute } from '../test/routing_helpers.tsx';
+import { routes } from './routes.ts';
 import {
   render,
   screen,
   waitFor,
   within,
-} from '../test/react_testing_library.js';
-import { PollingPlacesScreen } from './polling_places_screen.js';
-import { PollingPlaceAudioPanel } from './polling_place_audio_panel.js';
+} from '../test/react_testing_library.ts';
+import { PollingPlacesScreen } from './polling_places_screen.tsx';
+import { PollingPlaceAudioPanel } from './polling_place_audio_panel.tsx';
 
-vi.mock('./polling_place_audio_panel.js');
+vi.mock('./polling_place_audio_panel.tsx');
 const MockAudioPanel = vi.mocked(PollingPlaceAudioPanel);
 const MOCK_AUDIO_PANEL_ID = 'MockPollingPlaceAudioPanel';
 

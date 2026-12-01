@@ -3,12 +3,12 @@ import { useParams } from 'react-router-dom';
 
 import { H1, MainContent } from '@votingworks/ui';
 
-import { ElectionNavScreen, Header } from './nav_screen.js';
-import { type ElectionIdParams, routes } from './routes.js';
-import { useTitle } from './hooks/use_title.js';
-import { Downloads } from './downloads.js';
-import * as api from './api.js';
-import { BallotsStatus } from './ballots_status.js';
+import { ElectionNavScreen, Header } from './nav_screen.tsx';
+import { type ElectionIdParams, routes } from './routes.ts';
+import { useTitle } from './hooks/use_title.ts';
+import { Downloads } from './downloads.tsx';
+import * as api from './api.ts';
+import { BallotsStatus } from './ballots_status.tsx';
 
 export function DownloadsScreen(): React.ReactNode {
   const { electionId } = useParams<ElectionIdParams>();

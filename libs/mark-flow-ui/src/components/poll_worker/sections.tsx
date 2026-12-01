@@ -22,9 +22,9 @@ import {
 import {
   BallotStyleSelect,
   type OnBallotStyleSelect,
-} from './ballot_style_select.js';
-import { ButtonGrid, VotingSession } from './elements.js';
-import { UpdatePollsButton } from './update_polls_button.js';
+} from './ballot_style_select.tsx';
+import { ButtonGrid, VotingSession } from './elements.tsx';
+import { UpdatePollsButton } from './update_polls_button.tsx';
 
 export interface HeaderProps {
   ballotsPrintedCount: number;

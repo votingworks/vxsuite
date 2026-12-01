@@ -3,18 +3,18 @@ import { DEFAULT_SYSTEM_SETTINGS } from '@votingworks/types';
 import { electionGeneralFixtures } from '@votingworks/fixtures';
 import type { PrecinctScannerStatus } from '@votingworks/scan-backend';
 import { sleep } from '@votingworks/basics';
-import { render, waitFor } from '../../test/react_testing_library.js';
-import { VoterScreen, type VoterScreenProps } from './voter_screen.js';
+import { render, waitFor } from '../../test/react_testing_library.tsx';
+import { VoterScreen, type VoterScreenProps } from './voter_screen.tsx';
 import {
   type ApiMock,
   createApiMock,
   provideApi,
   statusNoPaper,
-} from '../../test/helpers/mock_api_client.js';
+} from '../../test/helpers/mock_api_client.tsx';
 import {
   useScanFeedbackAudio,
   type UseScanFeedbackAudioInput,
-} from '../utils/use_scan_feedback_audio.js';
+} from '../utils/use_scan_feedback_audio.ts';
 
 vi.mock('../utils/use_scan_feedback_audio.ts');
 vi.mock('./insert_ballot_screen');

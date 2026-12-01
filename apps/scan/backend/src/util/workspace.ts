@@ -9,7 +9,7 @@ import {
 } from '@votingworks/backend';
 import { type BaseLogger, LogEventId } from '@votingworks/logging';
 import { type DiskSpaceSummary, Mutex } from '@votingworks/utils';
-import { Store } from '../store.js';
+import { Store } from '../store.ts';
 
 export interface Workspace extends Disposable {
   /**

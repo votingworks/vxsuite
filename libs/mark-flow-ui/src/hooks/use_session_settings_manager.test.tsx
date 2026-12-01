@@ -16,8 +16,8 @@ import {
   TestLanguageCode,
 } from '@votingworks/test-utils';
 import type { AudioControls, InsertedSmartCardAuth } from '@votingworks/types';
-import { act, renderHook } from '../../test/react_testing_library.js';
-import { useSessionSettingsManager } from './use_session_settings_manager.js';
+import { act, renderHook } from '../../test/react_testing_library.tsx';
+import { useSessionSettingsManager } from './use_session_settings_manager.ts';
 
 const mockAudioControls = mockUseAudioControls(vi.fn);
 const mockLanguageControls: Mocked<LanguageControls> = {

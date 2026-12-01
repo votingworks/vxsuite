@@ -3,15 +3,15 @@ import {
   BooleanEnvironmentVariableName,
   isFeatureFlagEnabled,
 } from '@votingworks/utils';
-import { AppContext } from './contexts/app_context.js';
-import { AppRoutes } from './components/app_routes.js';
+import { AppContext } from './contexts/app_context.ts';
+import { AppRoutes } from './components/app_routes.tsx';
 import {
   getAuthStatus,
   getCurrentElectionMetadata,
   getMachineConfig,
   isElectionDefinitionEnabled,
-} from './api.js';
-import { useWatchUsbDriveStatus } from './hooks/use_watch_usb_drive_status.js';
+} from './api.ts';
+import { useWatchUsbDriveStatus } from './hooks/use_watch_usb_drive_status.ts';
 
 export function AppRoot(): JSX.Element | null {
   const authStatusQuery = getAuthStatus.usePollingQuery();

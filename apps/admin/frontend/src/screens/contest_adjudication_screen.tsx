@@ -27,24 +27,24 @@ import type {
   WriteInRecord,
 } from '@votingworks/admin-backend';
 import { contestOptionName, format } from '@votingworks/utils';
-import { AppContext } from '../contexts/app_context.js';
+import { AppContext } from '../contexts/app_context.ts';
 import {
   BallotStaticImageViewer,
   BallotZoomImageViewer,
   UnableToLoadImageCallout,
-} from '../components/adjudication_ballot_image_viewer.js';
-import { WriteInAdjudicationButton } from '../components/write_in_adjudication_button.js';
-import { ContestOptionButton } from '../components/contest_option_button.js';
+} from '../components/adjudication_ballot_image_viewer.tsx';
+import { WriteInAdjudicationButton } from '../components/write_in_adjudication_button.tsx';
+import { ContestOptionButton } from '../components/contest_option_button.tsx';
 import {
   contestPartyLabel,
   getOptionCoordinates,
   normalizeWriteInName,
-} from '../utils/adjudication.js';
+} from '../utils/adjudication.ts';
 import {
   type DoubleVoteAlert,
   DoubleVoteAlertModal,
-} from '../components/adjudication_double_vote_alert_modal.js';
-import { DiscardChangesModal } from '../components/discard_changes_modal.js';
+} from '../components/adjudication_double_vote_alert_modal.tsx';
+import { DiscardChangesModal } from '../components/discard_changes_modal.tsx';
 import {
   useContestAdjudicationState,
   isWriteInPending,
@@ -52,7 +52,7 @@ import {
   isValidCandidate,
   type MarginalMarkStatus,
   type WriteInAdjudicationStatus,
-} from '../hooks/use_contest_adjudication_state.js';
+} from '../hooks/use_contest_adjudication_state.ts';
 
 const DEFAULT_PADDING = '0.75rem';
 // Update the corresponding constant in 'components/adjudication_ballot_image_viewer.tsx' if this changes

@@ -6,14 +6,14 @@ import { ok } from '@votingworks/basics';
 import { hasTextAcrossElements } from '@votingworks/test-utils';
 import { act } from 'react';
 import { useMutation } from '@tanstack/react-query';
-import { renderInAppContext } from '../../../test/render_in_app_context.js';
-import { screen, within } from '../../../test/react_testing_library.js';
+import { renderInAppContext } from '../../../test/render_in_app_context.tsx';
+import { screen, within } from '../../../test/react_testing_library.tsx';
 import {
   type ApiMock,
   createApiMock,
-} from '../../../test/helpers/mock_api_client.js';
-import { ExportFileButton } from './export_file_button.js';
-import { generateReportFilename } from '../../utils/reporting.js';
+} from '../../../test/helpers/mock_api_client.ts';
+import { ExportFileButton } from './export_file_button.tsx';
+import { generateReportFilename } from '../../utils/reporting.ts';
 
 let apiMock: ApiMock;
 

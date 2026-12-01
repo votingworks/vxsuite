@@ -4,8 +4,8 @@ import {
   Loading,
 } from '@votingworks/ui';
 import styled from 'styled-components';
-import { ScreenWrapper } from '../components/screen_wrapper.js';
-import { TitleBar } from '../components/title_bar.js';
+import { ScreenWrapper } from '../components/screen_wrapper.tsx';
+import { TitleBar } from '../components/title_bar.tsx';
 import {
   getMostRecentPrinterDiagnostic,
   getDeviceStatuses,
@@ -13,8 +13,8 @@ import {
   saveReadinessReport,
   getElectionRecord,
   getPollingPlaceId,
-} from '../api.js';
-import { PrintTestPageButton } from '../components/print_test_page_button.js';
+} from '../api.ts';
+import { PrintTestPageButton } from '../components/print_test_page_button.tsx';
 
 const PageLayout = styled.div`
   display: flex;

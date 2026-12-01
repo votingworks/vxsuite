@@ -8,8 +8,8 @@ import {
   type PrinterRichStatus,
   safeParseInt,
 } from '@votingworks/types';
-import { exec } from '../utils/exec.js';
-import { rootDebug } from '../utils/debug.js';
+import { exec } from '../utils/exec.ts';
+import { rootDebug } from '../utils/debug.ts';
 
 const debug = rootDebug.extend('status');
 

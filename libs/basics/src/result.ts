@@ -1,6 +1,6 @@
 /* eslint-disable max-classes-per-file */
 import { inspect, type InspectOptions } from 'node:util';
-import { extractErrorMessage } from './errors.js';
+import { extractErrorMessage } from './errors.ts';
 
 /**
  * Represents a successful result of type `T`.

@@ -17,12 +17,12 @@ import {
   createMockApiClient,
   type MockApiClient,
   provideApi,
-} from '../test/api_helpers.js';
-import { render, screen, waitFor } from '../test/react_testing_library.js';
+} from '../test/api_helpers.tsx';
+import { render, screen, waitFor } from '../test/react_testing_library.ts';
 import {
   reorderContestsByDistrict,
   ReorderContestsByDistrictButton,
-} from './reorder_contests_by_district_button.js';
+} from './reorder_contests_by_district_button.tsx';
 
 let apiMock: MockApiClient;
 

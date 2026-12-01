@@ -4,7 +4,7 @@ import { rm } from 'node:fs/promises';
 import { join } from 'node:path';
 import { makeTemporaryDirectory } from '@votingworks/fixtures';
 import { tryLockFileExclusive } from '@votingworks/fs';
-import { BackupStagingArea } from './staging_area.js';
+import { BackupStagingArea } from './staging_area.ts';
 
 vi.mock(
   import('node:fs/promises'),

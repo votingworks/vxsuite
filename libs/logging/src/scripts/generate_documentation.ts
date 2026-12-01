@@ -2,12 +2,12 @@ import { safeParse } from '@votingworks/types';
 import { throwIllegalValue } from '@votingworks/basics';
 import yargs from 'yargs/yargs';
 import * as fs from 'node:fs';
-import { type AppName, AppNameSchema } from '../index.js';
+import { type AppName, AppNameSchema } from '../index.ts';
 import {
   generateCdfLogDocumentationFileContent,
   generateMarkdownDocumentationContent,
-} from '../log_documentation.js';
-import { markdownDocumentationFilepath } from './filepaths.js';
+} from '../log_documentation.ts';
+import { markdownDocumentationFilepath } from './filepaths.ts';
 
 const VOTING_WORKS = 'VotingWorks';
 

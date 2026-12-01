@@ -5,7 +5,7 @@ import {
   ok,
   type Result,
 } from '@votingworks/basics';
-import { napi } from './napi.js';
+import { napi } from './napi.ts';
 
 /**
  * A failed syscall: the errno name (e.g. `ENOENT`, `EEXIST`, `EINVAL`) and

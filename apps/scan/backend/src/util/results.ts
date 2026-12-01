@@ -24,7 +24,7 @@ import {
 } from '@votingworks/basics';
 import { createRequire } from 'node:module';
 import { getMachineId } from '@votingworks/backend';
-import type { Store } from '../store.js';
+import type { Store } from '../store.ts';
 
 // `memoize-one` is CJS (`module.exports = fn`), but its types declare a
 // `export default`. Under node16 that mismatch makes neither a default nor a

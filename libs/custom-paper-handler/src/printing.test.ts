@@ -5,9 +5,9 @@ import { assertDefined } from '@votingworks/basics';
 import {
   BYTES_PER_CHUNK_COLUMN,
   imageDataToPaperHandlerChunks,
-} from './printing.js';
-import { VERTICAL_DOTS_IN_CHUNK } from './driver/constants.js';
-import type { PaperHandlerBitmap } from './driver/coders.js';
+} from './printing.ts';
+import { VERTICAL_DOTS_IN_CHUNK } from './driver/constants.ts';
+import type { PaperHandlerBitmap } from './driver/coders.ts';
 
 function whiteImage(width: number, height: number): RgbaImageData {
   const imageData = createImageData(width, height);

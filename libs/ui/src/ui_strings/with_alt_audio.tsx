@@ -1,9 +1,9 @@
 import React from 'react';
 
-import { UiStringsAudioContext } from './audio_context.js';
-import { AudioOnly } from './audio_only.js';
-import { LanguageOverride } from './language_override.js';
-import { useCurrentLanguage } from '../hooks/use_current_language.js';
+import { UiStringsAudioContext } from './audio_context.tsx';
+import { AudioOnly } from './audio_only.tsx';
+import { LanguageOverride } from './language_override.tsx';
+import { useCurrentLanguage } from '../hooks/use_current_language.ts';
 
 export interface WithAltAudioProps {
   audioLanguageOverride?: string;

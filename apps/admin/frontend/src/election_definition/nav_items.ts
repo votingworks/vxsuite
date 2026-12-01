@@ -1,6 +1,6 @@
 import type { ElectionId } from '@votingworks/types';
-import type { NavItem } from '../components/sidebar.js';
-import { routerPaths } from '../router_paths.js';
+import type { NavItem } from '../components/sidebar.tsx';
+import { routerPaths } from '../router_paths.ts';
 
 export function getNavItems(electionId: ElectionId): NavItem[] {
   return [

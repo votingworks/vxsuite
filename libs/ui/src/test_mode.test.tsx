@@ -1,11 +1,11 @@
 import { expect, test } from 'vitest';
-import { render, screen } from '../test/react_testing_library.js';
-import { TestModeBanner } from './test_mode.js';
+import { render, screen } from '../test/react_testing_library.tsx';
+import { TestModeBanner } from './test_mode.tsx';
 import {
   DesktopPalette,
   makeTheme,
   TouchscreenPalette,
-} from './themes/make_theme.js';
+} from './themes/make_theme.ts';
 
 test('TestModeBanner touch locks to medium size and contrast', () => {
   const mediumTheme = makeTheme({

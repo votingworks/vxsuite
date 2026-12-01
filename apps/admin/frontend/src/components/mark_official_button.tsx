@@ -6,9 +6,9 @@ import {
   getSystemSettings,
   markResultsOfficial,
   revertResultsToUnofficial,
-} from '../api.js';
-import { AppContext } from '../contexts/app_context.js';
-import { areClosedPollsActionsBlocked } from '../utils/closed_polls_actions.js';
+} from '../api.ts';
+import { AppContext } from '../contexts/app_context.ts';
+import { areClosedPollsActionsBlocked } from '../utils/closed_polls_actions.ts';
 
 export const MARK_RESULTS_OFFICIAL_BUTTON_TEXT =
   'Mark Election Results as Official';

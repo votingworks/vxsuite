@@ -3,8 +3,8 @@ import { HmpbBallotPaperSize, type ElectionId } from '@votingworks/types';
 import type { BallotLayoutSettings } from '@votingworks/election-definition-backend';
 import { useState } from 'react';
 import styled from 'styled-components';
-import { useElectionDefinitionApi } from './election_definition_context.js';
-import { Row } from './layout.js';
+import { useElectionDefinitionApi } from './election_definition_context.tsx';
+import { Row } from './layout.tsx';
 
 const Form = styled.form`
   display: flex;

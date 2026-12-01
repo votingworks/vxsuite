@@ -5,7 +5,7 @@ import {
   isSubsetCdfSchema,
   validateSchema,
   validateSchemaDraft04,
-} from './cdf_schema_utils.js';
+} from './cdf_schema_utils.ts';
 
 test('validateSchema', () => {
   validateSchema({ definitions: { A: { type: 'string' } } });

@@ -1,16 +1,16 @@
 import { expect, test, vi } from 'vitest';
 import { renderHook } from '@testing-library/react';
 import type { AudioControls } from '@votingworks/types';
-import { UiStringsAudioContext } from '../ui_strings/audio_context.js';
-import { useAudioControls } from './use_audio_controls.js';
+import { UiStringsAudioContext } from '../ui_strings/audio_context.tsx';
+import { useAudioControls } from './use_audio_controls.ts';
 import {
   type UiStringsReactQueryApi,
   createUiStringsApi,
-} from './ui_strings_api.js';
-import { UiStringScreenReaderContext } from '../ui_strings/ui_string_screen_reader.js';
-import { newTestContext } from '../../test/test_context.js';
-import { DEFAULT_AUDIO_VOLUME } from '../ui_strings/audio_volume.js';
-import { PlaybackRate } from '../ui_strings/audio_playback_rate.js';
+} from './ui_strings_api.ts';
+import { UiStringScreenReaderContext } from '../ui_strings/ui_string_screen_reader.tsx';
+import { newTestContext } from '../../test/test_context.tsx';
+import { DEFAULT_AUDIO_VOLUME } from '../ui_strings/audio_volume.ts';
+import { PlaybackRate } from '../ui_strings/audio_playback_rate.ts';
 
 test('returns external-facing audio context API', () => {
   const { mockApiClient } = newTestContext();

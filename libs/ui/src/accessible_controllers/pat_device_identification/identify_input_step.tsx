@@ -1,11 +1,11 @@
 import React, { useCallback, useState, useEffect } from 'react';
 import { throwIllegalValue } from '@votingworks/basics';
 
-import { H1, P } from '../../typography.js';
-import { Icons } from '../../icons.js';
-import { ReadOnLoad, appStrings } from '../../ui_strings/index.js';
-import { behaviorToKeypressMap, validKeypressValues } from './constants.js';
-import { PortraitStepInnerContainer } from './portrait_step_inner_container.js';
+import { H1, P } from '../../typography.tsx';
+import { Icons } from '../../icons.tsx';
+import { ReadOnLoad, appStrings } from '../../ui_strings/index.ts';
+import { behaviorToKeypressMap, validKeypressValues } from './constants.ts';
+import { PortraitStepInnerContainer } from './portrait_step_inner_container.ts';
 
 export type InputBehavior = 'Move' | 'Select';
 

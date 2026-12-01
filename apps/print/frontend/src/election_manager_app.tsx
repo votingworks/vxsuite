@@ -1,15 +1,15 @@
 import React from 'react';
 import { Redirect, Route, Switch } from 'react-router-dom';
 
-import { PrintScreen } from './screens/print_screen.js';
-import { TestDeckScreen } from './screens/test_deck_screen.js';
-import { SettingsScreen } from './screens/settings_screen.js';
-import { ReportScreen } from './screens/report_screen.js';
-import { ElectionScreen } from './screens/election_screen.js';
-import { DiagnosticsScreen } from './screens/diagnostics_screen.js';
-import { electionManagerRoutes } from './routes.js';
-import { PrinterAlertWrapper } from './components/printer_alert_wrapper.js';
-import { getElectionRecord, getPollingPlaceId } from './api.js';
+import { PrintScreen } from './screens/print_screen.tsx';
+import { TestDeckScreen } from './screens/test_deck_screen.tsx';
+import { SettingsScreen } from './screens/settings_screen.tsx';
+import { ReportScreen } from './screens/report_screen.tsx';
+import { ElectionScreen } from './screens/election_screen.tsx';
+import { DiagnosticsScreen } from './screens/diagnostics_screen.tsx';
+import { electionManagerRoutes } from './routes.ts';
+import { PrinterAlertWrapper } from './components/printer_alert_wrapper.tsx';
+import { getElectionRecord, getPollingPlaceId } from './api.ts';
 
 export function ElectionManagerApp(): JSX.Element | null {
   const electionRecordQuery = getElectionRecord.useQuery();

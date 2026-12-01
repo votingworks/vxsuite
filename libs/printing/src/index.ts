@@ -1,6 +1,6 @@
 export type { Browser } from 'playwright';
-export * from './browser.js';
-export * from './pdf_utils.js';
-export * from './printer/index.js';
-export * from './render.js';
-export * from './summary_ballot_layout.js';
+export * from './browser.ts';
+export * from './pdf_utils.ts';
+export * from './printer/index.ts';
+export * from './render.tsx';
+export * from './summary_ballot_layout.tsx';

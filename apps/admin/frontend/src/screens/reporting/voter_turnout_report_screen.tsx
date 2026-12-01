@@ -1,19 +1,19 @@
-import { NavigationScreen } from '../../components/navigation_screen.js';
+import { NavigationScreen } from '../../components/navigation_screen.tsx';
 import {
   exportVoterTurnoutReportPdf,
   getVoterTurnoutReportPreview,
   printVoterTurnoutReport,
-} from '../../api.js';
+} from '../../api.ts';
 import {
   ExportActions,
   reportParentRoutes,
   ReportScreenContainer,
   ReportWarning,
-} from '../../components/reporting/shared.js';
-import { PrintButton } from '../../components/print_button.js';
-import { PdfViewer } from '../../components/reporting/pdf_viewer.js';
-import { ExportFileButton } from '../../components/reporting/export_file_button.js';
-import { generateReportFilename } from '../../utils/reporting.js';
+} from '../../components/reporting/shared.tsx';
+import { PrintButton } from '../../components/print_button.tsx';
+import { PdfViewer } from '../../components/reporting/pdf_viewer.tsx';
+import { ExportFileButton } from '../../components/reporting/export_file_button.tsx';
+import { generateReportFilename } from '../../utils/reporting.ts';
 
 export const TITLE = 'Voter Turnout Report';
 

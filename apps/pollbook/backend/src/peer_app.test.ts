@@ -6,8 +6,8 @@ import type { AddressInfo } from 'node:net';
 import {
   parseValidStreetsFromCsvString,
   parseVotersFromCsvString,
-} from './pollbook_package.js';
-import { withApp } from '../test/app.js';
+} from './pollbook_package.ts';
+import { withApp } from '../test/app.ts';
 
 let mockNodeEnv: 'production' | 'test' = 'test';
 
@@ -24,8 +24,8 @@ const testStreets = parseValidStreetsFromCsvString(
 );
 
 vi.mock(
-  './globals.js',
-  async (importActual): Promise<typeof import('./globals.js')> => ({
+  './globals.ts',
+  async (importActual): Promise<typeof import('./globals.ts')> => ({
     ...(await importActual()),
     get NODE_ENV(): 'production' | 'test' {
       return mockNodeEnv;

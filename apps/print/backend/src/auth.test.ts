@@ -16,7 +16,7 @@ import {
   buildTestEnvironment,
   configureMachine,
   buildBallotsForElection,
-} from '../test/app.js';
+} from '../test/app.ts';
 
 const jurisdiction = TEST_JURISDICTION;
 const machineType = 'print';

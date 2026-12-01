@@ -7,13 +7,13 @@ import React from 'react';
 import { readElectionGeneralDefinition } from '@votingworks/fixtures';
 import type { SimpleServerStatus } from '@votingworks/mark-scan-backend';
 import { assertDefined } from '@votingworks/basics';
-import { act, render, screen } from '../test/react_testing_library.js';
-import { VoterFlow, type VoterFlowProps } from './voter_flow.js';
-import { mockMachineConfig } from '../test/helpers/mock_machine_config.js';
-import { Ballot } from './components/ballot.js';
-import { PatDeviceCalibrationPageWrapper } from './pages/pat_device_calibration_page_wrapper.js';
-import { createApiMock } from '../test/helpers/mock_api_client.js';
-import { ApiProvider } from './api_provider.js';
+import { act, render, screen } from '../test/react_testing_library.tsx';
+import { VoterFlow, type VoterFlowProps } from './voter_flow.tsx';
+import { mockMachineConfig } from '../test/helpers/mock_machine_config.ts';
+import { Ballot } from './components/ballot.tsx';
+import { PatDeviceCalibrationPageWrapper } from './pages/pat_device_calibration_page_wrapper.tsx';
+import { createApiMock } from '../test/helpers/mock_api_client.tsx';
+import { ApiProvider } from './api_provider.tsx';
 
 const electionGeneralDefinition = readElectionGeneralDefinition();
 
@@ -34,16 +34,16 @@ vi.mock(import('@votingworks/ui'), async (importActual) => ({
   },
 }));
 
-vi.mock(import('./components/ballot.js'), async (importActual) => ({
+vi.mock(import('./components/ballot.tsx'), async (importActual) => ({
   ...(await importActual()),
   Ballot: vi.fn(),
 }));
 
-vi.mock(import('./pages/pat_device_calibration_page_wrapper.js'));
+vi.mock(import('./pages/pat_device_calibration_page_wrapper.tsx'));
 
 const MOCK_INVALID_BALLOT_SCREEN_CONTENTS = 'MockInvalidBallotScreen';
 vi.mock(
-  import('./pages/reinserted_invalid_ballot_screen.js'),
+  import('./pages/reinserted_invalid_ballot_screen.tsx'),
   async (importActual) => ({
     ...(await importActual()),
     ReinsertedInvalidBallotScreen: () => (
@@ -55,7 +55,7 @@ vi.mock(
 const MOCK_WAITING_FOR_REINSERTION_SCREEN_CONTENTS =
   'MockWaitingForReinsertionScreen';
 vi.mock(
-  import('./pages/waiting_for_ballot_reinsertion_screen.js'),
+  import('./pages/waiting_for_ballot_reinsertion_screen.tsx'),
   async (importActual) => ({
     ...(await importActual()),
     WaitingForBallotReinsertionBallotScreen: () => (

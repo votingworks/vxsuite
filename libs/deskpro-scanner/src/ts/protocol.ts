@@ -4,9 +4,9 @@ import { Buffer } from 'node:buffer';
 import { Decoder, Encoder } from 'cbor-x';
 import { z } from 'zod';
 import { extractErrorMessage } from '@votingworks/basics';
-import { ProtocolError } from './protocol_error.js';
+import { ProtocolError } from './protocol_error.ts';
 
-export { ProtocolError } from './protocol_error.js';
+export { ProtocolError } from './protocol_error.ts';
 
 /** Frame types in either direction. */
 export const FrameType = {

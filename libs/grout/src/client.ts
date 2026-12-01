@@ -1,12 +1,12 @@
 import { extractErrorMessage } from '@votingworks/basics';
-import { deserialize, serialize } from './serialization.js';
+import { deserialize, serialize } from './serialization.ts';
 import {
   type AnyApi,
   type AnyRpcMethod,
   type inferApiMethods,
   UserError,
-} from './server.js';
-import { rootDebug } from './debug.js';
+} from './server.ts';
+import { rootDebug } from './debug.ts';
 
 const debug = rootDebug.extend('client');
 

@@ -1,8 +1,8 @@
 import { type Result, resultBlock } from '@votingworks/basics';
 import type { Buffer } from 'node:buffer';
-import { BaseCoder } from './base_coder.js';
-import { LiteralCoder } from './literal_coder.js';
-import { PaddingCoder } from './padding_coder.js';
+import { BaseCoder } from './base_coder.ts';
+import { LiteralCoder } from './literal_coder.ts';
+import { PaddingCoder } from './padding_coder.ts';
 import type {
   BitLength,
   BitOffset,
@@ -10,7 +10,7 @@ import type {
   CoderError,
   DecodeResult,
   EncodeResult,
-} from './types.js';
+} from './types.ts';
 
 /**
  * Parts of a message coder.

@@ -4,8 +4,8 @@ import { useParams } from 'react-router-dom';
 import { LinkButton } from '@votingworks/ui';
 
 import type { ElectionId } from '@votingworks/types';
-import { useElectionDefinitionApi } from '../election_definition_context.js';
-import { Tooltip, TooltipContainer, type TooltipProps } from '../tooltip.js';
+import { useElectionDefinitionApi } from '../election_definition_context.tsx';
+import { Tooltip, TooltipContainer, type TooltipProps } from '../tooltip.tsx';
 
 export interface AudioLinkButtonProps {
   buttonClassName?: string;

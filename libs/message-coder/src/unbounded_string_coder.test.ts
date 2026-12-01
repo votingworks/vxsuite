@@ -1,9 +1,9 @@
 import { expect, test } from 'vitest';
 import { err, ok } from '@votingworks/basics';
 import { Buffer } from 'node:buffer';
-import { literal } from './literal_coder.js';
-import { message } from './message_coder.js';
-import { unboundedString } from './unbounded_string_coder.js';
+import { literal } from './literal_coder.ts';
+import { message } from './message_coder.ts';
+import { unboundedString } from './unbounded_string_coder.ts';
 
 test('unbounded string', () => {
   const coder = unboundedString();

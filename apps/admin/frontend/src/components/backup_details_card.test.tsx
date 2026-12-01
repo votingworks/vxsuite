@@ -1,7 +1,7 @@
 import { test } from 'vitest';
-import { mockBackupDetails } from '../../test/api_mock_data.js';
-import { render, screen } from '../../test/react_testing_library.js';
-import { BackupDetailsCard } from './backup_details_card.js';
+import { mockBackupDetails } from '../../test/api_mock_data.ts';
+import { render, screen } from '../../test/react_testing_library.tsx';
+import { BackupDetailsCard } from './backup_details_card.tsx';
 
 test('shows the election, CVR count, and origin of a backup', () => {
   render(<BackupDetailsCard details={mockBackupDetails} />);

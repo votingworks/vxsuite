@@ -1,12 +1,12 @@
 import type { Device, WebUSBDevice, findByIds } from 'usb';
 import type { MockedFunction } from 'vitest';
-import { MockWebUsbDevice } from '../test-utils/index.js';
+import { MockWebUsbDevice } from '../test-utils/index.ts';
 import {
   REAL_TIME_ENDPOINT_IN,
   REAL_TIME_ENDPOINT_OUT,
   PACKET_SIZE,
-} from './driver.js';
-import type { PaperHandlerStatus } from './coders.js';
+} from './driver.ts';
+import type { PaperHandlerStatus } from './coders.ts';
 
 const TEST_ALTERNATE_INTERFACE: USBAlternateInterface = {
   alternateSetting: 3,

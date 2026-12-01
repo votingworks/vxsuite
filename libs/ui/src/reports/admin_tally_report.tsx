@@ -10,21 +10,21 @@ import {
   printedReportThemeFn,
   PrintedReport,
   TallyReportColumns,
-} from './layout.js';
-import { LogoMark } from '../logo_mark.js';
-import { ContestResultsTable } from './contest_results_table.js';
-import { TallyReportCardCounts } from './tally_report_card_counts.js';
-import { CustomFilterSummary } from './custom_filter_summary.js';
-import { type LabeledScannerBatch, prefixedTitle } from './utils.js';
-import { CertificationSignatures } from './certification_signatures.js';
+} from './layout.tsx';
+import { LogoMark } from '../logo_mark.tsx';
+import { ContestResultsTable } from './contest_results_table.tsx';
+import { TallyReportCardCounts } from './tally_report_card_counts.tsx';
+import { CustomFilterSummary } from './custom_filter_summary.tsx';
+import { type LabeledScannerBatch, prefixedTitle } from './utils.ts';
+import { CertificationSignatures } from './certification_signatures.tsx';
 import {
   ReportHeader,
   ReportTitle,
   ReportElectionInfo,
   TestModeReportBanner,
   ReportSubtitle,
-} from './report_header.js';
-import { ReportGeneratedMetadata } from './report_generated_metadata.js';
+} from './report_header.tsx';
+import { ReportGeneratedMetadata } from './report_generated_metadata.tsx';
 
 export interface AdminTallyReportProps {
   title: string;

@@ -13,17 +13,17 @@ import type { ElectionListing, ElectionStatus } from '@votingworks/hub-backend';
 import { useMemo } from 'react';
 import { useLocation, useHistory } from 'react-router-dom';
 import { Row, Column } from '@votingworks/election-definition-ui';
-import * as api from '../api.js';
-import { Header, NavScreen } from '../nav_screen.js';
-import { CloneElectionButton } from '../clone_election_button.js';
+import * as api from '../api.ts';
+import { Header, NavScreen } from '../nav_screen.tsx';
+import { CloneElectionButton } from '../clone_election_button.tsx';
 import {
   ActionIconButtonCell,
   ElectionRow,
   LinkCell,
-} from '../elections_screen.js';
-import { CreateElectionButton } from '../create_election_button.js';
-import { LoadElectionButton } from '../load_election_button.js';
-import { FilterInput } from '../filter_input.js';
+} from '../elections_screen.tsx';
+import { CreateElectionButton } from '../create_election_button.tsx';
+import { LoadElectionButton } from '../load_election_button.tsx';
+import { FilterInput } from '../filter_input.tsx';
 
 const SupportHeader = styled(Header)`
   background-color: ${(p) => p.theme.colors.warningContainer};

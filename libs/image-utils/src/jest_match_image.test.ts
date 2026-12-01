@@ -1,8 +1,8 @@
 import { expect, test } from 'vitest';
 import { sampleBallotImages } from '@votingworks/fixtures';
 import { basename } from 'node:path';
-import { createImageData } from './image_data.js';
-import { crop } from './crop.js';
+import { createImageData } from './image_data.ts';
+import { crop } from './crop.ts';
 
 test('matching images', async () => {
   const image = createImageData(1, 1);

@@ -1,6 +1,6 @@
 import { z } from 'zod/v4';
 import { mergeObjects, type EnumValues } from '@votingworks/basics';
-import type { Dictionary } from './generic.js';
+import type { Dictionary } from './generic.ts';
 
 /**
  * Voter-facing election string content that need to be translated and/or

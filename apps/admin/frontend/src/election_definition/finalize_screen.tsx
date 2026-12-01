@@ -21,11 +21,11 @@ import {
   getCurrentInProgressElection,
   getElectionPackageRenderingStatus,
   saveElectionPackageBallots,
-} from '../api.js';
-import { NavigationScreen } from '../components/navigation_screen.js';
-import { SaveBackendFileModal } from '../components/save_backend_file_modal.js';
-import { routerPaths } from '../router_paths.js';
-import { getNavItems } from './nav_items.js';
+} from '../api.ts';
+import { NavigationScreen } from '../components/navigation_screen.tsx';
+import { SaveBackendFileModal } from '../components/save_backend_file_modal.tsx';
+import { routerPaths } from '../router_paths.ts';
+import { getNavItems } from './nav_items.ts';
 
 const Content = styled.div`
   display: flex;

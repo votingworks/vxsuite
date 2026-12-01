@@ -9,10 +9,10 @@ import {
 import { createPlaywrightRendererPool } from '@votingworks/hmpb';
 import { type BaseLogger, LogEventId, Logger } from '@votingworks/logging';
 import { type ElectionId, LATEST_SOFTWARE_VERSION } from '@votingworks/types';
-import { configureFromElectionPackageFile } from '../configure_from_election_package.js';
-import type { Store } from '../store.js';
-import { createEnglishOnlyTranslator } from './english_only_translator.js';
-import { getMachineState } from './state.js';
+import { configureFromElectionPackageFile } from '../configure_from_election_package.ts';
+import type { Store } from '../store.ts';
+import { createEnglishOnlyTranslator } from './english_only_translator.ts';
+import { getMachineState } from './state.ts';
 
 const RENDERER_POOL_SIZE = 4;
 

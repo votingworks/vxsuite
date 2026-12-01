@@ -6,8 +6,8 @@ import {
   createEnumFromDefinition,
   createInterfaceFromDefinition,
   parseJsonSchema,
-} from './json_schema.js';
-import type { Enum, Interface, Type } from './types.js';
+} from './json_schema.ts';
+import type { Enum, Interface, Type } from './types.ts';
 
 test('parseJsonSchema', () => {
   expect(parseJsonSchema(`{`).unsafeUnwrapErr()).toBeInstanceOf(SyntaxError);

@@ -2,8 +2,8 @@ import { test } from 'vitest';
 import { hasTextAcrossElements } from '@votingworks/test-utils';
 import { readElectionTwoPartyPrimaryDefinition } from '@votingworks/fixtures';
 import type { IppMarkerInfo, PrinterConfig } from '@votingworks/types';
-import { AdminReadinessReport } from './admin_readiness_report.js';
-import { render, screen } from '../../test/react_testing_library.js';
+import { AdminReadinessReport } from './admin_readiness_report.tsx';
+import { render, screen } from '../../test/react_testing_library.tsx';
 
 const electionTwoPartyPrimaryDefinition =
   readElectionTwoPartyPrimaryDefinition();

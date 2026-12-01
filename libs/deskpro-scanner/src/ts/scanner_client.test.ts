@@ -4,13 +4,13 @@ import { sleep } from '@votingworks/basics';
 import { chmodSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { createMockDaemon, type MockScannerDaemon } from './mock_scanner.js';
+import { createMockDaemon, type MockScannerDaemon } from './mock_scanner.ts';
 import {
   DAEMON_KILL_GRACE_MS,
   DEFAULT_DAEMON_PATH,
   ScannerClient,
   spawnDaemon,
-} from './scanner_client.js';
+} from './scanner_client.ts';
 import {
   ERROR_CODES,
   FrameType,
@@ -21,7 +21,7 @@ import {
   encodeFrame,
   FRAME_HEADER_LENGTH,
   MAX_FRAME_PAYLOAD,
-} from './protocol.js';
+} from './protocol.ts';
 
 let client: ScannerClient | undefined;
 

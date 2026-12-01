@@ -3,7 +3,7 @@ import { createImageData } from '@votingworks/image-utils';
 import type { RgbaImageData, SheetOf } from '@votingworks/types';
 import { join } from 'node:path';
 import { makeTemporaryDirectory } from '@votingworks/fixtures';
-import { saveSheetImages } from './save_images.js';
+import { saveSheetImages } from './save_images.ts';
 
 test('saveSheetImages', async () => {
   const sheetId = 'sheetId';

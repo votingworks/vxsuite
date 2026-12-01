@@ -1,5 +1,5 @@
 import { err, ok, type Result } from '@votingworks/basics';
-import { FileBackedMachineModeController } from '../machine_mode.js';
+import { FileBackedMachineModeController } from '../machine_mode.ts';
 
 /**
  * Checks that a workspace belongs to a VxAdmin in host mode, which is the only

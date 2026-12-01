@@ -10,9 +10,9 @@ import {
   type OrderedCandidateOption,
   straightPartyNotYetImplemented,
 } from '@votingworks/types';
-import type { CandidateOrdering, RotationParams } from './types.js';
-import { getCandidateOrderingSetsForNhBallot } from './ballot_templates/nh_ballot_template.js';
-import type { BallotTemplateId } from './ballot_templates/index.js';
+import type { CandidateOrdering, RotationParams } from './types.ts';
+import { getCandidateOrderingSetsForNhBallot } from './ballot_templates/nh_ballot_template.tsx';
+import type { BallotTemplateId } from './ballot_templates/index.ts';
 
 /**
  * Helper function that orders candidates alphabetically by name,

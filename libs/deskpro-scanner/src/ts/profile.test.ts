@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { VX_PROFILE_PATH } from './profile.js';
+import { VX_PROFILE_PATH } from './profile.ts';
 
 type Value = string | Value[];
 

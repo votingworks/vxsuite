@@ -25,9 +25,9 @@ import {
 import { getSingleYesNoVote } from '@votingworks/utils';
 import type { Optional } from '@votingworks/basics';
 
-import { ContestFooter, ChoicesGrid } from './contest_screen_layout.js';
-import { ContestHeader } from './contest_header.js';
-import type { UpdateVoteFunction } from '../config/types.js';
+import { ContestFooter, ChoicesGrid } from './contest_screen_layout.tsx';
+import { ContestHeader } from './contest_header.tsx';
+import type { UpdateVoteFunction } from '../config/types.ts';
 
 interface Props {
   election: Election;

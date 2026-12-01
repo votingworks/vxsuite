@@ -1,10 +1,10 @@
 import { expect, test, vi } from 'vitest';
 import { userEvent } from '@testing-library/user-event';
-import { render, screen } from '../../../test/react_testing_library.js';
+import { render, screen } from '../../../test/react_testing_library.tsx';
 import {
   IdentifyInputStep,
   type InputBehavior,
-} from './identify_input_step.js';
+} from './identify_input_step.tsx';
 
 const testSpecs: Array<{
   desiredInput: InputBehavior;

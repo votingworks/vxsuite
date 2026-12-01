@@ -10,7 +10,7 @@ import {
 import {
   runBlankPaperDiagnostic,
   runBlankPaperDiagnosticFromImage,
-} from './diagnostic.js';
+} from './diagnostic.ts';
 
 const blankImagePath = join(
   import.meta.dirname,

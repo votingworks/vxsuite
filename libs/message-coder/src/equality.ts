@@ -1,4 +1,4 @@
-import type { Coder } from './types.js';
+import type { Coder } from './types.ts';
 
 /**
  * Determines whether two values are equivalent by encoding them and comparing

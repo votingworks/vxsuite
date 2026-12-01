@@ -7,16 +7,16 @@ import type {
 
 import { assert } from '@votingworks/basics';
 import { userEvent } from '@testing-library/user-event';
-import { render, screen } from '../../../test/react_testing_library.js';
-import type { CvrImporter } from './cvr_importer.js';
+import { render, screen } from '../../../test/react_testing_library.tsx';
+import type { CvrImporter } from './cvr_importer.tsx';
 import {
   electionDefinition,
   location1,
   location1Export,
   location2,
   location2Export,
-} from '../../../test/helpers/cvrs.js';
-import { CvrUsbExports } from './cvr_usb_exports.js';
+} from '../../../test/helpers/cvrs.ts';
+import { CvrUsbExports } from './cvr_usb_exports.tsx';
 
 test('shows "no CVRs" callout when no exports are found', () => {
   const importer: CvrImporter = {

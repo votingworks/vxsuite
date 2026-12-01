@@ -11,7 +11,7 @@ import {
 } from '@votingworks/backend';
 import { err, ok } from '@votingworks/basics';
 import { expectToHaveBeenCalledWith } from '@votingworks/test-utils/expect';
-import { type AudioCard, newAudioPlayer, type SoundName } from './player.js';
+import { type AudioCard, newAudioPlayer, type SoundName } from './player.ts';
 
 vi.mock('@votingworks/backend', async (importActual) => ({
   ...(await importActual()),

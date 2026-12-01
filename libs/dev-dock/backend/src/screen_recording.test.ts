@@ -2,7 +2,7 @@ import { afterEach, beforeEach, expect, test } from 'vitest';
 import * as fs from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { ScreenRecordingFile } from './screen_recording.js';
+import { ScreenRecordingFile } from './screen_recording.ts';
 
 let workDir: string;
 

@@ -5,8 +5,8 @@ import type {
   PrinterStatus,
 } from '@votingworks/types';
 import { userEvent } from '@testing-library/user-event';
-import { render, screen } from '../test/react_testing_library.js';
-import { PrinterAlert } from './printer_alert.js';
+import { render, screen } from '../test/react_testing_library.tsx';
+import { PrinterAlert } from './printer_alert.tsx';
 
 const MOCK_PRINTER_CONFIG: PrinterConfig = {
   label: '',

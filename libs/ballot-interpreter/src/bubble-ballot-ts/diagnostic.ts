@@ -1,5 +1,5 @@
 import type { EncodedImage, ImageData } from '@votingworks/types';
-import { napi } from './napi.js';
+import { napi } from './napi.ts';
 
 /**
  * Runs a diagnostic on a blank paper image to determine if it is a valid

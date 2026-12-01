@@ -1,11 +1,11 @@
-import { styled } from './styled.js';
+import { styled } from './styled.ts';
 
-import { PageNavigationButtonId } from './accessible_controllers/index.js';
-import { Button } from './button.js';
-import { Screen } from './screen.js';
-import { H1, H2, H3, P } from './typography.js';
-import { appStrings, ReadOnLoad } from './ui_strings/index.js';
-import { WithScrollButtons } from './with_scroll_buttons.js';
+import { PageNavigationButtonId } from './accessible_controllers/index.ts';
+import { Button } from './button.tsx';
+import { Screen } from './screen.tsx';
+import { H1, H2, H3, P } from './typography.tsx';
+import { appStrings, ReadOnLoad } from './ui_strings/index.ts';
+import { WithScrollButtons } from './with_scroll_buttons.tsx';
 
 const StyledScreen = styled(Screen)`
   height: 100vh;

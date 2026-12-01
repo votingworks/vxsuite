@@ -10,8 +10,8 @@ import makeDebug from 'debug';
 // exports, so values have to come off the default import (`module.exports`);
 // types still come from `pg` by name.
 import pg, { type Pool } from 'pg';
-import { Client } from './client.js';
-import { databaseUrl, NODE_ENV } from '../globals.js';
+import { Client } from './client.ts';
+import { databaseUrl, NODE_ENV } from '../globals.ts';
 
 const debug = makeDebug('pg-client');
 

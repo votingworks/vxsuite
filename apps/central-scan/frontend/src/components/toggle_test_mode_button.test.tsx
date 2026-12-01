@@ -1,9 +1,9 @@
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { userEvent } from '@testing-library/user-event';
-import { render, screen, within } from '../../test/react_testing_library.js';
-import { ToggleTestModeButton } from './toggle_test_mode_button.js';
-import { type ApiMock, createApiMock, provideApi } from '../../test/api.js';
-import { mockStatus } from '../../test/fixtures.js';
+import { render, screen, within } from '../../test/react_testing_library.tsx';
+import { ToggleTestModeButton } from './toggle_test_mode_button.tsx';
+import { type ApiMock, createApiMock, provideApi } from '../../test/api.tsx';
+import { mockStatus } from '../../test/fixtures.ts';
 
 let apiMock: ApiMock;
 

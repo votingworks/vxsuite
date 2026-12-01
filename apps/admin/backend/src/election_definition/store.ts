@@ -81,7 +81,7 @@ import {
   YesNoOptionSchema,
 } from '@votingworks/types';
 import { z } from 'zod/v4';
-import type { TranslatedString } from './translations.js';
+import type { TranslatedString } from './translations.ts';
 
 /** Progress of building an election package. */
 export interface ElectionPackageProgress {

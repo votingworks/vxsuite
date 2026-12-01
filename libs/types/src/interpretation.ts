@@ -17,12 +17,12 @@ import {
   VotesDictSchema,
   type WriteInId,
   WriteInIdSchema,
-} from './election.js';
+} from './election.ts';
 import {
   type BallotPageLayout,
   BallotPageLayoutSchema,
   type SheetOf,
-} from './hmpb.js';
+} from './hmpb.ts';
 
 export interface BlankPage {
   type: 'BlankPage';

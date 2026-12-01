@@ -21,8 +21,8 @@ import type {
   ManualResultsFilter,
   ManualResultsIdentifier,
   ManualResultsRecord,
-} from '../types.js';
-import type { Store } from '../store.js';
+} from '../types.ts';
+import type { Store } from '../store.ts';
 
 function getManualResultsGroupSpecifier(
   manualResultsIdentifier: ManualResultsIdentifier,

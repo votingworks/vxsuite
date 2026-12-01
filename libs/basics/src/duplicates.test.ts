@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { duplicates } from './duplicates.js';
+import { duplicates } from './duplicates.ts';
 
 test('duplicates', () => {
   expect(duplicates([])).toEqual([]);

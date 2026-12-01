@@ -1,8 +1,8 @@
 import { type Result, err, ok, resultBlock } from '@votingworks/basics';
 import type { Buffer } from 'node:buffer';
-import { BaseCoder } from './base_coder.js';
-import type { CoderError, EncodeResult, DecodeResult, Coder } from './types.js';
-import { toBitLength, toByteOffset, bufferContainsBitOffset } from './bits.js';
+import { BaseCoder } from './base_coder.ts';
+import type { CoderError, EncodeResult, DecodeResult, Coder } from './types.ts';
+import { toBitLength, toByteOffset, bufferContainsBitOffset } from './bits.ts';
 
 /**
  * Coder for a sequence of bytes of fixed length. Does not encode the length.

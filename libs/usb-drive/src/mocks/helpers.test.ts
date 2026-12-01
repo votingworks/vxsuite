@@ -3,7 +3,7 @@ import { Buffer } from 'node:buffer';
 import { join } from 'node:path';
 import { makeTemporaryDirectory } from '@votingworks/fixtures';
 import { readFile } from 'node:fs/promises';
-import { writeMockFileTree } from './helpers.js';
+import { writeMockFileTree } from './helpers.ts';
 
 describe('writeMockFileTree', () => {
   test('Buffer value', async () => {

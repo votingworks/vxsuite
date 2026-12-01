@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { BitReader, BitWriter, CustomEncoding } from './index.js';
+import { BitReader, BitWriter, CustomEncoding } from './index.ts';
 
 test('can round-trip a bit', () => {
   expect(

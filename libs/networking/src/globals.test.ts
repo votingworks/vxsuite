@@ -2,7 +2,7 @@ import { expect, test } from 'vitest';
 import {
   NETWORK_POLLING_INTERVAL_MS,
   NETWORK_REQUEST_TIMEOUT_MS,
-} from './globals.js';
+} from './globals.ts';
 
 test('network timing constants', () => {
   expect(NETWORK_POLLING_INTERVAL_MS).toBeGreaterThan(0);

@@ -1,4 +1,4 @@
-import type { SystemLimitViolation } from './system_limits.js';
+import type { SystemLimitViolation } from './system_limits.ts';
 
 /**
  * Possible errors that can occur during election package configuration

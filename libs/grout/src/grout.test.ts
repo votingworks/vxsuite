@@ -4,15 +4,15 @@ import { expect, expectTypeOf, test, vi } from 'vitest';
 import type { AddressInfo } from 'node:net';
 import express from 'express';
 import { assert, err, ok, type Result, sleep } from '@votingworks/basics';
-import { createClient, ServerError } from './client.js';
+import { createClient, ServerError } from './client.ts';
 import {
   type AnyApi,
   buildRouter,
   createApi,
   type MiddlewareMethodCall,
   UserError,
-} from './server.js';
-import { serialize } from './serialization.js';
+} from './server.ts';
+import { serialize } from './serialization.ts';
 
 function createTestApp(api: AnyApi) {
   const app = express();

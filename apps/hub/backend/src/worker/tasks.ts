@@ -4,16 +4,16 @@ import { throwIllegalValue } from '@votingworks/basics';
 import { safeParseJson } from '@votingworks/types';
 import type { ScratchDir } from '@votingworks/hmpb';
 
-import type { BackgroundTask } from '../store.js';
-import type { WorkerContext } from './context.js';
+import type { BackgroundTask } from '../store.ts';
+import type { WorkerContext } from './context.ts';
 import {
   generateElectionPackageAndBallots,
   GenerateElectionPackageAndBallotsPayloadSchema,
-} from './generate_election_package_and_ballots.js';
+} from './generate_election_package_and_ballots.ts';
 import {
   generateTestDecks,
   GenerateTestDecksPayloadSchema,
-} from './generate_test_decks.js';
+} from './generate_test_decks.ts';
 
 tmp.setGracefulCleanup();
 

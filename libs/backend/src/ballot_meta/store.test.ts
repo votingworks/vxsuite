@@ -17,8 +17,8 @@ import {
 } from '@votingworks/fixtures';
 import { assertDefined } from '@votingworks/basics';
 import { zipFile } from '@votingworks/test-utils';
-import { withElectionPackageZip } from '../election_package/election_package_io.js';
-import { BallotPositionsStore, CandidateOrderingsStore } from './store.js';
+import { withElectionPackageZip } from '../election_package/election_package_io.ts';
+import { BallotPositionsStore, CandidateOrderingsStore } from './store.ts';
 
 const baseElection = electionGeneralFixtures.readElection();
 

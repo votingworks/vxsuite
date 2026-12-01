@@ -7,9 +7,14 @@ import {
 import type { DippedSmartCardAuth } from '@votingworks/types';
 import { userEvent } from '@testing-library/user-event';
 
-import { act, render, screen, waitFor } from '../test/react_testing_library.js';
-import { UnlockMachineScreen } from './unlock_machine_screen.js';
-import { PinLength } from './utils/pin_length.js';
+import {
+  act,
+  render,
+  screen,
+  waitFor,
+} from '../test/react_testing_library.tsx';
+import { UnlockMachineScreen } from './unlock_machine_screen.tsx';
+import { PinLength } from './utils/pin_length.ts';
 
 beforeEach(() => {
   vi.useFakeTimers({

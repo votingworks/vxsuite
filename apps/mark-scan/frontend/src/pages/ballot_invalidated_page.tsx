@@ -1,8 +1,8 @@
 import type { InsertedSmartCardAuth } from '@votingworks/types';
 
 import { P, appStrings } from '@votingworks/ui';
-import { AskPollWorkerPage } from './ask_poll_worker_page.js';
-import { RemoveInvalidatedBallotPage } from './remove_invalidated_ballot_page.js';
+import { AskPollWorkerPage } from './ask_poll_worker_page.tsx';
+import { RemoveInvalidatedBallotPage } from './remove_invalidated_ballot_page.tsx';
 
 interface Props {
   authStatus:

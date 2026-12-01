@@ -14,8 +14,8 @@ import {
   getContestsForPrecinct,
   getContestsForPrecinctAndElection,
   groupContestsByParty,
-} from './contest_filtering.js';
-import { singlePrecinctSelectionFor } from '../precinct_selection.js';
+} from './contest_filtering.ts';
+import { singlePrecinctSelectionFor } from '../precinct_selection.ts';
 
 test('getContestIdsForBallotStyle', () => {
   const electionDefinition = readElectionTwoPartyPrimaryDefinition();

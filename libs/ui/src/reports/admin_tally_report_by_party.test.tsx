@@ -9,9 +9,9 @@ import {
   formatBallotHash,
   straightPartyNotYetImplemented,
 } from '@votingworks/types';
-import { render, screen, within } from '../../test/react_testing_library.js';
-import { AdminTallyReportByParty } from './admin_tally_report_by_party.js';
-import { mockScannerBatches } from '../../test/fixtures.js';
+import { render, screen, within } from '../../test/react_testing_library.tsx';
+import { AdminTallyReportByParty } from './admin_tally_report_by_party.tsx';
+import { mockScannerBatches } from '../../test/fixtures.ts';
 
 const electionTwoPartyPrimaryDefinition =
   readElectionTwoPartyPrimaryDefinition();

@@ -15,8 +15,8 @@ import {
   makeInterpreterDb,
   pdfToPageImages,
   sortVotesDict,
-} from '../test/helpers/interpretation.js';
-import { interpretSheet } from './interpret.js';
+} from '../test/helpers/interpretation.ts';
+import { interpretSheet } from './interpret.ts';
 
 describe.each(Object.values(HmpbBallotPaperSize))(
   'Interpret - HMPB - All bubble ballot (%s)',

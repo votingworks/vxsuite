@@ -2,8 +2,8 @@ import type { InsertedSmartCardAuth } from '@votingworks/types';
 
 import { Button, Icons, P, appStrings } from '@votingworks/ui';
 import { CenteredCardPageLayout } from '@votingworks/mark-flow-ui';
-import { AskPollWorkerPage } from './ask_poll_worker_page.js';
-import { confirmBallotBoxEmptied } from '../api.js';
+import { AskPollWorkerPage } from './ask_poll_worker_page.tsx';
+import { confirmBallotBoxEmptied } from '../api.ts';
 
 interface Props {
   authStatus: InsertedSmartCardAuth.AuthStatus;

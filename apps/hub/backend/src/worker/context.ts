@@ -4,7 +4,7 @@ import type {
 } from '@votingworks/backend';
 import type { BaseLogger } from '@votingworks/logging';
 import type { FileStorageClient } from '@votingworks/election-definition-backend';
-import type { Workspace } from '../workspace.js';
+import type { Workspace } from '../workspace.ts';
 
 export interface WorkerContext {
   fileStorageClient: FileStorageClient;

@@ -4,9 +4,9 @@ import type { UsbDriveStatus } from '@votingworks/usb-drive';
 import { userEvent } from '@testing-library/user-event';
 import { screen } from '@testing-library/react';
 import { mockUsbDriveStatus } from '@votingworks/ui';
-import { ExportResultsModal } from './export_results_modal.js';
-import { renderInAppContext } from '../../test/render_in_app_context.js';
-import { type ApiMock, createApiMock } from '../../test/api.js';
+import { ExportResultsModal } from './export_results_modal.tsx';
+import { renderInAppContext } from '../../test/render_in_app_context.tsx';
+import { type ApiMock, createApiMock } from '../../test/api.tsx';
 
 let apiMock: ApiMock;
 

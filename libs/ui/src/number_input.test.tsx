@@ -1,8 +1,8 @@
 import { expect, test, vi } from 'vitest';
 import { useState } from 'react';
 import { userEvent } from '@testing-library/user-event';
-import { render, screen } from '../test/react_testing_library.js';
-import { NumberInput } from './number_input.js';
+import { render, screen } from '../test/react_testing_library.tsx';
+import { NumberInput } from './number_input.tsx';
 
 function ControllerNumberInput({
   onChange,

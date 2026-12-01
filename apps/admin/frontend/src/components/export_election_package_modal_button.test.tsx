@@ -10,14 +10,14 @@ import {
 } from '@votingworks/test-utils';
 import type { DippedSmartCardAuth } from '@votingworks/types';
 import type { ExportDataError } from '@votingworks/admin-backend';
-import { act, screen, within } from '../../test/react_testing_library.js';
-import { renderInAppContext } from '../../test/render_in_app_context.js';
-import { ExportElectionPackageModalButton } from './export_election_package_modal_button.js';
+import { act, screen, within } from '../../test/react_testing_library.tsx';
+import { renderInAppContext } from '../../test/render_in_app_context.tsx';
+import { ExportElectionPackageModalButton } from './export_election_package_modal_button.tsx';
 import {
   type ApiMock,
   createApiMock,
-} from '../../test/helpers/mock_api_client.js';
-import { AppContext } from '../contexts/app_context.js';
+} from '../../test/helpers/mock_api_client.ts';
+import { AppContext } from '../contexts/app_context.ts';
 
 let apiMock: ApiMock;
 

@@ -7,7 +7,7 @@ import {
   type AdjudicatedContests,
   normalizeWriteInName,
   newWriteInNamesFromOtherContests,
-} from './adjudication.js';
+} from './adjudication.ts';
 
 test('normalizeWriteInName', () => {
   expect(normalizeWriteInName('Name')).toEqual('name');

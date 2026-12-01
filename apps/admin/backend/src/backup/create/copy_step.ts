@@ -8,9 +8,9 @@ import {
   BACKUP_WORKSPACE_DIR,
   BackupManifest,
   type BackupManifestEntry,
-} from '../backup_manifest.js';
-import type { CopyBackupOptions } from './types.js';
-import { getMachineConfig } from '../../machine_config.js';
+} from '../backup_manifest.ts';
+import type { CopyBackupOptions } from './types.ts';
+import { getMachineConfig } from '../../machine_config.ts';
 
 /**
  * How many bytes of a single file must be copied before another progress event

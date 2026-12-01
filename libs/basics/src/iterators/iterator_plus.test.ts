@@ -1,9 +1,9 @@
 import * as fc from 'fast-check';
 import { expect, expectTypeOf, test, vi } from 'vitest';
-import { integers } from './integers.js';
-import { iter } from './iter.js';
-import { naturals } from './naturals.js';
-import type { IteratorPlus } from './types.js';
+import { integers } from './integers.ts';
+import { iter } from './iter.ts';
+import { naturals } from './naturals.ts';
+import type { IteratorPlus } from './types.ts';
 
 test('map', () => {
   expect(iter([]).map(Boolean).toArray()).toEqual([]);

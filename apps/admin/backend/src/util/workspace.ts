@@ -12,8 +12,8 @@ import { isNonExistentFileOrDirectoryError } from '@votingworks/basics';
 import { getDiskSpaceSummaries, getNodeEnv } from '@votingworks/backend';
 import type { DiskSpaceSummary } from '@votingworks/utils';
 import { type BaseLogger, LogEventId } from '@votingworks/logging';
-import { Store } from '../store.js';
-import { ClientStore } from '../client_store.js';
+import { Store } from '../store.ts';
+import { ClientStore } from '../client_store.ts';
 
 /**
  * Base name of the VxAdmin SQLite database.

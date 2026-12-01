@@ -12,7 +12,7 @@ import {
   generateBallotCountReportPdfFilename,
   generateTallyReportPdfFilename,
   isFilterEmpty,
-} from './reporting.js';
+} from './reporting.ts';
 
 const electionTwoPartyPrimaryDefinition =
   readElectionTwoPartyPrimaryDefinition();

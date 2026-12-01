@@ -1,8 +1,8 @@
 import { afterAll, beforeAll, test } from 'vitest';
 import type { Id } from '@votingworks/types';
-import type { Store } from '../src/store.js';
-import { DEFAULT_CVR_COUNT, openPerfStore } from './seed.js';
-import { benchmarkRegressionTest } from './benchmarking.js';
+import type { Store } from '../src/store.ts';
+import { DEFAULT_CVR_COUNT, openPerfStore } from './seed.ts';
+import { benchmarkRegressionTest } from './benchmarking.ts';
 
 /**
  * Benchmarks for the ballot adjudication queue queries at high CVR volume,

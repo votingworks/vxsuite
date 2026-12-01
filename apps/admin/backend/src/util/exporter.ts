@@ -1,6 +1,6 @@
 import { Exporter } from '@votingworks/backend';
 import type { UsbDrive } from '@votingworks/usb-drive';
-import { getAdminAllowedExportPatterns } from '../globals.js';
+import { getAdminAllowedExportPatterns } from '../globals.ts';
 
 /**
  * Builds an exporter suitable for saving data to a file or USB drive.

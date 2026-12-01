@@ -10,9 +10,9 @@ import { hasTextAcrossElements } from '@votingworks/test-utils';
 import { MARK_FLOW_UI_VOTER_SCREEN_TEST_ID } from '@votingworks/mark-flow-ui';
 import { PageNavigationButtonId } from '@votingworks/ui';
 import { userEvent } from '@testing-library/user-event';
-import { screen } from '../../test/react_testing_library.js';
-import { render } from '../../test/test_utils.js';
-import { StartScreen } from './start_screen.js';
+import { screen } from '../../test/react_testing_library.tsx';
+import { render } from '../../test/test_utils.tsx';
+import { StartScreen } from './start_screen.tsx';
 
 test('renders StartScreen', () => {
   const electionDefinition = readElectionTwoPartyPrimaryDefinition();

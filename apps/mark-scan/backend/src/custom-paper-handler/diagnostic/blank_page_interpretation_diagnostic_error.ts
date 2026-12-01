@@ -1,4 +1,4 @@
-import { DiagnosticError } from './diagnostic_error.js';
+import { DiagnosticError } from './diagnostic_error.ts';
 
 export class BlankPageInterpretationDiagnosticError extends DiagnosticError {
   constructor() {

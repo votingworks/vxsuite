@@ -1,8 +1,8 @@
 // @coverage-defer-file
 import type { Optional } from '@votingworks/basics';
-import type { PaperHandlerDriverInterface } from './driver_interface.js';
-import { PaperHandlerDriver, getPaperHandlerWebDevice } from './driver.js';
-import { MaxPrintWidthDots } from './constants.js';
+import type { PaperHandlerDriverInterface } from './driver_interface.ts';
+import { PaperHandlerDriver, getPaperHandlerWebDevice } from './driver.ts';
+import { MaxPrintWidthDots } from './constants.ts';
 
 interface GetPaperHandlerDriverProps {
   maxPrintWidth: MaxPrintWidthDots;

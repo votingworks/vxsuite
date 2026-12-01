@@ -9,7 +9,7 @@ import type {
   GridRect,
   OptionPosition,
 } from '@votingworks/types';
-import type { AllBubbleBallotConfig } from './config.js';
+import type { AllBubbleBallotConfig } from './config.ts';
 
 export function contestId(page: number): string {
   return `test-contest-page-${page}`;

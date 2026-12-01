@@ -11,7 +11,7 @@ import {
   openZip,
   readEntry,
   readTextEntry,
-} from './file_reading.js';
+} from './file_reading.ts';
 
 // Helper function to create mock JSZipObject entries
 function createMockEntry(name: string, date?: Date): JSZipObject {

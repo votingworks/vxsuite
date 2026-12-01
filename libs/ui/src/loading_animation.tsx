@@ -1,5 +1,5 @@
 import type { DefaultTheme } from 'styled-components';
-import { styled } from './styled.js';
+import { styled } from './styled.ts';
 
 const SvgContainer = styled.svg`
   fill: ${(p) => p.theme.colors.onBackground};

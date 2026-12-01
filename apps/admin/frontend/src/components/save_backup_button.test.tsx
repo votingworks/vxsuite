@@ -8,16 +8,16 @@ import { userEvent } from '@testing-library/user-event';
 import {
   type ApiMock,
   createApiMock,
-} from '../../test/helpers/mock_api_client.js';
-import { renderInAppContext } from '../../test/render_in_app_context.js';
-import { screen, waitFor, within } from '../../test/react_testing_library.js';
-import { DEFAULT_QUERY_REFETCH_INTERVAL } from '../utils/globals.js';
+} from '../../test/helpers/mock_api_client.ts';
+import { renderInAppContext } from '../../test/render_in_app_context.tsx';
+import { screen, waitFor, within } from '../../test/react_testing_library.tsx';
+import { DEFAULT_QUERY_REFETCH_INTERVAL } from '../utils/globals.ts';
 import {
   mockBackupDetails,
   mockSavedBackupStatus,
-} from '../../test/api_mock_data.js';
-import { createQueryClient } from '../api.js';
-import { SaveBackupButton } from './save_backup_button.js';
+} from '../../test/api_mock_data.ts';
+import { createQueryClient } from '../api.ts';
+import { SaveBackupButton } from './save_backup_button.tsx';
 
 const electionDefinition = readElectionGeneralDefinition();
 

@@ -1,23 +1,23 @@
 import { fileURLToPath } from 'node:url';
-import './configure_sentry.js'; // Must be imported first to instrument code
+import './configure_sentry.ts'; // Must be imported first to instrument code
 import { resolve } from 'node:path';
 import { loadEnvVarsFromDotenvFiles } from '@votingworks/backend';
 import { BaseLogger, Logger, LogSource } from '@votingworks/logging';
 import { LocalFileStorageClient } from '@votingworks/election-definition-backend';
-import { authEnabled, WORKSPACE } from './globals.js';
-import * as server from './server.js';
-import { createWorkspace } from './workspace.js';
-import { GoogleCloudTranslatorWithDbCache } from './translator.js';
-import { GoogleCloudSpeechSynthesizerWithDbCache } from './speech_synthesizer.js';
-import { Auth0Client } from './auth0_client.js';
-import { S3FileStorageClient } from './file_storage_client.js';
+import { authEnabled, WORKSPACE } from './globals.ts';
+import * as server from './server.ts';
+import { createWorkspace } from './workspace.ts';
+import { GoogleCloudTranslatorWithDbCache } from './translator.ts';
+import { GoogleCloudSpeechSynthesizerWithDbCache } from './speech_synthesizer.ts';
+import { Auth0Client } from './auth0_client.ts';
+import { S3FileStorageClient } from './file_storage_client.ts';
 
-export type { TtsStringDefault } from './tts_strings.js';
+export type { TtsStringDefault } from './tts_strings.ts';
 export type {
   BackgroundTask,
   MainExportTaskMetadata,
   TestDecksTaskMetadata,
-} from './store.js';
+} from './store.ts';
 export type {
   User,
   JurisdictionUser,
@@ -36,16 +36,16 @@ export type {
   ResultsReportingPath,
   ExportQaRun,
   ExportQaStatus,
-} from './types.js';
+} from './types.ts';
 export type { StateFeaturesConfig } from '@votingworks/election-definition-backend';
-export type { UserFeature, UserFeaturesConfig } from './features.js';
-export type { Api, AuthErrorCode, UnauthenticatedApi } from './app.js';
-export type { ConvertMsResultsError } from './convert_ms_results.js';
+export type { UserFeature, UserFeaturesConfig } from './features.ts';
+export type { Api, AuthErrorCode, UnauthenticatedApi } from './app.ts';
+export type { ConvertMsResultsError } from './convert_ms_results.ts';
 
 export type { BallotTemplateId } from '@votingworks/hmpb';
 
 // Frontend tests import these for generating test data
-export { createBlankElection } from './app.js';
+export { createBlankElection } from './app.ts';
 
 loadEnvVarsFromDotenvFiles();
 

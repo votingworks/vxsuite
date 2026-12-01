@@ -5,12 +5,12 @@ import {
   BooleanEnvironmentVariableName,
   getFeatureFlagMock,
 } from '@votingworks/utils';
-import { test } from '../../../test/helpers/test.js';
+import { test } from '../../../test/helpers/test.ts';
 import {
   DELAY_AFTER_ACCEPT_MS,
   DELAY_AFTER_SCANNER_ERROR_MS,
   runPrintAndScanTask,
-} from './print_and_scan_task.js';
+} from './print_and_scan_task.ts';
 
 const mockFeatureFlagger = getFeatureFlagMock();
 

@@ -32,7 +32,7 @@ import type {
 import type { UsbDriveStatus } from '@votingworks/usb-drive';
 import { format } from '@votingworks/utils';
 import { throwIllegalValue } from '@votingworks/basics';
-import { Row } from './layout.js';
+import { Row } from './layout.tsx';
 import {
   getDeviceStatuses,
   resetNetwork,
@@ -40,9 +40,9 @@ import {
   getElection,
   getPollbookConfigurationInformation,
   getAuthStatus,
-} from './api.js';
-import { PollbookConnectionStatus } from './types.js';
-import { VerticalElectionInfoBar } from './election_info_bar.js';
+} from './api.ts';
+import { PollbookConnectionStatus } from './types.ts';
+import { VerticalElectionInfoBar } from './election_info_bar.tsx';
 
 // To avoid constant jumpiness in the last seen time in the UI round the time difference down to the last 5 seconds.
 

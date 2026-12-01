@@ -2,14 +2,14 @@ import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { readElectionGeneralDefinition } from '@votingworks/fixtures';
 import { anyPollingPlace } from '@votingworks/types';
 import type { ElectionState } from '@votingworks/mark-backend';
-import { render, screen } from '../test/react_testing_library.js';
+import { render, screen } from '../test/react_testing_library.tsx';
 import {
   type ApiMock,
   createApiMock,
-} from '../test/helpers/mock_api_client.js';
-import { App } from './app.js';
-import { initialElectionState } from './app_root.js';
-import { ELECTION_STATE_POLLING_INTERVAL_MS } from './api.js';
+} from '../test/helpers/mock_api_client.tsx';
+import { App } from './app.tsx';
+import { initialElectionState } from './app_root.tsx';
+import { ELECTION_STATE_POLLING_INTERVAL_MS } from './api.ts';
 
 const electionDefinition = readElectionGeneralDefinition();
 const pollingPlace = anyPollingPlace(electionDefinition.election);

@@ -17,8 +17,8 @@ import electionTwoPartyPrimaryData from '@fixtures/electionTwoPartyPrimary/elect
 import {
   type AdminTallyReportProps,
   AdminTallyReport,
-} from './admin_tally_report.js';
-import { PrintedReportPreview } from './layout.js';
+} from './admin_tally_report.tsx';
+import { PrintedReportPreview } from './layout.tsx';
 
 const electionTwoPartyPrimaryDefinition: ElectionDefinition = {
   ballotHash: 'cafef00d',

@@ -1,7 +1,7 @@
 import { extractErrorMessage, throwIllegalValue } from '@votingworks/basics';
 import type { UsbDriveSpace } from '@votingworks/utils';
 import makeDebug from 'debug';
-import type { MultiUsbDrive } from './multi_usb_drive.js';
+import type { MultiUsbDrive } from './multi_usb_drive.ts';
 import {
   mountedUsbDriveStatus,
   type UsbDiskDevPath,
@@ -11,7 +11,7 @@ import {
   type UsbDriveStatus,
   type UsbPartitionInfo,
   type UsbPartitionMountpoint,
-} from './types.js';
+} from './types.ts';
 
 const debug = makeDebug('usb-drive:adapter');
 

@@ -1,7 +1,7 @@
 import { Button, Loading, Modal, P } from '@votingworks/ui';
 import { assert } from '@votingworks/basics';
 import React from 'react';
-import { logTestPrintOutcome, type printTestPage } from '../../api.js';
+import { logTestPrintOutcome, type printTestPage } from '../../api.ts';
 
 export interface PrintTestPageModalProps {
   printTestPageMutation: ReturnType<typeof printTestPage.useMutation>;

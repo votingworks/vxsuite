@@ -14,7 +14,7 @@ import {
 import {
   type VoterHelpScreenType,
   VoterScreen,
-} from '../components/voter_screen.js';
+} from '../components/voter_screen.tsx';
 
 const Instructions = styled.ol`
   display: flex;

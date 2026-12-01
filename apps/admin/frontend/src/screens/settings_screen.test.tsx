@@ -12,17 +12,17 @@ import {
 } from '@votingworks/types';
 import { mockUsbDriveStatus } from '@votingworks/ui';
 import { ok } from '@votingworks/basics';
-import { screen, within } from '../../test/react_testing_library.js';
+import { screen, within } from '../../test/react_testing_library.tsx';
 
 import {
   eitherNeitherElectionDefinition,
   renderInAppContext,
-} from '../../test/render_in_app_context.js';
-import { SettingsScreen } from './settings_screen.js';
+} from '../../test/render_in_app_context.tsx';
+import { SettingsScreen } from './settings_screen.tsx';
 import {
   type ApiMock,
   createApiMock,
-} from '../../test/helpers/mock_api_client.js';
+} from '../../test/helpers/mock_api_client.ts';
 
 const featureFlagMock = vi.hoisted(() => {
   // eslint-disable-next-line global-require

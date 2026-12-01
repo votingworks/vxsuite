@@ -1,6 +1,6 @@
 import type { BatteryInfo as BatteryInfoType } from '@votingworks/backend';
 import { assert } from '@votingworks/basics';
-import { type IconProps, Icons } from './icons.js';
+import { type IconProps, Icons } from './icons.tsx';
 
 export function getBatteryIcon(
   batteryInfo?: BatteryInfoType,

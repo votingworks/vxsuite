@@ -1,8 +1,8 @@
 import { expect, test, vi } from 'vitest';
-import { pdfToText } from './pdf_to_text.js';
-import { execFile } from './exec.js';
+import { pdfToText } from './pdf_to_text.ts';
+import { execFile } from './exec.ts';
 
-vi.mock(import('./exec.js'));
+vi.mock(import('./exec.ts'));
 
 const execFileMock = vi.mocked(execFile);
 

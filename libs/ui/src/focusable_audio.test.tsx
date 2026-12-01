@@ -1,14 +1,17 @@
 import { beforeEach, expect, test, vi } from 'vitest';
 import { userEvent } from '@testing-library/user-event';
 
-import { fireEvent, render, screen } from '../test/react_testing_library.js';
+import { fireEvent, render, screen } from '../test/react_testing_library.tsx';
 import {
   FocusableAudio,
   FOCUSABLE_AUDIO_CLASS_NAME,
-} from './focusable_audio.js';
-import { ReadOnLoad, type ReadOnLoadProps } from './ui_strings/read_on_load.js';
+} from './focusable_audio.tsx';
+import {
+  ReadOnLoad,
+  type ReadOnLoadProps,
+} from './ui_strings/read_on_load.tsx';
 
-vi.mock(import('./ui_strings/read_on_load.js'), async (importActual) => ({
+vi.mock(import('./ui_strings/read_on_load.tsx'), async (importActual) => ({
   ...(await importActual()),
   ReadOnLoad: vi.fn(),
 }));

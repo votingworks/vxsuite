@@ -1,7 +1,7 @@
 import { assert, throwIllegalValue } from '@votingworks/basics';
 import { useState, type ReactNode } from 'react';
 import { Button, Modal, P, useQueryChangeListener } from '@votingworks/ui';
-import { getPrinterStatus } from '../../api.js';
+import { getPrinterStatus } from '../../api.ts';
 
 export interface LoadPaperModalProps {
   postLoadPaperInstructions: string;

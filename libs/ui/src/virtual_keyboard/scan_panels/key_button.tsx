@@ -1,8 +1,8 @@
 import { forwardRef, type Ref } from 'react';
-import { styled } from '../../styled.js';
-import { Button } from '../../button.js';
-import { WithAltAudio } from '../../ui_strings/index.js';
-import { getBorderWidthRem, type Key } from '../common.js';
+import { styled } from '../../styled.ts';
+import { Button } from '../../button.tsx';
+import { WithAltAudio } from '../../ui_strings/index.ts';
+import { getBorderWidthRem, type Key } from '../common.ts';
 
 const Wrapper = styled.div`
   display: flex;

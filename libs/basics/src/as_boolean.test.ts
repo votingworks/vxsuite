@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { asBoolean } from './as_boolean.js';
+import { asBoolean } from './as_boolean.ts';
 
 test('truthy values', () => {
   expect(asBoolean('true')).toEqual(true);

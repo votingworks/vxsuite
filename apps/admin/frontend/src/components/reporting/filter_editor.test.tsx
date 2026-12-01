@@ -5,13 +5,13 @@ import {
 } from '@votingworks/fixtures';
 import { Tabulation } from '@votingworks/types';
 import { userEvent } from '@testing-library/user-event';
-import { renderInAppContext } from '../../../test/render_in_app_context.js';
-import { FilterEditor } from './filter_editor.js';
-import { screen, within } from '../../../test/react_testing_library.js';
+import { renderInAppContext } from '../../../test/render_in_app_context.tsx';
+import { FilterEditor } from './filter_editor.tsx';
+import { screen, within } from '../../../test/react_testing_library.tsx';
 import {
   type ApiMock,
   createApiMock,
-} from '../../../test/helpers/mock_api_client.js';
+} from '../../../test/helpers/mock_api_client.ts';
 
 const electionTwoPartyPrimaryDefinition =
   readElectionTwoPartyPrimaryDefinition();

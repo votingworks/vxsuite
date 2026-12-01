@@ -4,7 +4,7 @@ import { stderr } from 'node:process';
 import { afterAll, beforeAll, expect, test, vi } from 'vitest';
 import { type Browser, chromium } from 'playwright';
 import { createServer, type ViteDevServer } from 'vite';
-import { DONE_MARKER_ID } from './preview/browser_preview.js';
+import { DONE_MARKER_ID } from './preview/browser_preview.ts';
 
 vi.setConfig({ testTimeout: 20_000 });
 

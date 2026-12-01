@@ -3,11 +3,11 @@ import { DateWithoutTime } from '@votingworks/basics';
 import { makeTemporaryDirectory } from '@votingworks/fixtures';
 import { LogEventId, mockBaseLogger } from '@votingworks/logging';
 import { DEFAULT_SYSTEM_SETTINGS, LanguageCode } from '@votingworks/types';
-import { Store } from '../store.js';
+import { Store } from '../store.ts';
 import {
   buildElectionPackage,
   failInterruptedElectionPackageBuilds,
-} from './election_package.js';
+} from './election_package.ts';
 
 function createFinalizedElection(store: Store): void {
   store.electionDefinition.createInProgressElection(

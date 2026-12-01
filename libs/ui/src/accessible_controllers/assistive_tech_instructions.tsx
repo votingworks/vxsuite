@@ -1,6 +1,6 @@
 import type React from 'react';
 
-import { useIsPatDeviceConnected } from './pat_device_context.js';
+import { useIsPatDeviceConnected } from './pat_device_context.tsx';
 
 interface AssistiveTechInstructionsProps {
   controllerString: React.ReactNode;

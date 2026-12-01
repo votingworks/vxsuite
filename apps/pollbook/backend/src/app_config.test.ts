@@ -9,10 +9,10 @@ import {
   mockElectionManagerAuth,
   mockSystemAdministratorAuth,
   withApp,
-} from '../test/app.js';
-import { mockPollbookPackageFileTree } from '../test/pollbook_package.js';
-import { CONFIGURATION_POLLING_INTERVAL } from './globals.js';
-import { parseValidStreetsFromCsvString } from './pollbook_package.js';
+} from '../test/app.ts';
+import { mockPollbookPackageFileTree } from '../test/pollbook_package.ts';
+import { CONFIGURATION_POLLING_INTERVAL } from './globals.ts';
+import { parseValidStreetsFromCsvString } from './pollbook_package.ts';
 
 const singlePrecinctElectionDefinition =
   electionSimpleSinglePrecinctFixtures.readElectionDefinition();
@@ -41,8 +41,8 @@ const singlePrecinctTownStreets = parseValidStreetsFromCsvString(
 let mockNodeEnv: 'production' | 'test' = 'test';
 
 vi.mock(
-  './globals.js',
-  async (importActual): Promise<typeof import('./globals.js')> => ({
+  './globals.ts',
+  async (importActual): Promise<typeof import('./globals.ts')> => ({
     ...(await importActual()),
     get NODE_ENV(): 'production' | 'test' {
       return mockNodeEnv;

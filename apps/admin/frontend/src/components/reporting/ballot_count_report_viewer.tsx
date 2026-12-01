@@ -6,20 +6,20 @@ import {
   exportBallotCountReportPdf,
   getBallotCountReportPreview,
   printBallotCountReport,
-} from '../../api.js';
+} from '../../api.ts';
 import {
   ExportActions,
   GenerateButtonWrapper,
   ReportWarning,
-} from './shared.js';
-import { getBallotCountReportWarningText } from './ballot_count_report_warnings.js';
-import { PrintButton } from '../print_button.js';
-import { PdfViewer } from './pdf_viewer.js';
-import { ExportFileButton } from './export_file_button.js';
+} from './shared.tsx';
+import { getBallotCountReportWarningText } from './ballot_count_report_warnings.ts';
+import { PrintButton } from '../print_button.tsx';
+import { PdfViewer } from './pdf_viewer.tsx';
+import { ExportFileButton } from './export_file_button.tsx';
 import {
   generateBallotCountReportCsvFilename,
   generateBallotCountReportPdfFilename,
-} from '../../utils/reporting.js';
+} from '../../utils/reporting.ts';
 
 export type BallotCountReportViewerProps = BallotCountReportSpec & {
   disabled: boolean;

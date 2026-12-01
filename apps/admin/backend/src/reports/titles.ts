@@ -12,7 +12,7 @@ import {
   throwIllegalValue,
 } from '@votingworks/basics';
 import { CachedElectionLookups } from '@votingworks/utils';
-import type { ScannerBatch } from '../types.js';
+import type { ScannerBatch } from '../types.ts';
 
 const MANUAL_BATCH_REPORT_LABEL = 'Manual Tallies';
 

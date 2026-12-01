@@ -19,19 +19,19 @@ import {
   makeTemporaryDirectory,
 } from '@votingworks/fixtures';
 import { createMockUsbDrive } from '@votingworks/usb-drive/mocks';
-import { makeMockScanner } from '../test/util/mocks.js';
-import { type Api, buildCentralScannerApp } from './app.js';
+import { makeMockScanner } from '../test/util/mocks.ts';
+import { type Api, buildCentralScannerApp } from './app.ts';
 import {
   type BatchScannerStateMachine,
   createBatchScannerStateMachine,
-} from './scanner.js';
-import { start } from './server.js';
-import { createWorkspace, type Workspace } from './util/workspace.js';
+} from './scanner.ts';
+import { start } from './server.ts';
+import { createWorkspace, type Workspace } from './util/workspace.ts';
 import {
   buildMockLogger,
   configureStore,
   getListeningPort,
-} from '../test/helpers/setup_app.js';
+} from '../test/helpers/setup_app.ts';
 
 let apiClient: grout.Client<Api>;
 let auth: DippedSmartCardAuthApi;

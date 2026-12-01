@@ -9,15 +9,15 @@ import {
   screen,
   waitFor,
   within,
-} from '../test/react_testing_library.js';
+} from '../test/react_testing_library.tsx';
 import {
   PickDateTimeModal,
   MAX_YEAR,
   MIN_YEAR,
   SetClockButton,
   CurrentDateAndTime,
-} from './set_clock.js';
-import { newTestContext } from '../test/test_context.js';
+} from './set_clock.tsx';
+import { newTestContext } from '../test/test_context.tsx';
 
 function getSelect(testId: string): HTMLSelectElement {
   return screen.getByTestId(testId);

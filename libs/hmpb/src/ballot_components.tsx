@@ -17,15 +17,15 @@ import {
   format,
   getPrecinctsAndSplitsForBallotStyle,
 } from '@votingworks/utils';
-import { styled } from './styled.js';
-import type { InchDimensions, InchMargins } from './types.js';
-import { hmpbStrings } from './hmpb_strings.js';
+import { styled } from './styled.ts';
+import type { InchDimensions, InchMargins } from './types.ts';
+import { hmpbStrings } from './hmpb_strings.tsx';
 import {
   ArrowRightCircle,
   InstructionsDiagramFillBubble,
   InstructionsDiagramWriteIn,
-} from './svg_assets.js';
-import { baseLineHeight } from './base_styles.js';
+} from './svg_assets.tsx';
+import { baseLineHeight } from './base_styles.tsx';
 
 /**
  * Include 5mm margins by default to create room for an imprinting ID

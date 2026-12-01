@@ -1,7 +1,7 @@
 import { FullScreenIconWrapper, Icons, P, appStrings } from '@votingworks/ui';
 
-import { Screen } from '../components/layout.js';
-import { FullScreenPromptLayout } from '../components/full_screen_prompt_layout.js';
+import { Screen } from '../components/layout.tsx';
+import { FullScreenPromptLayout } from '../components/full_screen_prompt_layout.tsx';
 
 interface Props {
   isTestMode: boolean;

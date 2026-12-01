@@ -4,7 +4,7 @@ import {
   getEnvironmentVariable,
   getBooleanEnvVarConfig,
   isIntegrationTest,
-} from './environment_variable.js';
+} from './environment_variable.ts';
 
 export function isVxDev(): boolean {
   return asBoolean(process.env.REACT_APP_VX_DEV);

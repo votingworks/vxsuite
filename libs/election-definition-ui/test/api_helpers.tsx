@@ -12,8 +12,8 @@ import {
   createElectionDefinitionApi,
   type ElectionDefinitionApi,
   type ElectionDefinitionApiOptions,
-} from '../src/api.js';
-import { ElectionDefinitionContextProvider } from '../src/election_definition_context.js';
+} from '../src/api.ts';
+import { ElectionDefinitionContextProvider } from '../src/election_definition_context.tsx';
 
 export type MockApiClient = MockClient<ElectionDefinitionApi>;
 

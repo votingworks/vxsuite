@@ -1,14 +1,14 @@
 import { expect, test } from 'vitest';
 import { DEV_MACHINE_ID, formatElectionHashes } from '@votingworks/types';
 
-import { getTestFilePath } from '../test/utils.js';
-import type { SignedHashValidationConfig } from './config.js';
+import { getTestFilePath } from '../test/utils.ts';
+import type { SignedHashValidationConfig } from './config.ts';
 import {
   type ElectionRecord,
   generateSignedHashValidationQrCodeValue,
   SIGNED_HASH_VALIDATION_MESSAGE_PAYLOAD_SEPARATOR,
   SIGNED_HASH_VALIDATION_QR_CODE_VALUE_SEPARATOR,
-} from './signed_hash_validation.js';
+} from './signed_hash_validation.ts';
 
 const mockBallotHash = 'ballot-hash';
 const softwareVersion = 'software-version';

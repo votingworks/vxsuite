@@ -20,8 +20,8 @@ import {
   DEFAULT_FAMOUS_NAMES_VOTES,
 } from '@votingworks/bmd-ballot-fixtures';
 import { createImageData } from '@votingworks/image-utils';
-import { type InterpretResult, interpret } from './interpret.js';
-import { pdfToPageImages } from '../../test/helpers/interpretation.js';
+import { type InterpretResult, interpret } from './interpret.ts';
+import { pdfToPageImages } from '../../test/helpers/interpretation.ts';
 
 let famousNamesBmdBallot: SheetOf<RgbaImageData>;
 let famousNamesBmdBallotUpsideDown: SheetOf<RgbaImageData>;

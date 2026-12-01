@@ -5,11 +5,11 @@ import { detectUsbDriveFromEnv } from '@votingworks/usb-drive';
 import { useDevDockRouter } from '@votingworks/dev-dock-backend';
 import { detectPrinter, HP_4001_PRINTER_CONFIG } from '@votingworks/printing';
 import { startCpuMetricsLogging } from '@votingworks/backend';
-import { buildApp } from './app.js';
-import { PORT } from './globals.js';
-import type { Workspace } from './util/workspace.js';
-import { getDefaultAuth, getUserRole } from './util/auth.js';
-import type { AppContext } from './context.js';
+import { buildApp } from './app.ts';
+import { PORT } from './globals.ts';
+import type { Workspace } from './util/workspace.ts';
+import { getDefaultAuth, getUserRole } from './util/auth.ts';
+import type { AppContext } from './context.ts';
 
 export interface StartOptions {
   auth?: DippedSmartCardAuthApi;

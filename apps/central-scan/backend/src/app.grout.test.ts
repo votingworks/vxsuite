@@ -32,9 +32,9 @@ import {
 } from '@votingworks/utils';
 import { randomUUID as uuid } from 'node:crypto';
 import { beforeAll, beforeEach, expect, test, vi } from 'vitest';
-import { mockElectionManagerAuth } from '../test/helpers/auth.js';
-import { configureStore, withApp } from '../test/helpers/setup_app.js';
-import { generateHmpbFixture } from '../test/helpers/ballots.js';
+import { mockElectionManagerAuth } from '../test/helpers/auth.ts';
+import { configureStore, withApp } from '../test/helpers/setup_app.ts';
+import { generateHmpbFixture } from '../test/helpers/ballots.ts';
 
 const electionGeneralDefinition = readElectionGeneralDefinition();
 const electionGeneral = electionGeneralDefinition.election;

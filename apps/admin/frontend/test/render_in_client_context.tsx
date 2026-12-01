@@ -19,18 +19,18 @@ import type { UsbDriveStatus } from '@votingworks/usb-drive';
 import {
   render as testRender,
   type RenderResult,
-} from './react_testing_library.js';
+} from './react_testing_library.tsx';
 import {
   AppContext,
   type AppContextInterface,
-} from '../src/contexts/app_context.js';
+} from '../src/contexts/app_context.ts';
 import {
   type ApiClient as ClientApiClient,
   ApiClientContext as ClientApiClientContext,
   createQueryClient,
-} from '../src/client/api.js';
-import { SharedApiClientContext, systemCallApi } from '../src/shared_api.js';
-import type { ClientApiMock } from './helpers/mock_client_api_client.js';
+} from '../src/client/api.ts';
+import { SharedApiClientContext, systemCallApi } from '../src/shared_api.ts';
+import type { ClientApiMock } from './helpers/mock_client_api_client.ts';
 
 export interface RenderInClientContextParams {
   route?: string;

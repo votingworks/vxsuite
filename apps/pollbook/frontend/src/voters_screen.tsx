@@ -4,15 +4,15 @@ import type { VoterSearchParams } from '@votingworks/pollbook-backend';
 import { useHistory } from 'react-router-dom';
 import { assertDefined } from '@votingworks/basics';
 import type { Voter } from '@votingworks/types';
-import { getDeviceStatuses, getElection } from './api.js';
-import { Column, Row } from './layout.js';
-import { ElectionManagerNavScreen } from './nav_screen.js';
+import { getDeviceStatuses, getElection } from './api.ts';
+import { Column, Row } from './layout.tsx';
+import { ElectionManagerNavScreen } from './nav_screen.tsx';
 import {
   CheckInDetails,
   VoterSearch,
   createEmptySearchParams,
-} from './voter_search_screen.js';
-import { ExportVoterActivityButton } from './export_voter_activity.js';
+} from './voter_search_screen.tsx';
+import { ExportVoterActivityButton } from './export_voter_activity.tsx';
 
 function getDetailsPageUrl(voter: Voter): string {
   return `/voters/${voter.voterId}`;

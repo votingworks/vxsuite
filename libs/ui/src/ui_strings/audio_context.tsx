@@ -2,14 +2,14 @@ import React from 'react';
 
 import { assertDefined, type Optional } from '@votingworks/basics';
 
-import type { UiStringsReactQueryApi } from '../hooks/ui_strings_api.js';
-import { PLAYBACK_RATES, PlaybackRate } from './audio_playback_rate.js';
+import type { UiStringsReactQueryApi } from '../hooks/ui_strings_api.ts';
+import { PLAYBACK_RATES, PlaybackRate } from './audio_playback_rate.ts';
 import {
   type AudioVolume,
   DEFAULT_AUDIO_VOLUME,
   getAudioGainRatio,
-} from './audio_volume.js';
-import { useHeadphonesPluggedIn } from '../hooks/use_headphones_plugged_in.js';
+} from './audio_volume.ts';
+import { useHeadphonesPluggedIn } from '../hooks/use_headphones_plugged_in.ts';
 
 export const DEFAULT_AUDIO_ENABLED_STATE = true;
 

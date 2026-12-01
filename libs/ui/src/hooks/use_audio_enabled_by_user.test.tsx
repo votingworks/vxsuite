@@ -4,8 +4,8 @@ import {
   waitFor,
 } from '@testing-library/react';
 import { act } from 'react';
-import { useAudioEnabledByUser } from './use_audio_enabled_by_user.js';
-import { newTestContext } from '../../test/test_context.js';
+import { useAudioEnabledByUser } from './use_audio_enabled_by_user.ts';
+import { newTestContext } from '../../test/test_context.tsx';
 
 test('returns false when audio context is absent', () => {
   const { result } = renderHookWithoutContext(() => useAudioEnabledByUser());

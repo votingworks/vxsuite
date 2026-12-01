@@ -17,8 +17,8 @@ import {
   getCastVoteRecordAdjudicationFlags,
   type MarkScoreDistribution,
   updateMarkScoreDistributionFromMarkScores,
-} from './cast_vote_records.js';
-import type { CastVoteRecordAdjudicationFlags } from '../index.js';
+} from './cast_vote_records.ts';
+import type { CastVoteRecordAdjudicationFlags } from '../index.ts';
 
 const electionDefinition =
   electionTwoPartyPrimaryFixtures.readElectionDefinition();

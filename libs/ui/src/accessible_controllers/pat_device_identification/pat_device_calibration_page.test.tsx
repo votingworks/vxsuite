@@ -1,12 +1,12 @@
 import type React from 'react';
 import { expect, test, vi } from 'vitest';
 import { userEvent } from '@testing-library/user-event';
-import { render, screen } from '../../../test/react_testing_library.js';
-import { Keybinding } from '../../keybindings.js';
+import { render, screen } from '../../../test/react_testing_library.tsx';
+import { Keybinding } from '../../keybindings.ts';
 import {
   PatDeviceCalibrationPage,
   type PatDeviceCalibrationPageProps,
-} from './pat_device_calibration_page.js';
+} from './pat_device_calibration_page.tsx';
 
 // Simple mock screen wrapper for testing
 function MockScreenWrapper({

@@ -1,4 +1,4 @@
-import { Keybinding } from '../keybindings.js';
+import { Keybinding } from '../keybindings.ts';
 
 export const MARK_SCAN_CONTROLLER_KEYBINDINGS = [
   Keybinding.PLAYBACK_RATE_DOWN,

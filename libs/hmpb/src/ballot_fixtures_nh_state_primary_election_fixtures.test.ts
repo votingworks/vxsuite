@@ -1,9 +1,9 @@
 import { readElection } from '@votingworks/fs';
 import { afterAll, beforeAll, expect, test, vi } from 'vitest';
-import { nhStatePrimaryElectionFixtures } from './ballot_fixtures.js';
-import { createPlaywrightRendererPool } from './playwright_renderer.js';
-import { expectToMatchSavedPdf } from '../test/helpers.js';
-import type { RendererPool } from './renderer.js';
+import { nhStatePrimaryElectionFixtures } from './ballot_fixtures.ts';
+import { createPlaywrightRendererPool } from './playwright_renderer.tsx';
+import { expectToMatchSavedPdf } from '../test/helpers.ts';
+import type { RendererPool } from './renderer.tsx';
 
 vi.setConfig({
   testTimeout: 120_000,

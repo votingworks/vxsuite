@@ -2,13 +2,13 @@ import { getTemporaryRootDir } from '@votingworks/fixtures/tmpdir';
 import { type Mocked, mockFunction } from '@votingworks/test-utils';
 import type { UsbDriveSpace } from '@votingworks/utils';
 import tmp from 'tmp';
-import { type MockFileTree, writeMockFileTree } from './helpers.js';
+import { type MockFileTree, writeMockFileTree } from './helpers.ts';
 import {
   mountedUsbDriveStatus,
   type UsbDrive,
   type UsbDriveFilesystemType,
   UsbPartitionMountpointSchema,
-} from '../types.js';
+} from '../types.ts';
 
 /**
  * A mock of the UsbDrive interface. See createMockUsbDrive for details.

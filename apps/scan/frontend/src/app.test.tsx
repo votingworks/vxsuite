@@ -36,16 +36,16 @@ import {
   render,
   fireEvent,
   act,
-} from '../test/react_testing_library.js';
-import { scannerStatus } from '../test/helpers/helpers.js';
+} from '../test/react_testing_library.tsx';
+import { scannerStatus } from '../test/helpers/helpers.ts';
 import {
   type ApiMock,
   createApiMock,
   statusNoPaper,
-} from '../test/helpers/mock_api_client.js';
-import { App, type AppProps } from './app.js';
-import { useSessionSettingsManager } from './utils/use_session_settings_manager.js';
-import { DELAY_ACCEPTED_SCREEN_MS } from './screens/voter_screen.js';
+} from '../test/helpers/mock_api_client.tsx';
+import { App, type AppProps } from './app.tsx';
+import { useSessionSettingsManager } from './utils/use_session_settings_manager.ts';
+import { DELAY_ACCEPTED_SCREEN_MS } from './screens/voter_screen.tsx';
 
 const electionGeneralDefinitionBase = readElectionGeneralDefinition();
 const electionGeneralDefinition: ElectionDefinition = {

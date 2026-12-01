@@ -5,15 +5,15 @@ import {
 } from '@votingworks/fixtures';
 import { buildManualResultsFixture } from '@votingworks/utils';
 import { type BallotStyleGroupId, Tabulation } from '@votingworks/types';
-import { Store } from '../store.js';
+import { Store } from '../store.ts';
 import {
   extractWriteInSummary,
   isFilterCompatibleWithManualResults,
   tabulateManualBallotCounts,
   tabulateManualResults,
-} from './manual_results.js';
-import type { ManualResultsFilter } from '../types.js';
-import { writeTempElectionZip } from '../../test/app.js';
+} from './manual_results.ts';
+import type { ManualResultsFilter } from '../types.ts';
+import { writeTempElectionZip } from '../../test/app.ts';
 
 test('isFilterCompatibleWithManualResults', () => {
   expect(

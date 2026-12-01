@@ -3,7 +3,7 @@ import React from 'react';
 import type { ColorMode, SizeMode } from '@votingworks/types';
 import { assert } from '@votingworks/basics';
 import { userEvent } from '@testing-library/user-event';
-import { fireEvent, render, screen } from '../test/react_testing_library.js';
+import { fireEvent, render, screen } from '../test/react_testing_library.tsx';
 import {
   BUTTON_VARIANTS,
   Button,
@@ -11,9 +11,9 @@ import {
   type ButtonFill,
   LabelButton,
   LoadingButton,
-} from './button.js';
-import { makeTheme } from './themes/make_theme.js';
-import { Icons } from './icons.js';
+} from './button.tsx';
+import { makeTheme } from './themes/make_theme.ts';
+import { Icons } from './icons.tsx';
 
 function createTouchStartEventProperties(x: number, y: number) {
   return { touches: [{ clientX: x, clientY: y }] };

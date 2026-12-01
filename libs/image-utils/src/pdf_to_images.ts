@@ -2,7 +2,7 @@ import { Buffer } from 'node:buffer';
 import type { CanvasGradient, CanvasPattern } from 'canvas';
 import type { PDFDocumentProxy } from 'pdfjs-dist';
 import type { GrayImageData, RgbaImageData } from '@votingworks/types';
-import { createImageData, toGrayScale } from './image_data.js';
+import { createImageData, toGrayScale } from './image_data.ts';
 
 /**
  * A page of a PDF document.

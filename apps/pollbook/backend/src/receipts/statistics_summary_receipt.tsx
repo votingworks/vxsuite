@@ -12,12 +12,12 @@ import {
 import React from 'react';
 import { createRequire } from 'node:module';
 import { VX_DEFAULT_MONOSPACE_FONT_FAMILY_DECLARATION } from '@votingworks/ui';
-import { getCurrentTime } from '../get_current_time.js';
+import { getCurrentTime } from '../get_current_time.ts';
 import {
   StyledReceipt,
   ReceiptMetadata,
   ReceiptIcon,
-} from './receipt_helpers.js';
+} from './receipt_helpers.tsx';
 
 // styled-components is CJS with an ESM `export default`. Its default-import shape
 // differs between native node (the namespace) and vitest (the callable), so load it

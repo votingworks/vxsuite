@@ -13,12 +13,12 @@ import { testDetectDevices } from '@votingworks/backend/test-utils';
 import { EventEmitter } from 'node:events';
 import type { Server } from 'node:http';
 import { LogEventId, mockBaseLogger } from '@votingworks/logging';
-import { createWorkspace } from './util/workspace.js';
-import { buildMockLogger, configureStore } from '../test/helpers/setup_app.js';
-import { makeMockScanner } from '../test/util/mocks.js';
-import { createBatchScannerStateMachine } from './scanner.js';
-import { buildCentralScannerApp } from './app.js';
-import { start } from './server.js';
+import { createWorkspace } from './util/workspace.ts';
+import { buildMockLogger, configureStore } from '../test/helpers/setup_app.ts';
+import { makeMockScanner } from '../test/util/mocks.ts';
+import { createBatchScannerStateMachine } from './scanner.ts';
+import { buildCentralScannerApp } from './app.ts';
+import { start } from './server.ts';
 
 vi.mock(import('@votingworks/usb-drive'), async (importActual) => {
   const actual = await importActual();

@@ -4,7 +4,7 @@ import {
   type Mocked,
   type MockFunction,
   mockFunction,
-} from './mock_function.js';
+} from './mock_function.ts';
 
 describe('mockFunction', () => {
   function add(_num1: number, _num2: number): number {

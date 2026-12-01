@@ -3,7 +3,7 @@ import { throwIllegalValue } from '@votingworks/basics';
 import {
   type CenteredScreenProps,
   ScreenMainCenterChild,
-} from '../components/layout.js';
+} from '../components/layout.tsx';
 
 export function Screen(
   props: Omit<

@@ -4,16 +4,16 @@ import { err } from '@votingworks/basics';
 import type { UsbDriveStatus } from '@votingworks/usb-drive';
 import { userEvent } from '@testing-library/user-event';
 import { mockUsbDriveStatus } from '@votingworks/ui';
-import { render, waitFor } from '../../test/react_testing_library.js';
+import { render, waitFor } from '../../test/react_testing_library.tsx';
 import {
   ExportResultsModal,
   type ExportResultsModalProps,
-} from './export_results_modal.js';
+} from './export_results_modal.tsx';
 import {
   type ApiMock,
   createApiMock,
   provideApi,
-} from '../../test/helpers/mock_api_client.js';
+} from '../../test/helpers/mock_api_client.tsx';
 
 let apiMock: ApiMock;
 

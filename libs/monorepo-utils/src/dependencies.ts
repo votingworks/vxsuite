@@ -1,5 +1,5 @@
 import { isAbsolute, join } from 'node:path';
-import type { PnpmPackageInfo } from './types.js';
+import type { PnpmPackageInfo } from './types.ts';
 
 /**
  * Gets all dependencies from a package.json file.

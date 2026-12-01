@@ -1,5 +1,5 @@
 /* eslint-disable no-restricted-globals -- runs in the browser */
-import './polyfills.js';
+import './polyfills.ts';
 import {
   type BaseBallotProps,
   HmpbBallotPaperSize,
@@ -18,18 +18,18 @@ import {
   gridWidthToPixels,
   measureTimingMarkGrid,
   renderBallotTemplate,
-} from '../render_common.js';
-import { createBrowserPreviewRenderer } from './browser_preview_renderer.js';
-import { createTestVotes, markBallotDocument } from '../mark_ballot.js';
+} from '../render_common.tsx';
+import { createBrowserPreviewRenderer } from './browser_preview_renderer.tsx';
+import { createTestVotes, markBallotDocument } from '../mark_ballot.tsx';
 import {
   BUBBLE_CLASS,
   type OptionInfo,
   PAGE_CLASS,
-} from '../ballot_components.js';
+} from '../ballot_components.tsx';
 import {
   type BallotTemplateId,
   ballotTemplates,
-} from '../ballot_templates/index.js';
+} from '../ballot_templates/index.ts';
 
 /**
  * The ID of the element that marks the document as done for the test.

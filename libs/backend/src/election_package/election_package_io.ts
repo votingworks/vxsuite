@@ -63,7 +63,7 @@ import {
 } from '@votingworks/types';
 import { authenticateArtifactUsingSignatureFile } from '@votingworks/auth';
 import type { z } from 'zod/v4';
-import { validateElectionDefinitionAgainstSystemLimits } from './system_limits.js';
+import { validateElectionDefinitionAgainstSystemLimits } from './system_limits.ts';
 
 /**
  * An error from parsing an election package.

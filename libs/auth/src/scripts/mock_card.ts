@@ -8,8 +8,8 @@ import {
 import { readElection } from '@votingworks/fs';
 import type { ElectionKey, ProgrammingMachineType } from '@votingworks/types';
 
-import { DEV_JURISDICTION } from '../jurisdictions.js';
-import { mockCard } from '../mock_file_card.js';
+import { DEV_JURISDICTION } from '../jurisdictions.ts';
+import { mockCard } from '../mock_file_card.ts';
 
 const CARD_TYPES = [
   'vendor',

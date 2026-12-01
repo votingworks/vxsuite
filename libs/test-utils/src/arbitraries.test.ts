@@ -2,7 +2,7 @@ import { expect, test } from 'vitest';
 import { IdSchema, safeParseElection, unsafeParse } from '@votingworks/types';
 import fc from 'fast-check';
 import { assert } from '@votingworks/basics';
-import { arbitraryDateTime } from './index.js';
+import { arbitraryDateTime } from './index.ts';
 import {
   arbitraryCandidateContest,
   arbitraryElection,
@@ -15,8 +15,8 @@ import {
   arbitraryUint16,
   arbitraryUint24,
   arbitraryUint32,
-} from './arbitraries.js';
-import { parseElectionDefinition } from './election_helpers.js';
+} from './arbitraries.ts';
+import { parseElectionDefinition } from './election_helpers.ts';
 
 test('arbitraryUint2', () => {
   fc.assert(

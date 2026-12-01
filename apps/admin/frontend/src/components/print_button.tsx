@@ -8,7 +8,7 @@ import {
   P,
 } from '@votingworks/ui';
 import { sleep } from '@votingworks/basics';
-import { getPrinterStatus } from '../api.js';
+import { getPrinterStatus } from '../api.ts';
 
 const DEFAULT_PROGRESS_MODAL_DELAY_SECONDS = 3;
 

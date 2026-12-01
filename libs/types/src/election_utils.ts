@@ -30,7 +30,7 @@ import {
   type PrecinctOrSplit,
   type CandidateVote,
   type OptionalCandidateOrderings,
-} from './election.js';
+} from './election.ts';
 
 /**
  * Gets contests which belong to a ballot style in an election.

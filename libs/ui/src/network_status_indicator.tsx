@@ -1,5 +1,5 @@
-import { styled } from './styled.js';
-import { Icons } from './icons.js';
+import { styled } from './styled.ts';
+import { Icons } from './icons.tsx';
 
 /**
  * The network statuses a machine's toolbar indicator can display, grouped by

@@ -7,7 +7,7 @@ import {
   LogEventId,
   LogEventType,
   type LogEventTypeDocumentation,
-} from './log_event_enums.js';
+} from './log_event_enums.ts';
 
 export function generateMarkdownDocumentationContent(): string {
   const allEventTypes: LogEventTypeDocumentation[] = Object.values(

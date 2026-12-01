@@ -11,13 +11,13 @@ import {
 import { within } from '@testing-library/react';
 import type { Optional } from '@votingworks/basics';
 import { hasTextAcrossElements } from '@votingworks/test-utils';
-import { render, screen } from '../../test/react_testing_library.js';
+import { render, screen } from '../../test/react_testing_library.tsx';
 import {
   ATTRIBUTE_COLUMNS,
   BallotCountReport,
   FILLER_COLUMNS,
-} from './ballot_count_report.js';
-import { mockScannerBatches } from '../../test/fixtures.js';
+} from './ballot_count_report.tsx';
+import { mockScannerBatches } from '../../test/fixtures.ts';
 
 const electionTwoPartyPrimaryDefinition =
   readElectionTwoPartyPrimaryDefinition();

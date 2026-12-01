@@ -3,7 +3,7 @@ import {
   DEFAULT_SYSTEM_SETTINGS,
   type SystemSettings,
 } from '@votingworks/types';
-import { isBarcodeBallotPrintingAllowed } from './activation_mode.js';
+import { isBarcodeBallotPrintingAllowed } from './activation_mode.ts';
 
 const PRINTING_ALLOWED: SystemSettings = {
   ...DEFAULT_SYSTEM_SETTINGS,

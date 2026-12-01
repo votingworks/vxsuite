@@ -1,15 +1,15 @@
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { userEvent } from '@testing-library/user-event';
-import { render, screen, waitFor } from '../../test/react_testing_library.js';
+import { render, screen, waitFor } from '../../test/react_testing_library.tsx';
 import {
   type ApiMock,
   createApiMock,
   provideApi,
-} from '../../test/helpers/mock_api_client.js';
+} from '../../test/helpers/mock_api_client.tsx';
 import {
   PrintTestPageButton,
   TEST_PAGE_PRINT_DELAY_SECONDS,
-} from './print_test_page_button.js';
+} from './print_test_page_button.tsx';
 
 let apiMock: ApiMock;
 

@@ -80,20 +80,20 @@ import {
   type ApiClient,
   exportElectionPackage,
   testSetupHelpers,
-} from '../test/helpers.js';
+} from '../test/helpers.ts';
 import {
   createPrecinctTestDeck,
   createTestDeckTallyReports,
-} from './test_decks.js';
+} from './test_decks.ts';
 import {
   type ElectionInfo,
   type ElectionInfoUpdate,
   type ElectionListing,
   type ElectionStatus,
   resultsReportingUrl,
-} from './types.js';
-import { userFeatureConfigs } from './features.js';
-import { buildApi } from './app.js';
+} from './types.ts';
+import { userFeatureConfigs } from './features.ts';
+import { buildApi } from './app.ts';
 import {
   organizations,
   jurisdictions,
@@ -111,15 +111,15 @@ import {
   nonVxOrganizationUser,
   supportUser,
   miJurisdiction,
-} from '../test/mocks.js';
+} from '../test/mocks.ts';
 import {
   type GenerateElectionPackageAndBallotsPayload,
   GenerateElectionPackageAndBallotsPayloadSchema,
-} from './worker/generate_election_package_and_ballots.js';
+} from './worker/generate_election_package_and_ballots.ts';
 import {
   type GenerateTestDecksPayload,
   GenerateTestDecksPayloadSchema,
-} from './worker/generate_test_decks.js';
+} from './worker/generate_test_decks.ts';
 
 vi.setConfig({
   testTimeout: 120_000,
@@ -185,7 +185,7 @@ vi.mock('@votingworks/auth', async (importActual) => ({
 }));
 
 // Spy on test deck functions so we can mock them in specific tests
-vi.mock(import('./test_decks.js'), async (importActual) => {
+vi.mock(import('./test_decks.ts'), async (importActual) => {
   const original = await importActual();
   return {
     ...original,

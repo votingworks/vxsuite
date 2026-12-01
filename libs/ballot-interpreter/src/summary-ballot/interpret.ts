@@ -13,11 +13,11 @@ import {
   decodeSummaryBallotPage,
 } from '@votingworks/ballot-encoder';
 import { crop } from '@votingworks/image-utils';
-import { type DetectQrCodeError, detectInBallot } from './utils/qrcode.js';
-import type { DetectedQrCode } from './types.js';
-import { rotateImageData180 } from './utils/rotate.js';
-import { findScannedDocumentInset } from './image_utils.js';
-import { otsu } from './otsu.js';
+import { type DetectQrCodeError, detectInBallot } from './utils/qrcode.ts';
+import type { DetectedQrCode } from './types.ts';
+import { rotateImageData180 } from './utils/rotate.ts';
+import { findScannedDocumentInset } from './image_utils.ts';
+import { otsu } from './otsu.ts';
 
 /**
  * Interpretation result for a page of a BMD ballot.

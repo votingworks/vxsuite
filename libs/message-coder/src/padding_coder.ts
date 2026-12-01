@@ -1,14 +1,14 @@
 import { type Result, err, ok } from '@votingworks/basics';
 import type { Buffer } from 'node:buffer';
-import { BaseCoder } from './base_coder.js';
-import { bufferContainsBitOffset } from './bits.js';
+import { BaseCoder } from './base_coder.ts';
+import { bufferContainsBitOffset } from './bits.ts';
 import type {
   BitLength,
   BitOffset,
   CoderError,
   DecodeResult,
   EncodeResult,
-} from './types.js';
+} from './types.ts';
 
 /**
  * Occupies bits in the buffer without encoding or decoding any data.

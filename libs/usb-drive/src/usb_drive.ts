@@ -1,15 +1,15 @@
 import type { Logger } from '@votingworks/logging';
-import { getEnvUsbPlatform } from './get_env_usb_platform.js';
-import { detectMultiUsbDrive } from './multi_usb_drive.js';
+import { getEnvUsbPlatform } from './get_env_usb_platform.ts';
+import { detectMultiUsbDrive } from './multi_usb_drive.ts';
 import {
   getUsbDrivePurpose,
   type UsbDiskDevPath,
   type UsbDrive,
   type UsbDriveInfo,
   type UsbDrivePurpose,
-} from './types.js';
-import { createUsbDriveAdapter } from './usb_drive_adapter.js';
-import type { UsbPlatform } from './usb_platform_types.js';
+} from './types.ts';
+import { createUsbDriveAdapter } from './usb_drive_adapter.ts';
+import type { UsbPlatform } from './usb_platform_types.ts';
 
 /** Returns the first drive whose partition serves `purpose`, if any. */
 export function findDriveByPurpose(

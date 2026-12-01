@@ -1,1 +1,1 @@
-export * from './tabbed_section.js';
+export * from './tabbed_section.tsx';

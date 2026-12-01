@@ -15,7 +15,7 @@ import React from 'react';
 import { BmdPaperBallot, filterVotesForContests } from '@votingworks/ui';
 import { randomUUID as uuid } from 'node:crypto';
 import { concatenatePdfs } from '@votingworks/image-utils/pdf';
-import type { TestDeckBallot } from './test_decks.js';
+import type { TestDeckBallot } from './test_decks.ts';
 
 /**
  * Creates a test deck of summary BMD ballots for the given ballot specs.

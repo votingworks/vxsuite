@@ -6,7 +6,7 @@ import {
   InsertCardImage,
   RemoveCardImage,
   RotateCardImage,
-} from './smart_card_images.js';
+} from './smart_card_images.tsx';
 
 function SmartCardImages(props: SmartCardImageProps): JSX.Element {
   return (

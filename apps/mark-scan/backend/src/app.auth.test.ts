@@ -21,10 +21,10 @@ import {
 } from '@votingworks/utils';
 
 import type { MockUsbDrive } from '@votingworks/usb-drive/mocks';
-import { configureApp, createApp } from '../test/app_helpers.js';
-import type { Workspace } from './util/workspace.js';
-import type { Api } from './app.js';
-import type { PaperHandlerStateMachine } from './custom-paper-handler/index.js';
+import { configureApp, createApp } from '../test/app_helpers.ts';
+import type { Workspace } from './util/workspace.ts';
+import type { Api } from './app.ts';
+import type { PaperHandlerStateMachine } from './custom-paper-handler/index.ts';
 
 const jurisdiction = TEST_JURISDICTION;
 const machineType = 'mark-scan';

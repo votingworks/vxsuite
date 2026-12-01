@@ -8,17 +8,21 @@ import {
 import { getBallotCount } from '@votingworks/utils';
 import { ThemeProvider } from 'styled-components';
 import React from 'react';
-import { styled } from '../styled.js';
-import { PrintedReport, printedReportThemeFn, reportColors } from './layout.js';
-import { LogoMark } from '../logo_mark.js';
-import { prefixedTitle } from './utils.js';
+import { styled } from '../styled.ts';
+import {
+  PrintedReport,
+  printedReportThemeFn,
+  reportColors,
+} from './layout.tsx';
+import { LogoMark } from '../logo_mark.tsx';
+import { prefixedTitle } from './utils.ts';
 import {
   ReportElectionInfo,
   ReportHeader,
   ReportTitle,
   TestModeReportBanner,
-} from './report_header.js';
-import { ReportGeneratedMetadata } from './report_generated_metadata.js';
+} from './report_header.tsx';
+import { ReportGeneratedMetadata } from './report_generated_metadata.tsx';
 
 const EM_DASH = '—';
 

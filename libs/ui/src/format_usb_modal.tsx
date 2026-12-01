@@ -3,11 +3,11 @@ import { type Result, throwIllegalValue } from '@votingworks/basics';
 import type { UsbDriveStatus } from '@votingworks/usb-drive';
 import { format } from '@votingworks/utils';
 import type { UseMutationResult } from '@tanstack/react-query';
-import { Button } from './button.js';
-import { Modal } from './modal.js';
-import { Font, P } from './typography.js';
-import { Icons } from './icons.js';
-import { UsbControllerButton } from './usbcontroller_button.js';
+import { Button } from './button.tsx';
+import { Modal } from './modal.tsx';
+import { Font, P } from './typography.tsx';
+import { Icons } from './icons.tsx';
+import { UsbControllerButton } from './usbcontroller_button.tsx';
 
 function CompatibilityMessage({
   usbDriveStatus,

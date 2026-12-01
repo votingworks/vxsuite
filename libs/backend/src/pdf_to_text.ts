@@ -1,4 +1,4 @@
-import { execFile } from './exec.js';
+import { execFile } from './exec.ts';
 
 /**
  * Convert a PDF file to text.

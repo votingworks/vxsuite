@@ -3,8 +3,8 @@ import { z } from 'zod/v4';
 import {
   type BallotStyleQrCode,
   parseBallotStyleQrCode,
-} from './ballot_style_qr_code.js';
-import { encodeBallotStyleQrCode } from '../../test/barcode_helpers.js';
+} from './ballot_style_qr_code.ts';
+import { encodeBallotStyleQrCode } from '../../test/barcode_helpers.ts';
 
 test('parses a ballot style ID', () => {
   expect(parseBallotStyleQrCode('{"bId":"1_en"}').unsafeUnwrap()).toEqual({

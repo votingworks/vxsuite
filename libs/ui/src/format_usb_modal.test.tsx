@@ -9,13 +9,13 @@ import {
 import { act } from '@testing-library/react';
 import type { UsbDriveStatus } from '@votingworks/usb-drive';
 import { userEvent } from '@testing-library/user-event';
-import { render, screen } from '../test/react_testing_library.js';
+import { render, screen } from '../test/react_testing_library.tsx';
 import {
   FormatUsbButton,
   type FormatUsbButtonProps,
-} from './format_usb_modal.js';
-import { mockUsbDriveStatus } from './test-utils/mock_usb_drive.js';
-import { QUERY_CLIENT_DEFAULT_OPTIONS } from './react_query.js';
+} from './format_usb_modal.tsx';
+import { mockUsbDriveStatus } from './test-utils/mock_usb_drive.ts';
+import { QUERY_CLIENT_DEFAULT_OPTIONS } from './react_query.ts';
 
 const mockMutate = vi
   .fn<() => Promise<Result<void, Error>>>()

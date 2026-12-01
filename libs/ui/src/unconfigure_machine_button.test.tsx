@@ -6,12 +6,12 @@ import {
   screen,
   waitFor,
   within,
-} from '../test/react_testing_library.js';
+} from '../test/react_testing_library.tsx';
 
 import {
   MIN_TIME_TO_UNCONFIGURE_MACHINE_MS,
   UnconfigureMachineButton,
-} from './unconfigure_machine_button.js';
+} from './unconfigure_machine_button.tsx';
 
 vi.mock(import('@votingworks/basics'), async (importActual) => ({
   ...(await importActual()),

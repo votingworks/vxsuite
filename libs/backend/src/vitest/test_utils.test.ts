@@ -1,11 +1,11 @@
 import { expect, test, vi } from 'vitest';
 import { electionGeneralFixtures } from '@votingworks/fixtures';
 import { TEST_JURISDICTION } from '@votingworks/types';
-import { ElectionPackageStore } from '../election_package/store.js';
+import { ElectionPackageStore } from '../election_package/store.ts';
 import {
   configureStoreForTest,
   type ElectionSessionStore,
-} from './test_utils.js';
+} from './test_utils.ts';
 
 const electionDefinition = electionGeneralFixtures.readElectionDefinition();
 

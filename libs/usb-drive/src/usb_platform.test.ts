@@ -4,19 +4,19 @@ import {
   type BlockDeviceChangeWatcher,
   createBlockDeviceChangeWatcher,
   getAllDiskDevices,
-} from './block_devices.js';
-import { exec } from './exec.js';
+} from './block_devices.ts';
+import { exec } from './exec.ts';
 import {
   UsbDiskDevPathSchema,
   UsbPartitionDevPathSchema,
   UsbPartitionMountpointSchema,
-} from './types.js';
-import { RealUsbPlatform } from './usb_platform.js';
-import type { UsbPlatformDrive } from './usb_platform_types.js';
+} from './types.ts';
+import { RealUsbPlatform } from './usb_platform.ts';
+import type { UsbPlatformDrive } from './usb_platform_types.ts';
 
 vi.mock(
-  import('./exec.js'),
-  async (importActual): Promise<typeof import('./exec.js')> => ({
+  import('./exec.ts'),
+  async (importActual): Promise<typeof import('./exec.ts')> => ({
     ...(await importActual()),
     exec: vi.fn().mockRejectedValue(new Error('exec not mocked')),
     spawn: vi.fn().mockRejectedValue(new Error('spawn not mocked')),
@@ -27,8 +27,8 @@ vi.mock(
 // block_devices.test.ts; here we mock them to test RealUsbPlatform's own logic
 // (transformation and delegation) in isolation.
 vi.mock(
-  import('./block_devices.js'),
-  async (importActual): Promise<typeof import('./block_devices.js')> => ({
+  import('./block_devices.ts'),
+  async (importActual): Promise<typeof import('./block_devices.ts')> => ({
     ...(await importActual()),
     getAllDiskDevices: vi.fn(),
     createBlockDeviceChangeWatcher: vi.fn(),

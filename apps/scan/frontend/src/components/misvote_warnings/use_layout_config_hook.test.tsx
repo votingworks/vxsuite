@@ -1,10 +1,10 @@
 import { beforeEach, test, expect } from 'vitest';
 import type { SizeMode } from '@votingworks/types';
-import { render } from '../../../test/react_testing_library.js';
-import type { Layout, MisvoteWarningsProps } from './types.js';
-import { useLayoutConfig } from './use_layout_config_hook.js';
-import { CONFIG } from './constants.js';
-import { generateContests } from './test_utils.test.js';
+import { render } from '../../../test/react_testing_library.tsx';
+import type { Layout, MisvoteWarningsProps } from './types.ts';
+import { useLayoutConfig } from './use_layout_config_hook.ts';
+import { CONFIG } from './constants.ts';
+import { generateContests } from './test_utils.test.ts';
 
 let hookResult: Layout | null = null;
 

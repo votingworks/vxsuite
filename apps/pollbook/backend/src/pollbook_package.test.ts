@@ -16,9 +16,9 @@ import {
   parseVotersFromCsvString,
   parseValidStreetsFromCsvString,
   readPollbookPackage,
-} from './pollbook_package.js';
-import { getTestElection } from '../test/test_helpers.js';
-import { mockPollbookPackageZip } from '../test/pollbook_package.js';
+} from './pollbook_package.ts';
+import { getTestElection } from '../test/test_helpers.ts';
+import { mockPollbookPackageZip } from '../test/pollbook_package.ts';
 
 // Get test election and add precincts with external IDs for testing
 const baseElection = getTestElection();

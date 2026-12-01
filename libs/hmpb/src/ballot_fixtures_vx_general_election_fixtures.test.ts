@@ -2,10 +2,10 @@ import { iter } from '@votingworks/basics';
 import { readElection } from '@votingworks/fs';
 import { HmpbBallotPaperSize } from '@votingworks/types';
 import { afterAll, beforeAll, expect, test, vi } from 'vitest';
-import { expectToMatchSavedPdf } from '../test/helpers.js';
-import { vxGeneralElectionFixtures } from './ballot_fixtures.js';
-import { createPlaywrightRendererPool } from './playwright_renderer.js';
-import type { RendererPool } from './renderer.js';
+import { expectToMatchSavedPdf } from '../test/helpers.ts';
+import { vxGeneralElectionFixtures } from './ballot_fixtures.ts';
+import { createPlaywrightRendererPool } from './playwright_renderer.tsx';
+import type { RendererPool } from './renderer.tsx';
 
 vi.setConfig({
   testTimeout: 60_000,

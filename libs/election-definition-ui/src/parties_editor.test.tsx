@@ -17,10 +17,10 @@ import {
   createMockApiClient,
   type MockApiClient,
   provideApi,
-} from '../test/api_helpers.js';
-import { render, screen, within } from '../test/react_testing_library.js';
-import { withRoute } from '../test/routing_helpers.js';
-import { PartiesEditor, type PartiesEditorProps } from './parties_editor.js';
+} from '../test/api_helpers.tsx';
+import { render, screen, within } from '../test/react_testing_library.ts';
+import { withRoute } from '../test/routing_helpers.tsx';
+import { PartiesEditor, type PartiesEditorProps } from './parties_editor.tsx';
 
 const idFactory = makeIdFactory();
 

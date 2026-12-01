@@ -3,7 +3,7 @@ import type { ElectionPackageError } from '@votingworks/backend';
 import { LogEventId, type Logger } from '@votingworks/logging';
 import type { Id } from '@votingworks/types';
 import { systemLimitViolationToString } from '@votingworks/utils';
-import type { Store } from './store.js';
+import type { Store } from './store.ts';
 
 /**
  * Configures VxAdmin with the election package at the given path and logs the

@@ -1,8 +1,8 @@
 export {
   CIRCLECI_CONFIG_PATH,
   generateAllConfigs as generateAllCircleCiConfigs,
-} from './circleci.js';
-export * from './dependencies.js';
-export { getWorkspacePackageInfo, getWorkspacePackagePaths } from './pnpm.js';
-export * from './types.js';
-export * from './unused.js';
+} from './circleci.ts';
+export * from './dependencies.ts';
+export { getWorkspacePackageInfo, getWorkspacePackagePaths } from './pnpm.ts';
+export * from './types.ts';
+export * from './unused.ts';

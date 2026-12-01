@@ -8,15 +8,15 @@ import type {
   PeerAppContext,
   ConfigurationError,
   PollbookConfigurationInformation,
-} from './types.js';
+} from './types.ts';
 import {
   fetchEventsFromConnectedPollbooks,
   resetNetworkSetup,
   setupMachineNetworking,
-} from './networking.js';
-import { pollNetworkForPollbookPackage } from './pollbook_package.js';
-import { POLLBOOK_PACKAGE_ASSET_FILE_NAME } from './globals.js';
-import { securityHeadersMiddleware } from './security_middleware.js';
+} from './networking.ts';
+import { pollNetworkForPollbookPackage } from './pollbook_package.ts';
+import { POLLBOOK_PACKAGE_ASSET_FILE_NAME } from './globals.ts';
+import { securityHeadersMiddleware } from './security_middleware.ts';
 
 function buildApi(context: PeerAppContext) {
   const { workspace } = context;

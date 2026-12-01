@@ -1,6 +1,6 @@
 import { useHistory } from 'react-router-dom';
 import { forwardRef, type Ref } from 'react';
-import { Button, type ButtonProps, type ClickHandler } from './button.js';
+import { Button, type ButtonProps, type ClickHandler } from './button.tsx';
 
 /**
  * Props for {@link LinkButton}.

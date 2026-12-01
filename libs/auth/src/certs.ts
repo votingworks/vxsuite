@@ -10,8 +10,8 @@ import type { ElectionKey } from '@votingworks/types';
 import {
   arePollWorkerCardDetails,
   type ProgrammedCardDetails,
-} from './card.js';
-import { openssl } from './cryptography.js';
+} from './card.ts';
+import { openssl } from './cryptography.ts';
 
 /**
  * VotingWorks's IANA-assigned enterprise OID

@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { normalizeAndJoin } from './path.js';
+import { normalizeAndJoin } from './path.ts';
 
 test('normalizeAndJoin with a single path', () => {
   expect(normalizeAndJoin('a.txt')).toEqual('a.txt');

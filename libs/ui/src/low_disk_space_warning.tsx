@@ -1,11 +1,11 @@
 import React, { useEffect, useState } from 'react';
 import { getLowDiskSpaceWarningMessage } from '@votingworks/utils';
 
-import { Button } from './button.js';
-import { Icons } from './icons.js';
-import { Modal } from './modal.js';
-import { useSystemCallApi } from './system_call_api.js';
-import { P } from './typography.js';
+import { Button } from './button.tsx';
+import { Icons } from './icons.tsx';
+import { Modal } from './modal.tsx';
+import { useSystemCallApi } from './system_call_api.tsx';
+import { P } from './typography.tsx';
 
 export function LowDiskSpaceWarning(): JSX.Element | null {
   const systemCallApi = useSystemCallApi();

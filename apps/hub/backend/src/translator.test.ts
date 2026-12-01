@@ -6,9 +6,9 @@ import {
 } from '@votingworks/backend/test-utils';
 import { LanguageCode } from '@votingworks/types';
 import { mockBaseLogger } from '@votingworks/logging';
-import { GoogleCloudTranslatorWithDbCache } from './translator.js';
-import { TestStore } from '../test/test_store.js';
-import { MAX_POSTGRES_INDEX_KEY_BYTES } from './globals.js';
+import { GoogleCloudTranslatorWithDbCache } from './translator.ts';
+import { TestStore } from '../test/test_store.ts';
+import { MAX_POSTGRES_INDEX_KEY_BYTES } from './globals.ts';
 
 const logger = mockBaseLogger({ fn: vi.fn });
 const testStore = new TestStore(logger);

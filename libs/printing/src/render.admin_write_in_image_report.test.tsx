@@ -6,7 +6,7 @@ import {
   type CandidateGroupWriteIns,
   type WriteInEntry,
 } from '@votingworks/ui';
-import { renderToPdf } from './render.js';
+import { renderToPdf } from './render.tsx';
 
 vi.mock(import('@votingworks/types'), async (importActual) => {
   const original = await importActual();

@@ -101,93 +101,93 @@ import type {
   BallotAdjudicationQueueMetadata,
   BallotAdjudicationData,
   BallotImages,
-} from './types.js';
-import { setRestoreState, type Workspace } from './util/workspace.js';
-import { isElectionDefinitionEnabled } from './election_definition/state.js';
-import { buildElectionDefinitionApi } from './election_definition/api.js';
-import { configureFromElectionPackageFile } from './configure_from_election_package.js';
-import { isElectionPackageBuildRunning } from './election_definition/election_package.js';
-import { getMachineConfig } from './machine_config.js';
-import { isMultiStationAdjudicationEnabled } from './multi_station_config.js';
-import type { MachineModeController } from './machine_mode.js';
-import { getBallotImages } from './util/adjudication.js';
+} from './types.ts';
+import { setRestoreState, type Workspace } from './util/workspace.ts';
+import { isElectionDefinitionEnabled } from './election_definition/state.ts';
+import { buildElectionDefinitionApi } from './election_definition/api.ts';
+import { configureFromElectionPackageFile } from './configure_from_election_package.ts';
+import { isElectionPackageBuildRunning } from './election_definition/election_package.ts';
+import { getMachineConfig } from './machine_config.ts';
+import { isMultiStationAdjudicationEnabled } from './multi_station_config.ts';
+import type { MachineModeController } from './machine_mode.ts';
+import { getBallotImages } from './util/adjudication.ts';
 import {
   transformWriteInsAndSetManualResults,
   validateManualResults,
-} from './util/manual_results.js';
-import { addFileToZipStream } from './util/zip.js';
+} from './util/manual_results.ts';
+import { addFileToZipStream } from './util/zip.ts';
 
-import { generateTallyReportCsv } from './exports/csv_tally_report.js';
-import { rootDebug } from './util/debug.js';
-import { buildExporter } from './util/exporter.js';
+import { generateTallyReportCsv } from './exports/csv_tally_report.ts';
+import { rootDebug } from './util/debug.ts';
+import { buildExporter } from './util/exporter.ts';
 import {
   getCastVoteRecordsPath,
   importCastVoteRecords,
   type ListCastVoteRecordExportsInDirectory,
   listCastVoteRecordExportsInDirectory,
-} from './cast_vote_records.js';
-import { generateBallotCountReportCsv } from './exports/csv_ballot_count_report.js';
-import { adjudicateCvr } from './adjudication.js';
+} from './cast_vote_records.ts';
+import { generateBallotCountReportCsv } from './exports/csv_ballot_count_report.ts';
+import { adjudicateCvr } from './adjudication.ts';
 import {
   convertFrontendFilter,
   getCardCounts,
   getElectionWriteInSummary,
   getTallyReportResults,
-} from './reports/report_data.js';
-import { buildElectionResultsReport } from './util/cdf_results.js';
-import { tabulateElectionResults } from './tabulation/full_results.js';
+} from './reports/report_data.ts';
+import { buildElectionResultsReport } from './util/cdf_results.ts';
+import { tabulateElectionResults } from './tabulation/full_results.ts';
 import {
   generateAdminLiveResultsReportingUrls,
   getLiveReportsPollingPlaces,
-} from './live_results_reporting.js';
-import { USB_DRIVE_CHANGE_LONG_POLL_TIMEOUT_MS } from './globals.js';
+} from './live_results_reporting.ts';
+import { USB_DRIVE_CHANGE_LONG_POLL_TIMEOUT_MS } from './globals.ts';
 import {
   exportWriteInAdjudicationReportPdf,
   generateWriteInAdjudicationReportPreview,
   printWriteInAdjudicationReport,
   type WriteInAdjudicationReportPreview,
-} from './reports/write_in_adjudication_report.js';
+} from './reports/write_in_adjudication_report.ts';
 import {
   exportWriteInImageReportPdf,
   generateWriteInImageReportPreview,
   printWriteInImageReport,
   type WriteInImageReportPreview,
-} from './reports/write_in_image_report.js';
+} from './reports/write_in_image_report.ts';
 import {
   exportVoterTurnoutReportPdf,
   generateVoterTurnoutReportPreview,
   printVoterTurnoutReport,
   type VoterTurnoutReportPreview,
-} from './reports/voter_turnout_report.js';
+} from './reports/voter_turnout_report.ts';
 import {
   type BallotCountReportPreview,
   type BallotCountReportSpec,
   exportBallotCountReportPdf,
   generateBallotCountReportPreview,
   printBallotCountReport,
-} from './reports/ballot_count_report.js';
+} from './reports/ballot_count_report.ts';
 import {
   type TallyReportSpec,
   type TallyReportPreview,
   generateTallyReportPreview,
   printTallyReport,
   exportTallyReportPdf,
-} from './reports/tally_report.js';
-import { printTestPage } from './reports/test_print.js';
-import { saveReadinessReport } from './reports/readiness.js';
-import { constructAuthMachineState, getUserRole } from './util/auth.js';
-import { parseElectionResultsReportingFile } from './tabulation/election_results_reporting.js';
-import { generateReportsDirectoryPath } from './util/filenames.js';
-import { getHostServiceName } from './networking.js';
+} from './reports/tally_report.ts';
+import { printTestPage } from './reports/test_print.ts';
+import { saveReadinessReport } from './reports/readiness.ts';
+import { constructAuthMachineState, getUserRole } from './util/auth.ts';
+import { parseElectionResultsReportingFile } from './tabulation/election_results_reporting.ts';
+import { generateReportsDirectoryPath } from './util/filenames.ts';
+import { getHostServiceName } from './networking.ts';
 import {
   startBackup,
   type BackupController,
   type BackupStatus,
-} from './backup/create/index.js';
-import { BackupRoot, type ListBackupsError } from './backup/backup_root.js';
-import type { BackupDetails } from './backup/backup_manifest.js';
-import type { ReadManifestError } from './backup/backup_manifest_file.js';
-import type { BackupOpenError } from './backup/backup.js';
+} from './backup/create/index.ts';
+import { BackupRoot, type ListBackupsError } from './backup/backup_root.ts';
+import type { BackupDetails } from './backup/backup_manifest.ts';
+import type { ReadManifestError } from './backup/backup_manifest_file.ts';
+import type { BackupOpenError } from './backup/backup.ts';
 
 const debug = rootDebug.extend('app');
 

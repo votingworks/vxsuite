@@ -1,5 +1,5 @@
 import type { BallotPageLayout, BatchInfo, Id, Rect } from '@votingworks/types';
-import type { BatchScannerErrorCode } from './batch_scanner.js';
+import type { BatchScannerErrorCode } from './batch_scanner.ts';
 
 export interface MachineConfig {
   machineId: string;

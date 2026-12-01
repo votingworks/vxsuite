@@ -1,8 +1,8 @@
 import { expect, test, vi } from 'vitest';
 import { Buffer } from 'node:buffer';
-import { render, screen } from '../../../test/react_testing_library.js';
-import { PdfViewer } from './pdf_viewer.js';
-import { setMockPdfNumPages } from '../../../test/react_pdf_mocks.js';
+import { render, screen } from '../../../test/react_testing_library.tsx';
+import { PdfViewer } from './pdf_viewer.tsx';
+import { setMockPdfNumPages } from '../../../test/react_pdf_mocks.tsx';
 
 const LOADING_TEST_ID = 'pdf-loading';
 

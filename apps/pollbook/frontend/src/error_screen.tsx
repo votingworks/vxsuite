@@ -6,7 +6,7 @@ import {
   P,
   ERROR_SCREEN_MESSAGES,
 } from '@votingworks/ui';
-import { Column, Row } from './layout.js';
+import { Column, Row } from './layout.tsx';
 
 export function ErrorScreen(): JSX.Element {
   return (

@@ -5,10 +5,10 @@ import { BaseLogger, LogSource } from '@votingworks/logging';
 
 import { LATEST_SOFTWARE_VERSION } from '@votingworks/types';
 import { StateCodes } from '@votingworks/election-definition-backend';
-import { DEV_USER_ID } from '../auth0_client.js';
-import { NODE_ENV, votingWorksOrganizationId, WORKSPACE } from '../globals.js';
-import type { Organization } from '../types.js';
-import { createWorkspace } from '../workspace.js';
+import { DEV_USER_ID } from '../auth0_client.ts';
+import { NODE_ENV, votingWorksOrganizationId, WORKSPACE } from '../globals.ts';
+import type { Organization } from '../types.ts';
+import { createWorkspace } from '../workspace.ts';
 
 /**
  * Inserts the dev user needed when using AUTH_ENABLED=FALSE to bypass Auth0 in development as well

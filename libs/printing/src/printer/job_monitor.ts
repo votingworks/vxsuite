@@ -1,8 +1,8 @@
 import { type BaseLogger, LogEventId } from '@votingworks/logging';
 import type { PrintJobId, PrintJobStatus } from '@votingworks/types';
 import { extractErrorMessage } from '@votingworks/basics';
-import { rootDebug } from '../utils/debug.js';
-import { queryJobStatus } from './job_status.js';
+import { rootDebug } from '../utils/debug.ts';
+import { queryJobStatus } from './job_status.ts';
 
 const debug = rootDebug.extend('job-monitor');
 

@@ -1,10 +1,10 @@
 import { beforeEach, expect, test, vi, type Mock } from 'vitest';
 
 import { LogEventId, type MockLogger, mockLogger } from '@votingworks/logging';
-import { execFile } from '../exec.js';
-import { getUsbPortStatus, toggleUsbPorts } from './usb_port_status.js';
+import { execFile } from '../exec.ts';
+import { getUsbPortStatus, toggleUsbPorts } from './usb_port_status.ts';
 
-vi.mock(import('../exec.js'));
+vi.mock(import('../exec.ts'));
 
 let mockExecFile: Mock<typeof execFile>;
 let logger: MockLogger;

@@ -17,8 +17,8 @@ import {
 } from '@votingworks/types';
 import { LogEventId, type BaseLogger } from '@votingworks/logging';
 import { isDeviceAttached } from '@votingworks/backend';
-import { streamExecFile } from './exec.js';
-import { StreamLines } from './util/stream_lines.js';
+import { streamExecFile } from './exec.ts';
+import { StreamLines } from './util/stream_lines.ts';
 import type {
   BatchControl,
   BatchScanner,
@@ -26,7 +26,7 @@ import type {
   BatchScannerErrorCode,
   ScannedSheetInfo,
   ScanOptions,
-} from './batch_scanner.js';
+} from './batch_scanner.ts';
 
 const debug = makeDebug('scan:scanner');
 

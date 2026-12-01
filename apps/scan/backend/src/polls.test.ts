@@ -1,8 +1,8 @@
 import { expect, test, vi } from 'vitest';
 import { LogEventId, mockLogger } from '@votingworks/logging';
 import { err } from '@votingworks/basics';
-import { openPolls } from './polls.js';
-import { Store } from './store.js';
+import { openPolls } from './polls.ts';
+import { Store } from './store.ts';
 
 test('opening polls fails if ballots have already been scanned', async () => {
   const logger = mockLogger({ fn: vi.fn });

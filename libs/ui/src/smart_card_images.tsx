@@ -1,5 +1,5 @@
-import { styled } from './styled.js';
-import { Svg } from './svg.js';
+import { styled } from './styled.ts';
+import { Svg } from './svg.tsx';
 
 const directionTransforms = {
   down: undefined,

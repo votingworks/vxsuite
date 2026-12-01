@@ -6,12 +6,12 @@ import {
   screen,
   waitFor,
   within,
-} from '../../test/react_testing_library.js';
-import { AudioDiagnosticModalButton } from './audio_diagnostic_modal_button.js';
+} from '../../test/react_testing_library.tsx';
+import { AudioDiagnosticModalButton } from './audio_diagnostic_modal_button.tsx';
 import {
   createApiMock,
   provideApi,
-} from '../../test/helpers/mock_api_client.js';
+} from '../../test/helpers/mock_api_client.tsx';
 
 vi.mock('../utils/use_sound');
 

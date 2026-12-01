@@ -5,11 +5,11 @@ import { Route, Switch } from 'react-router-dom';
 import type { Precinct, PrecinctSplit } from '@votingworks/types';
 import { userEvent } from '@testing-library/user-event';
 
-import { createMockApiClient, provideApi } from '../test/api_helpers.js';
-import { render, screen, within } from '../test/react_testing_library.js';
-import { withRoute } from '../test/routing_helpers.js';
-import { useListDetailRoutes } from './list_detail_routes.js';
-import { PrecinctList } from './precincts_list.js';
+import { createMockApiClient, provideApi } from '../test/api_helpers.tsx';
+import { render, screen, within } from '../test/react_testing_library.ts';
+import { withRoute } from '../test/routing_helpers.tsx';
+import { useListDetailRoutes } from './list_detail_routes.ts';
+import { PrecinctList } from './precincts_list.tsx';
 
 const electionId = 'election1';
 const rootPath = `/elections/${electionId}/precincts`;

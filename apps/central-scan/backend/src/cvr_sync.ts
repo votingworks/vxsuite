@@ -21,8 +21,8 @@ import {
 import type { BatchInfo } from '@votingworks/types';
 import { createZip } from '@votingworks/utils';
 import makeDebug from 'debug';
-import { getMachineConfig } from './machine_config.js';
-import type { Store } from './store.js';
+import { getMachineConfig } from './machine_config.ts';
+import type { Store } from './store.ts';
 
 const debug = makeDebug('scan:cvr-sync');
 

@@ -16,14 +16,14 @@ import {
   ScanSide,
   VX_PROFILE_PATH,
 } from '@votingworks/deskpro-scanner';
-import type { BatchControl, BatchScannerError } from './batch_scanner.js';
+import type { BatchControl, BatchScannerError } from './batch_scanner.ts';
 import {
   DESKPRO_APP_ID,
   DeskProBatchScanner,
   type DeskProBatchScannerOptions,
   INOTEC_DESKPRO_PRODUCT_ID,
   INOTEC_VENDOR_ID,
-} from './deskpro_batch_scanner.js';
+} from './deskpro_batch_scanner.ts';
 
 vi.mock(import('@votingworks/backend'), async (importActual) => ({
   ...(await importActual()),

@@ -10,17 +10,17 @@ import {
   render,
   screen,
   waitFor,
-} from '../../test/react_testing_library.js';
+} from '../../test/react_testing_library.tsx';
 import {
   type ApiMock,
   createApiMock,
   provideApi,
-} from '../../test/helpers/mock_api_client.js';
+} from '../../test/helpers/mock_api_client.tsx';
 import {
   DiagnosticsScreen,
   type DiagnosticsScreenProps,
-} from './diagnostics_screen.js';
-import { DIAGNOSTIC_STEPS } from './accessible_controller_diagnostic_screen.js';
+} from './diagnostics_screen.tsx';
+import { DIAGNOSTIC_STEPS } from './accessible_controller_diagnostic_screen.tsx';
 
 let apiMock: ApiMock;
 

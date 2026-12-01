@@ -10,22 +10,22 @@ import type {
   PrintingDensity,
   PrintingSpeed,
   RealTimeRequestIds,
-} from './constants.js';
+} from './constants.ts';
 import type {
   PaperHandlerBitmap,
   PaperHandlerStatus,
   PrinterStatusRealTimeExchangeResponse,
   RealTimeExchangeResponseWithoutData,
   SensorStatusRealTimeExchangeResponse,
-} from './coders.js';
+} from './coders.ts';
 import type {
   PaperMovementAfterScan,
   Resolution,
   ScanDataFormat,
   ScanDirection,
   ScanLight,
-} from './scanner_config.js';
-import type { ScannerCapability } from './scanner_capability.js';
+} from './scanner_config.ts';
+import type { ScannerCapability } from './scanner_capability.ts';
 
 export interface PaperHandlerDriverInterface {
   connect(): Promise<void>;

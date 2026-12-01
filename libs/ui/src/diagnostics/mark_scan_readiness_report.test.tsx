@@ -3,13 +3,13 @@ import { hasTextAcrossElements } from '@votingworks/test-utils';
 import { readElectionTwoPartyPrimaryDefinition } from '@votingworks/fixtures';
 import { getFeatureFlagMock } from '@votingworks/utils';
 import { assertDefined } from '@votingworks/basics';
-import { MarkScanReadinessReport } from './mark_scan_readiness_report.js';
-import { render, screen } from '../../test/react_testing_library.js';
+import { MarkScanReadinessReport } from './mark_scan_readiness_report.tsx';
+import { render, screen } from '../../test/react_testing_library.tsx';
 import {
   expectConnectionStatus,
   expectDiagnosticResult,
-} from './test_utils.js';
-import { DiagnosticSectionTitle } from './types.js';
+} from './test_utils.ts';
+import { DiagnosticSectionTitle } from './types.ts';
 
 const mockFeatureFlagger = getFeatureFlagMock();
 vi.mock(import('@votingworks/utils'), async (importActual) => ({

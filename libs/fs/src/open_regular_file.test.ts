@@ -8,12 +8,12 @@ import {
   makeTemporaryDirectory,
   makeTemporaryFile,
 } from '@votingworks/fixtures';
-import * as openFile from './open_file.js';
+import * as openFile from './open_file.ts';
 import {
   type OpenRegularFileError,
   openRegularFileForReading,
   openRegularFileForWriting,
-} from './open_regular_file.js';
+} from './open_regular_file.ts';
 
 afterEach(() => {
   vi.restoreAllMocks();

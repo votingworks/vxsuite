@@ -10,7 +10,7 @@ import {
 } from '@votingworks/ui';
 import { throwIllegalValue } from '@votingworks/basics';
 import type { BackupStatus } from '@votingworks/admin-backend';
-import { sharedLogOut, systemCallApi } from '../shared_api.js';
+import { sharedLogOut, systemCallApi } from '../shared_api.ts';
 import {
   abortBackup,
   finishBackup,
@@ -18,9 +18,9 @@ import {
   getBackupStatus,
   getLastBackupOnDrive,
   startBackup,
-} from '../api.js';
-import { BackupDetailsCard } from './backup_details_card.js';
-import { ModalWithToolbar } from './modal_with_toolbar.js';
+} from '../api.ts';
+import { BackupDetailsCard } from './backup_details_card.tsx';
+import { ModalWithToolbar } from './modal_with_toolbar.tsx';
 
 function Modal(props: ModalProps): JSX.Element {
   const logOutMutation = sharedLogOut.useMutation();

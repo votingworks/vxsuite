@@ -1,5 +1,5 @@
 import { sleep } from '@votingworks/basics';
-import { createPdiScannerClient } from './scanner_client.js';
+import { createPdiScannerClient } from './scanner_client.ts';
 
 /**
  * A simple demo that continuously scans ballots.

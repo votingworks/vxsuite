@@ -1,6 +1,6 @@
-import { sliOrganizationId, votingWorksOrganizationId } from './globals.js';
-import type { User } from './types.js';
-import { userBelongsToOrganization } from './utils.js';
+import { sliOrganizationId, votingWorksOrganizationId } from './globals.ts';
+import type { User } from './types.ts';
+import { userBelongsToOrganization } from './utils.ts';
 
 /**
  * Features that should be enabled based on the user's organization,

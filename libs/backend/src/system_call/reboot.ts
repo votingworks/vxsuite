@@ -1,7 +1,7 @@
 import { LogEventId, type Logger } from '@votingworks/logging';
-import { execFile } from '../exec.js';
-import { getNodeEnv } from '../globals.js';
-import { intermediateScript } from '../intermediate_scripts.js';
+import { execFile } from '../exec.ts';
+import { getNodeEnv } from '../globals.ts';
+import { intermediateScript } from '../intermediate_scripts.ts';
 
 /**
  * Reboots the machine.

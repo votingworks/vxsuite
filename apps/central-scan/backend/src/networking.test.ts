@@ -15,9 +15,9 @@ import {
   TEST_JURISDICTION,
   anyPollingPlace,
 } from '@votingworks/types';
-import { startScannerNetworking } from './networking.js';
-import { Store } from './store.js';
-import { configureStore } from '../test/helpers/setup_app.js';
+import { startScannerNetworking } from './networking.ts';
+import { Store } from './store.ts';
+import { configureStore } from '../test/helpers/setup_app.ts';
 
 vi.mock(import('@votingworks/networking'), async (importActual) => ({
   ...(await importActual()),

@@ -1,2 +1,2 @@
-export * from './misvote_warnings.js';
-export * from './warning_details.js';
+export * from './misvote_warnings.tsx';
+export * from './warning_details.tsx';

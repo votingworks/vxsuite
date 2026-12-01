@@ -10,7 +10,7 @@ import {
   VerticalElectionInfoBar,
 } from '@votingworks/ui';
 
-import { AppContext } from '../contexts/app_context.js';
+import { AppContext } from '../contexts/app_context.ts';
 
 export interface SidebarProps {
   navItems: readonly NavItem[];

@@ -6,7 +6,7 @@ import type {
   VotesDict,
 } from '@votingworks/types';
 import type { WriteInEntry } from '@votingworks/ui';
-import { rootDebug } from './debug.js';
+import { rootDebug } from './debug.ts';
 
 const debug = rootDebug.extend('write-in-report');
 

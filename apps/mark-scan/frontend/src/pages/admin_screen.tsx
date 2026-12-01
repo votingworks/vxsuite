@@ -27,9 +27,9 @@ import {
   setPollingPlaceId,
   setTestMode,
   useApiClient,
-} from '../api.js';
-import { DiagnosticsScreen } from './diagnostics/diagnostics_screen.js';
-import { ConfirmSwitchModeModal } from '../components/confirm_switch_mode_modal.js';
+} from '../api.ts';
+import { DiagnosticsScreen } from './diagnostics/diagnostics_screen.tsx';
+import { ConfirmSwitchModeModal } from '../components/confirm_switch_mode_modal.tsx';
 
 const ButtonGrid = styled.div`
   display: grid;

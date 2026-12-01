@@ -7,12 +7,12 @@ import {
 import { chmodSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { readElectionPackageFromFile } from './election_package/election_package_io.js';
-import { ElectionPackageStore } from './election_package/store.js';
+import { readElectionPackageFromFile } from './election_package/election_package_io.ts';
+import { ElectionPackageStore } from './election_package/store.ts';
 import {
   createElectionPackageZipArchive,
   type PartialElectionPackage,
-} from './election_package/test_utils.js';
+} from './election_package/test_utils.ts';
 
 /**
  * Imports `electionPackage` into `store` the way configuring a machine does,
@@ -96,10 +96,10 @@ export async function createElectionPackageDbForTest(
   return dbPath;
 }
 
-export * from './cast_vote_records/test_utils.js';
-export * from './election_package/test_utils.js';
-export * from './language_and_audio/test_utils.js';
-export * from './test_detect_devices.js';
-export * from './ui_strings/ui_strings_api_test_runner.js';
-export * from './ui_strings/ui_strings_machine_configuration_test_runner.js';
-export * from './ui_strings/ui_strings_machine_deconfiguration_test_runner.js';
+export * from './cast_vote_records/test_utils.ts';
+export * from './election_package/test_utils.ts';
+export * from './language_and_audio/test_utils.ts';
+export * from './test_detect_devices.ts';
+export * from './ui_strings/ui_strings_api_test_runner.ts';
+export * from './ui_strings/ui_strings_machine_configuration_test_runner.ts';
+export * from './ui_strings/ui_strings_machine_deconfiguration_test_runner.ts';

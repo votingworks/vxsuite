@@ -4,9 +4,9 @@ import {
   electionTwoPartyPrimaryFixtures,
 } from '@votingworks/fixtures';
 import type { BallotStyleGroupId } from '@votingworks/types';
-import { render, screen } from '../../test/react_testing_library.js';
-import { CustomFilterSummary } from './custom_filter_summary.js';
-import { mockScannerBatches } from '../../test/fixtures.js';
+import { render, screen } from '../../test/react_testing_library.tsx';
+import { CustomFilterSummary } from './custom_filter_summary.tsx';
+import { mockScannerBatches } from '../../test/fixtures.ts';
 
 const electionDefinition =
   electionFamousNames2021Fixtures.readElectionDefinition();

@@ -1,5 +1,5 @@
 import { fileURLToPath } from 'node:url';
-import '../configure_sentry.js'; // Must be imported first to instrument code
+import '../configure_sentry.ts'; // Must be imported first to instrument code
 
 import path from 'node:path';
 import { loadEnvVarsFromDotenvFiles } from '@votingworks/backend';
@@ -7,12 +7,12 @@ import { assertDefined } from '@votingworks/basics';
 import { BaseLogger, LogSource } from '@votingworks/logging';
 
 import { LocalFileStorageClient } from '@votingworks/election-definition-backend';
-import { WORKSPACE } from '../globals.js';
-import { createWorkspace } from '../workspace.js';
-import * as worker from './worker.js';
-import { GoogleCloudSpeechSynthesizerWithDbCache } from '../speech_synthesizer.js';
-import { GoogleCloudTranslatorWithDbCache } from '../translator.js';
-import { S3FileStorageClient } from '../file_storage_client.js';
+import { WORKSPACE } from '../globals.ts';
+import { createWorkspace } from '../workspace.ts';
+import * as worker from './worker.ts';
+import { GoogleCloudSpeechSynthesizerWithDbCache } from '../speech_synthesizer.ts';
+import { GoogleCloudTranslatorWithDbCache } from '../translator.ts';
+import { S3FileStorageClient } from '../file_storage_client.ts';
 
 // @coverage-defer
 loadEnvVarsFromDotenvFiles();

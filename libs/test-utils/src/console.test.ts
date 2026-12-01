@@ -1,6 +1,6 @@
 /* eslint-disable no-console */
 import { expect, test, vi } from 'vitest';
-import { suppressingConsoleOutput } from './console.js';
+import { suppressingConsoleOutput } from './console.ts';
 
 test.each(['log', 'warn', 'error'] as const)(
   'suppressingConsoleOutput replaces console.%s with a mock',

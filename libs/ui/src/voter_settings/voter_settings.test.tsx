@@ -3,12 +3,12 @@ import { ThemeConsumer } from 'styled-components';
 import type { UiTheme } from '@votingworks/types';
 import { mockUseAudioControls } from '@votingworks/test-utils';
 import { userEvent } from '@testing-library/user-event';
-import { render, screen } from '../../test/react_testing_library.js';
-import { VoterSettings } from './index.js';
+import { render, screen } from '../../test/react_testing_library.tsx';
+import { VoterSettings } from './index.tsx';
 
 const mockAudioControls = mockUseAudioControls(vi.fn);
 
-vi.mock(import('../hooks/use_audio_controls.js'), async (importActual) => ({
+vi.mock(import('../hooks/use_audio_controls.ts'), async (importActual) => ({
   ...(await importActual()),
   useAudioControls: () => mockAudioControls,
 }));

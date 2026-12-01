@@ -1,29 +1,29 @@
 import React from 'react';
 import type { DefaultTheme } from 'styled-components';
 import type { SizeMode } from '@votingworks/types';
-import { styled } from '../styled.js';
+import { styled } from '../styled.ts';
 
-import { Screen } from '../screen.js';
-import { Button } from '../button.js';
+import { Screen } from '../screen.tsx';
+import { Button } from '../button.tsx';
 import {
   AudioOnly,
   LanguageOverride,
   ReadOnLoad,
   appStrings,
   electionStrings,
-} from '../ui_strings/index.js';
-import { useCurrentLanguage } from '../hooks/use_current_language.js';
-import { useAvailableLanguages } from '../hooks/use_available_languages.js';
-import { useLanguageControls } from '../hooks/use_language_controls.js';
-import { H2 } from '../typography.js';
-import { RadioGroup } from '../radio_group.js';
-import { DEFAULT_LANGUAGE_CODE } from '../ui_strings/language_context.js';
-import { useScreenInfo } from '../hooks/use_screen_info.js';
-import { WithScrollButtons } from '../with_scroll_buttons.js';
+} from '../ui_strings/index.ts';
+import { useCurrentLanguage } from '../hooks/use_current_language.ts';
+import { useAvailableLanguages } from '../hooks/use_available_languages.ts';
+import { useLanguageControls } from '../hooks/use_language_controls.ts';
+import { H2 } from '../typography.tsx';
+import { RadioGroup } from '../radio_group.tsx';
+import { DEFAULT_LANGUAGE_CODE } from '../ui_strings/language_context.tsx';
+import { useScreenInfo } from '../hooks/use_screen_info.ts';
+import { WithScrollButtons } from '../with_scroll_buttons.tsx';
 import {
   PageNavigationButtonId,
   AssistiveTechInstructions,
-} from '../accessible_controllers/index.js';
+} from '../accessible_controllers/index.ts';
 
 export interface LanguageSettingsScreenProps {
   onDone: () => void;

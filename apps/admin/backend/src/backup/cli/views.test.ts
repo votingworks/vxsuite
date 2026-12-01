@@ -5,9 +5,9 @@ import { format } from '@votingworks/utils';
 import {
   BACKUP_MANIFEST_VERSION,
   BackupManifestStructSchema,
-} from '../backup_manifest.js';
-import { StyledPrinter } from './styled_printer.js';
-import { backupInfo, unreadableManifest } from './views.js';
+} from '../backup_manifest.ts';
+import { StyledPrinter } from './styled_printer.ts';
+import { backupInfo, unreadableManifest } from './views.ts';
 
 const CREATED_AT = '2026-08-18T12:00:00.000Z';
 

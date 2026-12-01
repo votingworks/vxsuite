@@ -30,7 +30,7 @@ import {
   sortedByVoterName,
   sortedByVoterNameAndMatchingPrecinct,
   Store,
-} from './store.js';
+} from './store.ts';
 import {
   type EventDbRow,
   EventType,
@@ -49,19 +49,19 @@ import {
   type VoterRegistrationInvalidatedEvent,
   type VoterSearchParams,
   type PartyFilterAbbreviation,
-} from './types.js';
+} from './types.ts';
 import {
   applyPollbookEventsToVoters,
   convertDbRowsToPollbookEvents,
   createVoterFromRegistrationData,
-} from './event_helpers.js';
-import { HybridLogicalClock } from './hybrid_logical_clock.js';
-import { getCurrentTime } from './get_current_time.js';
+} from './event_helpers.ts';
+import { HybridLogicalClock } from './hybrid_logical_clock.ts';
+import { getCurrentTime } from './get_current_time.ts';
 import {
   maybeGetStreetInfoForVoterRegistration,
   maybeGetStreetInfoForAddressChange,
-} from './street_helpers.js';
-import { isVoterNameChangeValid } from './voter_helpers.js';
+} from './street_helpers.ts';
+import { isVoterNameChangeValid } from './voter_helpers.ts';
 
 const debug = makeDebug('pollbook:local-store');
 

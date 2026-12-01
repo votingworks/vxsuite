@@ -1,8 +1,8 @@
 import { assert, type Result } from '@votingworks/basics';
 import type { JSONSchema4 } from 'json-schema';
-import type { Enum, EnumValue, Interface, Property, Type } from './types.js';
-import { makeIdentifier } from './util.js';
-import { safeParseJson } from './parse_json.js';
+import type { Enum, EnumValue, Interface, Property, Type } from './types.ts';
+import { makeIdentifier } from './util.ts';
+import { safeParseJson } from './parse_json.ts';
 
 /**
  * Parse a JSON Schema.

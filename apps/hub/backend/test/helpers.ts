@@ -39,19 +39,19 @@ import type {
   FileStorageClientError,
 } from '@votingworks/election-definition-backend';
 import { listenForTest } from '@votingworks/grout-test-utils';
-import { type Api, type UnauthenticatedApi, buildApp } from '../src/app.js';
-import type { Auth0ClientInterface } from '../src/auth0_client.js';
-import { GoogleCloudSpeechSynthesizerWithDbCache } from '../src/speech_synthesizer.js';
-import { GoogleCloudTranslatorWithDbCache } from '../src/translator.js';
-import type { Jurisdiction, Organization, User } from '../src/types.js';
-import * as worker from '../src/worker/worker.js';
-import { createWorkspace, type Workspace } from '../src/workspace.js';
-import { TestStore } from './test_store.js';
+import { type Api, type UnauthenticatedApi, buildApp } from '../src/app.ts';
+import type { Auth0ClientInterface } from '../src/auth0_client.ts';
+import { GoogleCloudSpeechSynthesizerWithDbCache } from '../src/speech_synthesizer.ts';
+import { GoogleCloudTranslatorWithDbCache } from '../src/translator.ts';
+import type { Jurisdiction, Organization, User } from '../src/types.ts';
+import * as worker from '../src/worker/worker.ts';
+import { createWorkspace, type Workspace } from '../src/workspace.ts';
+import { TestStore } from './test_store.ts';
 import type {
   AllPrecinctsTallyReportRow,
   AllPrecinctsTallyReportRowWithManualTallies,
-} from '../src/convert_ms_results.js';
-import type { MainExportTaskMetadata } from '../src/index.js';
+} from '../src/convert_ms_results.ts';
+import type { MainExportTaskMetadata } from '../src/index.ts';
 
 tmp.setGracefulCleanup();
 

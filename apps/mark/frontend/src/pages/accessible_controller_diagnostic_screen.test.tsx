@@ -2,16 +2,20 @@ import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { assertDefined } from '@votingworks/basics';
 import { userEvent } from '@testing-library/user-event';
 import { MARK_CONTROLLER_ILLUSTRATION_HIGHLIGHT_CLASS_NAME } from '@votingworks/ui';
-import { fireEvent, render, screen } from '../../test/react_testing_library.js';
+import {
+  fireEvent,
+  render,
+  screen,
+} from '../../test/react_testing_library.tsx';
 import {
   type ApiMock,
   createApiMock,
   provideApi,
-} from '../../test/helpers/mock_api_client.js';
+} from '../../test/helpers/mock_api_client.tsx';
 import {
   AccessibleControllerDiagnosticScreen,
   DIAGNOSTIC_STEPS,
-} from './accessible_controller_diagnostic_screen.js';
+} from './accessible_controller_diagnostic_screen.tsx';
 
 let apiMock: ApiMock;
 let onComplete: () => void;

@@ -18,21 +18,21 @@ import {
   maybeHasDirectives,
   type BoundDirective,
   type DirectiveBindingResult,
-} from './directives.js';
+} from './directives.ts';
 import {
   collectIstanbulCoverageCounters,
   hasUncovered,
   type CoverageCounter,
   type IstanbulFileCoverageData,
-} from './istanbul.js';
+} from './istanbul.ts';
 import {
   astClosestParentNodeForSpan,
   startTypescriptCompilerSession,
   astNodeStatements,
   type TypescriptCompilerSession,
   type Span,
-} from './typescript.js';
-import { throwIllegalValue } from './utils.js';
+} from './typescript.ts';
+import { throwIllegalValue } from './utils.ts';
 
 interface CounterCheckResult {
   readonly counter: CoverageCounter;

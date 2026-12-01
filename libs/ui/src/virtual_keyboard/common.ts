@@ -1,6 +1,6 @@
 import type { DefaultTheme } from 'styled-components';
 import type { EnumValues } from '@votingworks/basics';
-import type { IconName } from '../icons.js';
+import type { IconName } from '../icons.tsx';
 
 export const ActionKey = {
   DELETE: 'delete',

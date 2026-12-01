@@ -7,9 +7,9 @@ import { createMemoryHistory } from 'history';
 import { sleep } from '@votingworks/basics';
 import type { StateFeaturesConfig } from '@votingworks/election-definition-backend';
 
-import { act, render, screen } from '../../test/react_testing_library.js';
-import { AudioLinkButton } from './audio_link_button.js';
-import { createMockApiClient, provideApi } from '../../test/api_helpers.js';
+import { act, render, screen } from '../../test/react_testing_library.ts';
+import { AudioLinkButton } from './audio_link_button.tsx';
+import { createMockApiClient, provideApi } from '../../test/api_helpers.tsx';
 
 const electionId = 'election-1';
 

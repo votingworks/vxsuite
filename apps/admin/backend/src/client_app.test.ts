@@ -22,11 +22,11 @@ import {
 } from '@votingworks/usb-drive';
 import { suppressingConsoleOutput } from '@votingworks/test-utils';
 import { listenForTest } from '@votingworks/grout-test-utils';
-import { buildClientApp, type ClientApi } from './client_app.js';
-import { isMultiStationAdjudicationEnabled } from './multi_station_config.js';
-import type { PeerApi } from './peer_app.js';
-import { createClientWorkspace } from './util/workspace.js';
-import { ClientConnectionStatus, type ElectionRecord } from './types.js';
+import { buildClientApp, type ClientApi } from './client_app.ts';
+import { isMultiStationAdjudicationEnabled } from './multi_station_config.ts';
+import type { PeerApi } from './peer_app.ts';
+import { createClientWorkspace } from './util/workspace.ts';
+import { ClientConnectionStatus, type ElectionRecord } from './types.ts';
 
 import {
   attachUsbDrive,
@@ -35,7 +35,7 @@ import {
   buildMockLogger,
   buildMemoryMachineModeController,
   devsdb,
-} from '../test/app.js';
+} from '../test/app.ts';
 
 vi.mock('./multi_station_config', () => ({
   isMultiStationAdjudicationEnabled: vi.fn(() => false),

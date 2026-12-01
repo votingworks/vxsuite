@@ -1,8 +1,8 @@
 import { basename } from 'node:path';
 import { extractErrorMessage, iter } from '@votingworks/basics';
 import { format } from '@votingworks/utils';
-import type { BackupManifestStruct } from '../backup_manifest.js';
-import type { StyledPrinter } from './styled_printer.js';
+import type { BackupManifestStruct } from '../backup_manifest.ts';
+import type { StyledPrinter } from './styled_printer.ts';
 
 const LABEL_WIDTH = 8;
 

@@ -2,8 +2,8 @@ import { join } from 'node:path';
 import { expect, test, vi } from 'vitest';
 import { makeTemporaryDirectory } from '@votingworks/fixtures';
 import { mockBaseLogger } from '@votingworks/logging';
-import { Store } from '../store.js';
-import { createWorkspace } from './workspace.js';
+import { Store } from '../store.ts';
+import { createWorkspace } from './workspace.ts';
 
 vi.mock(import('@votingworks/backend'), async (importActual) => ({
   ...(await importActual()),

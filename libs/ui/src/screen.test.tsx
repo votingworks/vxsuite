@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'vitest';
-import { render } from '../test/react_testing_library.js';
+import { render } from '../test/react_testing_library.tsx';
 
-import { Screen } from './screen.js';
+import { Screen } from './screen.tsx';
 
 describe('renders Screen', () => {
   test('with defaults', () => {

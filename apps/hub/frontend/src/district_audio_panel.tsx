@@ -8,10 +8,10 @@ import { H2 } from '@votingworks/ui';
 import {
   AudioEditorExitLink,
   AudioEditorPanel,
-} from './ballot_audio/audio_editor_panel.js';
-import type { BallotAudioPathParams } from './ballot_audio/routes.js';
-import { routes } from './routes.js';
-import * as api from './api.js';
+} from './ballot_audio/audio_editor_panel.tsx';
+import type { BallotAudioPathParams } from './ballot_audio/routes.ts';
+import { routes } from './routes.ts';
+import * as api from './api.ts';
 
 export function DistrictAudioPanel(): React.ReactNode {
   const { electionId, stringKey, subkey } = useParams<BallotAudioPathParams>();

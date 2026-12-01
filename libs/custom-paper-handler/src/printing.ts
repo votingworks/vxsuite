@@ -1,8 +1,8 @@
 import { BITS_PER_BYTE } from '@votingworks/message-coder';
 import type { RgbaImageData } from '@votingworks/types';
 import { RGBA_CHANNEL_COUNT, rgbToGrayscale } from '@votingworks/image-utils';
-import type { PaperHandlerBitmap } from './driver/coders.js';
-import { VERTICAL_DOTS_IN_CHUNK } from './driver/constants.js';
+import type { PaperHandlerBitmap } from './driver/coders.ts';
+import { VERTICAL_DOTS_IN_CHUNK } from './driver/constants.ts';
 
 /**
  * Below this value, we consider the grayscale to be black. Otherwise, white.

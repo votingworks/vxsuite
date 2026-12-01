@@ -3,9 +3,9 @@ import {
   type MinimalGoogleCloudTextToSpeechClient,
 } from '@votingworks/backend';
 import type { LanguageCode } from '@votingworks/types';
-import { rootDebug } from './debug.js';
-import type { Store } from './store.js';
-import { isValidPrimaryKey } from './utils.js';
+import { rootDebug } from './debug.ts';
+import type { Store } from './store.ts';
+import { isValidPrimaryKey } from './utils.ts';
 
 const debug = rootDebug.extend('speech');
 

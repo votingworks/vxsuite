@@ -8,18 +8,22 @@ import {
 } from '@votingworks/types';
 import { format, getLanguageOptions } from '@votingworks/utils';
 import { assertDefined, throwIllegalValue } from '@votingworks/basics';
-import { styled } from '../styled.js';
+import { styled } from '../styled.ts';
 
-import { PrintedReport, reportColors, printedReportThemeFn } from './layout.js';
-import { LogoMark } from '../logo_mark.js';
+import {
+  PrintedReport,
+  reportColors,
+  printedReportThemeFn,
+} from './layout.tsx';
+import { LogoMark } from '../logo_mark.tsx';
 import {
   ReportHeader,
   ReportTitle,
   ReportElectionInfo,
   TestModeReportBanner,
-} from './report_header.js';
-import { ReportGeneratedMetadata } from './report_generated_metadata.js';
-import type { FillerColumn } from './ballot_count_report.js';
+} from './report_header.tsx';
+import { ReportGeneratedMetadata } from './report_generated_metadata.tsx';
+import type { FillerColumn } from './ballot_count_report.tsx';
 
 type AttributeColumnId =
   | 'precinctName'

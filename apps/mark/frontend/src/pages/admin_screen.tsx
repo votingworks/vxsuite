@@ -24,12 +24,12 @@ import type { MachineConfig } from '@votingworks/mark-backend';
 import type { UsbDriveStatus } from '@votingworks/usb-drive';
 import { format } from '@votingworks/utils';
 import { LocationPicker } from '@votingworks/mark-flow-ui';
-import { ejectUsbDrive, logOut, setTestMode, useApiClient } from '../api.js';
-import * as api from '../api.js';
-import { BubbleMarkCalibration } from '../components/bubble_mark_calibration.js';
-import { ConfirmSwitchModeModal } from '../components/confirm_switch_mode_modal.js';
-import { DiagnosticsScreen } from './diagnostics_screen.js';
-import { TestDeckScreen } from './test_deck_screen.js';
+import { ejectUsbDrive, logOut, setTestMode, useApiClient } from '../api.ts';
+import * as api from '../api.ts';
+import { BubbleMarkCalibration } from '../components/bubble_mark_calibration.tsx';
+import { ConfirmSwitchModeModal } from '../components/confirm_switch_mode_modal.tsx';
+import { DiagnosticsScreen } from './diagnostics_screen.tsx';
+import { TestDeckScreen } from './test_deck_screen.tsx';
 
 const Section = styled.div`
   &:not(:last-child) {

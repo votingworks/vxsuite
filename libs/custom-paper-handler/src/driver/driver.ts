@@ -27,11 +27,11 @@ import {
   type Uint16,
   Uint16toUint8,
   type Uint8,
-} from '../bits.js';
+} from '../bits.ts';
 import {
   parseScannerCapability,
   type ScannerCapability,
-} from './scanner_capability.js';
+} from './scanner_capability.ts';
 import {
   getDefaultConfig,
   getScannerConfigCoderValues,
@@ -41,7 +41,7 @@ import {
   type ScanDirection,
   type ScanLight,
   type ScannerConfig,
-} from './scanner_config.js';
+} from './scanner_config.ts';
 import {
   getBitsPerPixelForScanType,
   INT_16_MAX,
@@ -57,7 +57,7 @@ import {
   RealTimeRequestIds,
   SCAN_HEADER_LENGTH_BYTES,
   UINT_16_MAX,
-} from './constants.js';
+} from './constants.ts';
 import {
   AcknowledgementResponse,
   ConfigureScannerCommand,
@@ -91,9 +91,9 @@ import {
   SetRelativePrintPositionCommand,
   SetRelativeVerticalPrintPositionCommand,
   TransferOutRealTimeRequest,
-} from './coders.js';
-import type { PaperHandlerDriverInterface } from './driver_interface.js';
-import type { MinimalWebUsbDevice } from './minimal_web_usb_device.js';
+} from './coders.ts';
+import type { PaperHandlerDriverInterface } from './driver_interface.ts';
+import type { MinimalWebUsbDevice } from './minimal_web_usb_device.ts';
 
 const serverDebug = makeDebug('mark-scan:custom-paper-handler:driver');
 

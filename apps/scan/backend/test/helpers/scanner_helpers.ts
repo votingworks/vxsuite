@@ -52,21 +52,21 @@ import { type Mocked, expect, test, vi } from 'vitest';
 import { SimulatedClock } from 'xstate/lib/SimulatedClock.js';
 import { createCanvas } from 'canvas';
 import { listenForTest } from '@votingworks/grout-test-utils';
-import { type Api, buildApp } from '../../src/app.js';
-import { type AudioPlayer, getMockAudioPlayer } from '../../src/audio/audio.js';
+import { type Api, buildApp } from '../../src/app.ts';
+import { type AudioPlayer, getMockAudioPlayer } from '../../src/audio/audio.ts';
 import {
   createPrecinctScannerStateMachine,
   delays,
-} from '../../src/scanner.js';
-import type { Store } from '../../src/store.js';
-import { type Workspace, createWorkspace } from '../../src/util/workspace.js';
+} from '../../src/scanner.ts';
+import type { Store } from '../../src/store.ts';
+import { type Workspace, createWorkspace } from '../../src/util/workspace.ts';
 import {
   buildMockLogger,
   expectStatus,
   pdfToImageSheet,
   waitForContinuousExportToUsbDrive,
   waitForStatus,
-} from './shared_helpers.js';
+} from './shared_helpers.ts';
 
 export interface MockPdiScannerClient {
   emitEvent: (event: ScannerEvent) => void;

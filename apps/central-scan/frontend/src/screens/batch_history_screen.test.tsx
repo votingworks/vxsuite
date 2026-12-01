@@ -3,18 +3,18 @@ import { userEvent } from '@testing-library/user-event';
 import { mockUsbDriveStatus } from '@votingworks/ui';
 import { readElectionGeneralDefinition } from '@votingworks/fixtures';
 import type { ScanStatus } from '@votingworks/central-scan-backend';
-import { screen, within } from '../../test/react_testing_library.js';
+import { screen, within } from '../../test/react_testing_library.tsx';
 import {
   BatchHistoryScreen,
   type BatchHistoryScreenProps,
-} from './batch_history_screen.js';
-import { renderInAppContext } from '../../test/render_in_app_context.js';
+} from './batch_history_screen.tsx';
+import { renderInAppContext } from '../../test/render_in_app_context.tsx';
 import {
   type ApiMock,
   createApiMock,
   mockPollWorkerAuth,
-} from '../../test/api.js';
-import { mockBatch, mockStatus } from '../../test/fixtures.js';
+} from '../../test/api.tsx';
+import { mockBatch, mockStatus } from '../../test/fixtures.ts';
 
 let apiMock: ApiMock;
 

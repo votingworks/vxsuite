@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { defaultBallotTemplate } from './ballot_templates.js';
+import { defaultBallotTemplate } from './ballot_templates.ts';
 
 test('defaultBallotTemplate', () => {
   expect(defaultBallotTemplate('DEMO')).toEqual('VxDefaultBallot');

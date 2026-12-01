@@ -11,19 +11,19 @@ import {
   type ElectionRegisteredVoterCounts,
   hasPartialRegisteredVoterCounts,
 } from '@votingworks/types';
-import { AppContext } from '../../contexts/app_context.js';
+import { AppContext } from '../../contexts/app_context.ts';
 
-import { NavigationScreen } from '../../components/navigation_screen.js';
-import { routerPaths } from '../../router_paths.js';
+import { NavigationScreen } from '../../components/navigation_screen.tsx';
+import { routerPaths } from '../../router_paths.ts';
 import {
   getTotalBallotCount,
   getCastVoteRecordFileMode,
   getRegisteredVoterCounts,
   getSystemSettings,
-} from '../../api.js';
-import { MarkResultsOfficialButton } from '../../components/mark_official_button.js';
-import { OfficialResultsCard } from '../../components/official_results_card.js';
-import { areClosedPollsActionsBlocked } from '../../utils/closed_polls_actions.js';
+} from '../../api.ts';
+import { MarkResultsOfficialButton } from '../../components/mark_official_button.tsx';
+import { OfficialResultsCard } from '../../components/official_results_card.tsx';
+import { areClosedPollsActionsBlocked } from '../../utils/closed_polls_actions.ts';
 
 const Section = styled.section`
   margin-bottom: 2rem;

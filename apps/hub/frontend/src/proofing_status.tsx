@@ -17,9 +17,9 @@ import { format } from '@votingworks/utils';
 import type { BackgroundTask, ExportQaRun } from '@votingworks/hub-backend';
 
 import { InputGroup, Row } from '@votingworks/election-definition-ui';
-import { type ElectionIdParams, routes } from './routes.js';
-import * as api from './api.js';
-import { TaskProgress } from './task_progress.js';
+import { type ElectionIdParams, routes } from './routes.ts';
+import * as api from './api.ts';
+import { TaskProgress } from './task_progress.tsx';
 
 const Container = styled.div`
   align-items: flex-start;

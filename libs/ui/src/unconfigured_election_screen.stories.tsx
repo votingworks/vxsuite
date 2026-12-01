@@ -5,8 +5,8 @@ import type { Meta } from '@storybook/react-vite' with {
 import {
   UnconfiguredElectionScreen,
   type UnconfiguredElectionScreenProps,
-} from './unconfigured_election_screen.js';
-import { mockUsbDriveStatus } from './test-utils/mock_usb_drive.js';
+} from './unconfigured_election_screen.tsx';
+import { mockUsbDriveStatus } from './test-utils/mock_usb_drive.ts';
 
 const initialProps: UnconfiguredElectionScreenProps = {
   isElectionManagerAuth: true,

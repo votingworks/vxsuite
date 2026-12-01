@@ -40,15 +40,15 @@ import {
 } from '@votingworks/test-utils';
 
 import { assertDefined, iter, sleep } from '@votingworks/basics';
-import { setUpBarcodeActivation } from './activation.js';
-import { createWorkspace, type Workspace } from '../util/workspace.js';
-import { getUserRole } from '../util/auth.js';
-import type { BarcodeReader } from './types.js';
-import type { BallotStyleQrCode } from './ballot_style_qr_code.js';
-import type { BarcodePrintRequest } from './activation_mode.js';
-import { getMockAudioPlayer } from '../audio/player.js';
-import { encodeBallotStyleQrCode } from '../../test/barcode_helpers.js';
-import { configureStore } from '../../test/store_helpers.js';
+import { setUpBarcodeActivation } from './activation.ts';
+import { createWorkspace, type Workspace } from '../util/workspace.ts';
+import { getUserRole } from '../util/auth.ts';
+import type { BarcodeReader } from './types.ts';
+import type { BallotStyleQrCode } from './ballot_style_qr_code.ts';
+import type { BarcodePrintRequest } from './activation_mode.ts';
+import { getMockAudioPlayer } from '../audio/player.ts';
+import { encodeBallotStyleQrCode } from '../../test/barcode_helpers.ts';
+import { configureStore } from '../../test/store_helpers.ts';
 
 const featureFlagMock = getFeatureFlagMock();
 vi.mock('@votingworks/utils', async (importActual) => ({

@@ -18,13 +18,13 @@ import {
   type UsbPartitionDevPath,
   UsbPartitionMount,
   type UsbPartitionMountpoint,
-} from './types.js';
+} from './types.ts';
 import type {
   UsbPlatform,
   UsbPlatformDrive,
   UsbPlatformPartition,
-} from './usb_platform_types.js';
-import { getEnvUsbPlatform } from './get_env_usb_platform.js';
+} from './usb_platform_types.ts';
+import { getEnvUsbPlatform } from './get_env_usb_platform.ts';
 
 const VX_USB_LABEL_REGEXP = /^VxUSB-[A-Z0-9]{5}$/i;
 

@@ -1,8 +1,8 @@
 import type { UiStringsPackage } from '@votingworks/types';
 
 import React from 'react';
-import { UiString } from '../src/ui_strings/ui_string.js';
-import { Font } from '../src/typography.js';
+import { UiString } from '../src/ui_strings/ui_string.tsx';
+import { Font } from '../src/typography.tsx';
 
 export const TEST_UI_STRING_KEY = 'numPlanets';
 

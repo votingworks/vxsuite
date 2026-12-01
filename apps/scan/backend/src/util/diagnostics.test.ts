@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
 import type { PrinterStatus } from '@votingworks/fujitsu-thermal-printer';
-import { testPrintFailureDiagnosticMessage } from './diagnostics.js';
+import { testPrintFailureDiagnosticMessage } from './diagnostics.ts';
 
 test.each<{ printerStatus: PrinterStatus; message: string }>([
   {

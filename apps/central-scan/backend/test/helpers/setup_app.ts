@@ -20,18 +20,18 @@ import {
   type MockUsbDrive,
   createMockUsbDrive,
 } from '@votingworks/usb-drive/mocks';
-import { type Workspace, createWorkspace } from '../../src/util/workspace.js';
-import { type MockScanner, makeMockScanner } from '../util/mocks.js';
+import { type Workspace, createWorkspace } from '../../src/util/workspace.ts';
+import { type MockScanner, makeMockScanner } from '../util/mocks.ts';
 import {
   type BatchScannerStateMachine,
   createBatchScannerStateMachine,
-} from '../../src/scanner.js';
-import type { ScanStatus } from '../../src/types.js';
-import type { Api } from '../../src/index.js';
-import { buildCentralScannerApp } from '../../src/app.js';
-import { start } from '../../src/server.js';
-import type { Store } from '../../src/store.js';
-import { getUserRole } from '../../src/util/auth.js';
+} from '../../src/scanner.ts';
+import type { ScanStatus } from '../../src/types.ts';
+import type { Api } from '../../src/index.ts';
+import { buildCentralScannerApp } from '../../src/app.ts';
+import { start } from '../../src/server.ts';
+import type { Store } from '../../src/store.ts';
+import { getUserRole } from '../../src/util/auth.ts';
 
 export function buildMockLogger(
   auth: DippedSmartCardAuthApi,

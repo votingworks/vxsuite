@@ -7,9 +7,9 @@ import {
   createApiMock,
   provideApi,
   statusNoPaper,
-} from '../test/helpers/mock_api_client.js';
-import { render, screen } from '../test/react_testing_library.js';
-import { getScannerStatus } from './api.js';
+} from '../test/helpers/mock_api_client.tsx';
+import { render, screen } from '../test/react_testing_library.tsx';
+import { getScannerStatus } from './api.ts';
 
 const RETRY_DELAY_MS = 1000;
 

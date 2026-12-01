@@ -7,11 +7,11 @@ import type {
 import { suppressingConsoleOutput } from '@votingworks/test-utils';
 import { TestErrorBoundary } from '@votingworks/ui';
 import type { UseQueryResult } from '@tanstack/react-query';
-import { render, screen } from '../../test/react_testing_library.js';
-import { ReinsertedInvalidBallotScreen } from './reinserted_invalid_ballot_screen.js';
-import * as api from '../api.js';
+import { render, screen } from '../../test/react_testing_library.tsx';
+import { ReinsertedInvalidBallotScreen } from './reinserted_invalid_ballot_screen.tsx';
+import * as api from '../api.ts';
 
-vi.mock(import('../api.js'));
+vi.mock(import('../api.ts'));
 
 function setMockInterpretationQuery(params: {
   isSuccess: boolean;

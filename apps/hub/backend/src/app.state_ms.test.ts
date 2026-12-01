@@ -23,7 +23,7 @@ import {
   getExportedFile,
   readFixture,
   testSetupHelpers,
-} from '../test/helpers.js';
+} from '../test/helpers.ts';
 import {
   anotherNonVxUser,
   jurisdictions,
@@ -32,8 +32,8 @@ import {
   users,
   vxJurisdiction,
   vxUser,
-} from '../test/mocks.js';
-import { convertMsResults } from './convert_ms_results.js';
+} from '../test/mocks.ts';
+import { convertMsResults } from './convert_ms_results.ts';
 
 vi.setConfig({ testTimeout: 30_000 });
 

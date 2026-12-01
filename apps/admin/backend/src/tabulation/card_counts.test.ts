@@ -16,16 +16,16 @@ import {
   getGroupKey,
   groupMapToGroupList,
 } from '@votingworks/utils';
-import { Store } from '../store.js';
+import { Store } from '../store.ts';
 import {
   type MockCastVoteRecordFile,
   addMockCvrFileToStore,
-} from '../../test/mock_cvr_file.js';
+} from '../../test/mock_cvr_file.ts';
 import {
   tabulateFullCardCounts,
   tabulateScannedCardCounts,
-} from './card_counts.js';
-import { writeTempElectionZip } from '../../test/app.js';
+} from './card_counts.ts';
+import { writeTempElectionZip } from '../../test/app.ts';
 
 const systemSettings: SystemSettings = {
   ...DEFAULT_SYSTEM_SETTINGS,

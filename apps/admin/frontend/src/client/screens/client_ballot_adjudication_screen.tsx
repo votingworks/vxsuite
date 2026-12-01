@@ -7,9 +7,9 @@ import type {
   AdjudicationError,
   BallotAdjudicationData,
 } from '@votingworks/admin-backend';
-import { BallotAdjudicationScreen } from '../../screens/ballot_adjudication_screen.js';
-import { NavigationScreen } from '../../components/navigation_screen.js';
-import { routerPaths } from '../../router_paths.js';
+import { BallotAdjudicationScreen } from '../../screens/ballot_adjudication_screen.tsx';
+import { NavigationScreen } from '../../components/navigation_screen.tsx';
+import { routerPaths } from '../../router_paths.ts';
 import {
   adjudicateCvr,
   claimAndLoadBallot,
@@ -19,7 +19,7 @@ import {
   getSystemSettings,
   getWriteInCandidates,
   releaseBallot,
-} from '../api.js';
+} from '../api.ts';
 
 function proxyErrorMessage(error: AdjudicationError): string {
   switch (error.type) {

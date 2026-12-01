@@ -18,7 +18,7 @@ import {
 import {
   IDLE_RESET_TIMEOUT_SECONDS,
   idleTimeoutWarningStringFn,
-} from '../config/globals.js';
+} from '../config/globals.ts';
 
 const timeoutSeconds = IDLE_RESET_TIMEOUT_SECONDS;
 

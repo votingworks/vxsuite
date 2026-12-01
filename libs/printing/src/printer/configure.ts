@@ -1,7 +1,7 @@
 import type { PrinterConfig } from '@votingworks/types';
-import { rootDebug } from '../utils/debug.js';
-import { exec } from '../utils/exec.js';
-import { getPpdPath } from './supported.js';
+import { rootDebug } from '../utils/debug.ts';
+import { exec } from '../utils/exec.ts';
+import { getPpdPath } from './supported.ts';
 
 const debug = rootDebug.extend('configure');
 

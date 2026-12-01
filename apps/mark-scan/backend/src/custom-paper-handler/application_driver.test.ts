@@ -20,8 +20,8 @@ import {
   printBallotChunks,
   resetAndReconnect,
   scanSheet,
-} from './application_driver.js';
-import { getDefaultPaperHandlerStatus } from './test_utils/index.js';
+} from './application_driver.ts';
+import { getDefaultPaperHandlerStatus } from './test_utils/index.ts';
 
 const electionGeneralDefinition = readElectionGeneralDefinition();
 

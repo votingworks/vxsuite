@@ -16,13 +16,13 @@ import {
   createMockApiClient,
   type MockApiClient,
   provideApi,
-} from '../test/api_helpers.js';
-import { render, screen, within } from '../test/react_testing_library.js';
-import { withRoute } from '../test/routing_helpers.js';
+} from '../test/api_helpers.tsx';
+import { render, screen, within } from '../test/react_testing_library.ts';
+import { withRoute } from '../test/routing_helpers.tsx';
 import {
   DistrictsEditor,
   type DistrictsEditorProps,
-} from './districts_editor.js';
+} from './districts_editor.tsx';
 
 const idFactory = makeIdFactory();
 

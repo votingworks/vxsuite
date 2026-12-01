@@ -2,13 +2,13 @@ import { expect, test, vi } from 'vitest';
 
 import { LogEventId, mockLogger } from '@votingworks/logging';
 import { err, ok } from '@votingworks/basics';
-import { execFile } from '../exec.js';
+import { execFile } from '../exec.ts';
 import {
   type SetDefaultAudioResult,
   setDefaultAudio,
-} from './set_default_audio.js';
+} from './set_default_audio.ts';
 
-vi.mock(import('../exec.js'));
+vi.mock(import('../exec.ts'));
 
 const mockExecFile = vi.mocked(execFile);
 

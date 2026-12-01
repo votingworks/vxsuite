@@ -12,7 +12,7 @@ import {
   type SignedHashValidationConfig,
   type SignedQuickResultsReportingConfig,
   getVxCertAuthorityCertPath,
-} from './config.js';
+} from './config.ts';
 
 vi.mock(
   '@votingworks/utils',

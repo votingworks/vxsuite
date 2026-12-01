@@ -1,7 +1,7 @@
 import React from 'react';
-import { Button } from './button.js';
-import { Modal } from './modal.js';
-import { P } from './typography.js';
+import { Button } from './button.tsx';
+import { Modal } from './modal.tsx';
+import { P } from './typography.tsx';
 
 export interface PrintJobFailedModalProps {
   multipleBallotsAttempted: boolean;

@@ -4,7 +4,7 @@ import { assertDefined } from '@votingworks/basics';
 import {
   DeepPartialGenerateElectionConfigSchema,
   generateElection,
-} from '../../generate-election/index.js';
+} from '../../generate-election/index.ts';
 
 interface IO {
   stdin: NodeJS.ReadableStream;

@@ -3,7 +3,7 @@ import {
   addDiagnosticRecord,
   getPrinterStatus,
   printTestPage,
-} from '../api.js';
+} from '../api.ts';
 
 export { TEST_PAGE_PRINT_DELAY_SECONDS } from '@votingworks/ui';
 

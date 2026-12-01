@@ -25,18 +25,18 @@ import {
   screen,
   waitFor,
   within,
-} from '../../test/react_testing_library.js';
+} from '../../test/react_testing_library.tsx';
 import {
   type ApiMock,
   createApiMock,
   provideApi,
   statusNoPaper,
-} from '../../test/helpers/mock_api_client.js';
+} from '../../test/helpers/mock_api_client.tsx';
 import {
   ElectionManagerScreen,
   type ElectionManagerScreenProps,
-} from './election_manager_screen.js';
-import { RELOAD_REMINDER_TEXT } from '../components/printer_management/election_manager_printer_tab_content.js';
+} from './election_manager_screen.tsx';
+import { RELOAD_REMINDER_TEXT } from '../components/printer_management/election_manager_printer_tab_content.tsx';
 
 const electionGeneralDefinition = readElectionGeneralDefinition();
 

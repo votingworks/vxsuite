@@ -1,6 +1,6 @@
-import { assert } from '../assert.js';
-import type { Optional } from '../types.js';
-import { AsyncIteratorPlusImpl } from './async_iterator_plus.js';
+import { assert } from '../assert.ts';
+import type { Optional } from '../types.ts';
+import { AsyncIteratorPlusImpl } from './async_iterator_plus.ts';
 import type {
   AsyncIteratorPlus,
   IteratorPlus,
@@ -8,7 +8,7 @@ import type {
   ExactChunk,
   ZipElements,
   Window,
-} from './types.js';
+} from './types.ts';
 
 /**
  * A wrapper around {@link Iterable} that provides additional methods.

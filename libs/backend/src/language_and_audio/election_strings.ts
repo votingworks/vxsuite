@@ -15,8 +15,8 @@ import {
 } from '@votingworks/types';
 
 import { format } from '@votingworks/utils';
-import type { Translator } from './translator.js';
-import { setUiString } from './utils.js';
+import type { Translator } from './translator.ts';
+import { setUiString } from './utils.ts';
 
 /**
  * Election string key and english source text.

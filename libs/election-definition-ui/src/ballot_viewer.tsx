@@ -29,10 +29,10 @@ import type {
   BallotTemplateId,
   NhStateBallotVariant,
 } from '@votingworks/hmpb';
-import type { BallotPreviewInput } from './api.js';
-import { paperSizeLabels } from './ballot_layout_form.js';
-import { useElectionDefinitionApi } from './election_definition_context.js';
-import { FieldName as BaseFieldName, Row } from './layout.js';
+import type { BallotPreviewInput } from './api.ts';
+import { paperSizeLabels } from './ballot_layout_form.tsx';
+import { useElectionDefinitionApi } from './election_definition_context.tsx';
+import { FieldName as BaseFieldName, Row } from './layout.tsx';
 
 // The worker is bundled from the same pdfjs-dist version react-pdf uses
 pdfjs.GlobalWorkerOptions.workerSrc = new URL(

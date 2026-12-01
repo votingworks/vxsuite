@@ -3,11 +3,11 @@ import { assert, sleep, throwIllegalValue } from '@votingworks/basics';
 import type { SystemAdministratorUser, VendorUser } from '@votingworks/types';
 import { generatePin, hyphenatePin } from '@votingworks/utils';
 
-import { ResponseApduError } from '../apdu.js';
-import type { CardStatusReady, StatefulCard } from '../card.js';
-import { STANDARD_CERT_FIELDS } from '../certs.js';
-import { openssl } from '../cryptography.js';
-import type { JavaCard } from '../java_card.js';
+import { ResponseApduError } from '../apdu.ts';
+import type { CardStatusReady, StatefulCard } from '../card.ts';
+import { STANDARD_CERT_FIELDS } from '../certs.ts';
+import { openssl } from '../cryptography.ts';
+import type { JavaCard } from '../java_card.ts';
 
 /**
  * Generates an ECC private key and returns the private key contents in a buffer. The key is not

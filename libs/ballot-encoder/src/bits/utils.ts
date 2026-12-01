@@ -1,4 +1,4 @@
-import type { Uint8 } from './types.js';
+import type { Uint8 } from './types.ts';
 
 /**
  * Generates a series of bitmasks in little-endian order.

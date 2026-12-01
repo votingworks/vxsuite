@@ -1,9 +1,9 @@
 import { type Ref, forwardRef, type ReactNode } from 'react';
-import { styled } from '../../styled.js';
-import { gapStyles } from '../../button.js';
-import { TextOnly } from '../../ui_strings/index.js';
-import { getBorderWidthRem, type Key } from '../common.js';
-import { KeyGroupAudioLabel } from './key_group_audio_label.js';
+import { styled } from '../../styled.ts';
+import { gapStyles } from '../../button.tsx';
+import { TextOnly } from '../../ui_strings/index.ts';
+import { getBorderWidthRem, type Key } from '../common.ts';
+import { KeyGroupAudioLabel } from './key_group_audio_label.tsx';
 
 interface StyledComponentProps {
   numKeys: number;

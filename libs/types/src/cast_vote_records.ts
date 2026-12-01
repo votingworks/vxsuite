@@ -5,7 +5,7 @@ import {
   type CastVoteRecordReport,
   CastVoteRecordReportSchema,
   CVRSchema,
-} from './cdf/cast-vote-records/index.js';
+} from './cdf/cast-vote-records/index.ts';
 import {
   type BallotCastingMode,
   type BallotStyle,
@@ -16,11 +16,11 @@ import {
   type Precinct,
   type ScannerMachineType,
   ScannerMachineTypeSchema,
-} from './election.js';
-import type { ExportDataError } from './errors.js';
-import { type Iso8601Timestamp, Iso8601TimestampSchema } from './generic.js';
-import type { SheetOf } from './hmpb.js';
-import type { PageInterpretation } from './interpretation.js';
+} from './election.ts';
+import type { ExportDataError } from './errors.ts';
+import { type Iso8601Timestamp, Iso8601TimestampSchema } from './generic.ts';
+import type { SheetOf } from './hmpb.ts';
+import type { PageInterpretation } from './interpretation.ts';
 
 export interface CVRSnapshotOtherStatus {
   ballotType: BallotType;

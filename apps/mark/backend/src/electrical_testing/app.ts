@@ -10,11 +10,11 @@ import type {
 } from '@votingworks/types';
 import { generateSignedHashValidationQrCodeValue } from '@votingworks/auth';
 import express, { type Application } from 'express';
-import { isBarcodeDeviceConnected } from './devices.js';
-import type { ServerContext } from './context.js';
-import { getMachineConfig } from '../machine_config.js';
-import { sendTestPrint } from './background.js';
-import type { SoundName } from '../audio/player.js';
+import { isBarcodeDeviceConnected } from './devices.ts';
+import type { ServerContext } from './context.ts';
+import { getMachineConfig } from '../machine_config.ts';
+import { sendTestPrint } from './background.ts';
+import type { SoundName } from '../audio/player.ts';
 
 export interface BarcodeStatus {
   connected: boolean;

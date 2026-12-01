@@ -5,7 +5,7 @@ import {
   type Dispatch,
   type SetStateAction,
 } from 'react';
-import type { PinLength } from '../utils/pin_length.js';
+import type { PinLength } from '../utils/pin_length.ts';
 
 /**
  * Options for the {@link usePinEntry} hook.

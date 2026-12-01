@@ -15,13 +15,13 @@ import {
   throwIllegalValue,
   type EnumValues,
 } from '@votingworks/basics';
-import { AppContext } from '../contexts/app_context.js';
+import { AppContext } from '../contexts/app_context.ts';
 import {
   ejectUsbDrive,
   exportCastVoteRecordsToUsbDrive,
   getUsbDriveStatus,
-} from '../api.js';
-import { InsertUsbDriveModal } from './insert_usb_drive_modal.js';
+} from '../api.ts';
+import { InsertUsbDriveModal } from './insert_usb_drive_modal.tsx';
 
 export interface Props {
   onClose: () => void;

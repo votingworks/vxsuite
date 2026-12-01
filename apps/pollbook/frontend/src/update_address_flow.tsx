@@ -17,14 +17,14 @@ import {
   H4,
 } from '@votingworks/ui';
 import { useState, useMemo } from 'react';
-import { Column, Row } from './layout.js';
-import { NoNavScreen } from './nav_screen.js';
-import { TitledCard, VoterName } from './shared_components.js';
-import { AddressInputGroup } from './address_input_group.js';
+import { Column, Row } from './layout.tsx';
+import { NoNavScreen } from './nav_screen.tsx';
+import { TitledCard, VoterName } from './shared_components.tsx';
+import { AddressInputGroup } from './address_input_group.tsx';
 import {
   changeVoterAddress,
   getPollbookConfigurationInformation,
-} from './api.js';
+} from './api.ts';
 
 type UpdateAddressFlowState =
   | { step: 'update' }

@@ -4,8 +4,8 @@ import { assert } from '@votingworks/basics';
 import {
   mockCloudTranslatedText,
   makeMockGoogleCloudTranslationClient,
-} from './test_utils.js';
-import { GoogleCloudTranslator } from './translator.js';
+} from './test_utils.ts';
+import { GoogleCloudTranslator } from './translator.ts';
 
 test('GoogleCloudTranslator', async () => {
   const translationClient = makeMockGoogleCloudTranslationClient({ fn: vi.fn });

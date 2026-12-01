@@ -12,8 +12,8 @@ import {
 } from '@votingworks/ui';
 import { useState } from 'react';
 import { assertDefined, type Optional } from '@votingworks/basics';
-import { NoNavScreen } from './nav_screen.js';
-import { Column, Row } from './layout.js';
+import { NoNavScreen } from './nav_screen.tsx';
+import { Column, Row } from './layout.tsx';
 
 interface SelectPartyScreenProps {
   voterId: string;

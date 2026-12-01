@@ -1,4 +1,4 @@
-import type { PrecinctId } from './election.js';
+import type { PrecinctId } from './election.ts';
 
 export type PrecinctSelectionKind = 'SinglePrecinct' | 'AllPrecincts';
 

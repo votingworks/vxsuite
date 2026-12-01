@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { isTouchSizeMode, isTouchscreen } from './index.js';
+import { isTouchSizeMode, isTouchscreen } from './index.ts';
 
 test('isTouchSizeMode', () => {
   expect(isTouchSizeMode('desktop')).toEqual(false);

@@ -1,6 +1,6 @@
 import { Buffer } from 'node:buffer';
 import { expect, test } from 'vitest';
-import * as fixtures from './index.js';
+import * as fixtures from './index.ts';
 
 test('has various election definitions', () => {
   expect(

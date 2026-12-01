@@ -3,7 +3,10 @@ import type { Meta } from '@storybook/react-vite' with {
 };
 
 import { useState } from 'react';
-import { SearchSelect, type SearchSelectSingleProps } from './search_select.js';
+import {
+  SearchSelect,
+  type SearchSelectSingleProps,
+} from './search_select.tsx';
 
 const initialProps: SearchSelectSingleProps = {
   onChange: () => undefined,

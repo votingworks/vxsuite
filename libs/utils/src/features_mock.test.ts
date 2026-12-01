@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest';
-import { BooleanEnvironmentVariableName } from './environment_variable.js';
-import { isFeatureFlagEnabled } from './features.js';
-import { getFeatureFlagMock } from './features_mock.js';
+import { BooleanEnvironmentVariableName } from './environment_variable.ts';
+import { isFeatureFlagEnabled } from './features.ts';
+import { getFeatureFlagMock } from './features_mock.ts';
 
 test('getFeatureFlagMock allows mocking a flag', () => {
   const featureFlagMock = getFeatureFlagMock();

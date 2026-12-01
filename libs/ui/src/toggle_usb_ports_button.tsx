@@ -1,9 +1,9 @@
 import React, { useState } from 'react';
 
-import { Button } from './button.js';
-import { Modal } from './modal.js';
-import { useSystemCallApi } from './system_call_api.js';
-import { P } from './typography.js';
+import { Button } from './button.tsx';
+import { Modal } from './modal.tsx';
+import { useSystemCallApi } from './system_call_api.tsx';
+import { P } from './typography.tsx';
 
 export interface ToggleUsbPortsButtonProps {
   /**

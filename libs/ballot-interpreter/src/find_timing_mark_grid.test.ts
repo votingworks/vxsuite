@@ -4,8 +4,8 @@ import { readFile } from 'node:fs/promises';
 import { expect, test } from 'vitest';
 import { join } from 'node:path';
 import { loadImageData } from '@votingworks/image-utils';
-import { pdfToPageImages } from '../test/helpers/interpretation.js';
-import { findTimingMarkGrid } from './bubble-ballot-ts/index.js';
+import { pdfToPageImages } from '../test/helpers/interpretation.ts';
+import { findTimingMarkGrid } from './bubble-ballot-ts/index.ts';
 
 test('letter-sized timing mark paper', async () => {
   const { pdf } = timingMarkPaperFixtures.specPaths({

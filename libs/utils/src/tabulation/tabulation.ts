@@ -20,14 +20,14 @@ import {
   type YesNoContest,
   type StraightPartyContest,
 } from '@votingworks/types';
-import { isGroupByEmpty } from './arguments.js';
-import { getGroupedBallotStyles } from '../ballot_styles.js';
-import { readV0CompressedTallyAsContestResults } from './compressed_tallies.js';
+import { isGroupByEmpty } from './arguments.ts';
+import { getGroupedBallotStyles } from '../ballot_styles.ts';
+import { readV0CompressedTallyAsContestResults } from './compressed_tallies.ts';
 import {
   inferPartyFromVotes,
   partisanContests,
-} from './combined_ballot_primary.js';
-import { deriveStraightPartyVotes } from './straight_party.js';
+} from './combined_ballot_primary.ts';
+import { deriveStraightPartyVotes } from './straight_party.ts';
 
 export function getEmptyYesNoContestResults(
   contest: YesNoContest

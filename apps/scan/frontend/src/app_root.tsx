@@ -16,16 +16,16 @@ import {
 
 import { assert } from '@votingworks/basics';
 import { useCallback, useEffect, useState } from 'react';
-import { LoadingConfigurationScreen } from './screens/loading_configuration_screen.js';
-import { ElectionManagerScreen } from './screens/election_manager_screen.js';
-import { InvalidCardScreen } from './screens/invalid_card_screen.js';
-import { PollsNotOpenScreen } from './screens/polls_not_open_screen.js';
-import { PollWorkerScreen } from './screens/poll_worker_screen.js';
-import { CardErrorScreen } from './screens/card_error_screen.js';
-import { InternalConnectionProblemScreen } from './screens/internal_connection_problem_screen.js';
-import { InsertUsbScreen } from './screens/insert_usb_screen.js';
-import { UnconfiguredPollingPlaceScreen } from './screens/unconfigured_polling_place_screen.js';
-import { UnconfiguredElectionScreenWrapper } from './screens/unconfigured_election_screen_wrapper.js';
+import { LoadingConfigurationScreen } from './screens/loading_configuration_screen.tsx';
+import { ElectionManagerScreen } from './screens/election_manager_screen.tsx';
+import { InvalidCardScreen } from './screens/invalid_card_screen.tsx';
+import { PollsNotOpenScreen } from './screens/polls_not_open_screen.tsx';
+import { PollWorkerScreen } from './screens/poll_worker_screen.tsx';
+import { CardErrorScreen } from './screens/card_error_screen.tsx';
+import { InternalConnectionProblemScreen } from './screens/internal_connection_problem_screen.tsx';
+import { InsertUsbScreen } from './screens/insert_usb_screen.tsx';
+import { UnconfiguredPollingPlaceScreen } from './screens/unconfigured_polling_place_screen.tsx';
+import { UnconfiguredElectionScreenWrapper } from './screens/unconfigured_election_screen_wrapper.tsx';
 import {
   checkPin,
   getAuthStatus,
@@ -37,18 +37,18 @@ import {
   unconfigureElection,
   useApiClient,
   useStatusUpdates,
-} from './api.js';
-import { VoterScreen } from './screens/voter_screen.js';
-import { LoginPromptScreen } from './screens/login_prompt_screen.js';
-import { CastVoteRecordSyncRequiredScreen } from './screens/cast_vote_record_sync_required_screen.js';
-import { SystemAdministratorScreen } from './screens/system_administrator_screen.js';
-import { ScannerCoverOpenScreen } from './screens/scanner_cover_open_screen.js';
-import { PrinterCoverOpenScreen } from './screens/printer_cover_open_screen.js';
-import { ScannerDoubleFeedCalibrationScreen } from './screens/scanner_double_feed_calibration_screen.js';
-import { useSessionSettingsManager } from './utils/use_session_settings_manager.js';
-import { ScannerImageSensorCalibrationScreen } from './screens/scanner_image_sensor_calibration_screen.js';
-import { AccessibilityInputDisconnectedScreen } from './screens/accessibility_input_disconnected_screen.js';
-import { PatCalibrationScreenWrapper } from './components/pat_calibration_screen_wrapper.js';
+} from './api.ts';
+import { VoterScreen } from './screens/voter_screen.tsx';
+import { LoginPromptScreen } from './screens/login_prompt_screen.tsx';
+import { CastVoteRecordSyncRequiredScreen } from './screens/cast_vote_record_sync_required_screen.tsx';
+import { SystemAdministratorScreen } from './screens/system_administrator_screen.tsx';
+import { ScannerCoverOpenScreen } from './screens/scanner_cover_open_screen.tsx';
+import { PrinterCoverOpenScreen } from './screens/printer_cover_open_screen.tsx';
+import { ScannerDoubleFeedCalibrationScreen } from './screens/scanner_double_feed_calibration_screen.tsx';
+import { useSessionSettingsManager } from './utils/use_session_settings_manager.ts';
+import { ScannerImageSensorCalibrationScreen } from './screens/scanner_image_sensor_calibration_screen.tsx';
+import { AccessibilityInputDisconnectedScreen } from './screens/accessibility_input_disconnected_screen.tsx';
+import { PatCalibrationScreenWrapper } from './components/pat_calibration_screen_wrapper.tsx';
 
 export function AppRoot(): JSX.Element | null {
   const [

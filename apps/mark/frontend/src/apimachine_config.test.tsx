@@ -1,12 +1,12 @@
 import { afterEach, beforeEach, test } from 'vitest';
 import { electionFamousNames2021Fixtures } from '@votingworks/fixtures';
 import { anyPollingPlace } from '@votingworks/types';
-import { render, screen } from '../test/react_testing_library.js';
+import { render, screen } from '../test/react_testing_library.tsx';
 import {
   type ApiMock,
   createApiMock,
-} from '../test/helpers/mock_api_client.js';
-import { App } from './app.js';
+} from '../test/helpers/mock_api_client.tsx';
+import { App } from './app.tsx';
 
 let apiMock: ApiMock;
 

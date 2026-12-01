@@ -10,11 +10,11 @@ import type { PrintJobStatus } from '@votingworks/types';
 import {
   type MemoryPrinterHandler,
   createMockPrinterHandler,
-} from './mocks/memory_printer.js';
+} from './mocks/memory_printer.ts';
 import {
   JOB_SETTLEMENT_POLL_INTERVAL_MS,
   awaitJobSettlement,
-} from './await_job_settlement.js';
+} from './await_job_settlement.ts';
 
 const JOB_ID = 1;
 

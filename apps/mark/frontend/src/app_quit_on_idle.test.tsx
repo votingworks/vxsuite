@@ -8,15 +8,15 @@ import {
   IDLE_TIMEOUT_SECONDS,
 } from '@votingworks/mark-flow-ui';
 import { anyPollingPlace } from '@votingworks/types';
-import { render, screen } from '../test/react_testing_library.js';
-import { App } from './app.js';
+import { render, screen } from '../test/react_testing_library.tsx';
+import { App } from './app.tsx';
 
-import { advanceTimersAndPromises } from '../test/helpers/timers.js';
+import { advanceTimersAndPromises } from '../test/helpers/timers.ts';
 
 import {
   type ApiMock,
   createApiMock,
-} from '../test/helpers/mock_api_client.js';
+} from '../test/helpers/mock_api_client.tsx';
 
 let apiMock: ApiMock;
 

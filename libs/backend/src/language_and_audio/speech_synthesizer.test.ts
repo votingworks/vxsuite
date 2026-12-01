@@ -5,13 +5,13 @@ import { LanguageCode } from '@votingworks/types';
 import {
   GoogleCloudSpeechSynthesizer,
   GoogleCloudVoices,
-} from './speech_synthesizer.js';
+} from './speech_synthesizer.ts';
 import {
   makeMockGoogleCloudTextToSpeechClient,
   mockCloudSynthesizedSpeech,
-} from './test_utils.js';
+} from './test_utils.ts';
 
-vi.mock(import('./rich_text.js'), () => ({
+vi.mock(import('./rich_text.ts'), () => ({
   convertHtmlToAudioCues: vi.fn((text) => `[sanitized] ${text}`),
 }));
 

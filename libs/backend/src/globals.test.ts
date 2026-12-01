@@ -8,7 +8,7 @@ import {
   getMachineId,
   getNodeEnv,
   getScanAllowedExportPatterns,
-} from './globals.js';
+} from './globals.ts';
 
 beforeEach(() => {
   vi.unstubAllEnvs();

@@ -1,4 +1,4 @@
-import { styled } from './styled.js';
+import { styled } from './styled.ts';
 
 export class Svg {
   static BackgroundFillPath = styled.path`

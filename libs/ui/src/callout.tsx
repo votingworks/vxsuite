@@ -1,6 +1,6 @@
-import { styled } from './styled.js';
-import { type IconName, Icons } from './icons.js';
-import { Card, type CardProps } from './card.js';
+import { styled } from './styled.ts';
+import { type IconName, Icons } from './icons.tsx';
+import { Card, type CardProps } from './card.tsx';
 
 export interface CalloutProps extends Pick<
   CardProps,

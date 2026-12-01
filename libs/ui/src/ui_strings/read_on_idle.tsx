@@ -1,8 +1,8 @@
 import React from 'react';
 import { assertDefined } from '@votingworks/basics';
-import { AudioOnly } from './audio_only.js';
-import { useAudioContext } from './audio_context.js';
-import { useScreenReaderActive } from './ui_string_screen_reader.js';
+import { AudioOnly } from './audio_only.tsx';
+import { useAudioContext } from './audio_context.tsx';
+import { useScreenReaderActive } from './ui_string_screen_reader.tsx';
 
 export interface ReadOnIdleProps {
   children: React.ReactNode;

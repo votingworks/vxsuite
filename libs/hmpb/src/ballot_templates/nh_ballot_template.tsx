@@ -41,8 +41,8 @@ import type {
   BallotLayoutError,
   BallotPageTemplate,
   ContentComponentResult,
-} from '../render_common.js';
-import type { RenderScratchpad } from '../renderer.js';
+} from '../render_common.tsx';
+import type { RenderScratchpad } from '../renderer.tsx';
 import {
   type OptionInfo,
   Page,
@@ -64,19 +64,19 @@ import {
   CANDIDATE_OPTION_CLASS,
   BALLOT_MEASURE_OPTION_CLASS,
   SvgImage,
-} from '../ballot_components.js';
+} from '../ballot_components.tsx';
 import type {
   PixelDimensions,
   CandidateOrdering,
   RotationParams,
-} from '../types.js';
-import { hmpbStrings } from '../hmpb_strings.js';
-import { voteForText } from './nh_state_ballot_components.js';
-import { layOutInColumns } from '../layout_in_columns.js';
-import { Watermark } from './watermark.js';
-import { ArrowRightCircle } from '../svg_assets.js';
-import { BaseStyles } from '../base_styles.js';
-import * as defaults from './defaults.js';
+} from '../types.ts';
+import { hmpbStrings } from '../hmpb_strings.tsx';
+import { voteForText } from './nh_state_ballot_components.tsx';
+import { layOutInColumns } from '../layout_in_columns.ts';
+import { Watermark } from './watermark.tsx';
+import { ArrowRightCircle } from '../svg_assets.tsx';
+import { BaseStyles } from '../base_styles.tsx';
+import * as defaults from './defaults.ts';
 
 // Maps the number of candidates in a contest to the index at which to rotate
 // the candidates. These indexes are randomly selected by the state every 2

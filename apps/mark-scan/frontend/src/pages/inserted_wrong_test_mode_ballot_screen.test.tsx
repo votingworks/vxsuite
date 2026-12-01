@@ -3,11 +3,11 @@ import type { BallotMetadata, PageInterpretation } from '@votingworks/types';
 import { suppressingConsoleOutput } from '@votingworks/test-utils';
 import { TestErrorBoundary } from '@votingworks/ui';
 import type { UseQueryResult } from '@tanstack/react-query';
-import { render } from '../../test/react_testing_library.js';
-import * as api from '../api.js';
-import { InsertedWrongTestModeBallotScreen } from './inserted_wrong_test_mode_ballot_screen.js';
+import { render } from '../../test/react_testing_library.tsx';
+import * as api from '../api.ts';
+import { InsertedWrongTestModeBallotScreen } from './inserted_wrong_test_mode_ballot_screen.tsx';
 
-vi.mock(import('../api.js'));
+vi.mock(import('../api.ts'));
 
 function setMockInterpretationQuery(params: {
   data?: Partial<PageInterpretation>;

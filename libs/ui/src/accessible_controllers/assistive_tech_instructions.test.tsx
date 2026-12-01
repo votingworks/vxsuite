@@ -1,9 +1,9 @@
 import { expect, test, vi } from 'vitest';
-import { render } from '../../test/react_testing_library.js';
-import { AssistiveTechInstructions } from './assistive_tech_instructions.js';
-import { useIsPatDeviceConnected } from './pat_device_context.js';
+import { render } from '../../test/react_testing_library.tsx';
+import { AssistiveTechInstructions } from './assistive_tech_instructions.tsx';
+import { useIsPatDeviceConnected } from './pat_device_context.tsx';
 
-vi.mock(import('./pat_device_context.js'));
+vi.mock(import('./pat_device_context.tsx'));
 
 const mockUseIsPatDeviceConnected = vi.mocked(useIsPatDeviceConnected);
 
