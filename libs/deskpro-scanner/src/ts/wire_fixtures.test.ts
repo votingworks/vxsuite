@@ -81,6 +81,13 @@ const EXPECTED: Record<string, Expected> = {
       message: 'ScannerConnect failed',
     },
   },
+  'response.error.scannerErrorActive': {
+    response: {
+      kind: 'error',
+      code: 'scannerErrorActive',
+      message: 'ScannerConnect failed',
+    },
+  },
   'response.error.driver': {
     response: { kind: 'error', code: 'driver', message: 'ScanStart failed' },
   },

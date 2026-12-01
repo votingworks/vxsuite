@@ -151,6 +151,8 @@ pub enum ErrorCode {
     AlreadyConnected,
     /// The scanner still holds another client's connection.
     ScannerInUse,
+    /// The scanner is showing an error that must be cleared on its touchscreen.
+    ScannerErrorActive,
     /// The driver returned a non-zero code.
     Driver,
     /// The command cannot be run in the current state.
@@ -375,6 +377,10 @@ mod tests {
             (
                 "error.scannerInUse",
                 error(ErrorCode::ScannerInUse, "ScannerConnect failed"),
+            ),
+            (
+                "error.scannerErrorActive",
+                error(ErrorCode::ScannerErrorActive, "ScannerConnect failed"),
             ),
             ("error.driver", error(ErrorCode::Driver, "ScanStart failed")),
             ("error.badRequest", error(ErrorCode::BadRequest, "")),
