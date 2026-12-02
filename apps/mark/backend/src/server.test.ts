@@ -6,11 +6,13 @@ import {
   test,
   vi,
 } from 'vitest';
+import { EventEmitter } from 'node:events';
 import { mockBaseLogger } from '@votingworks/logging';
 import { makeTemporaryDirectory } from '@votingworks/fixtures';
 import { buildMockInsertedSmartCardAuth } from '@votingworks/auth';
 import type { Application } from 'express';
 import { expectToHaveBeenCalledWith } from '@votingworks/test-utils/expect';
+import { testDetectDevices } from '@votingworks/backend/test-utils';
 import { start } from './server.ts';
 import { createWorkspace, type Workspace } from './util/workspace.ts';
 import { buildApp } from './app.ts';
@@ -74,10 +76,17 @@ afterEach(() => {
   workspace[Symbol.dispose]();
 });
 
+function mockServer() {
+  const server = new EventEmitter();
+  return Object.assign(server, {
+    close: vi.fn(() => server.emit('close')),
+  });
+}
+
 test('start passes context to `buildApp`', async () => {
   const listen = vi.fn((_port: number, callback: () => unknown) => {
     callback();
-    return { close: vi.fn() };
+    return mockServer();
   });
   const auth = buildMockInsertedSmartCardAuth(vi.fn);
   const logger = buildMockLogger(auth, workspace);
@@ -107,6 +116,26 @@ test('start passes context to `buildApp`', async () => {
   expectToHaveBeenCalledWith(mockAudioPlayerInit, {
     logger: expect.anything(),
   });
+
+  server.close();
+});
+
+test('logs device attach/unattach events', async () => {
+  const auth = buildMockInsertedSmartCardAuth(vi.fn);
+  const logger = buildMockLogger(auth, workspace);
+  buildAppMock.mockReturnValueOnce({
+    listen: vi.fn().mockReturnValue(mockServer()),
+  } as unknown as Application);
+  mockAudioPlayerInit.mockResolvedValueOnce(getMockAudioPlayer());
+
+  const server = await start({
+    auth,
+    baseLogger: logger,
+    port: 0,
+    workspace,
+  });
+
+  testDetectDevices(logger, expect);
 
   server.close();
 });

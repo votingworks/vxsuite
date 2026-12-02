@@ -3,7 +3,11 @@ import type { Server } from 'node:http';
 import type { InsertedSmartCardAuthApi } from '@votingworks/auth';
 import { LogEventId, type BaseLogger, Logger } from '@votingworks/logging';
 import { detectUsbDriveFromEnv } from '@votingworks/usb-drive';
-import { getNodeEnv, startCpuMetricsLogging } from '@votingworks/backend';
+import {
+  detectDevices,
+  getNodeEnv,
+  startCpuMetricsLogging,
+} from '@votingworks/backend';
 import { detectPrinter, HP_4001_PRINTER_CONFIG } from '@votingworks/printing';
 import { useDevDockRouter } from '@votingworks/dev-dock-backend';
 import {
@@ -42,6 +46,7 @@ export async function start({
   port,
   workspace,
 }: StartOptions): Promise<Server> {
+  const stopDetectingDevices = detectDevices({ logger: baseLogger });
   // @coverage-exclude
   const resolvedAuth = auth ?? getDefaultAuth(baseLogger).auth;
 
@@ -126,6 +131,7 @@ export async function start({
       }
     }
   );
+  server.on('close', stopDetectingDevices);
 
   return server;
 }
