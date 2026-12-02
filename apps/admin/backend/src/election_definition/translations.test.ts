@@ -1,4 +1,5 @@
 import { readFileSync } from 'node:fs';
+import { basename } from 'node:path';
 import { describe, expect, test } from 'vitest';
 import { assertDefined, DateWithoutTime } from '@votingworks/basics';
 import type { ElectionInfoUpdate } from '@votingworks/election-definition-backend';
@@ -84,7 +85,8 @@ async function exportCsv(
     store,
     ELECTION_ID,
     usbDrive.usbDrive,
-    languageCode
+    languageCode,
+    'translations.csv'
   );
   const filePath = assertDefined(result.unsafeUnwrap()[0]);
   const raw = readFileSync(filePath, 'utf8');
@@ -165,7 +167,7 @@ describe('exportTranslations', () => {
 
     const { filePath, raw, rows } = await exportCsv(store, usbDrive);
 
-    expect(filePath).toMatch(/\/translations-es-US-election-1-.+\.csv$/);
+    expect(basename(filePath)).toEqual('translations.csv');
     expect(raw.charCodeAt(0)).toEqual(0xfeff);
     expect(raw.slice(1).startsWith('ID,Context,English,Translation\n')).toEqual(
       true
