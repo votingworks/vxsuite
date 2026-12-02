@@ -63,13 +63,13 @@
     "@types/node": "24.19.2",
     "@types/tmp": "0.2.4",
     "@types/yauzl": "2.10.3",
-    "@vitest/coverage-istanbul": "5.0.2",
+    "@vitest/coverage-istanbul": "5.0.5",
     "@votingworks/coverage-check": "workspace:*",
     "@votingworks/fixtures": "workspace:*",
     "@votingworks/test-utils": "workspace:*",
     "eslint-plugin-vx": "workspace:*",
     "sort-package-json": "^1.50.0",
-    "vitest": "5.0.2"
+    "vitest": "5.0.5"
   },
   "packageManager": "pnpm@12.16.1"
 }
