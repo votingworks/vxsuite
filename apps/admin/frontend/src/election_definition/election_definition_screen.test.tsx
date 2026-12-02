@@ -1136,14 +1136,14 @@ test('Finalize Election renders every ballot with progress, then offers the offi
   apiMock.electionDefinitionApiClient.finalizeElection
     .expectCallWith({ electionId })
     .resolves();
-  expectElectionPackage({ status: 'running' });
+  expectElectionPackage({ status: 'building' });
   await userEvent.click(within(modal).getButton('Finalize Election'));
   await screen.findByText('Finalizing Election');
   expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument();
   screen.getByText('Preparing to render ballots');
 
   expectElectionPackage({
-    status: 'running',
+    status: 'building',
     progress: { label: 'Rendering test ballots', progress: 1, total: 2 },
   });
   await vi.advanceTimersByTimeAsync(1000);
@@ -1199,7 +1199,7 @@ test('a build without progress totals shows an empty progress bar', async () => 
   expectCurrentInProgressElection(generalElectionInfo);
   expectStateFeatures();
   expectElectionPackage({
-    status: 'running',
+    status: 'building',
     progress: { label: 'Laying out ballots', progress: 0, total: 0 },
   });
   renderScreen(routerPaths.finalizeForElection(electionId));
@@ -1282,7 +1282,7 @@ test('a build that finishes while the Election screen is open refreshes the conf
   apiMock.expectListPotentialElectionPackagesOnUsbDrive([]);
   apiMock.electionDefinitionApiClient.getElectionPackageRenderingStatus
     .expectCallWith({ electionId })
-    .resolves({ status: 'running' });
+    .resolves({ status: 'building' });
   apiMock.electionDefinitionApiClient.getElectionPackageRenderingStatus
     .expectOptionalRepeatedCallsWith({ electionId })
     .resolves(builtElectionPackage);
@@ -1313,7 +1313,7 @@ test('losing access while a build is rendering does not crash VxAdmin', async ()
   apiMock.expectListPotentialElectionPackagesOnUsbDrive([]);
   apiMock.electionDefinitionApiClient.getElectionPackageRenderingStatus
     .expectCallWith({ electionId })
-    .resolves({ status: 'running' });
+    .resolves({ status: 'building' });
   apiMock.electionDefinitionApiClient.getElectionPackageRenderingStatus
     .expectCallWith({ electionId })
     .throws(new grout.UserError('auth:forbidden'));
@@ -1370,7 +1370,7 @@ test('a failed build leaves the election definition editable', async () => {
 
 test('an election definition cannot be edited or deleted while its election package is rendering', async () => {
   expectCurrentInProgressElection(generalElectionInfo);
-  expectElectionInfoQueries(generalElectionInfo, {}, { status: 'running' });
+  expectElectionInfoQueries(generalElectionInfo, {}, { status: 'building' });
   renderScreen(routerPaths.electionDefinitionInfo(electionId));
   expect(await screen.findButton('Edit')).toBeDisabled();
   expect(screen.getButton('Delete Election')).toBeDisabled();

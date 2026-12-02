@@ -3032,7 +3032,7 @@ describe('design finalization and election package', () => {
       false
     );
     expect(store.electionDefinition.getElectionPackage(electionId)).toEqual({
-      status: 'running',
+      status: 'building',
     });
     expect(() => store.electionDefinition.finalizeElection(electionId)).toThrow(
       'Election is not in progress'
@@ -3044,7 +3044,7 @@ describe('design finalization and election package', () => {
       total: 4,
     });
     expect(store.electionDefinition.getElectionPackage(electionId)).toEqual({
-      status: 'running',
+      status: 'building',
       progress: { label: 'Rendering ballots', progress: 1, total: 4 },
     });
 
@@ -3107,7 +3107,7 @@ describe('design finalization and election package', () => {
 
     store.electionDefinition.finalizeElection(electionId);
     expect(store.electionDefinition.getElectionPackage(electionId)).toEqual({
-      status: 'running',
+      status: 'building',
     });
   });
 

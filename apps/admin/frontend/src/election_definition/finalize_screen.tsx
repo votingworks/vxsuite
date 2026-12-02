@@ -265,7 +265,7 @@ function FinalizeContent({
   }
 
   switch (electionPackage.status) {
-    case 'running': {
+    case 'building': {
       const { progress } = electionPackage;
       return (
         <StatusCallout color="primary" title="Finalizing Election">

@@ -27,7 +27,7 @@ export function isElectionPackageBuildRunning(store: Store): boolean {
   return (
     electionInfo !== undefined &&
     store.electionDefinition.getElectionPackage(electionInfo.electionId)
-      ?.status === 'running'
+      ?.status === 'building'
   );
 }
 

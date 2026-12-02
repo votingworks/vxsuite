@@ -1767,7 +1767,7 @@ async function waitForElectionPackage(
       const electionPackage = await api.getElectionPackageRenderingStatus({
         electionId,
       });
-      if (electionPackage?.status === 'running') {
+      if (electionPackage?.status === 'building') {
         throw new Error('Election package is still being built');
       }
       return electionPackage;
@@ -2204,7 +2204,7 @@ test('an election definition cannot be discarded while its election package is b
 
   await api.finalizeElection({ electionId });
   expect(await api.getElectionPackageRenderingStatus({ electionId })).toEqual({
-    status: 'running',
+    status: 'building',
   });
   await expect(api.deleteElection({ electionId })).rejects.toThrow(
     'Cannot discard an election definition while its election package is being built'

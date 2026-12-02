@@ -1406,7 +1406,7 @@ export const getElectionPackageRenderingStatus = {
           electionId: assertDefined(electionId),
         }),
       (electionPackage) =>
-        electionPackage?.status === 'running'
+        electionPackage?.status === 'building'
           ? DEFAULT_QUERY_REFETCH_INTERVAL
           : false,
       {

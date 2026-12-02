@@ -109,7 +109,7 @@ export type ElectionWriteError =
 
 /** The election package of a finalized election definition. */
 export type ElectionDefinitionPackage =
-  | { status: 'running'; progress?: ElectionPackageProgress }
+  | { status: 'building'; progress?: ElectionPackageProgress }
   | {
       status: 'succeeded';
       ballotHash: string;
@@ -816,9 +816,9 @@ export class ElectionDefinitionStore {
       return undefined;
     }
     switch (row.status) {
-      case 'running':
+      case 'building':
         return {
-          status: 'running',
+          status: 'building',
           progress:
             row.progressLabel === null
               ? undefined
@@ -854,7 +854,7 @@ export class ElectionDefinitionStore {
         progress_label = ?,
         progress = ?,
         progress_total = ?
-      where election_id = ? and status = 'running'
+      where election_id = ? and status = 'building'
     `,
       label,
       progress,
@@ -880,7 +880,7 @@ export class ElectionDefinitionStore {
         sample_ballots_path = ?,
         test_ballots_path = ?,
         completed_at = current_timestamp
-      where election_id = ? and status = 'running'
+      where election_id = ? and status = 'building'
     `,
       result.ballotHash,
       result.officialBallotsPath,
@@ -899,7 +899,7 @@ export class ElectionDefinitionStore {
           status = 'failed',
           error = ?,
           completed_at = current_timestamp
-        where election_id = ? and status = 'running'
+        where election_id = ? and status = 'building'
         returning election_id
       `,
         error,
@@ -934,7 +934,7 @@ export class ElectionDefinitionStore {
             status = 'failed',
             error = ?,
             completed_at = current_timestamp
-          where status = 'running'
+          where status = 'building'
           returning election_id as electionId
         `,
           error
