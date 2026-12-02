@@ -1,5 +1,5 @@
 import { useContext } from 'react';
-import { Icons, Loading, Table, TD, TH, styled } from '@votingworks/ui';
+import { Callout, Icons, Loading, ScrollTable, styled } from '@votingworks/ui';
 
 import { format } from '@votingworks/utils';
 import { Admin } from '@votingworks/types';
@@ -10,18 +10,10 @@ import { AppContext } from '../../contexts/app_context.ts';
 import { GAP } from './styles.ts';
 
 const Container = styled.div`
-  height: 100%;
-  overflow-y: auto;
-  padding: 0 ${GAP};
-`;
-
-const EmptyTableMessage = styled.div`
   display: flex;
-  justify-content: center;
-  align-items: center;
-  gap: 0.5rem;
-  margin-top: 0.5rem;
-  color: ${(p) => p.theme.colors.onBackgroundMuted};
+  flex-direction: column;
+  height: 100%;
+  padding: ${GAP};
 `;
 
 const InlineStatus = styled.div`
@@ -29,17 +21,6 @@ const InlineStatus = styled.div`
   align-items: center;
   gap: 0.5rem;
   white-space: nowrap;
-`;
-
-const TableWrapper = styled.div`
-  & th,
-  & td {
-    padding: 0.625rem 1rem;
-  }
-
-  & tbody tr:last-child td {
-    border-bottom: none;
-  }
 `;
 
 function ScannerStatus({ scanner }: { scanner: MachineRecord }): JSX.Element {
@@ -119,54 +100,50 @@ export function ScannersTab(): JSX.Element {
     return pollingPlace?.name ?? pollingPlaceId;
   }
 
+  if (connectedScanners.length === 0) {
+    return (
+      <Container>
+        <Callout color="neutral" icon="Loading">
+          Waiting for central scanners to connect…
+        </Callout>
+      </Container>
+    );
+  }
+
   return (
     <Container>
-      <TableWrapper>
-        <Table>
-          <thead>
-            <tr>
-              <TH>Scanner</TH>
-              <TH>Polling Place</TH>
-              <TH>Status</TH>
-              <TH>CVRs</TH>
-              <TH>Batches</TH>
-              <TH>Last Seen</TH>
-            </tr>
-          </thead>
-          <tbody>
-            {connectedScanners.length === 0 ? (
-              <tr>
-                <TD colSpan={6}>
-                  <EmptyTableMessage>
-                    <Icons.Loading /> Waiting for central scanners to connect…
-                  </EmptyTableMessage>
-                </TD>
-              </tr>
-            ) : (
-              connectedScanners.map((scanner) => (
-                <tr key={scanner.machineId}>
-                  <TD>{scanner.machineId}</TD>
-                  <TD>{pollingPlaceName(scanner.pollingPlaceId)}</TD>
-                  <TD>
-                    <ScannerStatus scanner={scanner} />
-                  </TD>
-                  <TD>
-                    {format.count(
-                      importCounts[scanner.machineId]?.cvrCount ?? 0
-                    )}
-                  </TD>
-                  <TD>
-                    {format.count(
-                      importCounts[scanner.machineId]?.batchCount ?? 0
-                    )}
-                  </TD>
-                  <TD>{format.relativeTime(scanner.lastSeenAt)}</TD>
-                </tr>
-              ))
-            )}
-          </tbody>
-        </Table>
-      </TableWrapper>
+      <ScrollTable>
+        <ScrollTable.Header>
+          <ScrollTable.Column>Scanner</ScrollTable.Column>
+          <ScrollTable.Column>Polling Place</ScrollTable.Column>
+          <ScrollTable.Column>Status</ScrollTable.Column>
+          <ScrollTable.Column>CVRs</ScrollTable.Column>
+          <ScrollTable.Column>Batches</ScrollTable.Column>
+          <ScrollTable.Column>Last Seen</ScrollTable.Column>
+        </ScrollTable.Header>
+        <ScrollTable.Body>
+          {connectedScanners.map((scanner) => (
+            <ScrollTable.Row key={scanner.machineId}>
+              <ScrollTable.Cell>{scanner.machineId}</ScrollTable.Cell>
+              <ScrollTable.Cell>
+                {pollingPlaceName(scanner.pollingPlaceId)}
+              </ScrollTable.Cell>
+              <ScrollTable.Cell>
+                <ScannerStatus scanner={scanner} />
+              </ScrollTable.Cell>
+              <ScrollTable.Cell>
+                {format.count(importCounts[scanner.machineId]?.cvrCount ?? 0)}
+              </ScrollTable.Cell>
+              <ScrollTable.Cell>
+                {format.count(importCounts[scanner.machineId]?.batchCount ?? 0)}
+              </ScrollTable.Cell>
+              <ScrollTable.Cell>
+                {format.relativeTime(scanner.lastSeenAt)}
+              </ScrollTable.Cell>
+            </ScrollTable.Row>
+          ))}
+        </ScrollTable.Body>
+      </ScrollTable>
     </Container>
   );
 }
