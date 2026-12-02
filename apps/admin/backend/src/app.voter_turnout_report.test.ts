@@ -310,8 +310,8 @@ test.each([
     const { apiClient, auth, mockPrinterHandler } = buildTestEnvironment();
     await configureMachine(apiClient, auth, electionDefinition, {
       registeredVoterCounts: {
-        'precinct-1': { total: 500 },
-        'precinct-2': { total: 400 },
+        'precinct-1': 500,
+        'precinct-2': 400,
       },
       systemSettings: {
         ...DEFAULT_SYSTEM_SETTINGS,
