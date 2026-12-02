@@ -11,6 +11,7 @@ export * from './election_package/file_storage_client.ts';
 export * from './election_package/render_election_package_and_ballots.ts';
 export * from './election_package/zip.ts';
 export * from './error_types.ts';
+export * from './registered_voter_count_rows.ts';
 export * from './state_features.ts';
 export * from './system_settings.ts';
 export * from './types.ts';
