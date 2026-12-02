@@ -50,6 +50,8 @@ vi.mock(import('@votingworks/networking'), async (importActual) => {
   const actual = await importActual();
   return {
     ...actual,
+    NETWORK_REQUEST_TIMEOUT_MS:
+      0 as number as typeof actual.NETWORK_REQUEST_TIMEOUT_MS,
     hasOnlineInterface: vi.fn().mockResolvedValue(false),
     findAllVxAdminHostMachines: vi.fn().mockResolvedValue([]),
     AvahiService: {
