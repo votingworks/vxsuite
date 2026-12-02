@@ -8,6 +8,7 @@ import {
 import { electionFamousNames2021Fixtures } from '@votingworks/fixtures';
 import type * as grout from '@votingworks/grout';
 import {
+  backendWaitFor,
   mockElectionManagerUser,
   mockSessionExpiresAt,
 } from '@votingworks/test-utils';
@@ -62,12 +63,11 @@ export async function waitForStatus(
   apiClient: grout.Client<Api>,
   status: ExpectedScannerStatus
 ): Promise<void> {
-  await vi.waitFor(
+  await backendWaitFor(
     async () => {
       await expectStatus(apiClient, status);
     },
-    // Long enough for ballot interpretation on a loaded CI machine.
-    { timeout: 5_000 }
+    { interval: 50, retries: 100 }
   );
 }
 
@@ -141,9 +141,9 @@ export async function configureApp(
 export async function waitForContinuousExportToUsbDrive(
   store: Store
 ): Promise<void> {
-  await vi.waitFor(
+  await backendWaitFor(
     () => expect(store.getPendingContinuousExportOperations()).toEqual([]),
-    { timeout: 10_000, interval: 250 }
+    { interval: 250, retries: 40 }
   );
 }
 
