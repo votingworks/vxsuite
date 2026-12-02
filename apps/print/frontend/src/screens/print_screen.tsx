@@ -21,7 +21,7 @@ import {
   pollingPlaceFromElection,
   pollingPlacePrecinctIds,
 } from '@votingworks/types';
-import { assertDefined } from '@votingworks/basics';
+import { assert, assertDefined } from '@votingworks/basics';
 import {
   Column,
   Container,
@@ -79,7 +79,7 @@ export function PrintScreen({
 }: {
   isElectionManagerAuth?: boolean;
 }): JSX.Element | null {
-  const [numCopies, setNumCopies] = useState(1);
+  const [numCopies, setNumCopies] = useState<number | ''>(1);
   const [searchValue, setSearchValue] = useState<string>('');
   const [selectedPrecinctId, setSelectedPrecinctId] = useState<Id>('');
   const [selectedSplitId, setSelectedSplitId] = useState<Id>('');
@@ -171,6 +171,7 @@ export function PrintScreen({
 
   // @coverage-defer
   function handlePrint() {
+    assert(numCopies !== '');
     printBallotMutation.mutate(
       {
         precinctId: assertDefined(selectedPrecinct).id,
@@ -301,8 +302,7 @@ export function PrintScreen({
             <strong>Copies:</strong>
             <NumberInput
               value={numCopies}
-              // @coverage-defer
-              onChange={(value) => setNumCopies(value || 0)}
+              onChange={setNumCopies}
               style={{ width: '4rem' }}
             />
           </FooterSection>
@@ -318,6 +318,7 @@ export function PrintScreen({
               (!hidePartySelection && !selectedPartyId) ||
               // @coverage-defer
               (!hideSplitSelection && !selectedSplitId) ||
+              !numCopies ||
               !isPrinterReady(printer)
             }
           >

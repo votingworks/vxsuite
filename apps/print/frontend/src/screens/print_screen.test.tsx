@@ -10,7 +10,7 @@ import {
 } from '@votingworks/types';
 import { err, ok } from '@votingworks/basics';
 import { userEvent } from '@testing-library/user-event';
-import { render, screen } from '../../test/react_testing_library.tsx';
+import { render, screen, within } from '../../test/react_testing_library.tsx';
 import { PRINT_HANDOFF_MODAL_LINGER_SECONDS } from '../constants.ts';
 import {
   type ApiMock,
@@ -120,6 +120,30 @@ test('disables printing and labels the printer status when the printer is blocke
   expect(
     screen.getByRole('button', { name: 'Print All Ballot Styles' })
   ).toBeDisabled();
+});
+
+test('disables printing when copies is zero', async () => {
+  mockBaseQueries({ pollingPlaceId: SINGLE_PRECINCT_POLLING_PLACE_ID });
+  renderScreen({ isElectionManagerAuth: false });
+
+  await userEvent.click(
+    await screen.findByRole('option', { name: 'North Lincoln' })
+  );
+  const printButton = screen.getByRole('button', { name: /Print Ballot/ });
+  expect(printButton).toBeEnabled();
+
+  const copiesInput = screen.getByDisplayValue('1');
+  await userEvent.clear(copiesInput);
+  expect(copiesInput).toHaveValue('');
+  expect(printButton).toBeDisabled();
+
+  await userEvent.type(copiesInput, '0');
+  expect(copiesInput).toHaveValue('0');
+  expect(printButton).toBeDisabled();
+
+  await userEvent.clear(copiesInput);
+  await userEvent.type(copiesInput, '2');
+  expect(printButton).toBeEnabled();
 });
 
 const PRINT_JOB_ID = 1;
@@ -307,4 +331,36 @@ test('disables the open print all confirm action when the printer becomes blocke
       screen.getByRole('button', { name: /Print 2 Ballot Styles/ })
     ).toBeDisabled();
   });
+});
+
+test('disables the print all confirm action when copies is zero', async () => {
+  mockBaseQueries();
+  apiMock.getDistinctBallotStylesCount
+    .expectRepeatedCallsWith({
+      ballotType: BallotType.Precinct,
+      languageCode: LanguageCode.ENGLISH,
+    })
+    .resolves(2);
+  renderScreen({ isElectionManagerAuth: true });
+
+  await userEvent.click(
+    await screen.findByRole('button', { name: 'Print All Ballot Styles' })
+  );
+  const confirmButton = await screen.findByRole('button', {
+    name: /Print 2 Ballot Styles/,
+  });
+  expect(confirmButton).toBeEnabled();
+
+  const copiesInput = within(screen.getByRole('alertdialog')).getByDisplayValue(
+    '1'
+  );
+  await userEvent.clear(copiesInput);
+  expect(confirmButton).toBeDisabled();
+
+  await userEvent.type(copiesInput, '0');
+  expect(confirmButton).toBeDisabled();
+
+  await userEvent.clear(copiesInput);
+  await userEvent.type(copiesInput, '3');
+  expect(confirmButton).toBeEnabled();
 });

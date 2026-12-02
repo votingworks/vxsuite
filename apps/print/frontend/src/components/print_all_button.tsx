@@ -12,7 +12,7 @@ import {
   styled,
 } from '@votingworks/ui';
 import { BallotType, LanguageCode, type PrintJobId } from '@votingworks/types';
-import { assertDefined, throwIllegalValue } from '@votingworks/basics';
+import { assert, assertDefined, throwIllegalValue } from '@votingworks/basics';
 import { format, getLanguageOptions } from '@votingworks/utils';
 import {
   getDistinctBallotStylesCount,
@@ -53,7 +53,7 @@ function PrintAllModal({
   const printAllMutation = printAllBallotStyles.useMutation();
   const [isAbsentee, setIsAbsentee] = useState(false);
   const ballotType = isAbsentee ? BallotType.Absentee : BallotType.Precinct;
-  const [numCopies, setNumCopies] = useState(1);
+  const [numCopies, setNumCopies] = useState<number | ''>(1);
   const [languageCode, setLanguageCode] = useState<LanguageCode>(
     LanguageCode.ENGLISH
   );
@@ -94,6 +94,7 @@ function PrintAllModal({
   const numberOfBallotStyles = getDistinctBallotStylesCountQuery.data;
 
   function handlePrint() {
+    assert(numCopies !== '');
     printAllMutation.mutate(
       {
         ballotType,
@@ -192,7 +193,7 @@ function PrintAllModal({
             <Input>
               <NumberInput
                 value={numCopies}
-                onChange={(value) => setNumCopies(value || 0)}
+                onChange={setNumCopies}
                 style={{ width: '4rem' }}
               />
             </Input>
@@ -207,7 +208,9 @@ function PrintAllModal({
             variant="primary"
             onPress={handlePrint}
             disabled={
-              !printerReady || !getDistinctBallotStylesCountQuery.isSuccess
+              !printerReady ||
+              !numCopies ||
+              !getDistinctBallotStylesCountQuery.isSuccess
             }
           >
             Print {numberOfBallotStyles} Ballot Styles
