@@ -56,23 +56,14 @@ import { useTitle } from './hooks/use_title.ts';
 function safeParseFormValue<T>(
   schema: z.ZodSchema<T>,
   defaultValue: T,
-  value?: string | number
+  value?: string
 ): T {
-  let intValue = value;
-  if (typeof value === 'string') {
-    const parseResult = safeParseInt(value);
-    // @coverage-defer
-    if (parseResult.isErr()) {
-      return defaultValue;
-    }
-    intValue = parseResult.ok();
+  const parseResult = safeParseInt(value);
+  // @coverage-defer
+  if (parseResult.isErr()) {
+    return defaultValue;
   }
-
-  const result = safeParse(schema, intValue);
-  if (result.isOk()) {
-    return result.ok();
-  }
-  return defaultValue;
+  return unsafeParse(schema, parseResult.ok());
 }
 
 function safeParseInactiveSessionTimeLimit(
@@ -96,7 +87,7 @@ function safeParseIncorrectPinAttempts(
 }
 
 function safeParseOverallSessionTimeLimit(
-  value?: number
+  value?: string
 ): OverallSessionTimeLimitHours {
   return safeParseFormValue(
     OverallSessionTimeLimitHoursSchema,
@@ -646,24 +637,35 @@ export function SystemSettingsForm({
                 }}
               />
             </InputGroup>
-            <InputGroup label="Overall Session Time Limit (Hours)">
-              <input
-                value={systemSettings.auth.overallSessionTimeLimitHours}
-                type="number"
-                step={1}
-                min={1}
-                max={12}
+            <InputGroup label="Overall Session Time Limit">
+              <SearchSelect
+                aria-label="Overall Session Time Limit"
+                isMulti={false}
+                isSearchable={false}
+                value={systemSettings.auth.overallSessionTimeLimitHours.toString()}
                 disabled={!isEditing}
-                onChange={(e) => {
+                options={[
+                  { value: '1', label: '1 hour' },
+                  { value: '2', label: '2 hours' },
+                  { value: '3', label: '3 hours' },
+                  { value: '4', label: '4 hours' },
+                  { value: '5', label: '5 hours' },
+                  { value: '6', label: '6 hours' },
+                  { value: '7', label: '7 hours' },
+                  { value: '8', label: '8 hours' },
+                  { value: '9', label: '9 hours' },
+                  { value: '10', label: '10 hours' },
+                  { value: '11', label: '11 hours' },
+                  { value: '12', label: '12 hours' },
+                  { value: '24', label: '24 hours' },
+                ]}
+                onChange={(newValue) => {
                   setSystemSettings({
                     ...systemSettings,
                     auth: {
-                      // @coverage-defer
-                      ...(systemSettings.auth || {}),
+                      ...systemSettings.auth,
                       overallSessionTimeLimitHours:
-                        safeParseOverallSessionTimeLimit(
-                          e.target.valueAsNumber
-                        ),
+                        safeParseOverallSessionTimeLimit(newValue),
                     },
                   });
                 }}

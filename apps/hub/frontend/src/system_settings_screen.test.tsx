@@ -461,18 +461,12 @@ test('setting auth settings', async () => {
     '60 seconds'
   );
 
-  const timeLimitInput = within(authContainer).getByRole('spinbutton', {
-    name: 'Overall Session Time Limit (Hours)',
-  });
-  expect(timeLimitInput).toHaveValue(
-    systemSettings.auth.overallSessionTimeLimitHours
+  await expectSearchSelectValueThenEditValue(
+    authContainer,
+    'Overall Session Time Limit',
+    `${systemSettings.auth.overallSessionTimeLimitHours} hours`,
+    '24 hours'
   );
-  await userEvent.clear(timeLimitInput);
-  await userEvent.type(timeLimitInput, '{Control>}a{/Control}11');
-  const element = await within(authContainer).findByRole('spinbutton', {
-    name: 'Overall Session Time Limit (Hours)',
-  });
-  expect(element).toHaveValue(11);
 
   const updatedSystemSettings: SystemSettings = {
     ...DEFAULT_SYSTEM_SETTINGS,
@@ -480,7 +474,7 @@ test('setting auth settings', async () => {
       arePollWorkerCardPinsEnabled: true,
       inactiveSessionTimeLimitMinutes: 20,
       numIncorrectPinAttemptsAllowedBeforeCardLockout: 10,
-      overallSessionTimeLimitHours: 11,
+      overallSessionTimeLimitHours: 24,
       startingCardLockoutDurationSeconds: 60,
     },
   };
@@ -499,6 +493,7 @@ test('setting auth settings', async () => {
     'Starting Card Lockout Duration',
     '60 seconds'
   );
+  expectComboBoxValue(authContainer, 'Overall Session Time Limit', '24 hours');
 });
 
 test('setting "other" system settings', async () => {
