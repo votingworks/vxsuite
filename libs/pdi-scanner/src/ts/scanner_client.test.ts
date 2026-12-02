@@ -7,6 +7,7 @@ import {
 } from '@votingworks/test-utils';
 import { err, iter, ok, sleep } from '@votingworks/basics';
 import { Buffer } from 'node:buffer';
+import type { Message } from './pdictl_protocol.ts';
 import {
   createPdiScannerClient,
   type DoubleFeedDetectionCalibrationConfig,
@@ -58,7 +59,7 @@ function scanCompleteFrame(images: Array<{ width: number; data: Buffer }>) {
   );
 }
 
-function mockStdoutResponse(response: object): void {
+function mockStdoutResponse(response: Message): void {
   setTimeout(() => {
     mockChildProcess.stdout.emit('data', jsonFrame(response));
   });
@@ -211,9 +212,13 @@ test('getDoubleFeedDetectionCalibrationConfig', async () => {
   );
   expectStdinCommand({ command: 'getDoubleFeedDetectionCalibrationConfig' });
 
-  mockStdoutResponse({ response: 'error', code: 'disconnected' });
+  mockStdoutResponse({
+    response: 'error',
+    code: 'disconnected',
+    message: null,
+  });
   expect(await client.getDoubleFeedDetectionCalibrationConfig()).toEqual(
-    err({ response: 'error', code: 'disconnected' })
+    err({ code: 'disconnected' })
   );
 
   mockStdoutResponse({ response: 'ok' });
@@ -241,7 +246,11 @@ test('disconnect', async () => {
 
 test('disconnect when already disconnected', async () => {
   const client = createPdiScannerClient();
-  mockStdoutResponse({ response: 'error', code: 'disconnected' });
+  mockStdoutResponse({
+    response: 'error',
+    code: 'disconnected',
+    message: null,
+  });
   expect(await client.disconnect()).toEqual(ok());
   expectStdinCommand({ command: 'disconnect' });
 });
@@ -262,7 +271,6 @@ test('exit', async () => {
 
   expect(await client.getScannerStatus()).toEqual(
     err({
-      response: 'error',
       code: 'exited',
     })
   );
@@ -427,6 +435,24 @@ test('emits an error and ignores further output on an unknown frame type', async
   expect(listener).toHaveBeenCalledTimes(1);
 });
 
+test('emits an error on a JSON message that does not match the protocol', async () => {
+  const client = createPdiScannerClient();
+  const listener = vi.fn();
+  client.addListener(listener);
+
+  setTimeout(() => {
+    mockChildProcess.stdout.emit('data', jsonFrame({ event: 'unknownEvent' }));
+  });
+
+  await backendWaitFor(() => {
+    expect(listener).toHaveBeenCalledWith({
+      event: 'error',
+      code: 'other',
+      message: expect.stringContaining('corrupt pdictl output stream'),
+    });
+  });
+});
+
 test('emits an error on a JSON frame that is neither a response nor an event', async () => {
   const client = createPdiScannerClient();
   const listener = vi.fn();
@@ -522,7 +548,6 @@ test('handles unexpected pdictl exit', async () => {
   mockChildProcess.emit('close', 1);
   expect(await client.getScannerStatus()).toEqual(
     err({
-      response: 'error',
       code: 'exited',
     })
   );
@@ -530,9 +555,13 @@ test('handles unexpected pdictl exit', async () => {
 
 test('getScannerStatus handles error response', async () => {
   const client = createPdiScannerClient();
-  mockStdoutResponse({ response: 'error', code: 'disconnected' });
+  mockStdoutResponse({
+    response: 'error',
+    code: 'disconnected',
+    message: null,
+  });
   expect(await client.getScannerStatus()).toEqual(
-    err({ response: 'error', code: 'disconnected' })
+    err({ code: 'disconnected' })
   );
 });
 
@@ -562,13 +591,25 @@ test('simple commands handle unexpected response', async () => {
 
 test('simple commands handle error response', async () => {
   const client = createPdiScannerClient();
-  mockStdoutResponse({ response: 'error', code: 'scanInProgress' });
+  mockStdoutResponse({
+    response: 'error',
+    code: 'scanInProgress',
+    message: null,
+  });
   expect(
     await client.enableScanning({
       doubleFeedDetectionEnabled: true,
       paperLengthInches: 11,
     })
-  ).toEqual(err({ response: 'error', code: 'scanInProgress' }));
+  ).toEqual(err({ code: 'scanInProgress' }));
+});
+
+test('other error response without a message', async () => {
+  const client = createPdiScannerClient();
+  mockStdoutResponse({ response: 'error', code: 'other', message: null });
+  expect(await client.disableScanning()).toEqual(
+    err({ code: 'other', message: '' })
+  );
 });
 
 test('reboot', async () => {
