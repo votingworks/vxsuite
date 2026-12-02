@@ -113,7 +113,7 @@ function TranslationsContent({
 }): JSX.Element | null {
   const { electionId } = electionInfo;
   const getElectionPackageQuery =
-    getElectionPackageRenderingStatus.usePollingQuery(electionId);
+    getElectionPackageRenderingStatus.useQuery(electionId);
   const languageCodes = Object.values(LanguageCode).filter(
     (code): code is NonEnglishLanguageCode =>
       code !== LanguageCode.ENGLISH && electionInfo.languageCodes.includes(code)

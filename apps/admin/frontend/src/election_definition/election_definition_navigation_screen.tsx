@@ -58,7 +58,7 @@ export function ElectionDefinitionNavigationScreen({
   const getStateFeaturesQuery =
     electionDefinitionApi.getStateFeatures.useQuery(electionId);
   const getElectionPackageQuery =
-    getElectionPackageRenderingStatus.usePollingQuery(electionId);
+    getElectionPackageRenderingStatus.useQuery(electionId);
 
   if (!getStateFeaturesQuery.isSuccess || !getElectionPackageQuery.isSuccess) {
     return null;

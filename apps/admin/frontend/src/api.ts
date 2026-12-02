@@ -1397,6 +1397,12 @@ export const getElectionPackageRenderingStatus = {
   queryKey(electionId?: ElectionId): QueryKey {
     return ['getElectionPackageRenderingStatus', electionId];
   },
+  useQuery(electionId: ElectionId) {
+    const apiClient = useElectionDefinitionApiClient();
+    return useQuery(this.queryKey(electionId), () =>
+      apiClient.getElectionPackageRenderingStatus({ electionId })
+    );
+  },
   usePollingQuery(electionId?: ElectionId) {
     const apiClient = useElectionDefinitionApiClient();
     const queryClient = useQueryClient();
