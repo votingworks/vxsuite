@@ -1,5 +1,22 @@
 import { throwIllegalValue } from '@votingworks/basics';
 import z from 'zod/v4';
+import {
+  DEFAULT_SYSTEM_SETTINGS,
+  type SystemSettings,
+} from './system_settings.ts';
+
+/**
+ * VxPollBook doesn't yet read system settings from poll book packages, so use these hardcoded
+ * values.
+ */
+export const POLL_BOOK_SYSTEM_SETTINGS: SystemSettings = {
+  ...DEFAULT_SYSTEM_SETTINGS,
+  auth: {
+    ...DEFAULT_SYSTEM_SETTINGS.auth,
+    // Avoid requiring a re-auth just as polls are about to close, assuming a 12-hour voting window
+    overallSessionTimeLimitHours: 24,
+  },
+};
 
 export const VOTER_INPUT_FIELD_LIMITS = {
   firstName: 50,
