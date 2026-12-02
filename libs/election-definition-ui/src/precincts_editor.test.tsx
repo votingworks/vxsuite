@@ -763,6 +763,34 @@ test('error message for splits with the same districts', async () => {
   );
 });
 
+test('error message for registered voter counts with a party not in the election', async () => {
+  apiMock.listPrecincts.expectCallWith({ electionId }).resolves(precincts);
+  apiMock.listDistricts.expectCallWith({ electionId }).resolves(districts);
+
+  const history = renderEditor();
+  await expectViewModePrecinct(history, precincts[0]!);
+
+  await userEvent.click(screen.getButton('Add Precinct'));
+  await screen.findByRole('heading', { name: 'Add Precinct' });
+  await userEvent.type(screen.getByLabelText('Name'), 'New Precinct');
+
+  idFactory.next(); // Discarded by StrictMode's double render of the blank form
+  apiMock.createPrecinct
+    .expectCallWith({
+      electionId,
+      newPrecinct: {
+        id: idFactory.next(),
+        name: 'New Precinct',
+        districtIds: [],
+      },
+    })
+    .resolves(err('invalid-registered-voter-count-party'));
+  await userEvent.click(screen.getByRole('button', { name: 'Save' }));
+  await screen.findByText(
+    'Registered voter counts may only include parties in this election.'
+  );
+});
+
 describe('audio editing', () => {
   const precinct: Precinct = {
     id: 'precinct-1',

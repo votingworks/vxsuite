@@ -13,6 +13,8 @@ import {
   getAllBallotLanguages,
   type Precinct,
   PrecinctRegisteredVoterCountByPartyEntrySchema,
+  type PrecinctRegisteredVoterCountByPartyEntry,
+  isSplitCounts,
   ElectionRegisteredVoterCountsByPartySchema,
   type ElectionRegisteredVoterCountsByParty,
   type District,
@@ -212,6 +214,19 @@ async function isQaEnabledForElection(
     QaConfig.fromEnv()?.isQaEnabledForOrganization(
       jurisdiction.organization.id
     ) ?? /* @coverage-defer */ false
+  );
+}
+
+function hasOnlyElectionParties(
+  registeredVoterCounts: PrecinctRegisteredVoterCountByPartyEntry,
+  parties: readonly Party[]
+): boolean {
+  const partyIds = new Set(parties.map((party) => party.id));
+  const counts = isSplitCounts(registeredVoterCounts)
+    ? Object.values(registeredVoterCounts.splits)
+    : [registeredVoterCounts];
+  return counts.every((count) =>
+    Object.keys(count.byParty ?? {}).every((partyId) => partyIds.has(partyId))
   );
 }
 
@@ -534,6 +549,15 @@ export function buildApi(ctx: AppContext) {
               input.registeredVoterCounts
             )
           : undefined;
+      if (
+        registeredVoterCounts !== undefined &&
+        !hasOnlyElectionParties(
+          registeredVoterCounts,
+          await store.listParties(input.electionId)
+        )
+      ) {
+        return err('invalid-registered-voter-count-party');
+      }
       const result = await store.createPrecinct(input.electionId, precinct);
       if (result.isErr()) {
         return result;
@@ -556,6 +580,15 @@ export function buildApi(ctx: AppContext) {
               input.registeredVoterCounts
             )
           : undefined;
+      if (
+        registeredVoterCounts !== undefined &&
+        !hasOnlyElectionParties(
+          registeredVoterCounts,
+          await store.listParties(input.electionId)
+        )
+      ) {
+        return err('invalid-registered-voter-count-party');
+      }
       const result = await store.updatePrecinct(input.electionId, precinct);
       if (result.isErr()) {
         return result;

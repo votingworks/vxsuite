@@ -12,7 +12,8 @@ export interface DuplicateDistrictError {
 export type DuplicatePrecinctError =
   | 'duplicate-precinct-name'
   | 'duplicate-split-name'
-  | 'duplicate-split-districts';
+  | 'duplicate-split-districts'
+  | 'invalid-registered-voter-count-party';
 
 export type SetPollingPlaceError = 'duplicate-name' | 'invalid-precinct';
 

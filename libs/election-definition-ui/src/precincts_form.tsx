@@ -304,6 +304,12 @@ function PrecinctFormContents(
               Each precinct split must have a different set of districts.
             </Callout>
           );
+        case 'invalid-registered-voter-count-party':
+          return (
+            <Callout icon="Danger" color="danger">
+              Registered voter counts may only include parties in this election.
+            </Callout>
+          );
         default: {
           throwIllegalValue(error);
         }
