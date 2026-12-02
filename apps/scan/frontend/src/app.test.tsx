@@ -404,7 +404,7 @@ const statusBallotCounted = scannerStatus({
 
 async function scanBallot() {
   apiMock.expectGetScannerStatus(scannerStatus({ state: 'scanning' }));
-  await screen.findByText(/Please wait/);
+  await screen.findByText(/Wait while scanning ballot/);
 
   apiMock.expectGetScannerStatus(scannerStatus({ state: 'scanning' }));
 
@@ -555,7 +555,7 @@ test('voter can cast a ballot that needs review and adjudicate as desired', asyn
     reasons: [{ type: AdjudicationReason.BlankBallot }],
   };
   apiMock.expectGetScannerStatus(scannerStatus({ state: 'scanning' }));
-  await screen.findByText(/Please wait/);
+  await screen.findByText(/Wait while scanning ballot/);
 
   apiMock.expectGetScannerStatus(scannerStatus({ state: 'scanning' }));
 
@@ -595,7 +595,7 @@ test('voter tries to cast ballot that is rejected', async () => {
   await screen.findByText(/Insert Your Ballot/i);
 
   apiMock.expectGetScannerStatus(scannerStatus({ state: 'scanning' }));
-  await screen.findByText(/Please wait/);
+  await screen.findByText(/Wait while scanning ballot/);
 
   apiMock.expectGetScannerStatus(scannerStatus({ state: 'scanning' }));
   apiMock.expectGetScannerStatus(
@@ -635,7 +635,7 @@ test('voter can cast another ballot while the success screen is showing', async 
   expect(screen.getByTestId('ballot-count').textContent).toEqual('1');
 
   apiMock.expectGetScannerStatus(scannerStatus({ state: 'scanning' }));
-  await screen.findByText(/Please wait/);
+  await screen.findByText(/Wait while scanning ballot/);
 
   apiMock.expectGetScannerStatus(
     scannerStatus({
@@ -671,7 +671,7 @@ test('scanning is not triggered when polls closed or cards present', async () =>
   // Once we remove the poll worker card, scanning should start
   apiMock.expectGetScannerStatus(scannerStatus({ state: 'scanning' }));
   apiMock.removeCard();
-  await screen.findByText(/Please wait/);
+  await screen.findByText(/Wait while scanning ballot/);
 });
 
 test('poll worker can open and close polls without scanning any ballots', async () => {
@@ -880,7 +880,7 @@ test('ballot mode banner consistently displayed in voter screens', async () => {
 
   // banner while scanning
   apiMock.expectGetScannerStatus(scannerStatus({ state: 'scanning' }));
-  await screen.findByText(/Please wait/);
+  await screen.findByText(/Wait while scanning ballot/);
   screen.getByText('Test Ballot Mode');
 
   apiMock.expectGetScannerStatus(scannerStatus({ state: 'scanning' }));

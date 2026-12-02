@@ -455,6 +455,7 @@
   "titleScannerSuccessScreen": "Your ballot was counted!",
   "titleScannerTestBallot": "Test Ballot",
   "titleScannerUndervoteWarning": "You may add one or more votes:",
+  "titleScannerWaitWhileScanning": "Wait while scanning ballot.",
   "titleScannerWrongElection": "Wrong Election",
   "titleScannerWrongPrecinct": "Wrong Precinct",
   "titleScanningFailed": "Scanning Failed",

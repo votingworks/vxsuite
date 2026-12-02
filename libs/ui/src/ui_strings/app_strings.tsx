@@ -1668,6 +1668,12 @@ export const appStrings = {
     <UiString uiStringKey="titleScannerProcessingScreen">Please wait…</UiString>
   ),
 
+  titleScannerWaitWhileScanning: () => (
+    <UiString uiStringKey="titleScannerWaitWhileScanning">
+      Wait while scanning ballot.
+    </UiString>
+  ),
+
   titleBallotSuccessfullyCastPage: () => (
     <UiString uiStringKey="titleBallotSuccessfullyCastPage">
       Your ballot was cast!
