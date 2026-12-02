@@ -1545,6 +1545,12 @@ export const appStrings = {
     </UiString>
   ),
 
+  titleNonPartisanPrimaryBallot: () => (
+    <UiString uiStringKey="titleNonPartisanPrimaryBallot">
+      Nonpartisan Contests
+    </UiString>
+  ),
+
   titlePrinterCoverIsOpen: () => (
     <UiString uiStringKey="titlePrinterCoverIsOpen">
       Printer Cover is Open
