@@ -95,6 +95,18 @@ export interface ElectionPackageProgress {
   total: number;
 }
 
+/** Why a whole election could not be added to the store. */
+export type ElectionWriteError =
+  | { type: 'district'; error: DuplicateDistrictError }
+  | { type: 'party'; error: DuplicatePartyError }
+  | { type: 'precinct'; precinctId: PrecinctId; error: DuplicatePrecinctError }
+  | { type: 'contest'; contestId: ContestId; error: DuplicateContestError }
+  | {
+      type: 'polling-place';
+      pollingPlaceId: PollingPlace['id'];
+      error: SetPollingPlaceError;
+    };
+
 /** The election package of a finalized election definition. */
 export type ElectionDefinitionPackage =
   | { status: 'running'; progress?: ElectionPackageProgress }
@@ -543,6 +555,96 @@ export class ElectionDefinitionStore {
     return ballotTemplateId;
   }
 
+  /**
+   * Adds a whole election as the in-progress election definition, all or
+   * nothing.
+   */
+  createInProgressElectionFromElection({
+    electionInfo,
+    election,
+    systemSettings,
+    ballotTemplateId,
+  }: {
+    electionInfo: ElectionInfoUpdate;
+    election: Election;
+    systemSettings: SystemSettings;
+    ballotTemplateId: BallotTemplateId;
+  }): Result<void, ElectionWriteError> {
+    const { electionId } = electionInfo;
+    return this.client.transaction(
+      (): Result<void, ElectionWriteError> => {
+        assert(
+          this.getElectionInfo() === undefined,
+          'An election definition already exists.'
+        );
+        const { currentElectionId } = this.client.one(
+          'select current_election_id as currentElectionId from settings'
+        ) as { currentElectionId: string | null };
+        assert(
+          currentElectionId === null,
+          'Cannot create an election definition while an election is configured.'
+        );
+        this.createInProgressElection(
+          electionInfo,
+          systemSettings,
+          ballotTemplateId
+        );
+        for (const district of election.districts) {
+          const result = this.insertDistrict(electionId, district);
+          if (result.isErr()) {
+            return err({ type: 'district', error: result.err() });
+          }
+        }
+        for (const party of election.parties) {
+          const result = this.insertParty(electionId, party);
+          if (result.isErr()) {
+            return err({ type: 'party', error: result.err() });
+          }
+        }
+        for (const precinct of election.precincts) {
+          const result = this.writePrecinct(electionId, precinct);
+          if (result.isErr()) {
+            return err({
+              type: 'precinct',
+              precinctId: precinct.id,
+              error: result.err(),
+            });
+          }
+        }
+        for (const contest of election.contests) {
+          const result = this.insertContest(electionId, contest);
+          if (result.isErr()) {
+            return err({
+              type: 'contest',
+              contestId: contest.id,
+              error: result.err(),
+            });
+          }
+        }
+        for (const place of election.pollingPlaces) {
+          const result = this.writePollingPlace(
+            electionId,
+            unsafeParse(PollingPlaceSchema, place)
+          );
+          if (result.isErr()) {
+            return err({
+              type: 'polling-place',
+              pollingPlaceId: place.id,
+              error: result.err(),
+            });
+          }
+        }
+        this.updateBallotLayoutSettings({
+          electionId,
+          paperSize: election.ballotLayout.paperSize,
+          compact: false,
+        });
+        return ok();
+      },
+      (result) => result.isOk()
+    );
+  }
+
   createInProgressElection(
     electionInfo: ElectionInfoUpdate,
     systemSettings: SystemSettings,
@@ -889,22 +991,29 @@ export class ElectionDefinitionStore {
           if (result.isErr()) return result;
         }
 
-        for (const d of input.newDistricts ?? []) {
-          const district = unsafeParse(DistrictSchema, d);
-          const result = this.writeDistrict(district, () =>
-            this.client.run(
-              'insert into design_districts (id, election_id, name) values (?, ?, ?)',
-              district.id,
-              electionId,
-              district.name
-            )
-          );
+        for (const district of input.newDistricts ?? []) {
+          const result = this.insertDistrict(electionId, district);
           if (result.isErr()) return result;
         }
 
         return ok();
       },
       (result) => result.isOk()
+    );
+  }
+
+  private insertDistrict(
+    electionId: ElectionId,
+    unparsedDistrict: District
+  ): Result<void, DuplicateDistrictError> {
+    const district = unsafeParse(DistrictSchema, unparsedDistrict);
+    return this.writeDistrict(district, () =>
+      this.client.run(
+        'insert into design_districts (id, election_id, name) values (?, ?, ?)',
+        district.id,
+        electionId,
+        district.name
+      )
     );
   }
 
@@ -970,24 +1079,31 @@ export class ElectionDefinitionStore {
           if (result.isErr()) return result;
         }
 
-        for (const p of input.newParties ?? []) {
-          const party = unsafeParse(PartySchema, p);
-          const result = this.writeParty(party.id, () =>
-            this.client.run(
-              'insert into design_parties (id, election_id, name, full_name, abbrev) values (?, ?, ?, ?, ?)',
-              party.id,
-              electionId,
-              party.name,
-              party.fullName,
-              party.abbrev
-            )
-          );
+        for (const party of input.newParties ?? []) {
+          const result = this.insertParty(electionId, party);
           if (result.isErr()) return result;
         }
 
         return ok();
       },
       (result) => result.isOk()
+    );
+  }
+
+  private insertParty(
+    electionId: ElectionId,
+    unparsedParty: Party
+  ): Result<void, DuplicatePartyError> {
+    const party = unsafeParse(PartySchema, unparsedParty);
+    return this.writeParty(party.id, () =>
+      this.client.run(
+        'insert into design_parties (id, election_id, name, full_name, abbrev) values (?, ?, ?, ?, ?)',
+        party.id,
+        electionId,
+        party.name,
+        party.fullName,
+        party.abbrev
+      )
     );
   }
 
@@ -1132,8 +1248,17 @@ export class ElectionDefinitionStore {
   }
 
   createContest(input: ContestCreate): Result<void, DuplicateContestError> {
-    const { electionId } = input;
-    return this.writeContest(input.newContest, (contest) => {
+    return this.client.transaction(
+      () => this.insertContest(input.electionId, input.newContest),
+      (result) => result.isOk()
+    );
+  }
+
+  private insertContest(
+    electionId: ElectionId,
+    newContest: Contest
+  ): Result<void, DuplicateContestError> {
+    return this.writeContest(newContest, (contest) => {
       const { ballotOrder } = this.client.one(
         'select ifnull(max(ballot_order) + 1, 0) as ballotOrder from design_contests where election_id = ?',
         electionId
@@ -1205,10 +1330,12 @@ export class ElectionDefinitionStore {
 
   updateContest(input: ContestUpdate): Result<void, DuplicateContestError> {
     const { electionId } = input;
-    return this.writeContest(input.updatedContest, (contest) => {
-      assert(
-        this.client.one(
-          `
+    return this.client.transaction(
+      () =>
+        this.writeContest(input.updatedContest, (contest) => {
+          assert(
+            this.client.one(
+              `
           update design_contests set
             title = ?,
             type = ?,
@@ -1226,13 +1353,15 @@ export class ElectionDefinitionStore {
           where id = ? and election_id = ?
           returning id
         `,
-          ...contestColumnValues(contest),
-          contest.id,
-          electionId
-        ),
-        'Contest not found'
-      );
-    });
+              ...contestColumnValues(contest),
+              contest.id,
+              electionId
+            ),
+            'Contest not found'
+          );
+        }),
+      (result) => result.isOk()
+    );
   }
 
   private writeContest(
@@ -1247,19 +1376,18 @@ export class ElectionDefinitionStore {
     if (contest.type === 'yesno' && hasDuplicateOptionLabels(contest)) {
       return err('duplicate-option');
     }
-    return catchDuplicateContestErrors(() =>
-      this.client.transaction(() => {
-        writeContestRow(contest);
+    return catchDuplicateContestErrors(() => {
+      writeContestRow(contest);
+      this.client.run(
+        'delete from design_candidates where contest_id = ?',
+        contest.id
+      );
+      if (contest.type !== 'candidate') {
+        return;
+      }
+      for (const [index, candidate] of contest.candidates.entries()) {
         this.client.run(
-          'delete from design_candidates where contest_id = ?',
-          contest.id
-        );
-        if (contest.type !== 'candidate') {
-          return;
-        }
-        for (const [index, candidate] of contest.candidates.entries()) {
-          this.client.run(
-            `
+          `
             insert into design_candidates (
               id,
               contest_id,
@@ -1270,24 +1398,23 @@ export class ElectionDefinitionStore {
               ballot_order
             ) values (?, ?, ?, ?, ?, ?, ?)
           `,
+          candidate.id,
+          contest.id,
+          candidate.firstName ?? null,
+          candidate.middleName ?? null,
+          candidate.lastName ?? null,
+          candidate.designation ?? null,
+          index
+        );
+        for (const partyId of candidate.partyIds ?? []) {
+          this.client.run(
+            'insert into design_candidates_parties (candidate_id, party_id) values (?, ?)',
             candidate.id,
-            contest.id,
-            candidate.firstName ?? null,
-            candidate.middleName ?? null,
-            candidate.lastName ?? null,
-            candidate.designation ?? null,
-            index
+            partyId
           );
-          for (const partyId of candidate.partyIds ?? []) {
-            this.client.run(
-              'insert into design_candidates_parties (candidate_id, party_id) values (?, ?)',
-              candidate.id,
-              partyId
-            );
-          }
         }
-      })
-    );
+      }
+    });
   }
 
   reorderContests(input: ContestsReorder): void {
@@ -1431,11 +1558,15 @@ export class ElectionDefinitionStore {
     input: PrecinctCreate,
     generatedPollingPlace?: PollingPlace
   ): Result<void, DuplicatePrecinctError> {
-    return this.writePrecinct(
-      input.electionId,
-      input.newPrecinct,
-      input.registeredVoterCounts,
-      generatedPollingPlace
+    return this.client.transaction(
+      () =>
+        this.writePrecinct(
+          input.electionId,
+          input.newPrecinct,
+          input.registeredVoterCounts,
+          generatedPollingPlace
+        ),
+      (result) => result.isOk()
     );
   }
 
@@ -1448,10 +1579,14 @@ export class ElectionDefinitionStore {
       ),
       'Precinct not found'
     );
-    return this.writePrecinct(
-      input.electionId,
-      input.updatedPrecinct,
-      input.registeredVoterCounts
+    return this.client.transaction(
+      () =>
+        this.writePrecinct(
+          input.electionId,
+          input.updatedPrecinct,
+          input.registeredVoterCounts
+        ),
+      (result) => result.isOk()
     );
   }
 
@@ -1468,93 +1603,91 @@ export class ElectionDefinitionStore {
     if (hasDuplicateSplitDistricts(precinct)) {
       return err('duplicate-split-districts');
     }
-    return catchDuplicatePrecinctNames(() =>
-      this.client.transaction(() => {
-        this.client.run(
-          `
+    return catchDuplicatePrecinctNames(() => {
+      this.client.run(
+        `
           insert into design_precincts (id, election_id, name)
           values (?, ?, ?)
           on conflict (id) do update set name = excluded.name
         `,
-          precinct.id,
-          electionId,
-          precinct.name
-        );
-        this.client.run(
-          'delete from design_districts_precincts where precinct_id = ?',
-          precinct.id
-        );
-        this.client.run(
-          'delete from design_precinct_splits where precinct_id = ?',
-          precinct.id
-        );
-        this.client.run(
-          'delete from design_precinct_registered_voter_counts where precinct_id = ?',
-          precinct.id
-        );
+        precinct.id,
+        electionId,
+        precinct.name
+      );
+      this.client.run(
+        'delete from design_districts_precincts where precinct_id = ?',
+        precinct.id
+      );
+      this.client.run(
+        'delete from design_precinct_splits where precinct_id = ?',
+        precinct.id
+      );
+      this.client.run(
+        'delete from design_precinct_registered_voter_counts where precinct_id = ?',
+        precinct.id
+      );
 
-        if (hasSplits(precinct)) {
-          for (const split of precinct.splits) {
-            const { id, name, districtIds, ...nhOptions } = split;
+      if (hasSplits(precinct)) {
+        for (const split of precinct.splits) {
+          const { id, name, districtIds, ...nhOptions } = split;
+          this.client.run(
+            'insert into design_precinct_splits (id, precinct_id, name, nh_options) values (?, ?, ?, ?)',
+            id,
+            precinct.id,
+            name,
+            JSON.stringify(nhOptions)
+          );
+          for (const districtId of districtIds) {
             this.client.run(
-              'insert into design_precinct_splits (id, precinct_id, name, nh_options) values (?, ?, ?, ?)',
-              id,
-              precinct.id,
-              name,
-              JSON.stringify(nhOptions)
-            );
-            for (const districtId of districtIds) {
-              this.client.run(
-                'insert into design_districts_precinct_splits (district_id, precinct_split_id) values (?, ?)',
-                districtId,
-                id
-              );
-            }
-            const splitCount =
-              registeredVoterCounts !== undefined &&
-              isSplitCounts(registeredVoterCounts)
-                ? registeredVoterCounts.splits[id]
-                : undefined;
-            if (splitCount !== undefined) {
-              this.client.run(
-                'insert into design_precinct_split_registered_voter_counts (split_id, count) values (?, ?)',
-                id,
-                splitCount.total
-              );
-            }
-          }
-        } else {
-          for (const districtId of precinct.districtIds) {
-            this.client.run(
-              'insert into design_districts_precincts (district_id, precinct_id) values (?, ?)',
+              'insert into design_districts_precinct_splits (district_id, precinct_split_id) values (?, ?)',
               districtId,
-              precinct.id
+              id
             );
           }
-          if (
+          const splitCount =
             registeredVoterCounts !== undefined &&
-            isPrecinctCount(registeredVoterCounts)
-          ) {
+            isSplitCounts(registeredVoterCounts)
+              ? registeredVoterCounts.splits[id]
+              : undefined;
+          if (splitCount !== undefined) {
             this.client.run(
-              'insert into design_precinct_registered_voter_counts (precinct_id, count) values (?, ?)',
-              precinct.id,
-              registeredVoterCounts.total
+              'insert into design_precinct_split_registered_voter_counts (split_id, count) values (?, ?)',
+              id,
+              splitCount.total
             );
           }
         }
-
-        if (generatedPollingPlace) {
-          const placeResult = this.writePollingPlace(
-            electionId,
-            generatedPollingPlace
-          );
-          assert(
-            placeResult.isOk() || placeResult.err() === 'duplicate-name',
-            'Generated polling place is invalid'
+      } else {
+        for (const districtId of precinct.districtIds) {
+          this.client.run(
+            'insert into design_districts_precincts (district_id, precinct_id) values (?, ?)',
+            districtId,
+            precinct.id
           );
         }
-      })
-    );
+        if (
+          registeredVoterCounts !== undefined &&
+          isPrecinctCount(registeredVoterCounts)
+        ) {
+          this.client.run(
+            'insert into design_precinct_registered_voter_counts (precinct_id, count) values (?, ?)',
+            precinct.id,
+            registeredVoterCounts.total
+          );
+        }
+      }
+
+      if (generatedPollingPlace) {
+        const placeResult = this.writePollingPlace(
+          electionId,
+          generatedPollingPlace
+        );
+        assert(
+          placeResult.isOk() || placeResult.err() === 'duplicate-name',
+          'Generated polling place is invalid'
+        );
+      }
+    });
   }
 
   deletePrecinct(input: PrecinctDelete): void {

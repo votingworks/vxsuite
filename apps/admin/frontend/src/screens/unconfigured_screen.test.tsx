@@ -302,7 +302,7 @@ test('hides Restore from Backup when backup and restore are disabled', async () 
   ).not.toBeInTheDocument();
 });
 
-test('Create New Election button is hidden when election design is disabled', async () => {
+test('Create New Election… button is hidden when election design is disabled', async () => {
   apiMock.expectListPotentialElectionPackagesOnUsbDrive([]);
   renderInAppContext(<UnconfiguredScreen />, {
     apiMock,
@@ -310,7 +310,7 @@ test('Create New Election button is hidden when election design is disabled', as
   });
   await screen.findButton('Select Other File...');
   expect(
-    screen.queryByRole('button', { name: 'Create New Election' })
+    screen.queryByRole('button', { name: 'Create New Election…' })
   ).not.toBeInTheDocument();
 });
 
@@ -322,7 +322,7 @@ const systemAdministratorAuth: DippedSmartCardAuth.SystemAdministratorLoggedIn =
     programmableCard: { status: 'no_card' },
   };
 
-test('Create New Election button is hidden when election definition is disabled for a system administrator', async () => {
+test('Create New Election… button is hidden when election definition is disabled for a system administrator', async () => {
   apiMock.expectListPotentialElectionPackagesOnUsbDrive([]);
   renderInAppContext(<UnconfiguredScreen />, {
     apiMock,
@@ -331,11 +331,11 @@ test('Create New Election button is hidden when election definition is disabled 
   });
   await screen.findButton('Select Other File...');
   expect(
-    screen.queryByRole('button', { name: 'Create New Election' })
+    screen.queryByRole('button', { name: 'Create New Election…' })
   ).not.toBeInTheDocument();
 });
 
-test('Create New Election button is offered with election packages', async () => {
+test('Create New Election… button is offered with election packages', async () => {
   apiMock.expectListPotentialElectionPackagesOnUsbDrive([]);
   apiMock.electionDefinitionApiClient.getCurrentInProgressElection
     .expectCallWith()
@@ -347,10 +347,10 @@ test('Create New Election button is offered with election packages', async () =>
     usbDriveStatus: mockUsbDriveStatus('mounted'),
   });
 
-  await screen.findButton('Create New Election');
+  await screen.findButton('Create New Election…');
 });
 
-test('Create New Election button is offered when no USB drive is inserted', async () => {
+test('Create New Election… button is offered when no USB drive is inserted', async () => {
   apiMock.apiClient.listPotentialElectionPackagesOnUsbDrive
     .expectCallWith()
     .resolves(err({ type: 'no-entity', message: 'No USB drive found' }));
@@ -364,5 +364,5 @@ test('Create New Election button is offered when no USB drive is inserted', asyn
     usbDriveStatus: mockUsbDriveStatus('no_drive'),
   });
 
-  await screen.findButton('Create New Election');
+  await screen.findButton('Create New Election…');
 });

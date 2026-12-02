@@ -84,5 +84,5 @@ test('loads whether election definition is enabled when the flag is on', async (
     { apiMock }
   );
 
-  await screen.findButton('Create New Election');
+  await screen.findButton('Create New Election…');
 });

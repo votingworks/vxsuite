@@ -1,8 +1,11 @@
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { userEvent } from '@testing-library/user-event';
 import { createMemoryHistory } from 'history';
-import { DateWithoutTime, deferred, ok } from '@votingworks/basics';
-import type { ElectionPackageRenderingStatus } from '@votingworks/admin-backend';
+import { DateWithoutTime, deferred, err, ok } from '@votingworks/basics';
+import type {
+  ElectionImportError,
+  ElectionPackageRenderingStatus,
+} from '@votingworks/admin-backend';
 import type {
   ElectionInfo,
   StateFeaturesConfig,
@@ -12,6 +15,7 @@ import * as grout from '@votingworks/grout';
 import {
   suppressingConsoleOutput,
   mockElectionManagerUser,
+  mockKiosk,
   mockSessionExpiresAt,
   mockSystemAdministratorUser,
 } from '@votingworks/test-utils';
@@ -168,7 +172,7 @@ function expectNoElectionPackage() {
     .resolves(null);
 }
 
-test('Create New Election creates an election and opens Election Info', async () => {
+test('Create New Election… creates an election and opens Election Info', async () => {
   apiMock.expectListPotentialElectionPackagesOnUsbDrive([]);
   apiMock.electionDefinitionApiClient.getCurrentInProgressElection
     .expectCallWith()
@@ -182,7 +186,7 @@ test('Create New Election creates an election and opens Election Info', async ()
     .expectCallWith()
     .resolves(blankElectionInfo);
   expectElectionInfoQueries(blankElectionInfo);
-  await userEvent.click(await screen.findButton('Create New Election'));
+  await userEvent.click(await screen.findButton('Create New Election…'));
 
   await screen.findByRole('tab', { name: 'Election Info', selected: true });
   expect(history.location.pathname).toEqual(
@@ -758,7 +762,7 @@ test('an election definition in progress is shown on the Election screen', async
   const card = await screen.findByRole('link', { name: /General Election/ });
   within(card).getByText(/Demo County, DEMO/);
   within(card).getByText('Edit');
-  expect(screen.queryButton('Create New Election')).not.toBeInTheDocument();
+  expect(screen.queryButton('Create New Election…')).not.toBeInTheDocument();
 
   expectElectionInfoQueries(generalElectionInfo);
   await userEvent.click(card);
@@ -808,7 +812,7 @@ test('Delete Election discards the election definition', async () => {
     .resolves(null);
   await userEvent.click(within(modal).getButton('Delete'));
 
-  await screen.findButton('Create New Election');
+  await screen.findButton('Create New Election…');
   expect(history.location.pathname).toEqual(routerPaths.election);
 });
 
@@ -851,7 +855,7 @@ test('the Definition area redirects to the Election screen without an election d
   apiMock.expectListPotentialElectionPackagesOnUsbDrive([]);
   const history = renderScreen(routerPaths.electionDefinitionInfo(electionId));
 
-  await screen.findButton('Create New Election');
+  await screen.findButton('Create New Election…');
   expect(history.location.pathname).toEqual(routerPaths.election);
 });
 
@@ -933,7 +937,7 @@ test.each([
   apiMock.expectListPotentialElectionPackagesOnUsbDrive([]);
   const history = renderScreen(path);
 
-  await screen.findButton('Create New Election');
+  await screen.findButton('Create New Election…');
   expect(history.location.pathname).toEqual(routerPaths.election);
 });
 
@@ -960,7 +964,7 @@ test('there is no Definition area when election definition is disabled', async (
 
   await screen.findButton('Select Other File...');
   expect(history.location.pathname).toEqual(routerPaths.election);
-  expect(screen.queryButton('Create New Election')).not.toBeInTheDocument();
+  expect(screen.queryButton('Create New Election…')).not.toBeInTheDocument();
 });
 
 test('election manager has no Definition area when the flag is on', async () => {
@@ -1332,4 +1336,159 @@ test('the ballot layout is locked once the election is finalized', async () => {
     .resolves({ paperSize: HmpbBallotPaperSize.Letter, compact: false });
   renderScreen(routerPaths.proofBallotsBallotLayout(electionId));
   expect(await screen.findButton('Edit')).toBeDisabled();
+});
+
+test('Create Election From Existing… creates an election from a file and opens Election Info', async () => {
+  const kiosk = mockKiosk(vi.fn);
+  window.kiosk = kiosk;
+  apiMock.expectListPotentialElectionPackagesOnUsbDrive([]);
+  apiMock.electionDefinitionApiClient.getCurrentInProgressElection
+    .expectCallWith()
+    .resolves(null);
+  const history = renderScreen();
+
+  kiosk.showOpenDialog.mockResolvedValueOnce({ canceled: true, filePaths: [] });
+  await userEvent.click(
+    await screen.findButton('Create Election From Existing…')
+  );
+  expect(kiosk.showOpenDialog).toHaveBeenLastCalledWith({
+    properties: ['openFile'],
+    filters: [{ name: '', extensions: ['zip', 'json'] }],
+  });
+
+  const errors: Array<[ElectionImportError, string]> = [
+    [
+      { type: 'invalid-package', error: { type: 'invalid-zip' } },
+      'Invalid election package zip file.',
+    ],
+    [{ type: 'invalid-election-file' }, 'Invalid election definition file.'],
+    [
+      {
+        type: 'unsupported-election',
+        message: 'Combined ballot primaries are not supported in this state.',
+      },
+      'Combined ballot primaries are not supported in this state.',
+    ],
+    [
+      {
+        type: 'invalid-election',
+        message: 'The election has more than one district named "District 1".',
+      },
+      'The election has more than one district named "District 1".',
+    ],
+  ];
+  for (const [error, message] of errors) {
+    kiosk.showOpenDialog.mockResolvedValueOnce({
+      canceled: false,
+      filePaths: ['/media/usb-drive/election.json'],
+    });
+    apiMock.electionDefinitionApiClient.createInProgressElectionFromFile
+      .expectCallWith({ filePath: '/media/usb-drive/election.json' })
+      .resolves(err(error));
+    apiMock.electionDefinitionApiClient.getCurrentInProgressElection
+      .expectCallWith()
+      .resolves(null);
+    await userEvent.click(screen.getButton('Create Election From Existing…'));
+    const modal = await screen.findByRole('alertdialog');
+    within(modal).getByText('Unable to Create Election');
+    within(modal).getByText(message);
+    await userEvent.click(within(modal).getButton('Close'));
+    expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument();
+  }
+
+  kiosk.showOpenDialog.mockResolvedValueOnce({
+    canceled: false,
+    filePaths: ['/media/usb-drive/election-package.zip'],
+  });
+  apiMock.electionDefinitionApiClient.createInProgressElectionFromFile
+    .expectCallWith({ filePath: '/media/usb-drive/election-package.zip' })
+    .resolves(ok(electionId));
+  apiMock.electionDefinitionApiClient.getCurrentInProgressElection
+    .expectCallWith()
+    .resolves(generalElectionInfo);
+  expectElectionInfoQueries(generalElectionInfo);
+  await userEvent.click(screen.getButton('Create Election From Existing…'));
+  await screen.findByRole('tab', { name: 'Election Info', selected: true });
+  expect(history.location.pathname).toEqual(
+    routerPaths.electionDefinitionInfo(electionId)
+  );
+});
+
+test('Create Election From Existing… is only offered when a USB drive is inserted', async () => {
+  apiMock.apiClient.listPotentialElectionPackagesOnUsbDrive
+    .expectCallWith()
+    .resolves(err({ type: 'no-entity', message: 'No USB drive found' }));
+  apiMock.electionDefinitionApiClient.getCurrentInProgressElection
+    .expectCallWith()
+    .resolves(null);
+  renderScreen(routerPaths.election, true, mockUsbDriveStatus('no_drive'));
+  await screen.findButton('Create New Election…');
+  expect(
+    screen.queryByRole('button', { name: 'Create Election From Existing…' })
+  ).not.toBeInTheDocument();
+});
+
+test('other election actions are disabled while an election is being created from an existing one', async () => {
+  const kiosk = mockKiosk(vi.fn);
+  window.kiosk = kiosk;
+  apiMock.expectListPotentialElectionPackagesOnUsbDrive([
+    {
+      name: 'election-package.zip',
+      path: '/media/usb-drive/election-package.zip',
+      ctime: new Date('2026-11-01T00:00:00.000'),
+    },
+  ]);
+  apiMock.electionDefinitionApiClient.getCurrentInProgressElection
+    .expectCallWith()
+    .resolves(null);
+  renderScreen(routerPaths.election, true, mockUsbDriveStatus('mounted'));
+  await screen.findButton('Create Election From Existing…');
+
+  kiosk.showOpenDialog.mockResolvedValueOnce({
+    canceled: false,
+    filePaths: ['/media/usb-drive/election.json'],
+  });
+  const clone =
+    deferred<
+      Awaited<
+        ReturnType<
+          ElectionDefinitionApiClient['createInProgressElectionFromFile']
+        >
+      >
+    >();
+  apiMock.electionDefinitionApiClient.createInProgressElectionFromFile
+    .expectCallWith({ filePath: '/media/usb-drive/election.json' })
+    .returns(clone.promise);
+  await userEvent.click(screen.getButton('Create Election From Existing…'));
+  await waitFor(() =>
+    expect(screen.getButton('Create New Election…')).toBeDisabled()
+  );
+  expect(screen.getButton('Select Other File...')).toBeDisabled();
+  expect(
+    screen.getByText('election-package.zip').closest('tr')
+  ).toHaveAttribute('aria-disabled', 'true');
+
+  apiMock.electionDefinitionApiClient.getCurrentInProgressElection
+    .expectCallWith()
+    .resolves(null);
+  clone.resolve(err({ type: 'invalid-election-file' }));
+  const modal = await screen.findByRole('alertdialog');
+  await userEvent.click(within(modal).getButton('Close'));
+  expect(screen.getButton('Create New Election…')).toBeEnabled();
+});
+
+test('Create Election From Existing… is offered next to Create New Election… when the USB drive has election packages', async () => {
+  apiMock.expectListPotentialElectionPackagesOnUsbDrive([
+    {
+      name: 'election-package.zip',
+      path: '/media/usb-drive/election-package.zip',
+      ctime: new Date('2026-11-01T00:00:00.000'),
+    },
+  ]);
+  apiMock.electionDefinitionApiClient.getCurrentInProgressElection
+    .expectCallWith()
+    .resolves(null);
+  renderScreen(routerPaths.election, true, mockUsbDriveStatus('mounted'));
+  await screen.findButton('Create New Election…');
+  screen.getButton('Create Election From Existing…');
 });

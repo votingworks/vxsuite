@@ -15,15 +15,15 @@ import {
 } from '@votingworks/ui';
 import { DateTime } from 'luxon';
 import type { FileSystemEntry } from '@votingworks/fs';
-import { assertDefined, throwIllegalValue } from '@votingworks/basics';
+import { assertDefined } from '@votingworks/basics';
 import {
   BooleanEnvironmentVariableName,
   isFeatureFlagEnabled,
-  systemLimitViolationToString,
 } from '@votingworks/utils';
 import { NavigationScreen } from '../components/navigation_screen.tsx';
 import {
   configure,
+  createInProgressElectionFromFile,
   listPotentialElectionPackagesOnUsbDrive,
   rebootInRestoreMode,
   getCurrentInProgressElection,
@@ -31,8 +31,10 @@ import {
 import { AppContext } from '../contexts/app_context.ts';
 import { TIME_FORMAT } from '../config/globals.ts';
 import { CreateNewElectionButton } from '../election_definition/create_new_election_button.tsx';
+import { CloneElectionButton } from '../election_definition/clone_election_button.tsx';
 import { ElectionCardLink } from '../components/election_card.tsx';
 import { routerPaths } from '../router_paths.ts';
+import { electionPackageErrorMessage } from '../utils/election_package_error.ts';
 
 const Heading = styled(H2)`
   margin-bottom: 1rem;
@@ -74,6 +76,8 @@ function SelectElectionPackage({
   canCreateNewElection: boolean;
 }): JSX.Element {
   const configureMutation = configure.useMutation();
+  const cloneMutation = createInProgressElectionFromFile.useMutation();
+  const isBusy = configureMutation.isLoading || cloneMutation.isLoading;
   const [source, setSource] = React.useState<Source>();
 
   async function onSelectOtherFile() {
@@ -107,26 +111,7 @@ function SelectElectionPackage({
           <Card color="danger">
             <div style={{ display: 'flex', gap: '0.5rem' }}>
               <Icons.Danger color="danger" />
-              {(() => {
-                // @coverage-defer
-                switch (configureError.type) {
-                  case 'invalid-zip':
-                    return 'Invalid election package zip file.';
-                  case 'invalid-election':
-                    return 'Invalid election definition file.';
-                  case 'invalid-system-settings':
-                    return 'Invalid system settings file.';
-                  case 'invalid-metadata':
-                    return 'Invalid metadata file.';
-                  case 'system-limit-violation':
-                    return systemLimitViolationToString(
-                      configureError.violation
-                    );
-                  default: {
-                    throwIllegalValue(configureError, 'type');
-                  }
-                }
-              })()}
+              {electionPackageErrorMessage(configureError)}
             </div>
           </Card>
         )}
@@ -150,10 +135,10 @@ function SelectElectionPackage({
               {potentialElectionPackageFiles.map((file) => (
                 <ButtonRow
                   key={file.name}
-                  aria-disabled={configureMutation.isLoading}
+                  aria-disabled={isBusy}
                   onClick={() => {
                     // @coverage-defer
-                    if (configureMutation.isLoading) return;
+                    if (isBusy) return;
                     setSource({ type: 'menu', filePath: file.path });
                     configureMutation.mutate({ electionFilePath: file.path });
                   }}
@@ -181,18 +166,21 @@ function SelectElectionPackage({
           {configureMutation.isLoading && source?.type === 'file-picker' ? (
             <LoadingButton>Loading...</LoadingButton>
           ) : (
-            <Button
-              disabled={configureMutation.isLoading}
-              onPress={onSelectOtherFile}
-            >
+            <Button disabled={isBusy} onPress={onSelectOtherFile}>
               Select Other File...
             </Button>
           )}
-          <RebootInRestoreModeButton disabled={configureMutation.isLoading} />
-          {canCreateNewElection && (
-            <CreateNewElectionButton disabled={configureMutation.isLoading} />
-          )}
+          <RebootInRestoreModeButton disabled={isBusy} />
         </div>
+        {canCreateNewElection && (
+          <div style={{ display: 'flex', gap: '0.5rem' }}>
+            <CreateNewElectionButton disabled={isBusy} />
+            <CloneElectionButton
+              cloneMutation={cloneMutation}
+              disabled={configureMutation.isLoading}
+            />
+          </div>
+        )}
       </div>
     </React.Fragment>
   );
