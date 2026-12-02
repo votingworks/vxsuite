@@ -30,6 +30,7 @@ import {
   type PrecinctOrSplit,
   type CandidateVote,
   type OptionalCandidateOrderings,
+  type PrimaryElectionType,
 } from './election.ts';
 
 /**
@@ -250,19 +251,25 @@ export function getPartyIdsWithContests(
 }
 
 /**
+ * The type of primary election, or `null` for general elections.
+ */
+export function getPrimaryElectionType(
+  election: Pick<Election, 'type' | 'primaryType' | 'ballotStyles'>
+): PrimaryElectionType | null {
+  if (election.type !== 'primary') return null;
+  if (election.primaryType) return election.primaryType;
+
+  // Older elections derived primary type from the first ballot style.
+  return election.ballotStyles[0]?.partyId ? 'closed' : 'combined';
+}
+
+/**
  * A combined ballot primary is a primary election where ballot styles don't have a
  * partyId, meaning voters choose which party's contests to vote in at the
  * polls rather than being assigned a party ballot.
  */
 export function isCombinedBallotPrimary(election: Election): boolean {
-  return (
-    election.type === 'primary' &&
-    // We only need to check the first ballot style, since election validation
-    // guarantees that either all ballot styles have a partyId or none do.
-    election.ballotStyles.length > 0 &&
-    // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
-    !election.ballotStyles[0]!.partyId
-  );
+  return getPrimaryElectionType(election) === 'combined';
 }
 
 export function getContestDistrict(

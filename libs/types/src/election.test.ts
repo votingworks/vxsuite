@@ -1,6 +1,6 @@
-import { expect, test } from 'vitest';
+import { describe, expect, test } from 'vitest';
 import * as fc from 'fast-check';
-import { DateWithoutTime, find, ok } from '@votingworks/basics';
+import { assertDefined, DateWithoutTime, find, ok } from '@votingworks/basics';
 import {
   ballotPaperDimensions,
   getBallotStyle,
@@ -23,6 +23,7 @@ import {
   getAllPrecinctsAndSplits,
   getOrderedCandidates,
   getSortedCandidateVote,
+  getPrimaryElectionType,
 } from './election_utils.ts';
 import {
   election,
@@ -48,6 +49,8 @@ import {
   type PollingPlace,
   PollingPlacesSchema,
   type Party,
+  type BallotStyle,
+  type PrimaryElectionType,
 } from './election.ts';
 import { safeParse, safeParseJson, unsafeParse } from './generic.ts';
 import {
@@ -168,6 +171,70 @@ test('getPrecinctById', () => {
     getPrecinctById({ election, precinctId: election.precincts[0]!.id })
   ).toEqual(election.precincts[0]);
   expect(getPrecinctById({ election, precinctId: '' })).toBeUndefined();
+});
+
+describe('getPrimaryElectionType', () => {
+  test('null for general election', () => {
+    expect(
+      getPrimaryElectionType({
+        ballotStyles: [],
+        type: 'general',
+      })
+    ).toBeNull();
+  });
+
+  const nonPartisanBallotStyle: BallotStyle = {
+    ...assertDefined(election.ballotStyles[0]),
+    partyId: undefined,
+  };
+
+  const partisanBallotStyle: BallotStyle = {
+    ...assertDefined(election.ballotStyles[0]),
+    partyId: 'party1',
+  };
+
+  test('derives from ballot styles for older primary elections (no primaryType field)', () => {
+    expect(
+      getPrimaryElectionType({
+        type: 'primary',
+        ballotStyles: [partisanBallotStyle],
+      })
+    ).toEqual<PrimaryElectionType>('closed');
+
+    expect(
+      getPrimaryElectionType({
+        type: 'primary',
+        ballotStyles: [nonPartisanBallotStyle],
+      })
+    ).toEqual<PrimaryElectionType>('combined');
+  });
+
+  test('returns primaryType field for primary elections, when available', () => {
+    for (const [primaryType, ballotStyles] of [
+      ['closed', [nonPartisanBallotStyle]],
+      ['closed', [partisanBallotStyle]],
+      ['combined', [nonPartisanBallotStyle]],
+
+      // Not a valid election; included for completeness:
+      ['combined', [partisanBallotStyle]],
+    ] as const satisfies Array<[PrimaryElectionType, BallotStyle[]]>) {
+      expect(
+        getPrimaryElectionType({ type: 'primary', ballotStyles, primaryType })
+      ).toEqual(primaryType);
+    }
+  });
+
+  test('ignores primaryType field for general elections', () => {
+    for (const primaryType of [
+      'closed',
+      'combined',
+    ] as const satisfies PrimaryElectionType[]) {
+      const ballotStyles = [partisanBallotStyle];
+      expect(
+        getPrimaryElectionType({ type: 'general', ballotStyles, primaryType })
+      ).toBeNull();
+    }
+  });
 });
 
 test('isCombinedBallotPrimary', () => {
@@ -462,18 +529,77 @@ test('election schema', () => {
   }
 });
 
-test('election schema rejects primary with mixed partyId ballot styles', () => {
+test('primary with inferred type fails validation with mixed partyId ballot styles', () => {
   const mixedPrimary: Election = {
     ...primaryElection,
     ballotStyles: [
       primaryElection.ballotStyles[0]!,
       { ...primaryElection.ballotStyles[1]!, partyId: undefined },
     ],
+    primaryType: undefined,
   };
   const result = safeParseElection(mixedPrimary);
   expect(result.err()?.message).toContain(
     'must either all have a partyId (closed primary) or all omit partyId (combined ballot primary)'
   );
+});
+
+test('fails validation on general election with `primaryType` set', () => {
+  expect(
+    safeParseElection({ ...election, primaryType: 'closed' }).err()?.message
+  ).toContain('General elections must not have a primaryType.');
+});
+
+test('fails validation on combined primary with partisan ballot style', () => {
+  const party1 = election.parties[0]!;
+  const bs1 = election.ballotStyles[0]!;
+
+  const input: Election = {
+    ...election,
+    ballotStyles: [
+      { ...bs1, id: 'bs1', partyId: undefined },
+      { ...bs1, id: 'bs2', partyId: party1.id },
+    ],
+    primaryType: 'combined',
+    type: 'primary',
+  };
+
+  expect(safeParseElection(input).err()?.message).toContain(
+    'Partisan ballot style found in combined ballot primary.'
+  );
+});
+
+test('passes validation on combined primary with only nonpartisan ballot styles', () => {
+  const bs1 = election.ballotStyles[0]!;
+
+  const input: Election = {
+    ...election,
+    ballotStyles: [
+      { ...bs1, id: 'bs1', partyId: undefined },
+      { ...bs1, id: 'bs2', partyId: undefined },
+    ],
+    primaryType: 'combined',
+    type: 'primary',
+  };
+
+  expect(safeParseElection(input)).toEqual(ok(input));
+});
+
+test('passes validation on closed primary with mixed partisan/nonpartisan ballot styles', () => {
+  const party1 = election.parties[0]!;
+  const bs1 = election.ballotStyles[0]!;
+
+  const input: Election = {
+    ...election,
+    ballotStyles: [
+      { ...bs1, id: 'bs1', partyId: undefined },
+      { ...bs1, id: 'bs2', partyId: party1.id },
+    ],
+    primaryType: 'closed',
+    type: 'primary',
+  };
+
+  expect(safeParseElection(input)).toEqual(ok(input));
 });
 
 test('getCandidateParties', () => {
