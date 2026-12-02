@@ -675,18 +675,23 @@ test('quickConfigure configures the machine once its drive is mounted, then remo
   await apiClient.setElection({ inputPath: packagePath });
 
   // Stand in for the machine, which mounts an attached drive asynchronously.
-  // The delay outlasts the rest of the sequence, so quick configure has to wait
-  // for the mount rather than configuring as soon as it attaches the drive.
-  const mountDelay = setTimeout(() => {
+  let attachedSince: Optional<number>;
+  const mounter = setInterval(() => {
     const partition = platform
       .getSimulatedDrives()
       .find((drive) => drive.present)?.partition;
-    assert(partition);
-    void platform.mountPartition(partition.partPath);
-  }, 1_500);
+    if (!partition || partition.mountpoint) {
+      attachedSince = undefined;
+      return;
+    }
+    attachedSince ??= Date.now();
+    if (Date.now() - attachedSince >= 250) {
+      void platform.mountPartition(partition.partPath);
+    }
+  }, 10);
 
   await apiClient.quickConfigure();
-  clearTimeout(mountDelay);
+  clearInterval(mounter);
 
   expect(configure).toHaveBeenCalledTimes(1);
   expect(cardRoleAtConfigure).toEqual('election_manager');
