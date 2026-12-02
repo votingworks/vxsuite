@@ -4,6 +4,7 @@ export * from './accessible_controllers/index.ts';
 export * from './app_base.tsx';
 export * from './auth.ts';
 export * from './ballot_image.tsx';
+export * from './ballot_scan_animation.tsx';
 export * from './big_metric.tsx';
 export * from './bmd/index.ts';
 export * from './bmd_paper_ballot.tsx';
