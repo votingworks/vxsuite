@@ -15,7 +15,6 @@ import {
   PrecinctRegisteredVoterCountByPartyEntrySchema,
   type PrecinctRegisteredVoterCountByPartyEntry,
   isSplitCounts,
-  ElectionRegisteredVoterCountsByPartySchema,
   type ElectionRegisteredVoterCountsByParty,
   type District,
   type Party,
@@ -862,14 +861,9 @@ export function buildApi(ctx: AppContext) {
       shouldExportTestBallots?: boolean;
       numAuditIdBallots?: number;
     }): Promise<void> {
-      const registeredVoterCounts = await store.getRegisteredVoterCounts(
-        input.electionId
-      );
-      assert(
-        ElectionRegisteredVoterCountsByPartySchema.safeParse(
-          registeredVoterCounts
-        ).success,
-        'Party and nonpartisan registered voter counts must sum to the total'
+      validateRegisteredVoterCountBreakdowns(
+        (await store.getElection(input.electionId)).election,
+        await store.getRegisteredVoterCounts(input.electionId)
       );
       return store.createElectionPackageBackgroundTask(input);
     },
