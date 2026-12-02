@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
+import { Buffer } from 'node:buffer';
 import { userEvent } from '@testing-library/user-event';
 import { createMemoryHistory } from 'history';
 import { DateWithoutTime, deferred, err, ok } from '@votingworks/basics';
@@ -35,7 +36,12 @@ import {
   HmpbBallotPaperSize,
   LanguageCode,
 } from '@votingworks/types';
-import { screen, waitFor, within } from '../../test/react_testing_library.js';
+import {
+  fireEvent,
+  screen,
+  waitFor,
+  within,
+} from '../../test/react_testing_library.js';
 import {
   eitherNeitherElectionDefinition,
   renderInAppContext,
@@ -225,6 +231,43 @@ test('Create New Election creates an election and opens Election Info', async ()
   expectCurrentInProgressElection(updatedElectionInfo);
   await userEvent.click(screen.getButton('Save'));
   await screen.findButton('Edit');
+});
+
+test('in kiosk-browser, the seal image is picked from the USB drive', async () => {
+  const kiosk = mockKiosk(vi.fn);
+  window.kiosk = kiosk;
+  expectCurrentInProgressElection(generalElectionInfo);
+  expectElectionInfoQueries(generalElectionInfo);
+  renderScreen(
+    routerPaths.electionDefinitionInfo(electionId),
+    true,
+    mockUsbDriveStatus('mounted')
+  );
+  await userEvent.click(await screen.findButton('Edit'));
+
+  kiosk.showOpenDialog.mockResolvedValueOnce({
+    canceled: false,
+    filePaths: ['/test-mount-point/new-seal.svg'],
+  });
+  apiMock.electionDefinitionApiClient.readImageFile
+    .expectCallWith({ filePath: '/test-mount-point/new-seal.svg' })
+    .resolves(ok(Buffer.from('<svg>new seal</svg>')));
+  expect(fireEvent.click(screen.getByLabelText('Upload Seal Image'))).toEqual(
+    false
+  );
+  await waitFor(() =>
+    expect(screen.getByAltText('Upload preview')).toHaveAttribute(
+      'src',
+      `data:image/svg+xml;base64,${Buffer.from('<svg>new seal</svg>').toString(
+        'base64'
+      )}`
+    )
+  );
+  expect(kiosk.showOpenDialog).toHaveBeenLastCalledWith({
+    properties: ['openFile'],
+    defaultPath: '/test-mount-point',
+    filters: [{ name: '', extensions: ['svg', 'png', 'jpg', 'jpeg'] }],
+  });
 });
 
 test('the Districts tab edits the election districts', async () => {
@@ -1426,6 +1469,24 @@ test('Clone Election is offered next to Create New Election when the USB drive h
   renderScreen(routerPaths.election, true, mockUsbDriveStatus('mounted'));
   await screen.findButton('Create New Election');
   screen.getButton('Clone Election');
+});
+
+test('Clone Election opens the file dialog on the mounted USB drive', async () => {
+  const kiosk = mockKiosk(vi.fn);
+  window.kiosk = kiosk;
+  apiMock.expectListPotentialElectionPackagesOnUsbDrive([]);
+  apiMock.electionDefinitionApiClient.getCurrentInProgressElection
+    .expectCallWith()
+    .resolves(null);
+  renderScreen(routerPaths.election, true, mockUsbDriveStatus('mounted'));
+
+  kiosk.showOpenDialog.mockResolvedValueOnce({ canceled: true, filePaths: [] });
+  await userEvent.click(await screen.findButton('Clone Election'));
+  expect(kiosk.showOpenDialog).toHaveBeenLastCalledWith({
+    properties: ['openFile'],
+    defaultPath: '/test-mount-point',
+    filters: [{ name: '', extensions: ['zip', 'json'] }],
+  });
 });
 
 test('an election loaded from a USB drive shows only its read-only definition', async () => {

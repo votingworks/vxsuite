@@ -53,6 +53,7 @@ import { ElectionPackageRenderingRefresher } from '../election_definition/electi
 import { FinalizeScreen } from '../election_definition/finalize_screen.js';
 import { ProofBallotsScreen } from '../election_definition/proof_ballots_screen.js';
 import { reportUnexpectedError } from '../logger.js';
+import { usePickImageFileFromUsbDrive } from '../hooks/use_pick_image_file_from_usb_drive.js';
 import { CvrDataRefresher } from './cvr_data_refresher.js';
 
 export function AppRoutes(): JSX.Element | null {
@@ -68,6 +69,7 @@ export function AppRoutes(): JSX.Element | null {
   const checkPinMutation = checkPin.useMutation();
   const logOutMutation = logOut.useMutation();
   const unconfigureMutation = unconfigure.useMutation();
+  const pickImageFile = usePickImageFileFromUsbDrive();
 
   const hasCardReaderAttached = !(
     auth.status === 'logged_out' && auth.reason === 'no_card_reader'
@@ -155,6 +157,7 @@ export function AppRoutes(): JSX.Element | null {
               <ElectionDefinitionContextProvider
                 api={electionDefinitionApi}
                 reportUnexpectedError={reportUnexpectedError}
+                pickImageFile={pickImageFile}
               >
                 <Switch>
                   <Route path={routerPaths.electionDefinition}>

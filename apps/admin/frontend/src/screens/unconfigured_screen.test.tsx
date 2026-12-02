@@ -173,6 +173,7 @@ test('configures from selected file', async () => {
   await vi.waitFor(() => apiMock.assertComplete());
   expect(kiosk.showOpenDialog).toHaveBeenCalledWith({
     properties: ['openFile'],
+    defaultPath: '/test-mount-point',
     filters: [{ name: '', extensions: ['zip'] }],
   });
 });
@@ -200,6 +201,7 @@ test('allows configuring from json in development', async () => {
   await vi.waitFor(() => apiMock.assertComplete());
   expect(kiosk.showOpenDialog).toHaveBeenCalledWith({
     properties: ['openFile'],
+    defaultPath: '/test-mount-point',
     filters: [{ name: '', extensions: ['zip', 'json'] }],
   });
 });

@@ -1,3 +1,4 @@
+import type { Buffer } from 'node:buffer';
 import { createReadStream, existsSync } from 'node:fs';
 import { join, matchesGlob, normalize } from 'node:path';
 import type { DippedSmartCardAuthApi } from '@votingworks/auth';
@@ -6,10 +7,12 @@ import {
   assert,
   assertDefined,
   DateWithoutTime,
+  err,
   ok,
   type Result,
   throwIllegalValue,
 } from '@votingworks/basics';
+import { readFile } from '@votingworks/fs';
 import {
   type BallotLayoutSettings,
   type BallotLayoutSettingsUpdate,
@@ -99,6 +102,13 @@ import {
   importTranslations,
   type TranslationsImportError,
 } from './translations.js';
+
+const MAX_IMAGE_FILE_BYTES = 5 * 1_000 * 1_000;
+
+/**
+ * Why an image file picked from the USB drive could not be read.
+ */
+export type ImageFileReadError = 'file-too-large' | 'file-unreadable';
 
 /**
  * The election package of a finalized election definition, noting whether its
@@ -387,6 +397,33 @@ function createElectionDefinitionApiMethods({
         disposition: 'success',
       });
       return ok();
+    },
+
+    async readImageFile(input: {
+      filePath: string;
+    }): Promise<Result<Buffer, ImageFileReadError>> {
+      assert(
+        getNodeEnv() === 'production' && !isIntegrationTest()
+          ? matchesGlob(normalize(input.filePath), getRealUsbDriveGlobPattern())
+          : true,
+        'Can only read images from removable media in production'
+      );
+      const result = await readFile(input.filePath, {
+        maxSize: MAX_IMAGE_FILE_BYTES,
+      });
+      if (result.isOk()) {
+        return ok(result.ok());
+      }
+      const error = result.err();
+      await logger.logAsCurrentRole(LogEventId.FileReadError, {
+        message: `Error reading image file ${input.filePath}: ${error.type}`,
+        disposition: 'failure',
+      });
+      return err(
+        error.type === 'FileExceedsMaxSize'
+          ? 'file-too-large'
+          : 'file-unreadable'
+      );
     },
 
     getStateFeatures(input: ElectionInput): StateFeaturesConfig {

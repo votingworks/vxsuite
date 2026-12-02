@@ -113,6 +113,11 @@ test('can upload an ERR file and close modal', async () => {
   await userEvent.click(screen.getByText('Select File…'));
 
   await screen.findByText('Results Imported');
+  expect(kiosk.showOpenDialog).toHaveBeenCalledWith({
+    properties: ['openFile'],
+    defaultPath: '/test-mount-point',
+    filters: [{ name: '', extensions: ['json'] }],
+  });
 
   expect(closeFn).toHaveBeenCalledTimes(0);
   await userEvent.click(await screen.findByText('Close'));

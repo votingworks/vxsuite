@@ -33,6 +33,7 @@ import { CloneElectionButton } from '../election_definition/clone_election_butto
 import { ElectionCardLink } from '../components/election_card.js';
 import { routerPaths } from '../router_paths.js';
 import { electionPackageErrorMessage } from '../utils/election_package_error.js';
+import { useUsbDriveMountpoint } from '../hooks/use_usb_drive_mountpoint.js';
 
 const Heading = styled(H2)`
   margin-bottom: 1rem;
@@ -75,10 +76,12 @@ function SelectElectionPackage({
 }): JSX.Element {
   const configureMutation = configure.useMutation();
   const [source, setSource] = React.useState<Source>();
+  const usbDriveMountpoint = useUsbDriveMountpoint();
 
   async function onSelectOtherFile() {
     const dialogResult = await assertDefined(window.kiosk).showOpenDialog({
       properties: ['openFile'],
+      defaultPath: usbDriveMountpoint,
       filters: [
         {
           name: '',

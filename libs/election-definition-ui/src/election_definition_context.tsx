@@ -1,5 +1,5 @@
 import React from 'react';
-import type { Optional } from '@votingworks/basics';
+import type { Optional, Result } from '@votingworks/basics';
 import type { ElectionDefinitionReactQueryApi } from './api.js';
 
 export interface UnexpectedErrorContext {
@@ -11,9 +11,16 @@ export type ReportUnexpectedError = (
   context: UnexpectedErrorContext
 ) => void;
 
+export type PickImageFileError = 'file-too-large' | 'file-unreadable';
+
+export type PickImageFile = () => Promise<
+  Optional<Result<File, PickImageFileError>>
+>;
+
 export interface ElectionDefinitionContextInterface {
   api: ElectionDefinitionReactQueryApi;
   reportUnexpectedError?: ReportUnexpectedError;
+  pickImageFile?: PickImageFile;
 }
 
 export const ElectionDefinitionContext =
@@ -30,16 +37,19 @@ export function useElectionDefinitionApi(): ElectionDefinitionReactQueryApi {
 export interface ElectionDefinitionContextProviderProps {
   api: ElectionDefinitionReactQueryApi;
   reportUnexpectedError?: ReportUnexpectedError;
+  pickImageFile?: PickImageFile;
   children: React.ReactNode;
 }
 
 export function ElectionDefinitionContextProvider(
   props: ElectionDefinitionContextProviderProps
 ): React.ReactNode {
-  const { api, reportUnexpectedError, children } = props;
+  const { api, reportUnexpectedError, pickImageFile, children } = props;
 
   return (
-    <ElectionDefinitionContext.Provider value={{ api, reportUnexpectedError }}>
+    <ElectionDefinitionContext.Provider
+      value={{ api, reportUnexpectedError, pickImageFile }}
+    >
       {children}
     </ElectionDefinitionContext.Provider>
   );

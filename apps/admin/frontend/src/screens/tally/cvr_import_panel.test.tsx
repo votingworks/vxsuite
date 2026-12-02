@@ -275,6 +275,11 @@ test('supports manual file selection', async () => {
 
   await userEvent.click(screen.getButton(/Select CVR Export Manually/));
   await waitFor(() => api.assertComplete());
+  expect(window.kiosk?.showOpenDialog).toHaveBeenCalledWith({
+    properties: ['openFile'],
+    defaultPath: '/test-mount-point',
+    filters: [{ name: '', extensions: ['json'] }],
+  });
 });
 
 test('handles user cancellation in manual file selection', async () => {

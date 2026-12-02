@@ -1,4 +1,4 @@
-import type { ChangeEvent, FormEvent, RefObject } from 'react';
+import type { ChangeEvent, FormEvent, MouseEvent, RefObject } from 'react';
 import { styled } from './styled.js';
 import { LabelButton, type ButtonProps } from './button.js';
 
@@ -34,6 +34,7 @@ export interface FileInputButtonProps {
   multiple?: boolean;
   children: React.ReactNode;
   onChange: (event: ChangeEvent<HTMLInputElement>) => void;
+  onClick?: (event: MouseEvent<HTMLInputElement>) => void;
   innerRef?: RefObject<HTMLInputElement>;
 }
 

@@ -1,6 +1,7 @@
 import { describe, expect, test, vi, afterEach } from 'vitest';
 import { userEvent } from '@testing-library/user-event';
 import { Buffer } from 'node:buffer';
+import { err, ok } from '@votingworks/basics';
 import {
   fireEvent,
   render,
@@ -9,7 +10,11 @@ import {
 } from '../test/react_testing_library.js';
 import { createMockApiClient } from '../test/api_helpers.js';
 import { createElectionDefinitionApi } from './api.js';
-import { ElectionDefinitionContextProvider } from './election_definition_context.js';
+import {
+  ElectionDefinitionContextProvider,
+  type PickImageFile,
+  type PickImageFileError,
+} from './election_definition_context.js';
 import { ImageInput } from './image_input.js';
 import {
   normalizeImageToSvg,
@@ -438,4 +443,66 @@ test('regression test #5967: does not crash when canceling an upload', () => {
   // This is not a feature of `userEvent`: https://github.com/votingworks/vxsuite/pull/5976
   const input = screen.getByLabelText('Upload');
   fireEvent.change(input, { target: { files: null } });
+});
+
+describe('ImageInput with an app-supplied image picker', () => {
+  function renderWithImagePicker(
+    pickImageFile: PickImageFile,
+    onChange = vi.fn()
+  ): HTMLInputElement {
+    render(
+      <ElectionDefinitionContextProvider
+        api={createElectionDefinitionApi(() => createMockApiClient())}
+        pickImageFile={pickImageFile}
+      >
+        <ImageInput
+          value={undefined}
+          onChange={onChange}
+          buttonLabel="Upload"
+          removeButtonLabel="Remove"
+          normalizeParams={{ maxWidthPx: 300 }}
+        />
+      </ElectionDefinitionContextProvider>
+    );
+    return screen.getByLabelText<HTMLInputElement>('Upload');
+  }
+
+  test('uses the picked file instead of opening the native file dialog', async () => {
+    const onChange = vi.fn();
+    const pickImageFile = vi.fn<PickImageFile>().mockResolvedValue(
+      ok(
+        new File(['<svg><script>alert("unsafe")</script></svg>'], 'seal.svg', {
+          type: 'image/svg+xml',
+        })
+      )
+    );
+    const input = renderWithImagePicker(pickImageFile, onChange);
+
+    expect(fireEvent.click(input)).toEqual(false);
+    await waitFor(() => expect(onChange).toHaveBeenCalledWith('<svg></svg>'));
+    expect(pickImageFile).toHaveBeenCalledTimes(1);
+  });
+
+  test('does nothing when the picker is canceled', async () => {
+    const onChange = vi.fn();
+    const pickImageFile = vi.fn<PickImageFile>().mockResolvedValue(undefined);
+    const input = renderWithImagePicker(pickImageFile, onChange);
+
+    fireEvent.click(input);
+    await waitFor(() => expect(pickImageFile).toHaveBeenCalledTimes(1));
+    expect(onChange).not.toHaveBeenCalled();
+    expect(input.validationMessage).toEqual('');
+  });
+
+  test.each<[PickImageFileError, string]>([
+    ['file-too-large', 'Image file size must be less than 5 MB'],
+    ['file-unreadable', 'The image file could not be read.'],
+  ])('shows an error when the picker fails with %s', async (error, message) => {
+    const input = renderWithImagePicker(
+      vi.fn<PickImageFile>().mockResolvedValue(err(error))
+    );
+
+    fireEvent.click(input);
+    await waitFor(() => expect(input.validationMessage).toEqual(message));
+  });
 });

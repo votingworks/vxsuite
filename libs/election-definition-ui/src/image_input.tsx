@@ -18,9 +18,29 @@ import {
   type NormalizeParams,
   normalizeImageToSvg,
 } from './image_normalization.js';
-import { ElectionDefinitionContext } from './election_definition_context.js';
+import {
+  ElectionDefinitionContext,
+  type PickImageFile,
+  type PickImageFileError,
+} from './election_definition_context.js';
 
 const MAX_IMAGE_UPLOAD_BYTES = 5 * 1_000 * 1_000; // 5 MB
+
+const IMAGE_FILE_TOO_LARGE_MESSAGE = `Image file size must be less than ${
+  MAX_IMAGE_UPLOAD_BYTES / 1_000 / 1_000
+} MB`;
+
+function pickImageFileErrorMessage(error: PickImageFileError): string {
+  switch (error) {
+    case 'file-too-large':
+      return IMAGE_FILE_TOO_LARGE_MESSAGE;
+    case 'file-unreadable':
+      return 'The image file could not be read.';
+    default: {
+      throwIllegalValue(error);
+    }
+  }
+}
 
 const ALLOWED_IMAGE_TYPES = ['image/svg+xml', 'image/png', 'image/jpeg'];
 
@@ -100,29 +120,21 @@ export function ImageInputButton({
   ...props
 }: ImageInputButtonProps): JSX.Element {
   const inputRef = useRef<HTMLInputElement>(null);
-  const reportUnexpectedError = useContext(
-    ElectionDefinitionContext
-  )?.reportUnexpectedError;
+  const electionDefinitionContext = useContext(ElectionDefinitionContext);
+  const reportUnexpectedError =
+    electionDefinitionContext?.reportUnexpectedError;
+  const pickImageFile = electionDefinitionContext?.pickImageFile;
 
   function handleError(msg: string) {
     onError(new Error(msg));
     inputRef.current?.setCustomValidity(msg);
   }
 
-  async function handleChange(e: ChangeEvent<HTMLInputElement>) {
-    const file = e.target.files?.[0];
-    if (!file) {
-      return;
-    }
-
+  async function handleFile(file: File) {
     inputRef.current?.setCustomValidity('');
 
     if (file.size > MAX_IMAGE_UPLOAD_BYTES) {
-      return handleError(
-        `Image file size must be less than ${
-          MAX_IMAGE_UPLOAD_BYTES / 1_000 / 1_000
-        } MB`
-      );
+      return handleError(IMAGE_FILE_TOO_LARGE_MESSAGE);
     }
 
     const svgResult = await normalizeImageToSvg(file, normalizeParams);
@@ -169,11 +181,37 @@ export function ImageInputButton({
     onChange(sanitizeSvg(svgResult.ok()));
   }
 
+  async function handleChange(e: ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    if (!file) {
+      return;
+    }
+    await handleFile(file);
+  }
+
+  async function pickFile(pick: PickImageFile) {
+    const result = await pick();
+    if (!result) {
+      return;
+    }
+    if (result.isErr()) {
+      return handleError(pickImageFileErrorMessage(result.err()));
+    }
+    await handleFile(result.ok());
+  }
+
   return (
     <FileInputButton
       {...props}
       accept={ALLOWED_IMAGE_TYPES.join(',')}
       onChange={handleChange}
+      onClick={
+        pickImageFile &&
+        ((event) => {
+          event.preventDefault();
+          void pickFile(pickImageFile);
+        })
+      }
       innerRef={inputRef}
     />
   );

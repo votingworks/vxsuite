@@ -15,6 +15,7 @@ import type {
 import type { BallotStyleGroupId } from '@votingworks/types';
 import { AppContext } from '../../contexts/app_context.js';
 import { importElectionResultsReportingFile } from '../../api.js';
+import { useUsbDriveMountpoint } from '../../hooks/use_usb_drive_mountpoint.js';
 
 const Content = styled.div`
   overflow: hidden;
@@ -50,6 +51,7 @@ export function ImportElectionsResultReportingFileModal({
   const { usbDriveStatus, electionDefinition, auth } = useContext(AppContext);
   const importElectionResultReportingFileMutation =
     importElectionResultsReportingFile.useMutation();
+  const usbDriveMountpoint = useUsbDriveMountpoint();
 
   assert(electionDefinition);
   assert(isElectionManagerAuth(auth) || isSystemAdministratorAuth(auth));
@@ -67,6 +69,7 @@ export function ImportElectionsResultReportingFileModal({
   async function onSelectFile(): Promise<void> {
     const dialogResult = await assertDefined(window.kiosk).showOpenDialog({
       properties: ['openFile'],
+      defaultPath: usbDriveMountpoint,
       filters: [
         {
           name: '',

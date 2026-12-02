@@ -17,6 +17,7 @@ import type { ElectionDefinition } from '@votingworks/types';
 
 import { AppContext } from '../../contexts/app_context.js';
 import * as api from '../../api.js';
+import { useUsbDriveMountpoint } from '../../hooks/use_usb_drive_mountpoint.js';
 
 export type ImportFn = (p: { path: string }) => void;
 
@@ -185,6 +186,7 @@ export function useCvrImporter(): CvrImporter {
 
 function ManualImportButton(props: { disabled?: boolean; importFn: ImportFn }) {
   const { disabled, importFn } = props;
+  const usbDriveMountpoint = useUsbDriveMountpoint();
 
   return (
     window.kiosk && (
@@ -194,6 +196,7 @@ function ManualImportButton(props: { disabled?: boolean; importFn: ImportFn }) {
           const kiosk = assertDefined(window.kiosk);
           const dialogResult = await kiosk.showOpenDialog({
             properties: ['openFile'],
+            defaultPath: usbDriveMountpoint,
             filters: [{ name: '', extensions: ['json'] }],
           });
 
