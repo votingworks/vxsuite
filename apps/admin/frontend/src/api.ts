@@ -1456,3 +1456,10 @@ export const createInProgressElectionFromFile = {
     });
   },
 } as const;
+
+export const saveTranslationsFile = {
+  useMutation() {
+    const apiClient = useElectionDefinitionApiClient();
+    return useMutation(apiClient.saveTranslationsFile);
+  },
+} as const;

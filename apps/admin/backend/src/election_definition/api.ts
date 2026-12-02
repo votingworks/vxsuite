@@ -904,14 +904,19 @@ function createElectionDefinitionApiMethods({
     },
 
     async saveTranslationsFile(
-      input: ElectionInput & { languageCode: NonEnglishLanguageCode }
+      input: ElectionInput & {
+        languageCode: NonEnglishLanguageCode;
+        filename: string;
+      }
     ): Promise<ExportDataResult> {
       loadInProgressElectionInfo(input);
+      const filename = sanitizeFilenameForUsbDrive(input.filename);
       const result = await exportTranslations(
         store.electionDefinition,
         input.electionId,
         usbDrive,
-        input.languageCode
+        input.languageCode,
+        filename
       );
       await logger.logAsCurrentRole(
         LogEventId.TranslationsFileSaved,
@@ -919,10 +924,12 @@ function createElectionDefinitionApiMethods({
           ? {
               message: `Saved ${input.languageCode} translations file for election definition ${input.electionId}.`,
               disposition: 'success',
+              path: filename,
             }
           : {
               message: `Error saving ${input.languageCode} translations file for election definition ${input.electionId}: ${result.err().type}`,
               disposition: 'failure',
+              path: filename,
             }
       );
       return result;

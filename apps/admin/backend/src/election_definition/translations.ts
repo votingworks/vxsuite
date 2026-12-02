@@ -17,7 +17,6 @@ import {
 import { readFile, type ReadFileError } from '@votingworks/fs';
 import { CsvError, parse as parseCsv } from 'csv-parse/sync';
 import { stringify as stringifyCsv } from 'csv-stringify/sync';
-import { generateFileTimeSuffix } from '@votingworks/utils';
 import {
   type ElectionString,
   extractElectionStrings,
@@ -309,7 +308,8 @@ export async function exportTranslations(
   store: ElectionDefinitionStore,
   electionId: ElectionId,
   usbDrive: UsbDrive,
-  languageCode: NonEnglishLanguageCode
+  languageCode: NonEnglishLanguageCode,
+  filename: string
 ): Promise<ExportDataResult> {
   const election = assertDefined(store.getElection(electionId));
   assert(
@@ -331,6 +331,5 @@ export async function exportTranslations(
     bom: true,
   });
   const exporter = buildExporter(usbDrive);
-  const fileName = `translations-${languageCode}-${election.id}-${generateFileTimeSuffix()}.csv`;
-  return exporter.exportDataToUsbDrive('', fileName, csvContents);
+  return exporter.exportDataToUsbDrive('', filename, csvContents);
 }

@@ -7,7 +7,7 @@ import {
 } from '@votingworks/basics';
 import { DateTime } from 'luxon';
 
-const SECTION_SEPARATOR = '__';
+export const SECTION_SEPARATOR = '__';
 const SUBSECTION_SEPARATOR = '_';
 const WORD_SEPARATOR = '-';
 const TIME_FORMAT_STRING = `yyyy${WORD_SEPARATOR}MM${WORD_SEPARATOR}dd${SUBSECTION_SEPARATOR}HH${WORD_SEPARATOR}mm${WORD_SEPARATOR}ss`;

@@ -1,4 +1,5 @@
 import { readFileSync } from 'node:fs';
+import { basename } from 'node:path';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { assertDefined, ok } from '@votingworks/basics';
 import { makeTemporaryFile } from '@votingworks/fixtures';
@@ -89,16 +90,16 @@ test('saves and loads a translations file', async () => {
   const saveResult = await electionDefinitionApiClient.saveTranslationsFile({
     electionId,
     languageCode: SPANISH,
+    filename: 'translations.csv',
   });
   const [savedPath] = saveResult.unsafeUnwrap();
-  expect(savedPath).toMatch(
-    new RegExp(`/translations-es-US-${electionId}-.+\\.csv$`)
-  );
+  expect(basename(assertDefined(savedPath))).toEqual('translations.csv');
   expect(logger.logAsCurrentRole).toHaveBeenCalledWith(
     LogEventId.TranslationsFileSaved,
     {
       message: `Saved es-US translations file for election definition ${electionId}.`,
       disposition: 'success',
+      path: 'translations.csv',
     }
   );
   const rows = readCsv(assertDefined(savedPath));
@@ -140,6 +141,7 @@ test('saves and loads a translations file', async () => {
     await electionDefinitionApiClient.saveTranslationsFile({
       electionId,
       languageCode: SPANISH,
+      filename: 'translations.csv',
     })
   ).unsafeUnwrap();
   expect(readCsv(assertDefined(resavedPath))[2]).toEqual({
@@ -158,6 +160,7 @@ test('returns and logs save and load errors', async () => {
   const saveResult = await electionDefinitionApiClient.saveTranslationsFile({
     electionId,
     languageCode: SPANISH,
+    filename: 'translations.csv',
   });
   expect(saveResult.err()?.type).toEqual('missing-usb-drive');
   expect(logger.logAsCurrentRole).toHaveBeenCalledWith(
@@ -165,6 +168,7 @@ test('returns and logs save and load errors', async () => {
     {
       message: `Error saving es-US translations file for election definition ${electionId}: missing-usb-drive`,
       disposition: 'failure',
+      path: 'translations.csv',
     }
   );
 
@@ -180,5 +184,26 @@ test('returns and logs save and load errors', async () => {
       message: `Error loading es-US translations file for election definition ${electionId}: OpenFileError`,
       disposition: 'failure',
     }
+  );
+});
+
+test('translations file names are safe to save to a USB drive', async () => {
+  const { apiClient, electionDefinitionApiClient, auth, logger, usbPlatform } =
+    buildTestEnvironment();
+  mockSystemAdministratorAuth(auth);
+  const electionId = await setupElection(electionDefinitionApiClient);
+  await attachUsbDrive(apiClient, usbPlatform);
+
+  const [savedPath] = (
+    await electionDefinitionApiClient.saveTranslationsFile({
+      electionId,
+      languageCode: SPANISH,
+      filename: 'translations/es:US?.csv',
+    })
+  ).unsafeUnwrap();
+  expect(basename(assertDefined(savedPath))).toEqual('translations_es_US_.csv');
+  expect(logger.logAsCurrentRole).toHaveBeenLastCalledWith(
+    LogEventId.TranslationsFileSaved,
+    expect.objectContaining({ path: 'translations_es_US_.csv' })
   );
 });

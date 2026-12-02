@@ -1,7 +1,7 @@
-import { afterEach, beforeEach, expect, test } from 'vitest';
+import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { userEvent } from '@testing-library/user-event';
 import { createMemoryHistory } from 'history';
-import { DateWithoutTime } from '@votingworks/basics';
+import { DateWithoutTime, ok } from '@votingworks/basics';
 import type { ElectionInfo } from '@votingworks/election-definition-backend';
 import {
   hasTextAcrossElements,
@@ -9,6 +9,8 @@ import {
   mockSystemAdministratorUser,
 } from '@votingworks/test-utils';
 import { type DippedSmartCardAuth, LanguageCode } from '@votingworks/types';
+import { mockUsbDriveStatus } from '@votingworks/ui';
+import type { UsbDriveStatus } from '@votingworks/usb-drive';
 import { screen } from '../../test/react_testing_library.tsx';
 import { renderInAppContext } from '../../test/render_in_app_context.tsx';
 import {
@@ -48,7 +50,10 @@ afterEach(() => {
   apiMock.assertComplete();
 });
 
-function renderScreen(languageCodes: LanguageCode[]) {
+function renderScreen(
+  languageCodes: LanguageCode[],
+  usbDriveStatus?: UsbDriveStatus
+) {
   apiMock.electionDefinitionApiClient.getCurrentInProgressElection
     .expectCallWith()
     .resolves({ ...electionInfo, languageCodes });
@@ -62,6 +67,7 @@ function renderScreen(languageCodes: LanguageCode[]) {
       initialEntries: ['/translations/election-1'],
     }),
     electionDefinition: null,
+    usbDriveStatus,
   });
 }
 
@@ -100,4 +106,45 @@ test('points to Election Info for an election with only English', async () => {
     'href',
     '/election-definition/election-1/info'
   );
+});
+
+test('saves a translations file for the selected language to a USB drive', async () => {
+  vi.useFakeTimers({
+    shouldAdvanceTime: true,
+    now: new Date('2026-11-05T12:30:15'),
+  });
+  renderScreen(
+    [
+      LanguageCode.ENGLISH,
+      LanguageCode.SPANISH,
+      LanguageCode.CHINESE_SIMPLIFIED,
+    ],
+    mockUsbDriveStatus('mounted')
+  );
+
+  await userEvent.click(await screen.findByLabelText('Language'));
+  await userEvent.click(screen.getByRole('option', { name: 'Spanish (US)' }));
+
+  await userEvent.click(screen.getButton('Save Translations'));
+  const filename = 'translations-es-US__2026-11-05_12-30-15.csv';
+  await screen.findByText(
+    hasTextAcrossElements(
+      `Save the translations file as ${filename} on the inserted USB drive?`
+    )
+  );
+
+  apiMock.electionDefinitionApiClient.saveTranslationsFile
+    .expectCallWith({
+      electionId,
+      languageCode: LanguageCode.SPANISH,
+      filename,
+    })
+    .resolves(ok([filename]));
+  await userEvent.click(screen.getButton('Save'));
+  await screen.findByText(
+    'Translations file successfully saved to the inserted USB drive.'
+  );
+
+  await userEvent.click(screen.getButton('Close'));
+  expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument();
 });
