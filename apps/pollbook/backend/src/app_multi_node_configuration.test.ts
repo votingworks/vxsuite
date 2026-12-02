@@ -398,13 +398,17 @@ test('one pollbook can be configured from another pollbook automatically as an e
       ).toEqual(err('already-configured'));
 
       pollbookContext2!.mockUsbDrive.usbDrive.eject.expectCallWith().resolves();
-      void pollbookContext2!.localApiClient.unconfigure();
+      vi.mocked(pollbookContext2!.auth.logOut).mockImplementation(() =>
+        mockLoggedOut(pollbookContext2!.auth)
+      );
+      const unconfigurePromise = pollbookContext2!.localApiClient.unconfigure();
       await extendedWaitFor(async () => {
         expect(
           (await pollbookContext2!.localApiClient.getElection()).err()
         ).toEqual('recently-unconfigured');
       });
       vi.advanceTimersByTime(UNCONFIGURE_LOCKOUT_TIMEOUT);
+      await unconfigurePromise;
       expect(
         (await pollbookContext2!.localApiClient.getElection()).err()
       ).toEqual('unconfigured');
