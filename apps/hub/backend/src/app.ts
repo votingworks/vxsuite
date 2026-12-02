@@ -13,8 +13,6 @@ import {
   getAllBallotLanguages,
   type Precinct,
   PrecinctRegisteredVoterCountByPartyEntrySchema,
-  type PrecinctRegisteredVoterCountByPartyEntry,
-  isSplitCounts,
   type ElectionRegisteredVoterCountsByParty,
   type District,
   type Party,
@@ -90,6 +88,7 @@ import {
   type DuplicatePrecinctError,
   type ElectionDefinitionMethods,
   getStateFeaturesConfig,
+  hasOnlyElectionParties,
   type PartiesUpdate,
   type PollingPlaceDelete,
   type PollingPlaceSet,
@@ -214,19 +213,6 @@ async function isQaEnabledForElection(
     QaConfig.fromEnv()?.isQaEnabledForOrganization(
       jurisdiction.organization.id
     ) ?? /* @coverage-defer */ false
-  );
-}
-
-function hasOnlyElectionParties(
-  registeredVoterCounts: PrecinctRegisteredVoterCountByPartyEntry,
-  parties: readonly Party[]
-): boolean {
-  const partyIds = new Set(parties.map((party) => party.id));
-  const counts = isSplitCounts(registeredVoterCounts)
-    ? Object.values(registeredVoterCounts.splits)
-    : [registeredVoterCounts];
-  return counts.every((count) =>
-    Object.keys(count.byParty ?? {}).every((partyId) => partyIds.has(partyId))
   );
 }
 
