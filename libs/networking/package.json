@@ -40,11 +40,11 @@
   "devDependencies": {
     "@types/debug": "4.1.12",
     "@types/node": "24.19.2",
-    "@vitest/coverage-istanbul": "5.0.2",
+    "@vitest/coverage-istanbul": "5.0.5",
     "@votingworks/coverage-check": "workspace:*",
     "eslint-plugin-vx": "workspace:*",
     "sort-package-json": "^1.50.0",
-    "vitest": "5.0.2"
+    "vitest": "5.0.5"
   },
   "packageManager": "pnpm@12.16.1"
 }

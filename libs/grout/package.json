@@ -34,12 +34,12 @@
     "@types/debug": "4.1.12",
     "@types/express": "4.17.14",
     "@types/luxon": "^3.0.0",
-    "@vitest/coverage-istanbul": "5.0.2",
+    "@vitest/coverage-istanbul": "5.0.5",
     "@votingworks/coverage-check": "workspace:*",
     "eslint-plugin-vx": "workspace:*",
-    "express": "4.22.0",
+    "express": "4.22.3",
     "sort-package-json": "^1.50.0",
-    "vitest": "5.0.2"
+    "vitest": "5.0.5"
   },
   "packageManager": "pnpm@12.16.1"
 }

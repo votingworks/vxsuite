@@ -52,7 +52,7 @@
     "@votingworks/usb-drive": "workspace:*",
     "@votingworks/utils": "workspace:*",
     "debug": "4.3.4",
-    "express": "4.22.0",
+    "express": "4.22.3",
     "luxon": "^3.0.0",
     "tmp": "^0.2.6",
     "xstate": "^4.33.0"
@@ -64,7 +64,7 @@
     "@types/luxon": "^3.0.0",
     "@types/node": "24.19.2",
     "@types/tmp": "0.2.4",
-    "@vitest/coverage-istanbul": "5.0.2",
+    "@vitest/coverage-istanbul": "5.0.5",
     "@votingworks/bmd-ballot-fixtures": "workspace:*",
     "@votingworks/coverage-check": "workspace:*",
     "@votingworks/fixtures": "workspace:*",
@@ -72,7 +72,7 @@
     "eslint-plugin-vx": "workspace:*",
     "jest-image-snapshot": "^6.4.0",
     "sort-package-json": "^1.50.0",
-    "vitest": "5.0.2"
+    "vitest": "5.0.5"
   },
   "packageManager": "pnpm@12.16.1"
 }

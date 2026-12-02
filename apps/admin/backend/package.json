@@ -53,7 +53,7 @@
     "csv-parse": "^7.0.2",
     "csv-stringify": "^6.4.0",
     "debug": "4.3.4",
-    "express": "4.22.0",
+    "express": "4.22.3",
     "lodash.memoize": "^4.1.2",
     "lru_map": "^0.4.1",
     "luxon": "^3.0.0",
@@ -74,7 +74,7 @@
     "@types/react": "18.3.3",
     "@types/yargs": "17.0.22",
     "@types/zip-stream": "workspace:*",
-    "@vitest/coverage-istanbul": "5.0.2",
+    "@vitest/coverage-istanbul": "5.0.5",
     "@votingworks/coverage-check": "workspace:*",
     "@votingworks/fixtures": "workspace:*",
     "@votingworks/grout-test-utils": "workspace:*",
@@ -82,7 +82,7 @@
     "eslint-plugin-vx": "workspace:*",
     "jest-image-snapshot": "^6.4.0",
     "sort-package-json": "^1.50.0",
-    "vitest": "5.0.2"
+    "vitest": "5.0.5"
   },
   "packageManager": "pnpm@12.16.1"
 }

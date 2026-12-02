@@ -41,10 +41,10 @@
     "@types/debug": "4.1.12",
     "@types/node": "24.19.2",
     "@types/w3c-web-usb": "1.0.8",
-    "@vitest/coverage-istanbul": "5.0.2",
+    "@vitest/coverage-istanbul": "5.0.5",
     "@votingworks/coverage-check": "workspace:*",
     "eslint-plugin-vx": "workspace:*",
-    "vitest": "5.0.2"
+    "vitest": "5.0.5"
   },
   "packageManager": "pnpm@12.16.1"
 }
