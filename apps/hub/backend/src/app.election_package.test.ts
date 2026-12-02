@@ -49,7 +49,6 @@ import {
   BallotCandidateOrderingsSchema,
   unsafeParseJson,
   type GetCandidateOrderingsFn,
-  type Party,
   type RegisteredVoterCount,
 } from '@votingworks/types';
 import {
@@ -1180,38 +1179,34 @@ test('export - registered voter counts broken out by party', async () => {
         format: 'vxf',
         electionFileContents: Buffer.from(
           JSON.stringify(
-            electionFamousNames2021Fixtures.readElectionDefinition().election
+            electionTwoPartyPrimaryFixtures.readElectionDefinition().election
           )
         ),
       },
     })
   ).unsafeUnwrap();
 
-  const party: Party = {
-    id: 'party-export-test',
-    name: 'Export Test',
-    fullName: 'Export Test Party',
-    abbrev: 'E',
-  };
-  (
-    await apiClient.updateParties({ electionId, newParties: [party] })
-  ).unsafeUnwrap();
+  const [party0, party1] = await apiClient.listParties({ electionId });
   const precinct = find(
     await apiClient.listPrecincts({ electionId }),
     (p) => !hasSplits(p)
   );
+  async function setRegisteredVoterCount(count: RegisteredVoterCount) {
+    (
+      await apiClient.updatePrecinct({
+        electionId,
+        updatedPrecinct: precinct,
+        registeredVoterCounts: count,
+      })
+    ).unsafeUnwrap();
+  }
+
   const breakdown: RegisteredVoterCount = {
     total: 10,
-    byParty: { [party.id]: 4 },
+    byParty: { [party0!.id]: 3, [party1!.id]: 1 },
     nonpartisan: 6,
   };
-  (
-    await apiClient.updatePrecinct({
-      electionId,
-      updatedPrecinct: precinct,
-      registeredVoterCounts: breakdown,
-    })
-  ).unsafeUnwrap();
+  await setRegisteredVoterCount(breakdown);
 
   const exportMeta = await exportElectionPackage({
     fileStorageClient,
@@ -1240,17 +1235,17 @@ test('export - registered voter counts broken out by party', async () => {
     [precinct.id]: breakdown,
   });
 
-  // Deleting a party leaves a breakdown that no longer sums to the total
-  (
-    await apiClient.updateParties({ electionId, deletedPartyIds: [party.id] })
-  ).unsafeUnwrap();
+  await setRegisteredVoterCount({
+    total: 3,
+    byParty: { [party0!.id]: 3 },
+  });
   await expect(
     apiClient.exportElectionPackage({
       electionId,
       electionSerializationFormat: 'vxf',
     })
   ).rejects.toThrow(
-    'Party and nonpartisan registered voter counts must sum to the total'
+    'Registered voter counts by party must include every party with a ballot style in each precinct and split, and only parties with a ballot style in the election'
   );
 });
 
