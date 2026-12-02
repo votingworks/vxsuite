@@ -1146,6 +1146,15 @@ export const ElectionSchema = z
     const hasBallotStyleWithoutPartyId =
       numPartisanBallotStyles < election.ballotStyles.length;
 
+    if (election.type === 'general' && hasBallotStyleWithPartyId) {
+      ctx.issues.push({
+        code: 'custom',
+        path: ['ballotStyles'],
+        message: 'Partisan ballot style found in general election.',
+        input: election,
+      });
+    }
+
     if (election.primaryType === 'combined' && hasBallotStyleWithPartyId) {
       ctx.issues.push({
         code: 'custom',
