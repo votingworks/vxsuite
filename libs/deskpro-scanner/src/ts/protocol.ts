@@ -179,6 +179,7 @@ const ErrorCodeSchema = z.enum([
   'notConnected',
   'alreadyConnected',
   'scannerInUse',
+  'scannerErrorActive',
   'driver',
   'badRequest',
   'other',

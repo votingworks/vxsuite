@@ -420,6 +420,10 @@ fn error_response(error: &driver::Error) -> ResponseBody {
             code: driver::ErrorCode(ffi::ERR_SCANNER_CONNECTED),
             ..
         } => ErrorCode::ScannerInUse,
+        driver::Error::Api {
+            code: driver::ErrorCode(ffi::ERR_SCANNER_ERRORACTIVE),
+            ..
+        } => ErrorCode::ScannerErrorActive,
         driver::Error::InteriorNul(_) => ErrorCode::BadRequest,
         driver::Error::Api { .. } => ErrorCode::Driver,
     };
@@ -526,7 +530,7 @@ mod tests {
     }
 
     #[test]
-    fn a_connection_held_by_another_client_means_the_scanner_is_in_use() {
+    fn connect_refusals_get_their_own_codes() {
         let api_error = |code| driver::Error::Api {
             function: "ScannerConnect",
             code: driver::ErrorCode(code),
@@ -538,6 +542,10 @@ mod tests {
         assert_eq!(
             code(error_response(&api_error(ffi::ERR_SCANNER_CONNECTED))),
             ErrorCode::ScannerInUse
+        );
+        assert_eq!(
+            code(error_response(&api_error(ffi::ERR_SCANNER_ERRORACTIVE))),
+            ErrorCode::ScannerErrorActive
         );
         assert_eq!(
             code(error_response(&api_error(ffi::ERR_SCANNER_NOTREADY))),
