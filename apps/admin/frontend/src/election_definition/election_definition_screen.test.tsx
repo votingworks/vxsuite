@@ -172,6 +172,12 @@ function expectNoElectionPackage() {
     .resolves(null);
 }
 
+function expectStateFeatures(features: StateFeaturesConfig = {}) {
+  apiMock.electionDefinitionApiClient.getStateFeatures
+    .expectCallWith({ electionId })
+    .resolves(features);
+}
+
 test('Create New Election… creates an election and opens Election Info', async () => {
   apiMock.expectListPotentialElectionPackagesOnUsbDrive([]);
   apiMock.electionDefinitionApiClient.getCurrentInProgressElection
@@ -651,6 +657,7 @@ test('View Ballot opens a ballot proof to save, print and close back to Ballot S
     languages: [LanguageCode.ENGLISH],
   };
   expectCurrentInProgressElection(generalElectionInfo);
+  expectStateFeatures();
   apiMock.electionDefinitionApiClient.getElectionInfo
     .expectCallWith({ electionId })
     .resolves(generalElectionInfo);
@@ -741,6 +748,7 @@ test('View Ballot opens a ballot proof to save, print and close back to Ballot S
   expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument();
 
   expectNoElectionPackage();
+  expectStateFeatures();
   await userEvent.click(screen.getButton('Close'));
   await screen.findByRole('tab', { name: 'Ballot Styles', selected: true });
   expect(history.location.pathname).toEqual(
@@ -900,6 +908,45 @@ test('a definition URL for an old election opens the Election screen', async () 
   expect(history.location.pathname).toEqual(routerPaths.election);
 });
 
+test('the Translations nav item opens the Translations screen for the current election', async () => {
+  expectCurrentInProgressElection(generalElectionInfo);
+  expectElectionInfoQueries(generalElectionInfo, {
+    BALLOT_LANGUAGE_CONFIG: true,
+  });
+  const history = renderScreen(routerPaths.electionDefinitionInfo(electionId));
+  await screen.findButton('Edit');
+
+  await userEvent.click(
+    within(screen.getByRole('navigation')).getButton('Translations')
+  );
+  await screen.findByRole('heading', { name: 'Translations' });
+  expect(history.location.pathname).toEqual(
+    routerPaths.translationsForElection(electionId)
+  );
+  expect(getNavItems()).toEqual([
+    'Back',
+    'Definition',
+    'Translations',
+    'Proof Ballots',
+    'Finalize',
+  ]);
+  expect(getActiveNavItems()).toEqual(['Translations']);
+});
+
+test('a Translations URL for an old election opens the Election screen', async () => {
+  expectCurrentInProgressElection(generalElectionInfo);
+  apiMock.expectListPotentialElectionPackagesOnUsbDrive([]);
+  apiMock.electionDefinitionApiClient.getElectionPackageRenderingStatus
+    .expectOptionalRepeatedCallsWith({ electionId })
+    .resolves(null);
+  const history = renderScreen(
+    routerPaths.translationsForElection('old-election')
+  );
+
+  await screen.findByRole('link', { name: /General Election/ });
+  expect(history.location.pathname).toEqual(routerPaths.election);
+});
+
 test('the Proof Ballots nav item opens ballot proofing for the current election', async () => {
   expectCurrentInProgressElection(generalElectionInfo);
   expectElectionInfoQueries(generalElectionInfo);
@@ -928,6 +975,7 @@ test('the Proof Ballots nav item opens ballot proofing for the current election'
 
 test.each([
   routerPaths.electionDefinition,
+  routerPaths.translations,
   routerPaths.proofBallots,
   routerPaths.finalize,
 ])('%s without an election id opens the Election screen', async (path) => {
@@ -1149,6 +1197,7 @@ test('a failed build shows its error and the election can be finalized again', a
 
 test('a build without progress totals shows an empty progress bar', async () => {
   expectCurrentInProgressElection(generalElectionInfo);
+  expectStateFeatures();
   expectElectionPackage({
     status: 'running',
     progress: { label: 'Laying out ballots', progress: 0, total: 0 },
@@ -1159,6 +1208,7 @@ test('a build without progress totals shows an empty progress bar', async () => 
 
 test('a finalized election without test ballots offers only official ballots', async () => {
   expectCurrentInProgressElection(generalElectionInfo);
+  expectStateFeatures();
   expectElectionPackage({
     ...builtElectionPackage,
     testBallotsPath: undefined,
@@ -1170,6 +1220,7 @@ test('a finalized election without test ballots offers only official ballots', a
 
 test('a finalized election whose ballot files are missing explains why they cannot be saved', async () => {
   expectCurrentInProgressElection(generalElectionInfo);
+  expectStateFeatures();
   expectElectionPackage({
     ...builtElectionPackage,
     ballotFilesAvailable: false,

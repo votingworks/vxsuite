@@ -51,6 +51,7 @@ import { WriteInCandidatesScreen } from '../screens/write_in_candidates_screen.t
 import { ElectionDefinitionScreen } from '../election_definition/election_definition_screen.tsx';
 import { ElectionPackageRenderingRefresher } from '../election_definition/election_package_rendering_refresher.tsx';
 import { FinalizeScreen } from '../election_definition/finalize_screen.tsx';
+import { TranslationsScreen } from '../election_definition/translations_screen.tsx';
 import { ProofBallotsScreen } from '../election_definition/proof_ballots_screen.tsx';
 import { reportUnexpectedError } from '../logger.ts';
 import { CvrDataRefresher } from './cvr_data_refresher.tsx';
@@ -148,6 +149,7 @@ export function AppRoutes(): JSX.Element | null {
             <Route
               path={[
                 routerPaths.electionDefinition,
+                routerPaths.translations,
                 routerPaths.proofBallots,
                 routerPaths.finalize,
               ]}
@@ -159,6 +161,9 @@ export function AppRoutes(): JSX.Element | null {
                 <Switch>
                   <Route path={routerPaths.electionDefinition}>
                     <ElectionDefinitionScreen />
+                  </Route>
+                  <Route path={routerPaths.translations}>
+                    <TranslationsScreen />
                   </Route>
                   <Route path={routerPaths.proofBallots}>
                     <ProofBallotsScreen />

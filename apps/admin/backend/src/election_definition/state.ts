@@ -35,7 +35,6 @@ export function getMachineState(): MachineState | undefined {
     features: {
       ...getStateFeaturesConfig({ stateCode }),
       AUDIO_ENABLED: false,
-      BALLOT_LANGUAGE_CONFIG: false,
     },
   };
 }

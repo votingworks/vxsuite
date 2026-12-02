@@ -133,7 +133,6 @@ describe('election definition methods', () => {
       expectedStateFeatures: {
         ...stateFeatureConfigs.DEMO,
         AUDIO_ENABLED: false,
-        BALLOT_LANGUAGE_CONFIG: false,
       },
     };
   });
@@ -204,7 +203,6 @@ test('create, edit and discard an election definition', async () => {
   ).toEqual({
     ...stateFeatureConfigs.DEMO,
     AUDIO_ENABLED: false,
-    BALLOT_LANGUAGE_CONFIG: false,
   });
 
   const electionInfoUpdate: ElectionInfoUpdate = {

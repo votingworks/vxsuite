@@ -15,14 +15,13 @@ import {
   PrecinctsEditor,
 } from '@votingworks/election-definition-ui';
 import type { ElectionId } from '@votingworks/types';
-import { NavScreenLite } from '../components/navigation_screen.tsx';
 import { routerPaths } from '../router_paths.ts';
 import {
   electionDefinitionApi,
   getCurrentInProgressElection,
   getElectionPackageRenderingStatus,
 } from '../api.ts';
-import { getNavItems } from './nav_items.ts';
+import { ElectionDefinitionNavigationScreen } from './election_definition_navigation_screen.tsx';
 
 const Container = styled.div`
   display: grid;
@@ -82,10 +81,7 @@ function DefinitionTabs({
   const canEditPollingPlaces = !!getStateFeaturesQuery.data.EDIT_POLLING_PLACES;
 
   return (
-    <NavScreenLite
-      navItems={getNavItems(electionId)}
-      backRouterPath={routerPaths.election}
-    >
+    <ElectionDefinitionNavigationScreen electionId={electionId}>
       <Container>
         <TabBar
           tabs={[
@@ -133,7 +129,7 @@ function DefinitionTabs({
           <Redirect to={infoPath} />
         </Switch>
       </Container>
-    </NavScreenLite>
+    </ElectionDefinitionNavigationScreen>
   );
 }
 

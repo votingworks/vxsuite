@@ -38,7 +38,6 @@ test('getMachineState', () => {
     features: {
       ...stateFeatureConfigs.DEMO,
       AUDIO_ENABLED: false,
-      BALLOT_LANGUAGE_CONFIG: false,
     },
   });
 
