@@ -1,5 +1,5 @@
 import type React from 'react';
-import { Table as UiTable, styled } from '@votingworks/ui';
+import { styled } from '@votingworks/ui';
 
 export const Row = styled.div`
   display: flex;
@@ -55,18 +55,6 @@ export const FormActionsRow = styled(Row)`
   button {
     min-width: 8rem;
   }
-`;
-
-export const Table = styled(UiTable)`
-  td:last-child {
-    text-align: right;
-    padding-right: 0;
-  }
-`;
-
-export const TableActionsRow = styled(Row)`
-  margin-bottom: 1rem;
-  gap: 0.5rem;
 `;
 
 export const NestedTr = styled.tr`

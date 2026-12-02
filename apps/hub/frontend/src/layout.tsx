@@ -1,4 +1,4 @@
-import { Table as UiTable, styled } from '@votingworks/ui';
+import { styled } from '@votingworks/ui';
 import { Row } from '@votingworks/election-definition-ui';
 
 export const Form = styled.form`
@@ -20,13 +20,6 @@ export const FormActionsRow = styled(Row)`
 
   button {
     min-width: 8rem;
-  }
-`;
-
-export const Table = styled(UiTable)`
-  td:last-child {
-    text-align: right;
-    padding-right: 0;
   }
 `;
 
