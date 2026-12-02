@@ -22,6 +22,7 @@ export * from './perf.ts';
 export * from './polls.ts';
 export * from './precinct_selection.ts';
 export * from './random.ts';
+export * from './registered_voter_counts.ts';
 export * from './structural_sharing.ts';
 export * from './sqlite.ts';
 export * from './system_limits.ts';
