@@ -59,6 +59,8 @@ const decoder = new Decoder({ useRecords: false, mapsAsObjects: true });
 const U8 = z.int().min(0).max(0xff);
 const U32 = z.int().min(0).max(0xffff_ffff);
 const I32 = z.int().min(-0x8000_0000).max(0x7fff_ffff);
+/** `SetCounter` takes a `uint32_t`, but the scanner asserts (error 808) on `0xffff_ffff`. */
+const COUNTER_VALUE = z.int().min(0).max(0x7fff_ffff);
 /**
  * `int64_t`; the driver's values (sequence ids, counters) fit in a safe integer. `cbor-x` decodes
  * 8-byte integers as `bigint`.
@@ -84,14 +86,6 @@ function decodeAs<T>(schema: z.ZodType<T>, payload: Buffer): T {
     throw new ProtocolError(z.prettifyError(result.error));
   }
   return result.data;
-}
-
-/**
- * `cbor-x` writes integers wider than 32 bits as float64, which `i64` fields reject, so send
- * those as `bigint`.
- */
-function int64(value: number): number | bigint {
-  return value >= -0x8000_0000 && value <= 0xffff_ffff ? value : BigInt(value);
 }
 
 /** A request to the daemon. */
@@ -141,7 +135,7 @@ const CommandSchema: z.ZodType<Command> = z.discriminatedUnion('kind', [
     side: z.enum(['front', 'back']),
     text: z.string(),
   }),
-  z.object({ kind: z.literal('setCounter'), index: U8, value: I64 }),
+  z.object({ kind: z.literal('setCounter'), index: U8, value: COUNTER_VALUE }),
   z.object({ kind: z.literal('setNumberOfSheets'), count: U32 }),
 ]);
 
@@ -162,11 +156,7 @@ export function encodeCommand(id: number, command: Command): Buffer {
   if (!result.success) {
     throw new ProtocolError(z.prettifyError(result.error));
   }
-  const body =
-    command.kind === 'setCounter'
-      ? { ...command, value: int64(command.value) }
-      : command;
-  return encoder.encode({ id, body });
+  return encoder.encode({ id, body: command });
 }
 
 /** Decodes a command frame payload. */
@@ -389,10 +379,7 @@ export function decodeImage(payload: Buffer): ScannedImage {
 
 /** Encodes an image frame payload, as the daemon does. */
 export function encodeImage({ header, data }: ScannedImage): Buffer {
-  const encodedHeader = encoder.encode({
-    ...header,
-    counters: header.counters.map(int64),
-  });
+  const encodedHeader = encoder.encode(header);
   const headerLength = Buffer.alloc(IMAGE_HEADER_LENGTH_SIZE);
   headerLength.writeUInt32LE(encodedHeader.length);
   return Buffer.concat([headerLength, encodedHeader, data]);

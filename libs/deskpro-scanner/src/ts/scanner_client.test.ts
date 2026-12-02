@@ -346,7 +346,7 @@ test('pending commands are rejected when the daemon goes away', async () => {
 test.each([
   ['a negative sheet count', (c: ScannerClient) => c.setNumberOfSheets(-1)],
   ['a counter index over 255', (c: ScannerClient) => c.setCounter(256, 0)],
-  ['an unsafe counter value', (c: ScannerClient) => c.setCounter(0, 2 ** 60)],
+  ['a negative counter value', (c: ScannerClient) => c.setCounter(0, -1)],
 ])('%s is refused without reaching the daemon', async (_, command) => {
   const [scanner, daemon] = await withMock();
   expect((await command(scanner)).unsafeUnwrapErr().code).toEqual('badRequest');
