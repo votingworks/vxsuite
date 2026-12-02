@@ -1,6 +1,7 @@
 import { Buffer } from 'node:buffer';
 import {
   assert,
+  assertDefined,
   DateWithoutTime,
   err,
   isResult,
@@ -100,7 +101,9 @@ const luxonDateTimeTagger: Tagger<DateTime, string> = {
   shouldTag: DateTime.isDateTime,
   serialize: (value) => {
     assert(value.zoneName === 'UTC', 'Only UTC DateTimes are serializable');
-    return value.toISO();
+    // `toISO()` only returns null for invalid DateTimes, which the UTC zone
+    // assertion above already rules out.
+    return assertDefined(value.toISO());
   },
   deserialize: (value) => {
     const result = DateTime.fromISO(value, { setZone: true });
