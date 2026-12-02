@@ -27,7 +27,14 @@ export function UiString(props: UiStringProps): JSX.Element {
     // Enable tests to run without the need for a UiStringContext:
     return (
       <WithAudio i18nKey={i18nKey}>
-        <Trans i18nKey={i18nKey} count={pluralCount} parent={as}>
+        <Trans
+          i18nKey={i18nKey}
+          count={pluralCount}
+          // `Trans` types `parent` as `ComponentType<any>`, which our stricter
+          // `ComponentType<never>` isn't assignable to under strict function
+          // types.
+          parent={as as string | React.ComponentType | undefined}
+        >
           {children}
         </Trans>
       </WithAudio>
@@ -42,7 +49,7 @@ export function UiString(props: UiStringProps): JSX.Element {
         i18nKey={i18nKey}
         count={pluralCount}
         i18n={i18next}
-        parent={as}
+        parent={as as string | React.ComponentType | undefined}
         tOptions={{ lng: currentLanguageCode }}
         t={translationFunction}
       >

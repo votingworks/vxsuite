@@ -32,7 +32,7 @@ const DropdownIndicatorButton = styled.button.attrs({
 `;
 
 function DropdownIndicator(
-  props: DropdownIndicatorProps<unknown, true>
+  props: DropdownIndicatorProps<unknown, boolean>
 ): JSX.Element {
   return (
     <components.DropdownIndicator {...props}>
@@ -44,7 +44,7 @@ function DropdownIndicator(
 }
 
 function MultiValueRemove(
-  props: MultiValueRemoveProps<unknown, true>
+  props: MultiValueRemoveProps<unknown, boolean>
 ): JSX.Element {
   const { selectProps } = props;
   return (
@@ -71,7 +71,7 @@ function MultiValueRemove(
   );
 }
 
-function Option(props: OptionProps<unknown, true>): JSX.Element {
+function Option(props: OptionProps<unknown, boolean>): JSX.Element {
   const { isSelected, innerProps } = props;
   return (
     <components.Option
@@ -85,7 +85,7 @@ function Option(props: OptionProps<unknown, true>): JSX.Element {
   );
 }
 
-function Menu(props: MenuProps<unknown, true>): JSX.Element {
+function Menu(props: MenuProps<unknown, boolean>): JSX.Element {
   const { innerProps } = props;
   return (
     <components.Menu
@@ -115,7 +115,7 @@ interface SearchSelectBaseProps<T = string> {
   required?: boolean;
   onBlur?: () => void;
   onFocus?: () => void;
-  onInputChange?: (value?: T) => void;
+  onInputChange?: (value: string) => void;
   menuPortalTarget?: HTMLElement;
   menuShadow?: boolean;
   minMenuHeight?: number;
@@ -190,12 +190,13 @@ export function SearchSelect<T = string>({
             : null
       }
       onBlur={onBlur}
-      onChange={
-        isMulti
-          ? (selectedOptions: Array<SelectOption<T>>) =>
-              onChange(selectedOptions.map((o) => o.value))
-          : (selectedOption: SelectOption<T>) => onChange(selectedOption.value)
-      }
+      onChange={(selected: unknown) => {
+        if (isMulti) {
+          onChange((selected as Array<SelectOption<T>>).map((o) => o.value));
+        } else {
+          onChange((selected as SelectOption<T> | null)?.value);
+        }
+      }}
       onFocus={onFocus}
       onInputChange={onInputChange}
       placeholder={placeholder ?? null}
@@ -209,7 +210,7 @@ export function SearchSelect<T = string>({
       minMenuHeight={minMenuHeight}
       maxMenuHeight={maxMenuHeight}
       noOptionsMessage={noOptionsMessage}
-      styles={typedAs<StylesConfig>({
+      styles={typedAs<StylesConfig<unknown, boolean>>({
         container: (baseStyles) => ({
           ...baseStyles,
           display: 'inline-block',
