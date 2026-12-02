@@ -6,9 +6,11 @@ import {
   type MockedFunction,
   afterEach,
 } from 'vitest';
+import { EventEmitter } from 'node:events';
 import { LogEventId, mockBaseLogger } from '@votingworks/logging';
 import { makeTemporaryDirectory } from '@votingworks/fixtures';
 import { buildMockDippedSmartCardAuth } from '@votingworks/auth';
+import { testDetectDevices } from '@votingworks/backend/test-utils';
 import type { Application } from 'express';
 import { start } from './server.ts';
 import { createWorkspace, type Workspace } from './util/workspace.ts';
@@ -43,10 +45,17 @@ afterEach(() => {
   workspace[Symbol.dispose]();
 });
 
+function mockServer() {
+  const server = new EventEmitter();
+  return Object.assign(server, {
+    close: vi.fn(() => server.emit('close')),
+  });
+}
+
 test('start passes context to `buildApp`', () => {
   const listen = vi.fn((_port: number, callback: () => unknown) => {
     callback();
-    return { close: vi.fn() };
+    return mockServer();
   });
   mockBuildApp.mockReturnValueOnce({ listen } as unknown as Application);
 
@@ -82,7 +91,7 @@ test('start passes context to `buildApp`', () => {
 test('DataCheckOnStartup log when no ballot print counts are present', () => {
   const listen = vi.fn((_port: number, callback: () => unknown) => {
     callback();
-    return { close: vi.fn() };
+    return mockServer();
   });
   mockBuildApp.mockReturnValueOnce({ listen } as unknown as Application);
 
@@ -106,7 +115,7 @@ test('DataCheckOnStartup log when no ballot print counts are present', () => {
 test('DataCheckOnStartup log when ballot print counts are present', () => {
   const listen = vi.fn((_port: number, callback: () => unknown) => {
     callback();
-    return { close: vi.fn() };
+    return mockServer();
   });
   mockBuildApp.mockReturnValueOnce({ listen } as unknown as Application);
 
@@ -126,4 +135,24 @@ test('DataCheckOnStartup log when ballot print counts are present', () => {
       ballotPrintCount: 5,
     }
   );
+});
+
+test('logs device attach/unattach events', () => {
+  const server = mockServer();
+  mockBuildApp.mockReturnValueOnce({
+    listen: vi.fn().mockReturnValue(server),
+  } as unknown as Application);
+
+  const baseLogger = mockBaseLogger({ fn: vi.fn });
+  workspace = createWorkspace(makeTemporaryDirectory(), baseLogger);
+
+  start({
+    auth: buildMockDippedSmartCardAuth(vi.fn),
+    baseLogger,
+    workspace,
+  });
+
+  testDetectDevices(baseLogger, expect);
+
+  server.close();
 });

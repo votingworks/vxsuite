@@ -4,7 +4,7 @@ import type { DippedSmartCardAuthApi } from '@votingworks/auth';
 import { detectUsbDriveFromEnv } from '@votingworks/usb-drive';
 import { useDevDockRouter } from '@votingworks/dev-dock-backend';
 import { detectPrinter, HP_4001_PRINTER_CONFIG } from '@votingworks/printing';
-import { startCpuMetricsLogging } from '@votingworks/backend';
+import { detectDevices, startCpuMetricsLogging } from '@votingworks/backend';
 import { buildApp } from './app.ts';
 import { PORT } from './globals.ts';
 import type { Workspace } from './util/workspace.ts';
@@ -21,6 +21,7 @@ export interface StartOptions {
  * Starts the server.
  */
 export function start({ auth, baseLogger, workspace }: StartOptions): void {
+  const stopDetectingDevices = detectDevices({ logger: baseLogger });
   // @coverage-exclude
   const resolvedAuth = auth ?? getDefaultAuth(baseLogger);
   const logger = Logger.from(
@@ -53,10 +54,11 @@ export function start({ auth, baseLogger, workspace }: StartOptions): void {
 
   startCpuMetricsLogging(baseLogger);
 
-  app.listen(PORT, () => {
+  const server = app.listen(PORT, () => {
     void baseLogger.log(LogEventId.ApplicationStartup, 'system', {
       message: `VxPrint backend running at http://localhost:${PORT}/`,
       disposition: 'success',
     });
   });
+  server.on('close', stopDetectingDevices);
 }
