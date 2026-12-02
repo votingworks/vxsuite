@@ -290,7 +290,7 @@ export function getBooleanEnvVarConfig(
     case BooleanEnvironmentVariableName.USE_DESKPRO_CENTRAL_SCANNER:
       return {
         name,
-        allowInProduction: false,
+        allowInProduction: true,
         autoEnableInDevelopment: false,
       };
     case BooleanEnvironmentVariableName.USE_MOCK_XKEYS:
