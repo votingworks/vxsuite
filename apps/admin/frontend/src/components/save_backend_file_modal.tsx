@@ -8,11 +8,10 @@ import type { ExportDataResult } from '@votingworks/admin-backend';
 
 import {
   Button,
-  Loading,
+  LoadingButton,
   Modal,
   P,
   Font,
-  ModalWidth,
   userReadableMessageFromExportDataError,
 } from '@votingworks/ui';
 
@@ -57,7 +56,38 @@ export function SaveBackendFileModal({
     onCloseProp();
   }
 
-  if (saveFileStatus === 'idle') {
+  if (saveFileStatus === 'idle' || saveFileStatus === 'loading') {
+    const isSaving = saveFileStatus === 'loading';
+    const confirmModal = (
+      <Modal
+        title={`Save ${fileTypeTitle}`}
+        content={
+          <P>
+            Save the {fileType} as <Font weight="bold">{filename}</Font> on the
+            inserted USB drive?
+          </P>
+        }
+        onOverlayClick={isSaving ? undefined : onClose}
+        actions={
+          <React.Fragment>
+            {isSaving ? (
+              <LoadingButton variant="primary">Saving...</LoadingButton>
+            ) : (
+              <Button variant="primary" onPress={() => saveFile({ filename })}>
+                Save
+              </Button>
+            )}
+            <Button onPress={onClose} disabled={isSaving}>
+              Cancel
+            </Button>
+          </React.Fragment>
+        }
+      />
+    );
+    if (isSaving) {
+      return confirmModal;
+    }
+
     switch (usbDriveStatus.status) {
       case 'no_drive':
       case 'ejected':
@@ -74,48 +104,11 @@ export function SaveBackendFileModal({
             actions={<Button onPress={onClose}>Cancel</Button>}
           />
         );
-      case 'mounted': {
-        return (
-          <Modal
-            title={`Save ${fileTypeTitle}`}
-            content={
-              <P>
-                Save the {fileType} as <Font weight="bold">{filename}</Font> on
-                the inserted USB drive?
-              </P>
-            }
-            onOverlayClick={onClose}
-            actions={
-              <React.Fragment>
-                <Button
-                  variant="primary"
-                  onPress={() =>
-                    saveFile({
-                      filename,
-                    })
-                  }
-                >
-                  Save
-                </Button>
-                <Button onPress={onClose}>Cancel</Button>
-              </React.Fragment>
-            }
-          />
-        );
-      }
+      case 'mounted':
+        return confirmModal;
       default:
         throwIllegalValue(usbDriveStatus, 'status');
     }
-  }
-
-  if (saveFileStatus === 'loading') {
-    return (
-      <Modal
-        centerContent
-        modalWidth={ModalWidth.Wide}
-        content={<Loading>{`Saving ${fileTypeTitle}`}</Loading>}
-      />
-    );
   }
 
   if (saveFileStatus === 'success' && assertDefined(saveFileResult).isOk()) {

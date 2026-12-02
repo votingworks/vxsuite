@@ -302,7 +302,7 @@ test('exporting PDF', async () => {
     deferred: true,
   });
   await userEvent.click(within(modal).getButton('Save'));
-  await screen.findByText('Saving Ballot Count Report');
+  expect(await within(modal).findButton('Saving...')).toBeDisabled();
   resolve();
   await screen.findByText('Ballot Count Report Saved');
 });
@@ -360,7 +360,7 @@ test('exporting CSV', async () => {
     deferred: true,
   });
   await userEvent.click(within(modal).getButton('Save'));
-  await screen.findByText('Saving Ballot Count Report');
+  expect(await within(modal).findButton('Saving...')).toBeDisabled();
   resolve();
   await screen.findByText('Ballot Count Report Saved');
 });
