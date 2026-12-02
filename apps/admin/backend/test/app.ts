@@ -21,6 +21,9 @@ import {
   type BallotPositions,
 } from '@votingworks/types';
 import * as grout from '@votingworks/grout';
+import { assertDefined } from '@votingworks/basics';
+import { pdfToText } from '@votingworks/backend';
+import { CERTIFICATION_SIGNATURES_LABEL } from '@votingworks/ui';
 import type { Buffer } from 'node:buffer';
 import {
   generateElectionBasedSubfolderName,
@@ -162,6 +165,15 @@ export async function configureMachine(
   const res = (await apiClient.configure({ electionFilePath })).unsafeUnwrap();
 
   return res.electionId;
+}
+
+export async function countCertificationSignaturesInLastPrint(
+  mockPrinterHandler: MemoryPrinterHandler
+): Promise<number> {
+  const pdfText = await pdfToText(
+    assertDefined(mockPrinterHandler.getLastPrintPath())
+  );
+  return pdfText.split(CERTIFICATION_SIGNATURES_LABEL).length - 1;
 }
 
 export function buildMockLogger(

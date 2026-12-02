@@ -17,10 +17,14 @@ import {
 import { assert, err } from '@votingworks/basics';
 import type { Client } from '@votingworks/grout';
 import { LogEventId } from '@votingworks/logging';
-import type { BallotStyleGroupId } from '@votingworks/types';
+import {
+  type BallotStyleGroupId,
+  DEFAULT_SYSTEM_SETTINGS,
+} from '@votingworks/types';
 import {
   attachUsbDrive,
   buildTestEnvironment,
+  countCertificationSignaturesInLastPrint,
   configureMachine,
   devsdb,
   mockElectionManagerAuth,
@@ -152,21 +156,63 @@ test('general election tally report PDF - Part 1', async () => {
     spec: {
       filter: {},
       groupBy: {},
-      includeSignatureLines: false,
     },
     identifier: 'tally-report-zero',
   });
+});
 
-  // shows report with signature
-  await snapshotReport({
-    spec: {
-      filter: {},
-      groupBy: {},
-      includeSignatureLines: true,
+test('tally report PDF with signature lines', async () => {
+  const electionDefinition =
+    electionGridLayoutNewHampshireTestBallotFixtures.readElectionDefinition();
+
+  const { apiClient, auth, mockPrinterHandler, usbPlatform } =
+    buildTestEnvironment();
+  await configureMachine(apiClient, auth, electionDefinition, {
+    systemSettings: {
+      ...DEFAULT_SYSTEM_SETTINGS,
+      includeSignatureLinesOnVxAdminReports: true,
     },
-    identifier: 'tally-report-signature-line',
+  });
+  mockElectionManagerAuth(auth, electionDefinition.election);
+
+  mockPrinterHandler.connectPrinter(HP_4001_PRINTER_CONFIG);
+  await attachUsbDrive(apiClient, usbPlatform);
+
+  await expectIdenticalSnapshotsAcrossExportMethods({
+    apiClient,
+    mockPrinterHandler,
+    reportSpec: { filter: {}, groupBy: {} },
+    customSnapshotIdentifier: 'tally-report-signature-line',
   });
 });
+
+test.each([
+  { includeSignatureLinesOnVxAdminReports: false, expectedCount: 0 },
+  { includeSignatureLinesOnVxAdminReports: true, expectedCount: 2 },
+])(
+  'grouped tally report signature lines when setting is $includeSignatureLinesOnVxAdminReports',
+  async ({ includeSignatureLinesOnVxAdminReports, expectedCount }) => {
+    const electionDefinition =
+      electionGridLayoutNewHampshireTestBallotFixtures.readElectionDefinition();
+    const { apiClient, auth, mockPrinterHandler } = buildTestEnvironment();
+    await configureMachine(apiClient, auth, electionDefinition, {
+      systemSettings: {
+        ...DEFAULT_SYSTEM_SETTINGS,
+        includeSignatureLinesOnVxAdminReports,
+      },
+    });
+    mockElectionManagerAuth(auth, electionDefinition.election);
+    mockPrinterHandler.connectPrinter(HP_4001_PRINTER_CONFIG);
+
+    await apiClient.printTallyReport({
+      filter: {},
+      groupBy: { groupByVotingMethod: true },
+    });
+    expect(
+      await countCertificationSignaturesInLastPrint(mockPrinterHandler)
+    ).toEqual(expectedCount);
+  }
+);
 
 test('general election tally report PDF - Part 2', async () => {
   const electionDefinition =
@@ -208,7 +254,6 @@ test('general election tally report PDF - Part 2', async () => {
     spec: {
       filter: {},
       groupBy: {},
-      includeSignatureLines: false,
     },
     identifier: 'tally-report',
   });
@@ -218,7 +263,6 @@ test('general election tally report PDF - Part 2', async () => {
     spec: {
       filter: { votingMethods: ['absentee'] },
       groupBy: {},
-      includeSignatureLines: false,
     },
     identifier: 'tally-report-simple-filter',
   });
@@ -232,7 +276,6 @@ test('general election tally report PDF - Part 2', async () => {
         ballotStyleGroupIds: ['card-number-3'] as BallotStyleGroupId[],
       },
       groupBy: {},
-      includeSignatureLines: false,
     },
     identifier: 'tally-report-complex-filter',
   });
@@ -242,7 +285,6 @@ test('general election tally report PDF - Part 2', async () => {
     spec: {
       filter: {},
       groupBy: { groupByVotingMethod: true },
-      includeSignatureLines: false,
     },
     identifier: 'tally-report-grouped',
   });
@@ -273,7 +315,6 @@ test('general election tally report PDF - Part 2', async () => {
     spec: {
       filter: {},
       groupBy: {},
-      includeSignatureLines: false,
     },
     identifier: 'tally-report-manual',
   });
@@ -312,7 +353,6 @@ test('tally report PDF - primary', async () => {
     spec: {
       filter: {},
       groupBy: {},
-      includeSignatureLines: false,
     },
     identifier: 'primary-tally-report-zero',
   });
@@ -327,7 +367,6 @@ test('tally report PDF - primary', async () => {
     spec: {
       filter: {},
       groupBy: {},
-      includeSignatureLines: false,
     },
     identifier: 'primary-tally-report',
   });
@@ -346,7 +385,6 @@ test('tally report warning', async () => {
       await apiClient.getTallyReportPreview({
         filter: {},
         groupBy: {},
-        includeSignatureLines: false,
       })
     ).warning
   ).toBeUndefined();
@@ -356,7 +394,6 @@ test('tally report warning', async () => {
       filter: {},
       // grouping by batch is invalid because there are no batches
       groupBy: { groupByBatch: true },
-      includeSignatureLines: false,
     })
   ).toEqual({
     pdf: undefined,
@@ -368,7 +405,6 @@ test('tally report warning', async () => {
     await apiClient.getTallyReportPreview({
       filter: {},
       groupBy: {},
-      includeSignatureLines: false,
     })
   ).toEqual({
     pdf: undefined,
@@ -394,7 +430,6 @@ test('tally report logging', async () => {
   const MOCK_REPORT_SPEC: TallyReportSpec = {
     filter: {},
     groupBy: { groupByPrecinct: true, groupByVotingMethod: true },
-    includeSignatureLines: false,
   };
 
   // successful file export
@@ -503,7 +538,6 @@ test('tally report PDF - combined ballot primary', async () => {
     spec: {
       filter: {},
       groupBy: {},
-      includeSignatureLines: false,
     },
     identifier: 'combined-ballot-primary-tally-report-zero',
   });
@@ -567,7 +601,6 @@ test('tally report PDF - combined ballot primary', async () => {
     spec: {
       filter: {},
       groupBy: {},
-      includeSignatureLines: false,
     },
     identifier: 'combined-ballot-primary-tally-report',
   });

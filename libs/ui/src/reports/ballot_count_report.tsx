@@ -40,6 +40,7 @@ import {
   TestModeReportBanner,
 } from './report_header.tsx';
 import { ReportGeneratedMetadata } from './report_generated_metadata.tsx';
+import { CertificationSignatures } from './certification_signatures.tsx';
 
 export const ATTRIBUTE_COLUMNS = [
   'precinct',
@@ -629,6 +630,7 @@ export interface BallotCountReportProps {
   customFilter?: Admin.FrontendReportingFilter;
   generatedAtTime?: Date;
   maxSheetsPerBallot: number;
+  includeSignatureLines?: boolean;
 }
 
 export function BallotCountReport({
@@ -645,6 +647,7 @@ export function BallotCountReport({
   customFilter,
   generatedAtTime = new Date(),
   maxSheetsPerBallot,
+  includeSignatureLines,
 }: BallotCountReportProps): JSX.Element {
   const { election } = electionDefinition;
 
@@ -668,6 +671,7 @@ export function BallotCountReport({
             electionDefinition={electionDefinition}
             electionPackageHash={electionPackageHash}
           />
+          {includeSignatureLines && <CertificationSignatures />}
         </ReportHeader>
         <BallotCountTable
           electionDefinition={electionDefinition}

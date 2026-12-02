@@ -8,7 +8,11 @@ import {
   loadImageData,
   toDataUrl,
 } from '@votingworks/image-utils';
-import { type BallotPageLayout, BallotType } from '@votingworks/types';
+import {
+  type BallotPageLayout,
+  BallotType,
+  DEFAULT_SYSTEM_SETTINGS,
+} from '@votingworks/types';
 import { LogEventId } from '@votingworks/logging';
 import { Buffer } from 'node:buffer';
 import {
@@ -18,6 +22,7 @@ import {
 import {
   attachUsbDrive,
   buildTestEnvironment,
+  countCertificationSignaturesInLastPrint,
   configureMachine,
   devsdb,
   mockElectionManagerAuth,
@@ -732,3 +737,26 @@ test('write-in image report preview: content-too-large warning', async () => {
     warning: { type: 'content-too-large' },
   });
 });
+
+test.each([
+  { includeSignatureLinesOnVxAdminReports: false, expectedCount: 0 },
+  { includeSignatureLinesOnVxAdminReports: true, expectedCount: 1 },
+])(
+  'write-in image report signature lines when setting is $includeSignatureLinesOnVxAdminReports',
+  async ({ includeSignatureLinesOnVxAdminReports, expectedCount }) => {
+    const { apiClient, auth, mockPrinterHandler } = buildTestEnvironment();
+    await configureMachine(apiClient, auth, electionDefinition, {
+      systemSettings: {
+        ...DEFAULT_SYSTEM_SETTINGS,
+        includeSignatureLinesOnVxAdminReports,
+      },
+    });
+    mockElectionManagerAuth(auth, electionDefinition.election);
+    mockPrinterHandler.connectPrinter(HP_4001_PRINTER_CONFIG);
+
+    await apiClient.printWriteInImageReport({ contestId: MAYOR_CONTEST_ID });
+    expect(
+      await countCertificationSignaturesInLastPrint(mockPrinterHandler)
+    ).toEqual(expectedCount);
+  }
+);

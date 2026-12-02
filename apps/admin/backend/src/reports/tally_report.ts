@@ -22,14 +22,12 @@ import { buildExporter } from '../util/exporter.ts';
 export interface TallyReportSpec {
   filter: Admin.FrontendReportingFilter;
   groupBy: Tabulation.GroupBy;
-  includeSignatureLines: boolean;
 }
 
 function buildTallyReport({
   store,
   allTallyReportResults,
   filter,
-  includeSignatureLines,
 }: TallyReportSpec & {
   store: Store;
   allTallyReportResults: Tabulation.GroupList<Admin.TallyReportResults>;
@@ -42,7 +40,10 @@ function buildTallyReport({
     electionRecord;
   const isTest = store.getCurrentCvrFileModeForElection(electionId) === 'test';
   const scannerBatches = store.getScannerBatches(electionId);
-  const { areWriteInCandidatesQualified } = store.getSystemSettings(electionId);
+  const {
+    areWriteInCandidatesQualified,
+    includeSignatureLinesOnVxAdminReports,
+  } = store.getSystemSettings(electionId);
 
   const allReports: JSX.Element[] = [];
 
@@ -83,7 +84,7 @@ function buildTallyReport({
         isOfficial: isOfficialResults,
         isTest,
         customFilter: displayedFilter,
-        includeSignatureLines,
+        includeSignatureLines: includeSignatureLinesOnVxAdminReports,
         generatedAtTime: new Date(getCurrentTime()),
         aggregateInsignificantWriteIns: !areWriteInCandidatesQualified,
       })

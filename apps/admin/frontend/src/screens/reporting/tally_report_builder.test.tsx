@@ -70,7 +70,6 @@ test('happy path', async () => {
       groupBy: canonicalizeGroupBy({
         groupByPrecinct: true,
       }),
-      includeSignatureLines: false,
     },
     pdfContent: 'Absentee Ballot Tally Report Mock Preview',
   });
@@ -93,7 +92,6 @@ test('happy path', async () => {
       groupBy: canonicalizeGroupBy({
         groupByPrecinct: true,
       }),
-      includeSignatureLines: false,
     },
     pdfContent: 'Precinct Ballot Tally Report Mock Preview',
   });

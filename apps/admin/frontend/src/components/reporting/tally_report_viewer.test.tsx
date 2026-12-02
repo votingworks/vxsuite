@@ -39,7 +39,6 @@ const CDF_BUTTON_LABEL = 'Export CDF Report';
 const MOCK_REPORT_SPEC: TallyReportSpec = {
   filter: {},
   groupBy: { groupByVotingMethod: true },
-  includeSignatureLines: false,
 };
 
 test('disabled shows disabled buttons and no preview', () => {
@@ -323,7 +322,7 @@ test('exporting CSV', async () => {
   await screen.findByText('Tally Report Saved');
 });
 
-test('when full election report - allows CDF export and includes signature lines', async () => {
+test('when full election report - allows CDF export', async () => {
   vi.useFakeTimers({
     shouldAdvanceTime: true,
     now: new Date('2023-09-06T21:45:08'),
@@ -335,7 +334,6 @@ test('when full election report - allows CDF export and includes signature lines
     reportSpec: {
       filter: {},
       groupBy: {},
-      includeSignatureLines: true,
     },
     pdfContent: 'Unofficial Lincoln Municipal General Election Tally Report',
   });

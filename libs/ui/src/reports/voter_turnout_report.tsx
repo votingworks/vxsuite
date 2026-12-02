@@ -23,6 +23,7 @@ import {
   TestModeReportBanner,
 } from './report_header.tsx';
 import { ReportGeneratedMetadata } from './report_generated_metadata.tsx';
+import { CertificationSignatures } from './certification_signatures.tsx';
 
 const EM_DASH = '—';
 
@@ -104,6 +105,7 @@ export interface VoterTurnoutReportProps {
   cardCountsList: Tabulation.GroupList<Tabulation.CardCounts>;
   registeredVoterCounts: ElectionRegisteredVoterCountsByParty;
   generatedAtTime: Date;
+  includeSignatureLines?: boolean;
 }
 
 export function VoterTurnoutReport({
@@ -114,6 +116,7 @@ export function VoterTurnoutReport({
   cardCountsList,
   registeredVoterCounts,
   generatedAtTime,
+  includeSignatureLines,
 }: VoterTurnoutReportProps): JSX.Element {
   const { election } = electionDefinition;
   const title = prefixedTitle({ isOfficial, title: 'Voter Turnout Report' });
@@ -153,6 +156,7 @@ export function VoterTurnoutReport({
             electionDefinition={electionDefinition}
             electionPackageHash={electionPackageHash}
           />
+          {includeSignatureLines && <CertificationSignatures />}
         </ReportHeader>
         <TurnoutGrid data-testid="turnout-grid">
           <span className="header">Precinct</span>

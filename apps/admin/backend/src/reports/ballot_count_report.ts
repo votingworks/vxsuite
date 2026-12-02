@@ -44,6 +44,8 @@ function buildBallotCountReport({
     electionRecord;
   const isTest = store.getCurrentCvrFileModeForElection(electionId) === 'test';
   const scannerBatches = store.getScannerBatches(electionId);
+  const { includeSignatureLinesOnVxAdminReports } =
+    store.getSystemSettings(electionId);
   const titleGeneration = generateTitleForReport({
     filter,
     electionDefinition,
@@ -73,6 +75,7 @@ function buildBallotCountReport({
     includeSheetCounts,
     maxSheetsPerBallot: store.getMaxSheetsPerBallot({ electionId }),
     cardCountsList: allCardCounts,
+    includeSignatureLines: includeSignatureLinesOnVxAdminReports,
   });
 }
 

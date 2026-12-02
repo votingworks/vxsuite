@@ -10,6 +10,7 @@ import { formatElectionHashes } from '@votingworks/types';
 import { render, screen, within } from '../../test/react_testing_library.tsx';
 import { AdminTallyReport } from './admin_tally_report.tsx';
 import { mockScannerBatches } from '../../test/fixtures.ts';
+import { CERTIFICATION_SIGNATURES_LABEL } from './certification_signatures.tsx';
 
 const electionDefinition = readElectionTwoPartyPrimaryDefinition();
 const { election } = electionDefinition;
@@ -237,22 +238,30 @@ test('displays custom filter', () => {
   screen.getByText(hasTextAcrossElements('Precinct: Precinct 1'));
 });
 
-test('displays signature lines', () => {
-  render(
-    <AdminTallyReport
-      title="Title"
-      isOfficial={false}
-      isTest={false}
-      electionDefinition={electionDefinition}
-      electionPackageHash="test-election-package-hash"
-      contests={election.contests}
-      scannedElectionResults={scannedElectionResults}
-      cardCountsOverride={{
-        bmd: [10000],
-        hmpb: [],
-      }}
-      includeSignatureLines
-    />
-  );
-  screen.getByText('Certification Signatures:');
-});
+test.each([
+  { includeSignatureLines: false, expectedCount: 0 },
+  { includeSignatureLines: true, expectedCount: 1 },
+])(
+  'signature lines when includeSignatureLines is $includeSignatureLines',
+  ({ includeSignatureLines, expectedCount }) => {
+    render(
+      <AdminTallyReport
+        title="Title"
+        isOfficial={false}
+        isTest={false}
+        electionDefinition={electionDefinition}
+        electionPackageHash="test-election-package-hash"
+        contests={election.contests}
+        scannedElectionResults={scannedElectionResults}
+        cardCountsOverride={{
+          bmd: [10000],
+          hmpb: [],
+        }}
+        includeSignatureLines={includeSignatureLines}
+      />
+    );
+    expect(screen.queryAllByText(CERTIFICATION_SIGNATURES_LABEL)).toHaveLength(
+      expectedCount
+    );
+  }
+);

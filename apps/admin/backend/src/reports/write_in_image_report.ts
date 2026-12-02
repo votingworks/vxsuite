@@ -199,7 +199,10 @@ async function buildWriteInImageReport({
   assert(electionRecord);
   const { electionDefinition, electionPackageHash, isOfficialResults } =
     electionRecord;
-  const { areWriteInCandidatesQualified } = store.getSystemSettings(electionId);
+  const {
+    areWriteInCandidatesQualified,
+    includeSignatureLinesOnVxAdminReports,
+  } = store.getSystemSettings(electionId);
 
   const contestWriteInsById = await buildAdminContestWriteIns(
     store,
@@ -214,6 +217,7 @@ async function buildWriteInImageReport({
     generatedAtTime: new Date(getCurrentTime()),
     contestWriteInsById,
     qualifiedWriteInsEnabled: areWriteInCandidatesQualified ?? false,
+    includeSignatureLines: includeSignatureLinesOnVxAdminReports,
   });
 }
 

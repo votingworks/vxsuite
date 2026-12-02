@@ -9,6 +9,7 @@ import {
   type CandidateGroupWriteIns,
 } from './admin_write_in_image_report.tsx';
 import type { WriteInEntry } from './precinct_scanner_write_in_image_report.tsx';
+import { CERTIFICATION_SIGNATURES_LABEL } from './certification_signatures.tsx';
 
 vi.mock(import('@votingworks/types'), async (importActual) => {
   const original = await importActual();
@@ -161,3 +162,24 @@ test('qualified write-ins disabled - no votes cast', () => {
     'No write-in candidates have received votes in this contest.'
   );
 });
+
+test.each([
+  { includeSignatureLines: false, expectedCount: 0 },
+  { includeSignatureLines: true, expectedCount: 1 },
+])(
+  'signature lines when includeSignatureLines is $includeSignatureLines',
+  ({ includeSignatureLines, expectedCount }) => {
+    render(
+      AdminWriteInImageReport({
+        ...BASE_PROPS,
+        contestWriteInsById: makeContestWriteInsById([]),
+        qualifiedWriteInsEnabled: false,
+        includeSignatureLines,
+      })
+    );
+
+    expect(screen.queryAllByText(CERTIFICATION_SIGNATURES_LABEL)).toHaveLength(
+      expectedCount
+    );
+  }
+);

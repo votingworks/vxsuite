@@ -1243,7 +1243,7 @@ function buildApi({
     },
 
     async exportTallyReportCsv(
-      input: Pick<TallyReportSpec, 'filter' | 'groupBy'> & {
+      input: TallyReportSpec & {
         filename: string;
       }
     ): Promise<ExportDataResult> {
