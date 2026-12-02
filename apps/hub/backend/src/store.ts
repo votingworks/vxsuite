@@ -294,7 +294,6 @@ async function insertSplitRegisteredVoterCount(
     count.byParty !== undefined
   );
   for (const row of toPartyRegisteredVoterCountRows(splitId, count)) {
-    // @coverage-defer: tested once VxAdmin stores party breakdowns
     await client.query(
       `
         insert into precinct_split_party_registered_voter_counts (split_id, party_id, count)
