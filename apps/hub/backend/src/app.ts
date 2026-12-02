@@ -145,6 +145,7 @@ import {
   type ConvertMsResultsError,
 } from './convert_ms_results.ts';
 import { defaultSystemSettings } from './system_settings.ts';
+import { assertValidRegisteredVoterCountBreakdowns } from './registered_voter_counts.ts';
 import { logActivity } from './activity_logs.ts';
 
 const debug = rootDebug.extend('app');
@@ -722,6 +723,10 @@ export function buildApi(ctx: AppContext) {
         assert(
           !hasPartialRegisteredVoterCounts(precincts, registeredVoterCounts),
           'Registered voter counts must be provided for all precincts and splits or none'
+        );
+        assertValidRegisteredVoterCountBreakdowns(
+          election,
+          registeredVoterCounts
         );
       }
 
