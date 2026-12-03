@@ -46,7 +46,9 @@ Each app typically has `frontend/`, `backend/`, and optionally
 - **Backend:** Express 4, better-sqlite3, zod for validation
 - **API Layer:** @votingworks/grout (custom type-safe RPC)
 - **Package Manager:** pnpm v12 (workspaces)
-- **Build:** tsc (TypeScript 7 native compiler), Vite (frontends)
+- **Type-checking:** tsc (TypeScript 7 native compiler), no emit
+- **Build:** Vite (frontends), napi/cargo (Rust addons); backends run their
+  `.ts` sources directly under Node
 - **Node:** 24.22.3
 - **Rust:** Used in performance-critical libs (ballot-interpreter, pdi-scanner,
   logging)
@@ -231,7 +233,7 @@ Turbo task across all packages; `pnpm type-check` runs `tsc` on the root
 **The `:self` split and `vx-task` delegation:** each package's public
 `build`/`clean`/`lint`/`test:run`/`test:ci` script is a thin delegation of the
 form `pnpm -w vx-task <task> $npm_package_name`; the `:self` task does the
-actual work (tsc/eslint/vitest). `vx-task` runs
+actual work (eslint/vitest/vite/cargo). `vx-task` runs
 `turbo run <task>:self --filter=$npm_package_name --` (building
 `build:self`/`^build:self` first, so the task never runs against unbuilt deps).
 Extra args pass straight through, so `pnpm test:run <file>` and
@@ -247,12 +249,11 @@ prefixes `pnpm -w vx-task build $npm_package_name` and then execs `vitest`
 directly, so deps are built once up front while the watcher keeps its native UI.
 
 **Concurrent runs:** don't run turbo commands concurrently in one checkout. A
-`build:self` cache miss starts with `rm -rf build`, so another run's tasks
-compiling against that package fail (e.g.
-`TS2307: Cannot find module '@votingworks/logging'`). The same applies to a
-running `pnpm start` or watch-mode `pnpm test` while a shared library rebuilds.
-For parallel work, use separate git worktrees: each has its own `build/` outputs
-and they still share the turbo cache.
+`build:self` cache miss starts with `rm -rf build`, so another run's tasks that
+load that package's Rust addon or bundle fail with `Cannot find module`. The
+same applies to a running `pnpm start` or watch-mode `pnpm test` while a shared
+library rebuilds. For parallel work, use separate git worktrees: each has its
+own `build/` outputs and they still share the turbo cache.
 
 **Cross-worktree cache:** Turbo automatically shares its local cache across git
 worktrees of this repo (stored in the main checkout's `.turbo/cache`, i.e.
@@ -288,15 +289,14 @@ Because a job's cache is written when it finishes, this shares work only _across
 pushes_ to `main`; sharing across the jobs of a single pipeline needs a remote
 cache, which is a planned follow-up.
 
-**Tooling scripts:** repo tooling that depends on built workspace packages
-(`configure-env`, `generate-circleci-config`) is a shell `bin/` in the package
-that owns it (e.g. `libs/monorepo-utils/bin/generate-circleci-config`,
-`libs/utils/bin/configure-env`), which builds that package with turbo first
-(cached, so ~instant when warm), then runs its built CLI in `build/bin/`. The
-CLI logic lives in `src/bin/` so it's type-checked, linted, and built like the
+**Tooling scripts:** repo tooling written in TypeScript (`configure-env`,
+`generate-circleci-config`) is a shell `bin/` in the package that owns it (e.g.
+`libs/monorepo-utils/bin/generate-circleci-config`,
+`libs/utils/bin/configure-env`), which runs the CLI's `src/` file directly with
+`node`. The CLI logic lives in `src/` so it's type-checked and linted like the
 rest of the package (excluded from coverage). Root `package.json` points the
-`pnpm -w <name>` scripts straight at those bins. This is why the tools work from
-a fresh checkout without a prior full build.
+`pnpm -w <name>` scripts straight at those bins, so the tools work from a fresh
+checkout without a build.
 
 ## Testing
 

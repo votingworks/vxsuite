@@ -48,10 +48,8 @@
     // Node ESM/CJS module semantics.
     "module": "node20",
 
-    // Import TypeScript files by their real extension; emit rewrites them to
-    // `.js`.
+    // Import TypeScript files by their real extension, as Node requires.
     "allowImportingTsExtensions": true,
-    "rewriteRelativeImportExtensions": true,
 
     // Allow importing JSON files.
     "resolveJsonModule": true,
