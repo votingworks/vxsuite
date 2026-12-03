@@ -369,10 +369,10 @@ describe('multi-station adjudication', () => {
     });
 
     await screen.findByText('Online · Stations can adjudicate');
-    screen.getByRole('table');
+    screen.getByText('Waiting for adjudication stations to connect…');
   });
 
-  test('always shows the clients table even when disabled', async () => {
+  test('shows no-stations message when disabled with no clients', async () => {
     apiMock.expectGetBallotAdjudicationQueueMetadata({
       pendingTally: 3,
       totalTally: 5,
@@ -388,7 +388,7 @@ describe('multi-station adjudication', () => {
 
     await screen.findByRole('button', { name: 'Enable Multi-Station' });
     screen.getByText('Off · Stations cannot adjudicate');
-    screen.getByRole('table');
+    screen.getByText('No adjudication stations have connected.');
   });
 });
 

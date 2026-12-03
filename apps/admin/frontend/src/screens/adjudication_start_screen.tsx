@@ -1,6 +1,7 @@
 import React, { useContext } from 'react';
 import {
   Button,
+  Callout,
   Card as UiCard,
   H3,
   Icons,
@@ -8,9 +9,7 @@ import {
   Loading,
   P,
   ProgressBar,
-  Table,
-  TD,
-  TH,
+  ScrollTable,
   styled,
 } from '@votingworks/ui';
 
@@ -85,15 +84,6 @@ const EscalatedCallout = styled(UiCard).attrs({ color: 'warning' })`
   }
 `;
 
-const EmptyTableMessage = styled.div`
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  gap: 0.5rem;
-  margin-top: 0.5rem;
-  color: ${(p) => p.theme.colors.onBackgroundMuted};
-`;
-
 const InlineStatus = styled.div`
   display: flex;
   align-items: center;
@@ -101,19 +91,14 @@ const InlineStatus = styled.div`
   font-weight: ${(p) => p.theme.sizes.fontWeight.semiBold};
 `;
 
-const StatusDot = styled(Icons.CircleSolid)`
-  font-size: 0.625em;
+const TextWithIcon = styled.div`
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
 `;
 
-const TableWrapper = styled.div`
-  & th,
-  & td {
-    padding: 0.625rem 1rem;
-  }
-
-  & tbody tr:last-child td {
-    border-bottom: none;
-  }
+const StatusDot = styled(Icons.CircleSolid)`
+  font-size: 0.625em;
 `;
 
 function formatAuthType(authType: string | null): string {
@@ -356,59 +341,56 @@ function MultiStationClientsTable({
   clients: MachineRecord[];
   isEnabled: boolean;
 }): JSX.Element {
+  if (clients.length === 0) {
+    return isEnabled ? (
+      <Callout color="neutral" icon="Loading">
+        Waiting for adjudication stations to connect…
+      </Callout>
+    ) : (
+      <Callout color="neutral" icon="Info">
+        No adjudication stations have connected.
+      </Callout>
+    );
+  }
+
   return (
-    <TableWrapper>
-      <Table>
-        <thead>
-          <tr>
-            <TH>Station</TH>
-            <TH>Status</TH>
-            <TH>User Role</TH>
-            <TH>Last Seen</TH>
-          </tr>
-        </thead>
-        <tbody>
-          {clients.length === 0 ? (
-            <tr>
-              <TD colSpan={4}>
-                <EmptyTableMessage>
-                  {isEnabled ? (
+    <ScrollTable>
+      <ScrollTable.Header>
+        <ScrollTable.Column>Station</ScrollTable.Column>
+        <ScrollTable.Column>Status</ScrollTable.Column>
+        <ScrollTable.Column>User Role</ScrollTable.Column>
+        <ScrollTable.Column>Last Seen</ScrollTable.Column>
+      </ScrollTable.Header>
+      <ScrollTable.Body>
+        {clients.map((machine) => {
+          const isOffline =
+            machine.status === Admin.ClientMachineStatus.Offline;
+          return (
+            <ScrollTable.Row key={machine.machineId}>
+              <ScrollTable.Cell>{machine.machineId}</ScrollTable.Cell>
+              <ScrollTable.Cell>
+                <TextWithIcon>
+                  {!isOffline &&
+                  machine.registrationError === 'code-version-mismatch' ? (
                     <React.Fragment>
-                      <Icons.Loading /> Waiting for adjudication stations to
-                      connect…
+                      <Icons.Danger color="danger" /> Incompatible Software
                     </React.Fragment>
                   ) : (
-                    'No adjudication stations have connected.'
+                    renderClientStatus(machine.status)
                   )}
-                </EmptyTableMessage>
-              </TD>
-            </tr>
-          ) : (
-            clients.map((machine) => {
-              const isOffline =
-                machine.status === Admin.ClientMachineStatus.Offline;
-              return (
-                <tr key={machine.machineId}>
-                  <TD>{machine.machineId}</TD>
-                  <TD>
-                    {!isOffline &&
-                    machine.registrationError === 'code-version-mismatch' ? (
-                      <React.Fragment>
-                        <Icons.Danger color="danger" /> Incompatible Software
-                      </React.Fragment>
-                    ) : (
-                      renderClientStatus(machine.status)
-                    )}
-                  </TD>
-                  <TD>{isOffline ? '—' : formatAuthType(machine.authType)}</TD>
-                  <TD>{format.relativeTime(machine.lastSeenAt)}</TD>
-                </tr>
-              );
-            })
-          )}
-        </tbody>
-      </Table>
-    </TableWrapper>
+                </TextWithIcon>
+              </ScrollTable.Cell>
+              <ScrollTable.Cell>
+                {isOffline ? '—' : formatAuthType(machine.authType)}
+              </ScrollTable.Cell>
+              <ScrollTable.Cell>
+                {format.relativeTime(machine.lastSeenAt)}
+              </ScrollTable.Cell>
+            </ScrollTable.Row>
+          );
+        })}
+      </ScrollTable.Body>
+    </ScrollTable>
   );
 }
 
