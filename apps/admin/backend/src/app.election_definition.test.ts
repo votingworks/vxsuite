@@ -123,22 +123,19 @@ afterEach(() => {
 });
 
 describe('election definition methods', () => {
-  describeElectionDefinitionMethods(
-    () => {
-      const { electionDefinitionApiClient, auth } = buildTestEnvironment();
-      mockSystemAdministratorAuth(auth);
-      return {
-        methods: electionDefinitionApiClient,
-        createElection: () =>
-          electionDefinitionApiClient.createInProgressElection(),
-        expectedStateFeatures: {
-          ...stateFeatureConfigs.DEMO,
-          AUDIO_ENABLED: false,
-        },
-      };
-    },
-    { skipRegisteredVoterCountsByParty: true }
-  );
+  describeElectionDefinitionMethods(() => {
+    const { electionDefinitionApiClient, auth } = buildTestEnvironment();
+    mockSystemAdministratorAuth(auth);
+    return {
+      methods: electionDefinitionApiClient,
+      createElection: () =>
+        electionDefinitionApiClient.createInProgressElection(),
+      expectedStateFeatures: {
+        ...stateFeatureConfigs.DEMO,
+        AUDIO_ENABLED: false,
+      },
+    };
+  });
 });
 
 test('is disabled when the feature flag is off', async () => {

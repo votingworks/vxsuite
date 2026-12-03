@@ -549,6 +549,7 @@ export function buildApi(ctx: AppContext) {
               input.registeredVoterCounts
             )
           : undefined;
+      // @coverage-defer: tested once VxAdmin stores party breakdowns
       if (
         registeredVoterCounts !== undefined &&
         !hasOnlyElectionParties(
@@ -580,6 +581,7 @@ export function buildApi(ctx: AppContext) {
               input.registeredVoterCounts
             )
           : undefined;
+      // @coverage-defer: tested once VxAdmin stores party breakdowns
       if (
         registeredVoterCounts !== undefined &&
         !hasOnlyElectionParties(
