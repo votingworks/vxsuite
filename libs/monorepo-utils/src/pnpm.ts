@@ -1,9 +1,12 @@
 import { assert, lines } from '@votingworks/basics';
 import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
-import { join, relative } from 'node:path';
-import { getAbsoluteRootPath } from './dependencies.ts';
+import { isAbsolute, join, relative } from 'node:path';
 import type { PnpmPackageInfo, PackageJson } from './types.ts';
+
+function getAbsoluteRootPath(root: string): string {
+  return isAbsolute(root) ? root : join(process.cwd(), root);
+}
 
 /**
  * Read a JSON file, returning `undefined` if the file does not exist.
