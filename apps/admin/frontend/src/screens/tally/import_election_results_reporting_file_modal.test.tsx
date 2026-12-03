@@ -192,9 +192,15 @@ test('loading state', async () => {
   });
   await userEvent.click(screen.getByText('Select File…'));
 
-  await screen.findByText('Importing Results');
+  expect(await screen.findButton('Importing...')).toBeDisabled();
+  screen.getByRole('heading', { name: 'Import Results File' });
+  expect(screen.getButton('Cancel')).toBeDisabled();
+  await userEvent.click(screen.getButton('Cancel'));
+  await userEvent.keyboard('{Escape}');
+  expect(closeFn).not.toHaveBeenCalled();
 
   resolve(ok());
+  await screen.findByText('Results Imported');
 });
 
 interface ErrorTestSpec {

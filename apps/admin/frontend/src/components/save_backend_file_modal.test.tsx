@@ -92,23 +92,31 @@ test('happy usb path - save to default location', async () => {
   });
 });
 
-test('renders saving modal when mutation is loading', () => {
+test('shows loading button when mutation is loading, even if usb drive is removed', async () => {
+  const closeFn = vi.fn();
   renderInAppContext(
     <SaveBackendFileModal
       saveFileStatus="loading"
       saveFile={vi.fn()}
       saveFileResult={undefined}
       resetSaveFileResult={vi.fn()}
-      onClose={vi.fn()}
+      onClose={closeFn}
       filename="export.csv"
       fileTypeTitle="Batch Export"
       fileType="batch export"
     />,
     {
+      usbDriveStatus: mockUsbDriveStatus('no_drive'),
       apiMock,
     }
   );
-  screen.getByText('Saving Batch Export');
+  screen.getByRole('heading', { name: 'Save Batch Export' });
+  screen.getByText('export.csv');
+  expect(screen.getButton('Saving...')).toBeDisabled();
+  expect(screen.getButton('Cancel')).toBeDisabled();
+  await userEvent.click(screen.getButton('Cancel'));
+  await userEvent.keyboard('{Escape}');
+  expect(closeFn).not.toHaveBeenCalled();
 });
 
 test('shows success screen if success and resets mutation on close', async () => {

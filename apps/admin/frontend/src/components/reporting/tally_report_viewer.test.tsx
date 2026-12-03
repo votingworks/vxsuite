@@ -265,7 +265,7 @@ test('exporting PDF', async () => {
     deferred: true,
   });
   await userEvent.click(within(modal).getButton('Save'));
-  await screen.findByText('Saving Tally Report');
+  expect(await within(modal).findButton('Saving...')).toBeDisabled();
   resolve();
   await screen.findByText('Tally Report Saved');
 });
@@ -317,7 +317,7 @@ test('exporting CSV', async () => {
     deferred: true,
   });
   await userEvent.click(within(modal).getButton('Save'));
-  await screen.findByText('Saving Tally Report');
+  expect(await within(modal).findButton('Saving...')).toBeDisabled();
   resolve();
   await screen.findByText('Tally Report Saved');
 });
@@ -371,7 +371,7 @@ test('when full election report - allows CDF export', async () => {
     deferred: true,
   });
   await userEvent.click(within(modal).getButton('Save'));
-  await screen.findByText('Saving CDF Election Results Report');
+  expect(await within(modal).findButton('Saving...')).toBeDisabled();
   resolve();
   await screen.findByText('CDF Election Results Report Saved');
 });
