@@ -51,6 +51,7 @@ type Phase = 'idle' | 'feeding' | 'draining' | 'failed' | 'done';
 interface SheetSides {
   front?: EncodedImage;
   back?: EncodedImage;
+  ballotAuditId?: string;
 }
 
 function scanErrorCode(controlType: number): BatchScannerErrorCode {
@@ -161,6 +162,7 @@ export class DeskProBatchFeed {
     // `integrity`, once we've seen what values good sheets report.
     const image: EncodedImage = { encoded: data };
     const sides = this.sides.get(header.seqId) ?? {};
+    sides.ballotAuditId ??= header.endorserBackText;
     switch (header.scanSide) {
       case ScanSide.Front:
         sides.front = image;
@@ -175,11 +177,16 @@ export class DeskProBatchFeed {
         );
         return;
     }
-    const { front, back } = sides;
+    const { front, back, ballotAuditId } = sides;
     if (front && back) {
       this.sides.delete(header.seqId);
       this.pairedSheets += 1;
-      this.sheets.resolve(ok({ images: [front, back] }));
+      this.sheets.resolve(
+        ok({
+          images: [front, back],
+          ...(ballotAuditId === undefined ? {} : { ballotAuditId }),
+        })
+      );
     } else {
       this.sides.set(header.seqId, sides);
     }

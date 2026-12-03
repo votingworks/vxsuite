@@ -14,6 +14,7 @@ import {
   ScannerClient,
   ScannerState,
   ScanSide,
+  VX_BACK_IMPRINT_PROFILE_PATH,
   VX_PROFILE_PATH,
 } from '@votingworks/deskpro-scanner';
 import type { BatchControl, BatchScannerError } from './batch_scanner.ts';
@@ -38,12 +39,17 @@ const CTYPE_FEEDERNEXT = 31;
 
 const WAIT_OPTIONS = { interval: 1 } as const;
 const PROFILE = readFileSync(VX_PROFILE_PATH, 'utf8');
+const BACK_IMPRINT_PROFILE = readFileSync(VX_BACK_IMPRINT_PROFILE_PATH, 'utf8');
 
 function scannerInfo(inkImprinterBack: string): string {
   return `(("Scanner","Ink Imprinter Front","Ink Imprinter Back"),("DeskPro 611","N/A","${inkImprinterBack}"))`;
 }
 
-function imageHeader(seqId: number, scanSide: number): ImageHeader {
+function imageHeader(
+  seqId: number,
+  scanSide: number,
+  endorserBackText?: string
+): ImageHeader {
   return {
     seqId,
     streamId: 0,
@@ -59,6 +65,7 @@ function imageHeader(seqId: number, scanSide: number): ImageHeader {
     blankPage: 0,
     integrity: 0,
     counters: [0, 0, 0, 0],
+    endorserBackText,
   };
 }
 
@@ -165,9 +172,9 @@ class ScriptedDaemon {
     this.mock.sendEvent(event);
   }
 
-  sendSide(seqId: number, scanSide: number): void {
+  sendSide(seqId: number, scanSide: number, endorserBackText?: string): void {
     this.mock.sendImage(
-      imageHeader(seqId, scanSide),
+      imageHeader(seqId, scanSide, endorserBackText),
       Buffer.from(`${scanSide === ScanSide.Front ? 'front' : 'back'} ${seqId}`)
     );
   }
@@ -446,6 +453,86 @@ test('a batch waits for an imprinter check to finish before opening its session'
   const ended = batch.endBatch();
   await daemon.expectExit();
   await ended;
+});
+
+test('an imprinting batch sets the back imprinter text and counter and reports each audit ID', async () => {
+  const { scanner, daemons } = setUpScanner();
+  const batch = scanner.startBatch({ imprintIdPrefix: 'batch-1_0' });
+  const firstSheet = batch.scanSheet();
+
+  const daemon = await daemons.next();
+  await daemon.expectConnect();
+  daemon.respondOk();
+  await daemon.expectCommand({
+    kind: 'setProfile',
+    profile: BACK_IMPRINT_PROFILE,
+  });
+  daemon.respondOk();
+  await daemon.expectCommand({
+    kind: 'setImprinterText',
+    side: 'back',
+    text: 'batch-1_0_%NMC4%%CNT1%',
+  });
+  daemon.respondOk();
+  await daemon.expectCommand({ kind: 'setCounter', index: 0, value: 0 });
+  daemon.respondOk();
+  await daemon.expectCommand({ kind: 'setReady', ready: true });
+  daemon.respondOk();
+  await daemon.expectStartScan();
+  daemon.sendEvent(control(ControlType.Status, ScannerState.Scanning));
+
+  daemon.sendSide(1, ScanSide.Front, 'batch-1_0_0001');
+  daemon.sendSide(1, ScanSide.Back, 'batch-1_0_0001');
+  expect(await firstSheet).toEqual(
+    ok({
+      images: [
+        { encoded: Buffer.from('front 1') },
+        { encoded: Buffer.from('back 1') },
+      ],
+      ballotAuditId: 'batch-1_0_0001',
+    })
+  );
+
+  daemon.sendBatchEnd();
+  expect(await batch.scanSheet()).toEqual(NO_MORE_SHEETS);
+  await expectEndWithoutStopping(batch, daemon);
+});
+
+test.each<['setImprinterText' | 'setCounter']>([
+  ['setImprinterText'],
+  ['setCounter'],
+])('ends the session when %s is rejected', async (step) => {
+  const { scanner, daemons } = setUpScanner();
+  const sheet = scanner
+    .startBatch({ imprintIdPrefix: 'batch-1_0' })
+    .scanSheet();
+
+  const daemon = await daemons.next();
+  await daemon.expectConnect();
+  daemon.respondOk();
+  await daemon.expectCommand({
+    kind: 'setProfile',
+    profile: BACK_IMPRINT_PROFILE,
+  });
+  daemon.respondOk();
+  await daemon.expectCommand({
+    kind: 'setImprinterText',
+    side: 'back',
+    text: 'batch-1_0_%NMC4%%CNT1%',
+  });
+  if (step === 'setCounter') {
+    daemon.respondOk();
+    await daemon.expectCommand({ kind: 'setCounter', index: 0, value: 0 });
+  }
+  daemon.respondError('driver', `${step} failed`);
+  await daemon.expectExit();
+
+  expect(await sheet).toEqual(
+    err({
+      code: 'scan_failed',
+      message: `DeskPro ${step} failed: ${step} failed`,
+    })
+  );
 });
 
 test('opens a session for the batch and ends it with the batch', async () => {

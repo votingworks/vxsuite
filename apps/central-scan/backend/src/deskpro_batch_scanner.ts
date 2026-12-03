@@ -14,12 +14,14 @@ import {
   type ScannerClient,
   type ScannerError,
   type ScannerResult,
+  VX_BACK_IMPRINT_PROFILE_PATH,
   VX_PROFILE_PATH,
 } from '@votingworks/deskpro-scanner';
 import type {
   BatchControl,
   BatchScanner,
   BatchScannerError,
+  ScanOptions,
 } from './batch_scanner.ts';
 import {
   DEFAULT_BATCH_END_GRACE_MS,
@@ -40,9 +42,14 @@ export const DEFAULT_SETUP_TIMEOUT_MS = 30_000;
 export const DEFAULT_EXIT_TIMEOUT_MS = 5_000;
 export const DEFAULT_IMPRINTER_CHECK_INTERVAL_MS = 30_000;
 
+/** Counter 1 zero-padded to four digits; the scanner increments it before each sheet. */
+const IMPRINT_COUNTER_TEMPLATE = '%NMC4%%CNT1%';
+const IMPRINT_COUNTER_INDEX = 0;
+
 export interface DeskProBatchScannerOptions {
   readonly createClient: () => ScannerClient;
   readonly profilePath?: string;
+  readonly backImprintProfilePath?: string;
   readonly connectAttempts?: number;
   readonly connectRetryDelayMs?: number;
   readonly setupTimeoutMs?: number;
@@ -134,6 +141,7 @@ async function endSession(
 export class DeskProBatchScanner implements BatchScanner {
   private readonly createClient: () => ScannerClient;
   private readonly profilePath: string;
+  private readonly backImprintProfilePath: string;
   private readonly connectAttempts: number;
   private readonly connectRetryDelayMs: number;
   private readonly setupTimeoutMs: number;
@@ -147,6 +155,7 @@ export class DeskProBatchScanner implements BatchScanner {
   constructor({
     createClient,
     profilePath = VX_PROFILE_PATH,
+    backImprintProfilePath = VX_BACK_IMPRINT_PROFILE_PATH,
     connectAttempts = DEFAULT_CONNECT_ATTEMPTS,
     connectRetryDelayMs = DEFAULT_CONNECT_RETRY_DELAY_MS,
     setupTimeoutMs = DEFAULT_SETUP_TIMEOUT_MS,
@@ -163,6 +172,7 @@ export class DeskProBatchScanner implements BatchScanner {
       return client;
     };
     this.profilePath = profilePath;
+    this.backImprintProfilePath = backImprintProfilePath;
     this.connectAttempts = connectAttempts;
     this.connectRetryDelayMs = connectRetryDelayMs;
     this.setupTimeoutMs = setupTimeoutMs;
@@ -251,12 +261,12 @@ export class DeskProBatchScanner implements BatchScanner {
     return client.getScannerInfo();
   }
 
-  startBatch(): BatchControl {
+  startBatch({ imprintIdPrefix }: ScanOptions = {}): BatchControl {
     let opening: Promise<Result<Session, BatchScannerError>> | undefined;
 
     return {
       scanSheet: async () => {
-        opening ??= this.openSession().then((opened) =>
+        opening ??= this.openSession(imprintIdPrefix).then((opened) =>
           opened.isOk() ? this.startFeeding(opened.ok()) : opened
         );
         const opened = await opening;
@@ -294,8 +304,15 @@ export class DeskProBatchScanner implements BatchScanner {
     };
   }
 
-  private async openSession(): Promise<Result<Session, BatchScannerError>> {
-    const profile = await readFile(this.profilePath, 'utf8');
+  private async openSession(
+    imprintIdPrefix?: string
+  ): Promise<Result<Session, BatchScannerError>> {
+    const profile = await readFile(
+      imprintIdPrefix === undefined
+        ? this.profilePath
+        : this.backImprintProfilePath,
+      'utf8'
+    );
     await this.imprinterProbe;
 
     for (let attempt = 1; ; attempt += 1) {
@@ -305,7 +322,7 @@ export class DeskProBatchScanner implements BatchScanner {
       });
       const setUpResult = await timeout(
         this.setupTimeoutMs,
-        this.setUp(session.client, profile)
+        this.setUp(session.client, profile, imprintIdPrefix)
       );
       if (setUpResult.type === 'timeout') {
         await killSession(session);
@@ -358,7 +375,8 @@ export class DeskProBatchScanner implements BatchScanner {
 
   private async setUp(
     client: ScannerClient,
-    profile: string
+    profile: string,
+    imprintIdPrefix?: string
   ): Promise<Result<void, ScannerStepError>> {
     const connected = await connect(client);
     if (connected.isErr()) {
@@ -367,6 +385,19 @@ export class DeskProBatchScanner implements BatchScanner {
     const profileSet = await client.setProfile(profile);
     if (profileSet.isErr()) {
       return err({ step: 'setProfile', error: profileSet.err() });
+    }
+    if (imprintIdPrefix !== undefined) {
+      const textSet = await client.setImprinterText(
+        'back',
+        `${imprintIdPrefix}_${IMPRINT_COUNTER_TEMPLATE}`
+      );
+      if (textSet.isErr()) {
+        return err({ step: 'setImprinterText', error: textSet.err() });
+      }
+      const counterSet = await client.setCounter(IMPRINT_COUNTER_INDEX, 0);
+      if (counterSet.isErr()) {
+        return err({ step: 'setCounter', error: counterSet.err() });
+      }
     }
     const ready = await client.setReady(true);
     if (ready.isErr()) {
