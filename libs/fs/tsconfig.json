@@ -1,14 +1,5 @@
 {
   "extends": "../../tsconfig.shared.json",
   "include": ["src", "src/data/*.json", "test"],
-  "exclude": [],
-  "compilerOptions": {
-    "composite": true
-  },
-  "references": [
-    { "path": "../basics/tsconfig.build.json" },
-    { "path": "../coverage-check/tsconfig.build.json" },
-    { "path": "../fixtures/tsconfig.build.json" },
-    { "path": "../types/tsconfig.build.json" }
-  ]
+  "exclude": []
 }

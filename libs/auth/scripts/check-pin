@@ -1,5 +1,5 @@
 #!/usr/bin/env node
 
-import { main } from '../build/scripts/check_pin.js';
+import { main } from '../src/scripts/check_pin.ts';
 
 main();

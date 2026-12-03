@@ -1,7 +1,6 @@
 #!/usr/bin/env node
 
-// Runs the compiled output; run `pnpm build:self` first.
-import { main } from '../../build/demo.js';
+import { main } from './demo.ts';
 
 main().catch((e) => {
   console.error(e);

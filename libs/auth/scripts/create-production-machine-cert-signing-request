@@ -1,5 +1,5 @@
 #!/usr/bin/env node
 
-import { main } from '../build/scripts/create_production_machine_cert_signing_request.js';
+import { main } from '../src/scripts/create_production_machine_cert_signing_request.ts';
 
 main();

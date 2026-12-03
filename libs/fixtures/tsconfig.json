@@ -1,12 +1,5 @@
 {
   "extends": "../../tsconfig.shared.json",
-  "compilerOptions": {
-    "composite": true
-  },
   "include": ["src", "scripts/**/*.ts"],
-  "exclude": [],
-  "references": [
-    { "path": "../coverage-check/tsconfig.build.json" },
-    { "path": "../types/tsconfig.build.json" }
-  ]
+  "exclude": []
 }

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
 
-import { main } from '../build/scripts/generate_machine_label_qr_code_contents.js';
+import { main } from '../src/scripts/generate_machine_label_qr_code_contents.ts';
 
 main(process.argv.slice(2));

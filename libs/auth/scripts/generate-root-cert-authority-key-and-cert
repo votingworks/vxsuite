@@ -1,5 +1,5 @@
 #!/usr/bin/env node
 
-import { main } from '../build/scripts/generate_root_cert_authority_key_and_cert.js';
+import { main } from '../src/scripts/generate_root_cert_authority_key_and_cert.ts';
 
 main(process.argv.slice(2));

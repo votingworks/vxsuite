@@ -1,6 +1,5 @@
 #!/usr/bin/env node
 
-// Runs the compiled output; run `pnpm build:self` first.
-import { main } from '../build/scripts/copy_batch.js';
+import { main } from '../src/scripts/copy_batch.ts';
 
 main(process.argv.slice(2));

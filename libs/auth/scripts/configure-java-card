@@ -1,5 +1,5 @@
 #!/usr/bin/env node
 
-import { main } from '../build/scripts/configure_java_card.js';
+import { main } from '../src/scripts/configure_java_card.ts';
 
 main();

@@ -6,9 +6,8 @@ import {
 import { join } from 'node:path';
 import { BASE_URL, OUTPUT_DIR } from './constants.ts';
 
-// Resolves to the built `global_setup.js` alongside this compiled module, so
-// the path is correct regardless of which app loads the shared config.
-const GLOBAL_SETUP_PATH = join(import.meta.dirname, 'global_setup.js');
+// Absolute, so the path is correct regardless of which app loads the config.
+const GLOBAL_SETUP_PATH = join(import.meta.dirname, 'global_setup.ts');
 
 /** Options for {@link defineIntegrationTestPlaywrightConfig}. */
 export interface IntegrationTestPlaywrightConfigOptions {

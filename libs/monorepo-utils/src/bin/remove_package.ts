@@ -3,7 +3,7 @@ import { rmSync } from 'node:fs';
 import { getWorkspacePackageInfo } from '../pnpm.ts';
 import { findAllMonorepoDependencies } from '../dependencies.ts';
 
-// This file compiles to `build/bin/`, so the repo root is four levels up.
+// The repo root is four levels up from `src/bin/`.
 const workspaceRoot = join(import.meta.dirname, '..', '..', '..', '..');
 
 function removePackages(names: readonly string[]): void {

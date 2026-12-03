@@ -31,11 +31,6 @@
       "outputLogs": "new-only",
       "outputs": ["build/**"]
     },
-    "type-check:self": {
-      "dependsOn": ["^build:self"],
-      "outputLogs": "new-only",
-      "outputs": []
-    },
     "lint:self": {
       "dependsOn": ["^build:self"],
       "outputLogs": "new-only"

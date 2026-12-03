@@ -1,9 +1,5 @@
 {
   "extends": "../../../tsconfig.shared.json",
   "include": ["**/*.ts"],
-  "exclude": [],
-  "references": [
-    { "path": "../../../libs/pdi-scanner/tsconfig.build.json" },
-    { "path": "../../../libs/integration-test-utils/tsconfig.build.json" }
-  ]
+  "exclude": []
 }

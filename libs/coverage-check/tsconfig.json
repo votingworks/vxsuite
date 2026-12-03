@@ -1,9 +1,5 @@
 {
   "extends": "../../tsconfig.shared.json",
   "include": ["src", "test"],
-  "exclude": [],
-  "compilerOptions": {
-    "composite": true
-  },
-  "references": []
+  "exclude": []
 }

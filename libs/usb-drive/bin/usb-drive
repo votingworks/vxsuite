@@ -2,7 +2,7 @@
 
 // @ts-check
 
-import { main } from '../build/cli.js';
+import { main } from '../src/cli.ts';
 
 try {
   process.exitCode = await main(process.argv);

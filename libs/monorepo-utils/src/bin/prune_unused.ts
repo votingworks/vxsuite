@@ -3,7 +3,7 @@ import { rmSync } from 'node:fs';
 import { findUnusedPackages } from '../unused.ts';
 import { getWorkspacePackageInfo } from '../pnpm.ts';
 
-// This file compiles to `build/bin/`, so the repo root is four levels up.
+// The repo root is four levels up from `src/bin/`.
 const MONOREPO_ROOT = join(import.meta.dirname, '..', '..', '..', '..');
 
 function pruneUnusedPackages({

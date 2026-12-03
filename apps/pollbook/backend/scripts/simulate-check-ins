@@ -1,6 +1,5 @@
 #!/usr/bin/env node
 
-// Runs the compiled output; run `pnpm build:self` first.
-import { main } from '../build/scripts/simulate_check_ins.js';
+import { main } from '../src/scripts/simulate_check_ins.ts';
 
 await main(process.argv);

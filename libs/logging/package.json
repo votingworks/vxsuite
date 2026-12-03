@@ -7,34 +7,32 @@
   "type": "module",
   "exports": {
     ".": {
-      "types": "./build/index.d.ts",
-      "default": "./build/index.js"
+      "types": "./src/index.ts",
+      "default": "./src/index.ts"
     },
     "./package.json": "./package.json"
   },
   "files": [
-    "build"
+    "src"
   ],
   "scripts": {
     "build": "pnpm -w vx-task build $npm_package_name",
     "build:generate-docs": "pnpm build && pnpm build:generate-docs:self",
-    "build:generate-docs:self": "node ./build/scripts/generate_documentation.js",
+    "build:generate-docs:self": "node ./src/scripts/generate_documentation.ts",
     "build:generate-rust-types": "pnpm build && pnpm build:generate-rust-types:self",
-    "build:generate-rust-types:self": "node ./build/scripts/generate_rust_enums_from_toml.js",
+    "build:generate-rust-types:self": "node ./src/scripts/generate_rust_enums_from_toml.ts",
     "build:generate-types": "pnpm build:generate-typescript-types && pnpm build:generate-rust-types",
     "build:generate-typescript-types": "pnpm build && pnpm build:generate-typescript-types:self",
-    "build:generate-typescript-types:self": "node ./build/scripts/generate_types_from_toml.js",
-    "build:self": "rm -rf build && tsc -p tsconfig.build.json",
+    "build:generate-typescript-types:self": "node ./src/scripts/generate_types_from_toml.ts",
     "clean": "pnpm -w vx-task clean $npm_package_name",
     "clean:self": "rm -rf build",
     "install:rust-addon": "cargo fetch --locked --manifest-path rust/Cargo.toml",
     "lint": "pnpm -w vx-task lint $npm_package_name",
-    "lint:fix": "pnpm -w vx-task deps $npm_package_name && pnpm type-check:self && eslint --cache . --fix",
-    "lint:self": "pnpm type-check:self && eslint --cache .",
+    "lint:fix": "pnpm -w vx-task deps $npm_package_name && eslint --cache . --fix",
+    "lint:self": "eslint --cache .",
     "test": "pnpm -w vx-task build $npm_package_name && vitest",
     "test:run": "pnpm -w vx-task test:run $npm_package_name",
-    "test:run:self": "pnpm build:generate-typescript-types:self --check && pnpm build:generate-rust-types:self --check && vitest run",
-    "type-check:self": "rm -f tsconfig.tsbuildinfo && tsc -p tsconfig.json"
+    "test:run:self": "pnpm build:generate-typescript-types:self --check && pnpm build:generate-rust-types:self --check && vitest run"
   },
   "dependencies": {
     "@iarna/toml": "^2.2.5",

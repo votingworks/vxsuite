@@ -1,5 +1,5 @@
 #!/usr/bin/env node
 
-import { main } from '../../build/intermediate-scripts/create_cert.js';
+import { main } from './create_cert.ts';
 
 main();

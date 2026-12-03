@@ -91,7 +91,7 @@ async function main(): Promise<number> {
 
 // ESM has no `require.main`/`module`, so compare this module's path to the entry
 // point node was given — `process.argv[1]`, which node resolves to an absolute
-// path even when invoked relatively (`node ./build/index.js`, as start.sh does).
+// path even when invoked relatively (`node ./src/index.ts`, as start.sh does).
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   void main()
     .catch((error) => {

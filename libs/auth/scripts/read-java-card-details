@@ -1,5 +1,5 @@
 #!/usr/bin/env node
 
-import { main } from '../build/scripts/read_java_card_details.js';
+import { main } from '../src/scripts/read_java_card_details.ts';
 
 main();

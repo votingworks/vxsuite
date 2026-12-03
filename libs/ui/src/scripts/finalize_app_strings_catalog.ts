@@ -8,12 +8,9 @@ import {
 import path from 'node:path';
 import { generateNumberStringsCatalog } from '../ui_strings/number_strings.ts';
 
-// This module is run from its compiled location (`build/scripts/`) — the
-// `scripts/finalize-app-strings-catalog` launcher imports it from there — and it
-// rewrites a checked-in source file, so the path points back into `src/`.
 const APP_STRINGS_CATALOG_FILE_PATH = path.join(
   import.meta.dirname,
-  '../../src/ui_strings/app_strings_catalog/latest.json'
+  '../ui_strings/app_strings_catalog/latest.json'
 );
 
 function addNumberStrings(

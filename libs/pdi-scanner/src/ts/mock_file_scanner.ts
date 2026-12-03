@@ -17,8 +17,7 @@ import {
   createMockPdiScanner,
 } from './mock_scanner.ts';
 
-// Build output is flat at libs/pdi-scanner/build/; 3 levels up is the repo root.
-const REPO_ROOT = join(import.meta.dirname, '../../..');
+const REPO_ROOT = join(import.meta.dirname, '../../../..');
 const MOCK_STATE_DIR = join(
   REPO_ROOT,
   '.mock-state',

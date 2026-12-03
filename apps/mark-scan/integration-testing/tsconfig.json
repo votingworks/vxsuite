@@ -1,8 +1,5 @@
 {
   "extends": "../../../tsconfig.shared.json",
   "include": ["**/*.ts"],
-  "exclude": [],
-  "references": [
-    { "path": "../../../libs/integration-test-utils/tsconfig.build.json" }
-  ]
+  "exclude": []
 }

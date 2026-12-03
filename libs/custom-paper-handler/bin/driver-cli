@@ -1,6 +1,5 @@
 #!/usr/bin/env node
 
-// Runs the compiled output; run `pnpm build:self` first.
-import { main } from '../build/cli/driver_cli.js';
+import { main } from '../src/cli/driver_cli.ts';
 
 process.exitCode = await main();
