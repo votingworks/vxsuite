@@ -14,6 +14,7 @@ export type ReportUnexpectedError = (
 export interface ElectionDefinitionContextInterface {
   api: ElectionDefinitionReactQueryApi;
   reportUnexpectedError?: ReportUnexpectedError;
+  imageFileInputUnavailableMessage?: string;
 }
 
 export const ElectionDefinitionContext =
@@ -30,16 +31,28 @@ export function useElectionDefinitionApi(): ElectionDefinitionReactQueryApi {
 export interface ElectionDefinitionContextProviderProps {
   api: ElectionDefinitionReactQueryApi;
   reportUnexpectedError?: ReportUnexpectedError;
+  imageFileInputUnavailableMessage?: string;
   children: React.ReactNode;
 }
 
 export function ElectionDefinitionContextProvider(
   props: ElectionDefinitionContextProviderProps
 ): React.ReactNode {
-  const { api, reportUnexpectedError, children } = props;
+  const {
+    api,
+    reportUnexpectedError,
+    imageFileInputUnavailableMessage,
+    children,
+  } = props;
 
   return (
-    <ElectionDefinitionContext.Provider value={{ api, reportUnexpectedError }}>
+    <ElectionDefinitionContext.Provider
+      value={{
+        api,
+        reportUnexpectedError,
+        imageFileInputUnavailableMessage,
+      }}
+    >
       {children}
     </ElectionDefinitionContext.Provider>
   );

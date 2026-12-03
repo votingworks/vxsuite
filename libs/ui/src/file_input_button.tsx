@@ -29,6 +29,8 @@ export interface FileInputButtonProps {
   accept?: string;
   buttonProps?: Omit<ButtonProps, 'onPress'>;
   disabled?: boolean;
+  ariaDisabled?: boolean;
+  'aria-describedby'?: string;
   required?: boolean;
   name?: string;
   multiple?: boolean;
@@ -42,6 +44,7 @@ export function FileInputButton({
   buttonProps,
   children,
   disabled,
+  ariaDisabled,
   onChange,
   innerRef,
   ...rest
@@ -51,12 +54,18 @@ export function FileInputButton({
     input?.blur();
   }
   return (
-    <LabelButtonContainer {...buttonProps} disabled={disabled}>
+    <LabelButtonContainer {...buttonProps} disabled={disabled || ariaDisabled}>
       <HiddenFileInput
         {...rest}
         accept={accept}
         disabled={disabled}
+        aria-disabled={ariaDisabled || undefined}
         onBlur={onBlur}
+        onClick={(event) => {
+          if (ariaDisabled) {
+            event.preventDefault();
+          }
+        }}
         onChange={(event) => {
           onChange(event);
           // Reset the input value to allow re-selecting the same file

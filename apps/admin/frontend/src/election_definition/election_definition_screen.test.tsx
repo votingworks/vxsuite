@@ -183,7 +183,11 @@ test('Create New Election… creates an election and opens Election Info', async
   apiMock.electionDefinitionApiClient.getCurrentInProgressElection
     .expectCallWith()
     .resolves(null);
-  const history = renderScreen();
+  const history = renderScreen(
+    routerPaths.election,
+    true,
+    mockUsbDriveStatus('mounted')
+  );
 
   apiMock.electionDefinitionApiClient.createInProgressElection
     .expectCallWith()
@@ -231,6 +235,23 @@ test('Create New Election… creates an election and opens Election Info', async
   expectCurrentInProgressElection(updatedElectionInfo);
   await userEvent.click(screen.getButton('Save'));
   await screen.findButton('Edit');
+});
+
+test('image uploads are disabled until a USB drive is inserted', async () => {
+  expectCurrentInProgressElection(generalElectionInfo);
+  expectElectionInfoQueries(generalElectionInfo);
+  renderScreen(
+    routerPaths.electionDefinitionInfo(electionId),
+    true,
+    mockUsbDriveStatus('no_drive')
+  );
+  await userEvent.click(await screen.findButton('Edit'));
+
+  expect(screen.getByLabelText('Upload Seal Image')).toHaveAttribute(
+    'aria-disabled',
+    'true'
+  );
+  screen.getByText('Insert a USB drive in order to upload an image.');
 });
 
 test('the Districts tab edits the election districts', async () => {
