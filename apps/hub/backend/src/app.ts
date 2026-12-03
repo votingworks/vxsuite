@@ -13,6 +13,9 @@ import {
   getAllBallotLanguages,
   type Precinct,
   PrecinctRegisteredVoterCountByPartyEntrySchema,
+  type PrecinctRegisteredVoterCountByPartyEntry,
+  isSplitCounts,
+  ElectionRegisteredVoterCountsByPartySchema,
   type ElectionRegisteredVoterCountsByParty,
   type District,
   type Party,
@@ -211,6 +214,19 @@ async function isQaEnabledForElection(
     QaConfig.fromEnv()?.isQaEnabledForOrganization(
       jurisdiction.organization.id
     ) ?? /* @coverage-defer */ false
+  );
+}
+
+function hasOnlyElectionParties(
+  registeredVoterCounts: PrecinctRegisteredVoterCountByPartyEntry,
+  parties: readonly Party[]
+): boolean {
+  const partyIds = new Set(parties.map((party) => party.id));
+  const counts = isSplitCounts(registeredVoterCounts)
+    ? Object.values(registeredVoterCounts.splits)
+    : [registeredVoterCounts];
+  return counts.every((count) =>
+    Object.keys(count.byParty ?? {}).every((partyId) => partyIds.has(partyId))
   );
 }
 
@@ -533,6 +549,16 @@ export function buildApi(ctx: AppContext) {
               input.registeredVoterCounts
             )
           : undefined;
+      // @coverage-defer: tested once VxAdmin stores party breakdowns
+      if (
+        registeredVoterCounts !== undefined &&
+        !hasOnlyElectionParties(
+          registeredVoterCounts,
+          await store.listParties(input.electionId)
+        )
+      ) {
+        return err('invalid-registered-voter-count-party');
+      }
       const result = await store.createPrecinct(input.electionId, precinct);
       if (result.isErr()) {
         return result;
@@ -555,6 +581,16 @@ export function buildApi(ctx: AppContext) {
               input.registeredVoterCounts
             )
           : undefined;
+      // @coverage-defer: tested once VxAdmin stores party breakdowns
+      if (
+        registeredVoterCounts !== undefined &&
+        !hasOnlyElectionParties(
+          registeredVoterCounts,
+          await store.listParties(input.electionId)
+        )
+      ) {
+        return err('invalid-registered-voter-count-party');
+      }
       const result = await store.updatePrecinct(input.electionId, precinct);
       if (result.isErr()) {
         return result;
@@ -816,7 +852,7 @@ export function buildApi(ctx: AppContext) {
       return store.getElectionPackage(electionId);
     },
 
-    exportElectionPackage(input: {
+    async exportElectionPackage(input: {
       electionId: ElectionId;
       electionSerializationFormat: ElectionSerializationFormat;
       shouldExportAudio?: boolean;
@@ -824,6 +860,15 @@ export function buildApi(ctx: AppContext) {
       shouldExportTestBallots?: boolean;
       numAuditIdBallots?: number;
     }): Promise<void> {
+      const registeredVoterCounts = await store.getRegisteredVoterCounts(
+        input.electionId
+      );
+      assert(
+        ElectionRegisteredVoterCountsByPartySchema.safeParse(
+          registeredVoterCounts
+        ).success,
+        'Party and nonpartisan registered voter counts must sum to the total'
+      );
       return store.createElectionPackageBackgroundTask(input);
     },
 

@@ -151,6 +151,9 @@ function describeElectionWriteError(
           return `Precinct "${precinct.name}" has more than one split with the same name.`;
         case 'duplicate-split-districts':
           return `Precinct "${precinct.name}" has more than one split with the same districts.`;
+        /* @coverage-exclude: cloning doesn't copy registered voter counts */
+        case 'invalid-registered-voter-count-party':
+          throw new Error('Cloned precincts have no registered voter counts');
         default: {
           return throwIllegalValue(code);
         }
