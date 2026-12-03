@@ -37,9 +37,7 @@ export function doCopy(pkgRoot: string, outRoot: string): void {
       ],
       { cwd: pkgOut }
     );
-  } else if (existsSync(join(pkgRoot, 'Pipfile'))) {
-    execSync('rsync', ['--recursive', '--links', `${pkgRoot}/`, pkgOut]);
   } else {
-    throw new Error(`unknown package language at ${pkgRoot}, expected nodejs`);
+    throw new Error(`no package.json at ${pkgRoot}`);
   }
 }

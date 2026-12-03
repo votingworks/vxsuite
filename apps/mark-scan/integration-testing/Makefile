@@ -1,5 +1,4 @@
 APP := ..
-export PIPENV_VENV_IN_PROJECT=1
 export MARK_SCAN_WORKSPACE=/tmp/mark-scan-integration-testing
 
 # Load and export environment variables from this package's .env file so they

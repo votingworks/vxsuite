@@ -1,5 +1,4 @@
 APP := ..
-export PIPENV_VENV_IN_PROJECT=1
 export SCAN_WORKSPACE=/tmp/central-scan-integration-testing
 export REACT_APP_VX_ENABLE_DEV_DOCK=TRUE
 export REACT_APP_VX_USE_MOCK_CENTRAL_SCANNER=TRUE

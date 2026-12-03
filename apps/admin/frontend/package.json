@@ -105,7 +105,6 @@
     "env": {
       "VX_MACHINE_TYPE": "admin"
     },
-    "isBundled": true,
     "services": [
       "../backend"
     ]

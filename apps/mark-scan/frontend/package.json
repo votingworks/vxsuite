@@ -92,7 +92,6 @@
     "env": {
       "VX_MACHINE_TYPE": "mark-scan"
     },
-    "isBundled": true,
     "services": [
       "../backend"
     ]
