@@ -9,7 +9,7 @@ const Grid = styled.div.attrs({ role: 'table' })<{ columnTemplate: string }>`
 
   /* Add an extra column for the scrollbar gutter */
   grid-template-columns: ${(p) => p.columnTemplate} ${SCROLLBAR_THICKNESS_REM}rem;
-  grid-template-rows: auto minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr) auto;
   min-width: min-content;
   border: ${(p) =>
     `${p.theme.sizes.bordersRem.thin}rem solid ${p.theme.colors.outline}`};
@@ -92,6 +92,36 @@ const Row = styled.div.attrs({ role: 'row' })`
   }
 `;
 
+const FooterRow = styled.div.attrs({ role: 'row' })`
+  display: grid;
+
+  /* Inherit the column template from Grid */
+  grid-template-columns: subgrid;
+
+  /* Span all columns */
+  grid-column: 1 / -1;
+  grid-row: 3;
+  background-color: ${(p) => p.theme.colors.container};
+  border-top: ${(p) =>
+    `${p.theme.sizes.bordersRem.thin}rem solid ${p.theme.colors.outline}`};
+`;
+
+const FooterColumns = styled.div`
+  display: grid;
+  grid-template-columns: subgrid;
+
+  /* Don't include the scrollbar gutter */
+  grid-column: 1 / -2;
+`;
+
+function Footer({ children }: { children?: React.ReactNode }): JSX.Element {
+  return (
+    <FooterRow>
+      <FooterColumns>{children}</FooterColumns>
+    </FooterRow>
+  );
+}
+
 const Cell = styled.div.attrs({ role: 'cell' })`
   display: flex;
   align-items: center;
@@ -99,6 +129,15 @@ const Cell = styled.div.attrs({ role: 'cell' })`
 `;
 
 type ElementWithChildren = React.ReactElement<{ children?: React.ReactNode }>;
+
+const SHAPE_MESSAGE =
+  'ScrollTable children must be a ScrollTable.Header followed by an optional ScrollTable.Body and an optional ScrollTable.Footer';
+
+function isElementWithChildren(
+  node: React.ReactNode
+): node is ElementWithChildren {
+  return React.isValidElement<{ children?: React.ReactNode }>(node);
+}
 
 function flattenChildren(children: React.ReactNode): React.ReactNode[] {
   return React.Children.toArray(children).flatMap((child) =>
@@ -123,16 +162,16 @@ function elementChildren(
 }
 
 function columnTemplateFromHeader(children: React.ReactNode): string {
-  const [header, body, ...rest] = flattenChildren(children);
+  const [header, ...sections] = flattenChildren(children);
   assert(
-    React.isValidElement<{ children?: React.ReactNode }>(header) &&
+    isElementWithChildren(header) &&
       header.type === Header &&
-      (body === undefined ||
-        (React.isValidElement<{ children?: React.ReactNode }>(body) &&
-          body.type === Body)) &&
-      rest.length === 0,
-    'ScrollTable children must be a ScrollTable.Header followed by an optional ScrollTable.Body'
+      sections.every(isElementWithChildren),
+    SHAPE_MESSAGE
   );
+  const body = sections[0]?.type === Body ? sections.shift() : undefined;
+  if (sections[0]?.type === Footer) sections.shift();
+  assert(sections.length === 0, SHAPE_MESSAGE);
   const columns = elementChildren(
     header.props.children,
     'ScrollTable.Header children must be column elements'
@@ -212,4 +251,5 @@ ScrollTable.Header = Header;
 ScrollTable.Column = Column;
 ScrollTable.Body = Body;
 ScrollTable.Row = Row;
+ScrollTable.Footer = Footer;
 ScrollTable.Cell = Cell;
