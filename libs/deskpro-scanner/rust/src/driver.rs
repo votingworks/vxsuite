@@ -849,7 +849,7 @@ impl Driver {
     }
 
     /// Sets one of the four imprinter counters. Undocumented export.
-    pub fn set_counter(&self, index: u32, value: i64) -> Result<(), Error> {
+    pub fn set_counter(&self, index: u32, value: u32) -> Result<(), Error> {
         // SAFETY: plain call.
         check("SetCounter", unsafe {
             (self.symbols.SetCounter)(index, value)

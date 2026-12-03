@@ -128,7 +128,7 @@ pub enum CommandBody {
     },
     SetCounter {
         index: u8,
-        value: i64,
+        value: u32,
     },
     SetNumberOfSheets {
         count: u32,
@@ -350,7 +350,7 @@ mod tests {
                 "setCounter",
                 C::SetCounter {
                     index: 1,
-                    value: -9_000_000_000,
+                    value: 41,
                 },
             ),
             ("setNumberOfSheets", C::SetNumberOfSheets { count: 25 }),

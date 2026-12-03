@@ -34,20 +34,17 @@ test('an oversized frame is refused before it is allocated', () => {
   expect(() => decodeFrameHeader(header)).toThrow(/exceeds/);
 });
 
-test('commands wider than 32 bits are sent as integers', () => {
-  for (const value of [-9_007_199_254_740_991, -9_000_000_000, -1, 5]) {
-    const payload = encodeCommand(1, { kind: 'setCounter', index: 1, value });
-    expect(decodeCommand(payload).body).toEqual({
-      kind: 'setCounter',
-      index: 1,
-      value,
-    });
-  }
+test('the largest counter value round-trips', () => {
+  const command = { kind: 'setCounter', index: 0, value: 0x7fff_ffff } as const;
+  expect(decodeCommand(encodeCommand(1, command)).body).toEqual(command);
 });
 
 test('a command with an out-of-range field is refused before it is sent', () => {
   expect(() =>
-    encodeCommand(1, { kind: 'setCounter', index: 1, value: 2 ** 62 })
+    encodeCommand(1, { kind: 'setCounter', index: 1, value: -1 })
+  ).toThrow(ProtocolError);
+  expect(() =>
+    encodeCommand(1, { kind: 'setCounter', index: 1, value: 0x8000_0000 })
   ).toThrow(ProtocolError);
   expect(() =>
     encodeCommand(1, { kind: 'setNumberOfSheets', count: -1 })
@@ -79,6 +76,16 @@ test('a message of the wrong shape is a protocol error', () => {
   ).toThrow(ProtocolError);
 });
 
+test('an event with int64 fields round-trips', () => {
+  const event = {
+    kind: 'oversizedImage',
+    seqId: 9_000_000_042,
+    scanSide: 0,
+    size: -9_000_000_000,
+  } as const;
+  expect(decodeEvent(encodeEvent(event))).toEqual(event);
+});
+
 test('an int64 too large for a number is rejected rather than silently rounded', () => {
   const payload = encodeEvent({
     kind: 'oversizedImage',
@@ -90,7 +97,7 @@ test('an int64 too large for a number is rejected rather than silently rounded',
 });
 
 const IMAGE_HEADER = {
-  seqId: 42,
+  seqId: 9_000_000_042,
   streamId: 0,
   scanSide: 1,
   resolution: 200,

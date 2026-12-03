@@ -55,7 +55,7 @@ const EXPECTED: Record<string, Expected> = {
     },
   },
   'command.setCounter': {
-    command: { kind: 'setCounter', index: 1, value: -9_000_000_000 },
+    command: { kind: 'setCounter', index: 1, value: 41 },
   },
   'command.setNumberOfSheets': {
     command: { kind: 'setNumberOfSheets', count: 25 },
