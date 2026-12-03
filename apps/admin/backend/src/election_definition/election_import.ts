@@ -15,6 +15,7 @@ import {
   defaultBallotTemplate,
   type ElectionInfoUpdate,
   prepareElectionForEditing,
+  splitCandidateNames,
   type StateCode,
   type StateFeaturesConfig,
   stateDefaultSystemSettings,
@@ -194,13 +195,21 @@ function describeElectionWriteError(
   }
 }
 
-function writeImportedElection(
-  store: ElectionDefinitionStore,
-  election: Election,
-  isMiCombinedBallotPrimary: boolean,
-  systemSettings: SystemSettings,
-  ballotTemplateId: BallotTemplateId
-): Result<void, string> {
+function writeImportedElection({
+  store,
+  election,
+  isMiCombinedBallotPrimary,
+  systemSettings,
+  ballotTemplateId,
+  loadedFromConfiguredElection,
+}: {
+  store: ElectionDefinitionStore;
+  election: Election;
+  isMiCombinedBallotPrimary: boolean;
+  systemSettings: SystemSettings;
+  ballotTemplateId: BallotTemplateId;
+  loadedFromConfiguredElection: boolean;
+}): Result<void, string> {
   const unsupportedContent = findUnsupportedContent(election);
   if (unsupportedContent) {
     return err(unsupportedContent);
@@ -224,6 +233,7 @@ function writeImportedElection(
     election,
     systemSettings,
     ballotTemplateId,
+    loadedFromConfiguredElection,
   });
   if (result.isErr()) {
     return err(describeElectionWriteError(election, result.err()));
@@ -270,15 +280,44 @@ export async function createElectionDefinitionFromFile({
     newId,
     stateFeatures,
   });
-  const writeResult = writeImportedElection(
+  const writeResult = writeImportedElection({
     store,
     election,
     isMiCombinedBallotPrimary,
     systemSettings,
-    defaultBallotTemplate(stateCode)
-  );
+    ballotTemplateId: defaultBallotTemplate(stateCode),
+    loadedFromConfiguredElection: false,
+  });
   if (writeResult.isErr()) {
     return err({ type: 'invalid-election', message: writeResult.err() });
   }
   return ok(newId);
+}
+
+/**
+ * Adds the election VxAdmin was configured with to the election definition
+ * store, read-only and with its own IDs, so it can be viewed.
+ */
+export function importConfiguredElection({
+  store,
+  election,
+  systemSettings,
+  stateCode,
+}: {
+  store: ElectionDefinitionStore;
+  election: Election;
+  systemSettings: SystemSettings;
+  stateCode: StateCode;
+}): Result<void, string> {
+  return writeImportedElection({
+    store,
+    election: {
+      ...election,
+      contests: splitCandidateNames(election.contests),
+    },
+    isMiCombinedBallotPrimary: isCombinedBallotPrimary(election),
+    systemSettings,
+    ballotTemplateId: defaultBallotTemplate(stateCode),
+    loadedFromConfiguredElection: true,
+  });
 }

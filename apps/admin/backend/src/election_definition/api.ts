@@ -275,10 +275,10 @@ function createElectionDefinitionApiMethods({
     return electionInfo;
   }
 
-  function isElectionPackageRunning(electionId: ElectionId): boolean {
+  function isElectionPackageBuilding(electionId: ElectionId): boolean {
     return (
       store.electionDefinition.getElectionPackage(electionId)?.status ===
-      'running'
+      'building'
     );
   }
 
@@ -353,7 +353,7 @@ function createElectionDefinitionApiMethods({
     async deleteElection(input: ElectionInput): Promise<void> {
       loadInProgressElectionInfo(input);
       assert(
-        !isElectionPackageRunning(input.electionId),
+        !isElectionPackageBuilding(input.electionId),
         'Cannot discard an election definition while its election package is being built'
       );
       assert(

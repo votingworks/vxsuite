@@ -431,7 +431,7 @@ create table design_contests (
   id text primary key,
   election_id text not null,
   title text not null,
-  type text not null check (type in ('candidate', 'yesno')),
+  type text not null check (type in ('candidate', 'yesno', 'straight-party')),
   district_id text not null,
   seats integer,
   allow_write_ins integer,
@@ -443,6 +443,7 @@ create table design_contests (
   no_option_id text,
   no_option_label text,
   additional_options text,
+  option_ids text,
   ballot_order integer not null,
   foreign key (election_id) references design_elections(id)
     on delete cascade,
@@ -583,8 +584,8 @@ create table design_translations (
 
 create table design_election_packages (
   election_id text primary key,
-  status text not null default 'running'
-    check (status in ('running', 'succeeded', 'failed')),
+  status text not null default 'building'
+    check (status in ('building', 'succeeded', 'failed', 'loaded')),
   progress_label text,
   progress integer,
   progress_total integer,

@@ -77,6 +77,7 @@ import {
   PrecinctSchema,
   type PrecinctSplit,
   type PrecinctSplitId,
+  type StraightPartyContest,
   type SystemSettings,
   SystemSettingsSchema,
   unsafeParse,
@@ -109,7 +110,7 @@ export type ElectionWriteError =
 
 /** The election package of a finalized election definition. */
 export type ElectionDefinitionPackage =
-  | { status: 'running'; progress?: ElectionPackageProgress }
+  | { status: 'building'; progress?: ElectionPackageProgress }
   | {
       status: 'succeeded';
       ballotHash: string;
@@ -117,7 +118,8 @@ export type ElectionDefinitionPackage =
       sampleBallotsPath?: string;
       testBallotsPath?: string;
     }
-  | { status: 'failed'; error: string };
+  | { status: 'failed'; error: string }
+  | { status: 'loaded' };
 
 const NATURAL_SORT_COLLATOR = new Intl.Collator('en', { numeric: true });
 const ALPHABETICAL_SORT_COLLATOR = new Intl.Collator('en');
@@ -259,7 +261,7 @@ function catchDuplicateContestErrors(
 interface ContestRow {
   id: ContestId;
   title: string;
-  type: 'candidate' | 'yesno';
+  type: Contest['type'];
   districtId: DistrictId;
   seats: number | null;
   allowWriteIns: number | null;
@@ -271,6 +273,7 @@ interface ContestRow {
   noOptionId: string | null;
   noOptionLabel: string | null;
   additionalOptions: string | null;
+  optionIds: string | null;
 }
 
 interface CandidateRow {
@@ -433,7 +436,9 @@ export class ElectionDefinitionStore {
     const parties = this.listParties(electionId);
     const contests = this.listContests(electionId);
     const straightPartyContest =
-      straightPartyVoting && electionInfo.type === 'general'
+      straightPartyVoting &&
+      electionInfo.type === 'general' &&
+      !contests.some((contest) => contest.type === 'straight-party')
         ? generateStraightPartyContest({
             electionId,
             districts,
@@ -531,7 +536,9 @@ export class ElectionDefinitionStore {
       ballotLanguageConfigs: electionInfo.languageCodes.map((languageCode) => ({
         languages: [languageCode],
       })),
-      contests: this.listContests(electionId),
+      contests: this.listContests(electionId).filter(
+        (contest) => contest.type !== 'straight-party'
+      ),
       election: makeElectionTypeConfig({
         election: electionInfo,
         isCombinedPrimary: !!electionInfo.isMiCombinedBallotPrimary,
@@ -557,18 +564,21 @@ export class ElectionDefinitionStore {
 
   /**
    * Adds a whole election as the in-progress election definition, all or
-   * nothing.
+   * nothing. With `loadedFromConfiguredElection`, it is the election VxAdmin
+   * was configured with, added as loaded.
    */
   createInProgressElectionFromElection({
     electionInfo,
     election,
     systemSettings,
     ballotTemplateId,
+    loadedFromConfiguredElection,
   }: {
     electionInfo: ElectionInfoUpdate;
     election: Election;
     systemSettings: SystemSettings;
     ballotTemplateId: BallotTemplateId;
+    loadedFromConfiguredElection: boolean;
   }): Result<void, ElectionWriteError> {
     const { electionId } = electionInfo;
     return this.client.transaction(
@@ -581,8 +591,10 @@ export class ElectionDefinitionStore {
           'select current_election_id as currentElectionId from settings'
         ) as { currentElectionId: string | null };
         assert(
-          currentElectionId === null,
-          'Cannot create an election definition while an election is configured.'
+          loadedFromConfiguredElection === (currentElectionId !== null),
+          loadedFromConfiguredElection
+            ? 'A loaded election definition needs a configured election.'
+            : 'Cannot create an election definition while an election is configured.'
         );
         this.createInProgressElection(
           electionInfo,
@@ -612,6 +624,10 @@ export class ElectionDefinitionStore {
           }
         }
         for (const contest of election.contests) {
+          if (contest.type === 'straight-party') {
+            this.createStraightPartyContest(electionId, contest);
+            continue;
+          }
           const result = this.insertContest(electionId, contest);
           if (result.isErr()) {
             return err({
@@ -639,6 +655,9 @@ export class ElectionDefinitionStore {
           paperSize: election.ballotLayout.paperSize,
           compact: false,
         });
+        if (loadedFromConfiguredElection) {
+          this.markElectionFinalized(electionId, 'loaded');
+        }
         return ok();
       },
       (result) => result.isOk()
@@ -751,10 +770,18 @@ export class ElectionDefinitionStore {
   }
 
   finalizeElection(electionId: ElectionId): void {
-    this.client.transaction(() => {
-      assert(
-        this.client.one(
-          `
+    this.client.transaction(() =>
+      this.markElectionFinalized(electionId, 'building')
+    );
+  }
+
+  private markElectionFinalized(
+    electionId: ElectionId,
+    packageStatus: 'building' | 'loaded'
+  ): void {
+    assert(
+      this.client.one(
+        `
           update design_elections
           set
             status = 'finalized',
@@ -762,22 +789,22 @@ export class ElectionDefinitionStore {
           where id = ? and status = 'in_progress'
           returning id
         `,
-          electionId
-        ),
-        'Election is not in progress'
-      );
-      this.client.run(
-        'delete from design_election_packages where election_id = ?',
         electionId
-      );
-      this.client.run(
-        `
-        insert into design_election_packages (election_id)
-        values (?)
+      ),
+      'Election is not in progress'
+    );
+    this.client.run(
+      'delete from design_election_packages where election_id = ?',
+      electionId
+    );
+    this.client.run(
+      `
+        insert into design_election_packages (election_id, status)
+        values (?, ?)
       `,
-        electionId
-      );
-    });
+      electionId,
+      packageStatus
+    );
   }
 
   getElectionPackage(
@@ -816,9 +843,9 @@ export class ElectionDefinitionStore {
       return undefined;
     }
     switch (row.status) {
-      case 'running':
+      case 'building':
         return {
-          status: 'running',
+          status: 'building',
           progress:
             row.progressLabel === null
               ? undefined
@@ -838,6 +865,8 @@ export class ElectionDefinitionStore {
         };
       case 'failed':
         return { status: 'failed', error: assertDefined(row.error) };
+      case 'loaded':
+        return { status: 'loaded' };
       default:
         throwIllegalValue(row.status);
     }
@@ -854,7 +883,7 @@ export class ElectionDefinitionStore {
         progress_label = ?,
         progress = ?,
         progress_total = ?
-      where election_id = ? and status = 'running'
+      where election_id = ? and status = 'building'
     `,
       label,
       progress,
@@ -880,7 +909,7 @@ export class ElectionDefinitionStore {
         sample_ballots_path = ?,
         test_ballots_path = ?,
         completed_at = current_timestamp
-      where election_id = ? and status = 'running'
+      where election_id = ? and status = 'building'
     `,
       result.ballotHash,
       result.officialBallotsPath,
@@ -899,7 +928,7 @@ export class ElectionDefinitionStore {
           status = 'failed',
           error = ?,
           completed_at = current_timestamp
-        where election_id = ? and status = 'running'
+        where election_id = ? and status = 'building'
         returning election_id
       `,
         error,
@@ -934,7 +963,7 @@ export class ElectionDefinitionStore {
             status = 'failed',
             error = ?,
             completed_at = current_timestamp
-          where status = 'running'
+          where status = 'building'
           returning election_id as electionId
         `,
           error
@@ -1140,7 +1169,8 @@ export class ElectionDefinitionStore {
         yes_option_label as yesOptionLabel,
         no_option_id as noOptionId,
         no_option_label as noOptionLabel,
-        additional_options as additionalOptions
+        additional_options as additionalOptions,
+        option_ids as optionIds
       from design_contests
       where election_id = ?
       order by ballot_order
@@ -1241,6 +1271,17 @@ export class ElectionDefinitionStore {
               ),
             ],
           };
+        case 'straight-party':
+          return {
+            id: row.id,
+            title: row.title,
+            type: row.type,
+            districtId: row.districtId,
+            optionIds: unsafeParseJson(
+              assertDefined(row.optionIds),
+              z.array(z.string())
+            ),
+          };
         default:
           return throwIllegalValue(row.type);
       }
@@ -1259,10 +1300,7 @@ export class ElectionDefinitionStore {
     newContest: Contest
   ): Result<void, DuplicateContestError> {
     return this.writeContest(newContest, (contest) => {
-      const { ballotOrder } = this.client.one(
-        'select ifnull(max(ballot_order) + 1, 0) as ballotOrder from design_contests where election_id = ?',
-        electionId
-      ) as { ballotOrder: number };
+      const ballotOrder = this.nextContestBallotOrder(electionId);
       this.client.run(
         `
         insert into design_contests (
@@ -1291,6 +1329,44 @@ export class ElectionDefinitionStore {
       );
       this.reorderContestsAfterInsertion(electionId, contest);
     });
+  }
+
+  private nextContestBallotOrder(electionId: ElectionId): number {
+    const { ballotOrder } = this.client.one(
+      'select ifnull(max(ballot_order) + 1, 0) as ballotOrder from design_contests where election_id = ?',
+      electionId
+    ) as { ballotOrder: number };
+    return ballotOrder;
+  }
+
+  /**
+   * Only for an election loaded from a USB drive, which keeps its own straight
+   * party contest. An editable election's is generated, never stored.
+   */
+  private createStraightPartyContest(
+    electionId: ElectionId,
+    contest: StraightPartyContest
+  ): void {
+    this.client.run(
+      `
+      insert into design_contests (
+        id,
+        election_id,
+        ballot_order,
+        title,
+        type,
+        district_id,
+        option_ids
+      ) values (?, ?, ?, ?, ?, ?, ?)
+    `,
+      contest.id,
+      electionId,
+      this.nextContestBallotOrder(electionId),
+      contest.title,
+      contest.type,
+      contest.districtId,
+      JSON.stringify(contest.optionIds)
+    );
   }
 
   /**

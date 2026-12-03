@@ -2795,14 +2795,19 @@ test('createInProgressElectionFromElection requires no election definition and n
     seal: election.seal,
     languageCodes: [LanguageCode.ENGLISH],
   };
-  function createFromElection() {
+  function createFromElection(loadedFromConfiguredElection = false) {
     return store.electionDefinition.createInProgressElectionFromElection({
       electionInfo,
       election,
       systemSettings: DEFAULT_SYSTEM_SETTINGS,
       ballotTemplateId: 'VxDefaultBallot',
+      loadedFromConfiguredElection,
     });
   }
+
+  expect(() => createFromElection(true)).toThrow(
+    'A loaded election definition needs a configured election.'
+  );
 
   const { electionId } = (
     await store.importElectionPackage({
@@ -3032,7 +3037,7 @@ describe('design finalization and election package', () => {
       false
     );
     expect(store.electionDefinition.getElectionPackage(electionId)).toEqual({
-      status: 'running',
+      status: 'building',
     });
     expect(() => store.electionDefinition.finalizeElection(electionId)).toThrow(
       'Election is not in progress'
@@ -3044,7 +3049,7 @@ describe('design finalization and election package', () => {
       total: 4,
     });
     expect(store.electionDefinition.getElectionPackage(electionId)).toEqual({
-      status: 'running',
+      status: 'building',
       progress: { label: 'Rendering ballots', progress: 1, total: 4 },
     });
 
@@ -3107,7 +3112,7 @@ describe('design finalization and election package', () => {
 
     store.electionDefinition.finalizeElection(electionId);
     expect(store.electionDefinition.getElectionPackage(electionId)).toEqual({
-      status: 'running',
+      status: 'building',
     });
   });
 

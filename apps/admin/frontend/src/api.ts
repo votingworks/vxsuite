@@ -873,6 +873,7 @@ export const configure = {
     return useMutation(apiClient.configure, {
       async onSuccess() {
         await invalidateConfiguredElectionPackageQueries(queryClient);
+        await invalidateElectionListQueries(queryClient);
       },
     });
   },
@@ -1396,6 +1397,12 @@ export const getElectionPackageRenderingStatus = {
   queryKey(electionId?: ElectionId): QueryKey {
     return ['getElectionPackageRenderingStatus', electionId];
   },
+  useQuery(electionId: ElectionId) {
+    const apiClient = useElectionDefinitionApiClient();
+    return useQuery(this.queryKey(electionId), () =>
+      apiClient.getElectionPackageRenderingStatus({ electionId })
+    );
+  },
   usePollingQuery(electionId?: ElectionId) {
     const apiClient = useElectionDefinitionApiClient();
     const queryClient = useQueryClient();
@@ -1406,7 +1413,7 @@ export const getElectionPackageRenderingStatus = {
           electionId: assertDefined(electionId),
         }),
       (electionPackage) =>
-        electionPackage?.status === 'running'
+        electionPackage?.status === 'building'
           ? DEFAULT_QUERY_REFETCH_INTERVAL
           : false,
       {
