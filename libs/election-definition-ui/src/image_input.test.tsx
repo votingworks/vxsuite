@@ -566,9 +566,10 @@ describe('ImageInput with an app-supplied image picker', () => {
   });
 
   test.each<[ImageFileReadError, string]>([
-    ['file-too-large', 'Image file size must be less than 5 MB'],
-    ['file-unreadable', 'The image file could not be read.'],
-  ])('shows an error when the picker fails with %s', async (error, message) => {
+    [{ type: 'file-not-on-usb-drive' }, 'The file must be on the USB drive.'],
+    [{ type: 'file-too-large' }, 'Image file size must be less than 5 MB'],
+    [{ type: 'file-unreadable' }, 'The image file could not be read.'],
+  ])('shows an error when the picker fails with %o', async (error, message) => {
     const input = renderWithImagePicker(
       vi.fn<PickImageFile>().mockResolvedValue(err(error))
     );

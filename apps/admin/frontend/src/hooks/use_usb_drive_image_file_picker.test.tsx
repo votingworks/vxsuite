@@ -85,6 +85,6 @@ test('returns nothing when the dialog is canceled and passes read errors through
   });
   apiMock.electionDefinitionApiClient.readImageFile
     .expectCallWith({ filePath: '/test-mount-point/seal.png' })
-    .resolves(err('file-too-large'));
-  expect(await pickImageFile()).toEqual(err('file-too-large'));
+    .resolves(err({ type: 'file-too-large' }));
+  expect(await pickImageFile()).toEqual(err({ type: 'file-too-large' }));
 });

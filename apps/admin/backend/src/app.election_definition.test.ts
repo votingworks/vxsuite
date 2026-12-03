@@ -2875,6 +2875,7 @@ describe('createInProgressElectionFromFile', () => {
       apiClient,
       electionDefinitionApiClient: api,
       auth,
+      logger,
     } = buildTestEnvironment();
     mockSystemAdministratorAuth(auth);
     const filePath = saveTmpFile(
@@ -2883,12 +2884,15 @@ describe('createInProgressElectionFromFile', () => {
     );
 
     vi.stubEnv('NODE_ENV', 'production');
-    await suppressingConsoleOutput(() =>
-      expect(
-        api.createInProgressElectionFromFile({ filePath })
-      ).rejects.toThrow(
-        'Can only create an election from a file on removable media in production'
-      )
+    expect(await api.createInProgressElectionFromFile({ filePath })).toEqual(
+      err({ type: 'file-not-on-usb-drive' })
+    );
+    expect(logger.logAsCurrentRole).toHaveBeenLastCalledWith(
+      LogEventId.ElectionDefinitionCreated,
+      {
+        message: `Error creating an election definition from ${filePath}: file is not on the USB drive`,
+        disposition: 'failure',
+      }
     );
     vi.stubEnv('NODE_ENV', 'test');
 
@@ -3166,7 +3170,7 @@ describe('readImageFile', () => {
       '.png'
     );
     expect(await api.readImageFile({ filePath: tooLargePath })).toEqual(
-      err('file-too-large')
+      err({ type: 'file-too-large' })
     );
     expect(logger.logAsCurrentRole).toHaveBeenLastCalledWith(
       LogEventId.FileReadError,
@@ -3178,7 +3182,7 @@ describe('readImageFile', () => {
 
     const directoryPath = dirname(tooLargePath);
     expect(await api.readImageFile({ filePath: directoryPath })).toEqual(
-      err('file-unreadable')
+      err({ type: 'file-unreadable' })
     );
     expect(logger.logAsCurrentRole).toHaveBeenLastCalledWith(
       LogEventId.FileReadError,
@@ -3190,15 +3194,24 @@ describe('readImageFile', () => {
   });
 
   test('requires removable media in production', async () => {
-    const { electionDefinitionApiClient: api, auth } = buildTestEnvironment();
+    const {
+      electionDefinitionApiClient: api,
+      auth,
+      logger,
+    } = buildTestEnvironment();
     mockSystemAdministratorAuth(auth);
     const filePath = saveTmpFile('<svg></svg>', '.svg');
 
     vi.stubEnv('NODE_ENV', 'production');
-    await suppressingConsoleOutput(() =>
-      expect(api.readImageFile({ filePath })).rejects.toThrow(
-        'Can only read images from removable media in production'
-      )
+    expect(await api.readImageFile({ filePath })).toEqual(
+      err({ type: 'file-not-on-usb-drive' })
+    );
+    expect(logger.logAsCurrentRole).toHaveBeenLastCalledWith(
+      LogEventId.FileReadError,
+      {
+        message: `Error reading image file ${filePath}: not on the USB drive`,
+        disposition: 'failure',
+      }
     );
     vi.stubEnv('NODE_ENV', 'test');
   });

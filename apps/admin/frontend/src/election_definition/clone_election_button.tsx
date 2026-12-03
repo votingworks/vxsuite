@@ -2,6 +2,7 @@ import React, { useContext } from 'react';
 import { useHistory } from 'react-router-dom';
 import { assertDefined, throwIllegalValue } from '@votingworks/basics';
 import { Button, Modal, P } from '@votingworks/ui';
+import { FILE_NOT_ON_USB_DRIVE_MESSAGE } from '@votingworks/utils';
 import { routerPaths } from '../router_paths.ts';
 import type { createInProgressElectionFromFile } from '../api.ts';
 import { electionPackageErrorMessage } from '../utils/election_package_error.ts';
@@ -47,6 +48,8 @@ export function CloneElectionButton({
   const errorMessage = (() => {
     if (!error) return undefined;
     switch (error.type) {
+      case 'file-not-on-usb-drive':
+        return FILE_NOT_ON_USB_DRIVE_MESSAGE;
       case 'invalid-package':
         return electionPackageErrorMessage(error.error);
       case 'invalid-election-file':
