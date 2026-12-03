@@ -15,6 +15,7 @@ export * from './filenames.ts';
 export * from './file_reading.ts';
 export * from './hmpb/index.ts';
 export * from './ids.ts';
+export * from './image_files.ts';
 export * from './languages.ts';
 export * from './multi_language_mock.ts';
 export * from './mutex.ts';

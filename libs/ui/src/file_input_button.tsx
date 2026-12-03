@@ -1,4 +1,4 @@
-import type { ChangeEvent, FormEvent, RefObject } from 'react';
+import type { ChangeEvent, FormEvent, MouseEvent, RefObject } from 'react';
 import { styled } from './styled.ts';
 import { LabelButton, type ButtonProps } from './button.tsx';
 
@@ -36,6 +36,7 @@ export interface FileInputButtonProps {
   multiple?: boolean;
   children: React.ReactNode;
   onChange: (event: ChangeEvent<HTMLInputElement>) => void;
+  onClick?: (event: MouseEvent<HTMLInputElement>) => void;
   innerRef?: RefObject<HTMLInputElement>;
 }
 
@@ -46,6 +47,7 @@ export function FileInputButton({
   disabled,
   ariaDisabled,
   onChange,
+  onClick,
   innerRef,
   ...rest
 }: FileInputButtonProps): JSX.Element {
@@ -64,7 +66,9 @@ export function FileInputButton({
         onClick={(event) => {
           if (ariaDisabled) {
             event.preventDefault();
+            return;
           }
+          onClick?.(event);
         }}
         onChange={(event) => {
           onChange(event);
