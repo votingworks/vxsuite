@@ -114,6 +114,24 @@ test('says the sheet is unreadable if it is', async () => {
   await userEvent.click(screen.getByText('Confirm Ballot Removed'));
 });
 
+test('shows the imprinted ID when the sheet has one', async () => {
+  apiMock.expectGetSheetForReview(SHEET_ID, {
+    ...buildSheetForReview({
+      type: 'InvalidSheet',
+      reason: { type: 'unknown' },
+    }),
+    ballotAuditId: 'batch-1_0_0001',
+  });
+
+  renderInAppContext(
+    <BallotEjectScreen isTestMode sheetId={SHEET_ID} uncountedSheetCount={0} />,
+    { apiMock }
+  );
+
+  await screen.findByText('Imprinted ID');
+  screen.getByText('batch-1_0_0001');
+});
+
 test.each([
   [
     1,

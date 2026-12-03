@@ -605,6 +605,14 @@ export class Store {
     return normalizeAndJoin(dirname(this.getDbPath()), row.imagePath);
   }
 
+  getBallotAuditId(sheetId: string): string | undefined {
+    const row = this.client.one(
+      'select ballot_audit_id as ballotAuditId from sheets where id = ?',
+      sheetId
+    ) as { ballotAuditId: string | null } | undefined;
+    return row?.ballotAuditId ?? undefined;
+  }
+
   getSheetInterpretation(sheetId: string): SheetOf<PageInterpretation> {
     const row = assertDefined(
       this.client.one(

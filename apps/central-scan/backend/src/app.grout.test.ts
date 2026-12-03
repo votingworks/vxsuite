@@ -659,10 +659,15 @@ test('getSheetForReview returns interpretation and image data for uninterpretabl
 
     const batchId = workspace.store.addBatch();
     const sheetId = uuid();
-    workspace.store.addSheet(sheetId, batchId, [
-      { imagePath: frontImagePath, interpretation: { type: 'BlankPage' } },
-      { imagePath: backImagePath, interpretation: { type: 'BlankPage' } },
-    ]);
+    workspace.store.addSheet(
+      sheetId,
+      batchId,
+      [
+        { imagePath: frontImagePath, interpretation: { type: 'BlankPage' } },
+        { imagePath: backImagePath, interpretation: { type: 'BlankPage' } },
+      ],
+      'batch-1_0_0001'
+    );
     workspace.store.finishBatch(batchId);
 
     const result = await apiClient.getSheetForReview({ sheetId });
@@ -670,6 +675,7 @@ test('getSheetForReview returns interpretation and image data for uninterpretabl
       type: 'InvalidSheet',
       reason: { type: 'unknown' },
     });
+    expect(result.ballotAuditId).toEqual('batch-1_0_0001');
 
     const [frontImage, backImage] = result.images;
     for (const image of [frontImage, backImage]) {
