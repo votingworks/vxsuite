@@ -57,9 +57,10 @@ test('initial table without manual tallies & adding a manual tally - primary ele
   );
 
   await screen.findByText('No manual tallies entered.');
+  expect(screen.queryByRole('table')).not.toBeInTheDocument();
 
   expect(
-    screen.queryByRole('button', { name: 'Remove All Manual Tallies' })
+    screen.queryByRole('button', { name: 'Remove All' })
   ).not.toBeInTheDocument();
 
   // adding a manual tally
@@ -122,9 +123,10 @@ test('adding a manual tally - general election', async () => {
   );
 
   await screen.findByText('No manual tallies entered.');
+  expect(screen.queryByRole('table')).not.toBeInTheDocument();
 
   expect(
-    screen.queryByRole('button', { name: 'Remove All Manual Tallies' })
+    screen.queryByRole('button', { name: 'Remove All' })
   ).not.toBeInTheDocument();
 
   // adding a manual tally
@@ -173,8 +175,8 @@ test('link to edit an existing tally', async () => {
     }
   );
 
-  await screen.findByText('Total Manual Ballot Count: 10');
-  expect(screen.getButton('Remove All Manual Tallies')).not.toBeDisabled();
+  await screen.findByText('Total Ballots: 10');
+  expect(screen.getButton('Remove All')).not.toBeDisabled();
 
   await userEvent.click(screen.getButton('Edit'));
   expect(history.location.pathname).toEqual(
@@ -216,7 +218,7 @@ test('table shows tally info and entry progress', async () => {
     within(table)
       .getAllByRole('columnheader')
       .map((th) => th.textContent)
-  ).toEqual(['Ballot Style', 'Voting Method', 'Ballot Count', '', '']);
+  ).toEqual(['Ballot Style', 'Voting Method', 'Ballots', '', '', '']);
   expect(
     within(table)
       .getAllByRole('cell')
@@ -225,18 +227,23 @@ test('table shows tally info and entry progress', async () => {
     'Precinct 1 - Mammal',
     'Absentee',
     '10',
-    " 1 contest doesn't add up",
-    'ContinueRemove',
+    "1 contest doesn't add up",
+    'Continue',
+    'Remove',
     'Precinct 1 - Mammal',
     'Early Voting',
     '10',
-    " 2 contests don't add up",
-    'ContinueRemove',
+    "2 contests don't add up",
+    'Continue',
+    'Remove',
     'Precinct 1 - Mammal',
     'Precinct',
     '10',
-    ' 2 of 5 contests entered',
-    'ContinueRemove',
+    '2 of 5 contests entered',
+    'Continue',
+    'Remove',
+    'Total Ballots: 30',
+    'Remove All',
   ]);
 
   await userEvent.click(screen.getAllButtons('Continue')[2]!);
@@ -253,8 +260,8 @@ test('delete an existing tally', async () => {
     apiMock,
   });
 
-  await screen.findByText('Total Manual Ballot Count: 10');
-  expect(screen.getButton('Remove All Manual Tallies')).toBeEnabled();
+  await screen.findByText('Total Ballots: 10');
+  expect(screen.getButton('Remove All')).toBeEnabled();
 
   await userEvent.click(screen.getButton('Remove'));
   const modal = await screen.findByRole('alertdialog');
@@ -299,8 +306,8 @@ test('full table & clearing all data', async () => {
     apiMock,
   });
 
-  await screen.findByText('Total Manual Ballot Count: 200');
-  expect(screen.getButton('Remove All Manual Tallies')).toBeEnabled();
+  await screen.findByText('Total Ballots: 200');
+  expect(screen.getButton('Remove All')).toBeEnabled();
 
   // adding row should be gone
   expect(screen.queryByLabelText('Ballot Style')).not.toBeInTheDocument();
@@ -312,7 +319,7 @@ test('full table & clearing all data', async () => {
   expect(screen.getAllButtons('Remove')).toHaveLength(20);
 
   // clearing all results
-  await userEvent.click(screen.getButton('Remove All Manual Tallies'));
+  await userEvent.click(screen.getButton('Remove All'));
   const modal = await screen.findByRole('alertdialog');
 
   apiMock.expectDeleteAllManualResults();
@@ -333,8 +340,8 @@ test('disable buttons when results are official', async () => {
     apiMock,
   });
 
-  await screen.findByText('Total Manual Ballot Count: 10');
-  expect(screen.getButton('Remove All Manual Tallies')).toBeDisabled();
+  await screen.findByText('Total Ballots: 10');
+  expect(screen.getButton('Remove All')).toBeDisabled();
   expect(screen.getButton('Remove')).toBeDisabled();
   expect(screen.getButton('Edit')).toBeDisabled();
   expect(screen.getByLabelText('Ballot Style')).toBeDisabled();

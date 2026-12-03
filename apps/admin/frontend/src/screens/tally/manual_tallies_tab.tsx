@@ -2,12 +2,12 @@ import { assert, iter } from '@votingworks/basics';
 import React, { useContext, useMemo, useState } from 'react';
 import {
   Button,
-  Table,
-  TD,
+  Callout,
   LinkButton,
   P,
   Modal,
   Font,
+  ScrollTable,
   SearchSelect,
   Card,
   TabPanel,
@@ -75,8 +75,12 @@ function getAllPossibleManualTallyIdentifiers(
   );
 }
 
-const AddTalliesCard = styled(Card).attrs({ color: 'neutral' })`
-  margin-bottom: 1rem;
+const Container = styled(TabPanel)`
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  height: 100%;
+  padding: 0.5rem 0;
 `;
 
 export const FieldName = styled.div`
@@ -84,11 +88,51 @@ export const FieldName = styled.div`
   margin-bottom: 0.5rem;
 `;
 
-const SummaryTableWrapper = styled.div`
-  tfoot td {
-    border-bottom: unset;
-    padding-top: 0.5rem;
-  }
+const TextWithIcon = styled.span`
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+`;
+
+const Column = styled(ScrollTable.Column)`
+  padding: 0.7rem 0.75rem;
+`;
+
+const Cell = styled(ScrollTable.Cell)`
+  padding: 0.25rem 0.75rem;
+`;
+
+const FooterCell = styled(Cell)`
+  padding-top: 0;
+  padding-bottom: 0;
+`;
+
+const TotalCell = styled(FooterCell)`
+  grid-column: 1 / 4;
+  font-weight: ${(p) => p.theme.sizes.fontWeight.semiBold};
+`;
+
+const RemoveAllCell = styled(FooterCell)`
+  grid-column: 4 / -1;
+  justify-content: end;
+`;
+
+const EditCell = styled(Cell)`
+  padding-right: 0;
+`;
+
+const RemoveCell = styled(Cell)`
+  padding-left: 0;
+`;
+
+const TableButton = styled(Button)`
+  padding-left: 0.5rem;
+  padding-right: 0.5rem;
+`;
+
+const TableLinkButton = styled(LinkButton)`
+  padding-left: 0.5rem;
+  padding-right: 0.5rem;
 `;
 
 function RemoveManualTallyModal({
@@ -290,10 +334,9 @@ export function ManualTalliesTab(): JSX.Element | null {
   }
 
   return (
-    <TabPanel>
-      {!hasManualTally && <P>No manual tallies entered.</P>}
+    <Container>
       {uncreatedManualTallyMetadata.length > 0 && (
-        <AddTalliesCard color="neutral">
+        <Card color="neutral">
           <div
             style={{
               display: 'flex',
@@ -368,121 +411,110 @@ export function ManualTalliesTab(): JSX.Element | null {
               Import Results
             </Button>
           </div>
-        </AddTalliesCard>
+        </Card>
+      )}
+      {!hasManualTally && (
+        <Callout color="neutral" icon="Info">
+          No manual tallies entered.
+        </Callout>
       )}
       {hasManualTally && (
-        <SummaryTableWrapper>
-          <Table condensed data-testid="summary-data">
-            <thead>
-              <tr>
-                <TD as="th" nowrap>
-                  Ballot Style
-                </TD>
-                <TD as="th" nowrap>
-                  Voting Method
-                </TD>
-                <TD as="th" narrow nowrap>
-                  Ballot Count
-                </TD>
-                <TD as="th" narrow nowrap />
-                <TD as="th" narrow nowrap />
-              </tr>
-            </thead>
-            <tbody>
-              {manualTallyMetadataRecords.map((metadata) => (
-                <tr
-                  key={`${metadata.precinctId}-${metadata.ballotStyleGroupId}-${metadata.votingMethod}`}
-                >
-                  <TD>
-                    <BallotStyleLabel
-                      election={election}
-                      ballotStyleGroupId={metadata.ballotStyleGroupId}
-                      precinctId={metadata.precinctId}
-                    />
-                  </TD>
-                  <TD>
-                    <VotingMethodLabel votingMethod={metadata.votingMethod} />
-                  </TD>
-                  <TD nowrap data-testid="numBallots">
-                    {metadata.ballotCount.toLocaleString()}
-                  </TD>
-                  <TD narrow nowrap>
-                    {metadata.invalidContestCount > 0 ? (
-                      <React.Fragment>
-                        <Icons.Warning color="warning" />{' '}
-                        {metadata.invalidContestCount === 1
-                          ? "1 contest doesn't add up"
-                          : `${metadata.invalidContestCount} contests don't add up`}
-                      </React.Fragment>
-                    ) : (
-                      metadata.enteredContestCount < metadata.contestCount && (
-                        <React.Fragment>
-                          <Icons.Info /> {metadata.enteredContestCount} of{' '}
-                          {metadata.contestCount} contests entered
-                        </React.Fragment>
-                      )
-                    )}
-                  </TD>
-                  <TD nowrap style={{ minWidth: '14rem' }}>
-                    {metadata.firstUnresolvedContestId ? (
-                      <LinkButton
-                        icon="Next"
-                        fill="transparent"
-                        to={routerPaths.tallyManualFormContest({
-                          ...metadata,
-                          contestId: metadata.firstUnresolvedContestId,
-                        })}
-                        disabled={isOfficialResults}
-                      >
-                        Continue
-                      </LinkButton>
-                    ) : (
-                      <LinkButton
-                        icon="Edit"
-                        fill="transparent"
-                        to={routerPaths.tallyManualForm(metadata)}
-                        disabled={isOfficialResults}
-                      >
-                        Edit
-                      </LinkButton>
-                    )}
-                    <Button
-                      icon="Delete"
-                      color="danger"
+        <ScrollTable>
+          <ScrollTable.Header>
+            <Column>Ballot Style</Column>
+            <Column>Voting Method</Column>
+            <Column width="max-content">Ballots</Column>
+            <Column width="max-content" />
+            <Column width="max-content" />
+            <Column width="max-content" />
+          </ScrollTable.Header>
+          <ScrollTable.Body>
+            {manualTallyMetadataRecords.map((metadata) => (
+              <ScrollTable.Row
+                key={`${metadata.precinctId}-${metadata.ballotStyleGroupId}-${metadata.votingMethod}`}
+              >
+                <Cell>
+                  <BallotStyleLabel
+                    election={election}
+                    ballotStyleGroupId={metadata.ballotStyleGroupId}
+                    precinctId={metadata.precinctId}
+                  />
+                </Cell>
+                <Cell>
+                  <VotingMethodLabel votingMethod={metadata.votingMethod} />
+                </Cell>
+                <Cell>{metadata.ballotCount.toLocaleString()}</Cell>
+                <Cell>
+                  {metadata.invalidContestCount > 0 ? (
+                    <TextWithIcon>
+                      <Icons.Warning color="warning" />
+                      {metadata.invalidContestCount === 1
+                        ? "1 contest doesn't add up"
+                        : `${metadata.invalidContestCount} contests don't add up`}
+                    </TextWithIcon>
+                  ) : (
+                    metadata.enteredContestCount < metadata.contestCount && (
+                      <TextWithIcon>
+                        <Icons.Info />
+                        {metadata.enteredContestCount} of{' '}
+                        {metadata.contestCount} contests entered
+                      </TextWithIcon>
+                    )
+                  )}
+                </Cell>
+                <EditCell>
+                  {metadata.firstUnresolvedContestId ? (
+                    <TableLinkButton
+                      icon="Next"
                       fill="transparent"
-                      onPress={() => setManualTallyToRemove(metadata)}
+                      to={routerPaths.tallyManualFormContest({
+                        ...metadata,
+                        contestId: metadata.firstUnresolvedContestId,
+                      })}
                       disabled={isOfficialResults}
                     >
-                      Remove
-                    </Button>
-                  </TD>
-                </tr>
-              ))}
-            </tbody>
-          </Table>
-        </SummaryTableWrapper>
-      )}
-      {hasManualTally && (
-        <P
-          style={{
-            display: 'flex',
-            justifyContent: 'space-between',
-            marginTop: '1rem',
-          }}
-        >
-          <Font weight="semiBold">
-            Total Manual Ballot Count:{' '}
-            {totalNumberBallotsEntered.toLocaleString()}
-          </Font>
-          <Button
-            icon="Delete"
-            color="danger"
-            onPress={() => setIsClearingAll(true)}
-            disabled={isOfficialResults}
-          >
-            Remove All Manual Tallies
-          </Button>
-        </P>
+                      Continue
+                    </TableLinkButton>
+                  ) : (
+                    <TableLinkButton
+                      icon="Edit"
+                      fill="transparent"
+                      to={routerPaths.tallyManualForm(metadata)}
+                      disabled={isOfficialResults}
+                    >
+                      Edit
+                    </TableLinkButton>
+                  )}
+                </EditCell>
+                <RemoveCell>
+                  <TableButton
+                    icon="Delete"
+                    fill="transparent"
+                    onPress={() => setManualTallyToRemove(metadata)}
+                    disabled={isOfficialResults}
+                  >
+                    Remove
+                  </TableButton>
+                </RemoveCell>
+              </ScrollTable.Row>
+            ))}
+          </ScrollTable.Body>
+          <ScrollTable.Footer>
+            <TotalCell>
+              {`Total Ballots: ${totalNumberBallotsEntered.toLocaleString()}`}
+            </TotalCell>
+            <RemoveAllCell>
+              <TableButton
+                icon="Delete"
+                fill="transparent"
+                onPress={() => setIsClearingAll(true)}
+                disabled={isOfficialResults}
+              >
+                Remove All
+              </TableButton>
+            </RemoveAllCell>
+          </ScrollTable.Footer>
+        </ScrollTable>
       )}
       {isClearingAll && (
         <ConfirmRemoveAllManualTalliesModal
@@ -496,6 +528,6 @@ export function ManualTalliesTab(): JSX.Element | null {
           onClose={() => setManualTallyToRemove(undefined)}
         />
       )}
-    </TabPanel>
+    </Container>
   );
 }
