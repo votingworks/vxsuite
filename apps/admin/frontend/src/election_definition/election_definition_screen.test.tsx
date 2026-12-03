@@ -1461,7 +1461,11 @@ test('Create Election From Existing… creates an election from a file and opens
   apiMock.electionDefinitionApiClient.getCurrentInProgressElection
     .expectCallWith()
     .resolves(null);
-  const history = renderScreen();
+  const history = renderScreen(
+    routerPaths.election,
+    true,
+    mockUsbDriveStatus('mounted')
+  );
 
   kiosk.showOpenDialog.mockResolvedValueOnce({ canceled: true, filePaths: [] });
   await userEvent.click(
@@ -1469,6 +1473,7 @@ test('Create Election From Existing… creates an election from a file and opens
   );
   expect(kiosk.showOpenDialog).toHaveBeenLastCalledWith({
     properties: ['openFile'],
+    defaultPath: '/test-mount-point',
     filters: [{ name: '', extensions: ['zip', 'json'] }],
   });
 
