@@ -343,6 +343,7 @@ function buildApi({
     async getSheetForReview(input: { sheetId: string }): Promise<{
       sheetInterpretation: SheetInterpretation;
       images: SheetOf<BallotImage>;
+      ballotAuditId?: string;
     }> {
       const { election } = assertDefined(
         store.getElectionRecord()
@@ -382,6 +383,7 @@ function buildApi({
       return {
         sheetInterpretation,
         images,
+        ballotAuditId: store.getBallotAuditId(input.sheetId),
       };
     },
 

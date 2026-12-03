@@ -88,7 +88,8 @@ export function BallotEjectScreen({
   }
 
   const { disallowCastingOvervotes } = systemSettingsQuery.data;
-  const { sheetInterpretation, images } = getSheetForReviewQuery.data;
+  const { sheetInterpretation, images, ballotAuditId } =
+    getSheetForReviewQuery.data;
 
   const unreadableEjectInfo: EjectInformation = {
     header: 'Unreadable',
@@ -315,6 +316,12 @@ export function BallotEjectScreen({
         <AdjudicationExplanation>
           <H2>{ejectInfo.header}</H2>
           {ejectInfo.body}
+          {ballotAuditId && (
+            <React.Fragment>
+              <H6>Imprinted ID</H6>
+              <P>{ballotAuditId}</P>
+            </React.Fragment>
+          )}
           {uncountedSheetCount > 0 && (
             <UncountedSheetsNotice count={uncountedSheetCount} />
           )}

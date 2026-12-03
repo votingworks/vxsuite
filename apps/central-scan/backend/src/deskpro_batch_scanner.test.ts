@@ -4,6 +4,11 @@ import { expect, onTestFinished, test, vi } from 'vitest';
 import { type Device, isDeviceAttached } from '@votingworks/backend';
 import { err, ok } from '@votingworks/basics';
 import {
+  type BaseLogger,
+  LogEventId,
+  mockBaseLogger,
+} from '@votingworks/logging';
+import {
   type Command,
   ControlType,
   createMockDaemon,
@@ -14,6 +19,7 @@ import {
   ScannerClient,
   ScannerState,
   ScanSide,
+  VX_BACK_IMPRINT_PROFILE_PATH,
   VX_PROFILE_PATH,
 } from '@votingworks/deskpro-scanner';
 import type { BatchControl, BatchScannerError } from './batch_scanner.ts';
@@ -38,8 +44,17 @@ const CTYPE_FEEDERNEXT = 31;
 
 const WAIT_OPTIONS = { interval: 1 } as const;
 const PROFILE = readFileSync(VX_PROFILE_PATH, 'utf8');
+const BACK_IMPRINT_PROFILE = readFileSync(VX_BACK_IMPRINT_PROFILE_PATH, 'utf8');
 
-function imageHeader(seqId: number, scanSide: number): ImageHeader {
+function scannerInfo(inkImprinterBack: string): string {
+  return `(("Scanner","Ink Imprinter Front","Ink Imprinter Back"),("DeskPro 611","N/A","${inkImprinterBack}"))`;
+}
+
+function imageHeader(
+  seqId: number,
+  scanSide: number,
+  endorserBackText?: string
+): ImageHeader {
   return {
     seqId,
     streamId: 0,
@@ -55,6 +70,7 @@ function imageHeader(seqId: number, scanSide: number): ImageHeader {
     blankPage: 0,
     integrity: 0,
     counters: [0, 0, 0, 0],
+    endorserBackText,
   };
 }
 
@@ -104,6 +120,10 @@ class ScriptedDaemon {
     this.mock.respondError(code, message);
   }
 
+  respondScannerInfo(info: string): void {
+    this.mock.respondScannerInfo(info);
+  }
+
   /** Simulates the daemon process ending. */
   close(reason: string): void {
     this.mock.close(reason);
@@ -112,6 +132,15 @@ class ScriptedDaemon {
   async expectConnect(): Promise<void> {
     this.mock.sendHello();
     await this.expectCommand({ kind: 'connect', appId: DESKPRO_APP_ID });
+  }
+
+  /** Answers an imprinter check's connect and scanner info, then its `exit`. */
+  async expectImprinterCheck(inkImprinterBack: string): Promise<void> {
+    await this.expectConnect();
+    this.respondOk();
+    await this.expectCommand({ kind: 'getScannerInfo' });
+    this.respondScannerInfo(scannerInfo(inkImprinterBack));
+    await this.expectExit();
   }
 
   async expectOpenSession(): Promise<void> {
@@ -148,9 +177,9 @@ class ScriptedDaemon {
     this.mock.sendEvent(event);
   }
 
-  sendSide(seqId: number, scanSide: number): void {
+  sendSide(seqId: number, scanSide: number, endorserBackText?: string): void {
     this.mock.sendImage(
-      imageHeader(seqId, scanSide),
+      imageHeader(seqId, scanSide, endorserBackText),
       Buffer.from(`${scanSide === ScanSide.Front ? 'front' : 'back'} ${seqId}`)
     );
   }
@@ -215,6 +244,7 @@ function setUpScanner(options: Partial<DeskProBatchScannerOptions> = {}): {
   const daemons = createMockDaemons();
   const scanner = new DeskProBatchScanner({
     createClient: daemons.createClient,
+    logger: mockBaseLogger({ fn: vi.fn }),
     connectRetryDelayMs: 0,
     batchEndGraceMs: 0,
     ...options,
@@ -241,9 +271,388 @@ test('attached based on detected USB devices', () => {
   );
 });
 
-test('imprinter is not detected', async () => {
-  await expect(setUpScanner().scanner.isImprinterDetected()).resolves.toEqual(
-    false
+test('imprinter is not detected while the scanner is not attached', async () => {
+  isDeviceAttachedMock.mockReturnValue(false);
+  const { scanner, daemons } = setUpScanner();
+  await expect(scanner.isImprinterDetected()).resolves.toEqual(false);
+  expect(daemons.count()).toEqual(0);
+});
+
+test.each([
+  ['100 %', true],
+  ['N/A', false],
+])(
+  'imprinter detection follows the back ink level %s',
+  async (inkImprinterBack, detected) => {
+    isDeviceAttachedMock.mockReturnValue(true);
+    const { scanner, daemons } = setUpScanner();
+    const check = scanner.isImprinterDetected();
+    await (await daemons.next()).expectImprinterCheck(inkImprinterBack);
+    await expect(check).resolves.toEqual(detected);
+  }
+);
+
+test('imprinter detection reuses a recent check', async () => {
+  isDeviceAttachedMock.mockReturnValue(true);
+  const { scanner, daemons } = setUpScanner();
+  const checks = [scanner.isImprinterDetected(), scanner.isImprinterDetected()];
+  await (await daemons.next()).expectImprinterCheck('100 %');
+  await expect(Promise.all(checks)).resolves.toEqual([true, true]);
+  await expect(scanner.isImprinterDetected()).resolves.toEqual(true);
+  expect(daemons.count()).toEqual(1);
+});
+
+test('imprinter detection checks again once the last check is stale', async () => {
+  isDeviceAttachedMock.mockReturnValue(true);
+  const { scanner, daemons } = setUpScanner({ imprinterCheckIntervalMs: 0 });
+  for (const [inkImprinterBack, detected] of [
+    ['100 %', true],
+    ['N/A', false],
+  ] as const) {
+    const check = scanner.isImprinterDetected();
+    await (await daemons.next()).expectImprinterCheck(inkImprinterBack);
+    await expect(check).resolves.toEqual(detected);
+  }
+});
+
+function expectImprinterCheckFailureLogged(
+  logger: BaseLogger,
+  reason: string
+): void {
+  expect(logger.log).toHaveBeenCalledWith(
+    LogEventId.ImprinterStatus,
+    'system',
+    {
+      message: `Could not check for an imprinter cartridge: ${reason}`,
+      disposition: 'failure',
+    }
+  );
+}
+
+test('imprinter is not detected when the scanner refuses the check', async () => {
+  isDeviceAttachedMock.mockReturnValue(true);
+  const logger = mockBaseLogger({ fn: vi.fn });
+  const { scanner, daemons } = setUpScanner({ logger });
+  const check = scanner.isImprinterDetected();
+  const daemon = await daemons.next();
+  await daemon.expectConnect();
+  daemon.respondError('driver', 'ScannerConnect failed');
+  await daemon.expectExit();
+  await expect(check).resolves.toEqual(false);
+  expect(daemons.count()).toEqual(1);
+  expectImprinterCheckFailureLogged(logger, 'driver (ScannerConnect failed)');
+});
+
+test('imprinter detection retries while the scanner reports a lingering connection', async () => {
+  isDeviceAttachedMock.mockReturnValue(true);
+  const { scanner, daemons } = setUpScanner({ connectAttempts: 2 });
+  const check = scanner.isImprinterDetected();
+  const refused = await daemons.next();
+  await refused.expectConnect();
+  refused.respondError('scannerInUse', 'ScannerConnect failed');
+  await refused.expectExit();
+  await (await daemons.next()).expectImprinterCheck('100 %');
+  await expect(check).resolves.toEqual(true);
+});
+
+test('imprinter detection keeps the last answer when a later check fails', async () => {
+  isDeviceAttachedMock.mockReturnValue(true);
+  const logger = mockBaseLogger({ fn: vi.fn });
+  const { scanner, daemons } = setUpScanner({
+    logger,
+    connectAttempts: 1,
+    imprinterCheckIntervalMs: 0,
+  });
+  const first = scanner.isImprinterDetected();
+  await (await daemons.next()).expectImprinterCheck('100 %');
+  await expect(first).resolves.toEqual(true);
+
+  const second = scanner.isImprinterDetected();
+  const refused = await daemons.next();
+  await refused.expectConnect();
+  refused.respondError('scannerInUse', 'ScannerConnect failed');
+  await refused.expectExit();
+  await expect(second).resolves.toEqual(true);
+  expectImprinterCheckFailureLogged(
+    logger,
+    'scannerInUse (ScannerConnect failed)'
+  );
+});
+
+test('imprinter detection keeps the last answer when the scanner info is unreadable', async () => {
+  isDeviceAttachedMock.mockReturnValue(true);
+  const logger = mockBaseLogger({ fn: vi.fn });
+  const { scanner, daemons } = setUpScanner({
+    logger,
+    imprinterCheckIntervalMs: 0,
+  });
+  for (const [info, detected] of [
+    ['', false],
+    [scannerInfo('100 %'), true],
+    ['', true],
+  ] as const) {
+    const check = scanner.isImprinterDetected();
+    const daemon = await daemons.next();
+    await daemon.expectConnect();
+    daemon.respondOk();
+    await daemon.expectCommand({ kind: 'getScannerInfo' });
+    daemon.respondScannerInfo(info);
+    await daemon.expectExit();
+    await expect(check).resolves.toEqual(detected);
+  }
+  expectImprinterCheckFailureLogged(logger, 'unrecognized scanner info: ');
+});
+
+test('imprinter detection forgets the last answer once the scanner is detached', async () => {
+  isDeviceAttachedMock.mockReturnValue(true);
+  const { scanner, daemons } = setUpScanner();
+  const check = scanner.isImprinterDetected();
+  await (await daemons.next()).expectImprinterCheck('100 %');
+  await expect(check).resolves.toEqual(true);
+
+  isDeviceAttachedMock.mockReturnValue(false);
+  await expect(scanner.isImprinterDetected()).resolves.toEqual(false);
+
+  isDeviceAttachedMock.mockReturnValue(true);
+  const recheck = scanner.isImprinterDetected();
+  await (await daemons.next()).expectImprinterCheck('N/A');
+  await expect(recheck).resolves.toEqual(false);
+});
+
+test('imprinter is not detected when the check does not answer', async () => {
+  isDeviceAttachedMock.mockReturnValue(true);
+  const logger = mockBaseLogger({ fn: vi.fn });
+  const { scanner, daemons } = setUpScanner({ logger, setupTimeoutMs: 1 });
+  const check = scanner.isImprinterDetected();
+  await daemons.next();
+  await expect(check).resolves.toEqual(false);
+  expect(daemons.count()).toEqual(1);
+  expectImprinterCheckFailureLogged(logger, 'DeskPro did not answer in time');
+});
+
+test('imprinter detection reports the last check while a batch is open', async () => {
+  isDeviceAttachedMock.mockReturnValue(true);
+  const { scanner, daemons } = setUpScanner({ imprinterCheckIntervalMs: 0 });
+  const check = scanner.isImprinterDetected();
+  await (await daemons.next()).expectImprinterCheck('100 %');
+  await check;
+
+  const batch = scanner.startBatch();
+  const sheet = batch.scanSheet();
+  const daemon = await daemons.next();
+  await expect(scanner.isImprinterDetected()).resolves.toEqual(true);
+  await daemon.expectOpenSession();
+  await daemon.expectStartScan({ feederLoaded: false });
+  expect(await sheet).toEqual(NO_MORE_SHEETS);
+  const ended = batch.endBatch();
+  await daemon.expectExit();
+  await ended;
+  expect(daemons.count()).toEqual(2);
+});
+
+test('imprinter is not detected while a batch is open before any check', async () => {
+  isDeviceAttachedMock.mockReturnValue(true);
+  const { scanner, daemons } = setUpScanner();
+  const batch = scanner.startBatch();
+  const sheet = batch.scanSheet();
+  const daemon = await daemons.next();
+  await expect(scanner.isImprinterDetected()).resolves.toEqual(false);
+  await daemon.expectOpenSession();
+  await daemon.expectStartScan({ feederLoaded: false });
+  expect(await sheet).toEqual(NO_MORE_SHEETS);
+  const ended = batch.endBatch();
+  await daemon.expectExit();
+  await ended;
+  expect(daemons.count()).toEqual(1);
+});
+
+test('imprinter detection reuses the last check for a while after a batch ends', async () => {
+  vi.useFakeTimers({ toFake: ['Date'] });
+  onTestFinished(() => {
+    vi.useRealTimers();
+  });
+  isDeviceAttachedMock.mockReturnValue(true);
+  const { scanner, daemons } = setUpScanner({
+    imprinterCheckIntervalMs: 1_000,
+  });
+  const check = scanner.isImprinterDetected();
+  await (await daemons.next()).expectImprinterCheck('100 %');
+  await check;
+
+  const batch = scanner.startBatch();
+  const sheet = batch.scanSheet();
+  const daemon = await daemons.next();
+  await daemon.expectOpenSession();
+  await daemon.expectStartScan({ feederLoaded: false });
+  expect(await sheet).toEqual(NO_MORE_SHEETS);
+  vi.advanceTimersByTime(5_000);
+  const ended = batch.endBatch();
+  await daemon.expectExit();
+  await ended;
+
+  await expect(scanner.isImprinterDetected()).resolves.toEqual(true);
+  expect(daemons.count()).toEqual(2);
+
+  vi.advanceTimersByTime(1_000);
+  const recheck = scanner.isImprinterDetected();
+  await (await daemons.next()).expectImprinterCheck('N/A');
+  await expect(recheck).resolves.toEqual(false);
+});
+
+test('a batch waits for an imprinter check to finish before opening its session', async () => {
+  isDeviceAttachedMock.mockReturnValue(true);
+  const { scanner, daemons } = setUpScanner();
+  const check = scanner.isImprinterDetected();
+  const batch = scanner.startBatch();
+  const sheet = batch.scanSheet();
+  const checkDaemon = await daemons.next();
+  await checkDaemon.expectConnect();
+  checkDaemon.respondOk();
+  await checkDaemon.expectCommand({ kind: 'getScannerInfo' });
+  expect(daemons.count()).toEqual(1);
+  checkDaemon.respondScannerInfo(scannerInfo('100 %'));
+  await checkDaemon.expectExit();
+  await expect(check).resolves.toEqual(true);
+
+  const daemon = await daemons.next();
+  await daemon.expectOpenSession();
+  await daemon.expectStartScan({ feederLoaded: false });
+  expect(await sheet).toEqual(NO_MORE_SHEETS);
+  const ended = batch.endBatch();
+  await daemon.expectExit();
+  await ended;
+});
+
+test('an imprinting batch sets the back imprinter text and counter and reports each audit ID', async () => {
+  const { scanner, daemons } = setUpScanner();
+  const batch = scanner.startBatch({ imprintIdPrefix: 'batch-1_0' });
+  const firstSheet = batch.scanSheet();
+
+  const daemon = await daemons.next();
+  await daemon.expectConnect();
+  daemon.respondOk();
+  await daemon.expectCommand({
+    kind: 'setProfile',
+    profile: BACK_IMPRINT_PROFILE,
+  });
+  daemon.respondOk();
+  await daemon.expectCommand({
+    kind: 'setImprinterText',
+    side: 'back',
+    text: 'batch-1_0_%NMC4%%CNT1%',
+  });
+  daemon.respondOk();
+  await daemon.expectCommand({ kind: 'setCounter', index: 0, value: 0 });
+  daemon.respondOk();
+  await daemon.expectCommand({ kind: 'setReady', ready: true });
+  daemon.respondOk();
+  await daemon.expectStartScan();
+  daemon.sendEvent(control(ControlType.Status, ScannerState.Scanning));
+
+  daemon.sendSide(1, ScanSide.Front, 'batch-1_0_0001');
+  daemon.sendSide(1, ScanSide.Back, 'batch-1_0_0001');
+  expect(await firstSheet).toEqual(
+    ok({
+      images: [
+        { encoded: Buffer.from('front 1') },
+        { encoded: Buffer.from('back 1') },
+      ],
+      ballotAuditId: 'batch-1_0_0001',
+    })
+  );
+
+  daemon.sendBatchEnd();
+  expect(await batch.scanSheet()).toEqual(NO_MORE_SHEETS);
+  await expectEndWithoutStopping(batch, daemon);
+});
+
+test('stopping an imprinting batch logs the IDs imprinted on the sheets it drops', async () => {
+  const logger = mockBaseLogger({ fn: vi.fn });
+  const { scanner, daemons } = setUpScanner({ logger });
+  const batch = scanner.startBatch({ imprintIdPrefix: 'batch-1_0' });
+  const firstSheet = batch.scanSheet();
+  const daemon = await daemons.next();
+  await daemon.expectConnect();
+  daemon.respondOk();
+  await daemon.expectCommand({
+    kind: 'setProfile',
+    profile: BACK_IMPRINT_PROFILE,
+  });
+  daemon.respondOk();
+  await daemon.expectCommand({
+    kind: 'setImprinterText',
+    side: 'back',
+    text: 'batch-1_0_%NMC4%%CNT1%',
+  });
+  daemon.respondOk();
+  await daemon.expectCommand({ kind: 'setCounter', index: 0, value: 0 });
+  daemon.respondOk();
+  await daemon.expectCommand({ kind: 'setReady', ready: true });
+  daemon.respondOk();
+  await daemon.expectStartScan();
+  daemon.sendEvent(control(ControlType.Status, ScannerState.Scanning));
+  daemon.sendSide(1, ScanSide.Front, 'batch-1_0_0001');
+  daemon.sendSide(1, ScanSide.Back, 'batch-1_0_0001');
+  expect(await firstSheet).toEqual(
+    ok({
+      images: [
+        { encoded: Buffer.from('front 1') },
+        { encoded: Buffer.from('back 1') },
+      ],
+      ballotAuditId: 'batch-1_0_0001',
+    })
+  );
+  daemon.sendSide(2, ScanSide.Front, 'batch-1_0_0002');
+  daemon.sendSide(2, ScanSide.Back, 'batch-1_0_0002');
+
+  const stopped = batch.stopFeeding?.();
+  await daemon.expectCommand({ kind: 'scanStop' });
+  daemon.sendSide(3, ScanSide.Front, 'batch-1_0_0003');
+  daemon.respondOk();
+  expect(await stopped).toEqual(ok(2));
+  expect(logger.log).toHaveBeenCalledWith(LogEventId.ScannerEvent, 'system', {
+    message:
+      'Dropped 2 imprinted sheet(s) the batch will not count; rescanning imprints a new ID.',
+    droppedAuditIds: 'batch-1_0_0002,batch-1_0_0003',
+  });
+
+  await expectEndWithoutStopping(batch, daemon);
+});
+
+test.each<['setImprinterText' | 'setCounter']>([
+  ['setImprinterText'],
+  ['setCounter'],
+])('ends the session when %s is rejected', async (step) => {
+  const { scanner, daemons } = setUpScanner();
+  const sheet = scanner
+    .startBatch({ imprintIdPrefix: 'batch-1_0' })
+    .scanSheet();
+
+  const daemon = await daemons.next();
+  await daemon.expectConnect();
+  daemon.respondOk();
+  await daemon.expectCommand({
+    kind: 'setProfile',
+    profile: BACK_IMPRINT_PROFILE,
+  });
+  daemon.respondOk();
+  await daemon.expectCommand({
+    kind: 'setImprinterText',
+    side: 'back',
+    text: 'batch-1_0_%NMC4%%CNT1%',
+  });
+  if (step === 'setCounter') {
+    daemon.respondOk();
+    await daemon.expectCommand({ kind: 'setCounter', index: 0, value: 0 });
+  }
+  daemon.respondError('driver', `${step} failed`);
+  await daemon.expectExit();
+
+  expect(await sheet).toEqual(
+    err({
+      code: 'scan_failed',
+      message: `DeskPro ${step} failed: ${step} failed`,
+    })
   );
 });
 
@@ -286,7 +695,10 @@ test('each batch gets its own session', async () => {
 
 test('ending a batch that never scanned starts no session', async () => {
   const createClient = vi.fn<() => ScannerClient>();
-  const scanner = new DeskProBatchScanner({ createClient });
+  const scanner = new DeskProBatchScanner({
+    createClient,
+    logger: mockBaseLogger({ fn: vi.fn }),
+  });
   await scanner.startBatch().endBatch();
   expect(createClient).not.toHaveBeenCalled();
 });

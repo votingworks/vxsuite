@@ -1,6 +1,7 @@
 import {
   deferredQueue,
   err,
+  iter,
   ok,
   type Result,
   sleep,
@@ -51,6 +52,7 @@ type Phase = 'idle' | 'feeding' | 'draining' | 'failed' | 'done';
 interface SheetSides {
   front?: EncodedImage;
   back?: EncodedImage;
+  ballotAuditId?: string;
 }
 
 function scanErrorCode(controlType: number): BatchScannerErrorCode {
@@ -87,7 +89,7 @@ export class DeskProBatchFeed {
   private sawScanning = false;
   private feederEmpty = false;
   private ready = false;
-  private pairedSheets = 0;
+  private readonly pairedAuditIds: Array<string | undefined> = [];
   private takenSheets = 0;
   private endTimer?: NodeJS.Timeout;
 
@@ -152,7 +154,18 @@ export class DeskProBatchFeed {
   }
 
   private queuedSheetCount(): number {
-    return Math.max(0, this.pairedSheets - this.takenSheets) + this.sides.size;
+    return (
+      Math.max(0, this.pairedAuditIds.length - this.takenSheets) +
+      this.sides.size
+    );
+  }
+
+  /** The imprinted IDs of the sheets the scanner fed that `next` hasn't returned. */
+  queuedAuditIds(): string[] {
+    return [
+      ...this.pairedAuditIds.slice(this.takenSheets),
+      ...iter(this.sides.values()).map((sides) => sides.ballotAuditId),
+    ].filter((id) => id !== undefined);
   }
 
   private onImage({ header, data }: ScannedImage): void {
@@ -161,6 +174,7 @@ export class DeskProBatchFeed {
     // `integrity`, once we've seen what values good sheets report.
     const image: EncodedImage = { encoded: data };
     const sides = this.sides.get(header.seqId) ?? {};
+    sides.ballotAuditId ??= header.endorserBackText;
     switch (header.scanSide) {
       case ScanSide.Front:
         sides.front = image;
@@ -175,11 +189,16 @@ export class DeskProBatchFeed {
         );
         return;
     }
-    const { front, back } = sides;
+    const { front, back, ballotAuditId } = sides;
     if (front && back) {
       this.sides.delete(header.seqId);
-      this.pairedSheets += 1;
-      this.sheets.resolve(ok({ images: [front, back] }));
+      this.pairedAuditIds.push(ballotAuditId);
+      this.sheets.resolve(
+        ok({
+          images: [front, back],
+          ...(ballotAuditId === undefined ? {} : { ballotAuditId }),
+        })
+      );
     } else {
       this.sides.set(header.seqId, sides);
     }

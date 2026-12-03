@@ -224,6 +224,15 @@ export class ScannerClient extends EventEmitter<ScannerClientEvents> {
     );
   }
 
+  /** The scanner's info table, for `parseScannerInfo`. */
+  async getScannerInfo(): Promise<ScannerResult<string>> {
+    return unwrap(
+      await this.send({ kind: 'getScannerInfo' }),
+      'scannerInfo',
+      (body) => body.info
+    );
+  }
+
   setProfile(profile: string): Promise<ScannerResult<void>> {
     return this.expectOk({ kind: 'setProfile', profile });
   }

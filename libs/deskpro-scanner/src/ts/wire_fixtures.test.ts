@@ -38,6 +38,7 @@ const EXPECTED: Record<string, Expected> = {
   'command.getStatus': { command: { kind: 'getStatus' } },
   'command.getVersions': { command: { kind: 'getVersions' } },
   'command.getProfile': { command: { kind: 'getProfile' } },
+  'command.getScannerInfo': { command: { kind: 'getScannerInfo' } },
   'command.setProfile': {
     command: { kind: 'setProfile', profile: 'ProfilePaper_brightness = 200\n' },
   },
@@ -114,6 +115,12 @@ const EXPECTED: Record<string, Expected> = {
     response: { kind: 'versions', api: '3.0.0.0', scanner: 'DeskPro 631' },
   },
   'response.profile': { response: { kind: 'profile', profile: '' } },
+  'response.scannerInfo': {
+    response: {
+      kind: 'scannerInfo',
+      info: '(("Ink Imprinter Back"),("100 %"))',
+    },
+  },
   'event.log': { event: { kind: 'log', message: 'state scanning' } },
   'event.control': {
     event: {

@@ -42,6 +42,7 @@ export function createBatchScanner({
     return {
       scanner: new DeskProBatchScanner({
         createClient: () => new ScannerClient(),
+        logger,
       }),
     };
   }

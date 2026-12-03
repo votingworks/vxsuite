@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { VX_PROFILE_PATH } from './profile.ts';
+import { VX_BACK_IMPRINT_PROFILE_PATH, VX_PROFILE_PATH } from './profile.ts';
 
 type Value = string | Value[];
 
@@ -49,4 +49,22 @@ test('the shipped profile reads no barcodes or patch codes', () => {
   expect(scanner[BARCODE_READ_ON]).toEqual('0');
   expect(scanner[BARCODE_2D_READ_ON]).toEqual('0');
   expect(scanner[TRACKS_PATCH_INPUT]).toEqual('0');
+});
+
+test('the back imprint profile differs only in turning on the back imprinter', () => {
+  const [, profile] = parseTuple(
+    `(${readFileSync(VX_PROFILE_PATH, 'utf8').trim()})`
+  ) as [string, Value[]];
+  const [, imprintProfile] = parseTuple(
+    `(${readFileSync(VX_BACK_IMPRINT_PROFILE_PATH, 'utf8').trim()})`
+  ) as [string, Value[]];
+  const ANNOTATIONS = 10;
+  function backImprinter(p: Value[]) {
+    return ((p[ANNOTATIONS] as Value[])[0] as Value[])[1] as Value[];
+  }
+
+  expect(backImprinter(profile)[0]).toEqual('0');
+  expect(backImprinter(imprintProfile)[0]).toEqual('1');
+  backImprinter(imprintProfile)[0] = '0';
+  expect(imprintProfile).toEqual(profile);
 });

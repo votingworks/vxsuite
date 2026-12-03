@@ -30,6 +30,7 @@ export interface MockScannerDaemon {
   respondStatus(status: Status): void;
   respondVersions(api: string, scanner: string): void;
   respondProfile(profile: string): void;
+  respondScannerInfo(info: string): void;
   /** Answers with a response whose id matches nothing the client sent. */
   respondToUnknownCommand(): void;
   sendHello(): void;
@@ -127,6 +128,10 @@ export function createMockDaemon(): MockScannerDaemon {
 
     respondProfile(profile) {
       respond({ kind: 'profile', profile });
+    },
+
+    respondScannerInfo(info) {
+      respond({ kind: 'scannerInfo', info });
     },
 
     respondToUnknownCommand() {
