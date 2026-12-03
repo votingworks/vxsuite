@@ -9,8 +9,11 @@ import {
 } from '@votingworks/basics';
 import { isDeviceAttached } from '@votingworks/backend';
 import {
+  isBackImprinterCartridgeDetected,
+  parseScannerInfo,
   type ScannerClient,
   type ScannerError,
+  type ScannerResult,
   VX_PROFILE_PATH,
 } from '@votingworks/deskpro-scanner';
 import type {
@@ -35,6 +38,7 @@ export const DEFAULT_CONNECT_ATTEMPTS = 10;
 export const DEFAULT_CONNECT_RETRY_DELAY_MS = 2_000;
 export const DEFAULT_SETUP_TIMEOUT_MS = 30_000;
 export const DEFAULT_EXIT_TIMEOUT_MS = 5_000;
+export const DEFAULT_IMPRINTER_CHECK_INTERVAL_MS = 30_000;
 
 export interface DeskProBatchScannerOptions {
   readonly createClient: () => ScannerClient;
@@ -44,12 +48,22 @@ export interface DeskProBatchScannerOptions {
   readonly setupTimeoutMs?: number;
   readonly exitTimeoutMs?: number;
   readonly batchEndGraceMs?: number;
+  /** How long a check for the imprinter cartridge stays current. */
+  readonly imprinterCheckIntervalMs?: number;
 }
 
-interface Session {
+interface Connection {
   readonly client: ScannerClient;
-  readonly feed: DeskProBatchFeed;
   readonly closed: Promise<void>;
+}
+
+interface Session extends Connection {
+  readonly feed: DeskProBatchFeed;
+}
+
+interface ImprinterCheck {
+  readonly detected: boolean;
+  readonly checkedAt: number;
 }
 
 function scanFailed(step: string, error: ScannerError): BatchScannerError {
@@ -59,28 +73,48 @@ function scanFailed(step: string, error: ScannerError): BatchScannerError {
   };
 }
 
+function startConnection(client: ScannerClient): Connection {
+  const closed = new Promise<void>((resolve) => {
+    client.once('close', () => resolve());
+  });
+  return { client, closed };
+}
+
 function startSession(
   client: ScannerClient,
   feedOptions: DeskProBatchFeedOptions
 ): Session {
-  const closed = new Promise<void>((resolve) => {
-    client.once('close', () => resolve());
-  });
   return {
-    client,
+    ...startConnection(client),
     feed: new DeskProBatchFeed(client, feedOptions),
-    closed,
   };
 }
 
+async function connect(
+  client: ScannerClient
+): Promise<Result<void, ScannerStepError>> {
+  const started = await client.start();
+  if (started.isErr()) {
+    return err({ step: 'connect', error: started.err() });
+  }
+  const connected = await client.connect(DESKPRO_APP_ID);
+  if (connected.isErr()) {
+    return err({ step: 'connect', error: connected.err() });
+  }
+  return ok();
+}
+
 /** Stops the daemon, which disconnects from the scanner first, and waits for it to go. */
-async function killSession({ client, closed }: Session): Promise<void> {
+async function killSession({ client, closed }: Connection): Promise<void> {
   client.stop();
   await closed;
 }
 
 /** Asks the daemon to disconnect and exit, killing it if it can't in time, and waits for it to go. */
-async function endSession(session: Session, timeoutMs: number): Promise<void> {
+async function endSession(
+  session: Connection,
+  timeoutMs: number
+): Promise<void> {
   const exited = await timeout(
     timeoutMs,
     session.client.exit().then(async (result) => {
@@ -105,6 +139,10 @@ export class DeskProBatchScanner implements BatchScanner {
   private readonly setupTimeoutMs: number;
   private readonly exitTimeoutMs: number;
   private readonly batchEndGraceMs: number;
+  private readonly imprinterCheckIntervalMs: number;
+  private liveConnections = 0;
+  private imprinterCheck?: ImprinterCheck;
+  private imprinterProbe?: Promise<boolean>;
 
   constructor({
     createClient,
@@ -114,14 +152,23 @@ export class DeskProBatchScanner implements BatchScanner {
     setupTimeoutMs = DEFAULT_SETUP_TIMEOUT_MS,
     exitTimeoutMs = DEFAULT_EXIT_TIMEOUT_MS,
     batchEndGraceMs = DEFAULT_BATCH_END_GRACE_MS,
+    imprinterCheckIntervalMs = DEFAULT_IMPRINTER_CHECK_INTERVAL_MS,
   }: DeskProBatchScannerOptions) {
-    this.createClient = createClient;
+    this.createClient = () => {
+      const client = createClient();
+      this.liveConnections += 1;
+      client.once('close', () => {
+        this.liveConnections -= 1;
+      });
+      return client;
+    };
     this.profilePath = profilePath;
     this.connectAttempts = connectAttempts;
     this.connectRetryDelayMs = connectRetryDelayMs;
     this.setupTimeoutMs = setupTimeoutMs;
     this.exitTimeoutMs = exitTimeoutMs;
     this.batchEndGraceMs = batchEndGraceMs;
+    this.imprinterCheckIntervalMs = imprinterCheckIntervalMs;
   }
 
   isAttached(): boolean {
@@ -132,8 +179,76 @@ export class DeskProBatchScanner implements BatchScanner {
     );
   }
 
-  isImprinterDetected(): Promise<boolean> {
-    return Promise.resolve(false);
+  /**
+   * Whether the scanner reports a back imprinter cartridge. Asking takes a session of its own, so
+   * the answer is reused for a while, and while another session is open.
+   */
+  async isImprinterDetected(): Promise<boolean> {
+    if (this.imprinterProbe) {
+      return this.imprinterProbe;
+    }
+    if (!this.isAttached()) {
+      this.imprinterCheck = undefined;
+      return false;
+    }
+    const lastCheck = this.imprinterCheck;
+    const isCurrent =
+      lastCheck !== undefined &&
+      Date.now() - lastCheck.checkedAt < this.imprinterCheckIntervalMs;
+    if (isCurrent || this.liveConnections > 0) {
+      return lastCheck?.detected ?? false;
+    }
+    this.imprinterProbe = this.checkImprinter().finally(() => {
+      this.imprinterProbe = undefined;
+    });
+    return this.imprinterProbe;
+  }
+
+  /** Re-reads the cartridge state, keeping the last answer if the scanner can't be asked or read. */
+  private async checkImprinter(): Promise<boolean> {
+    const info = await this.readScannerInfo();
+    const detected =
+      info === undefined
+        ? (this.imprinterCheck?.detected ?? false)
+        : isBackImprinterCartridgeDetected(info);
+    this.imprinterCheck = { detected, checkedAt: Date.now() };
+    return detected;
+  }
+
+  private async readScannerInfo(): Promise<Map<string, string> | undefined> {
+    for (let attempt = 1; ; attempt += 1) {
+      const connection = startConnection(this.createClient());
+      const infoResult = await timeout(
+        this.setupTimeoutMs,
+        this.getScannerInfo(connection.client)
+      );
+      if (infoResult.type === 'timeout') {
+        await killSession(connection);
+        return undefined;
+      }
+      await endSession(connection, this.exitTimeoutMs);
+      const info = infoResult.value;
+      if (info.isOk()) {
+        return parseScannerInfo(info.ok());
+      }
+      if (
+        info.err().code !== 'scannerInUse' ||
+        attempt >= this.connectAttempts
+      ) {
+        return undefined;
+      }
+      await sleep(this.connectRetryDelayMs);
+    }
+  }
+
+  private async getScannerInfo(
+    client: ScannerClient
+  ): Promise<ScannerResult<string>> {
+    const connected = await connect(client);
+    if (connected.isErr()) {
+      return err(connected.err().error);
+    }
+    return client.getScannerInfo();
   }
 
   startBatch(): BatchControl {
@@ -181,6 +296,7 @@ export class DeskProBatchScanner implements BatchScanner {
 
   private async openSession(): Promise<Result<Session, BatchScannerError>> {
     const profile = await readFile(this.profilePath, 'utf8');
+    await this.imprinterProbe;
 
     for (let attempt = 1; ; attempt += 1) {
       const session = startSession(this.createClient(), {
@@ -244,13 +360,9 @@ export class DeskProBatchScanner implements BatchScanner {
     client: ScannerClient,
     profile: string
   ): Promise<Result<void, ScannerStepError>> {
-    const started = await client.start();
-    if (started.isErr()) {
-      return err({ step: 'connect', error: started.err() });
-    }
-    const connected = await client.connect(DESKPRO_APP_ID);
+    const connected = await connect(client);
     if (connected.isErr()) {
-      return err({ step: 'connect', error: connected.err() });
+      return connected;
     }
     const profileSet = await client.setProfile(profile);
     if (profileSet.isErr()) {
