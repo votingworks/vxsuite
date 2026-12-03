@@ -1,7 +1,0 @@
-#!/usr/bin/env bash
-set -euo pipefail
-
-bin_dir="$(dirname "${BASH_SOURCE[0]}")"
-cd "$bin_dir/../../.."
-
-exec node libs/monorepo-utils/src/bin/remove_package.ts "$@"
