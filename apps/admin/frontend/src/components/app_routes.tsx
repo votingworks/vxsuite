@@ -63,6 +63,7 @@ export function AppRoutes(): JSX.Element | null {
     machineConfig,
     auth,
     isElectionDefinitionEnabled,
+    usbDriveStatus,
   } = useContext(AppContext);
   const election = electionDefinition?.election;
   const apiClient = useApiClient();
@@ -157,6 +158,11 @@ export function AppRoutes(): JSX.Element | null {
               <ElectionDefinitionContextProvider
                 api={electionDefinitionApi}
                 reportUnexpectedError={reportUnexpectedError}
+                imageFileInputUnavailableMessage={
+                  usbDriveStatus.status === 'mounted'
+                    ? undefined
+                    : 'Insert a USB drive in order to upload an image.'
+                }
               >
                 <Switch>
                   <Route path={routerPaths.electionDefinition}>

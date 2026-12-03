@@ -5,11 +5,14 @@ import {
   Callout,
   FileInputButton,
   type FileInputButtonProps,
+  styled,
 } from '@votingworks/ui';
 import { throwIllegalValue } from '@votingworks/basics';
 import {
+  Fragment,
   useContext,
   useEffect,
+  useId,
   useRef,
   useState,
   type ChangeEvent,
@@ -19,6 +22,7 @@ import {
   normalizeImageToSvg,
 } from './image_normalization.ts';
 import { ElectionDefinitionContext } from './election_definition_context.tsx';
+import { ImageFileInputUnavailableNotice } from './image_file_input_unavailable_notice.tsx';
 
 const MAX_IMAGE_UPLOAD_BYTES = 5 * 1_000 * 1_000; // 5 MB
 
@@ -85,7 +89,7 @@ function sanitizeSvg(svg: string): string {
 
 interface ImageInputButtonProps extends Pick<
   FileInputButtonProps,
-  'disabled' | 'buttonProps' | 'children'
+  'disabled' | 'buttonProps' | 'children' | 'aria-describedby'
 > {
   onChange: (svgImage: string) => void;
   onError: (error: Error) => void;
@@ -100,9 +104,9 @@ export function ImageInputButton({
   ...props
 }: ImageInputButtonProps): JSX.Element {
   const inputRef = useRef<HTMLInputElement>(null);
-  const reportUnexpectedError = useContext(
-    ElectionDefinitionContext
-  )?.reportUnexpectedError;
+  const electionDefinitionContext = useContext(ElectionDefinitionContext);
+  const reportUnexpectedError =
+    electionDefinitionContext?.reportUnexpectedError;
 
   function handleError(msg: string) {
     onError(new Error(msg));
@@ -172,12 +176,21 @@ export function ImageInputButton({
   return (
     <FileInputButton
       {...props}
+      ariaDisabled={Boolean(
+        electionDefinitionContext?.imageFileInputUnavailableMessage
+      )}
       accept={ALLOWED_IMAGE_TYPES.join(',')}
       onChange={handleChange}
       innerRef={inputRef}
     />
   );
 }
+
+const StyledImageFileInputUnavailableNotice = styled(
+  ImageFileInputUnavailableNotice
+)`
+  margin-bottom: 0.5rem;
+`;
 
 export interface ImageInputProps {
   value?: string;
@@ -201,6 +214,11 @@ export function ImageInput({
   normalizeParams,
 }: ImageInputProps): JSX.Element {
   const [error, setError] = useState<Error>();
+  const electionDefinitionContext = useContext(ElectionDefinitionContext);
+  const unavailableMessage = disabled
+    ? undefined
+    : electionDefinitionContext?.imageFileInputUnavailableMessage;
+  const unavailableMessageId = useId();
 
   // Clear error if the parent component has stopped interacting with this one
   useEffect(() => {
@@ -257,15 +275,26 @@ export function ImageInput({
           {removeButtonLabel}
         </Button>
       ) : (
-        <ImageInputButton
-          disabled={disabled}
-          onChange={onSuccessfulImageUpload}
-          onError={onError}
-          required={value ? false : required}
-          normalizeParams={normalizeParams}
-        >
-          {buttonLabel}
-        </ImageInputButton>
+        <Fragment>
+          {unavailableMessage && (
+            <StyledImageFileInputUnavailableNotice
+              id={unavailableMessageId}
+              message={unavailableMessage}
+            />
+          )}
+          <ImageInputButton
+            disabled={disabled}
+            aria-describedby={
+              unavailableMessage ? unavailableMessageId : undefined
+            }
+            onChange={onSuccessfulImageUpload}
+            onError={onError}
+            required={value ? false : required}
+            normalizeParams={normalizeParams}
+          >
+            {buttonLabel}
+          </ImageInputButton>
+        </Fragment>
       )}
     </div>
   );
