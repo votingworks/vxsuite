@@ -28,4 +28,5 @@ export * from './sqlite.ts';
 export * from './system_limits.ts';
 export * from './tabulation/index.ts';
 export * from './votes.ts';
+export * from './usb_drive_files.ts';
 export * from './usb_drive_space.ts';

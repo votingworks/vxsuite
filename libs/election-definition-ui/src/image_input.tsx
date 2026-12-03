@@ -8,6 +8,7 @@ import {
   styled,
 } from '@votingworks/ui';
 import {
+  FILE_NOT_ON_USB_DRIVE_MESSAGE,
   type ImageFileReadError,
   MAX_IMAGE_FILE_BYTES,
 } from '@votingworks/utils';
@@ -36,13 +37,15 @@ const IMAGE_FILE_TOO_LARGE_MESSAGE = `Image file size must be less than ${
 } MB`;
 
 function pickImageFileErrorMessage(error: ImageFileReadError): string {
-  switch (error) {
+  switch (error.type) {
+    case 'file-not-on-usb-drive':
+      return FILE_NOT_ON_USB_DRIVE_MESSAGE;
     case 'file-too-large':
       return IMAGE_FILE_TOO_LARGE_MESSAGE;
     case 'file-unreadable':
       return 'The image file could not be read.';
     default: {
-      throwIllegalValue(error);
+      throwIllegalValue(error, 'type');
     }
   }
 }

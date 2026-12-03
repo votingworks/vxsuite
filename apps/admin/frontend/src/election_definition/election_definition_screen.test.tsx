@@ -1478,6 +1478,7 @@ test('Create Election From Existing… creates an election from a file and opens
   });
 
   const errors: Array<[ElectionImportError, string]> = [
+    [{ type: 'file-not-on-usb-drive' }, 'The file must be on the USB drive.'],
     [
       { type: 'invalid-package', error: { type: 'invalid-zip' } },
       'Invalid election package zip file.',

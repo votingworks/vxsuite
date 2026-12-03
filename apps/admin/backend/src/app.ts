@@ -42,7 +42,7 @@ import { randomUUID } from 'node:crypto';
 import { createReadStream, createWriteStream } from 'node:fs';
 import { rm, stat } from 'node:fs/promises';
 import { pipeline } from 'node:stream/promises';
-import path, { join, matchesGlob, normalize } from 'node:path';
+import path, { join } from 'node:path';
 import {
   BooleanEnvironmentVariableName,
   isFeatureFlagEnabled,
@@ -52,14 +52,13 @@ import {
   getBallotCount,
   getBallotStyleGroup,
   groupMapToGroupList,
-  isIntegrationTest,
   isSystemAdministratorAuth,
+  type FileNotOnUsbDriveError,
 } from '@votingworks/utils';
 import {
   type ElectionPackageError,
   type ExportDataError,
   createSystemCallApi,
-  getNodeEnv,
   reboot,
 } from '@votingworks/backend';
 import {
@@ -75,7 +74,6 @@ import {
   type UsbDriveStatus,
   createUsbDriveAdapter,
   findDriveByPurpose,
-  getRealUsbDriveGlobPattern,
 } from '@votingworks/usb-drive';
 import ZipStream from 'zip-stream';
 import { AvahiService } from '@votingworks/networking';
@@ -182,6 +180,7 @@ import { saveReadinessReport } from './reports/readiness.ts';
 import { constructAuthMachineState, getUserRole } from './util/auth.ts';
 import { parseElectionResultsReportingFile } from './tabulation/election_results_reporting.ts';
 import { generateReportsDirectoryPath } from './util/filenames.ts';
+import { isImportableFilePath } from './util/usb_drive_files.ts';
 import { getHostServiceName } from './networking.ts';
 import {
   startBackup,
@@ -593,17 +592,18 @@ function buildApi({
     // `configure` and `unconfigure` handle changes to the election definition
     async configure(input: {
       electionFilePath: string;
-    }): Promise<Result<{ electionId: Id }, ElectionPackageError>> {
-      // A check for defense-in-depth
-      assert(
-        getNodeEnv() === 'production' && !isIntegrationTest()
-          ? matchesGlob(
-              normalize(input.electionFilePath),
-              getRealUsbDriveGlobPattern()
-            )
-          : true,
-        'Can only import election packages from removable media in production'
-      );
+    }): Promise<
+      Result<{ electionId: Id }, ElectionPackageError | FileNotOnUsbDriveError>
+    > {
+      if (!isImportableFilePath(input.electionFilePath)) {
+        const error = { type: 'file-not-on-usb-drive' } as const;
+        await logger.logAsCurrentRole(LogEventId.ElectionConfigured, {
+          message: `Error configuring machine.`,
+          disposition: 'failure',
+          errorDetails: JSON.stringify(error),
+        });
+        return err(error);
+      }
       assert(
         !isElectionPackageBuildRunning(store),
         'Cannot configure VxAdmin while an election definition is being finalized'

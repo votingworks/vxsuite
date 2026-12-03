@@ -28,11 +28,13 @@ import {
   safeParseElectionAnyVersion,
   type SystemSettings,
 } from '@votingworks/types';
+import type { FileNotOnUsbDriveError } from '@votingworks/utils';
 import type { BallotTemplateId } from '@votingworks/hmpb';
 import type { ElectionDefinitionStore, ElectionWriteError } from './store.ts';
 
 /** Why an election definition could not be created from an election file. */
 export type ElectionImportError =
+  | FileNotOnUsbDriveError
   | { type: 'invalid-package'; error: ElectionPackageError }
   | { type: 'invalid-election-file' }
   | { type: 'unsupported-election'; message: string }
@@ -43,6 +45,8 @@ export function describeElectionImportError(
   error: ElectionImportError
 ): string {
   switch (error.type) {
+    case 'file-not-on-usb-drive':
+      return 'file is not on the USB drive';
     case 'invalid-package':
       return `invalid election package (${error.error.type})`;
     case 'invalid-election-file':
