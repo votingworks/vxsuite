@@ -131,6 +131,16 @@ test('getProfile decodes the profile response', async () => {
   );
 });
 
+test('getScannerInfo decodes the scanner info response', async () => {
+  const [scanner, daemon] = await withMock();
+  const pending = scanner.getScannerInfo();
+  await vi.waitFor(() => expect(daemon.received).toHaveLength(1));
+  daemon.respondScannerInfo('(("Scanner"),("DeskPro 611"))');
+  expect((await pending).unsafeUnwrap()).toEqual(
+    '(("Scanner"),("DeskPro 611"))'
+  );
+});
+
 test.each(ERROR_CODES)('error code %s is reported as is', async (code) => {
   const [scanner, daemon] = await withMock();
   const pending = scanner.scanStart();

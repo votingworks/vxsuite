@@ -308,6 +308,11 @@ impl Session {
                     .profile()
                     .map(|profile| ResponseBody::Profile { profile })
             }),
+            CommandBody::GetScannerInfo => self.with_driver(|driver| {
+                driver
+                    .scanner_info()
+                    .map(|info| ResponseBody::ScannerInfo { info })
+            }),
             CommandBody::SetProfile { profile } => {
                 self.with_driver(|driver| driver.set_profile(profile).map(ok))
             }

@@ -111,6 +111,8 @@ pub enum CommandBody {
     GetStatus,
     GetVersions,
     GetProfile,
+    /// `GetScannerInfoData`: the scanner's info table, as on its touchscreen. Undocumented export.
+    GetScannerInfo,
     SetProfile {
         profile: String,
     },
@@ -176,6 +178,7 @@ pub enum ResponseBody {
     Status { status: Status },
     Versions { api: String, scanner: String },
     Profile { profile: String },
+    ScannerInfo { info: String },
 }
 
 impl Response {
@@ -327,6 +330,7 @@ mod tests {
             ("getStatus", C::GetStatus),
             ("getVersions", C::GetVersions),
             ("getProfile", C::GetProfile),
+            ("getScannerInfo", C::GetScannerInfo),
             (
                 "setProfile",
                 C::SetProfile {
@@ -409,6 +413,12 @@ mod tests {
                 "profile",
                 R::Profile {
                     profile: String::new(),
+                },
+            ),
+            (
+                "scannerInfo",
+                R::ScannerInfo {
+                    info: r#"(("Ink Imprinter Back"),("100 %"))"#.to_owned(),
                 },
             ),
         ]

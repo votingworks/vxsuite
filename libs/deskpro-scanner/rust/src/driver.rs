@@ -759,6 +759,12 @@ impl Driver {
         }
     }
 
+    /// The scanner's info table, as `(labels, values)` tuples. Undocumented export.
+    pub fn scanner_info(&self) -> Result<String, Error> {
+        // SAFETY: `GetScannerInfoData` hands back an owned string.
+        unsafe { fetch_string("GetScannerInfoData", self.symbols.GetScannerInfoData) }
+    }
+
     /// The names of the profiles the scanner holds. Undocumented export.
     pub fn profile_list(&self) -> Result<String, Error> {
         // SAFETY: `GetScannerSetupListSync` hands back an owned string.

@@ -96,6 +96,7 @@ export type Command =
   | { readonly kind: 'getStatus' }
   | { readonly kind: 'getVersions' }
   | { readonly kind: 'getProfile' }
+  | { readonly kind: 'getScannerInfo' }
   | { readonly kind: 'setProfile'; readonly profile: string }
   | { readonly kind: 'setReady'; readonly ready: boolean }
   | { readonly kind: 'scanStart' }
@@ -124,6 +125,7 @@ const CommandSchema: z.ZodType<Command> = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('getStatus') }),
   z.object({ kind: z.literal('getVersions') }),
   z.object({ kind: z.literal('getProfile') }),
+  z.object({ kind: z.literal('getScannerInfo') }),
   z.object({ kind: z.literal('setProfile'), profile: z.string() }),
   z.object({ kind: z.literal('setReady'), ready: z.boolean() }),
   z.object({ kind: z.literal('scanStart') }),
@@ -214,7 +216,8 @@ export type ResponseBody =
       readonly api: string;
       readonly scanner: string;
     }
-  | { readonly kind: 'profile'; readonly profile: string };
+  | { readonly kind: 'profile'; readonly profile: string }
+  | { readonly kind: 'scannerInfo'; readonly info: string };
 
 /** A response together with the id of the command it answers. */
 export interface Response {
@@ -238,6 +241,7 @@ const ResponseSchema: z.ZodType<Response> = z.object({
       scanner: z.string(),
     }),
     z.object({ kind: z.literal('profile'), profile: z.string() }),
+    z.object({ kind: z.literal('scannerInfo'), info: z.string() }),
   ]),
 });
 
