@@ -140,7 +140,9 @@ test('continuous CVR export, including polls closing', async () => {
 });
 
 test('continuous CVR export, including polls closing, followed by a full export', async () => {
-  vi.useFakeTimers({ shouldAdvanceTime: true });
+  // Fake only `Date`: Playwright stalls when `setImmediate` is faked since
+  // https://github.com/microsoft/playwright/pull/42456.
+  vi.useFakeTimers({ shouldAdvanceTime: true, toFake: ['Date'] });
   await withApp(
     async ({
       apiClient,
