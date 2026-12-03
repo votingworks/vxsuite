@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { expect, onTestFinished, test, vi } from 'vitest';
 import { type Device, isDeviceAttached } from '@votingworks/backend';
 import { err, ok } from '@votingworks/basics';
+import { LogEventId, mockBaseLogger } from '@votingworks/logging';
 import {
   type Command,
   ControlType,
@@ -239,6 +240,7 @@ function setUpScanner(options: Partial<DeskProBatchScannerOptions> = {}): {
   const daemons = createMockDaemons();
   const scanner = new DeskProBatchScanner({
     createClient: daemons.createClient,
+    logger: mockBaseLogger({ fn: vi.fn }),
     connectRetryDelayMs: 0,
     batchEndGraceMs: 0,
     ...options,
@@ -498,6 +500,59 @@ test('an imprinting batch sets the back imprinter text and counter and reports e
   await expectEndWithoutStopping(batch, daemon);
 });
 
+test('stopping an imprinting batch logs the IDs imprinted on the sheets it drops', async () => {
+  const logger = mockBaseLogger({ fn: vi.fn });
+  const { scanner, daemons } = setUpScanner({ logger });
+  const batch = scanner.startBatch({ imprintIdPrefix: 'batch-1_0' });
+  const firstSheet = batch.scanSheet();
+  const daemon = await daemons.next();
+  await daemon.expectConnect();
+  daemon.respondOk();
+  await daemon.expectCommand({
+    kind: 'setProfile',
+    profile: BACK_IMPRINT_PROFILE,
+  });
+  daemon.respondOk();
+  await daemon.expectCommand({
+    kind: 'setImprinterText',
+    side: 'back',
+    text: 'batch-1_0_%NMC4%%CNT1%',
+  });
+  daemon.respondOk();
+  await daemon.expectCommand({ kind: 'setCounter', index: 0, value: 0 });
+  daemon.respondOk();
+  await daemon.expectCommand({ kind: 'setReady', ready: true });
+  daemon.respondOk();
+  await daemon.expectStartScan();
+  daemon.sendEvent(control(ControlType.Status, ScannerState.Scanning));
+  daemon.sendSide(1, ScanSide.Front, 'batch-1_0_0001');
+  daemon.sendSide(1, ScanSide.Back, 'batch-1_0_0001');
+  expect(await firstSheet).toEqual(
+    ok({
+      images: [
+        { encoded: Buffer.from('front 1') },
+        { encoded: Buffer.from('back 1') },
+      ],
+      ballotAuditId: 'batch-1_0_0001',
+    })
+  );
+  daemon.sendSide(2, ScanSide.Front, 'batch-1_0_0002');
+  daemon.sendSide(2, ScanSide.Back, 'batch-1_0_0002');
+
+  const stopped = batch.stopFeeding?.();
+  await daemon.expectCommand({ kind: 'scanStop' });
+  daemon.sendSide(3, ScanSide.Front, 'batch-1_0_0003');
+  daemon.respondOk();
+  expect(await stopped).toEqual(ok(2));
+  expect(logger.log).toHaveBeenCalledWith(LogEventId.ScannerEvent, 'system', {
+    message:
+      'Dropped 2 imprinted sheet(s) the batch will not count; rescanning imprints a new ID.',
+    droppedAuditIds: 'batch-1_0_0002,batch-1_0_0003',
+  });
+
+  await expectEndWithoutStopping(batch, daemon);
+});
+
 test.each<['setImprinterText' | 'setCounter']>([
   ['setImprinterText'],
   ['setCounter'],
@@ -574,7 +629,10 @@ test('each batch gets its own session', async () => {
 
 test('ending a batch that never scanned starts no session', async () => {
   const createClient = vi.fn<() => ScannerClient>();
-  const scanner = new DeskProBatchScanner({ createClient });
+  const scanner = new DeskProBatchScanner({
+    createClient,
+    logger: mockBaseLogger({ fn: vi.fn }),
+  });
   await scanner.startBatch().endBatch();
   expect(createClient).not.toHaveBeenCalled();
 });

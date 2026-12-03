@@ -1,6 +1,7 @@
 import {
   deferredQueue,
   err,
+  iter,
   ok,
   type Result,
   sleep,
@@ -88,7 +89,7 @@ export class DeskProBatchFeed {
   private sawScanning = false;
   private feederEmpty = false;
   private ready = false;
-  private pairedSheets = 0;
+  private readonly pairedAuditIds: Array<string | undefined> = [];
   private takenSheets = 0;
   private endTimer?: NodeJS.Timeout;
 
@@ -153,7 +154,18 @@ export class DeskProBatchFeed {
   }
 
   private queuedSheetCount(): number {
-    return Math.max(0, this.pairedSheets - this.takenSheets) + this.sides.size;
+    return (
+      Math.max(0, this.pairedAuditIds.length - this.takenSheets) +
+      this.sides.size
+    );
+  }
+
+  /** The imprinted IDs of the sheets the scanner fed that `next` hasn't returned. */
+  queuedAuditIds(): string[] {
+    return [
+      ...this.pairedAuditIds.slice(this.takenSheets),
+      ...iter(this.sides.values()).map((sides) => sides.ballotAuditId),
+    ].filter((id) => id !== undefined);
   }
 
   private onImage({ header, data }: ScannedImage): void {
@@ -180,7 +192,7 @@ export class DeskProBatchFeed {
     const { front, back, ballotAuditId } = sides;
     if (front && back) {
       this.sides.delete(header.seqId);
-      this.pairedSheets += 1;
+      this.pairedAuditIds.push(ballotAuditId);
       this.sheets.resolve(
         ok({
           images: [front, back],

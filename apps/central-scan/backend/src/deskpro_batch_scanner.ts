@@ -8,6 +8,7 @@ import {
   timeout,
 } from '@votingworks/basics';
 import { isDeviceAttached } from '@votingworks/backend';
+import { type BaseLogger, LogEventId } from '@votingworks/logging';
 import {
   isBackImprinterCartridgeDetected,
   parseScannerInfo,
@@ -48,6 +49,7 @@ const IMPRINT_COUNTER_INDEX = 0;
 
 export interface DeskProBatchScannerOptions {
   readonly createClient: () => ScannerClient;
+  readonly logger: BaseLogger;
   readonly profilePath?: string;
   readonly backImprintProfilePath?: string;
   readonly connectAttempts?: number;
@@ -140,6 +142,7 @@ async function endSession(
  */
 export class DeskProBatchScanner implements BatchScanner {
   private readonly createClient: () => ScannerClient;
+  private readonly logger: BaseLogger;
   private readonly profilePath: string;
   private readonly backImprintProfilePath: string;
   private readonly connectAttempts: number;
@@ -154,6 +157,7 @@ export class DeskProBatchScanner implements BatchScanner {
 
   constructor({
     createClient,
+    logger,
     profilePath = VX_PROFILE_PATH,
     backImprintProfilePath = VX_BACK_IMPRINT_PROFILE_PATH,
     connectAttempts = DEFAULT_CONNECT_ATTEMPTS,
@@ -171,6 +175,7 @@ export class DeskProBatchScanner implements BatchScanner {
       });
       return client;
     };
+    this.logger = logger;
     this.profilePath = profilePath;
     this.backImprintProfilePath = backImprintProfilePath;
     this.connectAttempts = connectAttempts;
@@ -280,7 +285,7 @@ export class DeskProBatchScanner implements BatchScanner {
         const opened = await opening;
         assert(opened?.isOk());
         const session = opened.ok();
-        const stopped = await session.feed.stop();
+        const stopped = await this.stopFeed(session);
         if (stopped.isErr()) {
           await killSession(session);
         }
@@ -293,7 +298,7 @@ export class DeskProBatchScanner implements BatchScanner {
         const opened = await opening;
         if (opened?.isOk()) {
           const session = opened.ok();
-          const stopped = await session.feed.stop();
+          const stopped = await this.stopFeed(session);
           if (stopped.isErr()) {
             await killSession(session);
           } else {
@@ -302,6 +307,21 @@ export class DeskProBatchScanner implements BatchScanner {
         }
       },
     };
+  }
+
+  /** Stops the feed, logging the IDs imprinted on sheets it drops, which get a new one when rescanned. */
+  private async stopFeed(
+    session: Session
+  ): Promise<Result<number, BatchScannerError>> {
+    const stopped = await session.feed.stop();
+    const droppedAuditIds = session.feed.queuedAuditIds();
+    if (droppedAuditIds.length > 0) {
+      this.logger.log(LogEventId.ScannerEvent, 'system', {
+        message: `Dropped ${droppedAuditIds.length} imprinted sheet(s) the batch will not count; rescanning imprints a new ID.`,
+        droppedAuditIds: droppedAuditIds.join(','),
+      });
+    }
+    return stopped;
   }
 
   private async openSession(
