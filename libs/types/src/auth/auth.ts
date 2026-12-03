@@ -143,7 +143,8 @@ export type OverallSessionTimeLimitHours =
   | 9
   | 10
   | 11
-  | 12;
+  | 12
+  | 24;
 export const OverallSessionTimeLimitHoursSchema: z.ZodSchema<OverallSessionTimeLimitHours> =
   z.union([
     z.literal(1),
@@ -158,6 +159,7 @@ export const OverallSessionTimeLimitHoursSchema: z.ZodSchema<OverallSessionTimeL
     z.literal(10),
     z.literal(11),
     z.literal(12),
+    z.literal(24),
   ]);
 export const DEFAULT_OVERALL_SESSION_TIME_LIMIT_HOURS: OverallSessionTimeLimitHours = 12;
 

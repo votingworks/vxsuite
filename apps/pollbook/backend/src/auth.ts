@@ -4,7 +4,7 @@ import {
   type DippedSmartCardAuthMachineState,
 } from '@votingworks/auth';
 import {
-  DEFAULT_SYSTEM_SETTINGS,
+  POLL_BOOK_SYSTEM_SETTINGS,
   TEST_JURISDICTION,
   type UserRole,
 } from '@votingworks/types';
@@ -32,7 +32,7 @@ export function constructAuthMachineState(
     : (process.env.VX_MACHINE_JURISDICTION ?? DEV_JURISDICTION);
 
   return {
-    ...DEFAULT_SYSTEM_SETTINGS['auth'],
+    ...POLL_BOOK_SYSTEM_SETTINGS.auth,
     allowedUserRoles: ALLOWED_USER_ROLES,
     electionKey: election && {
       id: election.id,

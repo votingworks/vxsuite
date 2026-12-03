@@ -5,7 +5,7 @@ import { CITIZEN_E351_PRINTER_CONFIG } from '@votingworks/printing';
 import { suppressingConsoleOutput } from '@votingworks/test-utils';
 import {
   constructElectionKey,
-  DEFAULT_SYSTEM_SETTINGS,
+  POLL_BOOK_SYSTEM_SETTINGS,
   type Voter,
   type VoterAddressChangeRequest,
   type VoterMailingAddressChangeRequest,
@@ -1168,7 +1168,7 @@ test('programCard and unprogramCard', async () => {
     );
 
     const auth: DippedSmartCardAuthMachineState = {
-      ...DEFAULT_SYSTEM_SETTINGS['auth'],
+      ...POLL_BOOK_SYSTEM_SETTINGS.auth,
       allowedUserRoles: [
         'system_administrator',
         'election_manager',
