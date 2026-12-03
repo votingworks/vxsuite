@@ -13,9 +13,6 @@ import { rmrf } from './utils/rmrf.ts';
 export function main({ stdout }: IO): void {
   assertExpectedPnpmVersion();
 
-  // Ensure pipenv places the virtualenv in the project.
-  process.env.PIPENV_VENV_IN_PROJECT = '0';
-
   const root = getDependencyGraph(process.cwd(), 'frontend');
   stdout.write(`ℹ️ Building ${root.path} for production\n`);
   stdout.write(`ℹ️ Output: ${BUILD_ROOT}\n`);

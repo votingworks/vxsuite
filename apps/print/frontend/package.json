@@ -44,7 +44,6 @@
     "@votingworks/dev-dock-frontend": "workspace:*",
     "@votingworks/grout": "workspace:*",
     "@votingworks/logging": "workspace:*",
-    "@votingworks/print-backend": "workspace:*",
     "@votingworks/types": "workspace:*",
     "@votingworks/ui": "workspace:*",
     "@votingworks/usb-drive": "workspace:*",
@@ -74,6 +73,7 @@
     "@votingworks/fixtures": "workspace:*",
     "@votingworks/grout-test-utils": "workspace:*",
     "@votingworks/monorepo-utils": "workspace:*",
+    "@votingworks/print-backend": "workspace:*",
     "@votingworks/printing": "workspace:*",
     "@votingworks/test-utils": "workspace:*",
     "eslint-plugin-vx": "workspace:*",
@@ -87,7 +87,6 @@
     "env": {
       "VX_MACHINE_TYPE": "print"
     },
-    "isBundled": true,
     "services": [
       "../backend"
     ]
