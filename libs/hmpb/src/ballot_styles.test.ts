@@ -11,6 +11,7 @@ import {
   type PrecinctSplit,
   type BallotStyle,
   type YesNoContest,
+  type PrimaryElectionType,
 } from '@votingworks/types';
 import {
   ballotStyleHasPrecinctOrSplit,
@@ -24,6 +25,7 @@ import {
   generateBallotStyles,
   makeElectionTypeConfig,
   NON_PARTISAN_BALLOT_PARTY,
+  primaryTypeFromElectionConfig,
   type BallotParty,
   type ElectionTypeConfig,
 } from './ballot_styles.ts';
@@ -1356,6 +1358,31 @@ describe('makeElectionTypeConfig()', () => {
           withNonPartisanPrimaryBallots: nonPartisan,
         })
       ).toEqual(closedPrimaryConfig({ withNonPartisanBallots: nonPartisan }));
+    }
+  });
+});
+
+describe('primaryTypeFromElectionConfig()', () => {
+  test('general elections - returns undefined', () => {
+    expect(
+      primaryTypeFromElectionConfig(GENERAL_ELECTION_CONFIG)
+    ).toBeUndefined();
+  });
+
+  test('combined primaries - returns "combined"', () => {
+    expect(
+      primaryTypeFromElectionConfig(COMBINED_PRIMARY_CONFIG)
+    ).toEqual<PrimaryElectionType>('combined');
+  });
+
+  test('closed primaries - returns "closed"', () => {
+    for (const nonPartisan of [false, true]) {
+      const config = closedPrimaryConfig({
+        withNonPartisanBallots: nonPartisan,
+      });
+      expect(
+        primaryTypeFromElectionConfig(config)
+      ).toEqual<PrimaryElectionType>('closed');
     }
   });
 });

@@ -50,12 +50,14 @@ import {
   type Contest,
   DEFAULT_SYSTEM_SETTINGS,
   type Election,
+  type ElectionType,
   hasSplits,
   HmpbBallotPaperSize,
   LanguageCode,
   type Party,
   type PollingPlace,
   type Precinct,
+  type PrimaryElectionType,
   type StraightPartyContest,
   type SystemSettings,
   type YesNoContest,
@@ -3076,5 +3078,71 @@ describe('viewing a configured election', () => {
     expect(workspace.store.electionDefinition.getElectionInfo()).toEqual(
       undefined
     );
+  });
+});
+
+describe('ElectionDefinitionStore.getElection() sets primaryType', () => {
+  async function createElection(partial: {
+    isMiCombinedBallotPrimary: boolean;
+    type: ElectionType;
+  }) {
+    const env = buildTestEnvironment();
+    const api = env.electionDefinitionApiClient;
+    const store = env.workspace.store.electionDefinition;
+    mockSystemAdministratorAuth(env.auth);
+
+    const electionId = await api.createInProgressElection();
+
+    const precinctRes = await api.createPrecinct({
+      electionId,
+      newPrecinct: { id: 'precinct-1', name: 'Precinct 1', districtIds: [] },
+    });
+    precinctRes.unsafeUnwrap();
+
+    const updateRes = await api.updateElectionInfo({
+      ...partial,
+
+      date: new DateWithoutTime('2022-01-01'),
+      electionId,
+      jurisdictionName: 'vx.test',
+      languageCodes: [LanguageCode.ENGLISH],
+      seal: 'seal',
+      state: 'VX',
+      title: `${partial.type} election`,
+    });
+    updateRes.unsafeUnwrap();
+
+    return assertDefined(store.getElection(electionId));
+  }
+
+  test('general election: sets to undefined', async () => {
+    const election = await createElection({
+      isMiCombinedBallotPrimary: false,
+      type: 'general',
+    });
+
+    expect(election.primaryType).toBeUndefined();
+  });
+
+  test('primary election, isMiCombinedBallotPrimary = true: sets to "combined"', async () => {
+    vi.mocked(getStateFeaturesConfig).mockReturnValue({
+      COMBINED_BALLOT_PRIMARIES: true,
+    });
+
+    const election = await createElection({
+      isMiCombinedBallotPrimary: true,
+      type: 'primary',
+    });
+
+    expect(election.primaryType).toEqual<PrimaryElectionType>('combined');
+  });
+
+  test('primary election, isMiCombinedBallotPrimary = false: sets to "closed"', async () => {
+    const election = await createElection({
+      isMiCombinedBallotPrimary: false,
+      type: 'primary',
+    });
+
+    expect(election.primaryType).toEqual<PrimaryElectionType>('closed');
   });
 });

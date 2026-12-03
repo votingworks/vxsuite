@@ -74,6 +74,7 @@ import type { BaseLogger } from '@votingworks/logging';
 import {
   type BallotTemplateId,
   generateBallotStyles,
+  primaryTypeFromElectionConfig,
   makeElectionTypeConfig,
 } from '@votingworks/hmpb';
 import pg, { type DatabaseError } from 'pg';
@@ -1178,15 +1179,17 @@ export class Store {
         (l): BallotLanguageConfig => ({ languages: [l] })
       );
 
+      const electionTypeConfig = makeElectionTypeConfig({
+        election: electionRow,
+        isCombinedPrimary: electionRow.isMiCombinedBallotPrimary,
+        withNonPartisanPrimaryBallots:
+          !!stateFeaturesConfig.NON_PARTISAN_PRIMARY_BALLOTS,
+      });
+
       const { ballotStyles, candidateOrderings } = generateBallotStyles({
         ballotLanguageConfigs,
         contests,
-        election: makeElectionTypeConfig({
-          election: electionRow,
-          isCombinedPrimary: electionRow.isMiCombinedBallotPrimary,
-          withNonPartisanPrimaryBallots:
-            !!stateFeaturesConfig.NON_PARTISAN_PRIMARY_BALLOTS,
-        }),
+        election: electionTypeConfig,
         parties,
         precincts,
         ballotTemplateId: electionRow.ballotTemplateId,
@@ -1213,6 +1216,7 @@ export class Store {
       const election: Election = {
         id: electionId,
         type: electionRow.type,
+        primaryType: primaryTypeFromElectionConfig(electionTypeConfig),
         title: electionRow.title,
         date: new DateWithoutTime(
           // eslint-disable-next-line @typescript-eslint/no-non-null-assertion

@@ -259,6 +259,17 @@ export function makeElectionTypeConfig(p: {
   }
 }
 
+/**
+ * The appropriate value for {@link Election.primaryType}, based on the
+ * given election type configuration.
+ */
+export function primaryTypeFromElectionConfig(
+  config: ElectionTypeConfig
+): PrimaryElectionType | undefined {
+  if (config.type !== 'primary') return undefined;
+  return config.primaryType;
+}
+
 function getClosedPrimaryParties(params: {
   ballotStyleContests: Contest[];
   contestParties: Set<PartyId>;
