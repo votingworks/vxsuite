@@ -7,7 +7,11 @@ import {
   type FileInputButtonProps,
   styled,
 } from '@votingworks/ui';
-import { throwIllegalValue } from '@votingworks/basics';
+import {
+  type ImageFileReadError,
+  MAX_IMAGE_FILE_BYTES,
+} from '@votingworks/utils';
+import { throwIllegalValue, unique } from '@votingworks/basics';
 import {
   Fragment,
   useContext,
@@ -21,12 +25,38 @@ import {
   type NormalizeParams,
   normalizeImageToSvg,
 } from './image_normalization.ts';
-import { ElectionDefinitionContext } from './election_definition_context.tsx';
+import {
+  ElectionDefinitionContext,
+  type PickImageFile,
+} from './election_definition_context.tsx';
 import { ImageFileInputUnavailableNotice } from './image_file_input_unavailable_notice.tsx';
 
-const MAX_IMAGE_UPLOAD_BYTES = 5 * 1_000 * 1_000; // 5 MB
+const IMAGE_FILE_TOO_LARGE_MESSAGE = `Image file size must be less than ${
+  MAX_IMAGE_FILE_BYTES / 1_000 / 1_000
+} MB`;
 
-const ALLOWED_IMAGE_TYPES = ['image/svg+xml', 'image/png', 'image/jpeg'];
+function pickImageFileErrorMessage(error: ImageFileReadError): string {
+  switch (error) {
+    case 'file-too-large':
+      return IMAGE_FILE_TOO_LARGE_MESSAGE;
+    case 'file-unreadable':
+      return 'The image file could not be read.';
+    default: {
+      throwIllegalValue(error);
+    }
+  }
+}
+
+export const IMAGE_MIME_TYPES_BY_EXTENSION: Readonly<Record<string, string>> = {
+  svg: 'image/svg+xml',
+  png: 'image/png',
+  jpg: 'image/jpeg',
+  jpeg: 'image/jpeg',
+};
+
+const ALLOWED_IMAGE_TYPES = unique(
+  Object.values(IMAGE_MIME_TYPES_BY_EXTENSION)
+);
 
 // Based on https://github.com/cure53/DOMPurify/blob/main/src/tags.js
 const ALLOWED_SVG_TAGS = [
@@ -107,26 +137,18 @@ export function ImageInputButton({
   const electionDefinitionContext = useContext(ElectionDefinitionContext);
   const reportUnexpectedError =
     electionDefinitionContext?.reportUnexpectedError;
+  const pickImageFile = electionDefinitionContext?.pickImageFile;
 
   function handleError(msg: string) {
     onError(new Error(msg));
     inputRef.current?.setCustomValidity(msg);
   }
 
-  async function handleChange(e: ChangeEvent<HTMLInputElement>) {
-    const file = e.target.files?.[0];
-    if (!file) {
-      return;
-    }
-
+  async function handleFile(file: File) {
     inputRef.current?.setCustomValidity('');
 
-    if (file.size > MAX_IMAGE_UPLOAD_BYTES) {
-      return handleError(
-        `Image file size must be less than ${
-          MAX_IMAGE_UPLOAD_BYTES / 1_000 / 1_000
-        } MB`
-      );
+    if (file.size > MAX_IMAGE_FILE_BYTES) {
+      return handleError(IMAGE_FILE_TOO_LARGE_MESSAGE);
     }
 
     const svgResult = await normalizeImageToSvg(file, normalizeParams);
@@ -173,6 +195,25 @@ export function ImageInputButton({
     onChange(sanitizeSvg(svgResult.ok()));
   }
 
+  async function handleChange(e: ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    if (!file) {
+      return;
+    }
+    await handleFile(file);
+  }
+
+  async function pickFile(pick: PickImageFile) {
+    const result = await pick();
+    if (!result) {
+      return;
+    }
+    if (result.isErr()) {
+      return handleError(pickImageFileErrorMessage(result.err()));
+    }
+    await handleFile(result.ok());
+  }
+
   return (
     <FileInputButton
       {...props}
@@ -181,6 +222,13 @@ export function ImageInputButton({
       )}
       accept={ALLOWED_IMAGE_TYPES.join(',')}
       onChange={handleChange}
+      onClick={
+        pickImageFile &&
+        ((event) => {
+          event.preventDefault();
+          void pickFile(pickImageFile);
+        })
+      }
       innerRef={inputRef}
     />
   );

@@ -1,3 +1,4 @@
+import { Buffer } from 'node:buffer';
 import {
   existsSync,
   mkdirSync,
@@ -3144,5 +3145,62 @@ describe('ElectionDefinitionStore.getElection() sets primaryType', () => {
     });
 
     expect(election.primaryType).toEqual<PrimaryElectionType>('closed');
+  });
+});
+
+describe('readImageFile', () => {
+  test('reads an image file of up to 5 MB, logging files it cannot read', async () => {
+    const {
+      electionDefinitionApiClient: api,
+      auth,
+      logger,
+    } = buildTestEnvironment();
+    mockSystemAdministratorAuth(auth);
+
+    const contents = Buffer.from('<svg></svg>');
+    expect(
+      await api.readImageFile({ filePath: saveTmpFile(contents, '.svg') })
+    ).toEqual(ok(contents));
+
+    const tooLargePath = saveTmpFile(
+      Buffer.alloc(5 * 1_000 * 1_000 + 1),
+      '.png'
+    );
+    expect(await api.readImageFile({ filePath: tooLargePath })).toEqual(
+      err('file-too-large')
+    );
+    expect(logger.logAsCurrentRole).toHaveBeenLastCalledWith(
+      LogEventId.FileReadError,
+      {
+        message: `Error reading image file ${tooLargePath}: FileExceedsMaxSize`,
+        disposition: 'failure',
+      }
+    );
+
+    const directoryPath = dirname(tooLargePath);
+    expect(await api.readImageFile({ filePath: directoryPath })).toEqual(
+      err('file-unreadable')
+    );
+    expect(logger.logAsCurrentRole).toHaveBeenLastCalledWith(
+      LogEventId.FileReadError,
+      {
+        message: `Error reading image file ${directoryPath}: NotRegularFile`,
+        disposition: 'failure',
+      }
+    );
+  });
+
+  test('requires removable media in production', async () => {
+    const { electionDefinitionApiClient: api, auth } = buildTestEnvironment();
+    mockSystemAdministratorAuth(auth);
+    const filePath = saveTmpFile('<svg></svg>', '.svg');
+
+    vi.stubEnv('NODE_ENV', 'production');
+    await suppressingConsoleOutput(() =>
+      expect(api.readImageFile({ filePath })).rejects.toThrow(
+        'Can only read images from removable media in production'
+      )
+    );
+    vi.stubEnv('NODE_ENV', 'test');
   });
 });
