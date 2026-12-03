@@ -38,7 +38,9 @@ import {
 import {
   type BallotTemplateId,
   generateBallotStyles,
+  primaryTypeFromElectionConfig,
   makeElectionTypeConfig,
+  type ElectionTypeConfig,
 } from '@votingworks/hmpb';
 import {
   type BallotStyle,
@@ -430,8 +432,13 @@ export class ElectionDefinitionStore {
     if (electionInfo?.electionId !== electionId) {
       return undefined;
     }
-    const { ballotStyles, candidateOrderings } =
-      this.generateBallotStyles(electionId);
+
+    const electionTypeConfig = deriveElectionTypeConfig(electionInfo);
+    const { ballotStyles, candidateOrderings } = this.generateBallotStyles(
+      electionInfo,
+      electionTypeConfig
+    );
+
     const districts = this.listDistricts(electionId);
     const parties = this.listParties(electionId);
     const contests = this.listContests(electionId);
@@ -446,9 +453,11 @@ export class ElectionDefinitionStore {
             ballotStyles,
           })
         : undefined;
+
     const election: Election = {
       id: electionInfo.electionId,
       type: electionInfo.type,
+      primaryType: primaryTypeFromElectionConfig(electionTypeConfig),
       title: electionInfo.title,
       date: electionInfo.date,
       state: electionInfo.state,
@@ -521,16 +530,18 @@ export class ElectionDefinitionStore {
   }
 
   listBallotStyles(electionId: ElectionId): BallotStyle[] {
-    return this.generateBallotStyles(electionId).ballotStyles;
+    const electionInfo = assertDefined(this.getElectionInfo());
+    assert(electionInfo.electionId === electionId, 'Election not found');
+    const config = deriveElectionTypeConfig(electionInfo);
+
+    return this.generateBallotStyles(electionInfo, config).ballotStyles;
   }
 
   private generateBallotStyles(
-    electionId: ElectionId
+    electionInfo: ElectionInfo,
+    electionTypeConfig: ElectionTypeConfig
   ): ReturnType<typeof generateBallotStyles> {
-    const electionInfo = assertDefined(this.getElectionInfo());
-    assert(electionInfo.electionId === electionId, 'Election not found');
-
-    const features = getMachineState()?.features;
+    const { electionId } = electionInfo;
 
     return generateBallotStyles({
       ballotLanguageConfigs: electionInfo.languageCodes.map((languageCode) => ({
@@ -539,11 +550,7 @@ export class ElectionDefinitionStore {
       contests: this.listContests(electionId).filter(
         (contest) => contest.type !== 'straight-party'
       ),
-      election: makeElectionTypeConfig({
-        election: electionInfo,
-        isCombinedPrimary: !!electionInfo.isMiCombinedBallotPrimary,
-        withNonPartisanPrimaryBallots: !!features?.NON_PARTISAN_PRIMARY_BALLOTS,
-      }),
+      election: electionTypeConfig,
       parties: this.listParties(electionId),
       precincts: this.listPrecincts(electionId),
       ballotTemplateId: this.getBallotTemplateId(electionId),
@@ -2012,4 +2019,13 @@ export class ElectionDefinitionStore {
       }
     });
   }
+}
+
+function deriveElectionTypeConfig(electionInfo: ElectionInfo) {
+  return makeElectionTypeConfig({
+    election: { type: electionInfo.type },
+    isCombinedPrimary: !!electionInfo.isMiCombinedBallotPrimary,
+    withNonPartisanPrimaryBallots:
+      !!getMachineState()?.features.NON_PARTISAN_PRIMARY_BALLOTS,
+  });
 }
