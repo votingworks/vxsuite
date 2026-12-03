@@ -239,21 +239,34 @@ export class DeskProBatchScanner implements BatchScanner {
       );
       if (infoResult.type === 'timeout') {
         await killSession(connection);
+        this.logImprinterCheckFailure('DeskPro did not answer in time');
         return undefined;
       }
       await endSession(connection, this.exitTimeoutMs);
       const info = infoResult.value;
       if (info.isOk()) {
-        return parseScannerInfo(info.ok());
+        const parsed = parseScannerInfo(info.ok());
+        if (parsed === undefined) {
+          this.logImprinterCheckFailure(
+            `unrecognized scanner info: ${info.ok()}`
+          );
+        }
+        return parsed;
       }
-      if (
-        info.err().code !== 'scannerInUse' ||
-        attempt >= this.connectAttempts
-      ) {
+      const { code, message } = info.err();
+      if (code !== 'scannerInUse' || attempt >= this.connectAttempts) {
+        this.logImprinterCheckFailure(`${code} (${message})`);
         return undefined;
       }
       await sleep(this.connectRetryDelayMs);
     }
+  }
+
+  private logImprinterCheckFailure(reason: string): void {
+    this.logger.log(LogEventId.ImprinterStatus, 'system', {
+      message: `Could not check for an imprinter cartridge: ${reason}`,
+      disposition: 'failure',
+    });
   }
 
   private async getScannerInfo(

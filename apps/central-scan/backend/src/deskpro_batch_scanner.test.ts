@@ -3,7 +3,11 @@ import { readFileSync } from 'node:fs';
 import { expect, onTestFinished, test, vi } from 'vitest';
 import { type Device, isDeviceAttached } from '@votingworks/backend';
 import { err, ok } from '@votingworks/basics';
-import { LogEventId, mockBaseLogger } from '@votingworks/logging';
+import {
+  type BaseLogger,
+  LogEventId,
+  mockBaseLogger,
+} from '@votingworks/logging';
 import {
   type Command,
   ControlType,
@@ -311,9 +315,24 @@ test('imprinter detection checks again once the last check is stale', async () =
   }
 });
 
+function expectImprinterCheckFailureLogged(
+  logger: BaseLogger,
+  reason: string
+): void {
+  expect(logger.log).toHaveBeenCalledWith(
+    LogEventId.ImprinterStatus,
+    'system',
+    {
+      message: `Could not check for an imprinter cartridge: ${reason}`,
+      disposition: 'failure',
+    }
+  );
+}
+
 test('imprinter is not detected when the scanner refuses the check', async () => {
   isDeviceAttachedMock.mockReturnValue(true);
-  const { scanner, daemons } = setUpScanner();
+  const logger = mockBaseLogger({ fn: vi.fn });
+  const { scanner, daemons } = setUpScanner({ logger });
   const check = scanner.isImprinterDetected();
   const daemon = await daemons.next();
   await daemon.expectConnect();
@@ -321,6 +340,7 @@ test('imprinter is not detected when the scanner refuses the check', async () =>
   await daemon.expectExit();
   await expect(check).resolves.toEqual(false);
   expect(daemons.count()).toEqual(1);
+  expectImprinterCheckFailureLogged(logger, 'driver (ScannerConnect failed)');
 });
 
 test('imprinter detection retries while the scanner reports a lingering connection', async () => {
@@ -337,7 +357,9 @@ test('imprinter detection retries while the scanner reports a lingering connecti
 
 test('imprinter detection keeps the last answer when a later check fails', async () => {
   isDeviceAttachedMock.mockReturnValue(true);
+  const logger = mockBaseLogger({ fn: vi.fn });
   const { scanner, daemons } = setUpScanner({
+    logger,
     connectAttempts: 1,
     imprinterCheckIntervalMs: 0,
   });
@@ -351,11 +373,19 @@ test('imprinter detection keeps the last answer when a later check fails', async
   refused.respondError('scannerInUse', 'ScannerConnect failed');
   await refused.expectExit();
   await expect(second).resolves.toEqual(true);
+  expectImprinterCheckFailureLogged(
+    logger,
+    'scannerInUse (ScannerConnect failed)'
+  );
 });
 
 test('imprinter detection keeps the last answer when the scanner info is unreadable', async () => {
   isDeviceAttachedMock.mockReturnValue(true);
-  const { scanner, daemons } = setUpScanner({ imprinterCheckIntervalMs: 0 });
+  const logger = mockBaseLogger({ fn: vi.fn });
+  const { scanner, daemons } = setUpScanner({
+    logger,
+    imprinterCheckIntervalMs: 0,
+  });
   for (const [info, detected] of [
     ['', false],
     [scannerInfo('100 %'), true],
@@ -370,6 +400,7 @@ test('imprinter detection keeps the last answer when the scanner info is unreada
     await daemon.expectExit();
     await expect(check).resolves.toEqual(detected);
   }
+  expectImprinterCheckFailureLogged(logger, 'unrecognized scanner info: ');
 });
 
 test('imprinter detection forgets the last answer once the scanner is detached', async () => {
@@ -390,11 +421,13 @@ test('imprinter detection forgets the last answer once the scanner is detached',
 
 test('imprinter is not detected when the check does not answer', async () => {
   isDeviceAttachedMock.mockReturnValue(true);
-  const { scanner, daemons } = setUpScanner({ setupTimeoutMs: 1 });
+  const logger = mockBaseLogger({ fn: vi.fn });
+  const { scanner, daemons } = setUpScanner({ logger, setupTimeoutMs: 1 });
   const check = scanner.isImprinterDetected();
   await daemons.next();
   await expect(check).resolves.toEqual(false);
   expect(daemons.count()).toEqual(1);
+  expectImprinterCheckFailureLogged(logger, 'DeskPro did not answer in time');
 });
 
 test('imprinter detection reports the last check while a batch is open', async () => {
