@@ -1,6 +1,6 @@
 /// <reference types="kiosk-browser" />
 import React, { useContext } from 'react';
-import { Modal, ModalWidth, Button, P, Loading, styled } from '@votingworks/ui';
+import { Modal, Button, P, LoadingButton, styled } from '@votingworks/ui';
 
 import {
   isElectionManagerAuth,
@@ -113,48 +113,52 @@ export function ImportElectionsResultReportingFileModal({
     );
   }
 
-  if (importElectionResultReportingFileMutation.isLoading) {
-    return <Modal content={<Loading>Importing Results</Loading>} />;
-  }
-
-  if (
-    usbDriveStatus.status === 'no_drive' ||
-    usbDriveStatus.status === 'ejected' ||
-    usbDriveStatus.status === 'error'
-  ) {
-    return (
-      <Modal
-        title="No USB Drive Detected"
-        content={<P>Insert a USB drive in order to import a results file.</P>}
-        onOverlayClick={onClose}
-        actions={<Button onPress={onClose}>Cancel</Button>}
-      />
-    );
-  }
-
-  if (usbDriveStatus.status === 'mounted') {
-    return (
-      <Modal
-        modalWidth={ModalWidth.Wide}
-        title="Import Results File"
-        content={
-          <Content>
-            <P>
-              Results may be imported as an Election Results Reporting Common
-              Data Format (ERR CDF) file. Choose an ERR CDF file to import.
-            </P>
-          </Content>
-        }
-        onOverlayClick={onClose}
-        actions={
-          <React.Fragment>
+  const isImporting = importElectionResultReportingFileMutation.isLoading;
+  const importModal = (
+    <Modal
+      title="Import Results File"
+      content={
+        <Content>
+          <P>
+            Results may be imported as an Election Results Reporting Common Data
+            Format (ERR CDF) file. Choose an ERR CDF file to import.
+          </P>
+        </Content>
+      }
+      onOverlayClick={isImporting ? undefined : onClose}
+      actions={
+        <React.Fragment>
+          {isImporting ? (
+            <LoadingButton>Importing...</LoadingButton>
+          ) : (
             <Button onPress={onSelectFile}>Select File…</Button>
-            <Button onPress={onClose}>Cancel</Button>
-          </React.Fragment>
-        }
-      />
-    );
+          )}
+          <Button onPress={onClose} disabled={isImporting}>
+            Cancel
+          </Button>
+        </React.Fragment>
+      }
+    />
+  );
+  if (isImporting) {
+    return importModal;
   }
 
-  throwIllegalValue(usbDriveStatus, 'status');
+  switch (usbDriveStatus.status) {
+    case 'no_drive':
+    case 'ejected':
+    case 'error':
+      return (
+        <Modal
+          title="No USB Drive Detected"
+          content={<P>Insert a USB drive in order to import a results file.</P>}
+          onOverlayClick={onClose}
+          actions={<Button onPress={onClose}>Cancel</Button>}
+        />
+      );
+    case 'mounted':
+      return importModal;
+    default:
+      throwIllegalValue(usbDriveStatus, 'status');
+  }
 }
