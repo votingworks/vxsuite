@@ -7,6 +7,7 @@ interface TableProps {
   expanded?: boolean;
 }
 
+/** @deprecated Use ScrollTable instead */
 export const Table = styled.table<TableProps>`
   border-top: ${({ theme, borderTop = false }) =>
     borderTop
