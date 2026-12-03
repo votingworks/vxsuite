@@ -87,8 +87,11 @@ const Row = styled.div.attrs({ role: 'row' })`
   }
 
   &:last-child {
-    border-bottom: ${(p) =>
-      `${p.theme.sizes.bordersRem.hairline}rem solid ${p.theme.colors.outline}`};
+    /* Use a box shadow instead of a border so that it doesn't show a double
+     * border when touching the bottom border of the table (the box shadow gets
+     * clipped) */
+    box-shadow: 0 ${(p) => p.theme.sizes.bordersRem.hairline}rem 0
+      ${(p) => p.theme.colors.outline};
   }
 `;
 
