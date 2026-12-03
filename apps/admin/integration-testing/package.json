@@ -15,7 +15,7 @@
     "test:watch": "pnpm -w vx-task it-prebuild $npm_package_name && playwright test --ui"
   },
   "dependencies": {
-    "@playwright/test": "1.55.1",
+    "@playwright/test": "1.65.2",
     "@votingworks/integration-test-utils": "workspace:*",
     "concurrently": "7.6.0",
     "tmp": "^0.2.6"

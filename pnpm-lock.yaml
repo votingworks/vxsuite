@@ -568,8 +568,8 @@ importers:
   apps/admin/integration-testing:
     dependencies:
       '@playwright/test':
-        specifier: 1.55.1
-        version: 1.55.1
+        specifier: 1.65.2
+        version: 1.65.2
       '@votingworks/integration-test-utils':
         specifier: workspace:*
         version: link:../../../libs/integration-test-utils
@@ -859,8 +859,8 @@ importers:
   apps/central-scan/integration-testing:
     dependencies:
       '@playwright/test':
-        specifier: 1.55.1
-        version: 1.55.1
+        specifier: 1.65.2
+        version: 1.65.2
       '@votingworks/integration-test-utils':
         specifier: workspace:*
         version: link:../../../libs/integration-test-utils
@@ -1459,8 +1459,8 @@ importers:
   apps/mark-scan/integration-testing:
     dependencies:
       '@playwright/test':
-        specifier: 1.55.1
-        version: 1.55.1
+        specifier: 1.65.2
+        version: 1.65.2
       '@votingworks/integration-test-utils':
         specifier: workspace:*
         version: link:../../../libs/integration-test-utils
@@ -1767,8 +1767,8 @@ importers:
   apps/mark/integration-testing:
     dependencies:
       '@playwright/test':
-        specifier: 1.55.1
-        version: 1.55.1
+        specifier: 1.65.2
+        version: 1.65.2
       '@votingworks/auth':
         specifier: workspace:*
         version: link:../../../libs/auth
@@ -2637,8 +2637,8 @@ importers:
   apps/scan/integration-testing:
     dependencies:
       '@playwright/test':
-        specifier: 1.55.1
-        version: 1.55.1
+        specifier: 1.65.2
+        version: 1.65.2
       '@votingworks/integration-test-utils':
         specifier: workspace:*
         version: link:../../../libs/integration-test-utils
@@ -4178,8 +4178,8 @@ importers:
   libs/integration-test-utils:
     dependencies:
       '@playwright/test':
-        specifier: 1.55.1
-        version: 1.55.1
+        specifier: 1.65.2
+        version: 1.65.2
       '@votingworks/auth':
         specifier: workspace:*
         version: link:../auth
@@ -7481,9 +7481,9 @@ packages:
   '@pdf-lib/upng@1.0.1':
     resolution: {integrity: sha512-dQK2FUMQtowVP00mtIksrlZhdFXQZPC+taih1q4CvPZ5vqdxR/LKBaFg0oAfzd1GlHZXXSPdQfzQnt+ViGvEIQ==}
 
-  '@playwright/test@1.55.1':
-    resolution: {integrity: sha512-IVAh/nOJaw6W9g+RJVlIQJ6gSiER+ae6mKQ5CX1bERzQgbC1VSeBlwdvczT7pxb0GWiyrxH4TGKbMfDb4Sq/ig==}
-    engines: {node: '>=18'}
+  '@playwright/test@1.65.2':
+    resolution: {integrity: sha512-YCNiTHPXCL7V3SOXfjAW27WcmwhqtInvsSbz8by1nRKZ7n6/GGgZfXtEx2ALLs+yUpiMptPFCT9V4HskTVw8Tg==}
+    engines: {node: '>=20'}
     hasBin: true
 
   '@protobufjs/aspromise@1.1.2':
@@ -11949,9 +11949,19 @@ packages:
     engines: {node: '>=18'}
     hasBin: true
 
+  playwright-core@1.65.2:
+    resolution: {integrity: sha512-aHu9F46Mx5ha9iiB+VLZMUUtex3PBw4am9MHptc0IXaJhz++6YXsH96eEyThwCwMkIUiB8TdZcwXqnb3xKDzmA==}
+    engines: {node: '>=20'}
+    hasBin: true
+
   playwright@1.55.1:
     resolution: {integrity: sha512-cJW4Xd/G3v5ovXtJJ52MAOclqeac9S/aGGgRzLabuF8TnIb6xHvMzKIa6JmrRzUkeXJgfL1MhukP0NK6l39h3A==}
     engines: {node: '>=18'}
+    hasBin: true
+
+  playwright@1.65.2:
+    resolution: {integrity: sha512-Bfg9lfUnqknFzjWrvz2GMckl656TWYwDHiR+T8MQK1V+Sp1D+ODuxpcsnMQ31BYH+LBiKs6kXRMInesqO8F41w==}
+    engines: {node: '>=20'}
     hasBin: true
 
   pluralize@8.0.0:
@@ -15696,9 +15706,9 @@ snapshots:
     dependencies:
       pako: 1.0.11
 
-  '@playwright/test@1.55.1':
+  '@playwright/test@1.65.2':
     dependencies:
-      playwright: 1.55.1
+      playwright: 1.65.2
 
   '@protobufjs/aspromise@1.1.2': {}
 
@@ -21073,11 +21083,17 @@ snapshots:
 
   playwright-core@1.55.1: {}
 
+  playwright-core@1.65.2: {}
+
   playwright@1.55.1:
     dependencies:
       playwright-core: 1.55.1
     optionalDependencies:
       fsevents: 2.3.2
+
+  playwright@1.65.2:
+    dependencies:
+      playwright-core: 1.65.2
 
   pluralize@8.0.0: {}
 
