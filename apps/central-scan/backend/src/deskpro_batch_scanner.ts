@@ -172,6 +172,12 @@ export class DeskProBatchScanner implements BatchScanner {
       this.liveConnections += 1;
       client.once('close', () => {
         this.liveConnections -= 1;
+        if (this.imprinterCheck) {
+          this.imprinterCheck = {
+            ...this.imprinterCheck,
+            checkedAt: Date.now(),
+          };
+        }
       });
       return client;
     };
@@ -196,7 +202,7 @@ export class DeskProBatchScanner implements BatchScanner {
 
   /**
    * Whether the scanner reports a back imprinter cartridge. Asking takes a session of its own, so
-   * the answer is reused for a while, and while another session is open.
+   * the answer is reused while another session is open and for a while after the last one closes.
    */
   async isImprinterDetected(): Promise<boolean> {
     if (this.imprinterProbe) {

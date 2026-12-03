@@ -466,6 +466,39 @@ test('imprinter is not detected while a batch is open before any check', async (
   expect(daemons.count()).toEqual(1);
 });
 
+test('imprinter detection reuses the last check for a while after a batch ends', async () => {
+  vi.useFakeTimers({ toFake: ['Date'] });
+  onTestFinished(() => {
+    vi.useRealTimers();
+  });
+  isDeviceAttachedMock.mockReturnValue(true);
+  const { scanner, daemons } = setUpScanner({
+    imprinterCheckIntervalMs: 1_000,
+  });
+  const check = scanner.isImprinterDetected();
+  await (await daemons.next()).expectImprinterCheck('100 %');
+  await check;
+
+  const batch = scanner.startBatch();
+  const sheet = batch.scanSheet();
+  const daemon = await daemons.next();
+  await daemon.expectOpenSession();
+  await daemon.expectStartScan({ feederLoaded: false });
+  expect(await sheet).toEqual(NO_MORE_SHEETS);
+  vi.advanceTimersByTime(5_000);
+  const ended = batch.endBatch();
+  await daemon.expectExit();
+  await ended;
+
+  await expect(scanner.isImprinterDetected()).resolves.toEqual(true);
+  expect(daemons.count()).toEqual(2);
+
+  vi.advanceTimersByTime(1_000);
+  const recheck = scanner.isImprinterDetected();
+  await (await daemons.next()).expectImprinterCheck('N/A');
+  await expect(recheck).resolves.toEqual(false);
+});
+
 test('a batch waits for an imprinter check to finish before opening its session', async () => {
   isDeviceAttachedMock.mockReturnValue(true);
   const { scanner, daemons } = setUpScanner();
