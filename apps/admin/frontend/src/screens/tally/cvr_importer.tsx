@@ -15,6 +15,7 @@ import type {
 } from '@votingworks/admin-backend';
 import { Button } from '@votingworks/ui';
 import type { ElectionDefinition } from '@votingworks/types';
+import type { UsbPartitionMountpoint } from '@votingworks/usb-drive';
 
 import { AppContext } from '../../contexts/app_context.ts';
 import * as api from '../../api.ts';
@@ -127,7 +128,11 @@ export function useCvrImporter(): CvrImporter {
       electionDefinition,
       existingImports,
       manualImportButton: (
-        <ManualImportButton disabled importFn={importMutation.mutate} />
+        <ManualImportButton
+          disabled
+          importFn={importMutation.mutate}
+          usbDriveMountpoint={usbDriveStatus.mountpoint}
+        />
       ),
       path: assertDefined(importMutation.variables).path,
       usbExports: usbExports.data,
@@ -166,7 +171,10 @@ export function useCvrImporter(): CvrImporter {
       existingImports,
       import: importMutation.mutate,
       manualImportButton: (
-        <ManualImportButton importFn={importMutation.mutate} />
+        <ManualImportButton
+          importFn={importMutation.mutate}
+          usbDriveMountpoint={usbDriveStatus.mountpoint}
+        />
       ),
       reset: importMutation.reset,
       result,
@@ -179,13 +187,22 @@ export function useCvrImporter(): CvrImporter {
     electionDefinition,
     existingImports,
     import: importMutation.mutate,
-    manualImportButton: <ManualImportButton importFn={importMutation.mutate} />,
+    manualImportButton: (
+      <ManualImportButton
+        importFn={importMutation.mutate}
+        usbDriveMountpoint={usbDriveStatus.mountpoint}
+      />
+    ),
     usbExports: usbExports.data,
   };
 }
 
-function ManualImportButton(props: { disabled?: boolean; importFn: ImportFn }) {
-  const { disabled, importFn } = props;
+function ManualImportButton(props: {
+  disabled?: boolean;
+  importFn: ImportFn;
+  usbDriveMountpoint: UsbPartitionMountpoint;
+}) {
+  const { disabled, importFn, usbDriveMountpoint } = props;
 
   return (
     window.kiosk && (
@@ -195,6 +212,7 @@ function ManualImportButton(props: { disabled?: boolean; importFn: ImportFn }) {
           const kiosk = assertDefined(window.kiosk);
           const dialogResult = await kiosk.showOpenDialog({
             properties: ['openFile'],
+            defaultPath: usbDriveMountpoint,
             filters: [{ name: '', extensions: ['json'] }],
           });
 

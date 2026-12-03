@@ -1,10 +1,11 @@
-import React from 'react';
+import React, { useContext } from 'react';
 import { useHistory } from 'react-router-dom';
 import { assertDefined, throwIllegalValue } from '@votingworks/basics';
 import { Button, Modal, P } from '@votingworks/ui';
 import { routerPaths } from '../router_paths.ts';
 import type { createInProgressElectionFromFile } from '../api.ts';
 import { electionPackageErrorMessage } from '../utils/election_package_error.ts';
+import { AppContext } from '../contexts/app_context.ts';
 
 interface CloneElectionButtonProps {
   readonly cloneMutation: ReturnType<
@@ -18,10 +19,14 @@ export function CloneElectionButton({
   disabled,
 }: CloneElectionButtonProps): JSX.Element {
   const history = useHistory();
+  const { usbDriveStatus } = useContext(AppContext);
+  const usbDriveMountpoint =
+    usbDriveStatus.status === 'mounted' ? usbDriveStatus.mountpoint : undefined;
 
   async function onPress() {
     const dialogResult = await assertDefined(window.kiosk).showOpenDialog({
       properties: ['openFile'],
+      defaultPath: usbDriveMountpoint,
       filters: [{ name: '', extensions: ['zip', 'json'] }],
     });
     const [filePath] = dialogResult.filePaths;

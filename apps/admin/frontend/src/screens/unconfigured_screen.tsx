@@ -79,10 +79,14 @@ function SelectElectionPackage({
   const cloneMutation = createInProgressElectionFromFile.useMutation();
   const isBusy = configureMutation.isLoading || cloneMutation.isLoading;
   const [source, setSource] = React.useState<Source>();
+  const { usbDriveStatus } = useContext(AppContext);
+  const usbDriveMountpoint =
+    usbDriveStatus.status === 'mounted' ? usbDriveStatus.mountpoint : undefined;
 
   async function onSelectOtherFile() {
     const dialogResult = await assertDefined(window.kiosk).showOpenDialog({
       properties: ['openFile'],
+      defaultPath: usbDriveMountpoint,
       filters: [
         {
           name: '',
