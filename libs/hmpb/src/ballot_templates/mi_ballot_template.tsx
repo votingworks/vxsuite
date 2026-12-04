@@ -53,6 +53,7 @@ import {
   CANDIDATE_OPTION_CLASS,
   BALLOT_MEASURE_OPTION_CLASS,
   PrecinctOrSplitName,
+  primaryBallotSubtitle,
 } from '../ballot_components.tsx';
 import type { PixelDimensions, PixelMeasurements } from '../types.ts';
 import {
@@ -168,9 +169,7 @@ function Header({
     test: hmpbStrings.hmpbTestBallot,
   };
   const ballotTitle = ballotTitles[ballotMode];
-  const party = ballotStyle.partyId
-    ? find(election.parties, (p) => p.id === ballotStyle.partyId)
-    : undefined;
+  const subtitle = primaryBallotSubtitle({ election, ballotStyle });
 
   return (
     <div
@@ -186,7 +185,7 @@ function Header({
       <div style={{ fontSize: '1.2em', textTransform: 'uppercase' }}>
         {ballotTitle}
       </div>
-      {party && <div>{electionStrings.partyFullName(party)}</div>}
+      {subtitle && <div>{subtitle}</div>}
       <div>{electionStrings.electionTitle(election)}</div>
       <div>{electionStrings.electionDate(election)}</div>
       <div>

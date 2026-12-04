@@ -2,12 +2,13 @@ import React from 'react';
 import { Buffer } from 'node:buffer';
 import {
   BALLOT_HASH_DISPLAY_LENGTH,
+  getPrimaryElectionType,
   type BallotStyle,
   type Election,
   type Outset,
   type PrecinctId,
 } from '@votingworks/types';
-import { find, range, unique } from '@votingworks/basics';
+import { find, range, throwIllegalValue, unique } from '@votingworks/basics';
 import {
   electionStrings,
   InEnglish,
@@ -659,7 +660,13 @@ export function FooterMetadata({
   electionTitleOverride?: React.ReactNode;
   ballotIdentifierSize?: 'small' | 'medium';
 }): JSX.Element {
-  const party = election.parties.find((p) => p.id === ballotStyle.partyId);
+  const closedPrimaryBallotPartyLabel = primaryBallotPartyLabel({
+    ballotStyle,
+    election,
+    nonPartisanLabelKey: 'hmpbNonpartisan',
+    partyNameKey: 'partyName',
+  });
+
   const ballotIdentifierStyling: Record<
     typeof ballotIdentifierSize,
     { fontSize: string; marginBottom: string }
@@ -714,10 +721,10 @@ export function FooterMetadata({
             precinctId={precinctId}
             ballotStyle={ballotStyle}
           />
-          {party && (
+          {closedPrimaryBallotPartyLabel && (
             <React.Fragment>
               {' '}
-              &bull; {electionStrings.partyName(party)}
+              &bull; {closedPrimaryBallotPartyLabel}
             </React.Fragment>
           )}
           {languageText && (
@@ -794,4 +801,50 @@ export function SvgImage({
       style={{ objectFit: 'contain', objectPosition: 'left top', ...style }}
     />
   );
+}
+
+/**
+ * Header subtitle text for closed primary election ballots, or `null` for all
+ * other election types.
+ */
+export function primaryBallotSubtitle(params: {
+  ballotStyle: BallotStyle;
+  election: Election;
+}): JSX.Element | null {
+  return primaryBallotPartyLabel({
+    ballotStyle: params.ballotStyle,
+    election: params.election,
+    nonPartisanLabelKey: 'hmpbNonpartisanContests',
+    partyNameKey: 'partyFullName',
+  });
+}
+
+/**
+ * Party/nonpartisan label for closed primary elections, or `null` for all other
+ * election types.
+ */
+function primaryBallotPartyLabel(params: {
+  ballotStyle: BallotStyle;
+  election: Election;
+  nonPartisanLabelKey: 'hmpbNonpartisan' | 'hmpbNonpartisanContests';
+  partyNameKey: 'partyFullName' | 'partyName';
+}): JSX.Element | null {
+  const { ballotStyle, election } = params;
+  const primaryType = getPrimaryElectionType(election);
+
+  switch (primaryType) {
+    case null:
+    case 'combined':
+      return null;
+
+    case 'closed': {
+      if (!ballotStyle.partyId) return hmpbStrings[params.nonPartisanLabelKey];
+
+      const party = find(election.parties, (p) => p.id === ballotStyle.partyId);
+      return electionStrings[params.partyNameKey](party);
+    }
+
+    default:
+      throwIllegalValue(primaryType);
+  }
 }

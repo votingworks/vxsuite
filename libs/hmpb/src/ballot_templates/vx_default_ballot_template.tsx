@@ -1,7 +1,6 @@
 import {
   assertDefined,
   err,
-  find,
   iter,
   ok,
   range,
@@ -52,6 +51,7 @@ import {
   CANDIDATE_OPTION_CLASS,
   BALLOT_MEASURE_OPTION_CLASS,
   SvgImage,
+  primaryBallotSubtitle,
 } from '../ballot_components.tsx';
 import type { PixelDimensions } from '../types.ts';
 import { layOutInColumns } from '../layout_in_columns.ts';
@@ -89,11 +89,7 @@ function Header({
     },
   };
   const ballotTitle = ballotTitles[ballotMode][ballotType];
-
-  const party =
-    election.type === 'primary'
-      ? find(election.parties, (p) => p.id === ballotStyle.partyId)
-      : undefined;
+  const subtitle = primaryBallotSubtitle({ ballotStyle, election });
 
   return (
     <div
@@ -110,7 +106,7 @@ function Header({
       <DualLanguageText>
         <div>
           <h1>{ballotTitle}</h1>
-          {party && <h1>{electionStrings.partyFullName(party)}</h1>}
+          {subtitle && <h1>{subtitle}</h1>}
           <h2>{electionStrings.electionTitle(election)}</h2>
           <h2>{electionStrings.electionDate(election)}</h2>
           <div>
