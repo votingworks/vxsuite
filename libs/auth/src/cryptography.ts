@@ -51,9 +51,10 @@ export const PUBLIC_KEY_IN_DER_FORMAT_HEADER = Buffer.of(
  * -force_pubkey in this case.
  */
 const THROWAWAY_PRIVATE_KEY = `-----BEGIN EC PRIVATE KEY-----
-MHcCAQEEIBf6X2JisC7M+vYNi2RPaHrDUGPGZxtY5sYszU6RAgsqoAoGCCqGSM49
-AwEHoUQDQgAEHAj1wCr6aDNph19ibxPgmkbLTAje0o7XhrQIlmmgFMS06wxaP8NA
-6gRPXUxm7gTFKR9PU6lMMBD8FMzmjBC0iA==
+MIGkAgEBBDBvS5yvAsCeYGu/9e3z0Vvw89rsU+OCijcaYFMgHoY0LfBMujq80aei
+4Ga/5EFxzVqgBwYFK4EEACKhZANiAAS7SFMlpD531PM6Dc/IHK9FVhufUigPDNLC
+WavN3g47bkLVx+Nj8De7K623uUAcg4hiI63fLHhlJaXZb0t0asCWBASk7nsp6svp
+C7MqKd83j/Zesa2IfUpMlENwSkvRzy0=
 -----END EC PRIVATE KEY-----
 `;
 
@@ -250,6 +251,7 @@ export async function createCertSigningRequest({
     '-config',
     getConfigFilePath({ usingTpm }),
     '-new',
+    '-sha384',
     ...opensslKeyParams('-key', certKey),
     '-subj',
     certSubject,
@@ -323,6 +325,7 @@ export async function createCertGivenCertSigningRequest({
       certSigningRequest,
       '-days',
       `${expiryInDays}`,
+      '-sha384',
       ...(certPublicKeyOverride
         ? ['-force_pubkey', certPublicKeyOverride]
         : []),

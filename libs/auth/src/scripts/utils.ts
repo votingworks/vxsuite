@@ -53,6 +53,7 @@ export async function generateSelfSignedCert({
     `/${certFields.join('/')}`,
     '-days',
     `${expiryDays}`,
+    '-sha384',
   ]);
 }
 
