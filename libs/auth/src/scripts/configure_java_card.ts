@@ -144,7 +144,7 @@ function configureKeySlotCommandApdu(
         ),
         constructTlv(
           PUT_DATA_ADMIN.KEY_MECHANISM_TAG,
-          Buffer.of(CRYPTOGRAPHIC_ALGORITHM_IDENTIFIER.ECC256)
+          Buffer.of(CRYPTOGRAPHIC_ALGORITHM_IDENTIFIER.ECC384)
         ),
         constructTlv(
           PUT_DATA_ADMIN.KEY_ROLE_TAG,

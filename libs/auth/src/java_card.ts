@@ -769,13 +769,13 @@ export class JavaCard implements Card {
     // Have the private key sign a "challenge"
     const challenge = this.generateChallenge();
     const challengeHash = crypto
-      .createHash('sha256')
+      .createHash('sha384')
       .update(challenge)
       .digest();
     const generalAuthenticateResponse = await this.cardReader.transmit(
       new CardCommand({
         ins: GENERAL_AUTHENTICATE.INS,
-        p1: CRYPTOGRAPHIC_ALGORITHM_IDENTIFIER.ECC256,
+        p1: CRYPTOGRAPHIC_ALGORITHM_IDENTIFIER.ECC384,
         p2: privateKeyId,
         data: constructTlv(
           GENERAL_AUTHENTICATE.DYNAMIC_AUTHENTICATION_TEMPLATE_TAG,
@@ -829,7 +829,7 @@ export class JavaCard implements Card {
           GENERATE_ASYMMETRIC_KEY_PAIR.CRYPTOGRAPHIC_ALGORITHM_IDENTIFIER_TEMPLATE_TAG,
           constructTlv(
             GENERATE_ASYMMETRIC_KEY_PAIR.CRYPTOGRAPHIC_ALGORITHM_IDENTIFIER_TAG,
-            Buffer.of(CRYPTOGRAPHIC_ALGORITHM_IDENTIFIER.ECC256)
+            Buffer.of(CRYPTOGRAPHIC_ALGORITHM_IDENTIFIER.ECC384)
           )
         ),
       })

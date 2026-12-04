@@ -21,7 +21,7 @@ export async function generatePrivateKey(
     '-algorithm',
     'EC',
     '-pkeyopt',
-    'ec_paramgen_curve:prime256v1',
+    'ec_paramgen_curve:secp384r1',
     ...(options.encrypted ? ['-aes-256-cbc'] : []),
   ]);
 }

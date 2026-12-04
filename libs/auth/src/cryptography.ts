@@ -21,9 +21,9 @@ import { runCommand } from './shell.ts';
  */
 export const PUBLIC_KEY_IN_DER_FORMAT_HEADER = Buffer.of(
   0x30,
-  0x59,
+  0x76,
   0x30,
-  0x13,
+  0x10,
   0x06,
   0x07,
   0x2a,
@@ -34,17 +34,14 @@ export const PUBLIC_KEY_IN_DER_FORMAT_HEADER = Buffer.of(
   0x02,
   0x01,
   0x06,
-  0x08,
-  0x2a,
-  0x86,
-  0x48,
-  0xce,
-  0x3d,
+  0x05,
+  0x2b,
+  0x81,
+  0x04,
+  0x00,
+  0x22,
   0x03,
-  0x01,
-  0x07,
-  0x03,
-  0x42,
+  0x62,
   0x00
 );
 
@@ -218,7 +215,7 @@ export async function verifySignature({
 }): Promise<void> {
   const params = [
     'dgst',
-    '-sha256',
+    '-sha384',
     '-verify',
     publicKey,
     '-signature',
@@ -501,7 +498,7 @@ export async function signMessageHelper({
   // using the main processor and only sign using the TPM. We perform the hashing with OpenSSL and
   // not the Node crypto module because it's easier to make the former FIPS compliant than the
   // latter.
-  const hash = await openssl(['dgst', '-sha256', '-binary'], {
+  const hash = await openssl(['dgst', '-sha384', '-binary'], {
     stdin: process.stdin,
   });
 

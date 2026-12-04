@@ -13,7 +13,7 @@ import { STATUS_WORD } from './apdu.ts';
  * PIV IDs for different cryptographic algorithms, e.g. elliptic curve cryptography, RSA, etc.
  */
 export const CRYPTOGRAPHIC_ALGORITHM_IDENTIFIER = {
-  ECC256: 0x11,
+  ECC384: 0x14,
 } as const;
 
 /**

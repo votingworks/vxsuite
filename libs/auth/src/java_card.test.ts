@@ -225,7 +225,7 @@ async function mockCardSignatureRequest(
   const challengeHash = createHash('sha256').update(mockChallenge).digest();
   const command = new CardCommand({
     ins: GENERAL_AUTHENTICATE.INS,
-    p1: CRYPTOGRAPHIC_ALGORITHM_IDENTIFIER.ECC256,
+    p1: CRYPTOGRAPHIC_ALGORITHM_IDENTIFIER.ECC384,
     p2: privateKeyId,
     data: constructTlv(
       GENERAL_AUTHENTICATE.DYNAMIC_AUTHENTICATION_TEMPLATE_TAG,
@@ -317,7 +317,7 @@ function mockCardKeyPairGenerationRequest(
       GENERATE_ASYMMETRIC_KEY_PAIR.CRYPTOGRAPHIC_ALGORITHM_IDENTIFIER_TEMPLATE_TAG,
       constructTlv(
         GENERATE_ASYMMETRIC_KEY_PAIR.CRYPTOGRAPHIC_ALGORITHM_IDENTIFIER_TAG,
-        Buffer.of(CRYPTOGRAPHIC_ALGORITHM_IDENTIFIER.ECC256)
+        Buffer.of(CRYPTOGRAPHIC_ALGORITHM_IDENTIFIER.ECC384)
       )
     ),
   });
