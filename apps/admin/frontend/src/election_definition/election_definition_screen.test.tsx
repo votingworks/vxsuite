@@ -178,6 +178,18 @@ function expectStateFeatures(features: StateFeaturesConfig = {}) {
     .resolves(features);
 }
 
+function expectFinalizeBlockerQueries() {
+  apiMock.electionDefinitionApiClient.listContests
+    .expectCallWith({ electionId })
+    .resolves([]);
+  apiMock.electionDefinitionApiClient.getRegisteredVoterCounts
+    .expectCallWith({ electionId })
+    .resolves({});
+  apiMock.electionDefinitionApiClient.listPollingPlaces
+    .expectCallWith({ electionId })
+    .resolves([]);
+}
+
 test('Create New Election… creates an election and opens Election Info', async () => {
   apiMock.expectListPotentialElectionPackagesOnUsbDrive([]);
   apiMock.electionDefinitionApiClient.getCurrentInProgressElection
@@ -589,6 +601,7 @@ test('Proof Ballots lists ballot styles and edits the ballot layout in tabs', as
   apiMock.electionDefinitionApiClient.listParties
     .expectCallWith({ electionId })
     .resolves([]);
+  expectFinalizeBlockerQueries();
   expectNoElectionPackage();
   const history = renderScreen(routerPaths.proofBallotsForElection(electionId));
   await screen.findByRole('heading', { name: 'Proof Ballots' });
@@ -607,6 +620,7 @@ test('Proof Ballots lists ballot styles and edits the ballot layout in tabs', as
   within(table).getByRole('cell', { name: 'Precinct 1' });
   within(table).getByRole('cell', { name: '1_en' });
   within(table).getByRole('button', { name: 'View Ballot' });
+  expect(screen.queryByText('Ballots Incomplete')).not.toBeInTheDocument();
   expect(
     screen.queryByRole('radiogroup', { name: 'Paper Size' })
   ).not.toBeInTheDocument();
@@ -642,6 +656,28 @@ test('Proof Ballots lists ballot styles and edits the ballot layout in tabs', as
   expect(screen.getByLabelText('Compact')).toBeChecked();
 });
 
+test('Proof Ballots explains why there are no ballot styles to proof yet', async () => {
+  expectCurrentInProgressElection(generalElectionInfo);
+  expectElectionInfoQueries(generalElectionInfo);
+  apiMock.electionDefinitionApiClient.listPrecincts
+    .expectCallWith({ electionId })
+    .resolves([]);
+  apiMock.electionDefinitionApiClient.listBallotStyles
+    .expectCallWith({ electionId })
+    .resolves([]);
+  apiMock.electionDefinitionApiClient.listParties
+    .expectCallWith({ electionId })
+    .resolves([]);
+  expectFinalizeBlockerQueries();
+  renderScreen(routerPaths.proofBallotsBallotStyles(electionId));
+
+  await screen.findByText('Ballots Incomplete');
+  screen.getByText(
+    'VxAdmin will create ballot styles for your election once you have created districts, precincts, and contests.'
+  );
+  expect(screen.queryByRole('table')).not.toBeInTheDocument();
+});
+
 test('View Ballot opens a ballot proof to save, print and close back to Ballot Styles', async () => {
   vi.useFakeTimers({ shouldAdvanceTime: true });
   const precinct: Precinct = {
@@ -670,6 +706,7 @@ test('View Ballot opens a ballot proof to save, print and close back to Ballot S
   apiMock.electionDefinitionApiClient.listParties
     .expectCallWith({ electionId })
     .resolves([]);
+  expectFinalizeBlockerQueries();
   expectNoElectionPackage();
   const history = renderScreen(
     routerPaths.proofBallotsBallotStyles(electionId),
@@ -749,6 +786,7 @@ test('View Ballot opens a ballot proof to save, print and close back to Ballot S
 
   expectNoElectionPackage();
   expectStateFeatures();
+  expectFinalizeBlockerQueries();
   await userEvent.click(screen.getButton('Close'));
   await screen.findByRole('tab', { name: 'Ballot Styles', selected: true });
   expect(history.location.pathname).toEqual(
@@ -838,6 +876,7 @@ test('the Definition nav item opens Election Info from Proof Ballots', async () 
   apiMock.electionDefinitionApiClient.listParties
     .expectCallWith({ electionId })
     .resolves([]);
+  expectFinalizeBlockerQueries();
   expectNoElectionPackage();
   apiMock.electionDefinitionApiClient.getStateFeatures
     .expectCallWith({ electionId })
@@ -962,6 +1001,7 @@ test('the Proof Ballots nav item opens ballot proofing for the current election'
   apiMock.electionDefinitionApiClient.listParties
     .expectCallWith({ electionId })
     .resolves([]);
+  expectFinalizeBlockerQueries();
   expectNoElectionPackage();
   await userEvent.click(
     within(screen.getByRole('navigation')).getButton('Proof Ballots')
