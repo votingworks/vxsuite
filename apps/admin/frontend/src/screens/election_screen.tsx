@@ -79,7 +79,7 @@ export function ElectionScreen(): JSX.Element {
       {canViewElectionDefinition ? (
         <ElectionCardLink
           {...electionCardProps}
-          to={routerPaths.electionDefinitionInfo(
+          to={routerPaths.electionDefinitionForElection(
             electionDefinitionInfo.electionId
           )}
           action="view"
