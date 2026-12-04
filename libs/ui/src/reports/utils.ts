@@ -1,7 +1,7 @@
 import { find } from '@votingworks/basics';
 import {
   type Election,
-  getPartyForBallotStyle,
+  getPartyForBallotStyleId,
   Tabulation,
 } from '@votingworks/types';
 import { getGroupedBallotStyles } from '@votingworks/utils';
@@ -54,7 +54,7 @@ export function getBallotStyleLabel(
         find(election.districts, (district) => district.id === districtId).name
     )
     .join(', ');
-  const party = getPartyForBallotStyle({
+  const party = getPartyForBallotStyleId({
     election,
     ballotStyleId: ballotStyleGroup.defaultLanguageBallotStyle.id,
   })?.name;

@@ -218,7 +218,7 @@ export function getCandidateParties(
 /**
  * Gets the party for a ballot style, if any.
  */
-export function getPartyForBallotStyle({
+export function getPartyForBallotStyleId({
   ballotStyleId,
   election,
 }: {
