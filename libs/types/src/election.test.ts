@@ -264,7 +264,7 @@ test('getGroupIdFromBallotStyleId', () => {
   ).toEqual('1');
 });
 
-test('getContests', () => {
+test('getContests, version <= 4.1 elections with no `primaryType`', () => {
   // general election ballot
   expect(
     getContests({
@@ -320,6 +320,87 @@ test('getContests', () => {
     'aquarium-council-fish',
     'fishing',
   ]);
+});
+
+describe('getContests', () => {
+  function mockOffice(partial: Partial<CandidateContest>) {
+    return { ...partial, type: 'candidate' } as unknown as CandidateContest;
+  }
+
+  function mockMeasure(partial: Partial<YesNoContest>) {
+    return { ...partial, type: 'yesno' } as unknown as YesNoContest;
+  }
+
+  test('general election: returns all contests with matching districts', () => {
+    const contests = getContests({
+      ballotStyle: { districts: ['d1', 'd3'] },
+      election: {
+        ballotStyles: [],
+        contests: [
+          mockOffice({ id: 'c1', districtId: 'd1', partyId: 'p1' }),
+          mockOffice({ id: 'c2', districtId: 'd2', partyId: 'p1' }),
+          mockOffice({ id: 'c3', districtId: 'd3' }),
+          mockOffice({ id: 'c4', districtId: 'd1', partyId: 'p2' }),
+          mockMeasure({ id: 'm1', districtId: 'd1' }),
+          mockMeasure({ id: 'm2', districtId: 'd2' }),
+        ],
+        type: 'general',
+      },
+    });
+
+    expect(contests.map((c) => c.id)).toEqual(['c1', 'c3', 'c4', 'm1']);
+  });
+
+  test('primaryType = combined: returns all contests with matching districts', () => {
+    const contests = getContests({
+      ballotStyle: { districts: ['d1', 'd3'] },
+      election: {
+        ballotStyles: [],
+        contests: [
+          mockOffice({ id: 'c1', districtId: 'd1', partyId: 'p1' }),
+          mockOffice({ id: 'c2', districtId: 'd2', partyId: 'p1' }),
+          mockOffice({ id: 'c3', districtId: 'd3' }),
+          mockOffice({ id: 'c4', districtId: 'd1', partyId: 'p2' }),
+          mockMeasure({ id: 'm1', districtId: 'd1' }),
+          mockMeasure({ id: 'm2', districtId: 'd2' }),
+        ],
+        primaryType: 'combined',
+        type: 'primary',
+      },
+    });
+
+    expect(contests.map((c) => c.id)).toEqual(['c1', 'c3', 'c4', 'm1']);
+  });
+
+  test('primaryType = closed: matches partisan/nonpartisan contests based on ballot style party', () => {
+    const nonpartisanBallotStyle = { districts: ['d1', 'd3'] } as const;
+    const p1BallotStyle = { districts: ['d1', 'd3'], partyId: 'p1' } as const;
+    const p2BallotStyle = { districts: ['d1', 'd3'], partyId: 'p2' } as const;
+
+    const closed = {
+      ballotStyles: [], // Unused when primaryType is set.
+      contests: [
+        mockOffice({ id: 'c1', districtId: 'd1', partyId: 'p1' }),
+        mockOffice({ id: 'c2', districtId: 'd2', partyId: 'p1' }),
+        mockOffice({ id: 'c3', districtId: 'd3' }),
+        mockOffice({ id: 'c4', districtId: 'd1', partyId: 'p2' }),
+        mockMeasure({ id: 'm1', districtId: 'd1' }),
+        mockMeasure({ id: 'm2', districtId: 'd2' }),
+      ],
+      primaryType: 'closed',
+      type: 'primary',
+    } as const;
+
+    function contestIds(
+      ballotStyle: Pick<BallotStyle, 'districts' | 'partyId'>
+    ) {
+      return getContests({ ballotStyle, election: closed }).map((c) => c.id);
+    }
+
+    expect(contestIds(nonpartisanBallotStyle)).toEqual(['c3', 'm1']);
+    expect(contestIds(p1BallotStyle)).toEqual(['c1', 'c3', 'm1']);
+    expect(contestIds(p2BallotStyle)).toEqual(['c3', 'c4', 'm1']);
+  });
 });
 
 test('getContestsFromIds', () => {
@@ -566,6 +647,24 @@ test('fails validation on combined primary with partisan ballot style', () => {
 
   expect(safeParseElection(input).err()?.message).toContain(
     'Partisan ballot style found in combined ballot primary.'
+  );
+});
+
+test('fails validation on general election with partisan ballot style', () => {
+  const party1 = election.parties[0]!;
+  const bs1 = election.ballotStyles[0]!;
+
+  const input: Election = {
+    ...election,
+    ballotStyles: [
+      { ...bs1, id: 'bs1', partyId: undefined },
+      { ...bs1, id: 'bs2', partyId: party1.id },
+    ],
+    type: 'general',
+  };
+
+  expect(safeParseElection(input).err()?.message).toContain(
+    'Partisan ballot style found in general election.'
   );
 });
 

@@ -36,22 +36,32 @@ import {
 /**
  * Gets contests which belong to a ballot style in an election.
  */
-export function getContests({
-  ballotStyle,
-  election,
-}: {
-  ballotStyle: BallotStyle | BallotStyleGroup;
-  election: Election;
+export function getContests(p: {
+  ballotStyle: Pick<BallotStyle | BallotStyleGroup, 'districts' | 'partyId'>;
+  election: Pick<
+    Election,
+    'contests' | 'ballotStyles' | 'primaryType' | 'type'
+  >;
 }): readonly Contest[] {
-  return election.contests.filter(
-    (contest) =>
-      ballotStyle.districts.includes(contest.districtId) &&
-      // In closed primary elections, where each ballot style has a specific
-      // party, filter candidate contests by party (if they have one).
-      (ballotStyle.partyId && contest.type === 'candidate'
-        ? !contest.partyId || contest.partyId === ballotStyle.partyId
-        : true)
-  );
+  const primaryType = getPrimaryElectionType(p.election);
+
+  switch (primaryType) {
+    case null:
+    case 'combined':
+      return p.election.contests.filter((c) =>
+        p.ballotStyle.districts.includes(c.districtId)
+      );
+
+    case 'closed':
+      return p.election.contests.filter((contest) => {
+        if (!p.ballotStyle.districts.includes(contest.districtId)) return false;
+        if (contest.type !== 'candidate' || !contest.partyId) return true;
+        return contest.partyId === p.ballotStyle.partyId;
+      });
+
+    default:
+      throwIllegalValue(primaryType);
+  }
 }
 
 /**
