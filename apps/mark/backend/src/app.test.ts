@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
-import { assertDefined, err, ok } from '@votingworks/basics';
+import { assertDefined, err, find, ok } from '@votingworks/basics';
 import {
   electionFamousNames2021Fixtures,
   electionGeneralFixtures,
@@ -37,6 +37,8 @@ import {
   pollingPlaceBallotStyles,
   type BallotStyleId,
   type PrecinctId,
+  type BallotStyle,
+  type Election,
 } from '@votingworks/types';
 import {
   CONFIGURATION_PACKAGE_FOLDER,
@@ -1089,6 +1091,43 @@ test('printing ballots', async () => {
   await expect(mockPrinterHandler.getLastPrintPath()).toMatchPdfSnapshot({
     customSnapshotIdentifier: 'chinese-ballot',
     failureThreshold: 0.001,
+  });
+});
+
+test('nonpartisan closed primary ballot is labelled correctly', async () => {
+  const baseElection = electionTwoPartyPrimaryFixtures.readElection();
+
+  const ballotStyle: BallotStyle = {
+    ...find(baseElection.ballotStyles, (bs) => bs.languages[0] === 'en'),
+    partyId: undefined,
+  };
+
+  const election: Election = {
+    ...baseElection,
+    ballotStyles: [ballotStyle],
+    primaryType: 'closed',
+  };
+
+  const electionData = Buffer.from(JSON.stringify(election));
+
+  mockPrinterHandler.connectPrinter(HP_4001_PRINTER_CONFIG);
+  await configureMachine(mockUsbDrive, {
+    ballotHash: 'cafef00d',
+    election,
+    electionData,
+  });
+
+  mockCardlessVoterAuth('session1');
+
+  await apiClient.printBallot({
+    precinctId: ballotStyle.precincts[0]!,
+    ballotStyleId: ballotStyle.id,
+    votes: generateMockVotes(election),
+    languageCode: 'en',
+  });
+
+  await expect(mockPrinterHandler.getLastPrintPath()).toMatchPdfSnapshot({
+    customSnapshotIdentifier: 'nonpartisan-primary-ballot',
   });
 });
 
