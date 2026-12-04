@@ -8,7 +8,7 @@ import {
   type CardlessVoterUser,
   type Election,
   getBallotStyle,
-  getPartyForBallotStyle,
+  getPartyForBallotStyleId,
   isCombinedBallotPrimary,
 } from '@votingworks/types';
 import { getPrecinctsAndSplitsForBallotStyle } from '@votingworks/utils';
@@ -52,7 +52,7 @@ export function BallotStyleLabel(props: BallotStyleLabelProps): JSX.Element {
         <Font weight="semiBold">Ballot Style:</Font>{' '}
         {
           assertDefined(
-            getPartyForBallotStyle({
+            getPartyForBallotStyleId({
               election,
               ballotStyleId: ballotStyle.id,
             })

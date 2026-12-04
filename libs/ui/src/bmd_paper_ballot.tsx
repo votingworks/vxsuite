@@ -11,7 +11,7 @@ import {
   formatBallotHash,
   getSortedCandidateVote,
   getContests,
-  getPartyForBallotStyle,
+  getPartyForBallotStyleId,
   isCombinedBallotPrimary,
   type OptionalCandidateOrderings,
   type OptionalYesNoVote,
@@ -752,7 +752,7 @@ export function BmdPaperBallot({
   const precinctOrSplitName = precinctOrSplit.split
     ? electionStrings.precinctSplitName(precinctOrSplit.split)
     : electionStrings.precinctName(precinctOrSplit.precinct);
-  const party = getPartyForBallotStyle({ ballotStyleId, election });
+  const party = getPartyForBallotStyleId({ ballotStyleId, election });
 
   const ballotLayout =
     layout ??

@@ -21,7 +21,7 @@ import {
   type BallotStyleId,
   type ElectionDefinition,
   getBallotStyle,
-  getPartyForBallotStyle,
+  getPartyForBallotStyleId,
   type PrecinctId,
 } from '@votingworks/types';
 import { getPrecinctsAndSplitsForBallotStyle } from '@votingworks/utils';
@@ -113,7 +113,7 @@ export function StartPage(props: StartPageProps): JSX.Element {
     ? electionStrings.precinctSplitName(precinctOrSplit.split)
     : electionStrings.precinctName(precinctOrSplit.precinct);
 
-  const party = getPartyForBallotStyle({ ballotStyleId, election });
+  const party = getPartyForBallotStyleId({ ballotStyleId, election });
 
   const electionInfo = (
     <ElectionInfo>

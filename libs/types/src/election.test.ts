@@ -11,7 +11,7 @@ import {
   getContestsFromIds,
   formatBallotHash,
   getPartyAbbreviationByPartyId,
-  getPartyForBallotStyle,
+  getPartyForBallotStyleId,
   isCombinedBallotPrimary,
   getPartyIdsWithContests,
   getPrecinctById,
@@ -129,16 +129,19 @@ test('vote fills in empty votes', () => {
   });
 });
 
-test('getPartyForBallotStyle', () => {
+test('getPartyForBallotStyleId', () => {
   const ballotStyle = primaryElection.ballotStyles[0]!;
   expect(
-    getPartyForBallotStyle({
+    getPartyForBallotStyleId({
       ballotStyleId: ballotStyle.id,
       election: primaryElection,
     })?.id
   ).toEqual(ballotStyle.partyId);
   expect(
-    getPartyForBallotStyle({ ballotStyleId: 'nope', election: primaryElection })
+    getPartyForBallotStyleId({
+      ballotStyleId: 'nope',
+      election: primaryElection,
+    })
   ).toBeUndefined();
 });
 

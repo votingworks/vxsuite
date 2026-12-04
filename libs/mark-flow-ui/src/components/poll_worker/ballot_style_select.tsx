@@ -1,6 +1,6 @@
 import { assert, assertDefined, find } from '@votingworks/basics';
 import {
-  getPartyForBallotStyle,
+  getPartyForBallotStyleId,
   isCombinedBallotPrimary,
   type BallotStyleId,
   type Election,
@@ -194,7 +194,7 @@ export function BallotStyleSelect(props: BallotStyleSelectProps): JSX.Element {
                 >
                   {
                     assertDefined(
-                      getPartyForBallotStyle({ election, ballotStyleId })
+                      getPartyForBallotStyleId({ election, ballotStyleId })
                     ).name
                   }
                 </Button>
