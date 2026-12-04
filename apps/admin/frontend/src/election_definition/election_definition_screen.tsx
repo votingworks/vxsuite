@@ -22,6 +22,7 @@ import {
   getElectionPackageRenderingStatus,
 } from '../api.ts';
 import { ElectionDefinitionNavigationScreen } from './election_definition_navigation_screen.tsx';
+import { useLastDefinitionTabPath } from './last_definition_tab_context.tsx';
 
 const Container = styled.div`
   display: grid;
@@ -61,6 +62,7 @@ function DefinitionTabs({
   electionId: ElectionId;
 }): JSX.Element | null {
   const history = useHistory();
+  const lastDefinitionTabPath = useLastDefinitionTabPath();
   const getStateFeaturesQuery =
     electionDefinitionApi.getStateFeatures.useQuery(electionId);
   const getElectionPackageQuery =
@@ -79,22 +81,23 @@ function DefinitionTabs({
   const electionPackage = getElectionPackageQuery.data;
   const isLocked = !!electionPackage && electionPackage.status !== 'failed';
   const canEditPollingPlaces = !!getStateFeaturesQuery.data.EDIT_POLLING_PLACES;
+  const tabs = [
+    { title: 'Election Info', path: infoPath },
+    { title: 'Districts', path: districtsPath },
+    { title: 'Precincts', path: precinctsPath },
+    ...(canEditPollingPlaces
+      ? [{ title: 'Polling Places', path: pollingPlacesPath }]
+      : []),
+    { title: 'Parties', path: partiesPath },
+    { title: 'Contests', path: contestsPath },
+  ];
+  const redirectPath =
+    tabs.find((tab) => tab.path === lastDefinitionTabPath)?.path ?? infoPath;
 
   return (
     <ElectionDefinitionNavigationScreen electionId={electionId}>
       <Container>
-        <TabBar
-          tabs={[
-            { title: 'Election Info', path: infoPath },
-            { title: 'Districts', path: districtsPath },
-            { title: 'Precincts', path: precinctsPath },
-            ...(canEditPollingPlaces
-              ? [{ title: 'Polling Places', path: pollingPlacesPath }]
-              : []),
-            { title: 'Parties', path: partiesPath },
-            { title: 'Contests', path: contestsPath },
-          ]}
-        />
+        <TabBar tabs={tabs} />
         <Switch>
           <Route exact path={routerPaths.electionDefinitionInfo(':electionId')}>
             <ElectionInfoEditor
@@ -126,7 +129,7 @@ function DefinitionTabs({
           <Route path={routerPaths.electionDefinitionContests(':electionId')}>
             <ContestsEditor electionId={electionId} isLocked={isLocked} />
           </Route>
-          <Redirect to={infoPath} />
+          <Redirect to={redirectPath} />
         </Switch>
       </Container>
     </ElectionDefinitionNavigationScreen>
