@@ -22,6 +22,8 @@ export const hmpbStringsCatalog = {
   hmpbInstructionsWriteInTitle: 'To Vote for a Write-in:',
   hmpbInstructionsWriteInText:
     'To vote for a person whose name is not on the ballot, write the person’s name on the "Write-in" line and completely fill in the oval next to the line.',
+  hmpbNonpartisan: 'Nonpartisan',
+  hmpbNonpartisanContests: 'Nonpartisan Contests',
   hmpbVoteFor1: 'Vote for 1',
   hmpbVoteFor2: 'Vote for up to 2',
   hmpbVoteFor3: 'Vote for up to 3',
