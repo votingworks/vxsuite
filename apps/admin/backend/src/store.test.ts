@@ -2777,6 +2777,41 @@ test('design election round trip', () => {
   expect(store.electionDefinition.getElectionInfo()).toEqual(undefined);
 });
 
+test('getElectionDefinitionBallotFilePaths lists the built ballot files', () => {
+  const store = Store.memoryStore(makeTemporaryDirectory());
+  expect(store.getElectionDefinitionBallotFilePaths()).toEqual([]);
+
+  store.electionDefinition.createInProgressElection(
+    {
+      electionId: 'design-election',
+      type: 'general',
+      date: new DateWithoutTime('2026-11-03'),
+      title: '',
+      state: 'DEMO',
+      jurisdictionName: '',
+      seal: '',
+      languageCodes: [LanguageCode.ENGLISH],
+    },
+    DEFAULT_SYSTEM_SETTINGS,
+    'VxDefaultBallot'
+  );
+  store.electionDefinition.finalizeElection('design-election');
+  expect(store.getElectionDefinitionBallotFilePaths()).toEqual([]);
+
+  store.electionDefinition.completeElectionPackage('design-election', {
+    ballotHash: 'ballot-hash',
+    officialBallotsPath: 'design-election/official-ballots.zip',
+    sampleBallotsPath: 'design-election/sample-ballots.zip',
+    testBallotsPath: 'design-election/test-ballots.zip',
+  });
+  const filesPath = store.getElectionDefinitionFilesPath();
+  expect(store.getElectionDefinitionBallotFilePaths()).toEqual([
+    join(filesPath, 'design-election/official-ballots.zip'),
+    join(filesPath, 'design-election/sample-ballots.zip'),
+    join(filesPath, 'design-election/test-ballots.zip'),
+  ]);
+});
+
 test('createInProgressElectionFromElection requires no election definition and no configured election', async () => {
   const store = Store.memoryStore(makeTemporaryDirectory());
   const electionDefinition =

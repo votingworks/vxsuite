@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
-import { join } from 'node:path';
+import { join, relative } from 'node:path';
 import {
   existsSync,
   mkdirSync,
@@ -17,6 +17,7 @@ import { err } from '@votingworks/basics';
 import { exchangePaths } from '@votingworks/fs';
 import {
   addCvrWithBallotImage,
+  addElectionDefinitionBallotFiles,
   GENEROUS_AVAILABLE_KB,
   makeConfiguredWorkspace,
   mockDiskSpace,
@@ -358,6 +359,32 @@ test('stages a database snapshot, election package, and ballot images', async ()
   await stagingArea.cleanup();
   // the original file must be untouched by staging
   expect(readFileSync(imagePath)).toEqual(imageData);
+});
+
+test('stages the election definition ballot files that are on disk', async () => {
+  const workspace = await makeConfiguredWorkspace();
+  const { officialBallotsPath, testBallotsPath } =
+    addElectionDefinitionBallotFiles(workspace);
+  unlinkSync(testBallotsPath);
+
+  const result = await prepare({
+    workspace,
+    target: makeTemporaryDirectory(),
+    logger: mockLogger({ fn: vi.fn, role: 'system_administrator' }),
+  });
+
+  const { source: stagingArea } = result.unsafeUnwrap();
+  const stagedRelativePaths = stagingArea
+    .listStagedFiles()
+    .map((file) => file.relativePath);
+  expect(stagedRelativePaths).toContain(
+    relative(workspace.path, officialBallotsPath)
+  );
+  expect(stagedRelativePaths).not.toContain(
+    relative(workspace.path, testBallotsPath)
+  );
+
+  await stagingArea.cleanup();
 });
 
 test('fails loudly when a referenced ballot image is missing from disk', async () => {

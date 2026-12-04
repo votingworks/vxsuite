@@ -40,6 +40,7 @@ import {
 import { syncFilesystem } from '@votingworks/fs';
 import {
   addCvrWithBallotImage,
+  addElectionDefinitionBallotFiles,
   GENEROUS_AVAILABLE_KB,
   makeBackup,
   makeConfiguredWorkspace,
@@ -316,6 +317,32 @@ test('restore copies the database, ballot images, and election packages', async 
   expect(readFileSync(restoredElectionPackagePath)).toEqual(
     readFileSync(sourceElectionPackagePath)
   );
+});
+
+test('restore copies the election definition ballot files', async () => {
+  const logger = mockLogger({ fn: vi.fn, role: 'system_administrator' });
+  using source = await makeConfiguredWorkspace();
+  const { officialBallotsPath, testBallotsPath } =
+    addElectionDefinitionBallotFiles(source);
+
+  const created = (
+    await createBackup({
+      workspace: source,
+      target: makeTemporaryDirectory(),
+      logger,
+    })
+  ).unsafeUnwrap();
+
+  const workspacePath = makeUnconfiguredWorkspacePath();
+  expect(
+    await restoreBackup({ backup: created.path, workspacePath, logger })
+  ).toEqual(ok());
+
+  for (const ballotsPath of [officialBallotsPath, testBallotsPath]) {
+    expect(
+      readFileSync(join(workspacePath, relative(source.path, ballotsPath)))
+    ).toEqual(readFileSync(ballotsPath));
+  }
 });
 
 test('restore recreates workspace directories the backup has no files in', async () => {

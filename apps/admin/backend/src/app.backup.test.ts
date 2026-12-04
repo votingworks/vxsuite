@@ -1,14 +1,25 @@
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
-import { existsSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import {
+  existsSync,
+  mkdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs';
 import { join } from 'node:path';
 import { assert, DateWithoutTime, deferred } from '@votingworks/basics';
 import {
   electionFamousNames2021Fixtures,
+  makeTemporaryDirectory,
   readElectionGeneralDefinition,
 } from '@votingworks/fixtures';
 import { prepareSignatureFile } from '@votingworks/auth';
 import { LogEventId } from '@votingworks/logging';
-import { generateElectionBasedSubfolderName } from '@votingworks/utils';
+import {
+  BooleanEnvironmentVariableName,
+  generateElectionBasedSubfolderName,
+  getFeatureFlagMock,
+} from '@votingworks/utils';
 import {
   attachUsbDrive,
   buildTestEnvironment,
@@ -16,11 +27,22 @@ import {
   mockMachineLocked,
   mockSystemAdministratorAuth,
 } from '../test/app.ts';
-import { mockDiskSpace } from '../test/backup.ts';
+import {
+  addElectionDefinitionBallotFiles,
+  mockDiskSpace,
+} from '../test/backup.ts';
 import { copy } from './backup/create/copy_step.ts';
 import { Backup } from './backup/backup.ts';
+import { restoreBackup } from './backup/restore/index.ts';
 
 vi.setConfig({ testTimeout: 30_000 });
+
+const featureFlagMock = getFeatureFlagMock();
+vi.mock(import('@votingworks/utils'), async (importActual) => ({
+  ...(await importActual()),
+  isFeatureFlagEnabled: (flag: BooleanEnvironmentVariableName) =>
+    featureFlagMock.isEnabled(flag),
+}));
 
 vi.mock(
   import('@votingworks/backend'),
@@ -87,6 +109,7 @@ beforeEach(() => {
 
 afterEach(() => {
   env.peerServer.close();
+  featureFlagMock.resetFeatureFlags();
 });
 
 function holdNextCopy(): {
@@ -171,6 +194,56 @@ test('a backup is written to the backup drive and reported as it runs', async ()
     expect.objectContaining({ disposition: 'success' }),
     undefined
   );
+});
+
+test('a restored backup brings back the election definition ballot files', async () => {
+  const { apiClient, auth, logger, attachBackupDrive, waitForBackupToEnd } =
+    env;
+  await configureMachine(apiClient, auth, electionDefinition);
+  featureFlagMock.enableFeatureFlag(
+    BooleanEnvironmentVariableName.ENABLE_ADMIN_ELECTION_DESIGN
+  );
+  const { electionId, officialBallotsPath } = addElectionDefinitionBallotFiles(
+    env.workspace
+  );
+  await attachBackupDrive();
+  await apiClient.startBackup();
+  const backupPath = (await waitForBackupToEnd()).result.unsafeUnwrap().path;
+
+  const restoredWorkspaceRoot = makeTemporaryDirectory();
+  (
+    await restoreBackup({
+      backup: backupPath,
+      workspacePath: restoredWorkspaceRoot,
+      logger,
+    })
+  ).unsafeUnwrap();
+
+  const restoredEnv = buildTestEnvironment({
+    fileStore: true,
+    workspaceRoot: restoredWorkspaceRoot,
+  });
+  try {
+    mockSystemAdministratorAuth(restoredEnv.auth);
+    const api = restoredEnv.electionDefinitionApiClient;
+    expect(await api.getElectionPackageRenderingStatus({ electionId })).toEqual(
+      expect.objectContaining({
+        status: 'succeeded',
+        ballotFilesAvailable: true,
+      })
+    );
+
+    await attachUsbDrive(restoredEnv.apiClient, restoredEnv.usbPlatform);
+    const saveResult = await api.saveElectionPackageBallots({
+      electionId,
+      ballotMode: 'official',
+      filename: 'official-ballots.zip',
+    });
+    const [savedPath] = saveResult.unsafeUnwrap();
+    expect(readFileSync(savedPath!)).toEqual(readFileSync(officialBallotsPath));
+  } finally {
+    restoredEnv.peerServer.close();
+  }
 });
 
 test('a backup can be aborted while it runs', async () => {

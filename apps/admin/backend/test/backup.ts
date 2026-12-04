@@ -1,12 +1,18 @@
 import { vi } from 'vitest';
 import { Buffer } from 'node:buffer';
+import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import {
   electionFamousNames2021Fixtures,
   makeTemporaryDirectory,
 } from '@votingworks/fixtures';
-import { assertDefined } from '@votingworks/basics';
-import type { Id } from '@votingworks/types';
+import { assertDefined, DateWithoutTime } from '@votingworks/basics';
+import {
+  DEFAULT_SYSTEM_SETTINGS,
+  type ElectionId,
+  type Id,
+  LanguageCode,
+} from '@votingworks/types';
 import { BaseLogger, LogSource, mockLogger } from '@votingworks/logging';
 import { getDiskSpaceSummaries } from '@votingworks/backend';
 import { createWorkspace, type Workspace } from '../src/util/workspace.ts';
@@ -149,6 +155,48 @@ export function addCvrWithBallotImage(
     imagePath: join(store.getBallotImagesPath(), election.id, `${cvrId}-front`),
     imageData,
   };
+}
+
+/**
+ * Records a finalized election definition on `workspace` whose election
+ * package built official and test ballot files, and writes those files.
+ */
+export function addElectionDefinitionBallotFiles(workspace: Workspace): {
+  electionId: ElectionId;
+  officialBallotsPath: string;
+  testBallotsPath: string;
+} {
+  const { store } = workspace;
+  const electionId = 'design-election';
+  store.electionDefinition.createInProgressElection(
+    {
+      electionId,
+      type: 'general',
+      date: new DateWithoutTime('2026-11-03'),
+      title: 'Design Election',
+      state: 'DEMO',
+      jurisdictionName: 'Design Jurisdiction',
+      seal: '',
+      languageCodes: [LanguageCode.ENGLISH],
+    },
+    DEFAULT_SYSTEM_SETTINGS,
+    'VxDefaultBallot'
+  );
+  store.electionDefinition.finalizeElection(electionId);
+  const officialBallotsRelativePath = join(electionId, 'official-ballots.zip');
+  const testBallotsRelativePath = join(electionId, 'test-ballots.zip');
+  store.electionDefinition.completeElectionPackage(electionId, {
+    ballotHash: 'ballot-hash',
+    officialBallotsPath: officialBallotsRelativePath,
+    testBallotsPath: testBallotsRelativePath,
+  });
+  const filesPath = store.getElectionDefinitionFilesPath();
+  const officialBallotsPath = join(filesPath, officialBallotsRelativePath);
+  const testBallotsPath = join(filesPath, testBallotsRelativePath);
+  mkdirSync(join(filesPath, electionId), { recursive: true });
+  writeFileSync(officialBallotsPath, 'official ballots');
+  writeFileSync(testBallotsPath, 'test ballots');
+  return { electionId, officialBallotsPath, testBallotsPath };
 }
 
 /**
