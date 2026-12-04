@@ -273,6 +273,11 @@ export class Store implements BaseStore {
     return this.electionPackagesPath;
   }
 
+  /** Where VxAdmin keeps the election definition's built election package. */
+  getElectionDefinitionFilesPath(): string {
+    return join(this.electionPackagesPath, 'election-definition');
+  }
+
   /**
    * Builds and returns a new store whose data is kept in memory. A
    * `persistenceDirPath` must be provided, but may be a temporary directory if
