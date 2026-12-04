@@ -11,6 +11,7 @@ export * from './election_definition_context.tsx';
 export * from './election_info_editor.tsx';
 export * from './entity_list.tsx';
 export * from './finalize_blocker.ts';
+export * from './finalize_blocker_callout.tsx';
 export * from './form_fixed.tsx';
 export * from './image_input.tsx';
 export type * from './image_normalization.ts';
