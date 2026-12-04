@@ -78,6 +78,7 @@ export function TallyReportBuilder(): JSX.Element {
               allowedOptions={[
                 'groupByBallotStyle',
                 'groupByBatch',
+                'groupByPollingPlace',
                 'groupByPrecinct',
                 'groupByScanner',
                 'groupByVotingMethod',

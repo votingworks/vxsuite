@@ -28,6 +28,11 @@ test('isFilterCompatibleWithManualResults', () => {
   ).toEqual(false);
   expect(
     isFilterCompatibleWithManualResults({
+      pollingPlaceIds: ['polling-place-1'],
+    })
+  ).toEqual(false);
+  expect(
+    isFilterCompatibleWithManualResults({
       votingMethods: ['precinct'],
       ballotStyleGroupIds: ['1M'] as BallotStyleGroupId[],
       precinctIds: ['precinct-1'],

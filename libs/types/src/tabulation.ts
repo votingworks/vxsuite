@@ -96,6 +96,7 @@ export interface Filter {
   readonly votingMethods?: VotingMethod[];
   readonly batchIds?: Id[];
   readonly scannerIds?: Id[];
+  readonly pollingPlaceIds?: Id[];
   readonly reportingStatus?: ReportingStatus;
 }
 
@@ -120,6 +121,7 @@ export interface CastVoteRecordAttributes {
   readonly partyId?: PartyId | NoPartyId;
   readonly ballotCastingMode?: BallotCastingMode;
   readonly batchDate?: string;
+  readonly pollingPlaceId?: Id;
   readonly reportingStatus?: ReportingStatus;
 }
 
@@ -140,6 +142,7 @@ export type Card =
 export const MANUAL_BATCH_ID = 'NO_BATCH__MANUAL';
 export const MANUAL_SCANNER_ID = 'NO_SCANNER__MANUAL';
 export const MANUAL_BATCH_DATE = 'NO_DATE__MANUAL';
+export const MANUAL_POLLING_PLACE_ID = 'NO_POLLING_PLACE__MANUAL';
 
 /**
  * In situations where we're generating grouped results, specifiers can be
@@ -163,6 +166,7 @@ export interface GroupBy {
   groupByBatch?: boolean;
   groupByScanner?: boolean;
   groupByBatchDate?: boolean;
+  groupByPollingPlace?: boolean;
   groupByReportingStatus?: boolean;
 }
 

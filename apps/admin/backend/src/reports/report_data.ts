@@ -20,17 +20,13 @@ function loadCurrentElection(store: Store) {
   return { electionId, election };
 }
 
-/** Converts a frontend filter using the current election and its batches. */
+/** Converts a frontend filter using the current election. */
 export function convertFrontendFilter(
   store: Store,
   filter: Admin.FrontendReportingFilter
 ): Admin.ReportingFilter {
-  const { electionId, election } = loadCurrentElection(store);
-  return convertFrontendFilterUtil(
-    filter,
-    election,
-    store.getScannerBatches(electionId)
-  );
+  const { election } = loadCurrentElection(store);
+  return convertFrontendFilterUtil(filter, election);
 }
 
 /** Tabulates tally report results for the current election. */

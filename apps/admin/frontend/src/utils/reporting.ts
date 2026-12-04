@@ -14,8 +14,7 @@ export function isFilterEmpty(filter: Admin.FrontendReportingFilter): boolean {
     isTabulationFilterEmpty(filter) &&
     !filter.adjudicationFlags &&
     !filter.reportingStatus &&
-    !filter.districtIds &&
-    !filter.pollingPlaceIds
+    !filter.districtIds
   );
 }
 
@@ -115,6 +114,7 @@ export function canonicalizeGroupBy(
     groupByVotingMethod: groupBy.groupByVotingMethod ?? false,
     groupByBatch: groupBy.groupByBatch ?? false,
     groupByBatchDate: groupBy.groupByBatchDate ?? false,
+    groupByPollingPlace: groupBy.groupByPollingPlace ?? false,
     groupByReportingStatus: groupBy.groupByReportingStatus ?? false,
   };
 }
@@ -279,6 +279,10 @@ function generateReportFilenameGroupByPostfix({
 
   if (groupBy.groupByBatchDate) {
     postfixes.push('batch-date');
+  }
+
+  if (groupBy.groupByPollingPlace) {
+    postfixes.push('polling-place');
   }
 
   if (groupBy.groupByReportingStatus) {

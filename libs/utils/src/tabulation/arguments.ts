@@ -13,6 +13,9 @@ export function combineGroupSpecifierAndFilter(
     precinctIds: group.precinctId ? [group.precinctId] : filter.precinctIds,
     scannerIds: group.scannerId ? [group.scannerId] : filter.scannerIds,
     batchIds: group.batchId ? [group.batchId] : filter.batchIds,
+    pollingPlaceIds: group.pollingPlaceId
+      ? [group.pollingPlaceId]
+      : filter.pollingPlaceIds,
     votingMethods: group.votingMethod
       ? [group.votingMethod]
       : filter.votingMethods,
@@ -21,8 +24,9 @@ export function combineGroupSpecifierAndFilter(
 }
 
 /**
- * Currently, if results are split by batch and scanner then they are opportunistic,
- * only including non-zero splits.
+ * Currently, if results are split by a batch attribute (batch, scanner, batch
+ * date, or polling place) then they are opportunistic, only including non-zero
+ * splits.
  */
 export function groupBySupportsZeroSplits(
   groupBy: Tabulation.GroupBy
@@ -30,7 +34,8 @@ export function groupBySupportsZeroSplits(
   if (
     groupBy.groupByBatch ||
     groupBy.groupByScanner ||
-    groupBy.groupByBatchDate
+    groupBy.groupByBatchDate ||
+    groupBy.groupByPollingPlace
   ) {
     return false;
   }
@@ -47,6 +52,7 @@ export function isGroupByEmpty(groupBy: Tabulation.GroupBy): boolean {
     groupBy.groupByScanner ||
     groupBy.groupByVotingMethod ||
     groupBy.groupByBatchDate ||
+    groupBy.groupByPollingPlace ||
     groupBy.groupByReportingStatus
   );
 }
@@ -58,6 +64,7 @@ export function isFilterEmpty(filter: Tabulation.Filter): boolean {
     filter.precinctIds ||
     filter.scannerIds ||
     filter.batchIds ||
+    filter.pollingPlaceIds ||
     filter.votingMethods ||
     filter.reportingStatus
   );

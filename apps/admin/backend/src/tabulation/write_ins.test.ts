@@ -161,6 +161,7 @@ test('tabulateWriteInTallies', async () => {
       batchId: 'batch-3-1',
       scannerId: 'scanner-3',
       precinctId: 'precinct-2',
+      pollingPlaceId: 'polling-place-2',
       votingMethod: 'precinct',
       votes: { 'zoo-council-mammal': ['write-in'] },
       card: { type: 'bmd' },
@@ -172,6 +173,7 @@ test('tabulateWriteInTallies', async () => {
       batchId: 'batch-3-1',
       scannerId: 'scanner-3',
       precinctId: 'precinct-2',
+      pollingPlaceId: 'polling-place-2',
       votingMethod: 'precinct',
       votes: {
         'zoo-council-mammal': ['write-in', 'elephant', 'lion', 'zebra'],
@@ -294,6 +296,13 @@ test('tabulateWriteInTallies', async () => {
       expected: [
         ['{"votingMethod":"precinct"}', 68, 1],
         ['{"votingMethod":"absentee"}', 15, 0],
+      ],
+    },
+    {
+      groupBy: { groupByPollingPlace: true },
+      expected: [
+        ['{"pollingPlaceId":"polling-place-1"}', 49, 0],
+        ['{"pollingPlaceId":"polling-place-2"}', 34, 1],
       ],
     },
   ];

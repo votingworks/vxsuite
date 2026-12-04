@@ -616,7 +616,7 @@ export interface ManualResultsMetadata
  */
 export type ManualResultsFilter = Omit<
   Tabulation.Filter,
-  'scannerIds' | 'batchIds'
+  'scannerIds' | 'batchIds' | 'pollingPlaceIds'
 >;
 
 /**

@@ -64,7 +64,7 @@ test('uses appropriate headers', async () => {
     electionId,
     mockCastVoteRecordFile,
     store,
-    pollingPlaceId: 'polling-place-1',
+    pollingPlaceId: 'precinct-1-polling-place',
   });
   store.setManualResults({
     electionId,
@@ -85,6 +85,8 @@ test('uses appropriate headers', async () => {
     Party: 'Mammal',
     'Party ID': '0',
     'Voting Method': 'Precinct',
+    'Polling Place': 'Precinct 1',
+    'Polling Place ID': 'precinct-1-polling-place',
     'Batch ID': 'batch-1',
     'Scanner ID': 'scanner-1',
     Scanned: '3',
@@ -116,6 +118,18 @@ test('uses appropriate headers', async () => {
     {
       groupBy: { groupByVotingMethod: true },
       expectedHeaders: ['Voting Method', 'Manual', 'Scanned', 'Total'],
+    },
+    // manual ballots can't be attributed to a polling place
+    {
+      groupBy: { groupByPollingPlace: true },
+      expectedHeaders: [
+        'Polling Place',
+        'Polling Place ID',
+        'Manual',
+        'Scanned',
+        'Total',
+      ],
+      additionalRowAttributes: { Manual: '0', Total: '3' },
     },
     // multiple groupings
     {

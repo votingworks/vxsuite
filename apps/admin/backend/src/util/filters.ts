@@ -3,9 +3,10 @@ import {
   type Election,
   pollingPlaceFromElection,
   pollingPlacePrecinctIds,
+  type PrecinctId,
+  Tabulation,
 } from '@votingworks/types';
 import { getGroupedBallotStyles } from '@votingworks/utils';
-import type { ScannerBatch } from '../types.ts';
 
 /**
  * Intersects two lists of values. The second list is optional; when it is
@@ -25,70 +26,62 @@ function intersect<T>(values: T[], otherValues?: T[]): T[] {
  *
  * District has a many-to-many relationship with ballot styles, so district
  * filters reduce to ballot style filters.
- *
- * Polling place is not an attribute of a cast vote record at all, but of the
- * batch it was scanned in, so polling place filters reduce to the batches
- * attributed to those polling places, plus the precincts those polling places
- * cover. The precinct component is redundant for selecting cast vote records -
- * every ballot in those batches is necessarily from one of those precincts -
- * but it will be used later on in the reporting pipeline to filter the list of
- * contests that appear in the report.
  */
 export function convertFrontendFilter(
   frontendFilter: Admin.FrontendReportingFilter,
-  election: Election,
-  scannerBatches: ScannerBatch[]
+  election: Election
 ): Admin.ReportingFilter {
-  const { districtIds, pollingPlaceIds, ...rest } = frontendFilter;
-  let filter: Admin.ReportingFilter = rest;
+  const { districtIds, ...filter } = frontendFilter;
+  if (!districtIds) return filter;
 
-  if (districtIds) {
-    const districtBallotStyleGroupIds = getGroupedBallotStyles(
-      election.ballotStyles
+  const districtBallotStyleGroupIds = getGroupedBallotStyles(
+    election.ballotStyles
+  )
+    .filter((bs) =>
+      bs.districts.some((districtId) => districtIds.includes(districtId))
     )
-      .filter((bs) =>
-        bs.districts.some((districtId) => districtIds.includes(districtId))
-      )
-      .map((bs) => bs.id);
+    .map((bs) => bs.id);
 
-    filter = {
-      ...filter,
-      ballotStyleGroupIds: intersect(
-        districtBallotStyleGroupIds,
-        filter.ballotStyleGroupIds
+  return {
+    ...filter,
+    ballotStyleGroupIds: intersect(
+      districtBallotStyleGroupIds,
+      filter.ballotStyleGroupIds
+    ),
+  };
+}
+
+/**
+ * The precincts a filter restricts ballots to, for the queries that work from
+ * the election definition rather than from cast vote records. Polling place is
+ * an attribute of a batch, not of a ballot style, so there a polling place
+ * filter can only be applied as the precincts the polling places cover.
+ *
+ * A polling place that covers only some splits of a precinct still contributes
+ * the whole precinct, so its report may list contests that only the precinct's
+ * other splits vote on. We accept that imprecision rather than reducing to
+ * ballot styles.
+ */
+export function getFilterPrecinctIds(
+  election: Election,
+  filter: Tabulation.Filter
+): PrecinctId[] | undefined {
+  const { pollingPlaceIds, precinctIds } = filter;
+  if (
+    !pollingPlaceIds ||
+    pollingPlaceIds.includes(Tabulation.MANUAL_POLLING_PLACE_ID)
+  ) {
+    return precinctIds;
+  }
+
+  return intersect(
+    pollingPlaceIds.flatMap((pollingPlaceId) => [
+      ...pollingPlacePrecinctIds(
+        pollingPlaceFromElection(election, pollingPlaceId)
       ),
-    };
-  }
-
-  if (pollingPlaceIds) {
-    const pollingPlaceBatchIds = scannerBatches
-      .filter(
-        (batch) =>
-          batch.pollingPlaceId !== undefined &&
-          pollingPlaceIds.includes(batch.pollingPlaceId)
-      )
-      .map((batch) => batch.batchId);
-
-    // A polling place that covers only some splits of a precinct still
-    // contributes the whole precinct here, so its report may list contests
-    // that only the precinct's other splits vote on. We accept that
-    // imprecision rather than reducing to ballot styles.
-    const pollingPlacePrecinctIdList = pollingPlaceIds.flatMap(
-      (pollingPlaceId) => [
-        ...pollingPlacePrecinctIds(
-          pollingPlaceFromElection(election, pollingPlaceId)
-        ),
-      ]
-    );
-
-    filter = {
-      ...filter,
-      batchIds: intersect(pollingPlaceBatchIds, filter.batchIds),
-      precinctIds: intersect(pollingPlacePrecinctIdList, filter.precinctIds),
-    };
-  }
-
-  return filter;
+    ]),
+    precinctIds
+  );
 }
 
 /**
@@ -98,12 +91,6 @@ export function assertIsBackendFilter(filter?: Admin.ReportingFilter): void {
   if (filter && 'districtIds' in filter) {
     throw new Error(
       'filter contains unused dimension "districtIds" - does that need to be converted to ballotStyleIds?'
-    );
-  }
-
-  if (filter && 'pollingPlaceIds' in filter) {
-    throw new Error(
-      'filter contains unused dimension "pollingPlaceIds" - does that need to be converted to batchIds?'
     );
   }
 }

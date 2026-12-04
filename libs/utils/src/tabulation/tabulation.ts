@@ -320,6 +320,9 @@ function getCastVoteRecordGroupSpecifier(
     partyId: groupBy.groupByParty ? cvr.partyId : undefined,
     // @coverage-defer
     batchDate: groupBy.groupByBatchDate ? cvr.batchDate : undefined,
+    pollingPlaceId: groupBy.groupByPollingPlace
+      ? cvr.pollingPlaceId
+      : undefined,
   };
 }
 
@@ -338,6 +341,9 @@ export function getGroupKey(
     batchDate: groupBy.groupByBatchDate ? groupSpecifier.batchDate : undefined,
     batchId: groupBy.groupByBatch ? groupSpecifier.batchId : undefined,
     partyId: groupBy.groupByParty ? groupSpecifier.partyId : undefined,
+    pollingPlaceId: groupBy.groupByPollingPlace
+      ? groupSpecifier.pollingPlaceId
+      : undefined,
     precinctId: groupBy.groupByPrecinct ? groupSpecifier.precinctId : undefined,
     reportingStatus: groupBy.groupByReportingStatus
       ? groupSpecifier.reportingStatus

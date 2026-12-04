@@ -49,7 +49,7 @@ test('uses appropriate headers', async () => {
     electionId,
     mockCastVoteRecordFile,
     store,
-    pollingPlaceId: 'polling-place-1',
+    pollingPlaceId: 'precinct-1-polling-place',
   });
 
   const SHARED_HEADERS = [
@@ -67,6 +67,8 @@ test('uses appropriate headers', async () => {
     Party: 'Mammal',
     'Party ID': '0',
     'Voting Method': 'Precinct',
+    'Polling Place': 'Precinct 1',
+    'Polling Place ID': 'precinct-1-polling-place',
     Batch: 'Batch batch-1',
     'Batch ID': 'batch-1',
     'Scanner ID': 'scanner-1',
@@ -97,6 +99,10 @@ test('uses appropriate headers', async () => {
       additionalHeaders: ['Voting Method'],
     },
     {
+      groupBy: { groupByPollingPlace: true },
+      additionalHeaders: ['Polling Place', 'Polling Place ID'],
+    },
+    {
       groupBy: { groupByScanner: true },
       additionalHeaders: ['Scanner ID'],
     },
@@ -118,6 +124,10 @@ test('uses appropriate headers', async () => {
     {
       filter: { ballotStyleGroupIds: ['1M'] as BallotStyleGroupId[] },
       additionalHeaders: ['Party', 'Party ID', 'Ballot Style ID'],
+    },
+    {
+      filter: { pollingPlaceIds: ['precinct-1-polling-place'] },
+      additionalHeaders: ['Polling Place', 'Polling Place ID'],
     },
     {
       filter: { scannerIds: ['scanner-1'] },
@@ -147,6 +157,18 @@ test('uses appropriate headers', async () => {
       additionalHeaders: ['Included Ballot Styles'],
       additionalRowAttributes: {
         'Included Ballot Styles': '1M, 2F',
+      },
+    },
+    {
+      filter: {
+        pollingPlaceIds: [
+          'precinct-1-polling-place',
+          'precinct-2-polling-place',
+        ],
+      },
+      additionalHeaders: ['Included Polling Places'],
+      additionalRowAttributes: {
+        'Included Polling Places': 'Precinct 1, Precinct 2',
       },
     },
     {
@@ -607,7 +629,7 @@ test('separate rows for manual data when grouping by an incompatible dimension',
     electionId,
     mockCastVoteRecordFile,
     store,
-    pollingPlaceId: 'polling-place-1',
+    pollingPlaceId: 'precinct-1-polling-place',
   });
 
   store.setManualResults({
@@ -760,6 +782,30 @@ test('separate rows for manual data when grouping by an incompatible dimension',
     ['NO_SCANNER__MANUAL', 'undervotes', '0', '0', '0'],
     ['NO_SCANNER__MANUAL', 'ballots-cast', '1', '0', '1'],
   ]);
+
+  const { rows: pollingPlaceRows } = parseCsv(
+    await iterableToString(
+      generateTallyReportCsv({
+        store,
+        groupBy: { groupByPollingPlace: true },
+        filename: mockFileName(),
+      })
+    )
+  );
+  expect(
+    pollingPlaceRows
+      .filter((r) => r['Selection ID'] === 'ban-fishing')
+      .map((row) => [
+        row['Polling Place'],
+        row['Polling Place ID'],
+        row['Manual Votes'],
+        row['Scanned Votes'],
+        row['Total Votes'],
+      ])
+  ).toEqual([
+    ['Precinct 1', 'precinct-1-polling-place', '0', '1', '1'],
+    ['Manual Tallies', 'NO_POLLING_PLACE__MANUAL', '1', '0', '1'],
+  ]);
 });
 
 test('ballots cast rows reflect per-contest ballot counts across ballot styles', async () => {
@@ -860,8 +906,7 @@ test('filter reduced to no values exports a CSV with no rows', async () => {
       districtIds: ['district-2'],
       ballotStyleGroupIds: ['5'] as BallotStyleGroupId[],
     },
-    election,
-    store.getScannerBatches(electionId)
+    election
   );
   expect(filter).toEqual({ ballotStyleGroupIds: [] });
 

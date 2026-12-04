@@ -1346,7 +1346,7 @@ test('combined ballot primary, crossover ballots write-ins excluded from partisa
   expect(repContest.tallies[repCandidate.id]).toBeUndefined();
 });
 
-test('primary, filtered by polling place', async () => {
+test('primary, filtered and grouped by polling place', async () => {
   const electionDefinition =
     electionPrimaryPrecinctSplitsFixtures.readElectionDefinition();
   const { election } = electionDefinition;
@@ -1413,6 +1413,22 @@ test('primary, filtered by polling place', async () => {
     'county-leader-fish',
     'county-leader-mammal',
     'water-1-fishing',
+  ]);
+
+  // grouping scopes each polling place's report the same way
+  const groupedReports = await getTallyReportResults(workspace.store, {
+    filter: {},
+    groupBy: { groupByPollingPlace: true },
+  });
+  expect(
+    groupedReports.map(({ pollingPlaceId, contestIds }) => [
+      pollingPlaceId,
+      contestIds.includes('congressional-1-mammal'),
+      contestIds.includes('congressional-2-mammal'),
+    ])
+  ).toEqual([
+    ['precinct-c1-w1-1-polling-place', true, false],
+    ['precinct-c2-polling-place', false, true],
   ]);
 });
 

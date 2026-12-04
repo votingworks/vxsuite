@@ -68,6 +68,7 @@ export function BallotCountReportBuilder(): React.ReactNode {
     'groupByBallotStyle',
     'groupByBatch',
     'groupByBatchDate',
+    'groupByPollingPlace',
     'groupByPrecinct',
     'groupByScanner',
     'groupByVotingMethod',

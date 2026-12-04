@@ -103,6 +103,7 @@ test('tabulateScannedCardCounts - grouping', async () => {
       batchId: 'batch-3-1',
       scannerId: 'scanner-3',
       precinctId: 'precinct-2',
+      pollingPlaceId: 'polling-place-2',
       votingMethod: 'precinct',
       votes: { fishing: ['ban-fishing'] },
       card: { type: 'bmd' },
@@ -155,6 +156,13 @@ test('tabulateScannedCardCounts - grouping', async () => {
         ['{"scannerId":"scanner-1"}', 28],
         ['{"scannerId":"scanner-2"}', 21],
         ['{"scannerId":"scanner-3"}', 34],
+      ],
+    },
+    {
+      groupBy: { groupByPollingPlace: true },
+      expected: [
+        ['{"pollingPlaceId":"polling-place-1"}', 49],
+        ['{"pollingPlaceId":"polling-place-2"}', 34],
       ],
     },
     {

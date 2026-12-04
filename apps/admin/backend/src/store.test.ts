@@ -1568,6 +1568,17 @@ describe('getTabulationGroups', () => {
       }))
     );
   });
+
+  test('by precinct + filter on polling place', () => {
+    expect(
+      store.getTabulationGroups({
+        electionId,
+        election,
+        groupBy: { groupByPrecinct: true },
+        filter: { pollingPlaceIds: ['precinct-c2-polling-place'] },
+      })
+    ).toEqual([{ precinctId: 'precinct-c2' }]);
+  });
 });
 
 describe('getFilteredContests', () => {
@@ -1605,6 +1616,25 @@ describe('getFilteredContests', () => {
         electionId,
         filter: {
           precinctIds: ['precinct-c1-w2'],
+        },
+      }),
+      [
+        'county-leader-mammal',
+        'county-leader-fish',
+        'congressional-1-mammal',
+        'congressional-1-fish',
+        'water-2-fishing',
+      ]
+    );
+  });
+
+  test('polling place filter', () => {
+    expectArrayMatch(
+      store.getFilteredContests({
+        election,
+        electionId,
+        filter: {
+          pollingPlaceIds: ['precinct-c1-w2-polling-place'],
         },
       }),
       [
