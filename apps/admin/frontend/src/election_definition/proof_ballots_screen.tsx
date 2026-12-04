@@ -7,6 +7,7 @@ import {
   type BallotPreviewInput,
   BallotStylesTable,
   BallotViewer,
+  FinalizeBlockerStatus,
 } from '@votingworks/election-definition-ui';
 import type { BallotStyleId, ElectionId, PrecinctId } from '@votingworks/types';
 import { PrintButton } from '../components/print_button.tsx';
@@ -21,6 +22,9 @@ import {
 import { ElectionDefinitionNavigationScreen } from './election_definition_navigation_screen.tsx';
 
 const BallotStylesPanel = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
   max-width: 40rem;
 `;
 
@@ -136,6 +140,10 @@ function ProofBallotsTabs({
         <Route path={routerPaths.proofBallotsBallotStyles(':electionId')}>
           <TabPanel>
             <BallotStylesPanel>
+              <FinalizeBlockerStatus
+                electionId={electionId}
+                appName="VxAdmin"
+              />
               <BallotStylesTable
                 electionId={electionId}
                 getViewBallotPath={(ballotStyleId, precinctId) =>
