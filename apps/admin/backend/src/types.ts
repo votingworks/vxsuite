@@ -121,7 +121,7 @@ export interface ScannerBatch extends Tabulation.ScannerBatch {
   electionId: string;
   scannerMachineType?: ScannerMachineType;
   ballotCastingMode?: BallotCastingMode;
-  pollingPlaceId?: string;
+  pollingPlaceId: string;
   startedAt: string;
 }
 

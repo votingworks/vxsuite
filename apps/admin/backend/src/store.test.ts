@@ -1005,6 +1005,7 @@ test('delete empty scanner batches', async () => {
     batchId: '2',
     label: 'Batch 2',
     scannerId: 'scanner-2',
+    pollingPlaceId: 'polling-place-1',
     startedAt: '2024-11-05T09:00:00.000Z',
   };
 

@@ -200,7 +200,7 @@ create table scanner_batches (
   scanner_id text not null,
   election_id text not null,
   scanner_machine_type text check (scanner_machine_type is null or scanner_machine_type = 'central' or scanner_machine_type = 'precinct'),
-  polling_place_id text,
+  polling_place_id text not null,
   ballot_casting_mode text check (ballot_casting_mode is null or ballot_casting_mode = 'early_voting' or ballot_casting_mode = 'election_day'),
   started_at text not null,
   primary key (election_id, id),

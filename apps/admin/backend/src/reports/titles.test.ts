@@ -22,6 +22,7 @@ const MOCK_SCANNER_BATCHES: ScannerBatch[] = [
     scannerId: 'VX-00-001',
     label: 'Batch 1',
     electionId: 'id',
+    pollingPlaceId: 'polling-place-1',
     startedAt: '2024-11-05T08:00:00.000Z',
   },
   {
@@ -29,6 +30,7 @@ const MOCK_SCANNER_BATCHES: ScannerBatch[] = [
     scannerId: 'VX-00-001',
     label: 'Batch 2',
     electionId: 'id',
+    pollingPlaceId: 'polling-place-1',
     startedAt: '2024-11-05T09:00:00.000Z',
   },
   {
@@ -36,6 +38,7 @@ const MOCK_SCANNER_BATCHES: ScannerBatch[] = [
     scannerId: 'VX-00-002',
     label: 'Batch 3',
     electionId: 'id',
+    pollingPlaceId: 'polling-place-1',
     startedAt: '2024-11-05T10:00:00.000Z',
   },
 ];
