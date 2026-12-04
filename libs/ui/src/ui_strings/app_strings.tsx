@@ -973,6 +973,10 @@ export const appStrings = {
     <UiString uiStringKey="labelKeyboardSpaceBar">space</UiString>
   ),
 
+  labelNonPartisan: () => (
+    <UiString uiStringKey="labelNonPartisan">Nonpartisan</UiString>
+  ),
+
   labelNumBallotContests: () => (
     <UiString uiStringKey="labelNumBallotContests">
       Number of contests on your ballot:
