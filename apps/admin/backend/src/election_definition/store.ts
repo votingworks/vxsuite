@@ -23,17 +23,22 @@ import {
   type DuplicatePartyError,
   type DuplicatePartyErrorCode,
   type DuplicatePrecinctError,
+  buildRegisteredVoterCount,
   type ElectionInfo,
   type ElectionInfoUpdate,
   generateStraightPartyContest,
+  groupPartyRegisteredVoterCounts,
+  hasOnlyElectionParties,
   hasDuplicateOptionLabels,
   type PartiesUpdate,
   type PollingPlaceDelete,
   type PollingPlaceSet,
   type PrecinctCreate,
   type PrecinctDelete,
+  type PartyRegisteredVoterCountRow,
   type PrecinctUpdate,
   type SetPollingPlaceError,
+  toPartyRegisteredVoterCountRows,
 } from '@votingworks/election-definition-backend';
 import {
   type BallotTemplateId,
@@ -80,6 +85,7 @@ import {
   type PrecinctSplit,
   type PrecinctSplitId,
   type StraightPartyContest,
+  type RegisteredVoterCount,
   type SystemSettings,
   SystemSettingsSchema,
   unsafeParse,
@@ -1686,6 +1692,15 @@ export class ElectionDefinitionStore {
     if (hasDuplicateSplitDistricts(precinct)) {
       return err('duplicate-split-districts');
     }
+    if (
+      registeredVoterCounts !== undefined &&
+      !hasOnlyElectionParties(
+        registeredVoterCounts,
+        this.listParties(electionId)
+      )
+    ) {
+      return err('invalid-registered-voter-count-party');
+    }
     return catchDuplicatePrecinctNames(() => {
       this.client.run(
         `
@@ -1707,6 +1722,10 @@ export class ElectionDefinitionStore {
       );
       this.client.run(
         'delete from design_precinct_registered_voter_counts where precinct_id = ?',
+        precinct.id
+      );
+      this.client.run(
+        'delete from design_precinct_party_registered_voter_counts where precinct_id = ?',
         precinct.id
       );
 
@@ -1733,11 +1752,7 @@ export class ElectionDefinitionStore {
               ? registeredVoterCounts.splits[id]
               : undefined;
           if (splitCount !== undefined) {
-            this.client.run(
-              'insert into design_precinct_split_registered_voter_counts (split_id, count) values (?, ?)',
-              id,
-              splitCount.total
-            );
+            this.insertSplitRegisteredVoterCount(id, splitCount);
           }
         }
       } else {
@@ -1752,10 +1767,9 @@ export class ElectionDefinitionStore {
           registeredVoterCounts !== undefined &&
           isPrecinctCount(registeredVoterCounts)
         ) {
-          this.client.run(
-            'insert into design_precinct_registered_voter_counts (precinct_id, count) values (?, ?)',
+          this.insertPrecinctRegisteredVoterCount(
             precinct.id,
-            registeredVoterCounts.total
+            registeredVoterCounts
           );
         }
       }
@@ -1771,6 +1785,46 @@ export class ElectionDefinitionStore {
         );
       }
     });
+  }
+
+  private insertPrecinctRegisteredVoterCount(
+    precinctId: PrecinctId,
+    count: RegisteredVoterCount
+  ): void {
+    this.client.run(
+      'insert into design_precinct_registered_voter_counts (precinct_id, count, has_party_breakdown) values (?, ?, ?)',
+      precinctId,
+      count.total,
+      count.byParty === undefined ? 0 : 1
+    );
+    for (const row of toPartyRegisteredVoterCountRows(precinctId, count)) {
+      this.client.run(
+        'insert into design_precinct_party_registered_voter_counts (precinct_id, party_id, count) values (?, ?, ?)',
+        row.id,
+        row.partyId,
+        row.count
+      );
+    }
+  }
+
+  private insertSplitRegisteredVoterCount(
+    splitId: PrecinctSplitId,
+    count: RegisteredVoterCount
+  ): void {
+    this.client.run(
+      'insert into design_precinct_split_registered_voter_counts (split_id, count, has_party_breakdown) values (?, ?, ?)',
+      splitId,
+      count.total,
+      count.byParty === undefined ? 0 : 1
+    );
+    for (const row of toPartyRegisteredVoterCountRows(splitId, count)) {
+      this.client.run(
+        'insert into design_precinct_split_party_registered_voter_counts (split_id, party_id, count) values (?, ?, ?)',
+        row.id,
+        row.partyId,
+        row.count
+      );
+    }
   }
 
   deletePrecinct(input: PrecinctDelete): void {
@@ -1789,19 +1843,27 @@ export class ElectionDefinitionStore {
   ): ElectionRegisteredVoterCountsByParty {
     const precinctCountRows = this.client.all(
       `
-      select counts.precinct_id as precinctId, counts.count
+      select
+        counts.precinct_id as precinctId,
+        counts.count,
+        counts.has_party_breakdown as hasPartyBreakdown
       from design_precinct_registered_voter_counts counts
       join design_precincts on design_precincts.id = counts.precinct_id
       where design_precincts.election_id = ?
     `,
       electionId
-    ) as Array<{ precinctId: PrecinctId; count: number }>;
+    ) as Array<{
+      precinctId: PrecinctId;
+      count: number;
+      hasPartyBreakdown: 0 | 1;
+    }>;
     const splitCountRows = this.client.all(
       `
       select
         design_precinct_splits.precinct_id as precinctId,
         counts.split_id as splitId,
-        counts.count
+        counts.count,
+        counts.has_party_breakdown as hasPartyBreakdown
       from design_precinct_split_registered_voter_counts counts
       join design_precinct_splits
         on design_precinct_splits.id = counts.split_id
@@ -1814,20 +1876,59 @@ export class ElectionDefinitionStore {
       precinctId: PrecinctId;
       splitId: PrecinctSplitId;
       count: number;
+      hasPartyBreakdown: 0 | 1;
     }>;
+    const precinctPartyCounts = groupPartyRegisteredVoterCounts(
+      this.client.all(
+        `
+        select counts.precinct_id as id, counts.party_id as partyId, counts.count
+        from design_precinct_party_registered_voter_counts counts
+        join design_precincts on design_precincts.id = counts.precinct_id
+        where design_precincts.election_id = ?
+      `,
+        electionId
+      ) as PartyRegisteredVoterCountRow[]
+    );
+    const splitPartyCounts = groupPartyRegisteredVoterCounts(
+      this.client.all(
+        `
+        select counts.split_id as id, counts.party_id as partyId, counts.count
+        from design_precinct_split_party_registered_voter_counts counts
+        join design_precinct_splits
+          on design_precinct_splits.id = counts.split_id
+        join design_precincts
+          on design_precincts.id = design_precinct_splits.precinct_id
+        where design_precincts.election_id = ?
+      `,
+        electionId
+      ) as PartyRegisteredVoterCountRow[]
+    );
 
     const counts: ElectionRegisteredVoterCountsByParty = {};
-    for (const { precinctId, count } of precinctCountRows) {
-      counts[precinctId] = { total: count };
+    for (const { precinctId, count, hasPartyBreakdown } of precinctCountRows) {
+      counts[precinctId] = buildRegisteredVoterCount(
+        count,
+        hasPartyBreakdown === 1,
+        precinctPartyCounts.get(precinctId)
+      );
     }
-    for (const { precinctId, splitId, count } of splitCountRows) {
+    for (const {
+      precinctId,
+      splitId,
+      count,
+      hasPartyBreakdown,
+    } of splitCountRows) {
       const existing = counts[precinctId];
       counts[precinctId] = {
         splits: {
           ...(existing !== undefined && isSplitCounts(existing)
             ? existing.splits
             : {}),
-          [splitId]: { total: count },
+          [splitId]: buildRegisteredVoterCount(
+            count,
+            hasPartyBreakdown === 1,
+            splitPartyCounts.get(splitId)
+          ),
         },
       };
     }
