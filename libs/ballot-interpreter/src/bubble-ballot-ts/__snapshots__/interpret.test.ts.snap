@@ -55,9 +55,9 @@ exports[`interpret \`ImageData\` objects 1`] = `
       },
       {
         "bounds": {
-          "height": 116,
+          "height": 115,
           "left": 104,
-          "top": 1003,
+          "top": 1004,
           "width": 479,
         },
         "gridLocation": {
@@ -138,7 +138,7 @@ exports[`interpret \`ImageData\` objects 1`] = `
   },
   {
     "bounds": {
-      "height": 346,
+      "height": 347,
       "left": 611,
       "top": 665,
       "width": 478,
@@ -177,7 +177,7 @@ exports[`interpret \`ImageData\` objects 1`] = `
         "bounds": {
           "height": 115,
           "left": 611,
-          "top": 896,
+          "top": 897,
           "width": 478,
         },
         "gridLocation": {
@@ -191,7 +191,7 @@ exports[`interpret \`ImageData\` objects 1`] = `
   },
   {
     "bounds": {
-      "height": 453,
+      "height": 454,
       "left": 611,
       "top": 1142,
       "width": 478,
@@ -242,7 +242,7 @@ exports[`interpret \`ImageData\` objects 1`] = `
       },
       {
         "bounds": {
-          "height": 115,
+          "height": 116,
           "left": 611,
           "top": 1480,
           "width": 478,
@@ -381,7 +381,7 @@ exports[`interpret \`ImageData\` objects 2`] = `
       },
       {
         "bounds": {
-          "height": 114,
+          "height": 115,
           "left": 104,
           "top": 432,
           "width": 479,
@@ -395,9 +395,9 @@ exports[`interpret \`ImageData\` objects 2`] = `
       },
       {
         "bounds": {
-          "height": 116,
+          "height": 115,
           "left": 104,
-          "top": 538,
+          "top": 539,
           "width": 479,
         },
         "gridLocation": {
@@ -476,7 +476,7 @@ exports[`interpret \`ImageData\` objects 2`] = `
       },
       {
         "bounds": {
-          "height": 115,
+          "height": 116,
           "left": 611,
           "top": 495,
           "width": 478,
@@ -490,9 +490,9 @@ exports[`interpret \`ImageData\` objects 2`] = `
       },
       {
         "bounds": {
-          "height": 115,
+          "height": 114,
           "left": 611,
-          "top": 602,
+          "top": 603,
           "width": 478,
         },
         "gridLocation": {
@@ -576,7 +576,7 @@ exports[`interpret \`ImageData\` objects 2`] = `
   },
   {
     "bounds": {
-      "height": 1437,
+      "height": 1439,
       "left": 1117,
       "top": 174,
       "width": 479,
@@ -627,7 +627,7 @@ exports[`interpret \`ImageData\` objects 2`] = `
       },
       {
         "bounds": {
-          "height": 115,
+          "height": 116,
           "left": 1117,
           "top": 495,
           "width": 479,
@@ -641,9 +641,9 @@ exports[`interpret \`ImageData\` objects 2`] = `
       },
       {
         "bounds": {
-          "height": 115,
+          "height": 114,
           "left": 1117,
-          "top": 602,
+          "top": 603,
           "width": 479,
         },
         "gridLocation": {
@@ -669,7 +669,7 @@ exports[`interpret \`ImageData\` objects 2`] = `
       },
       {
         "bounds": {
-          "height": 114,
+          "height": 115,
           "left": 1117,
           "top": 816,
           "width": 479,
@@ -683,9 +683,9 @@ exports[`interpret \`ImageData\` objects 2`] = `
       },
       {
         "bounds": {
-          "height": 115,
+          "height": 116,
           "left": 1117,
-          "top": 922,
+          "top": 923,
           "width": 479,
         },
         "gridLocation": {
@@ -697,9 +697,9 @@ exports[`interpret \`ImageData\` objects 2`] = `
       },
       {
         "bounds": {
-          "height": 116,
+          "height": 114,
           "left": 1117,
-          "top": 1029,
+          "top": 1031,
           "width": 479,
         },
         "gridLocation": {
@@ -739,7 +739,7 @@ exports[`interpret \`ImageData\` objects 2`] = `
       },
       {
         "bounds": {
-          "height": 115,
+          "height": 116,
           "left": 1117,
           "top": 1382,
           "width": 479,
@@ -753,9 +753,9 @@ exports[`interpret \`ImageData\` objects 2`] = `
       },
       {
         "bounds": {
-          "height": 115,
+          "height": 116,
           "left": 1117,
-          "top": 1496,
+          "top": 1497,
           "width": 479,
         },
         "gridLocation": {
@@ -825,9 +825,9 @@ exports[`interpret images from paths 1`] = `
       },
       {
         "bounds": {
-          "height": 116,
+          "height": 115,
           "left": 104,
-          "top": 1003,
+          "top": 1004,
           "width": 479,
         },
         "gridLocation": {
@@ -908,7 +908,7 @@ exports[`interpret images from paths 1`] = `
   },
   {
     "bounds": {
-      "height": 346,
+      "height": 347,
       "left": 611,
       "top": 665,
       "width": 478,
@@ -947,7 +947,7 @@ exports[`interpret images from paths 1`] = `
         "bounds": {
           "height": 115,
           "left": 611,
-          "top": 896,
+          "top": 897,
           "width": 478,
         },
         "gridLocation": {
@@ -961,7 +961,7 @@ exports[`interpret images from paths 1`] = `
   },
   {
     "bounds": {
-      "height": 453,
+      "height": 454,
       "left": 611,
       "top": 1142,
       "width": 478,
@@ -1012,7 +1012,7 @@ exports[`interpret images from paths 1`] = `
       },
       {
         "bounds": {
-          "height": 115,
+          "height": 116,
           "left": 611,
           "top": 1480,
           "width": 478,
@@ -1151,7 +1151,7 @@ exports[`interpret images from paths 2`] = `
       },
       {
         "bounds": {
-          "height": 114,
+          "height": 115,
           "left": 104,
           "top": 432,
           "width": 479,
@@ -1165,9 +1165,9 @@ exports[`interpret images from paths 2`] = `
       },
       {
         "bounds": {
-          "height": 116,
+          "height": 115,
           "left": 104,
-          "top": 538,
+          "top": 539,
           "width": 479,
         },
         "gridLocation": {
@@ -1246,7 +1246,7 @@ exports[`interpret images from paths 2`] = `
       },
       {
         "bounds": {
-          "height": 115,
+          "height": 116,
           "left": 611,
           "top": 495,
           "width": 478,
@@ -1260,9 +1260,9 @@ exports[`interpret images from paths 2`] = `
       },
       {
         "bounds": {
-          "height": 115,
+          "height": 114,
           "left": 611,
-          "top": 602,
+          "top": 603,
           "width": 478,
         },
         "gridLocation": {
@@ -1346,7 +1346,7 @@ exports[`interpret images from paths 2`] = `
   },
   {
     "bounds": {
-      "height": 1437,
+      "height": 1439,
       "left": 1117,
       "top": 174,
       "width": 479,
@@ -1397,7 +1397,7 @@ exports[`interpret images from paths 2`] = `
       },
       {
         "bounds": {
-          "height": 115,
+          "height": 116,
           "left": 1117,
           "top": 495,
           "width": 479,
@@ -1411,9 +1411,9 @@ exports[`interpret images from paths 2`] = `
       },
       {
         "bounds": {
-          "height": 115,
+          "height": 114,
           "left": 1117,
-          "top": 602,
+          "top": 603,
           "width": 479,
         },
         "gridLocation": {
@@ -1439,7 +1439,7 @@ exports[`interpret images from paths 2`] = `
       },
       {
         "bounds": {
-          "height": 114,
+          "height": 115,
           "left": 1117,
           "top": 816,
           "width": 479,
@@ -1453,9 +1453,9 @@ exports[`interpret images from paths 2`] = `
       },
       {
         "bounds": {
-          "height": 115,
+          "height": 116,
           "left": 1117,
-          "top": 922,
+          "top": 923,
           "width": 479,
         },
         "gridLocation": {
@@ -1467,9 +1467,9 @@ exports[`interpret images from paths 2`] = `
       },
       {
         "bounds": {
-          "height": 116,
+          "height": 114,
           "left": 1117,
-          "top": 1029,
+          "top": 1031,
           "width": 479,
         },
         "gridLocation": {
@@ -1509,7 +1509,7 @@ exports[`interpret images from paths 2`] = `
       },
       {
         "bounds": {
-          "height": 115,
+          "height": 116,
           "left": 1117,
           "top": 1382,
           "width": 479,
@@ -1523,9 +1523,9 @@ exports[`interpret images from paths 2`] = `
       },
       {
         "bounds": {
-          "height": 115,
+          "height": 116,
           "left": 1117,
-          "top": 1496,
+          "top": 1497,
           "width": 479,
         },
         "gridLocation": {
@@ -1558,23 +1558,23 @@ exports[`score write in areas 1`] = `
       },
       "writeInIndex": 0,
     },
-    "inkAreaMm2": 18.023820877075195,
+    "inkAreaMm2": 17.690044403076172,
     "shape": {
       "bottomLeft": {
         "x": 183.42340087890625,
-        "y": 1066,
+        "y": 1067.5,
       },
       "bottomRight": {
         "x": 557.5870361328125,
-        "y": 1066,
+        "y": 1067.5,
       },
       "topLeft": {
         "x": 183.42340087890625,
-        "y": 1013,
+        "y": 1014,
       },
       "topRight": {
         "x": 557.5870361328125,
-        "y": 1013,
+        "y": 1014,
       },
     },
   },
@@ -1598,19 +1598,19 @@ exports[`score write in areas 1`] = `
     "shape": {
       "bottomLeft": {
         "x": 183.42340087890625,
-        "y": 1650,
+        "y": 1651,
       },
       "bottomRight": {
         "x": 557.5870361328125,
-        "y": 1650,
+        "y": 1651,
       },
       "topLeft": {
         "x": 183.42340087890625,
-        "y": 1596.5,
+        "y": 1597.5,
       },
       "topRight": {
         "x": 557.5870361328125,
-        "y": 1596.5,
+        "y": 1597.5,
       },
     },
   },
@@ -1630,15 +1630,15 @@ exports[`score write in areas 1`] = `
       },
       "writeInIndex": 0,
     },
-    "inkAreaMm2": 18.271404266357422,
+    "inkAreaMm2": 17.59468650817871,
     "shape": {
       "bottomLeft": {
         "x": 690.2671508789062,
-        "y": 958,
+        "y": 960,
       },
       "bottomRight": {
         "x": 1064.4306640625,
-        "y": 958,
+        "y": 960,
       },
       "topLeft": {
         "x": 690.2671508789062,
@@ -1670,19 +1670,19 @@ exports[`score write in areas 1`] = `
     "shape": {
       "bottomLeft": {
         "x": 690.2671508789062,
-        "y": 1542.5,
+        "y": 1543.5,
       },
       "bottomRight": {
         "x": 1064.4306640625,
-        "y": 1542.5,
+        "y": 1543.5,
       },
       "topLeft": {
         "x": 690.2671508789062,
-        "y": 1489,
+        "y": 1490,
       },
       "topRight": {
         "x": 1064.4306640625,
-        "y": 1489,
+        "y": 1490,
       },
     },
   },
@@ -1783,11 +1783,11 @@ exports[`score write in areas 2`] = `
     "shape": {
       "bottomLeft": {
         "x": 690.2671508789062,
-        "y": 935,
+        "y": 937,
       },
       "bottomRight": {
         "x": 1064.4306640625,
-        "y": 935,
+        "y": 937,
       },
       "topLeft": {
         "x": 690.2671508789062,
@@ -1819,11 +1819,11 @@ exports[`score write in areas 2`] = `
     "shape": {
       "bottomLeft": {
         "x": 690.2671508789062,
-        "y": 1049,
+        "y": 1051.5,
       },
       "bottomRight": {
         "x": 1064.4306640625,
-        "y": 1049,
+        "y": 1051.5,
       },
       "topLeft": {
         "x": 690.2671508789062,
@@ -1999,19 +1999,19 @@ exports[`score write in areas 2`] = `
     "shape": {
       "bottomLeft": {
         "x": 1197.11083984375,
-        "y": 1444,
+        "y": 1445,
       },
       "bottomRight": {
         "x": 1571.2744140625,
-        "y": 1444,
+        "y": 1445,
       },
       "topLeft": {
         "x": 1197.11083984375,
-        "y": 1391,
+        "y": 1392,
       },
       "topRight": {
         "x": 1571.2744140625,
-        "y": 1391,
+        "y": 1392,
       },
     },
   },
@@ -2035,19 +2035,19 @@ exports[`score write in areas 2`] = `
     "shape": {
       "bottomLeft": {
         "x": 1197.11083984375,
-        "y": 1558.5,
+        "y": 1559.5,
       },
       "bottomRight": {
         "x": 1571.2744140625,
-        "y": 1558.5,
+        "y": 1559.5,
       },
       "topLeft": {
         "x": 1197.11083984375,
-        "y": 1506,
+        "y": 1507,
       },
       "topRight": {
         "x": 1571.2744140625,
-        "y": 1506,
+        "y": 1507,
       },
     },
   },
