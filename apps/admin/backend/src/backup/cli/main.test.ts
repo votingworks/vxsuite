@@ -241,7 +241,7 @@ test('create copies the database into a directory within the target', async () =
 
   // Once done, stdout carries the same summary `list` would show for it.
   expect(stdout).toContain(
-    '● franklin-county_lincoln-municipal-general-election_dc2aa66c40'
+    '● franklin-county_lincoln-municipal-general-election_2c07f92742'
   );
   expect(stdout).toContain('Election  Lincoln Municipal General Election · ');
   expect(stdout).toContain('Files     ');
@@ -254,7 +254,7 @@ test('create copies the database into a directory within the target', async () =
   const backup = backups[0]!;
   expect(backup.isDirectory()).toBeTruthy();
   expect(backup.name).toEqual(
-    'franklin-county_lincoln-municipal-general-election_dc2aa66c40'
+    'franklin-county_lincoln-municipal-general-election_2c07f92742'
   );
 
   const backupWorkspace = join(backup.parentPath, backup.name, 'workspace');
@@ -429,7 +429,7 @@ test('restore copies a backup into the workspace', async () => {
   const backup = join(
     target,
     'vxadmin-backups',
-    'franklin-county_lincoln-municipal-general-election_dc2aa66c40'
+    'franklin-county_lincoln-municipal-general-election_2c07f92742'
   );
 
   const workspace = makeTemporaryDirectory();
@@ -532,7 +532,7 @@ test('restore cancelled before it starts destroys nothing in the workspace', asy
   const backup = join(
     target,
     'vxadmin-backups',
-    'franklin-county_lincoln-municipal-general-election_dc2aa66c40'
+    'franklin-county_lincoln-municipal-general-election_2c07f92742'
   );
 
   const workspace = makeTemporaryDirectory();
