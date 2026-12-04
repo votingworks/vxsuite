@@ -226,7 +226,17 @@ export function getPartyForBallotStyleId({
   election: Election;
 }): Party | undefined {
   const ballotStyle = getBallotStyle({ ballotStyleId, election });
-  return election.parties.find((p) => p.id === ballotStyle?.partyId);
+  return ballotStyle && getPartyForBallotStyle(election, ballotStyle);
+}
+
+/**
+ * Gets the party for a ballot style, if any.
+ */
+export function getPartyForBallotStyle(
+  election: Pick<Election, 'parties'>,
+  ballotStyle: Pick<BallotStyle, 'partyId'>
+): Party | undefined {
+  return election.parties.find((p) => p.id === ballotStyle.partyId);
 }
 
 /**

@@ -6,9 +6,11 @@ import {
   type Candidate,
   type CandidateContest,
   type CandidateOrderings,
+  type Election,
   type ElectionDefinition,
   getBallotStyle,
   getContests,
+  getPartyForBallotStyle,
   type PrecinctId,
   vote,
 } from '@votingworks/types';
@@ -775,5 +777,92 @@ describe('filterVotesForContests', () => {
     const votes = { [allContests[0]!.id]: ['option-1'] } as const;
     const filtered = filterVotesForContests(votes, []);
     expect(filtered).toEqual({});
+  });
+});
+
+describe('nonpartisan ballot labels', () => {
+  test('general election - no "nonpartisan" labels shown', () => {
+    const ballotStyle = electionGeneralDefinition.election.ballotStyles[0]!;
+
+    renderBmdPaperBallot({
+      electionDefinition: electionGeneralDefinition,
+      ballotStyleId: ballotStyle.id,
+      precinctId: ballotStyle.precincts[0]!,
+      votes: {},
+    });
+
+    expect(
+      screen.queryByText('nonpartisan', { exact: false })
+    ).not.toBeInTheDocument();
+  });
+
+  test('combined primary election - no "nonpartisan" labels shown', () => {
+    const fixtures = electionCombinedBallotPrimaryFixtures;
+    const electionDefinition = fixtures.readElectionDefinition();
+    const ballotStyle = electionDefinition.election.ballotStyles[0]!;
+
+    renderBmdPaperBallot({
+      electionDefinition,
+      ballotStyleId: ballotStyle.id,
+      precinctId: ballotStyle.precincts[0]!,
+      votes: {},
+    });
+
+    expect(
+      screen.queryByText('nonpartisan', { exact: false })
+    ).not.toBeInTheDocument();
+  });
+
+  test('closed primary election, partisan ballot - no "nonpartisan" labels shown', () => {
+    const electionDefinition = electionTwoPartyPrimaryDefinition;
+    const { election } = electionDefinition;
+    const ballotStyle = electionDefinition.election.ballotStyles[0]!;
+    const party = getPartyForBallotStyle(election, ballotStyle)!;
+
+    renderBmdPaperBallot({
+      electionDefinition,
+      ballotStyleId: ballotStyle.id,
+      precinctId: ballotStyle.precincts[0]!,
+      votes: {},
+    });
+
+    const header = within(screen.getByTestId('header'));
+    header.getByText(party.fullName);
+    header.getByText(party.name);
+    expect(
+      screen.queryByText('nonpartisan', { exact: false })
+    ).not.toBeInTheDocument();
+  });
+
+  test('closed primary election, nonpartisan ballot - "nonpartisan" labels shown', () => {
+    const electionDefinition = electionTwoPartyPrimaryDefinition;
+    const { ballotHash, election: baseElection } = electionDefinition;
+
+    const ballotStyle: BallotStyle = {
+      ...baseElection.ballotStyles[0]!,
+      partyId: undefined,
+    };
+
+    const election: Election = {
+      ...baseElection,
+      ballotStyles: [ballotStyle],
+      primaryType: 'closed',
+    };
+
+    renderBmdPaperBallot({
+      electionDefinition: { ballotHash, election },
+      ballotStyleId: ballotStyle.id,
+      precinctId: ballotStyle.precincts[0]!,
+      votes: {},
+    });
+
+    const header = within(screen.getByTestId('header'));
+    header.getByText('Nonpartisan Contests');
+    header.getByText('Nonpartisan');
+
+    for (const party of election.parties) {
+      expect(screen.queryByText(party.fullName)).not.toBeInTheDocument();
+      expect(screen.queryByText(party.name)).not.toBeInTheDocument();
+    }
   });
 });

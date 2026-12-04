@@ -11,7 +11,8 @@ import {
   formatBallotHash,
   getSortedCandidateVote,
   getContests,
-  getPartyForBallotStyleId,
+  getPartyForBallotStyle,
+  getPrimaryElectionType,
   isCombinedBallotPrimary,
   type OptionalCandidateOrderings,
   type OptionalYesNoVote,
@@ -733,7 +734,6 @@ export function BmdPaperBallot({
     election: { jurisdiction, seal },
     ballotHash,
   } = electionDefinition;
-  const ballotStyleId = ballotStyle.id;
   const primaryBallotLanguage = assertDefined(ballotStyle.languages[0]);
 
   // The ballot encoder canonicalizes order internally, but we still want to
@@ -752,7 +752,9 @@ export function BmdPaperBallot({
   const precinctOrSplitName = precinctOrSplit.split
     ? electionStrings.precinctSplitName(precinctOrSplit.split)
     : electionStrings.precinctName(precinctOrSplit.precinct);
-  const party = getPartyForBallotStyleId({ ballotStyleId, election });
+
+  const shouldShowPartyLabel = getPrimaryElectionType(election) === 'closed';
+  const party = getPartyForBallotStyle(election, ballotStyle);
 
   const ballotLayout =
     layout ??
@@ -785,13 +787,15 @@ export function BmdPaperBallot({
                   : appStrings.titleUnofficialTestBallot()}
               </DualLanguageText>
             </H4>
-            {party && (
+            {shouldShowPartyLabel && (
               <H5 style={{ margin: 0 }}>
                 <DualLanguageText
                   primaryLanguage={primaryBallotLanguage}
                   englishTextWrapper={AdjacentTextWithSeparator}
                 >
-                  {electionStrings.partyFullName(party)}
+                  {party
+                    ? electionStrings.partyFullName(party)
+                    : appStrings.titleNonPartisanPrimaryBallot()}
                 </DualLanguageText>
               </H5>
             )}
@@ -838,10 +842,12 @@ export function BmdPaperBallot({
                   <strong>
                     <InEnglish>
                       {precinctOrSplitName}
-                      {party && (
+                      {shouldShowPartyLabel && (
                         <React.Fragment>
                           {' - '}
-                          {electionStrings.partyName(party)}
+                          {party
+                            ? electionStrings.partyName(party)
+                            : appStrings.labelNonPartisan()}
                         </React.Fragment>
                       )}
                     </InEnglish>

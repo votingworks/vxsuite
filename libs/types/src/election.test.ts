@@ -11,6 +11,7 @@ import {
   getContestsFromIds,
   formatBallotHash,
   getPartyAbbreviationByPartyId,
+  getPartyForBallotStyle,
   getPartyForBallotStyleId,
   isCombinedBallotPrimary,
   getPartyIdsWithContests,
@@ -142,6 +143,17 @@ test('getPartyForBallotStyleId', () => {
       ballotStyleId: 'nope',
       election: primaryElection,
     })
+  ).toBeUndefined();
+});
+
+test('getPartyForBallotStyle', () => {
+  const party = primaryElection.parties[1]!;
+  expect(
+    getPartyForBallotStyle(primaryElection, { partyId: party.id })
+  ).toEqual(party);
+
+  expect(
+    getPartyForBallotStyle(primaryElection, { partyId: undefined })
   ).toBeUndefined();
 });
 
