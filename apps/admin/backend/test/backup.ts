@@ -97,6 +97,7 @@ export function addCvrWithBallotImage(
     scannerId: 'scanner-1',
     label: 'Batch 1',
     electionId,
+    pollingPlaceId: 'polling-place-1',
     startedAt: new Date().toISOString(),
   });
   store.addCastVoteRecordFileRecord({

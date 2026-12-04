@@ -125,6 +125,7 @@ test('scanner, batch selection', async () => {
       scannerId: 'scanner-1',
       label: 'Batch 1',
       electionId: 'id',
+      pollingPlaceId: 'polling-place-1',
       startedAt: '2024-11-05T08:00:00.000Z',
     },
     {
@@ -132,6 +133,7 @@ test('scanner, batch selection', async () => {
       scannerId: 'scanner-1',
       label: 'Batch 2',
       electionId: 'id',
+      pollingPlaceId: 'polling-place-1',
       startedAt: '2024-11-05T09:03:00.000Z',
     },
     {
@@ -139,6 +141,7 @@ test('scanner, batch selection', async () => {
       scannerId: 'scanner-2',
       label: 'Batch 3',
       electionId: 'id',
+      pollingPlaceId: 'polling-place-1',
       startedAt: '2024-11-05T10:05:00.000Z',
     },
   ]);

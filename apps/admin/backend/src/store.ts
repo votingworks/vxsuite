@@ -155,10 +155,9 @@ const debug = rootDebug.extend('store');
 
 type StoreCastVoteRecordAttributes = Omit<
   Tabulation.CastVoteRecordAttributes,
-  'partyId' | 'pollingPlaceId'
+  'partyId'
 > & {
   readonly partyId: string | null;
-  readonly pollingPlaceId: string | null;
 };
 
 interface DeleteCvrFileResult {
@@ -2040,7 +2039,7 @@ export class Store implements BaseStore {
       scannerBatch.electionId,
       scannerBatch.scannerMachineType ?? null,
       scannerBatch.ballotCastingMode ?? null,
-      scannerBatch.pollingPlaceId ?? null,
+      scannerBatch.pollingPlaceId,
       scannerBatch.startedAt
     );
   }
@@ -2058,7 +2057,6 @@ export class Store implements BaseStore {
         where
           election_id = ? and
           scanner_machine_type = 'central' and
-          polling_place_id is not null and
           exists (
             select 1 from cvrs
             where cvrs.election_id = scanner_batches.election_id
@@ -2094,7 +2092,6 @@ export class Store implements BaseStore {
       ...row,
       scannerMachineType: row.scannerMachineType ?? undefined,
       ballotCastingMode: row.ballotCastingMode ?? undefined,
-      pollingPlaceId: row.pollingPlaceId ?? undefined,
     }));
   }
 
@@ -2513,8 +2510,7 @@ export class Store implements BaseStore {
         votingMethod: row.votingMethod,
         batchId: row.batchId,
         scannerId: row.scannerId,
-        // @coverage-exclude: imported scanner batches always have a polling place
-        pollingPlaceId: row.pollingPlaceId ?? undefined,
+        pollingPlaceId: row.pollingPlaceId,
         precinctId: row.precinctId,
         reportingStatus: row.reportingStatus,
         card: this.convertSheetNumberToCard(row.cardType, row.sheetNumber),
@@ -2652,9 +2648,8 @@ export class Store implements BaseStore {
         partyId: groupBy.groupByParty ? (row.partyId ?? undefined) : undefined,
         batchId: groupBy.groupByBatch ? row.batchId : undefined,
         batchDate: groupBy.groupByBatchDate ? row.batchDate : undefined,
-        // @coverage-exclude: imported scanner batches always have a polling place
         pollingPlaceId: groupBy.groupByPollingPlace
-          ? (row.pollingPlaceId ?? undefined)
+          ? row.pollingPlaceId
           : undefined,
         scannerId: groupBy.groupByScanner ? row.scannerId : undefined,
         precinctId: groupBy.groupByPrecinct ? row.precinctId : undefined,
@@ -3571,9 +3566,8 @@ export class Store implements BaseStore {
           : undefined,
         batchId: groupBy.groupByBatch ? row.batchId : undefined,
         scannerId: groupBy.groupByScanner ? row.scannerId : undefined,
-        // @coverage-exclude: imported scanner batches always have a polling place
         pollingPlaceId: groupBy.groupByPollingPlace
-          ? (row.pollingPlaceId ?? undefined)
+          ? row.pollingPlaceId
           : undefined,
         precinctId: groupBy.groupByPrecinct ? row.precinctId : undefined,
         votingMethod: groupBy.groupByVotingMethod
