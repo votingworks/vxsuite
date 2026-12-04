@@ -493,7 +493,10 @@ commands:
             # intermittently corrupting the header tree (builds then fail
             # with errors inside the v8 headers). Extract the headers once
             # up front so the concurrent builds only ever read them.
-            node "$(npm root -g)/pnpm/dist/node_modules/node-gyp/bin/node-gyp.js" install
+            for attempt in 1 2 3; do
+              timeout 120 node "$(npm root -g)/pnpm/dist/node_modules/node-gyp/bin/node-gyp.js" install && break
+              [ "$attempt" -lt 3 ] || exit 1
+            done
       - when:
           condition: << parameters.is_node_package >>
           steps:
