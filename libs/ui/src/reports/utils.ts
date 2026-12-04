@@ -1,10 +1,14 @@
 import { find } from '@votingworks/basics';
 import {
   type Election,
+  type ElectionDefinition,
   getPartyForBallotStyleId,
   Tabulation,
 } from '@votingworks/types';
-import { getGroupedBallotStyles } from '@votingworks/utils';
+import {
+  CachedElectionLookups,
+  getGroupedBallotStyles,
+} from '@votingworks/utils';
 
 export type LabeledScannerBatch = Tabulation.ScannerBatch & { label: string };
 
@@ -23,6 +27,18 @@ export function getScannerLabel(scannerId: string): string {
   return scannerId === Tabulation.MANUAL_SCANNER_ID
     ? 'Manual Tallies'
     : scannerId;
+}
+
+export function getPollingPlaceLabel(
+  electionDefinition: ElectionDefinition,
+  pollingPlaceId: string
+): string {
+  return pollingPlaceId === Tabulation.MANUAL_POLLING_PLACE_ID
+    ? 'Manual Tallies'
+    : CachedElectionLookups.getPollingPlaceById(
+        electionDefinition,
+        pollingPlaceId
+      ).name;
 }
 
 export function getBallotStyleLabel(

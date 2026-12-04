@@ -187,6 +187,15 @@ test('generateTitleForReport', () => {
     })
   ).toEqual(ok('Tally Report • Center Springfield'));
 
+  expect(
+    generateTitleForReport({
+      filter: { pollingPlaceIds: [Tabulation.MANUAL_POLLING_PLACE_ID] },
+      electionDefinition: readElectionGeneralDefinition(),
+      scannerBatches: MOCK_SCANNER_BATCHES,
+      reportType: 'Tally',
+    })
+  ).toEqual(ok('Tally Report • Manual Tallies'));
+
   const ballotCountFilters: Array<
     [filter: Admin.FrontendReportingFilter, title: string]
   > = [

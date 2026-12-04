@@ -8,6 +8,7 @@ import { Font } from '../typography.tsx';
 import {
   getBallotStyleLabel,
   getBatchLabel,
+  getPollingPlaceLabel,
   getScannerLabel,
   type LabeledScannerBatch,
 } from './utils.ts';
@@ -137,12 +138,8 @@ export function CustomFilterSummary({
             {pluralize('Polling Place', filter.pollingPlaceIds.length)}:
           </Font>{' '}
           {filter.pollingPlaceIds
-            .map(
-              (pollingPlaceId) =>
-                CachedElectionLookups.getPollingPlaceById(
-                  electionDefinition,
-                  pollingPlaceId
-                ).name
+            .map((pollingPlaceId) =>
+              getPollingPlaceLabel(electionDefinition, pollingPlaceId)
             )
             .join(', ')}
         </FilterDisplayRow>
