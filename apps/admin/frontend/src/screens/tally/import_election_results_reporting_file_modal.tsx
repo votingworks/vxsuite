@@ -50,6 +50,8 @@ export function ImportElectionsResultReportingFileModal({
   const { usbDriveStatus, electionDefinition, auth } = useContext(AppContext);
   const importElectionResultReportingFileMutation =
     importElectionResultsReportingFile.useMutation();
+  const usbDriveMountpoint =
+    usbDriveStatus.status === 'mounted' ? usbDriveStatus.mountpoint : undefined;
 
   assert(electionDefinition);
   assert(isElectionManagerAuth(auth) || isSystemAdministratorAuth(auth));
@@ -67,6 +69,7 @@ export function ImportElectionsResultReportingFileModal({
   async function onSelectFile(): Promise<void> {
     const dialogResult = await assertDefined(window.kiosk).showOpenDialog({
       properties: ['openFile'],
+      defaultPath: usbDriveMountpoint,
       filters: [
         {
           name: '',

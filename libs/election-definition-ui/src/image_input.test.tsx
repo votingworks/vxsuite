@@ -1,6 +1,8 @@
 import { describe, expect, test, vi, afterEach } from 'vitest';
 import { userEvent } from '@testing-library/user-event';
 import { Buffer } from 'node:buffer';
+import { err, ok } from '@votingworks/basics';
+import type { ImageFileReadError } from '@votingworks/utils';
 import {
   fireEvent,
   render,
@@ -9,7 +11,11 @@ import {
 } from '../test/react_testing_library.ts';
 import { createMockApiClient } from '../test/api_helpers.tsx';
 import { createElectionDefinitionApi } from './api.ts';
-import { ElectionDefinitionContextProvider } from './election_definition_context.tsx';
+import {
+  ElectionDefinitionContextProvider,
+  type ElectionDefinitionContextProviderProps,
+  type PickImageFile,
+} from './election_definition_context.tsx';
 import { ImageInput } from './image_input.tsx';
 import {
   normalizeImageToSvg,
@@ -438,4 +444,137 @@ test('regression test #5967: does not crash when canceling an upload', () => {
   // This is not a feature of `userEvent`: https://github.com/votingworks/vxsuite/pull/5976
   const input = screen.getByLabelText('Upload');
   fireEvent.change(input, { target: { files: null } });
+});
+
+const api = createElectionDefinitionApi(() => createMockApiClient());
+
+function imageInputInContext(
+  context: Pick<
+    ElectionDefinitionContextProviderProps,
+    'imageFileInputUnavailableMessage' | 'pickImageFile'
+  >,
+  { onChange = vi.fn(), disabled = false } = {}
+): JSX.Element {
+  return (
+    <ElectionDefinitionContextProvider api={api} {...context}>
+      <ImageInput
+        value={undefined}
+        onChange={onChange}
+        buttonLabel="Upload"
+        removeButtonLabel="Remove"
+        disabled={disabled}
+        normalizeParams={{ maxWidthPx: 300 }}
+      />
+    </ElectionDefinitionContextProvider>
+  );
+}
+
+describe('ImageInput while image file input is unavailable', () => {
+  test('is disabled with an explanation', () => {
+    const unavailable = {
+      imageFileInputUnavailableMessage: 'Insert a USB drive.',
+    } as const;
+    const { rerender } = render(imageInputInContext(unavailable));
+    screen.getByText('Insert a USB drive.');
+    const input = screen.getByLabelText('Upload');
+    expect(input).toHaveAttribute('aria-disabled', 'true');
+    expect(input).toHaveAccessibleDescription('Insert a USB drive.');
+    expect(fireEvent.click(input)).toEqual(false);
+
+    rerender(imageInputInContext(unavailable, { disabled: true }));
+    expect(screen.queryByText('Insert a USB drive.')).not.toBeInTheDocument();
+    expect(screen.getByLabelText('Upload')).toBeDisabled();
+
+    rerender(imageInputInContext({}));
+    expect(screen.queryByText('Insert a USB drive.')).not.toBeInTheDocument();
+    expect(input).toBeEnabled();
+    expect(input).not.toHaveAttribute('aria-disabled');
+    expect(input).not.toHaveAccessibleDescription();
+    expect(fireEvent.click(input)).toEqual(true);
+  });
+
+  test('still blocks form submission without a required image', async () => {
+    const onSubmit = vi.fn((e) => e.preventDefault());
+    render(
+      <ElectionDefinitionContextProvider
+        api={api}
+        imageFileInputUnavailableMessage="Insert a USB drive."
+      >
+        <form onSubmit={onSubmit}>
+          <ImageInput
+            onChange={vi.fn()}
+            buttonLabel="Upload"
+            removeButtonLabel="Remove"
+            required
+            normalizeParams={{ maxWidthPx: 300 }}
+          />
+          <button type="submit">Submit</button>
+        </form>
+      </ElectionDefinitionContextProvider>
+    );
+    await userEvent.click(screen.getByRole('button', { name: 'Submit' }));
+    expect(onSubmit).not.toHaveBeenCalled();
+  });
+});
+
+describe('ImageInput with an app-supplied image picker', () => {
+  function renderWithImagePicker(
+    pickImageFile: PickImageFile,
+    onChange = vi.fn()
+  ): HTMLInputElement {
+    render(imageInputInContext({ pickImageFile }, { onChange }));
+    return screen.getByLabelText<HTMLInputElement>('Upload');
+  }
+
+  test('does not pick while image file input is unavailable', () => {
+    const pickImageFile = vi.fn<PickImageFile>();
+    render(
+      imageInputInContext({
+        imageFileInputUnavailableMessage: 'Insert a USB drive.',
+        pickImageFile,
+      })
+    );
+    expect(fireEvent.click(screen.getByLabelText('Upload'))).toEqual(false);
+    expect(pickImageFile).not.toHaveBeenCalled();
+  });
+
+  test('uses the picked file instead of opening the native file dialog', async () => {
+    const onChange = vi.fn();
+    const pickImageFile = vi.fn<PickImageFile>().mockResolvedValue(
+      ok(
+        new File(['<svg><script>alert("unsafe")</script></svg>'], 'seal.svg', {
+          type: 'image/svg+xml',
+        })
+      )
+    );
+    const input = renderWithImagePicker(pickImageFile, onChange);
+
+    expect(fireEvent.click(input)).toEqual(false);
+    await waitFor(() => expect(onChange).toHaveBeenCalledWith('<svg></svg>'));
+    expect(pickImageFile).toHaveBeenCalledTimes(1);
+  });
+
+  test('does nothing when the picker is canceled', async () => {
+    const onChange = vi.fn();
+    const pickImageFile = vi.fn<PickImageFile>().mockResolvedValue(undefined);
+    const input = renderWithImagePicker(pickImageFile, onChange);
+
+    fireEvent.click(input);
+    await waitFor(() => expect(pickImageFile).toHaveBeenCalledTimes(1));
+    expect(onChange).not.toHaveBeenCalled();
+    expect(input.validationMessage).toEqual('');
+  });
+
+  test.each<[ImageFileReadError, string]>([
+    [{ type: 'file-not-on-usb-drive' }, 'The file must be on the USB drive.'],
+    [{ type: 'file-too-large' }, 'Image file size must be less than 5 MB'],
+    [{ type: 'file-unreadable' }, 'The image file could not be read.'],
+  ])('shows an error when the picker fails with %o', async (error, message) => {
+    const input = renderWithImagePicker(
+      vi.fn<PickImageFile>().mockResolvedValue(err(error))
+    );
+
+    fireEvent.click(input);
+    await waitFor(() => expect(input.validationMessage).toEqual(message));
+  });
 });

@@ -453,20 +453,22 @@ test('configuring with a CDF election', async () => {
 });
 
 test('configuring with an election not from removable media in prod errs', async () => {
-  const { apiClient, auth } = buildTestEnvironment();
+  const { apiClient, auth, logger } = buildTestEnvironment();
   vi.stubEnv('NODE_ENV', 'production');
 
   mockSystemAdministratorAuth(auth);
 
-  await suppressingConsoleOutput(
-    async () =>
-      await expect(() =>
-        apiClient.configure({
-          electionFilePath: '/media/../tmp/nope',
-        })
-      ).rejects.toThrow(
-        'Can only import election packages from removable media in production'
-      )
+  expect(
+    await apiClient.configure({ electionFilePath: '/media/../tmp/nope' })
+  ).toEqual(err({ type: 'file-not-on-usb-drive' }));
+  expect(logger.log).toHaveBeenLastCalledWith(
+    LogEventId.ElectionConfigured,
+    'system_administrator',
+    {
+      message: 'Error configuring machine.',
+      disposition: 'failure',
+      errorDetails: JSON.stringify({ type: 'file-not-on-usb-drive' }),
+    }
   );
 });
 

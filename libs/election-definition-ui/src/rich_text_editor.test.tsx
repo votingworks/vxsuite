@@ -6,6 +6,9 @@ import {
   RichTextEditor,
   sanitizeTrailingNbspOnPaste,
 } from './rich_text_editor.tsx';
+import { ElectionDefinitionContextProvider } from './election_definition_context.tsx';
+import { createElectionDefinitionApi } from './api.ts';
+import { createMockApiClient } from '../test/api_helpers.tsx';
 
 // We mostly test that the buttons in the toolbar work as expected and that
 // `onChange` works. We rely on tiptap working correctly for the actual text
@@ -192,6 +195,24 @@ test('image', async () => {
       'base64'
     )}"><p>Content</p>`
   );
+});
+
+test('image is disabled with an explanation while image file input is unavailable', async () => {
+  render(
+    <ElectionDefinitionContextProvider
+      api={createElectionDefinitionApi(() => createMockApiClient())}
+      imageFileInputUnavailableMessage="Insert a USB drive."
+    >
+      <RichTextEditor initialHtmlContent="Content" onChange={vi.fn()} />
+    </ElectionDefinitionContextProvider>
+  );
+  await screen.findByText('Content');
+
+  screen.getByText('Insert a USB drive.');
+  const input = screen.getByLabelText('Insert Image');
+  expect(input).toHaveAttribute('aria-disabled', 'true');
+  expect(input).toHaveAccessibleDescription('Insert a USB drive.');
+  expect(fireEvent.click(input)).toEqual(false);
 });
 
 test('image too big error', async () => {

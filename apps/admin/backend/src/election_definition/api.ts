@@ -1,15 +1,18 @@
+import type { Buffer } from 'node:buffer';
 import { createReadStream, existsSync } from 'node:fs';
-import { join, matchesGlob, normalize } from 'node:path';
+import { join } from 'node:path';
 import type { DippedSmartCardAuthApi } from '@votingworks/auth';
-import { type ExportDataResult, getNodeEnv } from '@votingworks/backend';
+import type { ExportDataResult } from '@votingworks/backend';
 import {
   assert,
   assertDefined,
   DateWithoutTime,
+  err,
   ok,
   type Result,
   throwIllegalValue,
 } from '@votingworks/basics';
+import { readFile } from '@votingworks/fs';
 import {
   type BallotLayoutSettings,
   type BallotLayoutSettingsUpdate,
@@ -67,19 +70,18 @@ import {
   unsafeParse,
 } from '@votingworks/types';
 import { type Printer, PrintSides } from '@votingworks/printing';
-import {
-  getRealUsbDriveGlobPattern,
-  type UsbDrive,
-} from '@votingworks/usb-drive';
+import type { UsbDrive } from '@votingworks/usb-drive';
 import {
   generateId,
-  isIntegrationTest,
+  type ImageFileReadError,
   isSystemAdministratorAuth,
+  MAX_IMAGE_FILE_BYTES,
 } from '@votingworks/utils';
 import { z } from 'zod/v4';
 import { constructAuthMachineState } from '../util/auth.ts';
 import { buildExporter } from '../util/exporter.ts';
 import { sanitizeFilenameForUsbDrive } from '../util/filenames.ts';
+import { isImportableFilePath } from '../util/usb_drive_files.ts';
 import type { Workspace } from '../util/workspace.ts';
 import {
   buildElectionPackage,
@@ -316,12 +318,14 @@ function createElectionDefinitionApiMethods({
     async createInProgressElectionFromFile(input: {
       filePath: string;
     }): Promise<Result<ElectionId, ElectionImportError>> {
-      assert(
-        getNodeEnv() === 'production' && !isIntegrationTest()
-          ? matchesGlob(normalize(input.filePath), getRealUsbDriveGlobPattern())
-          : true,
-        'Can only create an election from a file on removable media in production'
-      );
+      if (!isImportableFilePath(input.filePath)) {
+        const error = { type: 'file-not-on-usb-drive' } as const;
+        await logger.logAsCurrentRole(LogEventId.ElectionDefinitionCreated, {
+          message: `Error creating an election definition from ${input.filePath}: ${describeElectionImportError(error)}`,
+          disposition: 'failure',
+        });
+        return err(error);
+      }
       assert(
         store.getCurrentElectionId() === undefined,
         'Cannot create an election definition while an election is configured.'
@@ -391,6 +395,35 @@ function createElectionDefinitionApiMethods({
         disposition: 'success',
       });
       return ok();
+    },
+
+    async readImageFile(input: {
+      filePath: string;
+    }): Promise<Result<Buffer, ImageFileReadError>> {
+      if (!isImportableFilePath(input.filePath)) {
+        await logger.logAsCurrentRole(LogEventId.FileReadError, {
+          message: `Error reading image file ${input.filePath}: not on the USB drive`,
+          disposition: 'failure',
+        });
+        return err({ type: 'file-not-on-usb-drive' });
+      }
+      const result = await readFile(input.filePath, {
+        maxSize: MAX_IMAGE_FILE_BYTES,
+      });
+      if (result.isOk()) {
+        return ok(result.ok());
+      }
+      const error = result.err();
+      await logger.logAsCurrentRole(LogEventId.FileReadError, {
+        message: `Error reading image file ${input.filePath}: ${error.type}`,
+        disposition: 'failure',
+      });
+      return err({
+        type:
+          error.type === 'FileExceedsMaxSize'
+            ? 'file-too-large'
+            : 'file-unreadable',
+      });
     },
 
     getStateFeatures(input: ElectionInput): StateFeaturesConfig {
