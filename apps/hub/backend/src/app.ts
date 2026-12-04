@@ -15,7 +15,6 @@ import {
   PrecinctRegisteredVoterCountByPartyEntrySchema,
   type PrecinctRegisteredVoterCountByPartyEntry,
   isSplitCounts,
-  ElectionRegisteredVoterCountsByPartySchema,
   type ElectionRegisteredVoterCountsByParty,
   type District,
   type Party,
@@ -145,6 +144,7 @@ import {
   type ConvertMsResultsError,
 } from './convert_ms_results.ts';
 import { defaultSystemSettings } from './system_settings.ts';
+import { validateRegisteredVoterCountBreakdowns } from './registered_voter_counts.ts';
 import { logActivity } from './activity_logs.ts';
 
 const debug = rootDebug.extend('app');
@@ -723,6 +723,7 @@ export function buildApi(ctx: AppContext) {
           !hasPartialRegisteredVoterCounts(precincts, registeredVoterCounts),
           'Registered voter counts must be provided for all precincts and splits or none'
         );
+        validateRegisteredVoterCountBreakdowns(election, registeredVoterCounts);
       }
 
       // When polling places are user-defined and this state does not allow
@@ -860,14 +861,9 @@ export function buildApi(ctx: AppContext) {
       shouldExportTestBallots?: boolean;
       numAuditIdBallots?: number;
     }): Promise<void> {
-      const registeredVoterCounts = await store.getRegisteredVoterCounts(
-        input.electionId
-      );
-      assert(
-        ElectionRegisteredVoterCountsByPartySchema.safeParse(
-          registeredVoterCounts
-        ).success,
-        'Party and nonpartisan registered voter counts must sum to the total'
+      validateRegisteredVoterCountBreakdowns(
+        (await store.getElection(input.electionId)).election,
+        await store.getRegisteredVoterCounts(input.electionId)
       );
       return store.createElectionPackageBackgroundTask(input);
     },
