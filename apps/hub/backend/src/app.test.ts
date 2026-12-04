@@ -1727,6 +1727,52 @@ test('registered voter counts are read from a consistent snapshot', async () => 
   querySpy.mockRestore();
 });
 
+test('registered voter counts may not include a party from another election', async () => {
+  const { apiClient, auth0 } = await setupApp({
+    organizations,
+    jurisdictions,
+    users,
+  });
+  auth0.setLoggedInUser(nonVxUser);
+  const electionId = (
+    await apiClient.createElection({
+      jurisdictionId: nonVxJurisdiction.id,
+      id: unsafeParse(ElectionIdSchema, 'election-rvc-party'),
+    })
+  ).unsafeUnwrap();
+  const otherElectionId = (
+    await apiClient.createElection({
+      jurisdictionId: nonVxJurisdiction.id,
+      id: unsafeParse(ElectionIdSchema, 'election-rvc-other-party'),
+    })
+  ).unsafeUnwrap();
+  const otherParty: Party = {
+    id: 'party-other-election',
+    name: 'Other',
+    fullName: 'Other Party',
+    abbrev: 'O',
+  };
+  (
+    await apiClient.updateParties({
+      electionId: otherElectionId,
+      newParties: [otherParty],
+    })
+  ).unsafeUnwrap();
+
+  expect(
+    await apiClient.createPrecinct({
+      electionId,
+      newPrecinct: {
+        id: 'precinct-other-party',
+        name: 'Precinct Other Party',
+        districtIds: [],
+      },
+      registeredVoterCounts: { total: 10, byParty: { [otherParty.id]: 10 } },
+    })
+  ).toEqual(err('invalid-registered-voter-count-party'));
+  expect(await apiClient.listPrecincts({ electionId })).toEqual([]);
+});
+
 test('updateParties', async () => {
   const { apiClient: api, auth0 } = await setupApp({
     organizations,
