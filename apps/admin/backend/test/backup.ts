@@ -158,17 +158,13 @@ export function addCvrWithBallotImage(
 }
 
 /**
- * Records a finalized election definition on `workspace` whose election
- * package built official and test ballot files, and writes those files.
+ * Records an election definition in progress on `workspace`.
  */
-export function addElectionDefinitionBallotFiles(workspace: Workspace): {
-  electionId: ElectionId;
-  officialBallotsPath: string;
-  testBallotsPath: string;
-} {
-  const { store } = workspace;
+export function addInProgressElectionDefinition(
+  workspace: Workspace
+): ElectionId {
   const electionId = 'design-election';
-  store.electionDefinition.createInProgressElection(
+  workspace.store.electionDefinition.createInProgressElection(
     {
       electionId,
       type: 'general',
@@ -182,6 +178,20 @@ export function addElectionDefinitionBallotFiles(workspace: Workspace): {
     DEFAULT_SYSTEM_SETTINGS,
     'VxDefaultBallot'
   );
+  return electionId;
+}
+
+/**
+ * Records a finalized election definition on `workspace` whose election
+ * package built official and test ballot files, and writes those files.
+ */
+export function addElectionDefinitionBallotFiles(workspace: Workspace): {
+  electionId: ElectionId;
+  officialBallotsPath: string;
+  testBallotsPath: string;
+} {
+  const { store } = workspace;
+  const electionId = addInProgressElectionDefinition(workspace);
   store.electionDefinition.finalizeElection(electionId);
   const officialBallotsRelativePath = join(electionId, 'official-ballots.zip');
   const testBallotsRelativePath = join(electionId, 'test-ballots.zip');

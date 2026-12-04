@@ -12,16 +12,18 @@ import {
 } from '../../util/workspace.ts';
 import type { BackupManifest } from '../backup_manifest.ts';
 import { checkWorkspaceIsHostMode } from '../host_mode.ts';
+import { isElectionDefinitionEnabled } from '../../election_definition/state.ts';
 import type { RestoreError } from './types.ts';
 
 const DEFAULT_MIN_AVAILABLE_STORAGE_BYTES = 50_000_000; // 50 MB
 
 /**
  * Checks that the workspace is one a restore may take over: a host machine's,
- * and either unconfigured or left behind by an interrupted restore (per its
- * restore state), in which case the restore is what recovers it. A workspace with no
- * database yet is unconfigured; one with a database is asked, and left as it
- * was.
+ * and either unconfigured with no election definition in progress (when
+ * election definition is enabled) or left
+ * behind by an interrupted restore (per its restore state), in which case the
+ * restore is what recovers it. A workspace with no database yet is
+ * unconfigured; one with a database is asked, and left as it was.
  */
 export async function checkWorkspaceIsRestorable(
   workspacePath: string,
@@ -47,6 +49,16 @@ export async function checkWorkspaceIsRestorable(
     return err({
       type: 'workspace-already-configured',
       message: `Expected workspace to be unconfigured, but it has election with ID ${currentElectionId}`,
+    });
+  }
+
+  const electionDefinitionInfo = isElectionDefinitionEnabled()
+    ? store?.electionDefinition.getElectionInfo()
+    : undefined;
+  if (electionDefinitionInfo) {
+    return err({
+      type: 'workspace-already-configured',
+      message: `Expected no election definition in progress, but found ${electionDefinitionInfo.electionId}`,
     });
   }
 
