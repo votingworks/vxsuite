@@ -240,12 +240,14 @@ export interface TestEnvironment {
 
 export function buildTestEnvironment({
   fileStore = false,
+  workspaceRoot = makeTemporaryDirectory(),
 }: {
   /** Backs the store with a database file, e.g. for backups that copy it. */
   fileStore?: boolean;
+  /** Uses an existing workspace, e.g. one a backup was restored into. */
+  workspaceRoot?: string;
 } = {}): TestEnvironment {
   const auth = buildMockDippedSmartCardAuth(vi.fn);
-  const workspaceRoot = makeTemporaryDirectory();
   const workspace = createWorkspace(
     workspaceRoot,
     mockBaseLogger({ fn: vi.fn }),
