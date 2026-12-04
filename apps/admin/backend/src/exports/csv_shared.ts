@@ -21,6 +21,7 @@ export const CSV_METADATA_ATTRIBUTES = [
   'ballotStyle',
   'votingMethod',
   'reportingStatus',
+  'pollingPlace',
   'scanner',
   'batch',
 ] as const;
@@ -40,6 +41,7 @@ export const CSV_METADATA_ATTRIBUTE_MULTI_LABEL: Record<
   ballotStyle: 'Ballot Styles',
   votingMethod: 'Voting Methods',
   reportingStatus: 'Reporting Statuses',
+  pollingPlace: 'Polling Places',
   scanner: 'Scanners',
   batch: 'Batches',
 };
@@ -114,6 +116,11 @@ export function determineCsvMetadataStructure({
         : 'single'
       : 'all',
     reportingStatus: filter.reportingStatus ? 'single' : 'all',
+    pollingPlace: filter.pollingPlaceIds
+      ? filter.pollingPlaceIds.length !== 1
+        ? 'multi'
+        : 'single'
+      : 'all',
   };
 
   // If we're grouping by an attribute, it's always going to be a single.
@@ -132,6 +139,9 @@ export function determineCsvMetadataStructure({
     reportingStatus: groupBy.groupByReportingStatus
       ? 'single'
       : filterStructure.reportingStatus,
+    pollingPlace: groupBy.groupByPollingPlace
+      ? 'single'
+      : filterStructure.pollingPlace,
   };
 }
 
@@ -176,6 +186,11 @@ export function generateCsvMetadataHeaders({
 
   if (metadataStructure.reportingStatus === 'single') {
     headers.push('Reporting Status');
+  }
+
+  if (metadataStructure.pollingPlace === 'single') {
+    headers.push('Polling Place');
+    headers.push('Polling Place ID');
   }
 
   if (
@@ -282,6 +297,19 @@ export function getCsvMetadataRowValues({
     );
   }
 
+  if (metadataStructure.pollingPlace === 'single') {
+    const pollingPlaceId = assertOnlyElement(filter.pollingPlaceIds);
+    values.push(
+      pollingPlaceId === Tabulation.MANUAL_POLLING_PLACE_ID
+        ? 'Manual Tallies'
+        : CachedElectionLookups.getPollingPlaceById(
+            electionDefinition,
+            pollingPlaceId
+          ).name
+    );
+    values.push(pollingPlaceId);
+  }
+
   if (
     metadataStructure.scanner === 'single' ||
     metadataStructure.batch === 'single'
@@ -347,6 +375,18 @@ export function getCsvMetadataRowValues({
     values.push(
       assertDefined(filter.votingMethods)
         .map((method) => Tabulation.VOTING_METHOD_LABELS[method])
+        .join(CSV_MULTI_VALUE_SEPARATOR)
+    );
+  }
+
+  if (metadataStructure.pollingPlace === 'multi') {
+    values.push(
+      assertDefined(filter.pollingPlaceIds)
+        .map(
+          (id) =>
+            CachedElectionLookups.getPollingPlaceById(electionDefinition, id)
+              .name
+        )
         .join(CSV_MULTI_VALUE_SEPARATOR)
     );
   }

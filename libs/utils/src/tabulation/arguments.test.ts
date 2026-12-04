@@ -49,6 +49,11 @@ test('combineGroupSpecifierAndFilter', () => {
       { scannerIds: ['scanner-1'], batchIds: ['batch-1', 'batch-2'] },
     ],
     [
+      { pollingPlaceId: 'polling-place-1' },
+      { pollingPlaceIds: ['polling-place-1', 'polling-place-2'] },
+      { pollingPlaceIds: ['polling-place-1'] },
+    ],
+    [
       { partyId: 'party-1' },
       { scannerIds: ['scanner-1', 'scanner-2'] },
       { partyIds: ['party-1'], scannerIds: ['scanner-1', 'scanner-2'] },
@@ -96,6 +101,9 @@ test('groupBySupportsZeroSplits', () => {
   expect(groupBySupportsZeroSplits({ groupByBatch: true })).toEqual(false);
   expect(groupBySupportsZeroSplits({ groupByScanner: true })).toEqual(false);
   expect(groupBySupportsZeroSplits({ groupByBatchDate: true })).toEqual(false);
+  expect(groupBySupportsZeroSplits({ groupByPollingPlace: true })).toEqual(
+    false
+  );
   expect(
     groupBySupportsZeroSplits({ groupByBatch: true, groupByBallotStyle: true })
   ).toEqual(false);
@@ -110,6 +118,7 @@ test('isGroupByEmpty', () => {
   expect(isGroupByEmpty({ groupByScanner: true })).toEqual(false);
   expect(isGroupByEmpty({ groupByVotingMethod: true })).toEqual(false);
   expect(isGroupByEmpty({ groupByBatchDate: true })).toEqual(false);
+  expect(isGroupByEmpty({ groupByPollingPlace: true })).toEqual(false);
 });
 
 test('isFilterEmpty', () => {
@@ -117,6 +126,7 @@ test('isFilterEmpty', () => {
   expect(isFilterEmpty({ precinctIds: ['id'] })).toEqual(false);
   expect(isFilterEmpty({ batchIds: ['id'] })).toEqual(false);
   expect(isFilterEmpty({ scannerIds: ['id'] })).toEqual(false);
+  expect(isFilterEmpty({ pollingPlaceIds: ['id'] })).toEqual(false);
   expect(isFilterEmpty({ partyIds: ['id'] })).toEqual(false);
   expect(isFilterEmpty({ votingMethods: ['absentee'] })).toEqual(false);
   expect(isFilterEmpty({ reportingStatus: 'counted' })).toEqual(false);

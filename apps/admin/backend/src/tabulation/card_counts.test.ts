@@ -103,6 +103,7 @@ test('tabulateScannedCardCounts - grouping', async () => {
       batchId: 'batch-3-1',
       scannerId: 'scanner-3',
       precinctId: 'precinct-2',
+      pollingPlaceId: 'polling-place-2',
       votingMethod: 'precinct',
       votes: { fishing: ['ban-fishing'] },
       card: { type: 'bmd' },
@@ -155,6 +156,13 @@ test('tabulateScannedCardCounts - grouping', async () => {
         ['{"scannerId":"scanner-1"}', 28],
         ['{"scannerId":"scanner-2"}', 21],
         ['{"scannerId":"scanner-3"}', 34],
+      ],
+    },
+    {
+      groupBy: { groupByPollingPlace: true },
+      expected: [
+        ['{"pollingPlaceId":"polling-place-1"}', 49],
+        ['{"pollingPlaceId":"polling-place-2"}', 34],
       ],
     },
     {
@@ -212,6 +220,7 @@ test('tabulateScannedCardCounts - groupByBatchDate', async () => {
     batchId: 'batch-day1-a',
     scannerId: 'scanner-1',
     label: 'Batch batch-day1-a',
+    pollingPlaceId: 'polling-place-1',
     // Tests use Alaska TZ (UTC-9); UTC 18:00 unambiguously avoids date rollover
     startedAt: '2024-11-05T18:00:00.000Z',
   });
@@ -220,6 +229,7 @@ test('tabulateScannedCardCounts - groupByBatchDate', async () => {
     batchId: 'batch-day1-b',
     scannerId: 'scanner-1',
     label: 'Batch batch-day1-b',
+    pollingPlaceId: 'polling-place-1',
     startedAt: '2024-11-05T18:00:00.000Z',
   });
   store.addScannerBatch({
@@ -227,6 +237,7 @@ test('tabulateScannedCardCounts - groupByBatchDate', async () => {
     batchId: 'batch-day2',
     scannerId: 'scanner-2',
     label: 'Batch batch-day2',
+    pollingPlaceId: 'polling-place-1',
     startedAt: '2024-11-06T18:00:00.000Z',
   });
 
@@ -325,6 +336,7 @@ test('tabulateFullCardCounts - groupByBatchDate with manual results', async () =
     batchId: 'batch-1',
     scannerId: 'scanner-1',
     label: 'Batch batch-1',
+    pollingPlaceId: 'polling-place-1',
     // Tests use Alaska TZ (UTC-9); UTC 18:00 unambiguously avoids date rollover
     startedAt: '2024-11-05T18:00:00.000Z',
   });

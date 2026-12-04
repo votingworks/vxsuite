@@ -182,6 +182,7 @@ test('tabulateCastVoteRecords', async () => {
       batchId: 'batch-3-1',
       scannerId: 'scanner-3',
       precinctId: 'precinct-2',
+      pollingPlaceId: 'precinct-2-polling-place',
       votingMethod: 'precinct',
       votes: { fishing: ['ban-fishing'] },
       card: { type: 'bmd' },
@@ -236,6 +237,10 @@ test('tabulateCastVoteRecords', async () => {
     {
       filter: { scannerIds: ['scanner-2'] },
       expected: [['{}', 21]],
+    },
+    {
+      filter: { pollingPlaceIds: ['precinct-2-polling-place'] },
+      expected: [['{}', 34]],
     },
     {
       filter: { batchIds: ['batch-2-1', 'batch-3-1'] },
@@ -294,6 +299,13 @@ test('tabulateCastVoteRecords', async () => {
         ['{"scannerId":"scanner-1"}', 28],
         ['{"scannerId":"scanner-2"}', 21],
         ['{"scannerId":"scanner-3"}', 34],
+      ],
+    },
+    {
+      groupBy: { groupByPollingPlace: true },
+      expected: [
+        ['{"pollingPlaceId":"polling-place-1"}', 49],
+        ['{"pollingPlaceId":"precinct-2-polling-place"}', 34],
       ],
     },
     {

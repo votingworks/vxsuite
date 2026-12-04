@@ -99,3 +99,31 @@ test('happy path', async () => {
 
   await screen.findByText('Precinct Ballot Tally Report Mock Preview');
 });
+
+test('grouping by polling place', async () => {
+  const electionDefinition = electionTwoPartyPrimaryDefinition;
+
+  apiMock.expectGetCastVoteRecordFileMode('official');
+  apiMock.expectGetScannerBatches([]);
+  apiMock.expectGetSystemSettings();
+  renderInAppContext(<TallyReportBuilder />, {
+    electionDefinition,
+    apiMock,
+  });
+
+  const pollingPlaceCheckbox = screen.getByRole('checkbox', {
+    name: 'Polling Place',
+  });
+  await userEvent.click(pollingPlaceCheckbox);
+  expect(pollingPlaceCheckbox).toBeChecked();
+
+  apiMock.expectGetTallyReportPreview({
+    reportSpec: {
+      filter: {},
+      groupBy: canonicalizeGroupBy({ groupByPollingPlace: true }),
+    },
+    pdfContent: 'Tally Report by Polling Place Mock Preview',
+  });
+  await userEvent.click(screen.getButton('Generate Report'));
+  await screen.findByText('Tally Report by Polling Place Mock Preview');
+});

@@ -11,6 +11,7 @@ const ALL: CsvMetadataStructure = {
   party: 'all',
   votingMethod: 'all',
   reportingStatus: 'all',
+  pollingPlace: 'all',
   scanner: 'all',
   batch: 'all',
 };
@@ -26,6 +27,7 @@ test('determineCsvMetadataStructure - empty filter values are not single', () =>
     ['ballotStyleGroupIds', 'ballotStyle'],
     ['partyIds', 'party'],
     ['votingMethods', 'votingMethod'],
+    ['pollingPlaceIds', 'pollingPlace'],
     ['scannerIds', 'scanner'],
     ['batchIds', 'batch'],
   ];

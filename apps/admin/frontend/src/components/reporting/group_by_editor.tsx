@@ -14,6 +14,7 @@ const GROUPING_LABEL: Record<GroupByEditorOption, string> = {
   groupByScanner: 'Scanner',
   includeSheetCounts: 'Sheet',
   groupByBatchDate: 'Batch Date',
+  groupByPollingPlace: 'Polling Place',
   groupByReportingStatus: 'Reporting Status',
 };
 

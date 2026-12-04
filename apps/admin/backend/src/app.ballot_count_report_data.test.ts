@@ -418,9 +418,9 @@ test('combined ballot primary: card counts with party inferred from votes', asyn
     },
   ]);
 
-  // Exercise the batch / batch date / scanner branches of the combined ballot
-  // primary reroute. All ballots are in batch-1 / scanner-1, so each party row
-  // collapses to a single (party, batch, scanner) bucket.
+  // Exercise the batch / batch date / scanner / polling place branches of the
+  // combined ballot primary reroute. All ballots are in batch-1 / scanner-1 /
+  // polling-place-1, so each party row collapses to a single bucket.
   expect(
     getCardCounts(workspace.store, {
       filter: {},
@@ -429,6 +429,7 @@ test('combined ballot primary: card counts with party inferred from votes', asyn
         groupByBatch: true,
         groupByBatchDate: true,
         groupByScanner: true,
+        groupByPollingPlace: true,
       },
     })
   ).toEqual([
@@ -437,6 +438,7 @@ test('combined ballot primary: card counts with party inferred from votes', asyn
       batchId: 'batch-1',
       batchDate: expect.any(String),
       scannerId: 'scanner-1',
+      pollingPlaceId: 'polling-place-1',
       bmd: [1],
       hmpb: [3],
       manual: 0,
@@ -446,6 +448,7 @@ test('combined ballot primary: card counts with party inferred from votes', asyn
       batchId: 'batch-1',
       batchDate: expect.any(String),
       scannerId: 'scanner-1',
+      pollingPlaceId: 'polling-place-1',
       bmd: [],
       hmpb: [2],
       manual: 0,
@@ -455,6 +458,7 @@ test('combined ballot primary: card counts with party inferred from votes', asyn
       batchId: 'batch-1',
       batchDate: expect.any(String),
       scannerId: 'scanner-1',
+      pollingPlaceId: 'polling-place-1',
       bmd: [1],
       hmpb: [],
       manual: 0,
@@ -464,6 +468,7 @@ test('combined ballot primary: card counts with party inferred from votes', asyn
       batchId: 'batch-1',
       batchDate: expect.any(String),
       scannerId: 'scanner-1',
+      pollingPlaceId: 'polling-place-1',
       bmd: [],
       hmpb: [2, 1],
       manual: 0,

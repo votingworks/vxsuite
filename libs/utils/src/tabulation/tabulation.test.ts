@@ -709,6 +709,7 @@ test('mapping from group keys to and from group specifiers', () => {
       groupByBatch: groupSpecifier.batchId !== undefined,
       groupByBatchDate: groupSpecifier.batchDate !== undefined,
       groupByParty: groupSpecifier.partyId !== undefined,
+      groupByPollingPlace: groupSpecifier.pollingPlaceId !== undefined,
       groupByPrecinct: groupSpecifier.precinctId !== undefined,
       groupByScanner: groupSpecifier.scannerId !== undefined,
       groupByVotingMethod: groupSpecifier.votingMethod !== undefined,
@@ -730,6 +731,7 @@ test('mapping from group keys to and from group specifiers', () => {
   maintainsGroupSpecifier({ scannerId: 'scanner-1' });
   maintainsGroupSpecifier({ votingMethod: 'absentee' });
   maintainsGroupSpecifier({ batchDate: '2024-11-05' });
+  maintainsGroupSpecifier({ pollingPlaceId: 'polling-place-1' });
   maintainsGroupSpecifier({ reportingStatus: 'notCounted' });
 
   // composite group specifiers, multiple attributes
@@ -1155,6 +1157,36 @@ describe('tabulateCastVoteRecords', () => {
     // use ungrouped results, verified in previous test, to compare against for grouped results
     expect(results).toMatchObject(
       (await tabulateCastVoteRecords({ cvrs, election }))[GROUP_KEY]!
+    );
+  });
+
+  test('by polling place', async () => {
+    const cvrsWithPollingPlaces = cvrs.map((cvr, index) => ({
+      ...cvr,
+      pollingPlaceId: index % 3 === 0 ? 'polling-place-a' : 'polling-place-b',
+    }));
+    const resultsByPollingPlace = await tabulateCastVoteRecords({
+      cvrs: cvrsWithPollingPlaces,
+      election,
+      groupBy: { groupByPollingPlace: true },
+    });
+    expect(Object.keys(resultsByPollingPlace)).toEqual([
+      '{"pollingPlaceId":"polling-place-a"}',
+      '{"pollingPlaceId":"polling-place-b"}',
+    ]);
+
+    const firstPollingPlaceCastVoteRecords = cvrsWithPollingPlaces.filter(
+      (cvr) => cvr.pollingPlaceId === 'polling-place-a'
+    );
+    expect(
+      resultsByPollingPlace['{"pollingPlaceId":"polling-place-a"}']
+    ).toEqual(
+      (
+        await tabulateCastVoteRecords({
+          cvrs: firstPollingPlaceCastVoteRecords,
+          election,
+        })
+      )[GROUP_KEY]
     );
   });
 

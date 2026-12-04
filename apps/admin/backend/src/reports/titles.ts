@@ -174,6 +174,10 @@ export function generateTitleForReport({
 
     // @coverage-defer
     if (pollingPlaceId) {
+      if (pollingPlaceId === Tabulation.MANUAL_POLLING_PLACE_ID) {
+        return MANUAL_BATCH_REPORT_LABEL;
+      }
+
       return CachedElectionLookups.getPollingPlaceById(
         electionDefinition,
         pollingPlaceId

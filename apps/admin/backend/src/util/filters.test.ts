@@ -1,30 +1,17 @@
 import { expect, test } from 'vitest';
 import { readElectionGeneral } from '@votingworks/fixtures';
-import type { Admin, BallotStyleGroupId } from '@votingworks/types';
-import { assertIsBackendFilter, convertFrontendFilter } from './filters.ts';
-import type { ScannerBatch } from '../types.ts';
+import {
+  type Admin,
+  type BallotStyleGroupId,
+  Tabulation,
+} from '@votingworks/types';
+import {
+  assertIsBackendFilter,
+  convertFrontendFilter,
+  getFilterPrecinctIds,
+} from './filters.ts';
 
 const electionGeneral = readElectionGeneral();
-
-function mockBatch(batchId: string, pollingPlaceId?: string): ScannerBatch {
-  return {
-    batchId,
-    label: `Batch ${batchId}`,
-    scannerId: 'scanner-1',
-    electionId: 'election-1',
-    pollingPlaceId,
-    startedAt: '2024-01-01T00:00:00.000Z',
-  };
-}
-
-// Center Springfield covers precinct 23, North Springfield covers precinct 21.
-const scannerBatches: ScannerBatch[] = [
-  mockBatch('batch-center-1', '23-polling-place'),
-  mockBatch('batch-center-2', '23-polling-place'),
-  mockBatch('batch-north-1', '21-polling-place'),
-  mockBatch('batch-south-1', '20-polling-place'),
-  mockBatch('batch-unattributed'),
-];
 
 test('convertFrontendFilter', () => {
   expect(
@@ -32,8 +19,7 @@ test('convertFrontendFilter', () => {
       {
         districtIds: ['district-1'],
       },
-      electionGeneral,
-      scannerBatches
+      electionGeneral
     )
   ).toEqual({
     ballotStyleGroupIds: ['12', '5'] as BallotStyleGroupId[],
@@ -44,8 +30,7 @@ test('convertFrontendFilter', () => {
       {
         districtIds: ['district-2'],
       },
-      electionGeneral,
-      scannerBatches
+      electionGeneral
     )
   ).toEqual({
     ballotStyleGroupIds: ['12'],
@@ -56,8 +41,7 @@ test('convertFrontendFilter', () => {
       {
         districtIds: ['district-1', 'district-2'],
       },
-      electionGeneral,
-      scannerBatches
+      electionGeneral
     )
   ).toEqual({
     ballotStyleGroupIds: ['12', '5'] as BallotStyleGroupId[],
@@ -69,8 +53,7 @@ test('convertFrontendFilter', () => {
         votingMethods: ['absentee'],
         ballotStyleGroupIds: ['12'] as BallotStyleGroupId[],
       },
-      electionGeneral,
-      scannerBatches
+      electionGeneral
     )
   ).toEqual({
     votingMethods: ['absentee'],
@@ -83,8 +66,7 @@ test('convertFrontendFilter', () => {
         districtIds: ['district-2'],
         ballotStyleGroupIds: ['12'] as BallotStyleGroupId[],
       },
-      electionGeneral,
-      scannerBatches
+      electionGeneral
     )
   ).toEqual({
     ballotStyleGroupIds: ['12'],
@@ -97,113 +79,67 @@ test('convertFrontendFilter', () => {
         districtIds: ['district-2'],
         ballotStyleGroupIds: ['5'] as BallotStyleGroupId[],
       },
-      electionGeneral,
-      scannerBatches
+      electionGeneral
     )
   ).toEqual({
     ballotStyleGroupIds: [],
   });
-});
-
-test('convertFrontendFilter - polling place reduces to batches and precincts', () => {
-  expect(
-    convertFrontendFilter(
-      { pollingPlaceIds: ['23-polling-place'] },
-      electionGeneral,
-      scannerBatches
-    )
-  ).toEqual({
-    batchIds: ['batch-center-1', 'batch-center-2'],
-    precinctIds: ['23'],
-  });
-
-  // multiple polling places union their batches and precincts
-  expect(
-    convertFrontendFilter(
-      { pollingPlaceIds: ['23-polling-place', '21-polling-place'] },
-      electionGeneral,
-      scannerBatches
-    )
-  ).toEqual({
-    batchIds: ['batch-center-1', 'batch-center-2', 'batch-north-1'],
-    precinctIds: ['23', '21'],
-  });
-
-  // a polling place with no imported batches yet excludes all ballots
-  expect(
-    convertFrontendFilter(
-      { pollingPlaceIds: ['23-polling-place'] },
-      electionGeneral,
-      [mockBatch('batch-north-1', '21-polling-place')]
-    )
-  ).toEqual({
-    batchIds: [],
-    precinctIds: ['23'],
-  });
-});
-
-test('convertFrontendFilter - polling place intersects existing dimensions', () => {
-  expect(
-    convertFrontendFilter(
-      {
-        pollingPlaceIds: ['23-polling-place'],
-        batchIds: ['batch-center-2', 'batch-north-1'],
-      },
-      electionGeneral,
-      scannerBatches
-    )
-  ).toEqual({
-    batchIds: ['batch-center-2'],
-    precinctIds: ['23'],
-  });
 
   expect(
     convertFrontendFilter(
       {
-        pollingPlaceIds: ['23-polling-place'],
-        precinctIds: ['23', '21'],
-      },
-      electionGeneral,
-      scannerBatches
-    )
-  ).toEqual({
-    batchIds: ['batch-center-1', 'batch-center-2'],
-    precinctIds: ['23'],
-  });
-
-  // no intersection between the polling place and the selected precinct
-  expect(
-    convertFrontendFilter(
-      {
-        pollingPlaceIds: ['23-polling-place'],
-        precinctIds: ['21'],
-      },
-      electionGeneral,
-      scannerBatches
-    )
-  ).toEqual({
-    batchIds: ['batch-center-1', 'batch-center-2'],
-    precinctIds: [],
-  });
-});
-
-test('convertFrontendFilter - polling place combines with other filters', () => {
-  expect(
-    convertFrontendFilter(
-      {
-        pollingPlaceIds: ['21-polling-place'],
         districtIds: ['district-2'],
-        votingMethods: ['absentee'],
+        pollingPlaceIds: ['23-polling-place'],
       },
-      electionGeneral,
-      scannerBatches
+      electionGeneral
     )
   ).toEqual({
     ballotStyleGroupIds: ['12'],
-    batchIds: ['batch-north-1'],
-    precinctIds: ['21'],
-    votingMethods: ['absentee'],
+    pollingPlaceIds: ['23-polling-place'],
   });
+});
+
+// Center Springfield covers precinct 23, North Springfield covers precinct 21.
+test('getFilterPrecinctIds', () => {
+  expect(getFilterPrecinctIds(electionGeneral, {})).toBeUndefined();
+  expect(
+    getFilterPrecinctIds(electionGeneral, { precinctIds: ['21', '23'] })
+  ).toEqual(['21', '23']);
+
+  expect(
+    getFilterPrecinctIds(electionGeneral, {
+      pollingPlaceIds: ['23-polling-place'],
+    })
+  ).toEqual(['23']);
+
+  // multiple polling places union their precincts
+  expect(
+    getFilterPrecinctIds(electionGeneral, {
+      pollingPlaceIds: ['23-polling-place', '21-polling-place'],
+    })
+  ).toEqual(['23', '21']);
+
+  // ...intersected with any precincts already selected
+  expect(
+    getFilterPrecinctIds(electionGeneral, {
+      pollingPlaceIds: ['23-polling-place'],
+      precinctIds: ['21', '23'],
+    })
+  ).toEqual(['23']);
+  expect(
+    getFilterPrecinctIds(electionGeneral, {
+      pollingPlaceIds: ['23-polling-place'],
+      precinctIds: ['21'],
+    })
+  ).toEqual([]);
+
+  // manual tallies have no polling place to take precincts from
+  expect(
+    getFilterPrecinctIds(electionGeneral, {
+      pollingPlaceIds: [Tabulation.MANUAL_POLLING_PLACE_ID],
+      precinctIds: ['21', '23'],
+    })
+  ).toEqual(['21', '23']);
 });
 
 test('assertIsBackendFilter', () => {
@@ -212,13 +148,6 @@ test('assertIsBackendFilter', () => {
   };
   expect(() => {
     assertIsBackendFilter(filter);
-  }).toThrowError();
-
-  const pollingPlaceFilter: Admin.FrontendReportingFilter = {
-    pollingPlaceIds: ['23-polling-place'],
-  };
-  expect(() => {
-    assertIsBackendFilter(pollingPlaceFilter);
   }).toThrowError();
 
   expect(() => {

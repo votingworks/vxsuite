@@ -23,6 +23,7 @@ test('GroupByEditor', async () => {
         'groupByBallotStyle',
         'groupByBatch',
         'groupByParty',
+        'groupByPollingPlace',
         'groupByPrecinct',
         'groupByScanner',
         'groupByVotingMethod',
@@ -37,6 +38,7 @@ test('GroupByEditor', async () => {
     ['Ballot Style', false],
     ['Scanner', false],
     ['Batch', false],
+    ['Polling Place', false],
     ['Party', true],
     ['Sheet', true],
   ];
