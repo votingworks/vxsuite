@@ -1,9 +1,0 @@
-#!/usr/bin/env node
-
-import { main } from './src/prod-build/index.ts';
-
-main({
-  stdin: process.stdin,
-  stdout: process.stdout,
-  stderr: process.stderr,
-});
