@@ -5,17 +5,6 @@ export default [
   ...react,
   {
     rules: {
-      'vx/gts-identifiers': [
-        'error',
-        {
-          allowedNames: [
-            'HStack',
-            'VStack',
-            'setXScaleValue',
-            'setYScaleValue',
-          ],
-        },
-      ],
       'vx/gts-jsdoc': 'off',
       // Polling must go through usePollingQuery so that any number of
       // components can subscribe to a polled query without multiplying the

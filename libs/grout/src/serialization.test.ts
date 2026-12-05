@@ -128,7 +128,6 @@ test('JSON serialization/deserialization', () => {
   // By default, JSON.stringify will call the toJSON method on objects when
   // serializing, but that's bad for us since we won't know how to deserialize
   // in those cases.
-  // eslint-disable-next-line vx/gts-identifiers
   expectToBeRejected({ toJSON: () => 1 });
 });
 

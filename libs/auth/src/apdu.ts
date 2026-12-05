@@ -271,7 +271,6 @@ export function constructTlv(
   } else if (value.length <= 0xff) {
     lengthBytes = Buffer.of(0x81, value.length);
   } else if (value.length <= 0xffff) {
-    // eslint-disable-next-line no-bitwise
     lengthBytes = Buffer.of(0x82, value.length >> 8, value.length & 0xff);
   } else {
     throw new Error(
@@ -337,7 +336,6 @@ export function parseTlvPartial(
       'TLV length is missing expected third byte'
     );
     lengthBytesLength = 3;
-    // eslint-disable-next-line no-bitwise
     valueLength = (secondLengthByte << 8) + thirdLengthByte;
   } else {
     throw new Error(

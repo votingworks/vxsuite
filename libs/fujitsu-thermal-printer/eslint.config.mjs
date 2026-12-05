@@ -4,7 +4,6 @@ export default [
   ...recommended,
   {
     rules: {
-      'no-bitwise': 'off',
       'vx/gts-jsdoc': 'off',
     },
   },

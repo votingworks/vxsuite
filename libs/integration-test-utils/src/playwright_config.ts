@@ -46,7 +46,6 @@ export function defineIntegrationTestPlaywrightConfig(
       ['junit', { outputFile: join(OUTPUT_DIR, 'results.xml') }],
     ],
     use: {
-      // eslint-disable-next-line vx/gts-identifiers -- Playwright's API property
       baseURL: BASE_URL,
       // Collect a trace when retrying a failed test.
       trace: 'on-first-retry',
