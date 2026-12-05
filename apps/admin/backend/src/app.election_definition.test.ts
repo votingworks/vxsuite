@@ -2039,6 +2039,80 @@ test('finalize rejects an election definition that is not ready', async () => {
   );
 });
 
+async function setPrecinct1RegisteredVoterCount(
+  api: ReturnType<typeof buildTestEnvironment>['electionDefinitionApiClient'],
+  electionId: string,
+  registeredVoterCounts: RegisteredVoterCount
+) {
+  (
+    await api.updatePrecinct({
+      electionId,
+      updatedPrecinct: find(
+        await api.listPrecincts({ electionId }),
+        (precinct) => precinct.id === 'precinct-1'
+      ),
+      registeredVoterCounts,
+    })
+  ).unsafeUnwrap();
+}
+
+test('finalize rejects a party breakdown that no longer sums to the total after its party is deleted', async () => {
+  const { electionDefinitionApiClient: api, auth } = buildTestEnvironment();
+  mockSystemAdministratorAuth(auth);
+  const electionId = await createFinalizableElection(api);
+  (
+    await api.updateParties({ electionId, newParties: [democrats] })
+  ).unsafeUnwrap();
+  await setPrecinct1RegisteredVoterCount(api, electionId, {
+    total: 100,
+    byParty: { [democrats.id]: 60 },
+    nonpartisan: 40,
+  });
+  (
+    await api.updateParties({ electionId, deletedPartyIds: [democrats.id] })
+  ).unsafeUnwrap();
+
+  await expect(api.finalizeElection({ electionId })).rejects.toThrow(
+    'Party and nonpartisan registered voter counts must sum to the total'
+  );
+  expect(await api.getElectionPackageRenderingStatus({ electionId })).toEqual(
+    null
+  );
+});
+
+test('finalize rejects a party breakdown missing a party with a ballot style in the precinct', async () => {
+  const { electionDefinitionApiClient: api, auth } = buildTestEnvironment();
+  mockSystemAdministratorAuth(auth);
+  const electionId = await createFinalizableElection(api);
+  (
+    await api.updateElectionInfo({
+      ...(await api.getElectionInfo({ electionId })),
+      type: 'primary',
+    })
+  ).unsafeUnwrap();
+  (
+    await api.updateParties({ electionId, newParties: [democrats] })
+  ).unsafeUnwrap();
+  (
+    await api.updateContest({
+      electionId,
+      updatedContest: { ...mayor, partyId: democrats.id },
+    })
+  ).unsafeUnwrap();
+  await setPrecinct1RegisteredVoterCount(api, electionId, {
+    total: 100,
+    byParty: {},
+    nonpartisan: 100,
+  });
+
+  await expect(api.finalizeElection({ electionId })).rejects.toThrow(
+    'Registered voter counts by party must include every party with a ballot style in each precinct and split'
+  );
+  expect(await api.getElectionPackageRenderingStatus({ electionId })).toEqual(
+    null
+  );
+});
+
 test('finalize skips the absentee polling place check when polling places are generated', async () => {
   vi.mocked(getStateFeaturesConfig).mockReturnValue({
     ...stateFeatureConfigs.DEMO,

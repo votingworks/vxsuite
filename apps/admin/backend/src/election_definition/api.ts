@@ -76,6 +76,7 @@ import {
   type ImageFileReadError,
   isSystemAdministratorAuth,
   MAX_IMAGE_FILE_BYTES,
+  validateRegisteredVoterCountBreakdowns,
 } from '@votingworks/utils';
 import { z } from 'zod/v4';
 import { constructAuthMachineState } from '../util/auth.ts';
@@ -846,12 +847,15 @@ function createElectionDefinitionApiMethods({
         store.electionDefinition.listBallotStyles(input.electionId).length > 0,
         'Election definition has no ballot styles'
       );
+      const registeredVoterCounts =
+        store.electionDefinition.getRegisteredVoterCounts(input.electionId);
       assert(
-        !hasPartialRegisteredVoterCounts(
-          precincts,
-          store.electionDefinition.getRegisteredVoterCounts(input.electionId)
-        ),
+        !hasPartialRegisteredVoterCounts(precincts, registeredVoterCounts),
         'Registered voter counts must be provided for all precincts and splits or none'
+      );
+      validateRegisteredVoterCountBreakdowns(
+        assertDefined(store.electionDefinition.getElection(input.electionId)),
+        registeredVoterCounts
       );
       if (
         features.EDIT_POLLING_PLACES &&
