@@ -98,7 +98,7 @@ function SaveReadinessReportModal({
         );
       }
 
-      // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+      // oxlint-disable-next-line @typescript-eslint/no-non-null-assertion
       const exportPath = exportResult.ok()[0]!;
       return (
         <Modal

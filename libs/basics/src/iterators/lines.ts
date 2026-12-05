@@ -16,7 +16,7 @@ function createChunkDecoder(): {
   flush(): string;
 } {
   const decoder = new TextDecoder('utf-8', {
-    // eslint-disable-next-line vx/gts-identifiers
+    // oxlint-disable-next-line vx/gts-identifiers
     ignoreBOM: true,
   });
   return {

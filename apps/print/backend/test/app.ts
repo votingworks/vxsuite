@@ -91,7 +91,7 @@ export async function buildBallotsForElection({
       throw new Error(`Ballot style ${ballotStyle.id} has no precincts`);
     }
 
-    // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+    // oxlint-disable-next-line @typescript-eslint/no-non-null-assertion
     const encodedBallot = pdfBase64s[index % pdfBase64s.length]!;
     for (const ballotMode of ballotModes) {
       ballots.push(

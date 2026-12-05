@@ -16,6 +16,7 @@ export type ReadOnLoadProps = React.ComponentProps<typeof Container>;
  */
 function useLocationIfAvailable() {
   try {
+    // oxlint-disable-next-line react/rules-of-hooks -- called unconditionally; the catch handles a missing provider
     return useLocation();
   } catch {
     return undefined;

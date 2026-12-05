@@ -118,7 +118,7 @@ function resolveColorAndFill(p: ThemedStyledButtonProps): {
 }
 
 function colorAndFillStyles(p: ThemedStyledButtonProps): CSSObject {
-  // eslint-disable-next-line prefer-const
+  // oxlint-disable-next-line prefer-const
   let { color, fill } = resolveColorAndFill(p);
   const {
     theme: { colors, colorMode },
@@ -449,7 +449,7 @@ export class Button<T = undefined> extends PureComponent<
   }
 
   private readonly onTouchStart = (event: React.TouchEvent): void => {
-    // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+    // oxlint-disable-next-line @typescript-eslint/no-non-null-assertion
     const { clientX, clientY } = event.touches[0]!;
     this.setState({ startCoordinates: [clientX, clientY] });
   };
@@ -461,7 +461,7 @@ export class Button<T = undefined> extends PureComponent<
     const { startCoordinates } = this.state;
 
     const maxMove = 30;
-    // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+    // oxlint-disable-next-line @typescript-eslint/no-non-null-assertion
     const { clientX, clientY } = event.changedTouches[0]!;
     if (
       !disabled &&
@@ -492,7 +492,6 @@ export class Button<T = undefined> extends PureComponent<
     }
   };
 
-  /* eslint-disable-next-line react/no-unused-class-component-methods */
   blur(): void {
     // @coverage-defer
     if (this.buttonRef.current) {
@@ -500,7 +499,6 @@ export class Button<T = undefined> extends PureComponent<
     }
   }
 
-  /* eslint-disable-next-line react/no-unused-class-component-methods */
   focus(): void {
     // @coverage-defer
     if (this.buttonRef.current) {
@@ -511,12 +509,12 @@ export class Button<T = undefined> extends PureComponent<
   render(): JSX.Element {
     const {
       children,
-      onPress, // eslint-disable-line @typescript-eslint/no-unused-vars
+      onPress, // oxlint-disable-line @typescript-eslint/no-unused-vars
       disabled,
       nonAccessibleTitle,
       tabIndex,
       style,
-      value, // eslint-disable-line @typescript-eslint/no-unused-vars
+      value, // oxlint-disable-line @typescript-eslint/no-unused-vars
       icon,
       rightIcon,
       ...rest

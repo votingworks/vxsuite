@@ -42,7 +42,7 @@ async function readJavaCardDetails(): Promise<ExtendedCardDetails> {
       // Card has been run through initial Java Card configuration script but not programmed for a
       // user
       return { cardDetails, env };
-    } catch {} /* eslint-disable-line no-empty */
+    } catch {} /* oxlint-disable-line no-empty */
 
     // Disconnect the card so that it can be reconnected to, through a new JavaCard instance
     await card.disconnect();

@@ -1,4 +1,4 @@
-/* eslint-disable no-param-reassign */
+/* oxlint-disable no-param-reassign */
 import { beforeEach, expect, test, vi } from 'vitest';
 import { Buffer } from 'node:buffer';
 import * as fs from 'node:fs';

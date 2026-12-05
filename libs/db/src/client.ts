@@ -388,7 +388,7 @@ export class Client {
    * );
    * client.run(statement, 'Kermit')
    */
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  // oxlint-disable-next-line @typescript-eslint/no-explicit-any
   prepare(sql: string): Statement<any[]> {
     const db = this.getDatabase();
     return {

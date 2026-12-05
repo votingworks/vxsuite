@@ -33,6 +33,11 @@
     },
     "lint:self": {
       "dependsOn": ["^build:self"],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "$TURBO_ROOT$/oxlint.config.mts",
+        "$TURBO_ROOT$/eslint.config.mjs"
+      ],
       "outputLogs": "new-only"
     },
     "test:run:self": {

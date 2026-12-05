@@ -407,7 +407,7 @@ test.each([
           ),
         ];
 
-    // eslint-disable-next-line vx/no-array-sort-mutation
+    // oxlint-disable-next-line vx/no-array-sort-mutation
     expect(Object.keys(zip.files).sort()).toEqual(expectedFiles.sort());
   }
 );

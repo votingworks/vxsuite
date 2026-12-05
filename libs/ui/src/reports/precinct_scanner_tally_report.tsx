@@ -53,7 +53,7 @@ export function PrecinctScannerTallyReport({
 }: Props): JSX.Element {
   const { election } = electionDefinition;
   const { cardCounts } = scannedElectionResults;
-  // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+  // oxlint-disable-next-line @typescript-eslint/no-non-null-assertion
   const singleBatchId = batches.length === 1 ? batches[0]!.id : undefined;
 
   return (

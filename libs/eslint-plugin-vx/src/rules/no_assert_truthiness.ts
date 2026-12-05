@@ -99,7 +99,7 @@ const rule: TSESLint.RuleModule<
 
         const [assertValue] = node.arguments;
         const tsAssertionNode = parserServices.esTreeNodeToTSNodeMap.get(
-          // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+          // oxlint-disable-next-line @typescript-eslint/no-non-null-assertion
           assertValue!
         );
         const assertValueType = checker.getTypeAtLocation(tsAssertionNode);
@@ -115,7 +115,7 @@ const rule: TSESLint.RuleModule<
           const includesUndefined = typeIncludesUndefined(assertValueType);
           const isFixable = !hasStringOrNumber && includesUndefined;
           context.report({
-            // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+            // oxlint-disable-next-line @typescript-eslint/no-non-null-assertion
             node: assertValue!,
             messageId: hasStringOrNumber
               ? 'assertStringOrNumber'
@@ -123,10 +123,10 @@ const rule: TSESLint.RuleModule<
             fix: !isFixable
               ? undefined
               : (fixer) => [
-                  // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+                  // oxlint-disable-next-line @typescript-eslint/no-non-null-assertion
                   fixer.insertTextBeforeRange(assertValue!.range, 'typeof '),
                   fixer.insertTextAfterRange(
-                    // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+                    // oxlint-disable-next-line @typescript-eslint/no-non-null-assertion
                     assertValue!.range,
                     ` !== 'undefined'`
                   ),

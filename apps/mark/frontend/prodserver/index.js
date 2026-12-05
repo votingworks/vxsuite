@@ -2,7 +2,7 @@
 // it reuses setupProxy.js for consistent use of backend modules in dev and prod.
 // This is plain JS rather than our TS setup in the React app because of that.
 //
-/* eslint-disable */
+/* eslint-disable */ /* oxlint-disable */
 
 import express from 'express';
 import path from 'node:path';

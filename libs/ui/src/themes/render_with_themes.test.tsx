@@ -194,7 +194,7 @@ describe('RenderResult API', () => {
 
     // FIXME: Re-enable these assertions:
     // They are timing out the test, so we disable them for now.
-    // eslint-disable-next-line no-constant-condition
+    // oxlint-disable-next-line no-constant-condition
     if (false) {
       await expect(
         async () => await findButton('Hidden Button')

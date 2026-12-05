@@ -1,4 +1,4 @@
-/* eslint-disable max-classes-per-file */
+/* oxlint-disable max-classes-per-file */
 import { Buffer } from 'node:buffer';
 import { inspect } from 'node:util';
 import { assert, assertDefined } from '@votingworks/basics';

@@ -286,7 +286,7 @@ function AddWriteInRow({
     return (
       <ContestDataRow>
         <input
-          // eslint-disable-next-line jsx-a11y/no-autofocus
+          // oxlint-disable-next-line jsx-a11y/no-autofocus
           autoFocus
           defaultValue=""
           aria-label="Write-in"
@@ -963,7 +963,7 @@ export function ManualTalliesFormScreen(): JSX.Element | null {
             precinctId,
             ballotStyleGroupId,
             votingMethod,
-            // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+            // oxlint-disable-next-line @typescript-eslint/no-non-null-assertion
             contestId: contests[0]!.id,
           })}
         />

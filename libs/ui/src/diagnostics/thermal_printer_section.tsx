@@ -75,7 +75,7 @@ function PrinterStatusDisplay({
           throwIllegalValue(printerStatus.type);
         }
       }
-    // eslint-disable-next-line no-fallthrough
+    // oxlint-disable-next-line no-fallthrough
     default: {
       throwIllegalValue(printerStatus, 'state');
     }

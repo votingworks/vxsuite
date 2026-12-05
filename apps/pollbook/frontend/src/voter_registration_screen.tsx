@@ -117,7 +117,7 @@ function RegistrationDuplicateNameMessage({
     );
   }
   assert(duplicateError.matchingVoters.length === 1);
-  // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+  // oxlint-disable-next-line @typescript-eslint/no-non-null-assertion
   const voter = duplicateError.matchingVoters[0]!;
   const voterPrecinct = election.precincts.find((p) => p.id === voter.precinct);
   assert(voterPrecinct !== undefined);

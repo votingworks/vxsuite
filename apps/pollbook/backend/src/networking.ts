@@ -110,11 +110,11 @@ export function fetchEventsFromConnectedPollbooks({
         // Maintain a queue of pollbooks to visit, refill and shuffle when empty
         const pollbookNamesToVisit = Object.keys(previouslyConnected).filter(
           (name) =>
-            // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+            // oxlint-disable-next-line @typescript-eslint/no-non-null-assertion
             previouslyConnected[name]!.status ===
               PollbookConnectionStatus.Connected &&
             // We don't need to fetch events from ourselves
-            // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+            // oxlint-disable-next-line @typescript-eslint/no-non-null-assertion
             previouslyConnected[name]!.machineId !==
               myMachineInformation.machineId
         );
@@ -130,7 +130,7 @@ export function fetchEventsFromConnectedPollbooks({
 
         await Promise.all(
           pollbooksToQuery.map(async (currentName) => {
-            // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+            // oxlint-disable-next-line @typescript-eslint/no-non-null-assertion
             const currentPollbookService = previouslyConnected[currentName]!;
             // @coverage-exclude: extremely unlikely scenario, a machine would need to change code versions to trigger included for defense in depth
             if (

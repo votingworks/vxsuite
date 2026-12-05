@@ -1,4 +1,4 @@
-/* eslint-disable prefer-regex-literals */
+/* oxlint-disable prefer-regex-literals */
 
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { setClock } from './set_clock.ts';

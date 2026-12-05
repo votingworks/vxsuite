@@ -457,7 +457,7 @@ test('register a voter - invalid address', async () => {
       precinct: currentPrecinctId,
     };
 
-    // eslint-disable-next-line no-console
+    // oxlint-disable-next-line no-console
     console.error = vi.fn();
     await expect(() =>
       localApiClient.registerVoter({

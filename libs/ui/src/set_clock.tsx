@@ -130,7 +130,7 @@ export function PickDateTimeModal({
 
   const updateTimePart: SelectChangeEventFunction = (event) => {
     const { name, value: stringValue } = event.currentTarget;
-    // eslint-disable-next-line vx/gts-safe-number-parse
+    // oxlint-disable-next-line vx/gts-safe-number-parse
     const partValue = parseInt(stringValue, 10);
     let hour = asHour(newValue.hour);
     if (name === 'hour') {
@@ -340,7 +340,7 @@ export function PickDateTimeModal({
                         zone: tz,
                       })
                     )}{' '}
-                    {/* eslint-disable-next-line @typescript-eslint/no-non-null-assertion */}
+                    {/* oxlint-disable-next-line @typescript-eslint/no-non-null-assertion */}
                     ({tz.split('/')[1]!.replace(/_/gi, ' ')})
                   </option>
                 ))}

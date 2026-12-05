@@ -29,7 +29,7 @@ export function PollingPlaceList(props: PollingPlaceListProps): JSX.Element {
   // place in the list, for user convenience.
   if (!selectedId) {
     const firstNonEmpty = sublists.find((s) => s.places.length > 0);
-    // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+    // oxlint-disable-next-line @typescript-eslint/no-non-null-assertion
     if (firstNonEmpty) setTimeout(() => onSelect(firstNonEmpty.places[0]!.id));
   }
 

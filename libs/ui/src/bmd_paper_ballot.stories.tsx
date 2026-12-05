@@ -163,7 +163,7 @@ const TEST_UI_STRINGS: UiStringsPackage = {
 };
 
 const initialArgs: BmdPaperBallotProps = {
-  // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+  // oxlint-disable-next-line @typescript-eslint/no-non-null-assertion
   ballotStyle: election.ballotStyles[0]!,
   candidateOrderings: null,
   electionDefinition: {
@@ -173,7 +173,7 @@ const initialArgs: BmdPaperBallotProps = {
   isLiveMode: true,
   machineType: 'markScan',
   onRendered: () => undefined,
-  // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+  // oxlint-disable-next-line @typescript-eslint/no-non-null-assertion
   precinctId: election.precincts[0]!.id,
   votes: Object.fromEntries(
     election.contests.map((c) => {

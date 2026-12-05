@@ -99,7 +99,7 @@ const Accent = styled.div`
 function getEffectiveBackgroundColor(element: HTMLElement): string {
   const { backgroundColor } = getComputedStyle(element);
   if (backgroundColor === 'rgba(0, 0, 0, 0)') {
-    // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+    // oxlint-disable-next-line @typescript-eslint/no-non-null-assertion
     return getEffectiveBackgroundColor(element.parentElement!);
   }
   return backgroundColor;

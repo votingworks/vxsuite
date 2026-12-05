@@ -935,7 +935,7 @@ export class Store {
       jurisdictionName: row.jurisdictionName,
       type: row.type,
       title: row.title,
-      // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+      // oxlint-disable-next-line @typescript-eslint/no-non-null-assertion
       date: new DateWithoutTime(row.date.toISOString().split('T')[0]!),
       state: row.state,
       externalSource: row.externalSource || undefined,
@@ -1278,7 +1278,7 @@ export class Store {
         primaryType: primaryTypeFromElectionConfig(electionTypeConfig),
         title: electionRow.title,
         date: new DateWithoutTime(
-          // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+          // oxlint-disable-next-line @typescript-eslint/no-non-null-assertion
           electionRow.date.toISOString().split('T')[0]!
         ),
         jurisdiction: {
@@ -2273,7 +2273,7 @@ export class Store {
     electionId: ElectionId,
     contestIds: string[]
   ): Promise<void> {
-    // eslint-disable-next-line no-param-reassign
+    // oxlint-disable-next-line no-param-reassign
     contestIds = contestIds.filter(
       (id) => id !== straightPartyContestId(electionId)
     );

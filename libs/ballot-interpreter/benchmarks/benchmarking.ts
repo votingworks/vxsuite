@@ -60,11 +60,11 @@ export async function benchmarkRegressionTest({
   runs: number;
 }): Promise<void> {
   if (!printedEnv) {
-    // eslint-disable-next-line no-console
+    // oxlint-disable-next-line no-console
     console.log(`Benchmark environment: ${ENV}`);
     printedEnv = true;
   }
-  // eslint-disable-next-line no-console
+  // oxlint-disable-next-line no-console
   console.log(`\nRunning benchmark: ${label}`);
 
   const newResults = await runBenchmark({ func, runs });
@@ -73,7 +73,7 @@ export async function benchmarkRegressionTest({
 
   if (UPDATE_BENCHMARKS || !oldResults) {
     saveResults(label, newResults);
-    // eslint-disable-next-line no-console
+    // oxlint-disable-next-line no-console
     console.log(`Saved new benchmark results for "${label}"`);
   }
 

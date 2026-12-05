@@ -1,4 +1,4 @@
-/* eslint-disable vx/no-expect-to-be */
+/* oxlint-disable vx/no-expect-to-be */
 import { vi, expect, test } from 'vitest';
 import { randomUUID as uuid } from 'node:crypto';
 import { mockBaseLogger } from '@votingworks/logging';

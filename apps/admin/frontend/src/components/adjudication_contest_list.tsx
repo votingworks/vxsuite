@@ -336,7 +336,7 @@ function CrossoverVoteStatusLine({
 }) {
   const { isBallotResolved, ballotHasScannedCrossoverVote } =
     crossoverVoteStatus;
-  // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+  // oxlint-disable-next-line @typescript-eslint/no-non-null-assertion
   const contestStatus = crossoverVoteStatus.statusByContest[contestId]!;
   const warningIcon = <Icons.Crossover color="warning" fixedWidth />;
   const primaryIcon = <Icons.Crossover color="primary" fixedWidth />;
@@ -441,7 +441,7 @@ function BallotSideContestList({
               autoScrollIntoView={isFirstUnresolved}
               hasWarning={
                 (!isResolved && !suppressContestAdjudicationInfo) ||
-                // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+                // oxlint-disable-next-line @typescript-eslint/no-non-null-assertion
                 crossoverVoteStatus.statusByContest[contest.id]!.isUnresolved
               }
             >

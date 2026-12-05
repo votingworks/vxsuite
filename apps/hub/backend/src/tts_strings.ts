@@ -167,7 +167,7 @@ export function apiMethods(ctx: TtsApiContext) {
         }
       }
 
-      // eslint-disable-next-line vx/no-array-sort-mutation
+      // oxlint-disable-next-line vx/no-array-sort-mutation
       return strings.sort((a, b) =>
         a.text.localeCompare(b.text, LanguageCode.ENGLISH, {
           ignorePunctuation: true,

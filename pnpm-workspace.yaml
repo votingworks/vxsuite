@@ -34,7 +34,6 @@ publicHoistPattern:
   - '*stylelint*'
 
 overrides:
-  '@vitest/eslint-plugin>@typescript-eslint/scope-manager': 8.70.0
   'brace-expansion@1': ^1.1.13
   'brace-expansion@2': ^2.0.2
   canvas: 3.2.3
@@ -68,9 +67,6 @@ patchedDependencies:
 peerDependencyRules:
   allowedVersions:
     'jsdom>canvas': '3'
-    'eslint-config-airbnb>eslint': '9'
-    'eslint-config-airbnb-base>eslint': '9'
-    'eslint-config-airbnb>eslint-plugin-react-hooks': '7'
     '@typescript-eslint/parser>typescript': '*'
     '@typescript-eslint/typescript-estree>typescript': '*'
     '@typescript-eslint/project-service>typescript': '*'

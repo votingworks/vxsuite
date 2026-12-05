@@ -155,19 +155,19 @@ export function convertMsElection(
   // Skip it
 
   // Section 1 is one row: 1, ELECTION_TITLE, ELECTION_DATE
-  // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+  // oxlint-disable-next-line @typescript-eslint/no-non-null-assertion
   const [, title, dateString] = sectionRows(1)[0]!;
-  // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+  // oxlint-disable-next-line @typescript-eslint/no-non-null-assertion
   const [month, day, year] = dateString!.split('/');
   const date = new DateWithoutTime(
-    // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+    // oxlint-disable-next-line @typescript-eslint/no-non-null-assertion
     `${year}-${month!.padStart(2, '0')}-${day!.padStart(2, '0')}`
   );
 
   // Section 2 is one row per district: 2, PARENT_DISTRICT, DISTRICT_ID, DISTRICT_LABEL
   const districtRows = sectionRows(2).map((row) => {
     const [, , id, label] = row;
-    // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+    // oxlint-disable-next-line @typescript-eslint/no-non-null-assertion
     return { id: id!, label: label! };
   });
   const duplicateLabels = new Set(
@@ -191,7 +191,7 @@ export function convertMsElection(
   const splitsToDistricts = new Map(
     groupBy(sectionRows(5), ([, splitId]) => splitId).map(([splitId, rows]) => [
       splitId,
-      // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+      // oxlint-disable-next-line @typescript-eslint/no-non-null-assertion
       rows.map(([, , districtId]) => uniqueId(districtId!)),
     ])
   );
@@ -199,11 +199,11 @@ export function convertMsElection(
   const precinctEntries = sectionRows(4).map((row) => {
     const [, , precinctId, splitId, precinctLabel] = row;
     return {
-      // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+      // oxlint-disable-next-line @typescript-eslint/no-non-null-assertion
       precinctId: precinctId!,
-      // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+      // oxlint-disable-next-line @typescript-eslint/no-non-null-assertion
       splitId: splitId!,
-      // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+      // oxlint-disable-next-line @typescript-eslint/no-non-null-assertion
       precinctLabel: precinctLabel!,
     };
   });
@@ -219,13 +219,13 @@ export function convertMsElection(
 
     const base = {
       id: uniqueId(precinctId),
-      // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+      // oxlint-disable-next-line @typescript-eslint/no-non-null-assertion
       name: rows[0]!.precinctLabel,
     } as const;
     if (rows.length === 1) {
       return {
         ...base,
-        // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+        // oxlint-disable-next-line @typescript-eslint/no-non-null-assertion
         districtIds: assertDefined(splitsToDistricts.get(rows[0]!.splitId)),
       };
     }
@@ -248,7 +248,7 @@ export function convertMsElection(
         : label === 'Nonpartisan'
           ? label
           : `${label} Party`;
-    // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+    // oxlint-disable-next-line @typescript-eslint/no-non-null-assertion
     return { id: uniqueId(id!), name: label!, fullName, abbrev: abbrev! };
   });
 
@@ -267,18 +267,18 @@ export function convertMsElection(
   const candidateFileEntries = candidateFileRows.map((row) => {
     const [, countyId, contestId, candidateId, candidateSemsId] = row;
     return {
-      // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+      // oxlint-disable-next-line @typescript-eslint/no-non-null-assertion
       countyId: countyId!,
-      // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+      // oxlint-disable-next-line @typescript-eslint/no-non-null-assertion
       contestId: contestId!,
-      // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+      // oxlint-disable-next-line @typescript-eslint/no-non-null-assertion
       candidateId: candidateId!,
-      // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+      // oxlint-disable-next-line @typescript-eslint/no-non-null-assertion
       candidateSemsId: candidateSemsId!,
     };
   });
 
-  // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+  // oxlint-disable-next-line @typescript-eslint/no-non-null-assertion
   const { countyId } = candidateFileEntries[0]!;
   const jurisdiction: Jurisdiction = {
     id: uniqueId(countyId),
@@ -295,15 +295,15 @@ export function convertMsElection(
   const candidateEntries = sectionRows(8).map((row) => {
     const [, contestId, candidateId, , , sortSeq, partyId, labelOnBallot] = row;
     return {
-      // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+      // oxlint-disable-next-line @typescript-eslint/no-non-null-assertion
       contestId: contestId!,
-      // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+      // oxlint-disable-next-line @typescript-eslint/no-non-null-assertion
       candidateId: candidateId!,
-      // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+      // oxlint-disable-next-line @typescript-eslint/no-non-null-assertion
       sortSeq: sortSeq!,
-      // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+      // oxlint-disable-next-line @typescript-eslint/no-non-null-assertion
       partyId: partyId!,
-      // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+      // oxlint-disable-next-line @typescript-eslint/no-non-null-assertion
       labelOnBallot: labelOnBallot!,
     };
   });
@@ -326,7 +326,7 @@ export function convertMsElection(
     ] = row;
 
     const candidateRows = assertDefined(
-      // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+      // oxlint-disable-next-line @typescript-eslint/no-non-null-assertion
       candidatesByContest.get(contestId!)
     ).sort(
       (rowA, rowB) =>
@@ -338,7 +338,7 @@ export function convertMsElection(
     switch (contestType) {
       // Candidate contest
       case '0': {
-        // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+        // oxlint-disable-next-line @typescript-eslint/no-non-null-assertion
         const contestTextElementsReversed = contestText!.split(/\\n/).reverse();
         const [, termDescription, ...contestTitleElementsReversed] =
           contestTextElementsReversed;
@@ -350,7 +350,7 @@ export function convertMsElection(
           // For candidate contests, candidateId is a seq number that's only unique
           // within the contest, so we need to map it to the SEMS unique ID.
           id: uniqueId(
-            // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+            // oxlint-disable-next-line @typescript-eslint/no-non-null-assertion
             getCandidateSemsId(contestId!, candidateRow.candidateId)
           ),
           name: candidateRow.labelOnBallot,
@@ -362,18 +362,18 @@ export function convertMsElection(
         }));
 
         return {
-          // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+          // oxlint-disable-next-line @typescript-eslint/no-non-null-assertion
           id: uniqueId(contestId!),
           type: 'candidate',
           title: contestTitle,
-          // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+          // oxlint-disable-next-line @typescript-eslint/no-non-null-assertion
           districtId: uniqueId(districtId!),
           seats: safeParseNumber(numVoteFor).unsafeUnwrap(),
           // @coverage-defer
           termDescription: termDescription || undefined,
           allowWriteIns: numWriteIns !== '0',
           partyId:
-            // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+            // oxlint-disable-next-line @typescript-eslint/no-non-null-assertion
             partyId === '' || partyId === '0' ? undefined : uniqueId(partyId!),
           candidates,
         };
@@ -386,7 +386,7 @@ export function convertMsElection(
         // So we extract the ballot measure number line and use the rest as the description.
         // The description may have \r\n line breaks, so we split on those as well.
         const [titlePrefix, ...descriptionLines] =
-          // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+          // oxlint-disable-next-line @typescript-eslint/no-non-null-assertion
           contestText!.split(/\\n|[\r\n]+/);
         const contestTitle = `${titlePrefix}: ${contestLabel}`;
         const description = descriptionLines
@@ -399,32 +399,32 @@ export function convertMsElection(
         const [yesCandidateRow, noCandidateRow] = candidateRows;
         // Candidate ballot labels look like this: "Vote for ONE\nYes"
         // So we extract the second line as the option label.
-        // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+        // oxlint-disable-next-line @typescript-eslint/no-non-null-assertion
         const [, yesLabel] = yesCandidateRow!.labelOnBallot.split(/\\n/);
-        // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+        // oxlint-disable-next-line @typescript-eslint/no-non-null-assertion
         const [, noLabel] = noCandidateRow!.labelOnBallot.split(/\\n/);
 
         return {
-          // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+          // oxlint-disable-next-line @typescript-eslint/no-non-null-assertion
           id: uniqueId(contestId!),
           type: 'yesno',
           title: contestTitle,
-          // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+          // oxlint-disable-next-line @typescript-eslint/no-non-null-assertion
           districtId: uniqueId(districtId!),
           description,
           options: [
             {
               // For ballot measures, candidateId is already the SEMS unique ID,
               // so we don't need to map it using getCandidateSemsId.
-              // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+              // oxlint-disable-next-line @typescript-eslint/no-non-null-assertion
               id: uniqueId(yesCandidateRow!.candidateId),
-              // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+              // oxlint-disable-next-line @typescript-eslint/no-non-null-assertion
               label: yesLabel!,
             },
             {
-              // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+              // oxlint-disable-next-line @typescript-eslint/no-non-null-assertion
               id: uniqueId(noCandidateRow!.candidateId),
-              // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+              // oxlint-disable-next-line @typescript-eslint/no-non-null-assertion
               label: noLabel!,
             },
           ],
@@ -447,7 +447,7 @@ export function convertMsElection(
   const election: Election = {
     id: newElectionId,
     type,
-    // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+    // oxlint-disable-next-line @typescript-eslint/no-non-null-assertion
     title: title!,
     date,
     state: 'State of Mississippi',
@@ -481,7 +481,7 @@ export function convertMsElection(
         groupId: 'dummy',
         precincts: [],
         districts: [],
-        // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+        // oxlint-disable-next-line @typescript-eslint/no-non-null-assertion
         partyId: type === 'primary' ? parties[0]!.id : undefined,
         languages: ['en'],
       },

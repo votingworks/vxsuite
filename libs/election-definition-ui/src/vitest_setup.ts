@@ -15,10 +15,10 @@ function getBoundingClientRect(): DOMRect {
   return { ...rec, toJSON: () => rec };
 }
 
-// eslint-disable-next-line vx/gts-identifiers
+// oxlint-disable-next-line vx/gts-identifiers
 class FakeDOMRectList extends Array<DOMRect> implements DOMRectList {
   item(index: number): DOMRect | null {
-    // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+    // oxlint-disable-next-line @typescript-eslint/no-non-null-assertion
     return this[index]!;
   }
 }

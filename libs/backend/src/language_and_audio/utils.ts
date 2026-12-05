@@ -53,7 +53,7 @@ export function setUiString(
   stringKey: string | [string, string],
   stringInLanguage: string
 ): void {
-  uiStrings[languageCode] ??= {}; // eslint-disable-line no-param-reassign
+  uiStrings[languageCode] ??= {}; // oxlint-disable-line no-param-reassign
   const uiStringsInLanguage = assertDefined(uiStrings[languageCode]);
 
   // Single-value key
@@ -78,7 +78,7 @@ export function setUiStringAudioIds(
   stringKey: string | [string, string],
   audioIds: string[]
 ): void {
-  uiStringAudioIds[languageCode] ??= {}; // eslint-disable-line no-param-reassign
+  uiStringAudioIds[languageCode] ??= {}; // oxlint-disable-line no-param-reassign
   const uiStringAudioIdsInLanguage = assertDefined(
     uiStringAudioIds[languageCode]
   );

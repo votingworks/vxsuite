@@ -57,5 +57,5 @@ export async function waitForBackendReady(): Promise<void> {
 }
 
 // Playwright invokes a global-setup module's default export.
-// eslint-disable-next-line vx/gts-no-default-exports -- required by Playwright's globalSetup contract
+// oxlint-disable-next-line vx/gts-no-default-exports -- required by Playwright's globalSetup contract
 export default waitForBackendReady;

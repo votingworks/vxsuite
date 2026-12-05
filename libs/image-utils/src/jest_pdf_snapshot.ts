@@ -10,7 +10,6 @@ import { normalizePdf } from './normalize_pdf.ts';
 
 declare module 'vitest' {
   // `jest-image-snapshot` only declares its matcher on Jest's `jest.Matchers`.
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   interface Matchers<R, T> {
     toMatchImageSnapshot(options?: MatchImageSnapshotOptions): R;
     toMatchPdfSnapshot(options?: ToMatchPdfSnapshotOptions): Promise<void>;
@@ -119,7 +118,7 @@ export function buildToMatchPdfSnapshot(
       await mkdir(dirname(pdfSnapshotPath), { recursive: true });
       await writeFile(pdfSnapshotPath, pdfContents);
     } else if (hasPdfSnapshot) {
-      // eslint-disable-next-line no-console
+      // oxlint-disable-next-line no-console
       console.warn(
         `PDF snapshot matched visually but not byte-for-byte, so the slow ` +
           `page-by-page comparison ran: ${pdfSnapshotPath}\n` +
@@ -127,7 +126,7 @@ export function buildToMatchPdfSnapshot(
           `Run the test with -u to refresh the PDF snapshot.`
       );
     } else {
-      // eslint-disable-next-line no-console
+      // oxlint-disable-next-line no-console
       console.warn(
         `No PDF snapshot to compare against, so the slow page-by-page ` +
           `comparison ran: ${pdfSnapshotPath}\n` +

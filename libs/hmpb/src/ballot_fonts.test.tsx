@@ -104,12 +104,12 @@ test('serveBallotFonts serves every ballot font to pages', async () => {
     )
   );
 
-  /* eslint-disable no-restricted-globals -- runs in the browser */
+  /* oxlint-disable no-restricted-globals -- runs in the browser */
   const statuses = await page.evaluate(async () => {
     await document.fonts.ready;
     return [...document.fonts].map((font) => font.status);
   });
-  /* eslint-enable no-restricted-globals */
+  /* oxlint-enable no-restricted-globals */
   expect(statuses).toEqual(Array.from({ length: 12 }, () => 'loaded'));
 });
 
@@ -161,12 +161,12 @@ test('serveBallotFonts serves the NH state ballot fonts', async () => {
     )
   );
 
-  /* eslint-disable no-restricted-globals -- runs in the browser */
+  /* oxlint-disable no-restricted-globals -- runs in the browser */
   const statuses = await page.evaluate(async () => {
     await document.fonts.ready;
     return [...document.fonts].map((font) => font.status);
   });
-  /* eslint-enable no-restricted-globals */
+  /* oxlint-enable no-restricted-globals */
   expect(statuses).toEqual(Array.from({ length: 4 }, () => 'loaded'));
 
   const woff2Url = /url\('([^']+\.woff2)'\)/.exec(styles)?.[1];

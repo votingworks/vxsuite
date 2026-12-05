@@ -1,5 +1,5 @@
-/* eslint-disable vx/gts-no-return-type-only-generics */
-/* eslint-disable vx/gts-jsdoc */
+/* oxlint-disable vx/gts-no-return-type-only-generics */
+/* oxlint-disable vx/gts-jsdoc */
 
 import type { Logger } from '@votingworks/logging';
 

@@ -157,7 +157,7 @@ export function DistrictsEditor(
   ) {
     if (
       error?.districtId === district.id &&
-      // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+      // oxlint-disable-next-line @typescript-eslint/no-non-null-assertion
       district.name.trim() !== list[index]!.name.trim()
     ) {
       updateDistrictsMutation.reset();
@@ -214,7 +214,7 @@ export function DistrictsEditor(
               deletedIds.size === 1 ? (
                 <P>
                   Are you sure you want to delete district{' '}
-                  {/* eslint-disable-next-line @typescript-eslint/no-non-null-assertion */}
+                  {/* oxlint-disable-next-line @typescript-eslint/no-non-null-assertion */}
                   {assertDefined(savedDistrictsById[[...deletedIds][0]!]).name}?{' '}
                   <strong>
                     This will delete all contests associated with the district.

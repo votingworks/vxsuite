@@ -403,7 +403,7 @@ async function measureRepeatedly(
   const NANOS_PER_SECOND = BigInt(1e9);
   const start = process.hrtime.bigint();
   const timeLimitNanos = BigInt(
-    // eslint-disable-next-line vx/gts-safe-number-parse
+    // oxlint-disable-next-line vx/gts-safe-number-parse
     Math.floor(Number(NANOS_PER_SECOND) * timeLimitSeconds)
   );
 
@@ -412,7 +412,7 @@ async function measureRepeatedly(
     const elapsed = process.hrtime.bigint() - start;
 
     if (elapsed >= timeLimitNanos) {
-      // eslint-disable-next-line vx/gts-safe-number-parse
+      // oxlint-disable-next-line vx/gts-safe-number-parse
       const elapsedSeconds = Number(elapsed) / Number(NANOS_PER_SECOND);
       const rate = count / elapsedSeconds;
       return { count, elapsed, elapsedSeconds, rate };

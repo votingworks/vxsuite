@@ -784,7 +784,7 @@ async function splitLongBallotMeasureAcrossPages(
   const continuesFooterHeight = 30; // "Continues on next page" caption
   let firstOverflowingChildIndex = childMeasurements.findIndex(
     (child) =>
-      // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+      // oxlint-disable-next-line @typescript-eslint/no-non-null-assertion
       child.y - contestMeasurements!.y + child.height + continuesFooterHeight >=
       dimensions.height
   );
@@ -888,7 +888,7 @@ async function BallotPageContent(
         precinctId={props.precinctId}
       />
     ));
-    // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+    // oxlint-disable-next-line @typescript-eslint/no-non-null-assertion
     const numColumns = section[0]!.type === 'candidate' ? 3 : 1;
     const columnWidthPx =
       (dimensions.width - horizontalGapPx * (numColumns - 1)) / numColumns;
@@ -957,7 +957,7 @@ async function BallotPageContent(
   // If more than 3/4 of the page is unused and the next contest is a ballot
   // measure, try splitting it across pages.
   const unusedHeight = dimensions.height - heightUsed;
-  // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+  // oxlint-disable-next-line @typescript-eslint/no-non-null-assertion
   const nextContest = contestsLeftToLayout[0]!;
   if (
     contestsLeftToLayout.length > 0 &&

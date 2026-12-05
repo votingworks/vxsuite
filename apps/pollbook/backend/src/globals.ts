@@ -5,7 +5,7 @@ import type { Optional } from '@votingworks/basics';
 /**
  * Default port for the backend server.
  */
-/* eslint-disable vx/gts-safe-number-parse */
+/* oxlint-disable vx/gts-safe-number-parse */
 export const PORT = Number(
   process.env.PORT || Number(process.env.FRONTEND_PORT || 3000) + 1
 );
@@ -16,7 +16,7 @@ export const PORT = Number(
 export const PEER_PORT = Number(
   process.env.PEER_PORT || Number(process.env.FRONTEND_PORT || 3000) + 2
 );
-/* eslint-enable vx/gts-safe-number-parse */
+/* oxlint-enable vx/gts-safe-number-parse */
 
 /**
  * Where should the database go?

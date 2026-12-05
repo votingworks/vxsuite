@@ -24,9 +24,9 @@ export function renderDiagnosticMockBallot(
   const { election } = electionDefinition;
   return renderTestModeBallotWithoutLanguageContext(
     electionDefinition,
-    // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+    // oxlint-disable-next-line @typescript-eslint/no-non-null-assertion
     election.precincts[0]!.id,
-    // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+    // oxlint-disable-next-line @typescript-eslint/no-non-null-assertion
     election.ballotStyles[0]!,
     NO_CANDIDATE_ORDERINGS,
     generateMockVotes(election)

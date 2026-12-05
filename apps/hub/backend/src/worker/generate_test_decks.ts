@@ -61,7 +61,7 @@ export async function generateTestDecks(
   try {
     await generate(ctx, payload, rendererPool, emitProgress, scratchDir);
   } finally {
-    // eslint-disable-next-line no-console
+    // oxlint-disable-next-line no-console
     rendererPool.close().catch(console.error);
   }
 }
@@ -204,7 +204,7 @@ async function generate(
       ballotSpecs,
       ballots,
       scratchDir,
-      // eslint-disable-next-line no-loop-func
+      // oxlint-disable-next-line no-loop-func
       emitProgress: (ballotsRendered) => {
         emitProgress(
           `Rendering test decks`,
@@ -228,7 +228,7 @@ async function generate(
       getCandidateOrderings,
       ballotSpecs,
       isLiveMode: false, // Test decks are always in test mode
-      // eslint-disable-next-line no-loop-func
+      // oxlint-disable-next-line no-loop-func
       emitProgress: (ballotsRendered) => {
         emitProgress(
           `Rendering test decks`,

@@ -68,10 +68,10 @@ async function searchVoterByInitials(firstName: string, lastName: string) {
   try {
     const response = await api.searchVoters({
       searchParams: {
-        // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+        // oxlint-disable-next-line @typescript-eslint/no-non-null-assertion
         firstName: firstName[0]!,
         middleName: '',
-        // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+        // oxlint-disable-next-line @typescript-eslint/no-non-null-assertion
         lastName: lastName[0]!,
         suffix: '',
       },
@@ -107,9 +107,9 @@ async function searchVoterByFullName(
 
 function isVoterInRange(voter: { lastName: string }, range: string): boolean {
   const [start, end] = range.split('-').map((char) => char.toUpperCase());
-  // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+  // oxlint-disable-next-line @typescript-eslint/no-non-null-assertion
   const lastNameInitial = voter.lastName[0]!.toUpperCase();
-  // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+  // oxlint-disable-next-line @typescript-eslint/no-non-null-assertion
   return lastNameInitial >= start! && lastNameInitial <= end!;
 }
 

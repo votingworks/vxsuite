@@ -1,4 +1,4 @@
-/* eslint-disable vx/gts-identifiers */
+/* oxlint-disable vx/gts-identifiers */
 import { expect, test } from 'vitest';
 import {
   type CandidateContest,

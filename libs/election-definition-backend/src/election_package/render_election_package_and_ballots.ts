@@ -144,7 +144,7 @@ export async function renderElectionPackageAndBallots(
   try {
     return await generate(ctx, input, rendererPool);
   } finally {
-    // eslint-disable-next-line no-console
+    // oxlint-disable-next-line no-console
     rendererPool.close().catch(console.error);
   }
 }
@@ -209,7 +209,7 @@ async function generate(
     formattedElection,
     compact
   );
-  // eslint-disable-next-line array-callback-return
+  // oxlint-disable-next-line array-callback-return
   allBallotProps = allBallotProps.filter(({ ballotMode }) => {
     switch (ballotMode) {
       case 'official':
@@ -278,7 +278,7 @@ async function generate(
   );
 
   // Close renderer pool early to free up memory for remaining tasks.
-  // eslint-disable-next-line no-console
+  // oxlint-disable-next-line no-console
   await rendererPool.close().catch(console.error);
 
   electionPackageZip.addEntry(electionDefinition.electionData, {

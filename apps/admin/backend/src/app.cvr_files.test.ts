@@ -1,4 +1,4 @@
-/* eslint-disable no-param-reassign */
+/* oxlint-disable no-param-reassign */
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { Buffer } from 'node:buffer';
 import { err, ok, assert } from '@votingworks/basics';

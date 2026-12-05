@@ -1,4 +1,4 @@
-/* eslint-disable no-console */
+/* oxlint-disable no-console */
 import { beforeEach, expect, test, vi } from 'vitest';
 import { mockKiosk } from '@votingworks/test-utils';
 import { LogEventId, LogEventType, LogSource } from './log_event_enums.ts';

@@ -144,7 +144,7 @@ export interface ElectionRecord {
 /**
  * Info related to a CVR file import attempt.
  */
-// eslint-disable-next-line @typescript-eslint/consistent-type-definitions
+// oxlint-disable-next-line @typescript-eslint/consistent-type-definitions
 export type CvrFileImportInfo = {
   id: Id;
   alreadyPresent: number;

@@ -1,4 +1,4 @@
-/* eslint-disable no-console */
+/* oxlint-disable no-console */
 import type { MaybePromise, Optional } from '@votingworks/basics';
 
 function preventDefault(event: Event): void {

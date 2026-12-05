@@ -93,7 +93,7 @@ export function AudioEditor(props: AudioEditorProps): React.ReactNode {
           hideLabel
           numColumns={2}
           onChange={setMode}
-          // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+          // oxlint-disable-next-line @typescript-eslint/no-non-null-assertion
           options={textOnly ? [TTS_MODE_OPTIONS[0]!] : TTS_MODE_OPTIONS}
           value={currentMode}
         />

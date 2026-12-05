@@ -353,14 +353,14 @@ export async function setupUnconfiguredPollbooksOnNetwork(
       name: `Pollbook-test-${index}`,
       host: 'local',
       resolvedIp: 'localhost',
-      // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+      // oxlint-disable-next-line @typescript-eslint/no-non-null-assertion
       port: ports[index]!.toString(),
     }))
   );
   await extendedWaitFor(async () => {
     vitest.advanceTimersByTime(NETWORK_POLLING_INTERVAL);
     const deviceStatuses =
-      // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+      // oxlint-disable-next-line @typescript-eslint/no-non-null-assertion
       await pollbookContexts[0]!.localApiClient.getDeviceStatuses();
     expect(deviceStatuses.network.isOnline).toEqual(true);
     expect(deviceStatuses.network.pollbooks).toHaveLength(

@@ -21,7 +21,7 @@ import {
 vi.mock(import('node:fs/promises'), async (importActual) => ({
   ...(await importActual()),
   readFile: vi.fn().mockImplementation(() => {
-    // eslint-disable-next-line no-console
+    // oxlint-disable-next-line no-console
     console.error('fs/promises.readFile should be mocked');
     throw new Error('fs/promises.readFile should be mocked');
   }),

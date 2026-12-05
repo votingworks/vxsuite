@@ -150,7 +150,7 @@ export function printBenchmarkResults(
   const newStats = newResults.stats;
   const oldStats = oldResults?.stats;
 
-  // eslint-disable-next-line no-console
+  // oxlint-disable-next-line no-console
   console.log(
     `${label}\n${textTable([
       ...(oldStats

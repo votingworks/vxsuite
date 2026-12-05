@@ -81,7 +81,7 @@ export function compressTally(
     election,
     precinctSelection
   );
-  // eslint-disable-next-line array-callback-return
+  // oxlint-disable-next-line array-callback-return
   return contests.map((contest) => {
     // @coverage-exclude
     if (contest.type === 'straight-party') {

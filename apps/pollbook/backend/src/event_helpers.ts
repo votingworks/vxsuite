@@ -195,7 +195,7 @@ export function applyPollbookEventsToVoters(
       case EventType.VoterAddressChange: {
         const { voterId, addressChangeData } = event;
         updatedVoters[voterId] = {
-          // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+          // oxlint-disable-next-line @typescript-eslint/no-non-null-assertion
           ...updatedVoters[voterId]!,
           addressChange: addressChangeData,
         };
@@ -204,7 +204,7 @@ export function applyPollbookEventsToVoters(
       case EventType.VoterMailingAddressChange: {
         const { voterId, mailingAddressChangeData } = event;
         updatedVoters[voterId] = {
-          // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+          // oxlint-disable-next-line @typescript-eslint/no-non-null-assertion
           ...updatedVoters[voterId]!,
           mailingAddressChange: mailingAddressChangeData,
         };
@@ -213,7 +213,7 @@ export function applyPollbookEventsToVoters(
       case EventType.VoterNameChange: {
         const { voterId, nameChangeData } = event;
         updatedVoters[voterId] = {
-          // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+          // oxlint-disable-next-line @typescript-eslint/no-non-null-assertion
           ...updatedVoters[voterId]!,
           nameChange: nameChangeData,
         };

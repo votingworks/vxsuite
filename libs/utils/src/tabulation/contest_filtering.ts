@@ -114,7 +114,7 @@ export function groupContestsByParty(
 ): PartyWithContests[] {
   return getPartyIdsWithContests(election).map((partyId) => ({
     partyId,
-    // eslint-disable-next-line array-callback-return
+    // oxlint-disable-next-line array-callback-return
     contests: contests.filter((c) => {
       switch (c.type) {
         case 'candidate':

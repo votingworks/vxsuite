@@ -87,7 +87,7 @@ export async function authenticateAsSystemAdministrator(
 }
 
 export async function authenticateAsElectionManager(
-  // eslint-disable-next-line @typescript-eslint/no-shadow
+  // oxlint-disable-next-line @typescript-eslint/no-shadow
   electionDefinition: ElectionDefinition,
   lockScreenText = 'VxCentralScan Locked',
   postAuthText = 'Lock Machine'

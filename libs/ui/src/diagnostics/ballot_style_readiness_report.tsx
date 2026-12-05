@@ -65,7 +65,7 @@ function BallotStyleDetail(props: BallotStyleDetailProps) {
       <BallotStyleDetailLabel weight="bold">{label}:</BallotStyleDetailLabel>
       <BallotStyleDetailValues numColumns={numColumns || 1}>
         {Array.isArray(values)
-          ? // eslint-disable-next-line react/no-array-index-key
+          ? // oxlint-disable-next-line react/no-array-index-key
             values.map((value, i) => <span key={`${i}-${value}`}>{value}</span>)
           : values}
       </BallotStyleDetailValues>
@@ -114,7 +114,7 @@ export function BallotStyleReadinessReport(
               {b.partyId && (
                 <BallotStyleDetail
                   label="Party"
-                  // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+                  // oxlint-disable-next-line @typescript-eslint/no-non-null-assertion
                   values={partyNames[b.partyId]!}
                 />
               )}
@@ -130,7 +130,7 @@ export function BallotStyleReadinessReport(
                 label="Districts"
                 numColumns={3}
                 values={b.districts
-                  // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+                  // oxlint-disable-next-line @typescript-eslint/no-non-null-assertion
                   .map((id) => districtNames[id]!)
                   .sort(sortCompareFn)}
               />
@@ -138,7 +138,7 @@ export function BallotStyleReadinessReport(
                 label="Precincts"
                 numColumns={3}
                 values={b.precincts
-                  // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+                  // oxlint-disable-next-line @typescript-eslint/no-non-null-assertion
                   .map((id) => precinctNames[id]!)
                   .sort(sortCompareFn)}
               />

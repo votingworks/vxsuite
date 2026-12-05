@@ -256,12 +256,12 @@ test.each<{
     });
 
     if (isRenderSuccessful) {
-      // eslint-disable-next-line vx/no-assert-result-predicates
+      // oxlint-disable-next-line vx/no-assert-result-predicates
       expect(result.isOk()).toEqual(true);
       const { pdfData } = result.unsafeUnwrap();
       await expect(pdfData).toMatchPdfSnapshot({ failureThreshold: 0.001 });
     } else {
-      // eslint-disable-next-line vx/no-assert-result-predicates
+      // oxlint-disable-next-line vx/no-assert-result-predicates
       expect(result.isOk()).toEqual(false);
       expect(result).toEqual(
         err({

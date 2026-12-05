@@ -40,7 +40,7 @@ const rule: TSESLint.RuleModule<
       ) => {
         if (
           node.typeArguments?.params.length === 1 &&
-          // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+          // oxlint-disable-next-line @typescript-eslint/no-non-null-assertion
           isSimpleType(node.typeArguments.params[0]!)
         ) {
           const elementType = node.typeArguments.params[0];

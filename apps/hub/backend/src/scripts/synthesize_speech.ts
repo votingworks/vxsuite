@@ -21,7 +21,7 @@ interface SynthesizeSpeechInput {
 }
 
 function parseCommandLineArgs(args: readonly string[]): SynthesizeSpeechInput {
-  // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+  // oxlint-disable-next-line @typescript-eslint/no-non-null-assertion
   if (args.length !== 3 || !languageCodes.includes(args[1]!)) {
     console.error(usageMessage);
     process.exit(1);

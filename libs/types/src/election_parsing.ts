@@ -102,7 +102,7 @@ export function hashElectionData(data: string | Uint8Array): string {
 
 const STRICT_TEXT_DECODER = new TextDecoder('utf-8', {
   fatal: true,
-  // eslint-disable-next-line vx/gts-identifiers
+  // oxlint-disable-next-line vx/gts-identifiers
   ignoreBOM: true,
 });
 

@@ -1,4 +1,4 @@
-/* eslint-disable vx/gts-jsdoc */
+/* oxlint-disable vx/gts-jsdoc */
 export const words = {
   locations: [
     'Springfield',

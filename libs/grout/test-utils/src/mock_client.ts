@@ -24,7 +24,7 @@ interface MockHelpers {
 export type MockClient<Api extends AnyApi> = MockMethods<inferApiMethods<Api>> &
   MockHelpers;
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
+// oxlint-disable-next-line @typescript-eslint/no-explicit-any
 type AnyMockFunction = MockFunction<any>;
 
 function createSafeMockMethod(methodName: string): AnyMockFunction {
@@ -38,7 +38,7 @@ function createSafeMockMethod(methodName: string): AnyMockFunction {
         return Reflect.apply(target, thisArg, args);
       } catch (error) {
         if (error instanceof MockFunctionError) {
-          // eslint-disable-next-line no-console
+          // oxlint-disable-next-line no-console
           console.error(error.message);
           // Return a best guess at a dummy value that won't cause exceptions
           // in the consuming code.
@@ -60,7 +60,7 @@ function createSafeMockMethod(methodName: string): AnyMockFunction {
  * debug test crashes if you are working with legacy code that has no error
  * handling.
  */
-// eslint-disable-next-line vx/gts-no-return-type-only-generics
+// oxlint-disable-next-line vx/gts-no-return-type-only-generics
 export function createMockClient<Api extends AnyApi>(options?: {
   catchUnexpectedErrors: boolean;
 }): MockClient<Api> {

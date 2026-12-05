@@ -227,7 +227,7 @@ describe.each(blockingStates)(
   ({ state }) => {
     const electionDefinition =
       electionPrimaryPrecinctSplitsFixtures.readElectionDefinition();
-    // eslint-disable-next-line @typescript-eslint/no-shadow
+    // oxlint-disable-next-line @typescript-eslint/no-shadow
     const { election } = electionDefinition;
 
     test('ballot style picker is disabled', async () => {

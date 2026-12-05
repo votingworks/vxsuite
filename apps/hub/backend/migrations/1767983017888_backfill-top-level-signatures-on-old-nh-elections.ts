@@ -38,7 +38,7 @@ WHERE p.election_id = $1 AND ps.name ILIKE '%TOWN%' AND ps.nh_options IS NOT NUL
       }
 
       // Copy signature data to the election object
-      // eslint-disable-next-line vx/gts-object-literal-types
+      // oxlint-disable-next-line vx/gts-object-literal-types
       const signature = {
         image: nhOptions.clerkSignatureImage,
         caption: nhOptions.clerkSignatureCaption,
@@ -51,7 +51,7 @@ WHERE p.election_id = $1 AND ps.name ILIKE '%TOWN%' AND ps.nh_options IS NOT NUL
       // Clear signature data from the source precinct split object to ensure that later changes to
       // the election object are reflected and not overridden by data still on the precinct split
       // object
-      // eslint-disable-next-line vx/gts-object-literal-types
+      // oxlint-disable-next-line vx/gts-object-literal-types
       const nhOptionsWithoutClerkSignature = { ...nhOptions };
       delete nhOptionsWithoutClerkSignature.clerkSignatureImage;
       delete nhOptionsWithoutClerkSignature.clerkSignatureCaption;
@@ -63,7 +63,7 @@ WHERE p.election_id = $1 AND ps.name ILIKE '%TOWN%' AND ps.nh_options IS NOT NUL
         ],
       });
 
-      // eslint-disable-next-line no-console
+      // oxlint-disable-next-line no-console
       console.log(
         `Moved town clerk signature for ${election.jurisdictionName} ${election.title}`
       );

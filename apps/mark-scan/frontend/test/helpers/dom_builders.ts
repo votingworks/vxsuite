@@ -78,7 +78,7 @@ function element(
   }
 
   for (const key of Object.keys(attributes)) {
-    // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+    // oxlint-disable-next-line @typescript-eslint/no-non-null-assertion
     result.setAttribute(key, attributes[key]!);
   }
 

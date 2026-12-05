@@ -279,9 +279,9 @@ export class FujitsuScanner implements BatchScanner {
         const [frontPath, backPath] = scannedFiles.slice(-2);
         results.resolve(
           ok({
-            // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+            // oxlint-disable-next-line @typescript-eslint/no-non-null-assertion
             frontPath: frontPath!,
-            // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+            // oxlint-disable-next-line @typescript-eslint/no-non-null-assertion
             backPath: backPath!,
             ballotAuditId:
               // Because we pass `${imprintIdPrefix}_%04ud` to --endorser-string the scanner

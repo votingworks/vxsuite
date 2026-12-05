@@ -21,7 +21,6 @@ import { screen, waitFor, within } from '../../test/react_testing_library.tsx';
 import { ElectionScreen } from './election_screen.tsx';
 
 const featureFlagMock = vi.hoisted(() => {
-  // eslint-disable-next-line global-require
   const { getFeatureFlagMock } = require('@votingworks/utils');
   return getFeatureFlagMock();
 });

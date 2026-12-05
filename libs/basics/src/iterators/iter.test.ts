@@ -78,7 +78,7 @@ test('iter with undefined', async () => {
 });
 
 test('iter with non-iterable', () => {
-  // eslint-disable-next-line @typescript-eslint/ban-ts-comment
+  // oxlint-disable-next-line @typescript-eslint/ban-ts-comment
   // @ts-expect-error
   expect(() => iter({})).toThrowError('iterable is not iterable');
 });
