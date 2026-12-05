@@ -451,10 +451,6 @@ export function pollUsbDriveForPollbookPackage({
         // @coverage-defer
         // If we saved the election already, rollback
         workspace.store.deleteElectionAndVoters();
-
-        // @coverage-defer
-        // Return early to ensure clean exit from this iteration
-        return;
       } finally {
         pollingIntervalLock = false; // Reset the flag to allow the next iteration
       }
