@@ -1,4 +1,4 @@
-/* eslint-disable max-classes-per-file */
+/* oxlint-disable max-classes-per-file */
 import { inspect, type InspectOptions } from 'node:util';
 import { extractErrorMessage } from './errors.ts';
 
@@ -191,15 +191,15 @@ class Err<E> {
 /**
  * Returns an empty `Result`.
  */
-// eslint-disable-next-line vx/gts-no-return-type-only-generics
+// oxlint-disable-next-line vx/gts-no-return-type-only-generics
 export function ok<E>(): Result<void, E>;
 
 /**
  * Returns a `Result` containing `value`.
  */
-// eslint-disable-next-line vx/gts-no-return-type-only-generics
+// oxlint-disable-next-line vx/gts-no-return-type-only-generics
 export function ok<T, E>(value: T): Result<T, E>;
-// eslint-disable-next-line vx/gts-no-return-type-only-generics, vx/gts-jsdoc
+// oxlint-disable-next-line vx/gts-no-return-type-only-generics, vx/gts-jsdoc
 export function ok<T, E>(value: T = undefined as unknown as T): Result<T, E> {
   return new Ok(value);
 }
@@ -207,14 +207,14 @@ export function ok<T, E>(value: T = undefined as unknown as T): Result<T, E> {
 /**
  * Returns a `Result` containing `error`.
  */
-// eslint-disable-next-line vx/gts-no-return-type-only-generics
+// oxlint-disable-next-line vx/gts-no-return-type-only-generics
 export function err<T, E>(error: E): Result<T, E> {
   return new Err(error);
 }
 /**
  * Wraps a caught exception, which is required by TS to have type unknown, as an Error.
  */
-// eslint-disable-next-line vx/gts-no-return-type-only-generics
+// oxlint-disable-next-line vx/gts-no-return-type-only-generics
 export function wrapException<T>(error: unknown): Result<T, Error> {
   return err(
     error instanceof Error ? error : new Error(extractErrorMessage(error))
@@ -223,9 +223,9 @@ export function wrapException<T>(error: unknown): Result<T, Error> {
 
 // Export just the interfaces, not the classes. This encourages the use of
 // `ok` and `err` constructors instead of the class constructors.
-// eslint-disable-next-line vx/gts-jsdoc
+// oxlint-disable-next-line vx/gts-jsdoc
 type OkInterface<T> = Ok<T>;
-// eslint-disable-next-line vx/gts-jsdoc
+// oxlint-disable-next-line vx/gts-jsdoc
 type ErrInterface<T> = Err<T>;
 // Allow `export type` here so we can use `isolatedModules`.
 export type { OkInterface as Ok, ErrInterface as Err };

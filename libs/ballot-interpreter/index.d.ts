@@ -1,4 +1,4 @@
-/* eslint-disable */
+/* eslint-disable */ /* oxlint-disable */
 
 // This section is copied from dts-header.d.ts and can be edited there:
 // --------------------------------------------------------------------

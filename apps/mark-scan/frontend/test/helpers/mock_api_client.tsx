@@ -195,9 +195,9 @@ export function createApiMock() {
       electionDefinition: ElectionDefinition
     ) {
       this.setAuthStatusCardlessVoterLoggedIn({
-        // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+        // oxlint-disable-next-line @typescript-eslint/no-non-null-assertion
         ballotStyleId: electionDefinition.election.ballotStyles[0]!.id,
-        // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+        // oxlint-disable-next-line @typescript-eslint/no-non-null-assertion
         precinctId: electionDefinition.election.precincts[0]!.id,
       });
     },

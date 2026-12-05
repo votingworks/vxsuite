@@ -1,4 +1,4 @@
-/* eslint-disable vx/gts-jsdoc */
+/* oxlint-disable vx/gts-jsdoc */
 import { SYSTEM_LIMITS } from '@votingworks/types';
 import z from 'zod/v4';
 

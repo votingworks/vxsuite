@@ -1,4 +1,4 @@
-/* eslint-disable no-empty-pattern */
+/* oxlint-disable no-empty-pattern */
 import { CardReaderErrorTracker, TaskController } from '@votingworks/backend';
 import type { DateTime } from 'luxon';
 import { type Mocked, test, vi } from 'vitest';

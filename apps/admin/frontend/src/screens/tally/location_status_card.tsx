@@ -14,7 +14,6 @@ export interface LocationStatusCardProps {
   id: string;
   name: string;
   onPress: (id: string) => void;
-  // eslint-disable-next-line react/no-unused-prop-types
   scannerIds: string[];
   selected: boolean;
   type: PollingPlaceType;

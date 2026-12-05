@@ -126,9 +126,9 @@ export async function paginateBallotContent<P extends object>(
       `.${CONTENT_SLOT_CLASS}`
     );
     const dimensions: PixelDimensions = {
-      // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+      // oxlint-disable-next-line @typescript-eslint/no-non-null-assertion
       width: contentSlotMeasurements!.width,
-      // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+      // oxlint-disable-next-line @typescript-eslint/no-non-null-assertion
       height: contentSlotMeasurements!.height,
     };
 
@@ -178,7 +178,7 @@ export async function paginateBallotContent<P extends object>(
       ...props,
       pageNumber: i + 1,
       totalPages: pages.length,
-      // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+      // oxlint-disable-next-line @typescript-eslint/no-non-null-assertion
       children: pages[i]!.currentPageElement,
     });
     // @coverage-defer
@@ -257,9 +257,9 @@ export async function measureTimingMarkGrid(
   const gridHeight = maxY - minY;
 
   // The grid origin is the center of the top-left timing mark
-  // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+  // oxlint-disable-next-line @typescript-eslint/no-non-null-assertion
   const originX = minX + timingMarkElements[0]!.width / 2;
-  // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+  // oxlint-disable-next-line @typescript-eslint/no-non-null-assertion
   const originY = minY + timingMarkElements[0]!.height / 2;
 
   // There are two overlayed timing marks in each corner, don't double count them

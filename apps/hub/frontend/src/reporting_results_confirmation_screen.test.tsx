@@ -51,7 +51,7 @@ Object.defineProperty(window, 'location', {
 // Helper to set URL parameters
 function setUrlParams(params: Record<string, string>) {
   const searchParams = new URLSearchParams(params);
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  // oxlint-disable-next-line @typescript-eslint/no-explicit-any
   (window.location as any).search = `?${searchParams.toString()}`;
 }
 
@@ -169,7 +169,7 @@ afterEach(() => {
   apiMock.assertComplete();
   cleanup();
   // Reset URL
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  // oxlint-disable-next-line @typescript-eslint/no-explicit-any
   (window.location as any).search = '';
 });
 

@@ -72,7 +72,7 @@ export function findBallotStyleId(
       ballotStyleGroups.length === 1,
       'Expected exactly one ballot style group per precinct or split'
     );
-    // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+    // oxlint-disable-next-line @typescript-eslint/no-non-null-assertion
     const ballotStyle = ballotStyleGroups[0]!.ballotStyles.find((bs) =>
       assertDefined(bs.languages).includes(languageCode)
     );

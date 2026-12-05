@@ -202,7 +202,7 @@ export async function renderBallotPreview({
       { ...ballotProps, watermark: 'PROOF' }
     );
   } finally {
-    // eslint-disable-next-line no-console
+    // oxlint-disable-next-line no-console
     renderer.close().catch(console.error);
   }
   if (ballotPdf.isErr()) return ballotPdf;

@@ -276,7 +276,7 @@ export function AppRoot(): JSX.Element | null {
               // screen), default to a random party so the contest count
               // matches.
               const partyId =
-                // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+                // oxlint-disable-next-line @typescript-eslint/no-non-null-assertion
                 selectedPartyId ?? electionDefinition.election.parties[0]!.id;
               return contest.type === 'candidate'
                 ? !contest.partyId || contest.partyId === partyId
@@ -347,7 +347,7 @@ export function AppRoot(): JSX.Element | null {
      * frequently due to its dependency on auth, which causes this effect to
      * run/cleanup,clearing the timeout.
      */
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // oxlint-disable-next-line react-hooks/exhaustive-deps
   }, [showPostVotingInstructions]);
 
   const unconfigure = useCallback(async () => {

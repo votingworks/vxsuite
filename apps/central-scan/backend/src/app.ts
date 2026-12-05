@@ -241,7 +241,7 @@ function buildApi({
         ).filter((pollingPlace) => pollingPlace.type === 'absentee');
 
         if (absenteePollingPlaces.length === 1) {
-          // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+          // oxlint-disable-next-line @typescript-eslint/no-non-null-assertion
           store.setPollingPlaceId(absenteePollingPlaces[0]!.id);
         }
       });

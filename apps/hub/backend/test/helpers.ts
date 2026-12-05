@@ -1,4 +1,4 @@
-// eslint-disable-next-line max-classes-per-file
+// oxlint-disable-next-line max-classes-per-file
 import type { VendoredTranslations } from '@votingworks/backend';
 import {
   makeMockGoogleCloudTextToSpeechClient,
@@ -304,7 +304,7 @@ export async function exportElectionPackage({
   shouldExportAudio: boolean;
   shouldExportSampleBallots: boolean;
   shouldExportTestBallots: boolean;
-  // eslint-disable-next-line vx/gts-use-optionals
+  // oxlint-disable-next-line vx/gts-use-optionals
   numAuditIdBallots: number | undefined;
 }): Promise<MainExportTaskMetadata> {
   await apiClient.exportElectionPackage({
@@ -334,7 +334,7 @@ export async function exportElectionPackage({
 export function getExportedFile(p: {
   storage: MockFileStorageClient;
   jurisdictionId: string;
-  // eslint-disable-next-line vx/gts-use-optionals
+  // oxlint-disable-next-line vx/gts-use-optionals
   url: string | undefined;
 }): Buffer {
   const url = assertDefined(p.url);

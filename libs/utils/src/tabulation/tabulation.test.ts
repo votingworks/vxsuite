@@ -74,7 +74,7 @@ function castVoteRecordToTabulationCastVoteRecord(
     }),
     batchId: castVoteRecord.BatchId,
     card: castVoteRecord.BallotSheetId
-      ? // eslint-disable-next-line vx/gts-safe-number-parse
+      ? // oxlint-disable-next-line vx/gts-safe-number-parse
         { type: 'hmpb', sheetNumber: Number(castVoteRecord.BallotSheetId) }
       : { type: 'bmd' },
     partyId: castVoteRecord.PartyIds?.[0],

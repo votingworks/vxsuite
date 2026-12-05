@@ -30,7 +30,7 @@ const BOLD_GREEN = `${ESC}32;1m`;
 const RESET = `${ESC}0m`;
 
 function stripStyling(text: string): string {
-  // eslint-disable-next-line no-control-regex
+  // oxlint-disable-next-line no-control-regex
   return text.replace(/\u001b\[[0-9;]*m/g, '');
 }
 

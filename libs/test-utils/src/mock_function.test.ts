@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-unused-vars */
 import { describe, expect, expectTypeOf, test } from 'vitest';
 import {
   type Mocked,

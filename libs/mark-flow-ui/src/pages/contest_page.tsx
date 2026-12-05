@@ -85,9 +85,9 @@ export function ContestPage(props: ContestPageProps): JSX.Element {
     shouldTransliterateCandidateNames,
   } = props;
 
-  // eslint-disable-next-line vx/gts-safe-number-parse
+  // oxlint-disable-next-line vx/gts-safe-number-parse
   const currentContestIndex = parseInt(contestNumber, 10);
-  // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+  // oxlint-disable-next-line @typescript-eslint/no-non-null-assertion
   const contest = contests[currentContestIndex]!;
 
   const prevContestIndex = currentContestIndex - 1;

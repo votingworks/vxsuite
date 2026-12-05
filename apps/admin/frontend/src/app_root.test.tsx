@@ -16,7 +16,6 @@ import {
 } from '../test/helpers/mock_api_client.ts';
 
 const featureFlagMock = vi.hoisted(() => {
-  // eslint-disable-next-line global-require
   const { getFeatureFlagMock } = require('@votingworks/utils');
   return getFeatureFlagMock();
 });

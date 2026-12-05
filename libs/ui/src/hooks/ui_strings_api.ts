@@ -121,9 +121,9 @@ function createReactQueryApi(getApiClient: () => UiStringsApiClient) {
 
         const indexedQueries: { [key: string]: (typeof queries)[number] } = {};
         for (let i = 0; i < languageCodes.length; i += 1) {
-          // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+          // oxlint-disable-next-line @typescript-eslint/no-non-null-assertion
           const languageCode = languageCodes[i]!;
-          // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+          // oxlint-disable-next-line @typescript-eslint/no-non-null-assertion
           indexedQueries[languageCode] = queries[i]!;
         }
 

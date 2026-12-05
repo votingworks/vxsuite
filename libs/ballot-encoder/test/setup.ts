@@ -1,7 +1,6 @@
 import { expect } from 'vitest';
 
 declare module 'vitest' {
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   interface Matchers<R, T> {
     toEqualBits(buffer: Uint8Array): R;
   }

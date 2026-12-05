@@ -531,7 +531,7 @@ function generateStreetCsv(
   return rows.join('\n');
 }
 
-// eslint-disable-next-line vx/gts-jsdoc
+// oxlint-disable-next-line vx/gts-jsdoc
 export function main(argv: readonly string[], { stdout, stderr }: IO): number {
   if (argv.length < 5 || argv.length > 7) {
     stderr.write(

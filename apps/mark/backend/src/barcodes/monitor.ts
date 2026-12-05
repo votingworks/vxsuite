@@ -1,5 +1,5 @@
 // @coverage-exclude-file: hardware interface worker thread
-/* eslint-disable vx/gts-unicode-escapes */
+/* oxlint-disable vx/gts-unicode-escapes */
 
 import * as hid from 'node-hid';
 import { Buffer } from 'node:buffer';
@@ -115,7 +115,7 @@ function connect() {
   }
 
   try {
-    // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+    // oxlint-disable-next-line @typescript-eslint/no-non-null-assertion
     activeScanner = new hid.HID(devices[0]!.vendorId, devices[0]!.productId)
       .on('data', onData)
       .on('error', onError);

@@ -96,7 +96,7 @@ async function logToSlack(message: string): Promise<void> {
       });
     } catch (error) {
       Sentry.captureException(error);
-      // eslint-disable-next-line no-console
+      // oxlint-disable-next-line no-console
       console.error('Error logging to Slack:', error, message);
     }
   }

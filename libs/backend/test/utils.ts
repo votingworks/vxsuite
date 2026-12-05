@@ -1,4 +1,4 @@
-/* eslint-disable max-classes-per-file */
+/* oxlint-disable max-classes-per-file */
 import { readdir } from 'node:fs/promises';
 import { join, relative } from 'node:path';
 import {
@@ -130,7 +130,7 @@ export class MockCentralScannerStore
   extends MockScannerStoreBase
   implements CentralScannerStore
 {
-  // eslint-disable-next-line vx/gts-no-public-class-fields
+  // oxlint-disable-next-line vx/gts-no-public-class-fields
   readonly scannerType = 'central';
 }
 
@@ -141,7 +141,7 @@ export class MockPrecinctScannerStore
   extends MockScannerStoreBase
   implements PrecinctScannerStore
 {
-  // eslint-disable-next-line vx/gts-no-public-class-fields
+  // oxlint-disable-next-line vx/gts-no-public-class-fields
   readonly scannerType = 'precinct';
 
   private ballotsCounted: number;

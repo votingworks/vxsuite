@@ -1,4 +1,4 @@
-/* eslint-disable vx/gts-no-public-class-fields */
+/* oxlint-disable vx/gts-no-public-class-fields */
 import type { BaseLogger } from '@votingworks/logging';
 import type { PatConnectionStatusReaderInterface } from './connection_status_reader.ts';
 import { GPIO_PATH_PREFIX } from './constants.ts';

@@ -21,7 +21,7 @@ export function ScannerOpenAlarmScreen(): JSX.Element {
         to resume voting.
       </PollWorkerPrompt>
 
-      {/* eslint-disable-next-line jsx-a11y/media-has-caption */}
+      {/* oxlint-disable-next-line jsx-a11y/media-has-caption */}
       <audio autoPlay loop src="/sounds/alarm.mp3" />
     </CenteredCardPageLayout>
   );

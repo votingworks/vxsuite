@@ -141,7 +141,7 @@ export function ExpandedSelect({
         <SearchBox>
           <Icons.Search />
           <input
-            // eslint-disable-next-line jsx-a11y/no-autofocus
+            // oxlint-disable-next-line jsx-a11y/no-autofocus
             autoFocus
             // @coverage-defer
             onChange={(event: ChangeEvent<HTMLInputElement>) => {

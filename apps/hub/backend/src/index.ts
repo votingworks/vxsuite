@@ -95,7 +95,7 @@ async function main(): Promise<number> {
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   void main()
     .catch((error) => {
-      // eslint-disable-next-line no-console
+      // oxlint-disable-next-line no-console
       console.error(`Error starting VxHub backend: ${error.stack}`);
       return 1;
     })

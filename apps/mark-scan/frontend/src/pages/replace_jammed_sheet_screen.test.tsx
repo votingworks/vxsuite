@@ -10,7 +10,7 @@ const MOCK_RESET_BUTTON_CONTENT = 'MockResetVoterSessionButton';
 
 beforeEach(() => {
   vi.mocked(ResetVoterSessionButton).mockReturnValue(
-    // eslint-disable-next-line react/button-has-type
+    // oxlint-disable-next-line react/button-has-type
     <button>{MOCK_RESET_BUTTON_CONTENT}</button>
   );
 });

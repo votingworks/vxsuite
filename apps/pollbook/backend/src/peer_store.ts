@@ -147,7 +147,7 @@ export class PeerStore extends Store {
       LIMIT ?
     `;
     const queryParams = [
-      // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+      // oxlint-disable-next-line @typescript-eslint/no-non-null-assertion
       ...machineIds.flatMap((id) => [id, lastEventSyncedPerNode[id]!]),
     ];
 

@@ -66,7 +66,7 @@ export async function setBuiltinAudioPort(
   const maxAttempts = 1 + maxRetries;
   const baseWaitTimeMs = 1000;
 
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  // oxlint-disable-next-line @typescript-eslint/no-explicit-any
   let lastError: any;
   for (let i = 0; i < maxAttempts; i += 1) {
     if (i > 0) {

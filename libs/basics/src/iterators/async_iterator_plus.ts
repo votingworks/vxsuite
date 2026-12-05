@@ -135,7 +135,7 @@ export class AsyncIteratorPlusImpl<T> implements AsyncIteratorPlus<T> {
 
   async count(): Promise<number> {
     let count = 0;
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    // oxlint-disable-next-line @typescript-eslint/no-unused-vars
     for await (const it of this.intoInner()) {
       count += 1;
     }

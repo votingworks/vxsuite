@@ -24,7 +24,7 @@
 export function mockConstructor<Args extends readonly unknown[], R>(
   fn: (...args: Args) => R
 ): (...args: Args) => R {
-  // eslint-disable-next-line func-names
+  // oxlint-disable-next-line func-names
   return function (...args: Args) {
     return fn(...args);
   };

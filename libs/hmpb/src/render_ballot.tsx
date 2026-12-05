@@ -170,9 +170,9 @@ async function extractBallotPositions(
     );
     // @coverage-defer
     if (writeInOptions.length > 0) {
-      // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+      // oxlint-disable-next-line @typescript-eslint/no-non-null-assertion
       optionElement = writeInOptions[0]!;
-      // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+      // oxlint-disable-next-line @typescript-eslint/no-non-null-assertion
       bubbleElement = (
         await document.inspectElements(
           `.${WRITE_IN_OPTION_CLASS} .${BUBBLE_CLASS}`
@@ -186,9 +186,9 @@ async function extractBallotPositions(
         `.${CANDIDATE_OPTION_CLASS}`
       );
       if (candidateOptions.length > 0) {
-        // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+        // oxlint-disable-next-line @typescript-eslint/no-non-null-assertion
         optionElement = candidateOptions[0]!;
-        // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+        // oxlint-disable-next-line @typescript-eslint/no-non-null-assertion
         bubbleElement = (
           await document.inspectElements(
             `.${CANDIDATE_OPTION_CLASS} .${BUBBLE_CLASS}`
@@ -203,9 +203,9 @@ async function extractBallotPositions(
         `.${BALLOT_MEASURE_OPTION_CLASS}`
       );
       if (ballotMeasureOptions.length > 0) {
-        // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+        // oxlint-disable-next-line @typescript-eslint/no-non-null-assertion
         optionElement = ballotMeasureOptions[0]!;
-        // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+        // oxlint-disable-next-line @typescript-eslint/no-non-null-assertion
         bubbleElement = (
           await document.inspectElements(
             `.${BALLOT_MEASURE_OPTION_CLASS} .${BUBBLE_CLASS}`
@@ -452,7 +452,7 @@ export async function layOutBallotsAndCreateElectionDefinition<
   emitProgress?: (label: string, progress: number, total: number) => void
 ): Promise<ElectionAndBallotLayouts> {
   assert(ballotProps.length > 0, 'No ballot props provided');
-  // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+  // oxlint-disable-next-line @typescript-eslint/no-non-null-assertion
   const baseElection = ballotProps[0]!.election;
   assert(ballotProps.every((props) => props.election === baseElection));
 
@@ -615,7 +615,7 @@ export async function createElectionDefinition<P extends BaseBallotProps>(p: {
 
       const [firstBallotStyle, ...restBallotStyles] = ballotStylesWithContest;
       const firstLayoutOrder = assertDefined(
-        // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+        // oxlint-disable-next-line @typescript-eslint/no-non-null-assertion
         p.getCandidateOrderings(firstBallotStyle!)?.[contest.id]
       );
 
@@ -797,7 +797,7 @@ export async function renderAllBallotPdfsAndCreateElectionDefinition<
         // are expected to be cleaned up after each run. If failures pile up for
         // a very large job, we can expect a "no space" error later downstream.
         void fs.rm(layoutPath).catch((error) => {
-          // eslint-disable-next-line no-console
+          // oxlint-disable-next-line no-console
           console.error(`cleanup failed for temp layout ${layoutPath}:`, error);
         });
 
@@ -867,7 +867,7 @@ export async function layOutMinimalBallotsToCreateElectionDefinition<
   const minimalBallotProps = groupBy(
     allBallotProps,
     (props) => props.ballotStyle.id
-    // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+    // oxlint-disable-next-line @typescript-eslint/no-non-null-assertion
   ).map(([, [, props]]) => props!);
 
   const { electionDefinition } = await layOutBallotsAndCreateElectionDefinition(

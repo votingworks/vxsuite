@@ -44,7 +44,7 @@ export function HeadphoneInputDiagnosticScreen({
       <Main flexColumn padded>
         <H2>Headphone Input Test</H2>
         {/* The following rule is disabled because the audio has no words. */}
-        {/* eslint-disable-next-line jsx-a11y/media-has-caption */}
+        {/* oxlint-disable-next-line jsx-a11y/media-has-caption */}
         <audio
           data-testid="headphone-diagnostic-audio"
           ref={audioRef}

@@ -166,12 +166,12 @@ describe('generateBallotStyles()', () => {
   const generalContest1 = makeContest('contest-1', district1.id);
   const generalContest2 = makeContest('contest-2', district2.id);
 
-  /* eslint-disable vx/gts-identifiers */
+  /* oxlint-disable vx/gts-identifiers */
   const partyAContest1 = makeContest('contest-1A', district1.id, partyA.id);
   const partyAContest2 = makeContest('contest-2A', district2.id, partyA.id);
   const partyBContest1 = makeContest('contest-1B', district1.id, partyB.id);
   const partyBContest2 = makeContest('contest-2B', district2.id, partyB.id);
-  /* eslint-enable vx/gts-identifiers */
+  /* oxlint-enable vx/gts-identifiers */
 
   const ballotMeasure: YesNoContest = {
     id: 'measure-1',

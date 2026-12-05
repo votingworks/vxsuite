@@ -1,4 +1,4 @@
-/* eslint-disable no-console */
+/* oxlint-disable no-console */
 import { expect, test, vi } from 'vitest';
 import { suppressingConsoleOutput } from './console.ts';
 

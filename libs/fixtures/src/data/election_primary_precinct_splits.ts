@@ -4,7 +4,7 @@ import * as builders from '../builders.ts';
 export const electionPackage = builders.file(
   'data/electionPrimaryPrecinctSplits/election-package-default-system-settings.zip'
 );
-// eslint-disable-next-line vx/gts-identifiers, camelcase
+// oxlint-disable-next-line vx/gts-identifiers
 export const baseElection_DEPRECATED = builders.election(
   'data/electionPrimaryPrecinctSplits/electionBase.json'
 );

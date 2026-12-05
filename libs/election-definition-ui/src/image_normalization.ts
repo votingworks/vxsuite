@@ -84,7 +84,7 @@ async function normalizeBitmapToSvg(
   dataUrl: string,
   params: NormalizeParams
 ): Promise<NormalizeToSvgResult> {
-  // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+  // oxlint-disable-next-line @typescript-eslint/no-non-null-assertion
   const mimeType = dataUrl.split(',')[0]!.match(/:(.*?);/)?.[1];
   if (!(mimeType && isSupportedMimeType(mimeType))) {
     return err({ code: 'unsupportedImageType' });
@@ -288,7 +288,7 @@ function unwrapBitmapImageFromSvg(
     return ok(undefined);
   }
   const [imageNode] = imageNodes;
-  // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+  // oxlint-disable-next-line @typescript-eslint/no-non-null-assertion
   const href = imageNode!.getAttribute('href');
   if (!href) {
     return err({ code: 'invalidSvg' });

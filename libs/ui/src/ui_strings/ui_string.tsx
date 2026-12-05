@@ -87,7 +87,7 @@ export function UiRichTextString(props: UiRichTextStringProps): JSX.Element {
     return (
       <WithAudio i18nKey={i18nKey}>
         <div
-          // eslint-disable-next-line react/no-danger
+          // oxlint-disable-next-line react/no-danger
           dangerouslySetInnerHTML={{
             __html: sanitizeHtml(children, sanitizeOptions),
           }}
@@ -107,7 +107,7 @@ export function UiRichTextString(props: UiRichTextStringProps): JSX.Element {
   return (
     <WithAudio i18nKey={i18nKey}>
       <div
-        // eslint-disable-next-line react/no-danger
+        // oxlint-disable-next-line react/no-danger
         dangerouslySetInnerHTML={{
           __html: sanitizeHtml(translatedString, sanitizeOptions),
         }}

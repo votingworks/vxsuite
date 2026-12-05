@@ -111,7 +111,7 @@ export function parseIpptoolOutput(
         type === 'textWithoutLanguage' || type === 'nameWithoutLanguage',
         `Unexpected undefined value in line: ${line}`
       );
-      // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+      // oxlint-disable-next-line @typescript-eslint/no-non-null-assertion
       return { ...attrs, [attribute!]: '' };
     }
     switch (type) {
@@ -119,21 +119,21 @@ export function parseIpptoolOutput(
       case 'enum':
       case 'nameWithoutLanguage':
       case 'textWithoutLanguage':
-        // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+        // oxlint-disable-next-line @typescript-eslint/no-non-null-assertion
         return { ...attrs, [attribute!]: value };
       case 'integer':
-        // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+        // oxlint-disable-next-line @typescript-eslint/no-non-null-assertion
         return { ...attrs, [attribute!]: safeParseInt(value).unsafeUnwrap() };
       case '1setOf keyword':
       case '1setOf enum':
       case '1setOf nameWithoutLanguage':
       case '1setOf textWithoutLanguage':
-        // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+        // oxlint-disable-next-line @typescript-eslint/no-non-null-assertion
         return { ...attrs, [attribute!]: value.split(',') };
       case '1setOf integer':
         return {
           ...attrs,
-          // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+          // oxlint-disable-next-line @typescript-eslint/no-non-null-assertion
           [attribute!]: value
             .split(',')
             .map((number) => safeParseInt(number).unsafeUnwrap()),
@@ -189,7 +189,7 @@ function wrapWithArray<T>(value: T | T[]): T[] {
 }
 
 function zip(...arrays: Array<unknown[]>): Array<unknown[]> {
-  // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+  // oxlint-disable-next-line @typescript-eslint/no-non-null-assertion
   return arrays[0]!.map((_, i) => arrays.map((a) => a[i]));
 }
 

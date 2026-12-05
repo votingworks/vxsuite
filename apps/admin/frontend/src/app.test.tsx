@@ -44,7 +44,6 @@ import { DEFAULT_QUERY_REFETCH_INTERVAL } from './utils/globals.ts';
 import { MARK_RESULTS_OFFICIAL_BUTTON_TEXT } from './components/mark_official_button.tsx';
 
 const featureFlagMock = vi.hoisted(() => {
-  // eslint-disable-next-line global-require
   const { getFeatureFlagMock } = require('@votingworks/utils');
   return getFeatureFlagMock();
 });

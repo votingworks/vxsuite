@@ -1,4 +1,4 @@
-/* eslint-disable no-console */
+/* oxlint-disable no-console */
 /* eslint-disable @typescript-eslint/require-await */
 import { expect, expectTypeOf, test, vi } from 'vitest';
 import type { AddressInfo } from 'node:net';
@@ -64,14 +64,14 @@ test('registers Express routes for an API', async () => {
     updatePerson(input: { name: string; newPerson: Person }): Promise<void>;
   }>();
 
-  /* eslint-disable @typescript-eslint/no-unused-expressions */
+  /* oxlint-disable @typescript-eslint/no-unused-expressions */
   // @ts-expect-error Catches typos in method names
   client.getAllPeeple;
   // @ts-expect-error Catches incorrect argument names
   () => client.getPersonByName({ nam: 'Alice' });
   // @ts-expect-error Catches incorrect argument types
   () => client.getPersonByName({ name: 1 });
-  /* eslint-enable @typescript-eslint/no-unused-expressions */
+  /* oxlint-enable @typescript-eslint/no-unused-expressions */
 
   const mockPerson: Person = { name: 'Alice', age: 99 };
 
@@ -97,7 +97,7 @@ test('client throws ServerError for unexpected RPC method errors', async () => {
       throw new Error('Unexpected error');
     },
     async doStuff(): Promise<void> {
-      // eslint-disable-next-line no-throw-literal
+      // oxlint-disable-next-line no-throw-literal
       throw 'Not even an Error';
     },
   });
@@ -238,7 +238,7 @@ test("crashes if RPC method doesn't have the correct signature (crash mode)", as
     );
   });
 
-  // eslint-disable-next-line @typescript-eslint/no-unused-expressions
+  // oxlint-disable-next-line @typescript-eslint/no-unused-expressions
   async () => {
     // We can catch the wrong number of arguments when calling a method at compile time
     // @ts-expect-error expected 1 argument, got 2
@@ -443,7 +443,6 @@ test('can send timeout', async () => {
 
 test('client errors if response is not JSON', async () => {
   // Mirrors normal grout usage: build the API to derive its type via `typeof`.
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const api = createApi({
     async getStuff(): Promise<number> {
       return 42;
@@ -478,7 +477,6 @@ test('client errors if response is not JSON', async () => {
 });
 
 test('client handles non-JSON error responses', async () => {
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const api = createApi({
     async getStuff(): Promise<number> {
       return 42;
@@ -501,7 +499,6 @@ test('client handles non-JSON error responses', async () => {
 });
 
 test('client handles other server errors', async () => {
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const api = createApi({
     async getStuff(): Promise<number> {
       return 42;
@@ -662,7 +659,6 @@ test('can access methods directly for testing', async () => {
 });
 
 test('client can handle various JS language property gets without triggering RPC', async () => {
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const api = createApi({
     async getStuff(): Promise<number> {
       return 42;
@@ -680,7 +676,7 @@ test('client can handle various JS language property gets without triggering RPC
   expect(await client).toEqual(client);
   expect(JSON.stringify(client)).toEqual('{}');
   expect(`${client}`).toEqual('[object Client]');
-  // eslint-disable-next-line vx/gts-safe-number-parse
+  // oxlint-disable-next-line vx/gts-safe-number-parse
   expect(+client).toEqual(0);
   server.close();
 });

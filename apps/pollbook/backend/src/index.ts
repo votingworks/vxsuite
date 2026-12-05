@@ -98,14 +98,14 @@ for (const signal of ['SIGINT', 'SIGTERM']) {
   });
 }
 process.on('unhandledRejection', (reason) => {
-  // eslint-disable-next-line no-console
+  // oxlint-disable-next-line no-console
   console.error('Unhandled Promise Rejection:', reason);
 });
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   void main()
     .catch((error) => {
-      // eslint-disable-next-line no-console
+      // oxlint-disable-next-line no-console
       console.error(`Error starting VxPollBook backend: ${error.stack}`);
       return 1;
     })

@@ -1,4 +1,4 @@
-/* eslint-disable no-console */
+/* oxlint-disable no-console */
 
 import { assertDefined, extractErrorMessage, sleep } from '@votingworks/basics';
 import * as Sentry from '@sentry/node';

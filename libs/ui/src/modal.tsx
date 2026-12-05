@@ -241,7 +241,7 @@ export function Modal({
       onAfterClose={onAfterClose}
       onRequestClose={onOverlayClick}
       testId="modal"
-      // eslint-disable-next-line react/no-unstable-nested-components
+      // oxlint-disable-next-line react/no-unstable-nested-components
       contentElement={(props, children) => (
         <ReactModalContent
           modalWidth={modalWidth}
@@ -251,7 +251,7 @@ export function Modal({
           {children}
         </ReactModalContent>
       )}
-      // eslint-disable-next-line react/no-unstable-nested-components
+      // oxlint-disable-next-line react/no-unstable-nested-components
       overlayElement={(props, contentElement) => (
         <ReactModalOverlay fullscreen={fullscreen} {...props}>
           {contentElement}

@@ -285,7 +285,7 @@ function getExternalPrecinctId(
     return internalToExternal.precinctId;
   }
 
-  // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+  // oxlint-disable-next-line @typescript-eslint/no-non-null-assertion
   return internalToExternal.precinctIds[precinctId]!;
 }
 

@@ -33,7 +33,7 @@ const HOST_MACHINE: VxAdminHostMachine = {
 
 // A type literal (not an interface) so it's assignable to grout's
 // index-signature-based Client type.
-// eslint-disable-next-line @typescript-eslint/consistent-type-definitions
+// oxlint-disable-next-line @typescript-eslint/consistent-type-definitions
 type MockHostApiClient = {
   registerScanner: Mock;
   getCurrentElectionMetadata: Mock;

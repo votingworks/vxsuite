@@ -62,7 +62,7 @@ const CONTENT_WRAPPER_ID = 'content-wrapper';
 /* istanbul ignore next - code is evaluated in browser and doesn't work with coverage */
 function getContentHeight(page: Page): Promise<number> {
   return page.evaluate(() => {
-    // eslint-disable-next-line no-restricted-globals
+    // oxlint-disable-next-line no-restricted-globals
     const wrapper = document.getElementById(
       'content-wrapper' // CONTENT_WRAPPER_ID not defined in this scope
     ) as HTMLElement;
@@ -249,6 +249,6 @@ export async function renderToPdf(
 
   await context.close();
 
-  // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+  // oxlint-disable-next-line @typescript-eslint/no-non-null-assertion
   return ok(Array.isArray(spec) ? buffers : buffers[0]!);
 }

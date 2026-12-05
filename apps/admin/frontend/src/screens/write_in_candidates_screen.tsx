@@ -173,7 +173,7 @@ function CandidatesForm({ contestId }: { contestId: ContestId }): JSX.Element {
 
   function updateCandidateName(index: number, name: string) {
     const copy = [...editedCandidates];
-    // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+    // oxlint-disable-next-line @typescript-eslint/no-non-null-assertion
     const candidate = copy[index]!;
     copy[index] = { ...candidate, name };
     setEditedCandidates(copy);
@@ -185,7 +185,7 @@ function CandidatesForm({ contestId }: { contestId: ContestId }): JSX.Element {
   }
 
   function deleteCandidate(index: number) {
-    // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+    // oxlint-disable-next-line @typescript-eslint/no-non-null-assertion
     const edited = editedCandidates[index]!;
     const saved = savedCandidates.find((c) => c.id === edited.id);
     // @coverage-defer
@@ -347,7 +347,7 @@ function CandidatesForm({ contestId }: { contestId: ContestId }): JSX.Element {
                             onBlur={(e) =>
                               updateCandidateName(i, e.target.value.trim())
                             }
-                            // eslint-disable-next-line jsx-a11y/no-autofocus
+                            // oxlint-disable-next-line jsx-a11y/no-autofocus
                             autoFocus={candidate.name === ''}
                             autoComplete="off"
                             style={{

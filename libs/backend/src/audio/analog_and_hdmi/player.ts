@@ -1,5 +1,5 @@
-/* eslint-disable vx/gts-no-return-type-only-generics */
-/* eslint-disable vx/gts-jsdoc */
+/* oxlint-disable vx/gts-no-return-type-only-generics */
+/* oxlint-disable vx/gts-jsdoc */
 import type { Logger } from '@votingworks/logging';
 import { newAudioPlayer, type AudioPlayerInterface } from '../player.ts';
 import { AUDIO_DEVICE_DEFAULT_SINK } from '../../system_call/pulse_audio.ts';

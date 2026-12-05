@@ -1,4 +1,4 @@
-/* eslint-disable max-classes-per-file */
+/* oxlint-disable max-classes-per-file */
 import type { Buffer } from 'node:buffer';
 import path from 'node:path';
 import {
@@ -30,11 +30,11 @@ export class MockCardReader implements Pick<CardReader, 'transmit'> {
     this.onReaderStatusChange(readerStatus);
   }
 
-  // eslint-disable-next-line vx/gts-no-public-class-fields
+  // oxlint-disable-next-line vx/gts-no-public-class-fields
   disconnectCard: MockFunction<CardReader['disconnectCard']> =
     mockFunction('disconnectCard');
 
-  // eslint-disable-next-line vx/gts-no-public-class-fields
+  // oxlint-disable-next-line vx/gts-no-public-class-fields
   transmit: MockFunction<CardReader['transmit']> = mockFunction('transmit');
 }
 

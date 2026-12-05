@@ -44,7 +44,7 @@ export async function main(args: string[]): Promise<number> {
       break;
     }
     case 'print': {
-      // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+      // oxlint-disable-next-line @typescript-eslint/no-non-null-assertion
       const pdfPath = args[3]!;
       await printer.print({ data: readFileSync(pdfPath) });
       break;

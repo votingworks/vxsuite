@@ -130,7 +130,7 @@ function usePlaybackRateControls(params: {
     const currentIdx = PLAYBACK_RATES.indexOf(playbackRate);
     const newIdx = Math.max(0, currentIdx - 1);
     decreasePlaybackRate();
-    // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+    // oxlint-disable-next-line @typescript-eslint/no-non-null-assertion
     announceFeedback(PLAYBACK_RATES[newIdx]!);
   }, [announceFeedback, decreasePlaybackRate, playbackRate]);
 
@@ -138,7 +138,7 @@ function usePlaybackRateControls(params: {
     const currentIdx = PLAYBACK_RATES.indexOf(playbackRate);
     const newIdx = Math.min(PLAYBACK_RATES.length - 1, currentIdx + 1);
     increasePlaybackRate();
-    // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+    // oxlint-disable-next-line @typescript-eslint/no-non-null-assertion
     announceFeedback(PLAYBACK_RATES[newIdx]!);
   }, [announceFeedback, increasePlaybackRate, playbackRate]);
 
@@ -328,7 +328,7 @@ export function UiStringScreenReader(
     // Using a stringified audioId queue as a proxy for deep equality here to
     // make sure the `PlayAudioClips.clips` prop value only changes when the
     // queue is cleared/changed.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // oxlint-disable-next-line react-hooks/exhaustive-deps
     [clipQueue.map((c) => c.audioId).join(',')]
   );
 

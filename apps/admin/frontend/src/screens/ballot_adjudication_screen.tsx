@@ -322,7 +322,7 @@ function HostBallotAdjudicationScreen({
       // @coverage-defer
       claimAndRelease().catch(() => {});
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // oxlint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   // @coverage-exclude: empty queue redirect
@@ -770,7 +770,7 @@ function BallotView({
     const item = find(contestItems, (i) => i.contest.id === hoveredContestId);
     return (
       !item.isResolved ||
-      // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+      // oxlint-disable-next-line @typescript-eslint/no-non-null-assertion
       crossoverVoteStatus.statusByContest[hoveredContestId]!.isUnresolved
     );
   })();

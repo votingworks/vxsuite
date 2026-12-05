@@ -151,7 +151,7 @@ function Content(props: ContentProps): JSX.Element | null {
    */
   const defaultContestRoute =
     !contestId && contestsToShow.length > 0
-      ? // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+      ? // oxlint-disable-next-line @typescript-eslint/no-non-null-assertion
         contestRoutes.viewUrl(contestsToShow[0]!.id)
       : null;
 

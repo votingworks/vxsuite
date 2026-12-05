@@ -326,7 +326,7 @@ const DEFAULT_THRESHOLDS: MarkThresholds = {
   writeInInkAreaMm2: 8,
 };
 
-// eslint-disable-next-line vx/gts-object-literal-types
+// oxlint-disable-next-line vx/gts-object-literal-types
 const BASE_ARGS = {
   cvrId: 'cvr-1',
   contest: candidateContest,

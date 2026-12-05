@@ -1,5 +1,5 @@
 // allow multiple variants of `byteArray` within the same file
-/* eslint-disable max-classes-per-file */
+/* oxlint-disable max-classes-per-file */
 
 import { type Result, err, resultBlock } from '@votingworks/basics';
 import type { Buffer } from 'node:buffer';

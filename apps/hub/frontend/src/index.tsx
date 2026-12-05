@@ -9,14 +9,14 @@ function isTiptapError(event: Sentry.ErrorEvent): boolean {
   const extraArgs = event.extra?.['arguments'];
   if (!isArray(extraArgs)) return false;
   if (!isPlainObject(extraArgs[0])) return false;
-  // eslint-disable-next-line prefer-destructuring
+  // oxlint-disable-next-line prefer-destructuring
   const currentTarget = extraArgs[0]['currentTarget'];
   if (!isString(currentTarget)) return false;
   return currentTarget.includes('tiptap');
 }
 
 if (process.env.NODE_ENV === 'production') {
-  /* eslint-disable no-underscore-dangle */
+  /* oxlint-disable no-underscore-dangle */
   const envVars = window as unknown as {
     _vxhub_sentry_dsn: string;
     _vxhub_deploy_env: string;
@@ -28,10 +28,10 @@ if (process.env.NODE_ENV === 'production') {
     tracesSampleRate: 0.2,
     beforeSend(event) {
       if (event.extra && isTiptapError(event)) {
-        // eslint-disable-next-line no-param-reassign
+        // oxlint-disable-next-line no-param-reassign
         event.extra['lastPasteClipboardContent'] =
           tiptapErrorContextBox.lastPasteClipboardContent;
-        // eslint-disable-next-line no-param-reassign
+        // oxlint-disable-next-line no-param-reassign
         event.extra['lastDragAndDropContent'] =
           tiptapErrorContextBox.lastDragAndDropContent;
       }

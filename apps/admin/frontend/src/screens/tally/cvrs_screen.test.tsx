@@ -237,7 +237,7 @@ describe('cvr modes', () => {
     expect(screen.queryByText(/test ballot mode/i)).not.toBeInTheDocument();
   });
 
-  // eslint-disable-next-line vitest/valid-title
+  // oxlint-disable-next-line vitest/valid-title
   test('test', async () => {
     await renderWithMode('test');
     screen.getByText(/test ballot mode/i);

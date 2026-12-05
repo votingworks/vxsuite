@@ -35,7 +35,7 @@ export function start(context: LocalAppContext): void {
   startCpuMetricsLogging(baseLogger);
 
   app.listen(PORT, () => {
-    // eslint-disable-next-line no-console
+    // oxlint-disable-next-line no-console
     console.log(`VxPollBook backend running at http://localhost:${PORT}/`);
   });
 }

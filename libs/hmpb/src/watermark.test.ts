@@ -10,7 +10,7 @@ import { renderBallotPreviewToPdf } from './render_ballot.tsx';
 import type { Renderer } from './renderer.tsx';
 
 const rendererTest = test.extend<{ renderer: Renderer }>({
-  // eslint-disable-next-line no-empty-pattern
+  // oxlint-disable-next-line no-empty-pattern
   renderer: async ({}, use) => {
     const renderer = await createPlaywrightRenderer();
     await use(renderer);

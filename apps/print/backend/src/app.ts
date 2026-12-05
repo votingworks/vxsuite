@@ -295,7 +295,7 @@ export function buildApi(ctx: AppContext) {
 
           if (election.pollingPlaces?.length === 1) {
             store.setPollingPlaceId(
-              // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+              // oxlint-disable-next-line @typescript-eslint/no-non-null-assertion
               election.pollingPlaces[0]!.id
             );
           }
@@ -560,7 +560,7 @@ export function buildApi(ctx: AppContext) {
           return 0;
         });
       for (let i = 0; i < sortedPrintCounts.length; i += 1) {
-        // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+        // oxlint-disable-next-line @typescript-eslint/no-non-null-assertion
         const printCount = sortedPrintCounts[i]!;
         const key = `${printCount.precinctId}-${printCount.ballotStyleId}`;
         ballotOrder.set(key, i);

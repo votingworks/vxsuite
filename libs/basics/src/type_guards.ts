@@ -1,4 +1,4 @@
-/* eslint-disable vx/gts-jsdoc */
+/* oxlint-disable vx/gts-jsdoc */
 
 export function isBoolean(value: unknown): value is boolean {
   return typeof value === 'boolean';

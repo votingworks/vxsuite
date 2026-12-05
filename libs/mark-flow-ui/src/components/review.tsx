@@ -69,7 +69,7 @@ function CandidateContestResult({
   election,
   selectionsAreEditable,
   orderings,
-  // eslint-disable-next-line @typescript-eslint/no-shadow
+  // oxlint-disable-next-line @typescript-eslint/no-shadow
   selectedStraightPartyId,
   shouldTransliterateCandidateNames,
 }: CandidateContestResultInterface): JSX.Element {

@@ -1,4 +1,4 @@
-/* eslint-disable vx/gts-no-public-class-fields */
+/* oxlint-disable vx/gts-no-public-class-fields */
 // props must be public to be defined in the interface
 
 import type * as fs from 'node:fs/promises';
