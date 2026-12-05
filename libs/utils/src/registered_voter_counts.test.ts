@@ -4,7 +4,10 @@ import {
   electionPrimaryPrecinctSplitsFixtures,
 } from '@votingworks/fixtures';
 import type { Election } from '@votingworks/types';
-import { hasValidRegisteredVoterCountParties } from './registered_voter_counts.ts';
+import {
+  hasValidRegisteredVoterCountParties,
+  validateRegisteredVoterCountBreakdowns,
+} from './registered_voter_counts.ts';
 
 const election = electionPrimaryPrecinctSplitsFixtures.readElection();
 const electionGeneral = electionGeneralFixtures.readElection();
@@ -95,4 +98,36 @@ test('accepts any breakdown where no ballot style has a party', () => {
       [generalPrecinctId]: { total: 10, byParty: {}, nonpartisan: 10 },
     })
   ).toEqual(true);
+});
+
+test('validateRegisteredVoterCountBreakdowns accepts valid breakdowns', () => {
+  expect(() =>
+    validateRegisteredVoterCountBreakdowns(election, {
+      'precinct-c1-w1-1': {
+        total: 35,
+        byParty: { 0: 10, 1: 20 },
+        nonpartisan: 5,
+      },
+    })
+  ).not.toThrow();
+});
+
+test('validateRegisteredVoterCountBreakdowns rejects a breakdown that does not sum to the total', () => {
+  expect(() =>
+    validateRegisteredVoterCountBreakdowns(election, {
+      'precinct-c1-w1-1': { total: 100, byParty: { 0: 10, 1: 20 } },
+    })
+  ).toThrow(
+    'Party and nonpartisan registered voter counts must sum to the total'
+  );
+});
+
+test('validateRegisteredVoterCountBreakdowns rejects a breakdown missing a ballot-style party', () => {
+  expect(() =>
+    validateRegisteredVoterCountBreakdowns(election, {
+      'precinct-c1-w1-1': { total: 10, byParty: { 0: 10 } },
+    })
+  ).toThrow(
+    'Registered voter counts by party must include every party with a ballot style in each precinct and split'
+  );
 });
