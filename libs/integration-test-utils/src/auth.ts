@@ -58,6 +58,7 @@ export interface InsertedSmartCardAuthConfig {
   allowsCardlessVoterSessions?: boolean;
 }
 
+/** Smart card auth actions for driving an app in Playwright. */
 export interface InsertedSmartCardAuthHelpers {
   enterPin(page: Page): Promise<void>;
   logInAsSystemAdministrator(page: Page): Promise<void>;

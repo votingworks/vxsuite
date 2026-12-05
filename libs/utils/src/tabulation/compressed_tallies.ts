@@ -167,7 +167,6 @@ export function buildPrecinctBitmap(
       const bitIndex = i % UINT16_BITS;
       const current = bitmap[wordIndex];
       assert(current !== undefined);
-      // eslint-disable-next-line no-bitwise
       bitmap[wordIndex] = current | (1 << bitIndex);
     }
   }
@@ -189,7 +188,6 @@ export function readPrecinctBitmap(
     const bitIndex = i % UINT16_BITS;
     const word = uint16Array[offset + wordIndex];
     assert(word !== undefined, 'Bitmap data truncated');
-    // eslint-disable-next-line no-bitwise
     bitmap.push(((word >> bitIndex) & 1) === 1);
   }
   return { bitmap, nextOffset: offset + numWords };

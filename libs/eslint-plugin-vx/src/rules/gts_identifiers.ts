@@ -56,13 +56,13 @@ const rule: TSESLint.RuleModule<
   create(context) {
     const { allowedNames = [] } = context.options[0] ?? {};
     const allowedNamesPattern = new RegExp(
-      `^${allowedNames
+      `^(?:${allowedNames
         .map((allowedName) =>
           /^\/.*\/$/.test(allowedName)
             ? `(${allowedName.slice(1, -1)})`
             : escapeRegExp(allowedName)
         )
-        .join('|')}$`
+        .join('|')})$`
     );
 
     function isAllowedName(name: string): boolean {

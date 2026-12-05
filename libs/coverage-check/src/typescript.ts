@@ -361,7 +361,6 @@ function findUnreachableStatements(
   const unreachable = new Set<Node>();
   for (const [index, type] of types.entries()) {
     const candidate = candidates[index];
-    // eslint-disable-next-line no-bitwise
     if (candidate && type && type.flags & TypeFlags.Never) {
       unreachable.add(candidate.statement);
     }

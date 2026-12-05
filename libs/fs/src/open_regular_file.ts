@@ -63,7 +63,6 @@ async function openRegularFile(
 export function openRegularFileForReading(
   path: string
 ): Promise<Result<FileHandle, OpenRegularFileError>> {
-  // eslint-disable-next-line no-bitwise
   return openRegularFile(path, constants.O_RDONLY | constants.O_NONBLOCK);
 }
 
@@ -79,7 +78,6 @@ export function openRegularFileForWriting(
 ): Promise<Result<FileHandle, OpenRegularFileError>> {
   return openRegularFile(
     path,
-    // eslint-disable-next-line no-bitwise
     constants.O_WRONLY |
       constants.O_CREAT |
       constants.O_NONBLOCK |

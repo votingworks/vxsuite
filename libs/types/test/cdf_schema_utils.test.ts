@@ -43,18 +43,15 @@ test('findUnusedDefinitions', () => {
   ).toEqual(['A']);
   expect(
     findUnusedDefinitions({
-      // eslint-disable-next-line vx/gts-identifiers
       $ref: '#/definitions/B',
       definitions: {
         A: { type: 'string' },
-        // eslint-disable-next-line vx/gts-identifiers
         B: { $ref: '#/definitions/A' },
       },
     })
   ).toEqual([]);
   expect(
     findUnusedDefinitions({
-      // eslint-disable-next-line vx/gts-identifiers
       $ref: '#/definitions/B',
       definitions: {
         A: { type: 'string' },
@@ -64,7 +61,6 @@ test('findUnusedDefinitions', () => {
             type: 'object',
             properties: {
               p1: {
-                // eslint-disable-next-line vx/gts-identifiers
                 $ref: '#/definitions/A',
               },
             },
@@ -75,13 +71,11 @@ test('findUnusedDefinitions', () => {
   ).toEqual([]);
   expect(
     findUnusedDefinitions({
-      // eslint-disable-next-line vx/gts-identifiers
       $ref: '#/definitions/D',
       definitions: {
         A: { type: 'string' },
         B: { type: 'number' },
         C: { type: 'boolean' },
-        // eslint-disable-next-line vx/gts-identifiers
         D: { $ref: '#/definitions/A' },
       },
     })
@@ -332,17 +326,13 @@ test('isSubsetCdfSchema', () => {
       // This schema is technically invalid because B is not defined, but we
       // don't check that B exists in this function because we assume the schema
       // was validated already
-      // eslint-disable-next-line vx/gts-identifiers
       { definitions: { A: { $ref: '#/definitions/B' } } },
-      // eslint-disable-next-line vx/gts-identifiers
       { definitions: { A: { $ref: '#/definitions/B' } } }
     )
   ).toEqual(ok());
   expect(
     isSubsetCdfSchema(
-      // eslint-disable-next-line vx/gts-identifiers
       { definitions: { A: { $ref: '#/definitions/B' } } },
-      // eslint-disable-next-line vx/gts-identifiers
       { definitions: { A: { $ref: '#/definitions/C' } } }
     )
   ).toEqual(err('definitions.A: $ref mismatch'));
@@ -439,7 +429,6 @@ test('isSubsetCdfSchema', () => {
       },
       {
         definitions: {
-          // eslint-disable-next-line vx/gts-identifiers
           A: { $ref: '#/definitions/B' },
         },
       }
@@ -449,7 +438,6 @@ test('isSubsetCdfSchema', () => {
     isSubsetCdfSchema(
       {
         definitions: {
-          // eslint-disable-next-line vx/gts-identifiers
           A: { $ref: '#/definitions/B' },
         },
       },

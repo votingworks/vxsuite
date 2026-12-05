@@ -476,7 +476,6 @@ test('fileStore leaves the live database read-only', async () => {
   );
   await store.importElectionPackage(await packageImport());
 
-  // eslint-disable-next-line no-bitwise
   expect(statSync(dbPath).mode & 0o777).toEqual(0o444);
   expect(() =>
     store

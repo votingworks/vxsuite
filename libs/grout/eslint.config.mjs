@@ -1,3 +1,3 @@
 import { recommended } from 'eslint-plugin-vx';
 
-export default [{ ignores: ['*.js', 'test-utils/**'] }, ...recommended];
+export default [{ ignores: ['test-utils/**'] }, ...recommended];
