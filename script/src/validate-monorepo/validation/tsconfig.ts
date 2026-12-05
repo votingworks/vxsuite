@@ -1,13 +1,16 @@
 import { dirname, join, relative } from 'node:path';
-import * as ts from 'typescript';
-import { statSync } from 'node:fs';
+import { existsSync, statSync } from 'node:fs';
 import type { PnpmPackageInfo } from '@votingworks/monorepo-utils';
+import { readJsonc } from '../read_jsonc.ts';
 
 export interface Tsconfig {
   readonly include?: readonly string[];
   readonly exclude?: readonly string[];
-  readonly compilerOptions?: ts.CompilerOptions;
-  readonly references?: readonly ts.ProjectReference[];
+  readonly compilerOptions?: {
+    readonly noEmit?: boolean;
+    readonly composite?: boolean;
+  };
+  readonly references?: readonly unknown[];
 }
 
 export interface MissingConfigFileIssue {
@@ -55,15 +58,11 @@ export function maybeReadTsconfig(filepath: string): Tsconfig | undefined {
     throw new Error(`directory ${dirname(filepath)} does not exist`);
   }
 
-  if (!ts.sys.fileExists(filepath)) {
+  if (!existsSync(filepath)) {
     return undefined;
   }
 
-  const { config, error } = ts.readConfigFile(filepath, ts.sys.readFile);
-  if (error) {
-    throw error;
-  }
-  return config;
+  return readJsonc(filepath) as Tsconfig;
 }
 
 export function* checkTsconfig(
@@ -139,7 +138,7 @@ export async function* checkConfig(
     // individual packages no longer declare a `typescript` devDependency. Gate on
     // the presence of a tsconfig.json instead — a robust signal that a package
     // uses TypeScript, independent of how the compiler is provided.
-    if (!ts.sys.fileExists(join(pkg.path, 'tsconfig.json'))) {
+    if (!existsSync(join(pkg.path, 'tsconfig.json'))) {
       continue;
     }
 
@@ -186,7 +185,7 @@ export async function* checkConfig(
     yield* checkTsconfig(tsconfig, tsconfigPath);
 
     const tsconfigBuildPath = join(pkg.path, 'tsconfig.build.json');
-    if (ts.sys.fileExists(tsconfigBuildPath)) {
+    if (existsSync(tsconfigBuildPath)) {
       yield { kind: 'UnexpectedConfigFile', tsconfigPath: tsconfigBuildPath };
     }
   }

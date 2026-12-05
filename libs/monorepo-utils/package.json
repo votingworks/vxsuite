@@ -32,7 +32,6 @@
     "@votingworks/coverage-check": "workspace:*",
     "eslint-plugin-vx": "workspace:*",
     "sort-package-json": "^1.50.0",
-    "typescript": "npm:@typescript/typescript6@6.0.2",
     "vitest": "5.0.5"
   },
   "packageManager": "pnpm@12.16.1"

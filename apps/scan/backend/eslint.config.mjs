@@ -8,10 +8,4 @@ export default [
       'vx/gts-jsdoc': 'off',
     },
   },
-  {
-    files: ['scripts/**', 'src/scripts/**'],
-    rules: {
-      'no-console': 'off',
-    },
-  },
 ];

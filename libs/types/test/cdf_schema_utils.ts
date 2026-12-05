@@ -17,7 +17,6 @@ const DRAFT_04_META_SCHEMA: object = createRequire(import.meta.url)(
 
 // CDF schemas are just a collection of definitions - there's no top-level schema
 export interface CdfRootJsonSchema {
-  // eslint-disable-next-line vx/gts-identifiers
   $ref?: string;
   definitions: Record<string, CdfDefinitionJsonSchema>;
 }
@@ -32,7 +31,6 @@ export type CdfDefinitionJsonSchema =
       required?: string[];
     }
   | { oneOf: CdfDefinitionJsonSchema[] }
-  // eslint-disable-next-line vx/gts-identifiers
   | { $ref: string };
 
 /**

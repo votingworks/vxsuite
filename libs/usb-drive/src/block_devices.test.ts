@@ -683,7 +683,7 @@ describe('createBlockDeviceChangeWatcher', () => {
 
     const lateWatcher = createBlockDeviceChangeWatcher(vi.fn(), missingDir);
     lateWatcher.stop();
-    (watchMock.mock.results[1]?.value as FSWatcher).emit(
+    (watchMock.mock.results[1]!.value as FSWatcher).emit(
       'error',
       new Error('watch failed')
     );

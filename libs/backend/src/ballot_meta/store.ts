@@ -13,7 +13,7 @@ import {
   type BallotStyleGroupId,
 } from '@votingworks/types';
 import type { Client } from '@votingworks/db';
-import z from 'zod';
+import { z } from 'zod';
 import {
   streamBallotPositions,
   streamCandidateOrderings,

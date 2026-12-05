@@ -12,7 +12,6 @@ function getBoundingClientRect(): DOMRect {
     top: 0,
     width: 0,
   } as const;
-  // eslint-disable-next-line vx/gts-identifiers
   return { ...rec, toJSON: () => rec };
 }
 

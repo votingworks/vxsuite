@@ -7,7 +7,6 @@ export default [
     files: ['playwright.config.ts'],
     rules: {
       'vx/gts-no-default-exports': 'off',
-      'vx/gts-identifiers': ['error', { allowedNames: ['baseURL'] }],
     },
   },
 ];

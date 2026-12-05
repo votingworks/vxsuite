@@ -11,7 +11,6 @@ export default [
   {
     files: ['src/scripts/**'],
     rules: {
-      'no-console': 'off',
       // Dev-only scripts may use devDependencies.
       'import/no-extraneous-dependencies': ['error', { devDependencies: true }],
     },

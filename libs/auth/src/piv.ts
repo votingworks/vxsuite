@@ -106,7 +106,6 @@ export function construct8BytePinBuffer(pin: string): Buffer {
  */
 export function isIncorrectPinStatusWord(statusWord: [Byte, Byte]): boolean {
   const [sw1, sw2] = statusWord;
-  // eslint-disable-next-line no-bitwise
   return sw1 === STATUS_WORD.VERIFY_FAIL.SW1 && sw2 >> 4 === 0x0c;
 }
 
@@ -119,6 +118,5 @@ export function numRemainingPinAttemptsFromIncorrectPinStatusWord(
   assert(isIncorrectPinStatusWord(statusWord));
   const [, sw2] = statusWord;
   // Extract the last 4 bits of SW2
-  // eslint-disable-next-line no-bitwise
   return sw2 & 0x0f;
 }
