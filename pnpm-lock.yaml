@@ -4470,9 +4470,6 @@ importers:
       sort-package-json:
         specifier: ^1.50.0
         version: 1.53.1
-      typescript:
-        specifier: npm:@typescript/typescript6@6.0.2
-        version: '@typescript/typescript6@6.0.2'
       vitest:
         specifier: 5.0.5
         version: 5.0.5(@opentelemetry/api@1.9.1)(@types/node@24.19.2)(@vitest/coverage-istanbul@5.0.5)(jsdom@30.1.3(@noble/hashes@1.8.0)(canvas@3.2.3))(vite@8.1.6(@types/node@24.19.2)(esbuild@0.28.1)(yaml@2.9.1))
@@ -5265,6 +5262,9 @@ importers:
       '@votingworks/monorepo-utils':
         specifier: workspace:*
         version: link:../libs/monorepo-utils
+      jsonc-parser:
+        specifier: ^3.3.1
+        version: 3.3.1
       matcher:
         specifier: '4'
         version: 4.0.0
@@ -5272,9 +5272,6 @@ importers:
       '@types/node':
         specifier: 24.19.2
         version: 24.19.2
-      typescript:
-        specifier: npm:@typescript/typescript6@6.0.2
-        version: '@typescript/typescript6@6.0.2'
 
 packages:
 
