@@ -122,7 +122,7 @@ describe('SummaryBallotLayoutRenderer', () => {
       expect(resultWithout.length).toBeGreaterThan(1);
 
       // Spy on page.setContent to count measurement renders
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      // oxlint-disable-next-line @typescript-eslint/no-explicit-any
       const { page } = renderer as any;
       const setContentSpy = vi.spyOn(page, 'setContent');
 

@@ -132,7 +132,7 @@ function getColumnWidth(column: Column): string {
           throwIllegalValue(column);
         }
       }
-    // eslint-disable-next-line no-fallthrough
+    // oxlint-disable-next-line no-fallthrough
     default: {
       throwIllegalValue(column);
     }
@@ -423,7 +423,7 @@ function getCellContent({
           throwIllegalValue(column);
         }
       }
-    // eslint-disable-next-line no-fallthrough
+    // oxlint-disable-next-line no-fallthrough
     case 'filler':
       return '';
     case 'ballot-count':
@@ -574,7 +574,7 @@ function BallotCountTable({
       {hasGroups && (
         <React.Fragment>
           <span className={SUM_TOTAL_CLASSES.join(' ')}>Sum Totals</span>
-          {/* eslint-disable-next-line array-callback-return */}
+          {/* oxlint-disable-next-line array-callback-return */}
           {columns.slice(1).map((column) => {
             const key = getColumnKey(column);
             switch (column.type) {

@@ -60,7 +60,7 @@ export function Filter({
     <SearchBox>
       <Icons.Search />
       <input
-        // eslint-disable-next-line jsx-a11y/no-autofocus
+        // oxlint-disable-next-line jsx-a11y/no-autofocus
         autoFocus
         type="text"
         aria-label="Filter table by precinct name"

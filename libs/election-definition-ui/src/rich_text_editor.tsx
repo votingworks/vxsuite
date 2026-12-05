@@ -448,7 +448,7 @@ export function RichTextEditor({
         const updatedSlice = unwrapSingleCellTablesOnPaste(slice);
         return stripTrailingNewlinesOnPaste(updatedSlice);
       },
-      // eslint-disable-next-line vx/gts-identifiers
+      // oxlint-disable-next-line vx/gts-identifiers
       transformPastedHTML: sanitizeTrailingNbspOnPaste,
     },
     content: initialHtmlContent,

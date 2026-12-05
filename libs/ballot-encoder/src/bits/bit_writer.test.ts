@@ -1,4 +1,4 @@
-/* eslint-disable no-console */
+/* oxlint-disable no-console */
 import { expect, test, vi } from 'vitest';
 import { BitWriter } from './bit_writer.ts';
 import { CustomEncoding } from './encoding.ts';

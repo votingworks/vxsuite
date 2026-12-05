@@ -42,24 +42,24 @@ const rule: TSESLint.RuleModule<
 
       const [def] = defs;
 
-      // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+      // oxlint-disable-next-line @typescript-eslint/no-non-null-assertion
       if (def!.node.type === AST_NODE_TYPES.VariableDeclarator) {
         assert(
-          // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+          // oxlint-disable-next-line @typescript-eslint/no-non-null-assertion
           def!.node.parent &&
-            // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+            // oxlint-disable-next-line @typescript-eslint/no-non-null-assertion
             def!.node.parent.type === AST_NODE_TYPES.VariableDeclaration
         );
-        // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+        // oxlint-disable-next-line @typescript-eslint/no-non-null-assertion
         return def!.node.parent.declarations.length === 1
-          ? // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+          ? // oxlint-disable-next-line @typescript-eslint/no-non-null-assertion
             def!.node.parent
           : undefined;
       }
 
-      // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+      // oxlint-disable-next-line @typescript-eslint/no-non-null-assertion
       if (def!.node.type === AST_NODE_TYPES.FunctionDeclaration) {
-        // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+        // oxlint-disable-next-line @typescript-eslint/no-non-null-assertion
         return def!.node;
       }
     }

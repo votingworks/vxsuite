@@ -57,7 +57,7 @@ function toCamelCase(str: string) {
     .filter((word) => word.length > 0)
     .map((word) => word.toLowerCase());
   const first = words.shift();
-  // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+  // oxlint-disable-next-line @typescript-eslint/no-non-null-assertion
   const rest = words.map((word) => word[0]!.toUpperCase() + word.slice(1));
   return [first, ...rest].join('');
 }
@@ -103,7 +103,7 @@ export function getExternalPrecinctIdMappingFromElection(
   election: Election
 ): ExternalToInternalPrecinctIdMapping {
   if (election.precincts.length === 1) {
-    // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+    // oxlint-disable-next-line @typescript-eslint/no-non-null-assertion
     return { type: 'single-precinct', precinctId: election.precincts[0]!.id };
   }
 
@@ -525,10 +525,10 @@ export function pollNetworkForPollbookPackage({
           matchingConfiguredPollbooks.every(
             (pollbook) =>
               pollbook.electionBallotHash ===
-                // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+                // oxlint-disable-next-line @typescript-eslint/no-non-null-assertion
                 matchingConfiguredPollbooks[0]!.electionBallotHash &&
               pollbook.pollbookPackageHash ===
-                // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+                // oxlint-disable-next-line @typescript-eslint/no-non-null-assertion
                 matchingConfiguredPollbooks[0]!.pollbookPackageHash
           );
         if (!allPollbooksHashesMatch) {

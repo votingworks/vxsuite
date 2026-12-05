@@ -75,9 +75,9 @@ export function allBubbleBallotFixtures(
   const election = createElection(config);
   const ballotProps: BaseBallotProps = {
     election,
-    // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+    // oxlint-disable-next-line @typescript-eslint/no-non-null-assertion
     ballotStyle: election.ballotStyles[0]!,
-    // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+    // oxlint-disable-next-line @typescript-eslint/no-non-null-assertion
     precinctId: election.precincts[0]!.id,
     ballotMode: 'test',
     ballotType: BallotType.Precinct,
@@ -107,7 +107,7 @@ export function allBubbleBallotFixtures(
 
       const base = await rendererPool.runTask(async (renderer) => {
         const sheetDocument = await renderer.documentFromContent(
-          // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+          // oxlint-disable-next-line @typescript-eslint/no-non-null-assertion
           fs.readFileSync(layoutPaths[0]!, 'utf8')
         );
 

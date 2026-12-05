@@ -32,7 +32,7 @@ export function getPollsFlowPrinterAlertText(
         default:
           throwIllegalValue(status.type);
       }
-    // eslint-disable-next-line no-fallthrough
+    // oxlint-disable-next-line no-fallthrough
     default:
       throwIllegalValue(status);
   }

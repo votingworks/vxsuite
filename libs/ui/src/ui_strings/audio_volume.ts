@@ -85,7 +85,7 @@ function getAudioGainAmountDb(
 ): number {
   const minGain = opts.minGainDb ?? GOOGLE_CLOUD_TTS_GAIN_OFFSET_FOR_MIN_VOLUME;
 
-  // eslint-disable-next-line vx/gts-safe-number-parse
+  // oxlint-disable-next-line vx/gts-safe-number-parse
   const additionalGainPercentage = parseInt(volume, 10);
   const additionalGainDb =
     (MAX_VOLUME_DB_SPL - MIN_VOLUME_DB_SPL) * (additionalGainPercentage / 100);

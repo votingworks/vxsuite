@@ -54,7 +54,7 @@ function getFile(event: FormEvent<HTMLInputElement>): File {
   // @coverage-defer
   const files = Array.from(input.files || []);
   assert(files.length === 1);
-  // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+  // oxlint-disable-next-line @typescript-eslint/no-non-null-assertion
   return files[0]!;
 }
 
@@ -145,7 +145,7 @@ function LoadElectionModalForm({
   const history = useHistory();
   const loadElectionMutation = loadElection.useMutation();
   const [formState, setFormState] = useState<UploadFormState>(
-    // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+    // oxlint-disable-next-line @typescript-eslint/no-non-null-assertion
     defaultFormState(jurisdictions[0]!)
   );
 
@@ -183,7 +183,7 @@ function LoadElectionModalForm({
                   .err()
                   .message.split('\n')
                   .map((line, index) => (
-                    // eslint-disable-next-line react/no-array-index-key
+                    // oxlint-disable-next-line react/no-array-index-key
                     <div key={index}>
                       <Caption>{line}</Caption>
                     </div>

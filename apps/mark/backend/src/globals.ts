@@ -6,7 +6,7 @@ import type { Optional } from '@votingworks/basics';
 /**
  * Default port for the VxMark API.
  */
-// eslint-disable-next-line vx/gts-safe-number-parse
+// oxlint-disable-next-line vx/gts-safe-number-parse
 export const PORT = Number(process.env.FRONTEND_PORT || 3000) + 1;
 
 /**

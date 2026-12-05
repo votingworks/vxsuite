@@ -58,7 +58,7 @@ function MockDocument({
   useEffect(() => {
     onSourceSuccess?.();
     (onLoadSuccess as (args: { numPages: number }) => void)?.({ numPages: 2 });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // oxlint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   return (

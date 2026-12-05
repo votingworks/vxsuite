@@ -24,9 +24,9 @@ export function mockPollWorkerAuth(
 export function mockCardlessVoterAuth(
   electionDefinition: ElectionDefinition
 ): InsertedSmartCardAuth.PollWorkerLoggedIn {
-  // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+  // oxlint-disable-next-line @typescript-eslint/no-non-null-assertion
   const ballotStyleId = electionDefinition.election.ballotStyles[0]!.id;
-  // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+  // oxlint-disable-next-line @typescript-eslint/no-non-null-assertion
   const precinctId = electionDefinition.election.precincts[0]!.id;
 
   return {
@@ -41,9 +41,9 @@ export function mockCardlessVoterAuth(
 export function mockCardlessVoterLoggedInAuth(
   electionDefinition: ElectionDefinition
 ): InsertedSmartCardAuth.CardlessVoterLoggedIn {
-  // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+  // oxlint-disable-next-line @typescript-eslint/no-non-null-assertion
   const ballotStyleId = electionDefinition.election.ballotStyles[0]!.id;
-  // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+  // oxlint-disable-next-line @typescript-eslint/no-non-null-assertion
   const precinctId = electionDefinition.election.precincts[0]!.id;
 
   return {

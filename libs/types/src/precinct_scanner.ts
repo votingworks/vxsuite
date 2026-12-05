@@ -46,7 +46,7 @@ export type PrecinctScannerErrorType =
 
 // @coverage-exclude
 export class PrecinctScannerError extends Error {
-  // eslint-disable-next-line vx/gts-no-public-class-fields
+  // oxlint-disable-next-line vx/gts-no-public-class-fields
   type: PrecinctScannerErrorType;
 
   constructor(type: PrecinctScannerErrorType, message?: string) {

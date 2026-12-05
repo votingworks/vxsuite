@@ -11,7 +11,7 @@ export async function expectTextWithIcon(
 ): Promise<void> {
   const textElement = await screen.findByText(text);
   expect(
-    // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+    // oxlint-disable-next-line @typescript-eslint/no-non-null-assertion
     within(textElement.closest('p')!)
       .getByRole('img', {
         hidden: true,

@@ -236,10 +236,10 @@ export class BitWriter {
 
   debug(label?: string): this {
     if (label) {
-      // eslint-disable-next-line no-console
+      // oxlint-disable-next-line no-console
       console.log(label);
     }
-    // eslint-disable-next-line no-console
+    // oxlint-disable-next-line no-console
     console.log(
       iter(
         Array.from(this.toUint8Array())

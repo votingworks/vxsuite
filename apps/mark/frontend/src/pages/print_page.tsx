@@ -39,7 +39,7 @@ export function PrintPage(): JSX.Element {
         votes,
       })
       .then(setPrintJobId);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // oxlint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const printOutcome =

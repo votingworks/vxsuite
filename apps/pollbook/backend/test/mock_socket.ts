@@ -1,4 +1,4 @@
-/* eslint-disable vx/gts-no-public-class-fields */
+/* oxlint-disable vx/gts-no-public-class-fields */
 import { assert } from 'node:console';
 import { type Mock, vi } from 'vitest';
 

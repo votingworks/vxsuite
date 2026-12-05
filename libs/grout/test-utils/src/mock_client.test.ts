@@ -4,7 +4,6 @@ import { createApi, createClient } from '@votingworks/grout';
 import { createMockClient } from './mock_client.ts';
 
 // Mirrors normal grout usage: build the API to derive its type via `typeof`.
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
 const api = createApi({
   add(input: { num1: number; num2: number }): number {
     return input.num1 + input.num2;
@@ -35,7 +34,7 @@ test('catches exceptions from mock function failures and logs them', async () =>
     catchUnexpectedErrors: true,
   });
   const consoleErrorMock = vi.fn();
-  // eslint-disable-next-line no-console
+  // oxlint-disable-next-line no-console
   console.error = consoleErrorMock;
   await mockClient.add({ num1: 1, num2: 2 });
   expect(consoleErrorMock).toHaveBeenCalledTimes(1);
@@ -49,7 +48,7 @@ test('doesnt catch intentional exceptions from mock functions', () => {
     catchUnexpectedErrors: true,
   });
   const consoleErrorMock = vi.fn();
-  // eslint-disable-next-line no-console
+  // oxlint-disable-next-line no-console
   console.error = consoleErrorMock;
   mockClient.add
     .expectCallWith({ num1: 1, num2: 2 })

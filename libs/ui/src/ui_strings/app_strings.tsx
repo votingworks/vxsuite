@@ -1,4 +1,4 @@
-/* eslint-disable react/no-unescaped-entities */
+/* oxlint-disable react/no-unescaped-entities */
 
 import { Font } from '../typography.tsx';
 import { PlaybackRate } from './audio_playback_rate.ts';

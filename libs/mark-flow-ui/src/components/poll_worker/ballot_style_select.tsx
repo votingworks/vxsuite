@@ -71,17 +71,17 @@ export function BallotStyleSelect(props: BallotStyleSelectProps): JSX.Element {
       ballotStyleGroups.length === 1,
       'Expected exactly one ballot style group per precinct or split'
     );
-    // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+    // oxlint-disable-next-line @typescript-eslint/no-non-null-assertion
     return ballotStyleGroups[0]!.defaultLanguageBallotStyle;
   }
 
   if (election.type === 'general' || isCombinedBallotPrimary(election)) {
     if (configuredPrecinctsAndSplits.length === 1) {
       const [precinctOrSplit] = configuredPrecinctsAndSplits;
-      // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+      // oxlint-disable-next-line @typescript-eslint/no-non-null-assertion
       const { precinct } = precinctOrSplit!;
       const ballotStyleId = getBallotStyleForPrecinctOrSplit(
-        // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+        // oxlint-disable-next-line @typescript-eslint/no-non-null-assertion
         precinctOrSplit!
       ).id;
       return (
@@ -116,7 +116,7 @@ export function BallotStyleSelect(props: BallotStyleSelectProps): JSX.Element {
         onChange={(value) => {
           const precinctOrSplit = find(
             configuredPrecinctsAndSplits,
-            // eslint-disable-next-line @typescript-eslint/no-shadow
+            // oxlint-disable-next-line @typescript-eslint/no-shadow
             (precinctOrSplit) =>
               value ===
               (precinctOrSplit.split?.id ?? precinctOrSplit.precinct.id)

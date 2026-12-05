@@ -159,7 +159,7 @@ export class Store {
   }
 
   // Used by shared CVR export logic in libs/backend
-  // eslint-disable-next-line vx/gts-no-public-class-fields
+  // oxlint-disable-next-line vx/gts-no-public-class-fields
   readonly scannerType = 'precinct';
 
   // @coverage-defer
@@ -757,7 +757,7 @@ export class Store {
     `) as SqliteBatchInfo[];
 
     function isoDateFromSeconds(seconds: string) {
-      // eslint-disable-next-line vx/gts-safe-number-parse
+      // oxlint-disable-next-line vx/gts-safe-number-parse
       return DateTime.fromSeconds(Number(seconds)).toISO();
     }
 

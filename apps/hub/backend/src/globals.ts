@@ -40,7 +40,7 @@ export const DEPLOY_ENV = unsafeParse(
  * Note that in development we run two servers, one for the frontend and one for
  * the backend. This controls the port of the frontend.
  */
-// eslint-disable-next-line vx/gts-safe-number-parse
+// oxlint-disable-next-line vx/gts-safe-number-parse
 export const FRONTEND_PORT = Number(process.env.FRONTEND_PORT || 3000);
 
 /**
@@ -49,7 +49,7 @@ export const FRONTEND_PORT = Number(process.env.FRONTEND_PORT || 3000);
  * Using PORT here because 1) it's more idiomatic than BACKEND_PORT and
  * 2) Heroku sets PORT and expects the server to bind to that port.
  */
-// eslint-disable-next-line vx/gts-safe-number-parse
+// oxlint-disable-next-line vx/gts-safe-number-parse
 export const PORT = Number(process.env.PORT || FRONTEND_PORT + 1);
 
 function requiredProdEnvVar<Fallback>(

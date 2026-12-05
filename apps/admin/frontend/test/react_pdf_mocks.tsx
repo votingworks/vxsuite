@@ -29,7 +29,7 @@ export function MockDocument({
     onLoadSuccess({
       numPages: mockPdf.numPages,
     } as unknown as PDFDocumentProxy);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // oxlint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   return (

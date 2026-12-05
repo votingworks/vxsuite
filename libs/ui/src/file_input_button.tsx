@@ -60,7 +60,7 @@ export function FileInputButton({
         onChange={(event) => {
           onChange(event);
           // Reset the input value to allow re-selecting the same file
-          // eslint-disable-next-line no-param-reassign
+          // oxlint-disable-next-line no-param-reassign
           event.currentTarget.value = '';
         }}
         ref={innerRef}

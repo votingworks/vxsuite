@@ -486,7 +486,7 @@ describe('Button', () => {
     const onClickParent = vi.fn();
 
     render(
-      // eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions
+      // oxlint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions
       <div onClick={onClickParent}>
         <Button onPress={vi.fn()}>Propagate</Button>
       </div>
@@ -498,7 +498,7 @@ describe('Button', () => {
     onClickParent.mockReset();
 
     render(
-      // eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions
+      // oxlint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions
       <div onClick={onClickParent}>
         <Button disableEventPropagation onPress={vi.fn()}>
           No Propagate

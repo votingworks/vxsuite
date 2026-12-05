@@ -49,7 +49,7 @@ export const Colors = {
 } as const;
 
 export function primaryLanguageCode(ballotStyle: BallotStyle): string {
-  // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+  // oxlint-disable-next-line @typescript-eslint/no-non-null-assertion
   return ballotStyle.languages[0]!;
 }
 

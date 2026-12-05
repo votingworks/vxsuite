@@ -47,7 +47,7 @@ export async function timeout<T>(
     ]);
     if (result.type === 'timeout') {
       work.catch((error: unknown) => {
-        // eslint-disable-next-line no-console
+        // oxlint-disable-next-line no-console
         console.error(`rejected after timing out at ${duration} ms:`, error);
       });
       controller.abort(

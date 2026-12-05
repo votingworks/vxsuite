@@ -98,11 +98,11 @@ export function convertMsResults(
     lines(allPrecinctsTallyReportContents).first()
   ).split(',');
   const [, reportBallotHash] =
-    // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+    // oxlint-disable-next-line @typescript-eslint/no-non-null-assertion
     reportElectionId!.match(/^Election ID: (.+)$/) ?? [];
   if (
     !/^(?:TEST-)?(?:official|unofficial)-tally-report-by-precinct$/.test(
-      // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+      // oxlint-disable-next-line @typescript-eslint/no-non-null-assertion
       reportTitle!
     )
   ) {
@@ -172,7 +172,7 @@ export function convertMsResults(
   function extractSemsId(id: string): string {
     const [electionId, semsId] = id.split(MS_ID_SEPARATOR);
     assert(electionId === election.id);
-    // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+    // oxlint-disable-next-line @typescript-eslint/no-non-null-assertion
     return semsId!;
   }
 
@@ -199,7 +199,7 @@ export function convertMsResults(
   )
     .map(([[, , selectionId], rowGroup]): AllPrecinctsTallyReportRow => ({
       ...assertDefined(rowGroup[0]),
-      // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+      // oxlint-disable-next-line @typescript-eslint/no-non-null-assertion
       selectionId: selectionId!,
       totalVotes: String(
         iter(rowGroup)

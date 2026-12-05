@@ -304,7 +304,7 @@ function embedBubbleTemplate(doc: PDFDocument, style: BubbleStyle): PDFRef {
   const pad = 2 * PT;
 
   return doc.context.register(
-    // eslint-disable-next-line vx/gts-identifiers
+    // oxlint-disable-next-line vx/gts-identifiers
     doc.context.formXObject(ops, { BBox: [-pad, -pad, w + pad, h + pad] })
   );
 }

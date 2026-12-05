@@ -1,4 +1,4 @@
-/* eslint-disable no-console */
+/* oxlint-disable no-console */
 import { expect } from 'vitest';
 import {
   type BenchmarkResults,

@@ -211,7 +211,7 @@ export function buildApi(
 
           if (election.pollingPlaces?.length === 1) {
             workspace.store.setPollingPlaceId(
-              // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+              // oxlint-disable-next-line @typescript-eslint/no-non-null-assertion
               election.pollingPlaces[0]!.id
             );
           }

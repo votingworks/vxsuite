@@ -96,7 +96,7 @@ function locate(path: string): string {
       break;
     }
     rootDir = parentDir;
-    // eslint-disable-next-line no-constant-condition
+    // oxlint-disable-next-line no-constant-condition
   } while (true);
 
   // @coverage-exclude

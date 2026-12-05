@@ -20,7 +20,6 @@ import {
 import { mockCastVoteRecordFileRecord } from '../../test/api_mock_data.ts';
 
 const featureFlagMock = vi.hoisted(() => {
-  // eslint-disable-next-line global-require
   const { getFeatureFlagMock } = require('@votingworks/utils');
   return getFeatureFlagMock();
 });

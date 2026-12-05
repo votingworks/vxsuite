@@ -186,7 +186,7 @@ export function UiStringsAudioContextProvider(
         isPaused,
         isPlaybackActive,
         output: gainNodeRef.current,
-        // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+        // oxlint-disable-next-line @typescript-eslint/no-non-null-assertion
         playbackRate: PLAYBACK_RATES[playbackRateIdx]!,
         reset,
         setControlsEnabled,

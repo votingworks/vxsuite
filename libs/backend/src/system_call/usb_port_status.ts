@@ -1,4 +1,4 @@
-/* eslint-disable vx/gts-jsdoc */
+/* oxlint-disable vx/gts-jsdoc */
 import { isIntegrationTest } from '@votingworks/utils';
 import { LogEventId, type Logger } from '@votingworks/logging';
 import { execFile } from '../exec.ts';

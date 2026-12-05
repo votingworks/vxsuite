@@ -530,7 +530,7 @@ function buildMachine({
 
   const rejectingState: StateNodeConfig<
     Context,
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    // oxlint-disable-next-line @typescript-eslint/no-explicit-any
     any,
     Event,
     BaseActionObject
@@ -582,7 +582,7 @@ function buildMachine({
 
   const acceptingState: StateNodeConfig<
     Context,
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    // oxlint-disable-next-line @typescript-eslint/no-explicit-any
     any,
     Event,
     BaseActionObject
@@ -1420,7 +1420,7 @@ function buildMachine({
 }
 
 function setupLogging(
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  // oxlint-disable-next-line @typescript-eslint/no-explicit-any
   machineService: Interpreter<Context, any, Event, any, any>,
   logger: Logger
 ) {
@@ -1611,7 +1611,7 @@ export function createPrecinctScannerStateMachine({
       // Remove interpretation details that are only used internally (e.g. sheetId, pages)
       const interpretationResult: SheetInterpretation | undefined = (() => {
         if (!interpretation) return undefined;
-        // eslint-disable-next-line @typescript-eslint/no-unused-vars
+        // oxlint-disable-next-line @typescript-eslint/no-unused-vars
         const { sheetId, pages, ...rest } = interpretation;
         return rest;
       })();

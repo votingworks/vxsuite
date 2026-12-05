@@ -342,7 +342,7 @@ test('getMostRecentBarcodeScan returns null initially', async () => {
 
 test('getMostRecentBarcodeScan returns scan data after scan', async () => {
   // Simulate a barcode scan
-  // eslint-disable-next-line no-restricted-globals
+  // oxlint-disable-next-line no-restricted-globals
   mockBarcodeClient.emitScan(Buffer.from('test-barcode-data'));
 
   const result = await apiClient.getMostRecentBarcodeScan();
@@ -353,7 +353,7 @@ test('getMostRecentBarcodeScan returns scan data after scan', async () => {
 
 test('clearLastBarcodeScan clears the scan data', async () => {
   // Simulate a barcode scan
-  // eslint-disable-next-line no-restricted-globals
+  // oxlint-disable-next-line no-restricted-globals
   mockBarcodeClient.emitScan(Buffer.from('test-barcode-data'));
 
   // Verify scan data exists

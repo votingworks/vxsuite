@@ -1,5 +1,5 @@
 /// <reference types="kiosk-browser" />
-/* eslint-disable max-classes-per-file */
+/* oxlint-disable max-classes-per-file */
 import type { Dictionary } from '@votingworks/types';
 import makeDebug from 'debug';
 import { assert, assertDefined, deepEqual } from '@votingworks/basics';
@@ -219,7 +219,7 @@ export class BaseLogger {
         );
       }
     } else {
-      // eslint-disable-next-line no-console
+      // oxlint-disable-next-line no-console
       console.log(JSON.stringify(logLine));
     }
   }

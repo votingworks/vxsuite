@@ -143,7 +143,7 @@ export class Store {
   }
 
   // Used by shared CVR export logic in libs/backend
-  // eslint-disable-next-line vx/gts-no-public-class-fields
+  // oxlint-disable-next-line vx/gts-no-public-class-fields
   readonly scannerType = 'central';
 
   /**
@@ -748,23 +748,23 @@ export class Store {
       batchNumber: info.batchNumber,
       label: info.label,
       pollingPlaceId: info.pollingPlaceId,
-      // eslint-disable-next-line vx/gts-safe-number-parse
+      // oxlint-disable-next-line vx/gts-safe-number-parse
       startedAt: DateTime.fromSeconds(Number(info.startedAt)).toISO(),
       endedAt:
-        // eslint-disable-next-line vx/gts-safe-number-parse
+        // oxlint-disable-next-line vx/gts-safe-number-parse
         (info.endedAt && DateTime.fromSeconds(Number(info.endedAt)).toISO()) ||
         undefined,
       count: info.count,
       sentToAdminAt:
         (info.sentToAdminAt &&
-          // eslint-disable-next-line vx/gts-safe-number-parse
+          // oxlint-disable-next-line vx/gts-safe-number-parse
           DateTime.fromSeconds(Number(info.sentToAdminAt)).toISO()) ||
         undefined,
       sendToAdminError: info.sendToAdminError || undefined,
       isSendingToAdmin: info.id === this.sendingToAdminBatchId || undefined,
       removedFromAdminAt:
         (info.removedFromAdminAt &&
-          // eslint-disable-next-line vx/gts-safe-number-parse
+          // oxlint-disable-next-line vx/gts-safe-number-parse
           DateTime.fromSeconds(Number(info.removedFromAdminAt)).toISO()) ||
         undefined,
     }));

@@ -7,6 +7,7 @@ import { useSystemCallApi } from '../system_call_api.tsx';
 
 function useOptionalSystemCallApi() {
   try {
+    // oxlint-disable-next-line react/rules-of-hooks -- called unconditionally; the catch handles a missing provider
     return useSystemCallApi();
   } catch {
     return undefined;

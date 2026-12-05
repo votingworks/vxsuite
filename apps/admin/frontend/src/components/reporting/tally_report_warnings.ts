@@ -8,7 +8,7 @@ import {
 
 function oxfordCommaJoin(items: string[]): string {
   if (items.length === 1) {
-    // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+    // oxlint-disable-next-line @typescript-eslint/no-non-null-assertion
     return items[0]!;
   }
 

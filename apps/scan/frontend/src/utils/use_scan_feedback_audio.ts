@@ -5,7 +5,7 @@ import type { PrecinctScannerState } from '@votingworks/types';
 import type { SoundName } from '@votingworks/scan-backend';
 
 export interface UseScanFeedbackAudioInput {
-  // eslint-disable-next-line vx/gts-use-optionals
+  // oxlint-disable-next-line vx/gts-use-optionals
   currentState: PrecinctScannerState | undefined;
   isSoundMuted: boolean;
   playSound: (params: { name: SoundName }) => void;

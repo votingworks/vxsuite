@@ -85,7 +85,7 @@ function Content(props: ContentProps): JSX.Element | null {
    */
   const defaultPrecinctUrl =
     !precinctId && precincts.data.length > 0
-      ? // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+      ? // oxlint-disable-next-line @typescript-eslint/no-non-null-assertion
         precinctRoutes.viewUrl(precincts.data[0]!.id)
       : null;
 

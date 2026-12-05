@@ -10,7 +10,7 @@ export async function main(args: readonly string[]): Promise<void> {
     process.exit(1);
   }
 
-  // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+  // oxlint-disable-next-line @typescript-eslint/no-non-null-assertion
   const electionPath = args[0]!;
   const outputPath = args[1];
   const electionDefinition = (await readElection(electionPath)).unsafeUnwrap();

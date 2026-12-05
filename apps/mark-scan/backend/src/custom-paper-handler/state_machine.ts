@@ -1,4 +1,4 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
+/* oxlint-disable @typescript-eslint/no-explicit-any */
 import makeDebug from 'debug';
 import HID from 'node-hid';
 import {
@@ -558,9 +558,9 @@ export function buildMachine(
   return createMachine(
     {
       schema: {
-        /* eslint-disable-next-line vx/gts-object-literal-types */
+        /* oxlint-disable-next-line vx/gts-object-literal-types */
         context: {} as Context,
-        /* eslint-disable-next-line vx/gts-object-literal-types */
+        /* oxlint-disable-next-line vx/gts-object-literal-types */
         events: {} as PaperHandlerStatusEvent,
       },
       id: 'bmd',
@@ -1225,7 +1225,7 @@ export function buildMachine(
                     context.paperHandlerDiagnosticElection
                   );
                   const validPrecinctIds = new Set([
-                    // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+                    // oxlint-disable-next-line @typescript-eslint/no-non-null-assertion
                     electionDefinition.election.precincts[0]!.id,
                   ]);
 

@@ -649,7 +649,7 @@ function ScreenshotControls({
     // Use a ref to the dock container to momentarily hide it during the
     // screenshot.
     assert(containerRef.current);
-    // eslint-disable-next-line no-param-reassign
+    // oxlint-disable-next-line no-param-reassign
     containerRef.current.style.visibility = 'hidden';
     try {
       await sleep(500);
@@ -660,7 +660,7 @@ function ScreenshotControls({
       setErrorMessage(`Screenshot failed: ${extractErrorMessage(error)}`);
     } finally {
       for (const track of stream.getTracks()) track.stop();
-      // eslint-disable-next-line no-param-reassign
+      // oxlint-disable-next-line no-param-reassign
       containerRef.current.style.visibility = 'visible';
     }
   }
@@ -685,7 +685,7 @@ function ScreenshotControls({
   useEffect(() => {
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // oxlint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   return (
@@ -1361,7 +1361,7 @@ function ScreenRecordingControls({
     }
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // oxlint-disable-next-line react-hooks/exhaustive-deps
   }, [isRecording]);
 
   return (
@@ -1670,7 +1670,7 @@ function createQueryClient() {
         staleTime: Infinity,
         // @coverage-defer
         onError: (error) => {
-          // eslint-disable-next-line no-console
+          // oxlint-disable-next-line no-console
           console.error('Dev Dock error:', error);
         },
       },
@@ -1678,7 +1678,7 @@ function createQueryClient() {
         networkMode: 'always',
         // @coverage-defer
         onError: (error) => {
-          // eslint-disable-next-line no-console
+          // oxlint-disable-next-line no-console
           console.error('Dev Dock error:', error);
         },
       },
@@ -1717,7 +1717,7 @@ function DevDock(props: { enableAccessibleNav?: boolean }) {
   useEffect(() => {
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // oxlint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   if (!getMockSpecQuery.isSuccess || !getDockSideQuery.isSuccess) return null;
@@ -1845,7 +1845,7 @@ function DevDockWrapper({
       <VxThemeProvider colorMode="desktop" sizeMode="desktop">
         <ApiClientContext.Provider value={apiClient}>
           <DevDock enableAccessibleNav={enableAccessibleNav} />
-          {/* eslint-disable-next-line no-constant-binary-expression */}
+          {/* oxlint-disable-next-line no-constant-binary-expression */}
           {false && (
             /* @coverage-defer */ <ReactQueryDevtools initialIsOpen={false} />
           )}

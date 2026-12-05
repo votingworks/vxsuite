@@ -222,7 +222,7 @@ export function getLayout(
   }
 
   const finalLayoutIndex = Math.max(i - densityOffset, 0);
-  // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+  // oxlint-disable-next-line @typescript-eslint/no-non-null-assertion
   return ok(possibleLayoutsDescending[finalLayoutIndex]!);
 }
 

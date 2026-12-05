@@ -21,7 +21,7 @@ interface TranslateTextInput {
 }
 
 function parseCommandLineArgs(args: readonly string[]): TranslateTextInput {
-  // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+  // oxlint-disable-next-line @typescript-eslint/no-non-null-assertion
   if (args.length !== 2 || !nonEnglishLanguageCodes.has(args[1]!)) {
     console.error(usageMessage);
     process.exit(1);

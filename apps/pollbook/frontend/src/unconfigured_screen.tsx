@@ -53,15 +53,15 @@ function PollbookConnectionTable({
         <tbody>
           {groups.map(([electionHash, pollbooksForElection]) => (
             <tr key={electionHash} data-testid="pollbook-config-row">
-              {/* eslint-disable-next-line @typescript-eslint/no-non-null-assertion */}
+              {/* oxlint-disable-next-line @typescript-eslint/no-non-null-assertion */}
               <td>{pollbooksForElection[0]!.electionTitle}</td>
               <td>
                 {formatElectionHashes(
                   // @coverage-defer
-                  // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+                  // oxlint-disable-next-line @typescript-eslint/no-non-null-assertion
                   pollbooksForElection[0]!.electionBallotHash || '',
                   // @coverage-defer
-                  // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+                  // oxlint-disable-next-line @typescript-eslint/no-non-null-assertion
                   pollbooksForElection[0]!.pollbookPackageHash || ''
                 )}
               </td>

@@ -1,4 +1,4 @@
-/* eslint-disable vx/gts-object-literal-types */
+/* oxlint-disable vx/gts-object-literal-types */
 import type { ColumnDefinitions, MigrationBuilder } from 'node-pg-migrate';
 import {
   type Election,
@@ -153,7 +153,6 @@ export async function up(pgm: MigrationBuilder): Promise<void> {
   }
 
   for (const electionRow of allElections) {
-    // eslint-disable-next-line camelcase
     const { id: electionId, election_data, precinct_data } = electionRow;
     const election: Election = JSON.parse(election_data);
     const precincts: Precinct[] = JSON.parse(precinct_data);

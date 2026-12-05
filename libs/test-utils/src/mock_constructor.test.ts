@@ -1,4 +1,4 @@
-/* eslint-disable max-classes-per-file */
+/* oxlint-disable max-classes-per-file */
 import { expect, test, vi } from 'vitest';
 import { mockConstructor } from './mock_constructor.ts';
 
@@ -33,7 +33,7 @@ test('can be used as a constructor with `new`', () => {
 test('plain arrow functions cannot be used as constructors (regression guard)', () => {
   // Intentionally an arrow function — the whole point of the test is that
   // arrow functions have no [[Construct]].
-  // eslint-disable-next-line vx/gts-func-style
+  // oxlint-disable-next-line vx/gts-func-style
   const arrow = (_n: number) => new Replacement(0);
   const Arrow = arrow as unknown as new (n: number) => Replacement;
   expect(() => new Arrow(1)).toThrow(TypeError);

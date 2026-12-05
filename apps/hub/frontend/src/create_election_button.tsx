@@ -23,7 +23,7 @@ function CreateElectionModalForm({
 }): React.ReactNode {
   const createElectionMutation = api.createElection.useMutation();
   const [jurisdictionId, setJurisdictionId] = React.useState<string>(
-    // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+    // oxlint-disable-next-line @typescript-eslint/no-non-null-assertion
     jurisdictions[0]!.id
   );
 
@@ -124,7 +124,7 @@ export function CreateElectionButton(
         icon="Add"
         onPress={
           user.type === 'jurisdiction_user' && user.jurisdictions.length === 1
-            ? // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+            ? // oxlint-disable-next-line @typescript-eslint/no-non-null-assertion
               () => createElection(user.jurisdictions[0]!.id)
             : () => setModalActive(true)
         }

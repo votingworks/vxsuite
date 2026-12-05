@@ -22,7 +22,7 @@ export interface DocumentElement {
   y: number;
   width: number;
   height: number;
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  // oxlint-disable-next-line @typescript-eslint/no-explicit-any
   data: any;
 }
 
@@ -49,17 +49,17 @@ export function createDocument(pageHandle: PageHandle) {
       // than running JS directly in the browser. We use `evaluate` to run the
       // given function in the browser.
       /* istanbul ignore next - code is evaluated in browser and doesn't work with coverage */
-      /* eslint-disable no-restricted-globals -- runs in the browser */
+      /* oxlint-disable no-restricted-globals -- runs in the browser */
       await pageHandle.page().evaluate(
-        // eslint-disable-next-line @typescript-eslint/no-shadow
+        // oxlint-disable-next-line @typescript-eslint/no-shadow
         async ([selector, content]) => {
-          // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+          // oxlint-disable-next-line @typescript-eslint/no-non-null-assertion
           const node = document.querySelector(selector!);
           if (!node) {
             throw new Error(`No element found with selector: ${selector}`);
           }
 
-          // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+          // oxlint-disable-next-line @typescript-eslint/no-non-null-assertion
           node.innerHTML = content!;
 
           // Reading layout forces fonts to start loading.
@@ -80,7 +80,7 @@ export function createDocument(pageHandle: PageHandle) {
         },
         [selector, htmlContent]
       );
-      /* eslint-enable no-restricted-globals */
+      /* oxlint-enable no-restricted-globals */
     },
 
     /**
@@ -100,9 +100,9 @@ export function createDocument(pageHandle: PageHandle) {
       // given function in the browser and return the result.
       /* istanbul ignore next - code is evaluated in browser and doesn't work with coverage */
       return await pageHandle.page().evaluate(
-        // eslint-disable-next-line @typescript-eslint/no-shadow
+        // oxlint-disable-next-line @typescript-eslint/no-shadow
         (selector) => {
-          // eslint-disable-next-line no-restricted-globals
+          // oxlint-disable-next-line no-restricted-globals
           const nodes = Array.from(document.querySelectorAll(selector));
           return nodes.map((node) => {
             const bounds = node.getBoundingClientRect();
@@ -126,9 +126,9 @@ export function createDocument(pageHandle: PageHandle) {
     async renderToPdf(): Promise<Uint8Array> {
       const [pageDimensions] = await this.inspectElements(`.${PAGE_CLASS}`);
       const pdf = await pageHandle.page().pdf({
-        // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+        // oxlint-disable-next-line @typescript-eslint/no-non-null-assertion
         width: `${pageDimensions!.width}px`,
-        // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+        // oxlint-disable-next-line @typescript-eslint/no-non-null-assertion
         height: `${pageDimensions!.height}px`,
         printBackground: true,
       });

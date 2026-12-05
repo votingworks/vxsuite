@@ -1,4 +1,4 @@
-/* eslint-disable react/no-unescaped-entities */
+/* oxlint-disable react/no-unescaped-entities */
 import React from 'react';
 import { LoremIpsum } from 'lorem-ipsum';
 import type { Meta } from '@storybook/react-vite' with {

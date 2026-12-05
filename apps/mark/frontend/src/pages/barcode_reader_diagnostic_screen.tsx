@@ -43,7 +43,7 @@ export function BarcodeReaderDiagnosticScreen({
   useEffect(() => {
     clearLastBarcodeScanMutation.mutate();
     testStartTime.current = new Date();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // oxlint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   // Auto-pass if a scan is detected during the test

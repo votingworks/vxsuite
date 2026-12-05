@@ -62,7 +62,7 @@ export function coalesceGroupsAcrossParty<U, V>(
 ): Tabulation.GroupList<V> {
   const groupsAcrossParty: Tabulation.GroupMap<Tabulation.GroupList<U>> = {};
   for (const group of partySeparatedGroups) {
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    // oxlint-disable-next-line @typescript-eslint/no-unused-vars
     const { partyId, ...rest } = group;
     const groupKey = getGroupKey(rest, { ...groupBy, groupByParty: false });
 

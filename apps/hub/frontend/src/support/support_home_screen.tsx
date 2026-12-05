@@ -29,7 +29,7 @@ const SupportHeader = styled(Header)`
   background-color: ${(p) => p.theme.colors.warningContainer};
 `;
 
-// eslint-disable-next-line vx/gts-no-return-type-only-generics
+// oxlint-disable-next-line vx/gts-no-return-type-only-generics
 function useQueryParamsState<T extends Record<string, string> | undefined>(): [
   T,
   (newState: T) => void,

@@ -46,7 +46,7 @@ vi.mock(import('./clone_election_button.tsx'), async (importActual) => ({
   ...(await importActual()),
   CloneElectionButton: (props) => (
     <div data-testid={TEST_ID_CLONE_ELECTION_BUTTON}>
-      {/* eslint-disable-next-line react/destructuring-assignment */}
+      {}
       {getCloneButtonText(props.election)}
     </div>
   ),

@@ -1,4 +1,4 @@
-/* eslint-disable no-labels */
+/* oxlint-disable no-labels */
 import { iter, assertDefined, assert, range } from '@votingworks/basics';
 
 /**
@@ -81,15 +81,15 @@ export function layOutInColumns<Element extends ElementWithHeight>({
   let currentColumnIndex = 0;
   let elementIndex = 0;
   while (elementIndex < elements.length && currentColumnIndex < numColumns) {
-    // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+    // oxlint-disable-next-line @typescript-eslint/no-non-null-assertion
     const element = elements[elementIndex]!;
     if (
-      // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+      // oxlint-disable-next-line @typescript-eslint/no-non-null-assertion
       isColumnOverflowing(greedyColumns[currentColumnIndex]!.concat([element]))
     ) {
       currentColumnIndex += 1;
     } else {
-      // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+      // oxlint-disable-next-line @typescript-eslint/no-non-null-assertion
       greedyColumns[currentColumnIndex]!.push(element);
       elementIndex += 1;
     }
@@ -130,9 +130,9 @@ export function layOutInColumns<Element extends ElementWithHeight>({
     if (lastNonEmptyColumnIndex !== -1) {
       const newColumns = [...columnsSoFar];
       newColumns[lastNonEmptyColumnIndex] = [
-        // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+        // oxlint-disable-next-line @typescript-eslint/no-non-null-assertion
         ...newColumns[lastNonEmptyColumnIndex]!,
-        // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+        // oxlint-disable-next-line @typescript-eslint/no-non-null-assertion
         nextElement!,
       ];
 
@@ -147,7 +147,7 @@ export function layOutInColumns<Element extends ElementWithHeight>({
     );
     if (firstEmptyColumnIndex !== -1) {
       const newColumns = [...columnsSoFar];
-      // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+      // oxlint-disable-next-line @typescript-eslint/no-non-null-assertion
       newColumns[firstEmptyColumnIndex] = [nextElement!];
       // @coverage-defer
 
@@ -241,7 +241,7 @@ export function layOutSectionsInColumns<
     elementsToAdd: Array<Header | Element>
   ): boolean {
     return (
-      // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+      // oxlint-disable-next-line @typescript-eslint/no-non-null-assertion
       columnHeight(columns[columnIndex]!.concat(elementsToAdd), 0) <=
       maxColumnHeight
     );
@@ -259,30 +259,30 @@ export function layOutSectionsInColumns<
   }));
 
   sectionLoop: while (sectionQueue.length > 0) {
-    // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+    // oxlint-disable-next-line @typescript-eslint/no-non-null-assertion
     const section = sectionQueue[0]!;
     while (
       !fitsInCurrentColumn([
         section.header,
-        // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+        // oxlint-disable-next-line @typescript-eslint/no-non-null-assertion
         section.subsections[0]!.header,
-        // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+        // oxlint-disable-next-line @typescript-eslint/no-non-null-assertion
         section.subsections[0]!.elements[0]!,
       ])
     ) {
       columnIndex += 1;
       if (columnIndex >= numColumns) break sectionLoop;
     }
-    // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+    // oxlint-disable-next-line @typescript-eslint/no-non-null-assertion
     columns[columnIndex]!.push(section.header);
 
     while (section.subsections.length > 0) {
-      // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+      // oxlint-disable-next-line @typescript-eslint/no-non-null-assertion
       const subsection = section.subsections[0]!;
 
       let elementIndex = 0;
       while (subsection.elements.length > 0) {
-        // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+        // oxlint-disable-next-line @typescript-eslint/no-non-null-assertion
         const element = subsection.elements[0]!;
 
         let elementsToAdd =
@@ -294,7 +294,7 @@ export function layOutSectionsInColumns<
           elementsToAdd = [subsection.header, element];
           if (columnIndex >= numColumns) break sectionLoop;
         }
-        // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+        // oxlint-disable-next-line @typescript-eslint/no-non-null-assertion
         columns[columnIndex]!.push(...elementsToAdd);
 
         subsection.elements.shift();
@@ -340,12 +340,12 @@ export function layOutSectionsInParallelColumns<
   assert(
     sections.every(
       (section) =>
-        // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+        // oxlint-disable-next-line @typescript-eslint/no-non-null-assertion
         section.subsections.length === sections[0]!.subsections.length &&
         section.subsections.every(
           (subsection, i) =>
             subsection.elements.length ===
-            // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+            // oxlint-disable-next-line @typescript-eslint/no-non-null-assertion
             sections[0]!.subsections[i]!.elements.length
         )
     ),
@@ -359,7 +359,7 @@ export function layOutSectionsInParallelColumns<
   ): boolean {
     return elementsPerColumn.every(
       (elements, i) =>
-        // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+        // oxlint-disable-next-line @typescript-eslint/no-non-null-assertion
         columnHeight(columns[i]!.concat(elements), 0) <= maxColumnHeight
     );
   }
@@ -378,19 +378,19 @@ export function layOutSectionsInParallelColumns<
   // Add section headers
   assert(fitsInAllColumns(sectionQueues.map((q) => [q.header])));
   for (const [i, section] of sectionQueues.entries()) {
-    // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+    // oxlint-disable-next-line @typescript-eslint/no-non-null-assertion
     columns[i]!.push(section.header);
   }
 
-  // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+  // oxlint-disable-next-line @typescript-eslint/no-non-null-assertion
   subsectionLoop: while (sectionQueues[0]!.subsections.length > 0) {
     // Add subsection headers
     if (
       !fitsInAllColumns(
         sectionQueues.map((section) => [
-          // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+          // oxlint-disable-next-line @typescript-eslint/no-non-null-assertion
           section.subsections[0]!.header,
-          // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+          // oxlint-disable-next-line @typescript-eslint/no-non-null-assertion
           section.subsections[0]!.elements[0]!,
         ])
       )
@@ -398,24 +398,24 @@ export function layOutSectionsInParallelColumns<
       break;
     }
     for (const [i, section] of sectionQueues.entries()) {
-      // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+      // oxlint-disable-next-line @typescript-eslint/no-non-null-assertion
       columns[i]!.push(section.subsections[0]!.header);
     }
 
     // Add elements in lockstep
-    // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+    // oxlint-disable-next-line @typescript-eslint/no-non-null-assertion
     while (sectionQueues[0]!.subsections[0]!.elements.length > 0) {
       const firstElements = sectionQueues.map((section) => [
-        // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+        // oxlint-disable-next-line @typescript-eslint/no-non-null-assertion
         section.subsections[0]!.elements[0]!,
       ]);
       if (!fitsInAllColumns(firstElements)) {
         break subsectionLoop;
       }
       for (const [i, [element]] of firstElements.entries()) {
-        // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+        // oxlint-disable-next-line @typescript-eslint/no-non-null-assertion
         columns[i]!.push(element!);
-        // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+        // oxlint-disable-next-line @typescript-eslint/no-non-null-assertion
         sectionQueues[i]!.subsections[0]!.elements.shift();
       }
     }

@@ -33,7 +33,7 @@ interface GenerateElectionPackageFileArguments {
   [x: string]: unknown;
 }
 
-// eslint-disable-next-line vx/gts-jsdoc
+// oxlint-disable-next-line vx/gts-jsdoc
 export async function main(
   argv: readonly string[],
   { stderr }: IO

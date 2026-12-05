@@ -91,7 +91,7 @@ function AppRoot({ logger }: { logger: BaseLogger }): JSX.Element | null {
     getActiveAnomaliesQuery.data.length > 0 &&
     auth.status === 'logged_in'
   ) {
-    // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+    // oxlint-disable-next-line @typescript-eslint/no-non-null-assertion
     return <AnomalyAlertScreen anomaly={getActiveAnomaliesQuery.data[0]!} />;
   }
 

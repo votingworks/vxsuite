@@ -32,7 +32,7 @@ vi.mock('node:child_process');
 vi.mock('tmp');
 vi.mock(import('node:fs/promises'), async (importActual) => ({
   ...(await importActual()),
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  // oxlint-disable-next-line @typescript-eslint/no-explicit-any
   writeFile: vi.fn() as any,
 }));
 

@@ -10,6 +10,7 @@ export default defineConfig({
         'src/rules/index.ts',
         'src/index.ts',
         'src/configs/*.ts',
+        'src/oxlint/*.ts',
         'src/util/index.ts',
       ],
     },
