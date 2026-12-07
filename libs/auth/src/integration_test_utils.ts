@@ -90,18 +90,3 @@ export function mockCardRemoval(): void {
     },
   });
 }
-
-/**
- * Mocks a blank card
- */
-export function mockBlankCard(): void {
-  mockCard({
-    cardStatus: {
-      status: 'ready',
-      cardDetails: {
-        user: undefined,
-        reason: 'unprogrammed_or_invalid_card',
-      },
-    },
-  });
-}
