@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, expect, test, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { assertDefined } from '@votingworks/basics';
 import {
   electionPrimaryPrecinctSplitsFixtures,
@@ -10,7 +10,12 @@ import { Router } from 'react-router-dom';
 
 import { userEvent } from '@testing-library/user-event';
 import { getGroupedBallotStyles } from '@votingworks/utils';
-import { DEFAULT_SYSTEM_SETTINGS } from '@votingworks/types';
+import {
+  DEFAULT_SYSTEM_SETTINGS,
+  type BallotStyle,
+  type Election,
+} from '@votingworks/types';
+import type { ManualResultsMetadata } from '@votingworks/admin-backend';
 import { screen, within } from '../../../test/react_testing_library.tsx';
 import {
   ALL_MANUAL_TALLY_BALLOT_TYPES,
@@ -375,4 +380,96 @@ test('voting method dropdown includes early voting when enabled in system settin
     'Precinct',
     'Absentee',
   ]);
+});
+
+describe('closed primary nonpartisan ballot styles', () => {
+  const baseElection = electionDefinition.election;
+
+  const nonPartisanBallotStyle: BallotStyle = {
+    ...baseElection.ballotStyles[0]!,
+    id: '1_NP_en',
+    languages: ['en'],
+    groupId: '1_NP',
+    partyId: undefined,
+  };
+
+  const closedPrimary: Election = {
+    ...baseElection,
+    ballotStyles: [...baseElection.ballotStyles, nonPartisanBallotStyle],
+    primaryType: 'closed',
+  };
+
+  function renderTab() {
+    const history = createMemoryHistory();
+    renderInAppContext(
+      <Router history={history}>
+        <ManualTalliesTab />
+      </Router>,
+      {
+        route: '/tally/manual',
+        electionDefinition: { election: closedPrimary, ballotHash: 'unused' },
+        apiMock,
+      }
+    );
+  }
+
+  test('dropdown shows nonpartisan label', async () => {
+    apiMock.expectGetManualResultsMetadata([]);
+    apiMock.expectGetSystemSettings();
+
+    renderTab();
+
+    await userEvent.click(await screen.findByLabelText('Ballot Style'));
+    const options = screen.getAllByRole('option')[0]!.parentElement!;
+
+    expect([...options.children].map((o) => o.textContent)).toEqual([
+      'Precinct 1 - Mammal',
+      'Precinct 1 - Fish',
+      'Precinct 1 - Nonpartisan',
+      'Precinct 2 - Mammal',
+      'Precinct 2 - Fish',
+      'Precinct 2 - Nonpartisan',
+      'Precinct 3 - Mammal',
+      'Precinct 3 - Fish',
+      'Precinct 4 - Split 1 - Mammal',
+      'Precinct 4 - Split 1 - Fish',
+      'Precinct 4 - Split 2 - Mammal',
+      'Precinct 4 - Split 2 - Fish',
+    ]);
+  });
+
+  test('results table shows nonpartisan label', async () => {
+    const results: ManualResultsMetadata = {
+      ...mockManualResultsMetadata[0]!,
+      ballotStyleGroupId: nonPartisanBallotStyle.groupId,
+      precinctId: nonPartisanBallotStyle.precincts[0]!,
+    };
+
+    apiMock.expectGetManualResultsMetadata([results]);
+    apiMock.expectGetSystemSettings();
+
+    renderTab();
+
+    const table = await screen.findByRole('table');
+    within(table).getByRole('cell', { name: 'Precinct 1 - Nonpartisan' });
+  });
+
+  test('delete modal shows nonpartisan label', async () => {
+    const results: ManualResultsMetadata = {
+      ...mockManualResultsMetadata[0]!,
+      ballotStyleGroupId: nonPartisanBallotStyle.groupId,
+      precinctId: nonPartisanBallotStyle.precincts[0]!,
+    };
+
+    apiMock.expectGetManualResultsMetadata([results]);
+    apiMock.expectGetSystemSettings();
+
+    renderTab();
+
+    await userEvent.click(await screen.findButton('Remove'));
+    const modal = await screen.findByRole('alertdialog');
+    within(modal).getByText(
+      hasTextAcrossElements(/Ballot Style: Precinct 1 - Nonpartisan/)
+    );
+  });
 });

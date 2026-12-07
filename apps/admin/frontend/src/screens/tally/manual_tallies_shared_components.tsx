@@ -5,6 +5,7 @@ import type {
   PrecinctId,
   BallotStyleGroupId,
 } from '@votingworks/types';
+import { getBallotPartyLabel } from '@votingworks/ui';
 import {
   getBallotStyleGroup,
   getPrecinctsAndSplitsForBallotStyle,
@@ -46,12 +47,12 @@ export function BallotStyleLabel({
     }),
     (ps) => ps.precinct.id === precinctId
   );
-  return (
-    (precinctOrSplit.split?.name || precinctOrSplit.precinct.name) +
-    (ballotStyleGroup.partyId
-      ? ` - ${
-          find(election.parties, (p) => p.id === ballotStyleGroup.partyId).name
-        }`
-      : '')
-  );
+
+  const precinctName = (precinctOrSplit.split || precinctOrSplit.precinct).name;
+  const partyLabel = getBallotPartyLabel({
+    election,
+    ballotStyle: ballotStyleGroup,
+  });
+
+  return partyLabel ? `${precinctName} - ${partyLabel}` : precinctName;
 }

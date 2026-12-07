@@ -17,6 +17,7 @@ import { hasTextAcrossElements } from '@votingworks/test-utils';
 import { createMemoryHistory } from 'history';
 import type { ManualResultsIdentifier } from '@votingworks/admin-backend';
 import { assert, mapObject } from '@votingworks/basics';
+import { getBallotPartyLabel } from '@votingworks/ui';
 import { screen } from '../../../test/react_testing_library.tsx';
 import { renderInAppContext } from '../../../test/render_in_app_context.tsx';
 import { ManualTalliesFormScreen } from './manual_tallies_form_screen.tsx';
@@ -25,10 +26,19 @@ import {
   createApiMock,
 } from '../../../test/helpers/mock_api_client.ts';
 
+vi.mock(import('@votingworks/ui'), async (importActual) => {
+  const actual = await importActual();
+  return {
+    ...actual,
+    getBallotPartyLabel: vi.fn(actual.getBallotPartyLabel),
+  };
+});
+
 let apiMock: ApiMock;
 
 beforeEach(() => {
   apiMock = createApiMock();
+  vi.resetAllMocks();
 });
 
 afterEach(() => {
@@ -932,4 +942,17 @@ test('cross-endorsed candidates appear only once in manual tallies form', async 
   expect(allInputs[3]).toEqual(otterInput);
   expect(allInputs[4]).toEqual(foxInput);
   expect(allInputs[5]).toEqual(horseInput);
+});
+
+test('shows appropriate ballot style label', async () => {
+  apiMock.expectGetWriteInCandidates([]);
+  apiMock.expectGetManualResults(identifier, undefined);
+  vi.mocked(getBallotPartyLabel).mockReturnValue('Nonpartisan');
+
+  renderScreen();
+
+  await screen.findByRole('heading', { name: 'Edit Tallies' });
+  screen.getByText(
+    hasTextAcrossElements(/Ballot StylePrecinct 1 - Nonpartisan/)
+  );
 });

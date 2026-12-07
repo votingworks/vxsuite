@@ -1,10 +1,16 @@
 import { find } from '@votingworks/basics';
 import {
+  type BallotStyle,
+  type BallotStyleGroup,
   type Election,
+  getPartyForBallotStyle,
   getPartyForBallotStyleId,
+  getPrimaryElectionType,
   Tabulation,
 } from '@votingworks/types';
 import { getGroupedBallotStyles } from '@votingworks/utils';
+
+const NON_PARTISAN_BALLOT_REPORT_LABEL = 'Nonpartisan';
 
 export type LabeledScannerBatch = Tabulation.ScannerBatch & { label: string };
 
@@ -59,6 +65,16 @@ export function getBallotStyleLabel(
     ballotStyleId: ballotStyleGroup.defaultLanguageBallotStyle.id,
   })?.name;
   return [districts, party].filter(Boolean).join(' - ');
+}
+
+export function getBallotPartyLabel(p: {
+  election: Pick<Election, 'ballotStyles' | 'parties' | 'primaryType' | 'type'>;
+  ballotStyle: Pick<BallotStyle | BallotStyleGroup, 'partyId'>;
+}): string | null {
+  if (getPrimaryElectionType(p.election) !== 'closed') return null;
+
+  const party = getPartyForBallotStyle(p.election, p.ballotStyle);
+  return party?.name ?? NON_PARTISAN_BALLOT_REPORT_LABEL;
 }
 
 export function prefixedTitle({
