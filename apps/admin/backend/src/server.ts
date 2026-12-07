@@ -45,6 +45,7 @@ import {
 } from './util/workspace.ts';
 import { buildApp } from './app.ts';
 import { failInterruptedElectionPackageBuilds } from './election_definition/election_package.ts';
+import { unconfigureIfMachineStateChanged } from './machine_state_change.ts';
 import { buildClientApp } from './client_app.ts';
 import { buildPeerApp } from './peer_app.ts';
 import { buildRestoreApp, RESTORE_MODE_STORE } from './restore_app.ts';
@@ -151,6 +152,10 @@ export async function start(options: StartOptions = {}): Promise<Server> {
     case 'host': {
       // TODO(CARO) add some kind of validation that the workspace is properly configured for host mode
       const workspace = createWorkspace(workspacePath, baseLogger);
+      await unconfigureIfMachineStateChanged({
+        store: workspace.store,
+        logger: baseLogger,
+      });
       const logger = Logger.from(
         baseLogger,
         // @coverage-exclude
