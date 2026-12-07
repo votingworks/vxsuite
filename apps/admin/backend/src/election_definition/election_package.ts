@@ -143,19 +143,27 @@ export async function buildElectionPackage({
 
 /**
  * Fails election package builds a previous VxAdmin process left running,
- * since builds run in-process.
+ * since builds run in-process, and deletes the files they left behind.
  */
-export function failInterruptedElectionPackageBuilds({
+export async function failInterruptedElectionPackageBuilds({
   store,
   logger,
 }: {
   store: Store;
   logger: BaseLogger;
-}): void {
+}): Promise<void> {
+  await rm(store.getElectionDefinitionScratchPath(), {
+    recursive: true,
+    force: true,
+  });
   const error = 'VxAdmin restarted before the election package was built.';
   for (const electionId of store.electionDefinition.failInterruptedElectionPackages(
     error
   )) {
+    await rm(join(store.getElectionDefinitionFilesPath(), electionId), {
+      recursive: true,
+      force: true,
+    });
     logger.log(LogEventId.ElectionDefinitionElectionPackageBuilt, 'system', {
       message: `Error building the election package for election definition ${electionId}: ${error}`,
       disposition: 'failure',

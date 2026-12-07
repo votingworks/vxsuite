@@ -175,7 +175,7 @@ export async function start(options: StartOptions = {}): Promise<Server> {
         });
       }
 
-      failInterruptedElectionPackageBuilds({
+      await failInterruptedElectionPackageBuilds({
         store: workspace.store,
         logger: baseLogger,
       });

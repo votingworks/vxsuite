@@ -1,3 +1,5 @@
+import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { expect, test, vi } from 'vitest';
 import { DateWithoutTime } from '@votingworks/basics';
 import { makeTemporaryDirectory } from '@votingworks/fixtures';
@@ -28,15 +30,28 @@ function createFinalizedElection(store: Store): void {
   store.electionDefinition.finalizeElection('design-election');
 }
 
-test('failInterruptedElectionPackageBuilds fails and logs builds left running', () => {
+test('failInterruptedElectionPackageBuilds fails and logs builds left running and deletes their files', async () => {
   const store = Store.memoryStore(makeTemporaryDirectory());
   const logger = mockBaseLogger({ fn: vi.fn });
+  const scratchPath = store.getElectionDefinitionScratchPath();
+  const outputPath = join(
+    store.getElectionDefinitionFilesPath(),
+    'design-election'
+  );
 
-  failInterruptedElectionPackageBuilds({ store, logger });
+  mkdirSync(scratchPath, { recursive: true });
+  await failInterruptedElectionPackageBuilds({ store, logger });
   expect(logger.log).not.toHaveBeenCalled();
+  expect(existsSync(scratchPath)).toEqual(false);
 
   createFinalizedElection(store);
-  failInterruptedElectionPackageBuilds({ store, logger });
+  mkdirSync(scratchPath, { recursive: true });
+  writeFileSync(join(scratchPath, 'ballot.pdf'), '');
+  mkdirSync(outputPath, { recursive: true });
+  writeFileSync(join(outputPath, 'official-ballots.zip'), '');
+  await failInterruptedElectionPackageBuilds({ store, logger });
+  expect(existsSync(scratchPath)).toEqual(false);
+  expect(existsSync(outputPath)).toEqual(false);
   expect(
     store.electionDefinition.getElectionPackage('design-election')
   ).toEqual({
