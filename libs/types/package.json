@@ -32,7 +32,6 @@
   },
   "dependencies": {
     "@votingworks/basics": "workspace:*",
-    "util": "^0.12.4",
     "zod": "4.6.6"
   },
   "devDependencies": {

@@ -44,7 +44,6 @@
     "@testing-library/react": "^16.3.3",
     "@votingworks/basics": "workspace:*",
     "@votingworks/types": "workspace:*",
-    "buffer": "^6.0.3",
     "fast-check": "2.23.2",
     "jest-diff": "^29.6.2",
     "jszip": "^3.9.1",

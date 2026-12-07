@@ -29,7 +29,6 @@
   "dependencies": {
     "@votingworks/basics": "workspace:*",
     "@votingworks/types": "workspace:*",
-    "buffer": "^6.0.3",
     "debug": "4.3.4",
     "jszip": "^3.9.1",
     "luxon": "^3.0.0",
