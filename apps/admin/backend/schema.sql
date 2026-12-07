@@ -305,6 +305,7 @@ create table settings (
   id integer primary key check (id = 1),
   current_election_id text,
   is_client_adjudication_enabled integer not null default 0,
+  machine_state text,
   foreign key (current_election_id) references elections(id)
 ) strict;
 

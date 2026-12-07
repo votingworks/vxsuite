@@ -844,6 +844,26 @@ export class Store implements BaseStore {
   }
 
   /**
+   * Gets the machine state setting that the workspace's data was created under
+   */
+  getMachineState(): Optional<string> {
+    const { machineState } = this.client.one(
+      'select machine_state as machineState from settings'
+    ) as { machineState: string | null };
+    return machineState ?? undefined;
+  }
+
+  /**
+   * Records the machine state setting that the workspace's data is created under
+   */
+  setMachineState(machineState?: string): void {
+    this.client.run(
+      'update settings set machine_state = ?',
+      machineState ?? null
+    );
+  }
+
+  /**
    * Retrieves the election key (used for auth) for the current election. This
    * method is faster than than {@link getElection} and thus more appropriate
    * for use during auth polling.
