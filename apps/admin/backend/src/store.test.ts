@@ -73,11 +73,11 @@ import type {
   ManualResultsVotingMethod,
   ScannerBatch,
 } from './types.ts';
-import { getCurrentTime } from './get_current_time.ts';
+import { getCurrentTime } from './util/get_current_time.ts';
 import { STALE_MACHINE_THRESHOLD_MS } from './globals.ts';
 import { writeTempElectionZip } from '../test/app.ts';
 
-vi.mock('./get_current_time');
+vi.mock('./util/get_current_time');
 
 vi.mock(import('@votingworks/types'), async (importActual) => {
   const actual = await importActual();
