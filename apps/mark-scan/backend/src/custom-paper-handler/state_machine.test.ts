@@ -59,6 +59,7 @@ import {
 } from '@votingworks/image-utils';
 import { SimulatedClock } from 'xstate/lib/SimulatedClock.js';
 import { AudioPort, setBuiltinAudioPort } from '@votingworks/backend';
+import { configureStoreForTest } from '@votingworks/backend/vitest-utils';
 import {
   ACCEPTED_PAPER_TYPES,
   MAX_AUDIO_PORT_CHANGE_RETRIES,
@@ -98,7 +99,6 @@ import {
   BLANK_PAGE_MOCK,
 } from '../../test/ballot_helpers.ts';
 import type { BmdModelNumber } from '../types.ts';
-import { configureStore } from '../../test/store_helpers.ts';
 
 const electionGeneralDefinition = readElectionGeneralDefinition();
 const BLANK_SCAN = toGrayScale(
@@ -240,7 +240,7 @@ beforeEach(async () => {
     makeTemporaryDirectory(),
     mockBaseLogger({ fn: vi.fn })
   );
-  await configureStore(workspace.store, {
+  await configureStoreForTest(workspace.store, {
     electionDefinition: electionGeneralDefinition,
     systemSettings: parsedSystemSettings,
     pollingPlaceId: pollingPlace!.id,
@@ -602,7 +602,7 @@ test('elections with grid layouts still try to interpret BMD ballots', async () 
   const electionDefinition =
     electionGridLayoutNewHampshireHudsonFixtures.readElectionDefinition();
 
-  await configureStore(workspace.store, {
+  await configureStoreForTest(workspace.store, {
     electionDefinition,
     systemSettings: parsedSystemSettings,
     pollingPlaceId: assertDefined(electionDefinition.election.pollingPlaces)[0]!

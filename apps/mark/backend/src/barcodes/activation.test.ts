@@ -40,6 +40,7 @@ import {
 } from '@votingworks/test-utils';
 
 import { assertDefined, iter, sleep } from '@votingworks/basics';
+import { configureStoreForTest } from '@votingworks/backend/vitest-utils';
 import { setUpBarcodeActivation } from './activation.ts';
 import { createWorkspace, type Workspace } from '../util/workspace.ts';
 import { getUserRole } from '../util/auth.ts';
@@ -48,7 +49,6 @@ import type { BallotStyleQrCode } from './ballot_style_qr_code.ts';
 import type { BarcodePrintRequest } from './activation_mode.ts';
 import { getMockAudioPlayer } from '../audio/player.ts';
 import { encodeBallotStyleQrCode } from '../../test/barcode_helpers.ts';
-import { configureStore } from '../../test/store_helpers.ts';
 
 const featureFlagMock = getFeatureFlagMock();
 vi.mock('@votingworks/utils', async (importActual) => ({
@@ -218,7 +218,7 @@ describe('setUpBarcodeActivation', () => {
 
   test('ignores scans when QR ballot activation is disabled', async () => {
     // Configure election but leave system setting disabled
-    await configureStore(workspace.store, {
+    await configureStoreForTest(workspace.store, {
       electionDefinition,
       electionPackageHash: 'test-hash',
     });
@@ -265,7 +265,7 @@ describe('setUpBarcodeActivation', () => {
       bmdEnableQrBallotActivation: true,
     };
 
-    await configureStore(workspace.store, {
+    await configureStoreForTest(workspace.store, {
       electionDefinition,
       systemSettings,
       electionPackageHash: 'test-hash',
@@ -304,7 +304,7 @@ describe('setUpBarcodeActivation', () => {
       bmdEnableQrBallotActivation: true,
     };
 
-    await configureStore(workspace.store, {
+    await configureStoreForTest(workspace.store, {
       electionDefinition,
       systemSettings,
       electionPackageHash: 'test-hash',
@@ -348,7 +348,7 @@ describe('setUpBarcodeActivation', () => {
       bmdEnableQrBallotActivation: true,
     };
 
-    await configureStore(workspace.store, {
+    await configureStoreForTest(workspace.store, {
       electionDefinition,
       systemSettings,
       electionPackageHash: 'test-hash',
@@ -418,7 +418,7 @@ describe('setUpBarcodeActivation', () => {
       bmdEnableQrBallotActivation: true,
     };
 
-    await configureStore(workspace.store, {
+    await configureStoreForTest(workspace.store, {
       electionDefinition,
       systemSettings,
       electionPackageHash: 'test-hash',
@@ -459,7 +459,7 @@ describe('setUpBarcodeActivation', () => {
   async function setUpActivePollingPlace(
     systemSettingsOverrides: Partial<SystemSettings> = {}
   ): Promise<void> {
-    await configureStore(workspace.store, {
+    await configureStoreForTest(workspace.store, {
       electionDefinition,
       systemSettings: {
         ...DEFAULT_SYSTEM_SETTINGS,
@@ -581,7 +581,7 @@ describe('setUpBarcodeActivation', () => {
   test('requests a ballot print in ballot printing mode', async () => {
     const mockAudioPlayer = getMockAudioPlayer();
     const mockPlay = vi.spyOn(mockAudioPlayer, 'play');
-    await configureStore(workspace.store, {
+    await configureStoreForTest(workspace.store, {
       electionDefinition,
       systemSettings: {
         ...DEFAULT_SYSTEM_SETTINGS,
