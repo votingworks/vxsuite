@@ -8,7 +8,7 @@ import {
   safeParseInt,
 } from '@votingworks/types';
 
-import { FieldName } from './layout.tsx';
+import { FieldName, InputGroup } from './layout.tsx';
 
 const CountGrid = styled.div`
   display: grid;
@@ -79,22 +79,47 @@ export interface RegisteredVoterCountInputProps {
   value?: RegisteredVoterCount;
   onChange: (value?: RegisteredVoterCount) => void;
   parties: readonly Party[];
+  breakOutByParty: boolean;
+  withNonpartisan: boolean;
   disabled: boolean;
 }
 
 /**
- * Inputs for a precinct's or split's registered voter counts by party and
- * nonpartisan, with a read-only total of their sum.
+ * Inputs for a precinct's or split's registered voter count: either a total,
+ * or counts by party (and nonpartisan) with a read-only total of their sum.
  */
 export function RegisteredVoterCountInput({
   value,
   onChange,
   parties,
+  breakOutByParty,
+  withNonpartisan,
   disabled,
 }: RegisteredVoterCountInputProps): JSX.Element {
   const idPrefix = useId();
+
+  if (!breakOutByParty) {
+    return (
+      <InputGroup label="Registered Voters">
+        <input
+          disabled={disabled}
+          type="number"
+          min={0}
+          step={1}
+          value={value?.total ?? ''}
+          onChange={(e) =>
+            handleCountInput(e.target.value, (total) =>
+              onChange(total === undefined ? undefined : { total })
+            )
+          }
+          style={{ width: '8rem' }}
+        />
+      </InputGroup>
+    );
+  }
+
   const byParty = value?.byParty ?? {};
-  const nonpartisan = value?.nonpartisan;
+  const nonpartisan = withNonpartisan ? value?.nonpartisan : undefined;
 
   function setPartyCount(partyId: PartyId, count?: number) {
     const newByParty: Record<PartyId, number> = { ...byParty };
@@ -128,15 +153,17 @@ export function RegisteredVoterCountInput({
             }
           />
         ))}
-        <CountRow
-          id={`${idPrefix}-nonpartisan`}
-          label="Nonpartisan"
-          value={nonpartisan}
-          disabled={disabled}
-          onChange={(inputValue) =>
-            handleCountInput(inputValue, setNonpartisanCount)
-          }
-        />
+        {withNonpartisan && (
+          <CountRow
+            id={`${idPrefix}-nonpartisan`}
+            label="Nonpartisan"
+            value={nonpartisan}
+            disabled={disabled}
+            onChange={(inputValue) =>
+              handleCountInput(inputValue, setNonpartisanCount)
+            }
+          />
+        )}
         <CountRow
           id={`${idPrefix}-total`}
           label="Total"

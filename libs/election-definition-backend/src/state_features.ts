@@ -116,6 +116,16 @@ export interface StateFeaturesConfig {
    * nonpartisan ballot styles that only contain nonpartisan contests.
    */
   NON_PARTISAN_PRIMARY_BALLOTS?: boolean;
+  /**
+   * For primaries, enter registered voter counts broken out by voter party
+   * affiliation instead of as a total.
+   */
+  REGISTERED_VOTER_COUNTS_BY_PARTY?: boolean;
+  /**
+   * Include a nonpartisan count in registered voter counts broken out by party.
+   * Requires REGISTERED_VOTER_COUNTS_BY_PARTY.
+   */
+  NONPARTISAN_REGISTERED_VOTER_COUNT?: boolean;
 }
 
 export type StateFeature = keyof StateFeaturesConfig;
@@ -128,6 +138,8 @@ export const stateFeatureConfigs: Record<StateCode, StateFeaturesConfig> = {
     EDIT_POLLING_PLACES: true,
     EXPORT_TEST_BALLOTS: true,
     CANDIDATE_DESIGNATIONS: true,
+    REGISTERED_VOTER_COUNTS_BY_PARTY: true,
+    NONPARTISAN_REGISTERED_VOTER_COUNT: true,
   },
 
   MI: {

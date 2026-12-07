@@ -136,6 +136,11 @@ function PrecinctFormContents(
   const features = getStateFeaturesQuery.data;
   const districts = listDistrictsQuery.data;
   const parties = listPartiesQuery.data;
+  const breakOutByParty =
+    getElectionInfoQuery.data.type === 'primary' &&
+    Boolean(features.REGISTERED_VOTER_COUNTS_BY_PARTY);
+  const withNonpartisan =
+    breakOutByParty && Boolean(features.NONPARTISAN_REGISTERED_VOTER_COUNT);
   const hasExternalSource = Boolean(getElectionInfoQuery.data.externalSource);
 
   function goBackToPrecinctsList() {
@@ -395,6 +400,8 @@ function PrecinctFormContents(
                         <RegisteredVoterCountInput
                           disabled={disabled}
                           parties={parties}
+                          breakOutByParty={breakOutByParty}
+                          withNonpartisan={withNonpartisan}
                           value={
                             registeredVoterCounts !== undefined &&
                             isSplitCounts(registeredVoterCounts)
@@ -524,6 +531,8 @@ function PrecinctFormContents(
                   <RegisteredVoterCountInput
                     disabled={disabled}
                     parties={parties}
+                    breakOutByParty={breakOutByParty}
+                    withNonpartisan={withNonpartisan}
                     value={
                       registeredVoterCounts !== undefined &&
                       isPrecinctCount(registeredVoterCounts)
