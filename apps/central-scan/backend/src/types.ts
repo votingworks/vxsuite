@@ -33,6 +33,11 @@ export type ScanStatus = BatchScannerMachineStatus & {
   lifetimeSheetsCounted: number;
 };
 
+export interface DiscardedBatchesSummary {
+  batchCount: number;
+  sheetCount: number;
+}
+
 export interface BallotImage {
   imageUrl: string;
   ballotBounds: Rect;

@@ -37,6 +37,7 @@ import type { Workspace } from './util/workspace.ts';
 import type {
   BallotImage,
   ImprintingStatus,
+  DiscardedBatchesSummary,
   MachineConfig,
   NetworkStatus,
   ScanStatus,
@@ -117,6 +118,18 @@ function buildApi({
 
     getTestMode() {
       return store.getTestMode();
+    },
+
+    getDiscardedBatches(): DiscardedBatchesSummary | null {
+      return workspace.getDiscardedBatches() ?? null;
+    },
+
+    async dismissDiscardedBatches(): Promise<void> {
+      workspace.clearDiscardedBatches();
+      await logger.logAsCurrentRole(LogEventId.IncompleteBatchesDiscarded, {
+        message:
+          'User dismissed the notice about discarded incomplete batches.',
+      });
     },
 
     async setTestMode(input: { testMode: boolean }) {
@@ -322,6 +335,7 @@ function buildApi({
 
     async scanBatch(): Promise<void> {
       await machine.startBatch();
+      workspace.clearDiscardedBatches();
     },
 
     async pauseBatch(): Promise<void> {

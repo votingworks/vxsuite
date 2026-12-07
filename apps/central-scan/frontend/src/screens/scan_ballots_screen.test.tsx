@@ -65,6 +65,24 @@ test('idle, disconnected: waits for the scanner', () => {
   expect(screen.getByTestId('total-sheets')).toHaveTextContent('0');
 });
 
+test('idle: shows the discarded batches notice', async () => {
+  apiMock.apiClient.getDiscardedBatches.mockResolvedValue({
+    batchCount: 1,
+    sheetCount: 4,
+  });
+  renderScreen();
+  await screen.findByText(/Its 4 sheets were not counted/);
+});
+
+test('idle, disconnected: shows the discarded batches notice', async () => {
+  apiMock.apiClient.getDiscardedBatches.mockResolvedValue({
+    batchCount: 1,
+    sheetCount: 4,
+  });
+  renderScreen({ status: mockStatus({ isScannerAttached: false }) });
+  await screen.findByText(/Its 4 sheets were not counted/);
+});
+
 test('idle: Start Scanning starts a new batch', async () => {
   renderScreen({
     status: mockStatus({

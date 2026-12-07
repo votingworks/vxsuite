@@ -117,6 +117,16 @@ export const getTestMode = {
   },
 } as const;
 
+export const getDiscardedBatches = {
+  queryKey(): QueryKey {
+    return ['getDiscardedBatches'];
+  },
+  useQuery() {
+    const apiClient = useApiClient();
+    return useQuery(this.queryKey(), () => apiClient.getDiscardedBatches());
+  },
+} as const;
+
 // Polling to catch changes to the imprinter attachment status. Need not be
 // super frequent since this will rarely change.
 const IMPRINTING_STATUS_POLLING_INTERVAL_MS = 2000;
@@ -255,6 +265,19 @@ export const setTestMode = {
     return useMutation(apiClient.setTestMode, {
       async onSuccess() {
         await queryClient.invalidateQueries(getTestMode.queryKey());
+        await queryClient.invalidateQueries(getDiscardedBatches.queryKey());
+      },
+    });
+  },
+} as const;
+
+export const dismissDiscardedBatches = {
+  useMutation() {
+    const apiClient = useApiClient();
+    const queryClient = useQueryClient();
+    return useMutation(apiClient.dismissDiscardedBatches, {
+      async onSuccess() {
+        await queryClient.invalidateQueries(getDiscardedBatches.queryKey());
       },
     });
   },
@@ -327,6 +350,7 @@ export const scanBatch = {
     return useMutation(apiClient.scanBatch, {
       async onSuccess() {
         await queryClient.invalidateQueries(getStatus.queryKey());
+        await queryClient.invalidateQueries(getDiscardedBatches.queryKey());
       },
     });
   },
@@ -474,7 +498,12 @@ export const unconfigure = {
 export const clearBallotData = {
   useMutation() {
     const apiClient = useApiClient();
-    return useMutation(apiClient.clearBallotData);
+    const queryClient = useQueryClient();
+    return useMutation(apiClient.clearBallotData, {
+      async onSuccess() {
+        await queryClient.invalidateQueries(getDiscardedBatches.queryKey());
+      },
+    });
   },
 } as const;
 

@@ -66,6 +66,18 @@ export function start({
     resolvedWorkspace = createWorkspace(workspacePath, baseLogger);
   }
 
+  // Clear any cached data
+  resolvedWorkspace.clearUploads();
+  const discardedBatches = resolvedWorkspace.cleanupIncompleteBatches();
+  if (discardedBatches.batchCount > 0) {
+    baseLogger.log(LogEventId.IncompleteBatchesDiscarded, 'system', {
+      message: `Discarded ${discardedBatches.batchCount} incomplete batch(es) containing ${discardedBatches.sheetCount} sheet(s) left over when the application stopped.`,
+      batchCount: discardedBatches.batchCount,
+      sheetCount: discardedBatches.sheetCount,
+      disposition: 'success',
+    });
+  }
+
   const sheetCount = resolvedWorkspace.store.getBallotsCounted();
   if (sheetCount > 0) {
     baseLogger.log(LogEventId.DataCheckOnStartup, 'system', {
@@ -80,10 +92,6 @@ export function start({
       sheetCount,
     });
   }
-
-  // Clear any cached data
-  resolvedWorkspace.clearUploads();
-  resolvedWorkspace.cleanupIncompleteBatches();
 
   let resolvedApp = app;
   let mockBatchScanner: MockBatchScanner | undefined;

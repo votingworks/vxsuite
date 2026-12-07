@@ -232,6 +232,46 @@ test('batch cleanup works correctly', async () => {
   ]);
 });
 
+test('cleanupIncompleteBatches reports the discarded batches and sheets', async () => {
+  const store = Store.memoryStore();
+  await configureStore(store, {
+    electionDefinition,
+    jurisdiction,
+    electionPackageHash,
+    pollingPlaceId: anyPollingPlace(election).id,
+  });
+
+  function unreadableSheet(): SheetOf<PageInterpretationWithFiles> {
+    return [
+      { imagePath: uuid(), interpretation: { type: 'UnreadablePage' } },
+      { imagePath: uuid(), interpretation: { type: 'UnreadablePage' } },
+    ];
+  }
+
+  expect(store.cleanupIncompleteBatches()).toEqual({
+    batchCount: 0,
+    sheetCount: 0,
+  });
+
+  const finishedBatchId = store.addBatch();
+  store.addSheet(uuid(), finishedBatchId, unreadableSheet());
+  store.finishBatch(finishedBatchId);
+
+  const incompleteBatchId = store.addBatch();
+  store.addSheet(uuid(), incompleteBatchId, unreadableSheet());
+  store.addSheet(uuid(), incompleteBatchId, unreadableSheet());
+  const deletedSheetId = uuid();
+  store.addSheet(deletedSheetId, incompleteBatchId, unreadableSheet());
+  store.deleteSheet(deletedSheetId);
+  store.addBatch();
+
+  expect(store.cleanupIncompleteBatches()).toEqual({
+    batchCount: 2,
+    sheetCount: 2,
+  });
+  expect(store.getAllBatchIds()).toEqual([finishedBatchId]);
+});
+
 test('discardBatch hard-deletes the batch and its sheets', async () => {
   const store = Store.memoryStore();
   await configureStore(store, {

@@ -48,7 +48,10 @@ import {
 } from '@votingworks/auth';
 import type { BaseLogger } from '@votingworks/logging';
 import { normalizeAndJoin } from './util/path.ts';
-import type { NetworkConnectionInfo } from './types.ts';
+import type {
+  DiscardedBatchesSummary,
+  NetworkConnectionInfo,
+} from './types.ts';
 
 const SchemaPath = join(import.meta.dirname, '../schema.sql');
 
@@ -664,12 +667,26 @@ export class Store {
     return count > 0;
   }
 
-  /**
-   * Cleanup partial batches
-   */
-  cleanupIncompleteBatches(): void {
+  /** Deletes unfinished batches and their sheets, returning what was discarded. */
+  cleanupIncompleteBatches(): DiscardedBatchesSummary {
+    const summary = this.client.one(`
+      select
+        count(distinct batches.id) as batchCount,
+        count(sheets.id) as sheetCount
+      from
+        batches left join sheets
+      on
+        sheets.batch_id = batches.id
+      and
+        sheets.deleted_at is null
+      where
+        batches.ended_at is null
+      and
+        batches.deleted_at is null
+    `) as DiscardedBatchesSummary;
     // cascades to the sheets
     this.client.run('delete from batches where ended_at is null');
+    return summary;
   }
 
   /**

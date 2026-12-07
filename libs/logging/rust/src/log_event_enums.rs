@@ -319,6 +319,8 @@ pub enum EventId {
     DeleteScanBatchInit,
     #[serde(rename = "delete-cvr-batch-complete")]
     DeleteScanBatchComplete,
+    #[serde(rename = "incomplete-batches-discarded")]
+    IncompleteBatchesDiscarded,
     #[serde(rename = "fujitsu-scan-init")]
     FujitsuScanInit,
     #[serde(rename = "fujitsu-scan-sheet-scanned")]

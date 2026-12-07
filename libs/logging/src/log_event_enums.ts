@@ -175,6 +175,7 @@ export const LogEventId = {
   ClearedBallotData: 'clear-ballot-data-complete',
   DeleteScanBatchInit: 'delete-cvr-batch-init',
   DeleteScanBatchComplete: 'delete-cvr-batch-complete',
+  IncompleteBatchesDiscarded: 'incomplete-batches-discarded',
   FujitsuScanInit: 'fujitsu-scan-init',
   FujitsuScanImageScanned: 'fujitsu-scan-sheet-scanned',
   FujitsuScanBatchComplete: 'fujitsu-scan-batch-complete',
@@ -1019,6 +1020,14 @@ const DeleteScanBatchComplete: LogDetails = {
   eventType: LogEventType.UserAction,
   documentationMessage:
     'User has completed deleting a scanning batch. Number of ballots in batch specified by keep `numberOfBallotsInBatch`. Batch ID specified by `batchId`.',
+  restrictInDocumentationToApps: [AppName.VxCentralScan],
+};
+
+const IncompleteBatchesDiscarded: LogDetails = {
+  eventId: LogEventId.IncompleteBatchesDiscarded,
+  eventType: LogEventType.ApplicationAction,
+  documentationMessage:
+    'Batches left incomplete when the application stopped were discarded at startup. Counts specified by `batchCount` and `sheetCount`. The discarded sheets must be rescanned.',
   restrictInDocumentationToApps: [AppName.VxCentralScan],
 };
 
@@ -2057,6 +2066,8 @@ export function getDetailsForEventId(eventId: LogEventId): LogDetails {
       return DeleteScanBatchInit;
     case LogEventId.DeleteScanBatchComplete:
       return DeleteScanBatchComplete;
+    case LogEventId.IncompleteBatchesDiscarded:
+      return IncompleteBatchesDiscarded;
     case LogEventId.FujitsuScanInit:
       return FujitsuScanInit;
     case LogEventId.FujitsuScanImageScanned:
