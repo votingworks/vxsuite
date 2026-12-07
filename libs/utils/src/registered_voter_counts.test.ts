@@ -3,8 +3,9 @@ import {
   electionGeneralFixtures,
   electionPrimaryPrecinctSplitsFixtures,
 } from '@votingworks/fixtures';
-import type { Election } from '@votingworks/types';
+import type { Election, Party } from '@votingworks/types';
 import {
+  getRegisteredVoterCountParties,
   hasValidRegisteredVoterCountParties,
   validateRegisteredVoterCountBreakdowns,
 } from './registered_voter_counts.ts';
@@ -26,6 +27,37 @@ const electionWithoutParty1InPrecinctC1W2: Election = {
       : ballotStyle
   ),
 };
+
+const partyWithoutBallotStyle: Party = {
+  id: 'party-without-ballot-style',
+  name: 'Other',
+  fullName: 'Other Party',
+  abbrev: 'O',
+};
+const electionWithPartyWithoutBallotStyle: Election = {
+  ...election,
+  parties: [...election.parties, partyWithoutBallotStyle],
+};
+const electionCombinedPrimary: Election = {
+  ...electionWithPartyWithoutBallotStyle,
+  primaryType: 'combined',
+  ballotStyles: election.ballotStyles.map(
+    ({ partyId: _partyId, ...ballotStyle }) => ballotStyle
+  ),
+};
+
+test('getRegisteredVoterCountParties lists the parties with a ballot style', () => {
+  expect(
+    getRegisteredVoterCountParties(electionWithPartyWithoutBallotStyle)
+  ).toEqual(election.parties);
+  expect(getRegisteredVoterCountParties(electionGeneral)).toEqual([]);
+});
+
+test('getRegisteredVoterCountParties lists every party in a combined ballot primary', () => {
+  expect(getRegisteredVoterCountParties(electionCombinedPrimary)).toEqual(
+    electionWithPartyWithoutBallotStyle.parties
+  );
+});
 
 test('accepts counts without party breakdowns', () => {
   expect(
@@ -70,7 +102,12 @@ test('rejects breakdowns missing a ballot-style party', () => {
   ).toEqual(false);
 });
 
-test('accepts breakdowns with an election party that has no ballot style there', () => {
+test('requires a party with a ballot style elsewhere in the election, even where it has none', () => {
+  expect(
+    hasValidRegisteredVoterCountParties(electionWithoutParty1InPrecinctC1W2, {
+      'precinct-c1-w2': { total: 10, byParty: { 0: 10 } },
+    })
+  ).toEqual(false);
   expect(
     hasValidRegisteredVoterCountParties(electionWithoutParty1InPrecinctC1W2, {
       'precinct-c1-w2': { total: 30, byParty: { 0: 10, 1: 20 } },
@@ -78,11 +115,26 @@ test('accepts breakdowns with an election party that has no ballot style there',
   ).toEqual(true);
 });
 
-test('checks each precinct against its own ballot-style parties', () => {
+test('does not require a party with no ballot style in the election', () => {
   expect(
-    hasValidRegisteredVoterCountParties(electionWithoutParty1InPrecinctC1W2, {
+    hasValidRegisteredVoterCountParties(electionWithPartyWithoutBallotStyle, {
       'precinct-c1-w1-1': { total: 30, byParty: { 0: 10, 1: 20 } },
-      'precinct-c1-w2': { total: 10, byParty: { 0: 10 } },
+    })
+  ).toEqual(true);
+});
+
+test('requires every party in a combined ballot primary', () => {
+  expect(
+    hasValidRegisteredVoterCountParties(electionCombinedPrimary, {
+      'precinct-c1-w1-1': { total: 30, byParty: { 0: 10, 1: 20 } },
+    })
+  ).toEqual(false);
+  expect(
+    hasValidRegisteredVoterCountParties(electionCombinedPrimary, {
+      'precinct-c1-w1-1': {
+        total: 30,
+        byParty: { 0: 10, 1: 20, [partyWithoutBallotStyle.id]: 0 },
+      },
     })
   ).toEqual(true);
 });
@@ -128,6 +180,6 @@ test('validateRegisteredVoterCountBreakdowns rejects a breakdown missing a ballo
       'precinct-c1-w1-1': { total: 10, byParty: { 0: 10 } },
     })
   ).toThrow(
-    'Registered voter counts by party must include every party with a ballot style in each precinct and split'
+    'Registered voter counts by party must include every party with a ballot style in the election, or every party in a combined ballot primary'
   );
 });

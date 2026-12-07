@@ -1245,7 +1245,7 @@ test('export - registered voter counts broken out by party', async () => {
       electionSerializationFormat: 'vxf',
     })
   ).rejects.toThrow(
-    'Registered voter counts by party must include every party with a ballot style in each precinct and split'
+    'Registered voter counts by party must include every party with a ballot style in the election, or every party in a combined ballot primary'
   );
 });
 

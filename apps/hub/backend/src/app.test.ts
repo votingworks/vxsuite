@@ -3170,7 +3170,7 @@ test('Finalize ballots - validates registered voter counts by party', async () =
 
   await setAllCounts({ total: 10, byParty: { [party0!.id]: 10 } });
   await expectFinalizeError(
-    'Registered voter counts by party must include every party with a ballot style in each precinct and split'
+    'Registered voter counts by party must include every party with a ballot style in the election, or every party in a combined ballot primary'
   );
 
   await setAllCounts({

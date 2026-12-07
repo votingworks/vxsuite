@@ -2080,7 +2080,7 @@ test('finalize rejects a party breakdown that no longer sums to the total after 
   );
 });
 
-test('finalize rejects a party breakdown missing a party with a ballot style in the precinct', async () => {
+test('finalize rejects a party breakdown missing a party with a ballot style in the election', async () => {
   const { electionDefinitionApiClient: api, auth } = buildTestEnvironment();
   mockSystemAdministratorAuth(auth);
   const electionId = await createFinalizableElection(api);
@@ -2106,7 +2106,7 @@ test('finalize rejects a party breakdown missing a party with a ballot style in 
   });
 
   await expect(api.finalizeElection({ electionId })).rejects.toThrow(
-    'Registered voter counts by party must include every party with a ballot style in each precinct and split'
+    'Registered voter counts by party must include every party with a ballot style in the election, or every party in a combined ballot primary'
   );
   expect(await api.getElectionPackageRenderingStatus({ electionId })).toEqual(
     null
