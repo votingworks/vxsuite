@@ -141,6 +141,9 @@ create table write_ins (
   )
 ) strict;
 
+create index idx_write_ins_election_id_contest_id on write_ins(election_id, contest_id);
+create index idx_write_ins_write_in_candidate_id on write_ins(write_in_candidate_id);
+
 create table cvrs (
   id text primary key,
   election_id text not null,

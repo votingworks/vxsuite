@@ -63,6 +63,10 @@ create table sheets (
     on delete cascade
 ) strict;
 
+create index idx_sheets_batch_id on sheets (batch_id, deleted_at);
+create index idx_sheets_created_cvr_revision on sheets (created_cvr_revision);
+create index idx_sheets_deleted_cvr_revision on sheets (deleted_cvr_revision);
+
 create table cvr_hashes (
   cvr_id_level_1_prefix text not null check (
     length(cvr_id_level_1_prefix) = 1 or

@@ -456,7 +456,7 @@ export class Store {
   getBallotsCounted(): number {
     const row = this.client.one(`
       select
-        count(sheets.id) as ballotsCounted
+        count(*) as ballotsCounted
       from
         sheets inner join batches
       on
@@ -497,9 +497,10 @@ export class Store {
     const { maxSheetsCreatedRevision, maxSheetsDeletedRevision } = this.client
       .one(`
         select
-          max(created_cvr_revision) as maxSheetsCreatedRevision,
-          max(deleted_cvr_revision) as maxSheetsDeletedRevision
-        from sheets
+          (select max(created_cvr_revision) from sheets)
+            as maxSheetsCreatedRevision,
+          (select max(deleted_cvr_revision) from sheets)
+            as maxSheetsDeletedRevision
       `) as {
       maxSheetsCreatedRevision: number;
       maxSheetsDeletedRevision: number | null;
@@ -709,7 +710,7 @@ export class Store {
         (case when sent_to_admin_at is null then sent_to_admin_at else strftime('%s', sent_to_admin_at) end) as sentToAdminAt,
         send_to_admin_error as sendToAdminError,
         (case when removed_from_admin_at is null then removed_from_admin_at else strftime('%s', removed_from_admin_at) end) as removedFromAdminAt,
-        sum(case when sheets.id is null then 0 else 1 end) as count
+        count(sheets.batch_id) as count
       from
         batches left join sheets
       on
