@@ -4323,7 +4323,7 @@ export class Store implements BaseStore {
         select
           scanner_batches.scanner_id as scannerId,
           count(distinct scanner_batches.id) as batchCount,
-          count(cvrs.id) as cvrCount
+          count(cvrs.batch_id) as cvrCount
         from scanner_batches
         left join cvrs
           on cvrs.batch_id = scanner_batches.id
