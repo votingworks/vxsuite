@@ -48,7 +48,6 @@
   "devDependencies": {
     "@napi-rs/cli": "^3.5.1",
     "@types/debug": "4.1.12",
-    "@types/jest-image-snapshot": "^6.4.0",
     "@types/node": "24.19.2",
     "@types/node-quirc": "workspace:*",
     "@vitest/coverage-istanbul": "5.0.5",
@@ -63,7 +62,6 @@
     "canvas": "3.2.3",
     "eslint-plugin-vx": "workspace:*",
     "fast-check": "2.23.2",
-    "jest-image-snapshot": "^6.4.0",
     "sort-package-json": "^1.50.0",
     "vitest": "5.0.5"
   },

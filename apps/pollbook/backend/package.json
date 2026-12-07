@@ -66,7 +66,6 @@
   "devDependencies": {
     "@types/debug": "4.1.12",
     "@types/express": "4.17.14",
-    "@types/jest-image-snapshot": "^6.4.0",
     "@types/node": "24.19.2",
     "@types/react": "18.3.3",
     "@types/tmp": "0.2.4",
@@ -77,7 +76,6 @@
     "@votingworks/grout-test-utils": "workspace:*",
     "@votingworks/test-utils": "workspace:*",
     "eslint-plugin-vx": "workspace:*",
-    "jest-image-snapshot": "^6.4.0",
     "sort-package-json": "^1.50.0",
     "tmp": "^0.2.6",
     "yargs": "17.7.1"

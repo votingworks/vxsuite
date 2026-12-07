@@ -38,7 +38,6 @@
   },
   "dependencies": {
     "@votingworks/types": "workspace:*",
-    "buffer": "^6.0.3",
     "canvas": "3.2.3"
   },
   "devDependencies": {

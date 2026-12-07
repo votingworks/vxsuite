@@ -58,7 +58,6 @@
   },
   "devDependencies": {
     "@types/debug": "4.1.12",
-    "@types/jest-image-snapshot": "^6.4.0",
     "@types/node": "24.19.2",
     "@types/react": "18.3.3",
     "@types/react-dom": "18.3.0",
@@ -71,7 +70,6 @@
     "@votingworks/tsx-hook": "workspace:*",
     "eslint-plugin-vx": "workspace:*",
     "fast-check": "2.23.2",
-    "jest-image-snapshot": "^6.4.0",
     "sort-package-json": "^1.50.0",
     "util": "^0.12.4",
     "vite": "8.1.6",
