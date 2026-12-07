@@ -16,11 +16,6 @@ import { getMachineState } from './state.ts';
 
 const RENDERER_POOL_SIZE = 4;
 
-/** Where VxAdmin keeps the election definition's built election package. */
-export function getElectionPackageFilesPath(store: Store): string {
-  return join(store.getElectionPackagesPath(), 'election-definition');
-}
-
 /** Whether the election definition's election package is being built. */
 export function isElectionPackageBuildRunning(store: Store): boolean {
   const electionInfo = store.electionDefinition.getElectionInfo();
@@ -33,7 +28,7 @@ export function isElectionPackageBuildRunning(store: Store): boolean {
 
 /** Deletes the election definition's built election package files. */
 export async function clearElectionPackageFiles(store: Store): Promise<void> {
-  await rm(getElectionPackageFilesPath(store), {
+  await rm(store.getElectionDefinitionFilesPath(), {
     recursive: true,
     force: true,
   });
@@ -64,7 +59,7 @@ export async function buildElectionPackage({
         straightPartyVoting: !!features.STRAIGHT_PARTY_VOTING,
       })
     );
-    await rm(join(getElectionPackageFilesPath(store), electionId), {
+    await rm(join(store.getElectionDefinitionFilesPath(), electionId), {
       recursive: true,
       force: true,
     });
@@ -75,7 +70,7 @@ export async function buildElectionPackage({
         createRendererPool: () =>
           createPlaywrightRendererPool(RENDERER_POOL_SIZE),
         fileStorageClient: new LocalFileStorageClient(
-          getElectionPackageFilesPath(store)
+          store.getElectionDefinitionFilesPath()
         ),
         outputDirectory: electionId,
         scratchDir: { path: scratchPath },

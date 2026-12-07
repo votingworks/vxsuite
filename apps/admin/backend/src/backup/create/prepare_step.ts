@@ -309,6 +309,12 @@ export async function prepare(
     );
     await stagingArea.linkWorkspaceFile(electionPackageSourcePath);
 
+    for (const ballotFilePath of snapshotStore.getElectionDefinitionBallotFilePaths()) {
+      if (await statOrUndefined(ballotFilePath)) {
+        await stagingArea.linkWorkspaceFile(ballotFilePath);
+      }
+    }
+
     const snapshotBallotImagePaths =
       snapshotStore.getAllBallotImagePaths(currentElectionId);
     let linkedCount = 0;

@@ -294,6 +294,11 @@ function buildApi({
         store.getCurrentElectionId() === undefined,
         'Cannot restore while an election is configured.'
       );
+      assert(
+        !isElectionDefinitionEnabled() ||
+          store.electionDefinition.getElectionInfo() === undefined,
+        'Cannot restore while an election definition is in progress.'
+      );
       assert(machineMode.get() === 'host', 'Only a host can be restored.');
 
       setRestoreState(workspace.path, 'scheduled');

@@ -12,6 +12,7 @@ import {
   configureMachine,
   mockSystemAdministratorAuth,
 } from '../test/app.ts';
+import { addInProgressElectionDefinition } from '../test/backup.ts';
 import { getRestoreState } from './util/workspace.ts';
 
 vi.setConfig({ testTimeout: 30_000 });
@@ -77,6 +78,32 @@ test('restore mode cannot be scheduled while an election is configured', async (
   );
   expect(getRestoreState(workspace.path)).toBeUndefined();
   expect(reboot).not.toHaveBeenCalled();
+});
+
+test('restore mode cannot be scheduled while an election definition is in progress', async () => {
+  const { apiClient, workspace } = env;
+  featureFlagMock.enableFeatureFlag(
+    BooleanEnvironmentVariableName.ENABLE_ADMIN_ELECTION_DESIGN
+  );
+  addInProgressElectionDefinition(workspace);
+
+  await suppressingConsoleOutput(() =>
+    expect(apiClient.rebootInRestoreMode()).rejects.toThrow(
+      'Cannot restore while an election definition is in progress.'
+    )
+  );
+  expect(getRestoreState(workspace.path)).toBeUndefined();
+  expect(reboot).not.toHaveBeenCalled();
+});
+
+test('an election definition does not block restore mode while election definition is disabled', async () => {
+  const { apiClient, workspace } = env;
+  addInProgressElectionDefinition(workspace);
+
+  await apiClient.rebootInRestoreMode();
+
+  expect(getRestoreState(workspace.path)).toEqual('scheduled');
+  expect(reboot).toHaveBeenCalled();
 });
 
 test('restore mode cannot be scheduled from a client', async () => {

@@ -39,7 +39,13 @@ import {
 } from '@votingworks/types';
 import { syncFilesystem } from '@votingworks/fs';
 import {
+  BooleanEnvironmentVariableName,
+  getFeatureFlagMock,
+} from '@votingworks/utils';
+import {
   addCvrWithBallotImage,
+  addElectionDefinitionBallotFiles,
+  addInProgressElectionDefinition,
   GENEROUS_AVAILABLE_KB,
   makeBackup,
   makeConfiguredWorkspace,
@@ -68,6 +74,13 @@ import type { RestoreProgressEvent } from '../progress.ts';
 
 vi.setConfig({ testTimeout: 30_000 });
 
+const featureFlagMock = getFeatureFlagMock();
+vi.mock(import('@votingworks/utils'), async (importActual) => ({
+  ...(await importActual()),
+  isFeatureFlagEnabled: (flag: BooleanEnvironmentVariableName) =>
+    featureFlagMock.isEnabled(flag),
+}));
+
 vi.mock(
   import('@votingworks/backend'),
   async (importActual): Promise<typeof import('@votingworks/backend')> => {
@@ -94,6 +107,7 @@ beforeEach(() => {
 
 afterEach(() => {
   vi.unstubAllEnvs();
+  featureFlagMock.resetFeatureFlags();
 });
 
 /**
@@ -316,6 +330,32 @@ test('restore copies the database, ballot images, and election packages', async 
   expect(readFileSync(restoredElectionPackagePath)).toEqual(
     readFileSync(sourceElectionPackagePath)
   );
+});
+
+test('restore copies the election definition ballot files', async () => {
+  const logger = mockLogger({ fn: vi.fn, role: 'system_administrator' });
+  using source = await makeConfiguredWorkspace();
+  const { officialBallotsPath, testBallotsPath } =
+    addElectionDefinitionBallotFiles(source);
+
+  const created = (
+    await createBackup({
+      workspace: source,
+      target: makeTemporaryDirectory(),
+      logger,
+    })
+  ).unsafeUnwrap();
+
+  const workspacePath = makeUnconfiguredWorkspacePath();
+  expect(
+    await restoreBackup({ backup: created.path, workspacePath, logger })
+  ).toEqual(ok());
+
+  for (const ballotsPath of [officialBallotsPath, testBallotsPath]) {
+    expect(
+      readFileSync(join(workspacePath, relative(source.path, ballotsPath)))
+    ).toEqual(readFileSync(ballotsPath));
+  }
 });
 
 test('restore recreates workspace directories the backup has no files in', async () => {
@@ -1078,6 +1118,57 @@ test('restoring into a configured workspace fails', async () => {
   );
   const electionId = assertDefined(workspace.store.getCurrentElectionId());
   expect(workspace.store.getAllBallotImagePaths(electionId)).toHaveLength(1);
+});
+
+test('restoring over an election definition in progress fails', async () => {
+  featureFlagMock.enableFeatureFlag(
+    BooleanEnvironmentVariableName.ENABLE_ADMIN_ELECTION_DESIGN
+  );
+  const backup = await makeBackup();
+  const workspacePath = makeTemporaryDirectory();
+  const logger = mockLogger({ fn: vi.fn, role: 'system_administrator' });
+  {
+    using workspace = createWorkspace(workspacePath, logger);
+    addInProgressElectionDefinition(workspace);
+  }
+  const before = listWorkspace(workspacePath);
+
+  const result = await restoreBackup({
+    backup: backup.path,
+    workspacePath,
+    logger,
+  });
+
+  expect(result.err()).toMatchObject({
+    type: 'workspace-already-configured',
+  });
+  expect(vi.mocked(logger.log)).toHaveBeenCalledWith(
+    LogEventId.BackupRestoreComplete,
+    'system_administrator',
+    expect.objectContaining({
+      disposition: 'failure',
+      errorType: 'workspace-already-configured',
+    })
+  );
+  expect(listWorkspace(workspacePath)).toEqual(before);
+  using workspace = openWorkspace(workspacePath, logger);
+  expect(workspace.store.electionDefinition.getElectionInfo()).toBeDefined();
+});
+
+test('restoring replaces an election definition while election definition is disabled', async () => {
+  const backup = await makeBackup();
+  const workspacePath = makeTemporaryDirectory();
+  const logger = mockLogger({ fn: vi.fn, role: 'system_administrator' });
+  {
+    using workspace = createWorkspace(workspacePath, logger);
+    addInProgressElectionDefinition(workspace);
+  }
+
+  expect(
+    await restoreBackup({ backup: backup.path, workspacePath, logger })
+  ).toEqual(ok());
+  using workspace = openWorkspace(workspacePath, logger);
+  expect(workspace.store.electionDefinition.getElectionInfo()).toBeUndefined();
 });
 
 test('a restore cancelled before it starts leaves the workspace alone', async () => {

@@ -75,7 +75,6 @@ import {
   mockSystemAdministratorAuth,
   saveTmpFile,
 } from '../test/app.ts';
-import { getElectionPackageFilesPath } from './election_definition/election_package.ts';
 
 const featureFlagMock = getFeatureFlagMock();
 vi.mock(import('@votingworks/utils'), async (importActual) => ({
@@ -1835,7 +1834,7 @@ test('finalize locks the election definition, builds its election package and co
   );
   expect(electionPackage.sampleBallotsPath).toBeUndefined();
 
-  const filesPath = getElectionPackageFilesPath(workspace.store);
+  const filesPath = workspace.store.getElectionDefinitionFilesPath();
   expect(readdirSync(join(filesPath, electionId)).sort()).toEqual(
     [
       electionPackage.officialBallotsPath,
@@ -2135,7 +2134,7 @@ test('a failed election package build returns the election definition to editing
   });
 
   const staleBallotsPath = join(
-    getElectionPackageFilesPath(workspace.store),
+    workspace.store.getElectionDefinitionFilesPath(),
     electionId,
     'official-ballots-stale.zip'
   );
@@ -2291,7 +2290,7 @@ test('saveElectionPackageBallots saves the built official and test ballot zips t
   await api.finalizeElection({ electionId });
   const electionPackage = await waitForElectionPackage(api, electionId);
   assert(electionPackage?.status === 'succeeded');
-  const filesPath = getElectionPackageFilesPath(workspace.store);
+  const filesPath = workspace.store.getElectionDefinitionFilesPath();
   expect(electionPackage.ballotFilesAvailable).toEqual(true);
 
   expect(
@@ -2360,7 +2359,7 @@ test('saveElectionPackageBallots rejects ballots the election package does not h
   mockSystemAdministratorAuth(auth);
   const electionId = await createFinalizableElection(api);
   const packagePath = join(
-    getElectionPackageFilesPath(workspace.store),
+    workspace.store.getElectionDefinitionFilesPath(),
     'election-package.zip'
   );
   mkdirSync(dirname(packagePath), { recursive: true });
@@ -2393,7 +2392,7 @@ test('getElectionPackageRenderingStatus reports whether the built ballot files a
   } = buildTestEnvironment();
   mockSystemAdministratorAuth(auth);
   const electionId = await createFinalizableElection(api);
-  const filesPath = getElectionPackageFilesPath(workspace.store);
+  const filesPath = workspace.store.getElectionDefinitionFilesPath();
   mkdirSync(filesPath, { recursive: true });
   const packagePath = join(filesPath, 'election-package.zip');
   writeFileSync(

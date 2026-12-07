@@ -84,7 +84,6 @@ import type { Workspace } from '../util/workspace.ts';
 import {
   buildElectionPackage,
   clearElectionPackageFiles,
-  getElectionPackageFilesPath,
 } from './election_package.ts';
 import {
   createElectionDefinitionFromFile,
@@ -787,7 +786,7 @@ function createElectionDefinitionApiMethods({
       if (electionPackage?.status !== 'succeeded') {
         return electionPackage ?? null;
       }
-      const filesPath = getElectionPackageFilesPath(store);
+      const filesPath = store.getElectionDefinitionFilesPath();
       return {
         ...electionPackage,
         ballotFilesAvailable: [
@@ -886,7 +885,7 @@ function createElectionDefinitionApiMethods({
       );
       const filename = sanitizeFilenameForUsbDrive(input.filename);
       const ballotsFilePath = join(
-        getElectionPackageFilesPath(store),
+        store.getElectionDefinitionFilesPath(),
         ballotsPath
       );
       const exportResult = await buildExporter(usbDrive).exportDataToUsbDrive(
