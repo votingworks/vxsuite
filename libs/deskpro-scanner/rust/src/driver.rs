@@ -559,6 +559,13 @@ impl From<u32> for ApiState {
     }
 }
 
+impl ApiState {
+    /// Whether the scanner may still be feeding, so leaving it would strand the batch.
+    fn may_be_scanning(self) -> bool {
+        matches!(self, Self::Scanning | Self::Unknown(_))
+    }
+}
+
 impl fmt::Display for ApiState {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
@@ -881,6 +888,13 @@ impl fmt::Debug for Driver {
 
 impl Drop for Driver {
     fn drop(&mut self) {
+        let state = ApiState::from(self.status().state);
+        if state.may_be_scanning() {
+            tracing::warn!("disconnecting while {state}; stopping the scan first");
+            if let Err(error) = self.scan_stop() {
+                tracing::warn!("could not stop the scan: {error}");
+            }
+        }
         // SAFETY: plain calls. Only the log callback may be unset; the other
         // trampolines become no-ops once the sender is gone.
         unsafe {
@@ -1085,5 +1099,15 @@ mod tests {
         let p = vendor_heap::new_c_string(b"profile");
         assert_eq!(unsafe { CStr::from_ptr(p) }.to_bytes(), b"profile");
         unsafe { vendor_heap::free(p.cast()) };
+    }
+
+    #[test]
+    fn only_settled_states_skip_stopping_the_scan() {
+        for state in [0, 1, 2] {
+            assert!(!ApiState::from(state).may_be_scanning(), "state {state}");
+        }
+        for state in [4, 3, 99] {
+            assert!(ApiState::from(state).may_be_scanning(), "state {state}");
+        }
     }
 }
