@@ -1,7 +1,6 @@
-import { react, ignores } from 'eslint-plugin-vx';
+import { react } from 'eslint-plugin-vx';
 
 export default [
-  { ignores: ignores.frontend },
   ...react,
   {
     rules: {

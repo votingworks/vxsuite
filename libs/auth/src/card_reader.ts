@@ -64,7 +64,6 @@ export class CardReader {
 
       reader.on('status', (status) => {
         const isCardPresent = Boolean(
-          // eslint-disable-next-line no-bitwise
           status.state & reader.SCARD_STATE_PRESENT
         );
         if (isCardPresent) {

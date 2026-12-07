@@ -5,10 +5,6 @@ export default [
   {
     rules: {
       'vx/gts-jsdoc': 'off',
-      'vx/gts-identifiers': [
-        'error',
-        { allowedNames: ['/CVR.*/', '/buildCVR.*/', 'toJSON'] },
-      ],
     },
   },
 ];

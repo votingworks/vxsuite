@@ -8,12 +8,6 @@ export default [
     },
   },
   {
-    files: ['scripts/**', 'src/scripts/**'],
-    rules: {
-      'no-console': 'off',
-    },
-  },
-  {
     files: ['migrations/**'],
     rules: {
       'vx/gts-module-snake-case': 'off',

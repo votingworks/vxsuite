@@ -26,6 +26,16 @@ const BROWSER_ONLY_GLOBALS = Object.keys(globals.browser)
     message: `'${name}' is a browser-only global; this package is not browser code.`,
   }));
 
+/** Identifiers `vx/gts-identifiers` allows everywhere. */
+export const IDENTIFIER_ALLOWED_NAMES = [
+  '/CVR.*/',
+  '/buildCVR.*/',
+  'toJSON',
+  'baseURL',
+  '$schema',
+  '$ref',
+];
+
 export interface RecommendedOptions {
   /**
    * Include the React/JSX layer: the full airbnb config instead of airbnb-base,
@@ -55,11 +65,12 @@ export default function buildRecommended(
       ignores: [
         'build/**',
         'coverage/**',
+        'prodserver/**',
         '**/*.config.ts',
         '**/*.config.mts',
         '**/*.config.js',
         '**/*.config.mjs',
-        // Re-enable playwright.config.ts so integration-testing overrides work.
+        // Lint the Playwright config like source.
         '!playwright.config.ts',
         // Dotfile tooling configs (lint-staged, stylelint, etc.)
         '.lintstagedrc.js',
@@ -149,7 +160,10 @@ export default function buildRecommended(
         'vx/gts-direct-module-export-access-only': 'error',
         'vx/gts-func-style': 'error',
         'vx/gts-jsdoc': 'error',
-        'vx/gts-identifiers': 'error',
+        'vx/gts-identifiers': [
+          'error',
+          { allowedNames: IDENTIFIER_ALLOWED_NAMES },
+        ],
         'vx/gts-module-snake-case': 'error',
         'vx/gts-no-array-constructor': 'error',
         'vx/gts-no-const-enum': 'error',
@@ -258,6 +272,7 @@ export default function buildRecommended(
         'no-await-in-loop': 'off',
         'no-continue': 'off',
         'no-empty-function': 'off',
+        'no-bitwise': 'off',
         'no-nested-ternary': 'off',
         'no-restricted-globals': react
           ? [
@@ -378,7 +393,13 @@ export default function buildRecommended(
       },
     },
 
-    // ── Storybook file overrides ──────────────────────────────────
+    {
+      files: ['**/scripts/**'],
+      rules: {
+        'no-console': 'off',
+      },
+    },
+
     {
       // vitest setup files run before the test file, so anything they import at
       // module scope is instantiated before any `vi.mock` is registered.
@@ -415,7 +436,7 @@ export default function buildRecommended(
       },
     },
     {
-      files: ['**/*.stories.ts', '**/*.stories.tsx'],
+      files: ['**/*.stories.ts', '**/*.stories.tsx', '**/playwright.config.ts'],
       rules: {
         'vx/gts-no-default-exports': 'off',
       },

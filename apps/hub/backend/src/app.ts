@@ -1460,7 +1460,6 @@ export function buildApp(context: AppContext): Application {
     app.use(
       auth0Middleware({
         authRequired: false,
-        // eslint-disable-next-line vx/gts-identifiers
         baseURL: baseUrl(),
         // eslint-disable-next-line vx/gts-identifiers
         clientID: auth0ClientId(),

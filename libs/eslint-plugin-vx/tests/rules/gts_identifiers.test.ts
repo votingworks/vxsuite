@@ -38,6 +38,14 @@ ruleTester.run('gts-identifiers', rule, {
       errors: [{ messageId: 'noDollarSign', line: 1 }],
     },
     {
+      code: 'let $0a, a$setX',
+      options: [{ allowedNames: ['$0', '/setX.*/', 'baseURL'] }],
+      errors: [
+        { messageId: 'noDollarSign', line: 1 },
+        { messageId: 'noDollarSign', line: 1 },
+      ],
+    },
+    {
       // Do we ever want to specifically allow jQuery?
       code: `const $button = $('.button')`,
       errors: [{ messageId: 'noDollarSign', line: 1 }],

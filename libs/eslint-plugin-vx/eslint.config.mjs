@@ -1,5 +1,5 @@
 import { AST_NODE_TYPES } from '@typescript-eslint/utils';
-import { recommended } from 'eslint-plugin-vx';
+import { IDENTIFIER_ALLOWED_NAMES, recommended } from 'eslint-plugin-vx';
 
 export default [
   // Fixture files intentionally violate naming rules under test.
@@ -9,7 +9,12 @@ export default [
     rules: {
       'vx/gts-identifiers': [
         'error',
-        { allowedNames: Object.keys(AST_NODE_TYPES) },
+        {
+          allowedNames: [
+            ...IDENTIFIER_ALLOWED_NAMES,
+            ...Object.keys(AST_NODE_TYPES),
+          ],
+        },
       ],
       'vx/gts-jsdoc': 'off',
       'vx/gts-no-default-exports': 'off',

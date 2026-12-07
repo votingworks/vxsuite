@@ -1,8 +1,8 @@
 import { execFileSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
-import * as ts from 'typescript';
 import type { PnpmPackageInfo } from '@votingworks/monorepo-utils';
+import { readJsonc } from '../read_jsonc.ts';
 
 /**
  * A package whose turbo build compiles Rust (napi/cargo) depends, via a Cargo
@@ -152,13 +152,7 @@ interface TurboJson {
 
 /** Reads a turbo.json, which may contain comments. */
 function readTurboJson(path: string): TurboJson {
-  const { config, error } = ts.readConfigFile(path, ts.sys.readFile);
-  if (error) {
-    throw new Error(
-      `${path}: ${ts.flattenDiagnosticMessageText(error.messageText, '\n')}`
-    );
-  }
-  return config as TurboJson;
+  return readJsonc(path) as TurboJson;
 }
 
 function turboBuildSelfInputs(pkgDir: string): string[] {

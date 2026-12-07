@@ -1,8 +1,8 @@
-import { react, ignores } from 'eslint-plugin-vx';
+import { react } from 'eslint-plugin-vx';
 import storybook from 'eslint-plugin-storybook';
 
 export default [
-  { ignores: [...ignores.frontend, '.storybook/**', '.storybook-static/**'] },
+  { ignores: ['.storybook/**'] },
   ...react,
   ...storybook.configs['flat/recommended'],
   {

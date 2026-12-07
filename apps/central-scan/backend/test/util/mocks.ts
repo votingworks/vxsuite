@@ -151,12 +151,9 @@ export function makeMockScanner(): MockScanner {
         ...(stopFeedingResult === undefined
           ? {}
           : {
-              // eslint-disable-next-line @typescript-eslint/require-await
-              stopFeeding: async (): Promise<
-                Result<number, BatchScannerError>
-              > => {
+              stopFeeding: (): Promise<Result<number, BatchScannerError>> => {
                 stepIndex = Infinity;
-                return stopFeedingResult;
+                return Promise.resolve(stopFeedingResult);
               },
             }),
         scanSheet: async (): Promise<

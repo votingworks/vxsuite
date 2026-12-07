@@ -1,4 +1,3 @@
-/* eslint-disable no-bitwise */
 import {
   AST_NODE_TYPES,
   ESLintUtils,

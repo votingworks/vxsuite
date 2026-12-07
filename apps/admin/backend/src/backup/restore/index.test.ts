@@ -807,7 +807,6 @@ test('restore fails if any backup files have unexpected content (by hash)', asyn
   expect(contents).not.toHaveLength(0);
   // Edited in place so the file is exactly as long as the manifest says it is:
   // corruption on a USB drive rewrites bytes, it does not change file lengths.
-  // eslint-disable-next-line no-bitwise
   contents[0]! ^= 0xff;
   await writeFile(editedFilePath, contents);
 
