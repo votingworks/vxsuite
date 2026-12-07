@@ -626,6 +626,9 @@ function buildMachine({
   });
 }
 
+/** Longer than a DeskPro's worst-case connect or stop, which can outlast `waitFor`'s 10 s default. */
+const SCANNER_WAIT_OPTIONS = { timeout: 5 * 60_000 } as const;
+
 function isEventUserAction(event: EventObject): boolean {
   return [
     'START_BATCH',
@@ -787,7 +790,11 @@ export function createBatchScannerStateMachine({
 
     async startBatch() {
       machineService.send('START_BATCH');
-      await waitFor(machineService, (state) => !state.matches('startingBatch'));
+      await waitFor(
+        machineService,
+        (state) => !state.matches('startingBatch'),
+        SCANNER_WAIT_OPTIONS
+      );
     },
 
     async pauseBatch() {
@@ -800,7 +807,8 @@ export function createBatchScannerStateMachine({
             state.matches('scanningSheet') ||
             state.matches('interpretingSheet') ||
             state.matches('stoppingForReview')
-          )
+          ),
+        SCANNER_WAIT_OPTIONS
       );
     },
 
@@ -808,13 +816,18 @@ export function createBatchScannerStateMachine({
       machineService.send('RESUME_BATCH');
       await waitFor(
         machineService,
-        (state) => !state.matches('paused.resuming')
+        (state) => !state.matches('paused.resuming'),
+        SCANNER_WAIT_OPTIONS
       );
     },
 
     async saveBatch() {
       machineService.send('SAVE_BATCH');
-      await waitFor(machineService, (state) => !state.matches('paused.saving'));
+      await waitFor(
+        machineService,
+        (state) => !state.matches('paused.saving'),
+        SCANNER_WAIT_OPTIONS
+      );
     },
 
     async discardBatch() {
@@ -825,7 +838,8 @@ export function createBatchScannerStateMachine({
           !(
             state.matches('paused.discarding') ||
             state.matches('error.discarding')
-          )
+          ),
+        SCANNER_WAIT_OPTIONS
       );
     },
 
@@ -833,7 +847,8 @@ export function createBatchScannerStateMachine({
       machineService.send('ACCEPT_SHEET');
       await waitFor(
         machineService,
-        (state) => !state.matches('sheetNeedsReview')
+        (state) => !state.matches('sheetNeedsReview'),
+        SCANNER_WAIT_OPTIONS
       );
     },
 
@@ -841,7 +856,8 @@ export function createBatchScannerStateMachine({
       machineService.send('REJECT_SHEET');
       await waitFor(
         machineService,
-        (state) => !state.matches('sheetNeedsReview')
+        (state) => !state.matches('sheetNeedsReview'),
+        SCANNER_WAIT_OPTIONS
       );
     },
 
