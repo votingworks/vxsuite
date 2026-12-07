@@ -2125,6 +2125,47 @@ test('finalize rejects a party breakdown missing a party with a ballot style in 
   );
 });
 
+test('a failed build deletes its partial output and returns the election definition to editing', async () => {
+  const {
+    electionDefinitionApiClient: api,
+    auth,
+    logger,
+    workspace,
+  } = buildTestEnvironment();
+  mockSystemAdministratorAuth(auth);
+  const electionId = await createFinalizableElection(api);
+  const outputPath = join(
+    workspace.store.getElectionDefinitionFilesPath(),
+    electionId
+  );
+  vi.mocked(renderElectionPackageAndBallots).mockImplementationOnce(() => {
+    mkdirSync(outputPath, { recursive: true });
+    writeFileSync(join(outputPath, 'official-ballots.zip'), '');
+    return Promise.reject(new Error('ENOSPC: no space left on device'));
+  });
+
+  await api.finalizeElection({ electionId });
+  expect(await waitForElectionPackage(api, electionId)).toEqual({
+    status: 'failed',
+    error: 'ENOSPC: no space left on device',
+  });
+  expect(existsSync(outputPath)).toEqual(false);
+  expect(
+    readdirSync(workspace.store.getElectionDefinitionScratchPath())
+  ).toEqual([]);
+  expect(
+    workspace.store.electionDefinition.isElectionEditable(electionId)
+  ).toEqual(true);
+  expect(logger.log).toHaveBeenCalledWith(
+    LogEventId.ElectionDefinitionElectionPackageBuilt,
+    'system',
+    {
+      message: `Error building the election package for election definition ${electionId}: ENOSPC: no space left on device`,
+      disposition: 'failure',
+    }
+  );
+});
+
 test('finalize skips the absentee polling place check when polling places are generated', async () => {
   vi.mocked(getStateFeaturesConfig).mockReturnValue({
     ...stateFeatureConfigs.DEMO,

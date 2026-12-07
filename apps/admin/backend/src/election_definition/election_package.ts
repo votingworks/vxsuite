@@ -129,6 +129,16 @@ export async function buildElectionPackage({
     });
   } catch (error) {
     const message = extractErrorMessage(error);
+    if (
+      store.electionDefinition.getElectionPackage(electionId)?.status !==
+      'building'
+    ) {
+      return;
+    }
+    await rm(join(store.getElectionDefinitionFilesPath(), electionId), {
+      recursive: true,
+      force: true,
+    });
     store.electionDefinition.failElectionPackage(electionId, message);
     logger.log(LogEventId.ElectionDefinitionElectionPackageBuilt, 'system', {
       message: `Error building the election package for election definition ${electionId}: ${message}`,

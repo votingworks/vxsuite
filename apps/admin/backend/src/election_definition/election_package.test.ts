@@ -86,3 +86,24 @@ test('a build whose setup fails is marked failed and logged instead of rejecting
   );
   vi.unstubAllEnvs();
 });
+
+test('a build that no longer owns the election package leaves it and its files alone', async () => {
+  vi.stubEnv('VX_MACHINE_STATE', 'unsupported');
+  const store = Store.memoryStore(makeTemporaryDirectory());
+  const logger = mockBaseLogger({ fn: vi.fn });
+  createFinalizedElection(store);
+  store.electionDefinition.failElectionPackage('design-election', 'earlier');
+  const outputPath = join(
+    store.getElectionDefinitionFilesPath(),
+    'design-election'
+  );
+  mkdirSync(outputPath, { recursive: true });
+
+  await buildElectionPackage({ store, logger, electionId: 'design-election' });
+  expect(
+    store.electionDefinition.getElectionPackage('design-election')
+  ).toEqual({ status: 'failed', error: 'earlier' });
+  expect(existsSync(outputPath)).toEqual(true);
+  expect(logger.log).not.toHaveBeenCalled();
+  vi.unstubAllEnvs();
+});
