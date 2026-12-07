@@ -1,6 +1,6 @@
-import { beforeEach, expect, test } from 'vitest';
+import { expect, test } from 'vitest';
 import { screen, waitFor, within } from '@testing-library/react';
-import { sleep } from '@votingworks/basics';
+import { deferred } from '@votingworks/basics';
 import { hasTextAcrossElements } from '@votingworks/test-utils';
 
 import type { SignedHashValidationQrCodeValue } from '@votingworks/types';
@@ -12,11 +12,14 @@ const { mockApiClient, render } = newTestContext();
 
 function mockSignedHashValidationQrCodeGeneration(
   qrCodeInputs: Partial<SignedHashValidationQrCodeValue['qrCodeInputs']> = {}
-) {
+): { resolve: () => void } {
+  const { promise, resolve } = deferred<SignedHashValidationQrCodeValue>();
   mockApiClient.generateSignedHashValidationQrCodeValue.mockImplementation(
-    async () => {
-      await sleep(500);
-      return {
+    () => promise
+  );
+  return {
+    resolve: () =>
+      resolve({
         qrCodeValue: 'qr-code-value',
         qrCodeInputs: {
           combinedElectionHash: 'combined-election-hash',
@@ -26,16 +29,12 @@ function mockSignedHashValidationQrCodeGeneration(
           systemHash: ''.padEnd(44, '='),
           ...qrCodeInputs,
         },
-      };
-    }
-  );
+      }),
+  };
 }
 
-beforeEach(() => {
-  mockSignedHashValidationQrCodeGeneration();
-});
-
 test('SignedHashValidationButton', async () => {
+  const firstGeneration = mockSignedHashValidationQrCodeGeneration();
   render(<SignedHashValidationButton apiClient={mockApiClient} />);
 
   const expectedLoadingMessage = 'Hashing system state and signing the hash...';
@@ -52,6 +51,7 @@ test('SignedHashValidationButton', async () => {
     within(modal).queryByText(hasTextAcrossElements(expectedSuccessMessage))
   ).not.toBeInTheDocument();
 
+  firstGeneration.resolve();
   await within(modal).findByText(hasTextAcrossElements(expectedSuccessMessage));
   expect(
     within(modal).queryByText(expectedLoadingMessage)
@@ -74,7 +74,7 @@ test('SignedHashValidationButton', async () => {
   mockSignedHashValidationQrCodeGeneration({
     combinedElectionHash: '',
     date: new Date('1/1/2024, 12:01:00 PM'),
-  });
+  }).resolve();
 
   await userEvent.click(
     screen.getByRole('button', { name: 'Signed Hash Validation' })

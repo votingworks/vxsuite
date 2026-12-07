@@ -1,7 +1,7 @@
 import { afterEach, beforeAll, beforeEach, expect, test, vi } from 'vitest';
 import { generateMarkOverlay } from '@votingworks/hmpb';
 import { msGeneralElectionFixtures } from '@votingworks/hmpb/fixtures';
-import { assert, assertDefined, err, ok, sleep } from '@votingworks/basics';
+import { assert, assertDefined, err, ok } from '@votingworks/basics';
 import { Buffer } from 'node:buffer';
 import { createHash } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
@@ -158,6 +158,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+  vi.useRealTimers();
   mockPrinterHandler?.cleanup();
   server?.close();
   server = undefined;
@@ -960,6 +961,7 @@ test('unconfiguring stops monitors for jobs still in flight', async () => {
   });
   mockPrinterHandler.connectPrinter(HP_4001_PRINTER_CONFIG);
 
+  vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] });
   const jobId = await apiClient.printBallot({
     precinctId: electionDefinition.election.ballotStyles[0]!.precincts[0]!,
     languageCode: LanguageCode.ENGLISH,
@@ -971,7 +973,7 @@ test('unconfiguring stops monitors for jobs still in flight', async () => {
   await apiClient.unconfigureMachine();
 
   mockPrinterHandler.setJobStatus(jobId, { outcome: 'sent-to-printer' });
-  await sleep(JOB_SETTLEMENT_POLL_INTERVAL_MS * 3);
+  await vi.advanceTimersByTimeAsync(JOB_SETTLEMENT_POLL_INTERVAL_MS * 3);
 
   expect(logger.logAsCurrentRole).not.toHaveBeenCalledWith(
     LogEventId.BallotPrintComplete,

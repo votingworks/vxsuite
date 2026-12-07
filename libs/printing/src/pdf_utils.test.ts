@@ -1,6 +1,6 @@
-import { describe, expect, test } from 'vitest';
+import { describe, expect, test, vi } from 'vitest';
 import { PDFDocument } from 'pdf-lib';
-import { err, sleep } from '@votingworks/basics';
+import { err } from '@votingworks/basics';
 import { concatenatePdfs } from './pdf_utils.ts';
 
 describe('concatenatePdfs', () => {
@@ -32,10 +32,15 @@ describe('concatenatePdfs', () => {
 
   test('produces the same bytes for the same inputs', async () => {
     const pdfs = [await pdfWithPageWidths([10]), await pdfWithPageWidths([20])];
-    const first = (await concatenatePdfs(pdfs)).unsafeUnwrap();
-    await sleep(1100);
-    const second = (await concatenatePdfs(pdfs)).unsafeUnwrap();
-    expect(second).toEqual(first);
+    vi.useFakeTimers({ toFake: ['Date'] });
+    try {
+      const first = (await concatenatePdfs(pdfs)).unsafeUnwrap();
+      vi.setSystemTime(Date.now() + 60_000);
+      const second = (await concatenatePdfs(pdfs)).unsafeUnwrap();
+      expect(second).toEqual(first);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   test('refuses inputs whose combined size exceeds the maximum', async () => {

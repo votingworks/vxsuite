@@ -5,7 +5,7 @@ import {
   mockElectionPackageFileTree,
 } from '@votingworks/backend/test-utils';
 import { asStoredElectionDefinition } from '@votingworks/test-utils';
-import { ok, sleep } from '@votingworks/basics';
+import { ok } from '@votingworks/basics';
 import { electionFamousNames2021Fixtures } from '@votingworks/fixtures';
 import type { CVR } from '@votingworks/types';
 import {
@@ -90,11 +90,10 @@ test('going through the whole process works - BMD', async () => {
         mockUsbDrive.insertUsbDrive({});
         mockUsbDrive.usbDrive.sync.expectRepeatedCallsWith().resolves();
 
+        vi.useFakeTimers({ toFake: ['Date'] });
         expect(await apiClient.exportCastVoteRecordsToUsbDrive()).toEqual(ok());
 
-        // Sleep 1 second to guarantee that this next export directory has a different name than the
-        // previously created one
-        await sleep(1000);
+        vi.setSystemTime(Date.now() + 1000);
         expect(await apiClient.exportCastVoteRecordsToUsbDrive()).toEqual(ok());
 
         const cvrReportDirectoryPath = (
@@ -144,10 +143,9 @@ test('going through the whole process works - BMD', async () => {
         expect(status.batches).toEqual([]);
       }
 
-      // Sleep 1 second to guarantee that this next export directory has a different name than the
-      // previously created one
-      await sleep(1000);
+      vi.setSystemTime(Date.now() + 1000);
       expect(await apiClient.exportCastVoteRecordsToUsbDrive()).toEqual(ok());
+      vi.useRealTimers();
 
       const cvrReportDirectoryPaths =
         await getCastVoteRecordExportDirectoryPaths(mockUsbDrive.usbDrive);
