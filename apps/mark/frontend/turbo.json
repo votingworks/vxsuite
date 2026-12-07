@@ -2,7 +2,18 @@
   "extends": ["//"],
   "tasks": {
     "build:self": {
-      "inputs": ["$TURBO_DEFAULT$", ".env*", "$TURBO_ROOT$/.env*"]
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "!**/*.test.ts",
+        "!**/*.test.tsx",
+        "!**/__snapshots__/**",
+        "!**/__image_snapshots__/**",
+        "!**/*.md",
+        "!vitest.config.*",
+        "!test/**",
+        ".env*",
+        "$TURBO_ROOT$/.env*"
+      ]
     }
   }
 }

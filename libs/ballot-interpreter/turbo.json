@@ -1,0 +1,17 @@
+{
+  "extends": ["//"],
+  "tasks": {
+    "build:self": {
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "!**/*.test.ts",
+        "!**/*.test.tsx",
+        "!**/__snapshots__/**",
+        "!**/__image_snapshots__/**",
+        "!**/*.md",
+        "!vitest.config.*",
+        "!test/**"
+      ]
+    }
+  }
+}
