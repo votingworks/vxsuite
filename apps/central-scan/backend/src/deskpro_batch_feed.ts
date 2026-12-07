@@ -104,6 +104,7 @@ export class DeskProBatchFeed {
   private readonly pairedAuditIds: Array<string | undefined> = [];
   private takenSheets = 0;
   private endTimer?: NodeJS.Timeout;
+  private stopping?: Promise<Result<void, ScannerError>>;
 
   constructor(
     client: ScannerClient,
@@ -133,7 +134,12 @@ export class DeskProBatchFeed {
     if (started.isErr()) {
       return err({ step: 'scanStart', error: started.err() });
     }
-    this.phase = this.phase === 'idle' ? 'feeding' : 'failed';
+    if (this.phase === 'idle') {
+      this.phase = 'feeding';
+    } else {
+      this.phase = 'failed';
+      void this.stopScanner();
+    }
     return ok();
   }
 
@@ -152,7 +158,7 @@ export class DeskProBatchFeed {
       return ok(this.queuedSheetCount());
     }
     const wasFeeding = this.phase === 'feeding';
-    const stopped = await timeout(this.stopTimeoutMs, this.client.scanStop());
+    const stopped = await timeout(this.stopTimeoutMs, this.stopScanner());
     if (wasFeeding && (stopped.type === 'timeout' || stopped.value.isErr())) {
       this.finish();
       return err({
@@ -163,6 +169,11 @@ export class DeskProBatchFeed {
     await sleep(this.batchEndGraceMs);
     this.finish();
     return ok(this.queuedSheetCount());
+  }
+
+  private stopScanner(): Promise<Result<void, ScannerError>> {
+    this.stopping ??= this.client.scanStop();
+    return this.stopping;
   }
 
   private queuedSheetCount(): number {
@@ -298,12 +309,15 @@ export class DeskProBatchFeed {
     );
   }
 
+  /** Fails the feed, stopping the scanner so it feeds no sheets the batch won't count. */
   private fail(code: BatchScannerErrorCode, message: string): void {
     if (this.isSettled()) return;
+    const wasFeeding = this.phase === 'feeding' || this.phase === 'draining';
     this.settle(
       this.phase === 'idle' ? 'done' : 'failed',
       err({ code, message })
     );
+    if (wasFeeding) void this.stopScanner();
   }
 
   private settle(phase: 'failed' | 'done', result: SheetResult): void {
