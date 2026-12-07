@@ -220,7 +220,6 @@ export class DeskProBatchFeed {
         );
         break;
       case 'log':
-      case 'operationalState':
         break;
       default:
         throwIllegalValue(event, 'kind');

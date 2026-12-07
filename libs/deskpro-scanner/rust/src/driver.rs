@@ -7,12 +7,12 @@
 #![allow(clippy::missing_errors_doc)]
 
 use std::borrow::Cow;
-use std::ffi::{CStr, CString, NulError, c_char, c_int, c_void};
+use std::ffi::{CStr, CString, NulError, c_char};
 use std::fmt;
 use std::marker::PhantomData;
 use std::os::unix::ffi::OsStrExt;
 use std::panic::{AssertUnwindSafe, catch_unwind};
-use std::path::Path;
+use std::path::{Path, PathBuf};
 use std::ptr;
 use std::sync::mpsc::{self, Receiver, Sender};
 use std::sync::{Mutex, PoisonError};
@@ -166,6 +166,46 @@ pub enum Error {
 
     #[error(transparent)]
     Load(#[from] LoadError),
+
+    #[error(
+        "{} must set `[General] EnableNoopDialog=false`; otherwise the driver calls a null UI \
+         callback and crashes",
+        config.display()
+    )]
+    NoopDialogEnabled { config: PathBuf },
+}
+
+/// Whether `config.ini` text disables the driver's Not Operational dialog. The driver parses the
+/// value with `std::boolalpha`, so only `false` (not `0`) disables it.
+fn noop_dialog_disabled(config: &str) -> bool {
+    let mut in_general = false;
+    let mut disabled = false;
+    for line in config.lines().map(str::trim) {
+        if let Some(section) = line.strip_prefix('[').and_then(|s| s.strip_suffix(']')) {
+            in_general = section.trim() == "General";
+        } else if in_general
+            && let Some((key, value)) = line.split_once('=')
+            && key.trim() == "EnableNoopDialog"
+        {
+            disabled = value.trim() == "false";
+        }
+    }
+    disabled
+}
+
+/// With `[GUI] local=off` the driver's UI callbacks are null, and it calls the
+/// operational-state one unless the Not Operational dialog is disabled in `conf/config.ini`.
+fn check_noop_dialog_disabled(library_path: &Path) -> Result<(), Error> {
+    let config = std::fs::canonicalize(library_path)
+        .unwrap_or_else(|_| library_path.to_owned())
+        .parent()
+        .and_then(Path::parent)
+        .unwrap_or_else(|| Path::new(""))
+        .join("conf/config.ini");
+    match std::fs::read_to_string(&config) {
+        Ok(text) if noop_dialog_disabled(&text) => Ok(()),
+        _ => Err(Error::NoopDialogEnabled { config }),
+    }
 }
 
 fn check(function: &'static str, code: u32) -> Result<(), Error> {
@@ -453,8 +493,6 @@ pub enum Event {
     Log(String),
     /// The driver sent an `ImageInfo_t` of this size, smaller than ours; it was dropped.
     IncompatibleImage(i32),
-    /// The scanner's operational state changed; 0 while an error is active.
-    OperationalState(i32),
 }
 
 /// Where the callbacks send events; `Some` exactly while a [`Driver`] exists.
@@ -499,12 +537,6 @@ unsafe extern "C" fn control_trampoline(p: *mut ffi::ScannerControl_t) {
             emit(Event::Control(control));
         });
     }
-}
-
-unsafe extern "C" fn operational_state_trampoline(state: c_int) {
-    guarded("currentOperationalState", || {
-        emit(Event::OperationalState(state));
-    });
 }
 
 unsafe extern "C" fn image_trampoline(info: *mut ffi::ImageInfo_t, data: *mut u8) {
@@ -660,26 +692,10 @@ impl Driver {
     ) -> Result<Self, Error> {
         // SAFETY: the signatures in `Symbols` mirror the driver's own headers.
         let symbols = unsafe { Symbols::load(library_path) }?;
-
-        // SAFETY: `ScannerConnect` is an export of the library just loaded, not yet called.
-        match unsafe {
-            ffi::ui_shim::install(
-                symbols.ScannerConnect as *const c_void,
-                operational_state_trampoline,
-            )
-        } {
-            Ok(ffi::ui_shim::Outcome::Patched) => {
-                tracing::debug!("installed the `currentOperationalState` callback");
-            }
-            Ok(ffi::ui_shim::Outcome::AlreadySet) => tracing::warn!(
-                "the driver's `currentOperationalState` callback is already set; \
-                 operational-state changes will not be reported"
-            ),
-            Err(reason) => tracing::warn!(
-                "could not patch the driver's `currentOperationalState` callback ({reason}); \
-                 with `[GUI] local=off` the first operational-state message will crash"
-            ),
-        }
+        check_noop_dialog_disabled(
+            &ffi::loaded_library_path(symbols.ScannerConnect as usize)
+                .unwrap_or_else(|| library_path.to_owned()),
+        )?;
 
         let app_id = CString::new(app_id)?;
 
@@ -896,7 +912,46 @@ mod tests {
     use super::*;
     #[allow(clippy::wildcard_imports)]
     use crate::ffi::*;
+    use std::ffi::c_void;
     use std::mem::{offset_of, size_of};
+
+    #[test]
+    fn noop_dialog_is_disabled_only_by_false_in_general() {
+        assert!(noop_dialog_disabled("[General]\nEnableNoopDialog=false\n"));
+        assert!(noop_dialog_disabled(
+            "; comment\n[ General ]\n  EnableNoopDialog = false \n[GUI]\nlocal=off\n"
+        ));
+        assert!(!noop_dialog_disabled("[General]\nEnableNoopDialog=0\n"));
+        assert!(!noop_dialog_disabled("[General]\nEnableNoopDialog=true\n"));
+        assert!(!noop_dialog_disabled("[General]\nOther=false\n"));
+        assert!(!noop_dialog_disabled("[GUI]\nEnableNoopDialog=false\n"));
+        assert!(!noop_dialog_disabled(""));
+    }
+
+    #[test]
+    fn connect_requires_the_noop_dialog_disabled() {
+        let root = std::env::temp_dir().join(format!("deskpro-noop-{}", std::process::id()));
+        std::fs::create_dir_all(root.join("conf")).unwrap();
+        let library = root.join("lib/libinoapi.so");
+        assert!(matches!(
+            check_noop_dialog_disabled(&library),
+            Err(Error::NoopDialogEnabled { .. })
+        ));
+        std::fs::write(
+            root.join("conf/config.ini"),
+            "[General]\nEnableNoopDialog=false\n",
+        )
+        .unwrap();
+        std::fs::create_dir_all(root.join("lib")).unwrap();
+        std::fs::write(&library, b"").unwrap();
+        assert!(check_noop_dialog_disabled(&library).is_ok());
+
+        let link = root.join("elsewhere/libinoapi.so");
+        std::fs::create_dir_all(link.parent().unwrap()).unwrap();
+        std::os::unix::fs::symlink(&library, &link).unwrap();
+        assert!(check_noop_dialog_disabled(&link).is_ok());
+        std::fs::remove_dir_all(root).unwrap();
+    }
 
     // From a C++ probe of `ino.hpp` on x86_64, so CI catches Rust-side edits without the header;
     // `tests/vendor_header.rs` checks every field against the installed header itself.

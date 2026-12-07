@@ -518,12 +518,6 @@ fn print_event(event: &Event, save_images: Option<&Path>) -> color_eyre::Result<
             control.num_data,
             control.str_data_lossy()
         ),
-        Event::OperationalState(state) => {
-            println!(
-                "opstate  {state} ({})",
-                OperationalState::from(i64::from(*state))
-            );
-        }
         Event::IncompatibleImage(size) => println!(
             "image    INCOMPATIBLE: driver sent {size} bytes of ImageInfo_t, we expect {}",
             size_of::<ffi::ImageInfo_t>()

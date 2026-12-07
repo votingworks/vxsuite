@@ -208,8 +208,6 @@ pub enum Event {
     Disconnected { message: String },
     /// An image's `ImageInfo_t` was smaller than ours, so it was dropped unread.
     IncompatibleImage { size: i32 },
-    /// The scanner's operational state changed; 0 while an error is active.
-    OperationalState { state: i32 },
     /// An image's frame would exceed [`MAX_FRAME_PAYLOAD`], so it was dropped.
     #[serde(rename_all = "camelCase")]
     OversizedImage {
@@ -450,7 +448,6 @@ mod tests {
                 "incompatibleImage",
                 Event::IncompatibleImage { size: 30_000 },
             ),
-            ("operationalState", Event::OperationalState { state: 0 }),
             (
                 "oversizedImage",
                 Event::OversizedImage {

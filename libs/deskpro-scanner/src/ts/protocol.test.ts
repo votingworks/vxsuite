@@ -72,7 +72,7 @@ test('a message of the wrong shape is a protocol error', () => {
     ProtocolError
   );
   expect(() =>
-    decodeResponse(encodeEvent({ kind: 'operationalState', state: 0 }))
+    decodeResponse(encodeEvent({ kind: 'log', message: 'hello' }))
   ).toThrow(ProtocolError);
 });
 
