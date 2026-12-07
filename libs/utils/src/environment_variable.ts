@@ -105,12 +105,6 @@ export const BooleanEnvironmentVariableName = {
   ENABLE_HARDWARE_TEST_APP_INTERNAL_FUNCTIONS:
     'REACT_APP_VX_ENABLE_HARDWARE_TEST_APP_INTERNAL_FUNCTIONS',
   /**
-   * [In Development] Exposes an in-app toggle between printing BMD summary
-   * ballots and printing bubble marks on pre-printed HMPBs
-   */
-  MARK_ENABLE_BALLOT_PRINT_MODE_TOGGLE:
-    'REACT_APP_VX_MARK_ENABLE_BALLOT_PRINT_MODE_TOGGLE',
-  /**
    * Enables multi-station adjudication in VxAdmin
    */
   ENABLE_MULTI_STATION_ADMIN: 'REACT_APP_VX_ENABLE_MULTI_STATION_ADMIN',
@@ -208,8 +202,6 @@ export function getEnvironmentVariable(
     case BooleanEnvironmentVariableName.ENABLE_HARDWARE_TEST_APP_INTERNAL_FUNCTIONS:
       return process.env
         .REACT_APP_VX_ENABLE_HARDWARE_TEST_APP_INTERNAL_FUNCTIONS;
-    case BooleanEnvironmentVariableName.MARK_ENABLE_BALLOT_PRINT_MODE_TOGGLE:
-      return process.env.REACT_APP_VX_MARK_ENABLE_BALLOT_PRINT_MODE_TOGGLE;
     case BooleanEnvironmentVariableName.ENABLE_MULTI_STATION_ADMIN:
       return process.env.REACT_APP_VX_ENABLE_MULTI_STATION_ADMIN;
     case BooleanEnvironmentVariableName.ENABLE_ADMIN_BACKUP_RESTORE:
@@ -359,12 +351,6 @@ export function getBooleanEnvVarConfig(
         name,
         allowInProduction: true,
         autoEnableInDevelopment: false,
-      };
-    case BooleanEnvironmentVariableName.MARK_ENABLE_BALLOT_PRINT_MODE_TOGGLE:
-      return {
-        name,
-        allowInProduction: false,
-        autoEnableInDevelopment: true,
       };
     case BooleanEnvironmentVariableName.ENABLE_MULTI_STATION_ADMIN:
       return {

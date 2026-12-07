@@ -23,13 +23,13 @@ import {
   configureMachine,
   mockElectionManagerAuth,
 } from '../test/app.ts';
-import { getCurrentTime } from './get_current_time.ts';
+import { getCurrentTime } from './util/get_current_time.ts';
 import {
   addMockCvrFileToStore,
   type MockCastVoteRecordFile,
 } from '../test/mock_cvr_file.ts';
 
-vi.mock('./get_current_time');
+vi.mock('./util/get_current_time');
 
 // Test helper: wraps the unified claimAndLoadBallot endpoint and returns
 // just the claimed cvrId (or undefined) to match the pre-collapse

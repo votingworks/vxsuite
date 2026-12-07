@@ -24,9 +24,9 @@ import { assert, err, find, ok } from '@votingworks/basics';
 import { encodeSummaryBallotPage } from '@votingworks/ballot-encoder';
 import type { CandidateOrderingsStore } from '@votingworks/backend';
 import { makeDerivedStraightPartyVotesExplicit } from '@votingworks/utils';
+import { configureStoreForTest } from '@votingworks/backend/vitest-utils';
 import { renderBallot } from './render_ballot.tsx';
 import { createWorkspace, type Workspace } from './workspace.ts';
-import { configureStore } from '../../test/store_helpers.ts';
 
 const electionGeneralDefinition = readElectionGeneralDefinition();
 const electionGeneral = electionGeneralDefinition.election;
@@ -75,7 +75,7 @@ let workspace: Workspace;
 beforeEach(async () => {
   const mockWorkspaceDir = makeTemporaryDirectory();
   workspace = createWorkspace(mockWorkspaceDir, mockBaseLogger({ fn: vi.fn }));
-  await configureStore(workspace.store, {
+  await configureStoreForTest(workspace.store, {
     electionDefinition: electionGeneralDefinition,
     systemSettings: safeParseSystemSettings(
       systemSettings.asText()
@@ -173,7 +173,7 @@ test('includes votes derived from a straight party selection', async () => {
     electionStraightPartyFixtures.readElectionDefinition();
   const { election } = electionDefinition;
   workspace.unconfigure();
-  await configureStore(workspace.store, { electionDefinition });
+  await configureStoreForTest(workspace.store, { electionDefinition });
   workspace.store.setTestMode(true);
   const straightPartyBallotStyle = election.ballotStyles[0]!;
   vi.mocked(getLayout).mockReturnValue(

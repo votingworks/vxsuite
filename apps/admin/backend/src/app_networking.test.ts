@@ -42,9 +42,9 @@ import {
 import type { ClientStore } from './client_store.ts';
 import { createClientWorkspace, createWorkspace } from './util/workspace.ts';
 import { STALE_MACHINE_THRESHOLD_MS } from './globals.ts';
-import { getCurrentTime } from './get_current_time.ts';
+import { getCurrentTime } from './util/get_current_time.ts';
 
-vi.mock('./get_current_time');
+vi.mock('./util/get_current_time');
 
 vi.mock(import('@votingworks/networking'), async (importActual) => {
   const actual = await importActual();

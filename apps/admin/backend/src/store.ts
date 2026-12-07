@@ -146,7 +146,7 @@ import { ElectionDefinitionStore } from './election_definition/store.ts';
 import { buildAdjudicatedContestOption } from './adjudication.ts';
 import { deriveCvrContestTag } from './util/cast_vote_records.ts';
 import { rootDebug } from './util/debug.ts';
-import { getCurrentTime } from './get_current_time.ts';
+import { getCurrentTime } from './util/get_current_time.ts';
 import { STALE_MACHINE_THRESHOLD_MS } from './globals.ts';
 import type { ElectionMetadata } from './backup/backup_manifest.ts';
 

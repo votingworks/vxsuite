@@ -8,8 +8,8 @@ import {
 import { DateTime } from 'luxon';
 import { importElectionPackageForTest } from '@votingworks/backend/test-utils';
 import { asStoredElectionDefinition } from '@votingworks/test-utils';
+import { configureStoreForTest } from '@votingworks/backend/vitest-utils';
 import { Store } from './store.ts';
-import { configureStore } from '../test/store_helpers.ts';
 
 // We pause in some of these tests so we need to increase the timeout
 vi.setConfig({ testTimeout: 20000 });
@@ -29,7 +29,7 @@ test('get/set/has election', async () => {
   expect(store.getJurisdiction()).toBeUndefined();
   expect(store.hasElection()).toBeFalsy();
 
-  await configureStore(store, { electionDefinition });
+  await configureStoreForTest(store, { electionDefinition });
   expect(store.getElectionRecord()).toEqual({
     electionDefinition: asStoredElectionDefinition(electionDefinition),
     electionPackageHash: 'test-election-package-hash',
@@ -61,7 +61,7 @@ test('fileStore', async () => {
 
   const electionDefinition =
     electionTwoPartyPrimaryFixtures.readElectionDefinition();
-  await configureStore(store, { electionDefinition });
+  await configureStoreForTest(store, { electionDefinition });
   expect(store.getElectionRecord()?.electionDefinition).toEqual(
     asStoredElectionDefinition(electionDefinition)
   );
@@ -83,7 +83,7 @@ test('get system settings', async () => {
     electionTwoPartyPrimaryFixtures.systemSettings.asText()
   ).unsafeUnwrap();
 
-  await configureStore(store, {
+  await configureStoreForTest(store, {
     electionDefinition:
       electionTwoPartyPrimaryFixtures.readElectionDefinition(),
     systemSettings,
@@ -102,7 +102,7 @@ test('get/set ballots cast since last box change', async () => {
   // 0 if no election is defined
   expect(store.getBallotsCastSinceLastBoxChange()).toEqual(0);
 
-  await configureStore(store, { electionDefinition });
+  await configureStoreForTest(store, { electionDefinition });
 
   // Initialized to 0 when election is defined
   expect(store.getBallotsCastSinceLastBoxChange()).toEqual(0);

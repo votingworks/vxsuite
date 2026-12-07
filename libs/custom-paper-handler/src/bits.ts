@@ -1,10 +1,4 @@
-import { assert } from '@votingworks/basics';
 import { UINT_16_MAX } from './driver/constants.ts';
-
-/**
- * Possible indexes for a bit offset in a `Uint8` value.
- */
-export type Uint8Index = 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7;
 
 /**
  * Possible indexes for a bit offset in a `Uint1` value.
@@ -288,85 +282,6 @@ export const Uint8Max: Uint8 = 255;
 export const Uint8MostSignificantBitMask: Uint8 = 128;
 
 /**
- * Binary array for debugging
- */
-type BinaryStringRepresentation = '0' | '1';
-export type BinaryArray = [
-  BinaryStringRepresentation,
-  BinaryStringRepresentation,
-  BinaryStringRepresentation,
-  BinaryStringRepresentation,
-  BinaryStringRepresentation,
-  BinaryStringRepresentation,
-  BinaryStringRepresentation,
-  BinaryStringRepresentation,
-];
-
-export function getZeroBinaryArray(): BinaryArray {
-  return ['0', '0', '0', '0', '0', '0', '0', '0'];
-}
-
-/**
- * Array of booleans representing the bits in a byte. Although unenforceable,
- * use to represent MSB-first to mirror how we would represent binary.
- */
-export type BitArray = [
-  boolean,
-  boolean,
-  boolean,
-  boolean,
-  boolean,
-  boolean,
-  boolean,
-  boolean,
-];
-
-export function getZeroBitArray(): BitArray {
-  return [false, false, false, false, false, false, false, false];
-}
-
-export function Uint8ToBitArray(value: Uint8): BitArray {
-  let shiftingValue: number = value;
-
-  const bitArray = getZeroBitArray();
-  for (let i = 0; i < Uint8Size; i += 1) {
-    bitArray[i] = Boolean(shiftingValue & Uint8MostSignificantBitMask);
-    shiftingValue <<= 1;
-  }
-  return bitArray;
-}
-
-export function Uint8ToBinaryArray(value: Uint8): BinaryArray {
-  let shiftingValue: number = value;
-
-  const bitArray = getZeroBinaryArray();
-  for (let i = 0; i < Uint8Size; i += 1) {
-    const booleanValue = shiftingValue & Uint8MostSignificantBitMask;
-    bitArray[i] = booleanValue ? '1' : '0';
-    shiftingValue <<= 1;
-  }
-  return bitArray;
-}
-
-const BIT_MULTIPLIERS = [128, 64, 32, 16, 8, 4, 2, 1];
-
-// @coverage-defer
-export function bitArrayToByte(bits: BitArray): Uint8 {
-  if (bits.length !== 8) {
-    throw new Error('invalid bit array');
-  }
-
-  let result = 0;
-  for (const [index, bit] of bits.entries()) {
-    const multiplier = BIT_MULTIPLIERS[index];
-    assert(multiplier !== undefined);
-    if (bit) result += multiplier;
-  }
-
-  return result as Uint8;
-}
-
-/**
  * Just using an alias for readability because we don't have a great way to represent this in typescript.
  */
 export type Uint16 = number;
@@ -393,11 +308,6 @@ export function assertNumberIsInRangeInclusive(
 }
 
 // @coverage-defer
-export function isUint8(num: number): num is Uint8 {
-  return numberIsInRangeInclusive(num, 0, Uint8Max);
-}
-
-// @coverage-defer
 export function assertUint8(num: number): asserts num is Uint8 {
   assertNumberIsInRangeInclusive(num, 0, Uint8Max);
 }
@@ -416,23 +326,4 @@ export function Uint16toUint8(value: Uint16): [MSB: Uint8, LSB: Uint8] {
 
   data.setUint16(0, value);
   return [data.getUint8(0) as Uint8, data.getUint8(1) as Uint8];
-}
-
-const Uint32Max = 4294967295;
-
-// @coverage-defer
-export function Uint32toUint8(value: number): [Uint8, Uint8, Uint8, Uint8] {
-  if (value < 0 || value > Uint32Max) {
-    throw new Error('invalid Uint32');
-  }
-
-  const data = new DataView(new ArrayBuffer(4));
-
-  data.setUint32(0, value);
-  return [
-    data.getUint8(0) as Uint8,
-    data.getUint8(1) as Uint8,
-    data.getUint8(2) as Uint8,
-    data.getUint8(3) as Uint8,
-  ];
 }

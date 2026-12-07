@@ -163,11 +163,6 @@ function buildCVRBallotMeasureContest({
   };
 }
 
-/**
- * Discriminator between machine-marked ballots and hand-marked ballots.
- */
-export type BallotMarkingMode = 'hand' | 'machine';
-
 type CVRContestRequiredBallotPageOptions =
   | {
       ballotMarkingMode: 'machine';

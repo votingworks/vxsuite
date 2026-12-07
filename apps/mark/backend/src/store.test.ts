@@ -11,8 +11,8 @@ import {
 import { electionTwoPartyPrimaryFixtures } from '@votingworks/fixtures';
 import { importElectionPackageForTest } from '@votingworks/backend/test-utils';
 import { asStoredElectionDefinition } from '@votingworks/test-utils';
+import { configureStoreForTest } from '@votingworks/backend/vitest-utils';
 import { Store } from './store.ts';
-import { configureStore } from '../test/store_helpers.ts';
 
 // We pause in some of these tests so we need to increase the timeout
 vi.setConfig({
@@ -34,7 +34,7 @@ test('get/set/has election', async () => {
   expect(store.getJurisdiction()).toBeUndefined();
   expect(store.hasElection()).toBeFalsy();
 
-  await configureStore(store, { electionDefinition });
+  await configureStoreForTest(store, { electionDefinition });
   expect(store.getElectionRecord()).toEqual({
     electionDefinition: asStoredElectionDefinition(electionDefinition),
     electionPackageHash: 'test-election-package-hash',
@@ -64,7 +64,7 @@ test('get system settings', async () => {
     electionTwoPartyPrimaryFixtures.systemSettings.asText()
   ).unsafeUnwrap();
 
-  await configureStore(store, {
+  await configureStoreForTest(store, {
     electionDefinition:
       electionTwoPartyPrimaryFixtures.readElectionDefinition(),
     systemSettings,
@@ -78,7 +78,7 @@ test('get system settings', async () => {
 test('reset clears the database', async () => {
   const store = Store.memoryStore();
 
-  await configureStore(store, {
+  await configureStoreForTest(store, {
     electionDefinition:
       electionTwoPartyPrimaryFixtures.readElectionDefinition(),
   });
@@ -101,7 +101,7 @@ test('get ballots', async () => {
   const mockBallotPdf3Base64 =
     Buffer.from(mockBallotPdfData3).toString('base64');
 
-  await configureStore(store, {
+  await configureStoreForTest(store, {
     electionDefinition:
       electionTwoPartyPrimaryFixtures.readElectionDefinition(),
     ballots: [
@@ -199,14 +199,14 @@ test('hasTestBallots', async () => {
   expect(store.hasTestBallots()).toEqual(false);
 
   // Only official ballots.
-  await configureStore(store, {
+  await configureStoreForTest(store, {
     electionDefinition,
     ballots: [officialBallot],
   });
   expect(store.hasTestBallots()).toEqual(false);
 
   // Test ballots present.
-  await configureStore(store, {
+  await configureStoreForTest(store, {
     electionDefinition,
     ballots: [
       officialBallot,
@@ -269,7 +269,7 @@ test('get/set barcode activation mode', async () => {
     'Cannot set barcode activation mode without an election.'
   );
 
-  await configureStore(store, { electionDefinition });
+  await configureStoreForTest(store, { electionDefinition });
   expect(store.getBarcodeActivationMode()).toEqual('voter_session');
 
   store.setBarcodeActivationMode('ballot_printing');

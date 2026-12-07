@@ -49,13 +49,13 @@ import type {
   BallotAdjudicationData,
   ContestAdjudicationData,
 } from './types.ts';
-import { getCurrentTime } from './get_current_time.ts';
+import { getCurrentTime } from './util/get_current_time.ts';
 import {
   getElectionWriteInSummary,
   getTallyReportResults,
 } from './reports/report_data.ts';
 
-vi.mock('./get_current_time');
+vi.mock('./util/get_current_time');
 
 vi.setConfig({
   testTimeout: 30_000,

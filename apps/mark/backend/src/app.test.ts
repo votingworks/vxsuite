@@ -64,8 +64,8 @@ import {
   JOB_SETTLEMENT_POLL_INTERVAL_MS,
   type MemoryPrinterHandler,
 } from '@votingworks/printing';
+import { configureStoreForTest } from '@votingworks/backend/vitest-utils';
 import { createApp } from '../test/app_helpers.ts';
-import { configureStore } from '../test/store_helpers.ts';
 import type { Api } from './app.ts';
 import type { ElectionState, PrintCalibration } from './index.ts';
 import {
@@ -1328,7 +1328,7 @@ test('a blank ballot that fails to print is logged as a failure', async () => {
     },
   ];
 
-  await configureStore(workspace.store, {
+  await configureStoreForTest(workspace.store, {
     electionDefinition,
     systemSettings: {
       ...DEFAULT_SYSTEM_SETTINGS,
