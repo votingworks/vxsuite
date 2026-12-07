@@ -622,6 +622,52 @@ function rowToJurisdiction(row: JurisdictionRow): Jurisdiction {
   };
 }
 
+async function clearRegisteredVoterCountBreakdowns(
+  client: Client,
+  electionId: ElectionId
+): Promise<void> {
+  await client.query(
+    `
+      delete from precinct_party_registered_voter_counts
+      where precinct_id in (select id from precincts where election_id = $1)
+    `,
+    electionId
+  );
+  await client.query(
+    `
+      delete from precinct_split_party_registered_voter_counts
+      where split_id in (
+        select precinct_splits.id
+        from precinct_splits
+        join precincts on precincts.id = precinct_splits.precinct_id
+        where precincts.election_id = $1
+      )
+    `,
+    electionId
+  );
+  await client.query(
+    `
+      update precinct_registered_voter_counts
+      set has_party_breakdown = false
+      where precinct_id in (select id from precincts where election_id = $1)
+    `,
+    electionId
+  );
+  await client.query(
+    `
+      update precinct_split_registered_voter_counts
+      set has_party_breakdown = false
+      where split_id in (
+        select precinct_splits.id
+        from precinct_splits
+        join precincts on precincts.id = precinct_splits.precinct_id
+        where precincts.election_id = $1
+      )
+    `,
+    electionId
+  );
+}
+
 export class Store {
   private readonly db: Db;
 
@@ -1579,40 +1625,57 @@ export class Store {
     electionInfoUpdate: ElectionInfoUpdate
   ): Promise<Result<void, DuplicateElectionError>> {
     try {
-      const { rowCount } = await this.db.withClient((client) =>
-        client.query(
-          `
-          update elections
-          set
-            type = $1,
-            is_mi_combined_ballot_primary = $2,
-            title = $3,
-            date = $4,
-            jurisdiction_name = $5,
-            state = $6,
-            seal = $7,
-            signature = $8,
-            ballot_language_codes = $9
-          where id = $10
-        `,
-          electionInfoUpdate.type,
-          electionInfoUpdate.isMiCombinedBallotPrimary,
-          electionInfoUpdate.title,
-          electionInfoUpdate.date.toISOString(),
-          electionInfoUpdate.jurisdictionName,
-          electionInfoUpdate.state,
-          electionInfoUpdate.seal,
-          electionInfoUpdate.signatureImage
-            ? JSON.stringify({
-                image: electionInfoUpdate.signatureImage,
-                caption: electionInfoUpdate.signatureCaption,
-              })
-            : null,
-          electionInfoUpdate.languageCodes,
-          electionInfoUpdate.electionId
-        )
+      await this.db.withClient((client) =>
+        client.withTransaction(async () => {
+          const { rowCount, rows } = await client.query(
+            `
+              with previous as (
+                select type from elections where id = $10
+              )
+              update elections
+              set
+                type = $1,
+                is_mi_combined_ballot_primary = $2,
+                title = $3,
+                date = $4,
+                jurisdiction_name = $5,
+                state = $6,
+                seal = $7,
+                signature = $8,
+                ballot_language_codes = $9
+              where id = $10
+              returning (select type from previous) as "previousType"
+            `,
+            electionInfoUpdate.type,
+            electionInfoUpdate.isMiCombinedBallotPrimary,
+            electionInfoUpdate.title,
+            electionInfoUpdate.date.toISOString(),
+            electionInfoUpdate.jurisdictionName,
+            electionInfoUpdate.state,
+            electionInfoUpdate.seal,
+            electionInfoUpdate.signatureImage
+              ? JSON.stringify({
+                  image: electionInfoUpdate.signatureImage,
+                  caption: electionInfoUpdate.signatureCaption,
+                })
+              : null,
+            electionInfoUpdate.languageCodes,
+            electionInfoUpdate.electionId
+          );
+          assert(rowCount === 1, 'Election not found');
+          const [{ previousType }] = rows as [{ previousType: ElectionType }];
+          if (
+            previousType === 'primary' &&
+            electionInfoUpdate.type === 'general'
+          ) {
+            await clearRegisteredVoterCountBreakdowns(
+              client,
+              electionInfoUpdate.electionId
+            );
+          }
+          return true;
+        })
       );
-      assert(rowCount === 1, 'Election not found');
       return ok();
     } catch (error) {
       if (
