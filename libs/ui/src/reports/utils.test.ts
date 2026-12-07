@@ -61,6 +61,20 @@ describe('getBallotPartyLabel()', () => {
     expect(label).toEqual('Party 1');
   });
 
+  test('throws for partisan ballot style with no matching party', () => {
+    expect(() =>
+      getBallotPartyLabel({
+        ballotStyle: { partyId: 'p1' },
+        election: {
+          ballotStyles: [],
+          parties: [mockParty({ id: 'p2', name: 'Party 2' })],
+          type: 'primary',
+          primaryType: 'closed',
+        },
+      })
+    ).throws(/unable to find/);
+  });
+
   test('is "Nonpartisan" for nonpartisan ballot style in explicit closed primary', () => {
     const label = getBallotPartyLabel({
       ballotStyle: { partyId: undefined },
