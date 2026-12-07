@@ -1,4 +1,6 @@
+import React, { useId } from 'react';
 import { iter } from '@votingworks/basics';
+import { styled } from '@votingworks/ui';
 import {
   type Party,
   type PartyId,
@@ -6,9 +8,43 @@ import {
   safeParseInt,
 } from '@votingworks/types';
 
-import { Column, InputGroup, Row } from './layout.tsx';
+import { FieldName } from './layout.tsx';
 
-const COUNT_INPUT_STYLE = { width: '8rem' } as const;
+const CountGrid = styled.div`
+  display: grid;
+  grid-template-columns: max-content 8rem;
+  gap: 0.5rem 1rem;
+  align-items: center;
+`;
+
+function CountRow({
+  id,
+  label,
+  value,
+  disabled,
+  onChange,
+}: {
+  id: string;
+  label: string;
+  value?: number;
+  disabled: boolean;
+  onChange?: (inputValue: string) => void;
+}): JSX.Element {
+  return (
+    <React.Fragment>
+      <label htmlFor={id}>{label}</label>
+      <input
+        id={id}
+        disabled={disabled}
+        type="number"
+        min={0}
+        step={1}
+        value={value ?? ''}
+        onChange={(e) => onChange?.(e.target.value)}
+      />
+    </React.Fragment>
+  );
+}
 
 function toRegisteredVoterCount(
   byParty: Record<PartyId, number>,
@@ -56,6 +92,7 @@ export function RegisteredVoterCountInput({
   parties,
   disabled,
 }: RegisteredVoterCountInputProps): JSX.Element {
+  const idPrefix = useId();
   const byParty = value?.byParty ?? {};
   const nonpartisan = value?.nonpartisan;
 
@@ -74,47 +111,39 @@ export function RegisteredVoterCountInput({
   }
 
   return (
-    <Column style={{ gap: '0.5rem' }}>
-      <Row style={{ gap: '1rem', flexWrap: 'wrap' }}>
+    <div>
+      <FieldName>Registered Voters</FieldName>
+      <CountGrid>
         {parties.map((party) => (
-          <InputGroup key={party.id} label={party.name}>
-            <input
-              disabled={disabled}
-              type="number"
-              min={0}
-              step={1}
-              value={byParty[party.id] ?? ''}
-              onChange={(e) =>
-                handleCountInput(e.target.value, (count) =>
-                  setPartyCount(party.id, count)
-                )
-              }
-              style={COUNT_INPUT_STYLE}
-            />
-          </InputGroup>
-        ))}
-        <InputGroup label="Nonpartisan">
-          <input
+          <CountRow
+            key={party.id}
+            id={`${idPrefix}-${party.id}`}
+            label={party.name}
+            value={byParty[party.id]}
             disabled={disabled}
-            type="number"
-            min={0}
-            step={1}
-            value={nonpartisan ?? ''}
-            onChange={(e) =>
-              handleCountInput(e.target.value, setNonpartisanCount)
+            onChange={(inputValue) =>
+              handleCountInput(inputValue, (count) =>
+                setPartyCount(party.id, count)
+              )
             }
-            style={COUNT_INPUT_STYLE}
           />
-        </InputGroup>
-      </Row>
-      <InputGroup label="Registered Voters">
-        <input
-          disabled
-          type="number"
-          value={value?.total ?? ''}
-          style={COUNT_INPUT_STYLE}
+        ))}
+        <CountRow
+          id={`${idPrefix}-nonpartisan`}
+          label="Nonpartisan"
+          value={nonpartisan}
+          disabled={disabled}
+          onChange={(inputValue) =>
+            handleCountInput(inputValue, setNonpartisanCount)
+          }
         />
-      </InputGroup>
-    </Column>
+        <CountRow
+          id={`${idPrefix}-total`}
+          label="Total"
+          value={value?.total}
+          disabled
+        />
+      </CountGrid>
+    </div>
   );
 }

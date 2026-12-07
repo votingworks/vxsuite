@@ -365,7 +365,7 @@ function PrecinctFormContents(
               <React.Fragment>
                 {precinct.splits.map((split, index) => (
                   <Card key={split.id}>
-                    <Column style={{ gap: '1rem', height: '100%' }}>
+                    <Column style={{ gap: '1.5rem', height: '100%' }}>
                       <InputGroup label="Name">
                         <InputWithAudio
                           audioScreenUrl={audioUrl?.({
@@ -519,7 +519,7 @@ function PrecinctFormContents(
                 )}
               </React.Fragment>
             ) : (
-              <Column style={{ gap: '1rem' }}>
+              <Column style={{ gap: '1.5rem' }}>
                 {!features.DISABLE_REGISTERED_VOTER_COUNTS && (
                   <RegisteredVoterCountInput
                     disabled={disabled}
