@@ -28,6 +28,15 @@
     "build:self": {
       "dependsOn": ["^build:self"],
       "env": ["VX_HUB_IMAGE", "REACT_APP_*"],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "!**/*.test.ts",
+        "!**/*.test.tsx",
+        "!**/__snapshots__/**",
+        "!**/__image_snapshots__/**",
+        "!**/*.md",
+        "!vitest.config.*"
+      ],
       "outputLogs": "new-only",
       "outputs": ["build/**"]
     },
