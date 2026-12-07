@@ -1,5 +1,4 @@
-import { mkdtemp, rm } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { mkdir, mkdtemp, rm } from 'node:fs/promises';
 import { join } from 'node:path';
 import { assertDefined, extractErrorMessage } from '@votingworks/basics';
 import {
@@ -63,7 +62,10 @@ export async function buildElectionPackage({
       recursive: true,
       force: true,
     });
-    scratchPath = await mkdtemp(join(tmpdir(), 'election-package-'));
+    await mkdir(store.getElectionDefinitionScratchPath(), { recursive: true });
+    scratchPath = await mkdtemp(
+      join(store.getElectionDefinitionScratchPath(), 'build-')
+    );
     const output = await renderElectionPackageAndBallots(
       {
         translator: createEnglishOnlyTranslator(),

@@ -278,6 +278,11 @@ export class Store implements BaseStore {
     return join(this.electionPackagesPath, 'election-definition');
   }
 
+  /** Where VxAdmin keeps scratch files while building an election package. */
+  getElectionDefinitionScratchPath(): string {
+    return join(this.electionPackagesPath, 'election-definition-scratch');
+  }
+
   /** Paths of the ballot files built for the election definition, if any. */
   getElectionDefinitionBallotFilePaths(): string[] {
     const electionInfo = this.electionDefinition.getElectionInfo();

@@ -1905,7 +1905,14 @@ test('finalize locks the election definition, builds its election package and co
     }
   );
   expect(vi.mocked(renderElectionPackageAndBallots)).toHaveBeenLastCalledWith(
-    expect.objectContaining({ outputDirectory: electionId }),
+    expect.objectContaining({
+      outputDirectory: electionId,
+      scratchDir: {
+        path: expect.stringContaining(
+          join(workspace.store.getElectionDefinitionScratchPath(), 'build-')
+        ),
+      },
+    }),
     expect.objectContaining({
       stateCode: 'DEMO',
       ballotTemplateId: 'VxDefaultBallot',
@@ -1915,6 +1922,9 @@ test('finalize locks the election definition, builds its election package and co
     })
   );
   expect(electionPackage.sampleBallotsPath).toBeUndefined();
+  expect(
+    readdirSync(workspace.store.getElectionDefinitionScratchPath())
+  ).toEqual([]);
 
   const filesPath = workspace.store.getElectionDefinitionFilesPath();
   expect(readdirSync(join(filesPath, electionId)).sort()).toEqual(
