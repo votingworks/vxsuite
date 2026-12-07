@@ -44,6 +44,7 @@ pnpm diag info                   # driver version, scanner version, live status
 pnpm diag profile --out p.ino    # dump the active profile
 pnpm diag watch --seconds 60 --save-images ./scans
 pnpm diag scan --profile-file p.ino --save-images ./scans
+pnpm diag scan --profile-file p.ino --back-text 'X_%NMC4%%CNT1%' --counter1 0
 pnpm diag profiles   # profiles stored on the scanner
 pnpm diag logs --out ./scanner-logs   # the scanner's own traces
 ```

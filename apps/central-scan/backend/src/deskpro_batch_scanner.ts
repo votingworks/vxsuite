@@ -43,7 +43,7 @@ export const DEFAULT_SETUP_TIMEOUT_MS = 30_000;
 export const DEFAULT_EXIT_TIMEOUT_MS = 5_000;
 export const DEFAULT_IMPRINTER_CHECK_INTERVAL_MS = 30_000;
 
-/** Counter 1 zero-padded to four digits; the scanner increments it before each sheet. */
+/** Counter 1 zero-padded to four digits; the profile's Count Mode "Next" makes the set value the next sheet's. */
 const IMPRINT_COUNTER_TEMPLATE = '%NMC4%%CNT1%';
 const IMPRINT_COUNTER_INDEX = 0;
 

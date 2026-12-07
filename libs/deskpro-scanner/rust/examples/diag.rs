@@ -104,6 +104,14 @@ enum DiagCommand {
         /// button).
         #[clap(long)]
         no_start: bool,
+
+        /// Set the back imprinter template (`SetPrinterString`) after the profile.
+        #[clap(long)]
+        back_text: Option<String>,
+
+        /// Set Counter 1 (`SetCounter(0, …)`) after the profile.
+        #[clap(long, value_parser = clap::value_parser!(u32).range(0..=0x7fff_ffff))]
+        counter1: Option<u32>,
     },
 
     /// List the profiles the scanner holds (`GetScannerSetupListSync`).
@@ -159,6 +167,8 @@ fn main() -> color_eyre::Result<()> {
             start_delay_ms,
             no_ready,
             no_start,
+            back_text,
+            counter1,
         } => watch(
             &args,
             *timeout,
@@ -170,6 +180,8 @@ fn main() -> color_eyre::Result<()> {
                 start_delay: Duration::from_millis(*start_delay_ms),
                 ready: !no_ready,
                 start: !no_start,
+                back_text: back_text.as_deref(),
+                counter1: *counter1,
             }),
         ),
         DiagCommand::Profiles => {
@@ -317,6 +329,18 @@ struct ScanSetup<'a> {
     start_delay: Duration,
     ready: bool,
     start: bool,
+    back_text: Option<&'a str>,
+    counter1: Option<u32>,
+}
+
+fn prepare_imprinter(driver: &Driver, setup: &ScanSetup<'_>) -> Result<(), driver::Error> {
+    if let Some(text) = setup.back_text {
+        driver.set_printer_string(driver::ImprinterSide::Back, text)?;
+    }
+    if let Some(value) = setup.counter1 {
+        driver.set_counter(0, value)?;
+    }
+    Ok(())
 }
 
 fn watch(
@@ -361,6 +385,13 @@ fn watch(
             setup
                 .select
                 .map_or(Ok(()), |name| driver.select_profile(name)),
+        )?;
+        run(
+            format!(
+                "SetPrinterString(back, {:?}), SetCounter(0, {:?})",
+                setup.back_text, setup.counter1
+            ),
+            prepare_imprinter(&driver, setup),
         )?;
         run(
             format!("SetNumberOfSheets({:?})", setup.sheets),
@@ -524,7 +555,7 @@ fn print_event(event: &Event, save_images: Option<&Path>) -> color_eyre::Result<
         ),
         Event::Image(image) => {
             println!(
-                "image    seq={} side={:?} {}x{} {}bpp res={} fmt={} bytes={} endorser={:?}",
+                "image    seq={} side={:?} {}x{} {}bpp res={} fmt={} bytes={} endorser={:?}/{:?} counters={:?} doubleFeed={}",
                 image.seq_id(),
                 image.scan_side(),
                 image.pixels_per_line(),
@@ -533,7 +564,10 @@ fn print_event(event: &Event, save_images: Option<&Path>) -> color_eyre::Result<
                 image.resolution(),
                 image.file_format(),
                 image.data().len(),
-                image.endorser_front_text()
+                image.endorser_front_text(),
+                image.endorser_back_text(),
+                image.counters(),
+                image.double_feed()
             );
             if let Some(directory) = save_images {
                 let name =
