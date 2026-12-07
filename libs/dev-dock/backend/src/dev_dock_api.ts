@@ -45,7 +45,10 @@ import {
   maybeGetFileByName,
   readTextEntry,
 } from '@votingworks/utils';
-import { getMostRecentElectionPackageFilepath } from '@votingworks/backend';
+import {
+  execFile,
+  getMostRecentElectionPackageFilepath,
+} from '@votingworks/backend';
 import {
   getMockUsbDirPath,
   getMockUsbDriveHandler,
@@ -70,7 +73,6 @@ import {
   writeImageData,
 } from '@votingworks/image-utils';
 import { getPdfPageCount, pdfToImages } from '@votingworks/image-utils/pdf';
-import { execFile } from './utils.ts';
 import { ScreenRecordingFile } from './screen_recording.ts';
 import {
   findLatestVxHubElectionPackage,
