@@ -103,15 +103,3 @@ export function buildSimpleMockTallyReportResults({
     cardCounts: scannedResults.cardCounts,
   };
 }
-
-export function buildMockCardCounts(
-  bmd: number,
-  manual?: number,
-  ...hmpb: number[]
-): Tabulation.CardCounts {
-  return {
-    bmd: [bmd],
-    manual,
-    hmpb,
-  };
-}
