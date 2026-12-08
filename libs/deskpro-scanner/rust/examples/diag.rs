@@ -343,6 +343,84 @@ fn prepare_imprinter(driver: &Driver, setup: &ScanSetup<'_>) -> Result<(), drive
     Ok(())
 }
 
+fn start_scan(
+    driver: &Driver,
+    events: &std::sync::mpsc::Receiver<Event>,
+    setup: &ScanSetup<'_>,
+    save_images: Option<&Path>,
+    batch: &mut BatchTracker,
+) -> color_eyre::Result<()> {
+    let drain = |batch: &mut BatchTracker| -> color_eyre::Result<()> {
+        std::thread::sleep(Duration::from_millis(200));
+        while let Ok(event) = events.try_recv() {
+            print_event(&event, save_images)?;
+            batch.observe(&event);
+        }
+        Ok(())
+    };
+    let mut run = |name: String, result: Result<(), driver::Error>| {
+        if let Err(error) = result {
+            drain(batch).ok();
+            return Err(color_eyre::eyre::eyre!("{name} failed: {error}"));
+        }
+        println!("{name} ok");
+        drain(batch)
+    };
+    let profile = setup
+        .profile_file
+        .map(std::fs::read_to_string)
+        .transpose()?;
+    run(
+        format!("SetScannerSetup({:?})", setup.profile_file),
+        profile.map_or(Ok(()), |profile| driver.set_profile(&profile)),
+    )?;
+    run(
+        format!("SelectScannerSetup({:?})", setup.select),
+        setup
+            .select
+            .map_or(Ok(()), |name| driver.select_profile(name)),
+    )?;
+    run(
+        format!(
+            "SetPrinterString(back, {:?}), SetCounter(0, {:?})",
+            setup.back_text, setup.counter1
+        ),
+        prepare_imprinter(driver, setup),
+    )?;
+    run(
+        format!("SetNumberOfSheets({:?})", setup.sheets),
+        setup
+            .sheets
+            .map_or(Ok(()), |n| driver.set_number_of_sheets(n)),
+    )?;
+    run(
+        format!(
+            "SetReady(1) [{}]",
+            if setup.ready { "on" } else { "skipped" }
+        ),
+        if setup.ready {
+            driver.set_ready(true)
+        } else {
+            Ok(())
+        },
+    )?;
+    let start = if setup.start {
+        std::thread::sleep(setup.start_delay);
+        driver.scan_start()
+    } else {
+        Ok(())
+    };
+    run(
+        format!(
+            "ScanStart after {:?} [{}]",
+            setup.start_delay,
+            if setup.start { "on" } else { "skipped" }
+        ),
+        start,
+    )?;
+    Ok(())
+}
+
 fn watch(
     args: &Args,
     seconds: u64,
@@ -356,74 +434,7 @@ fn watch(
     println!("status after connect {:?}", driver.status());
     let mut batch = BatchTracker::default();
     if let Some(setup) = scan {
-        let drain = |batch: &mut BatchTracker| -> color_eyre::Result<()> {
-            std::thread::sleep(Duration::from_millis(200));
-            while let Ok(event) = events.try_recv() {
-                print_event(&event, save_images)?;
-                batch.observe(&event);
-            }
-            Ok(())
-        };
-        let mut run = |name: String, result: Result<(), driver::Error>| {
-            if let Err(error) = result {
-                drain(&mut batch).ok();
-                return Err(color_eyre::eyre::eyre!("{name} failed: {error}"));
-            }
-            println!("{name} ok");
-            drain(&mut batch)
-        };
-        let profile = setup
-            .profile_file
-            .map(std::fs::read_to_string)
-            .transpose()?;
-        run(
-            format!("SetScannerSetup({:?})", setup.profile_file),
-            profile.map_or(Ok(()), |profile| driver.set_profile(&profile)),
-        )?;
-        run(
-            format!("SelectScannerSetup({:?})", setup.select),
-            setup
-                .select
-                .map_or(Ok(()), |name| driver.select_profile(name)),
-        )?;
-        run(
-            format!(
-                "SetPrinterString(back, {:?}), SetCounter(0, {:?})",
-                setup.back_text, setup.counter1
-            ),
-            prepare_imprinter(&driver, setup),
-        )?;
-        run(
-            format!("SetNumberOfSheets({:?})", setup.sheets),
-            setup
-                .sheets
-                .map_or(Ok(()), |n| driver.set_number_of_sheets(n)),
-        )?;
-        run(
-            format!(
-                "SetReady(1) [{}]",
-                if setup.ready { "on" } else { "skipped" }
-            ),
-            if setup.ready {
-                driver.set_ready(true)
-            } else {
-                Ok(())
-            },
-        )?;
-        let start = if setup.start {
-            std::thread::sleep(setup.start_delay);
-            driver.scan_start()
-        } else {
-            Ok(())
-        };
-        run(
-            format!(
-                "ScanStart after {:?} [{}]",
-                setup.start_delay,
-                if setup.start { "on" } else { "skipped" }
-            ),
-            start,
-        )?;
+        start_scan(&driver, &events, setup, save_images, &mut batch)?;
     }
 
     let deadline = Instant::now() + Duration::from_secs(seconds);
@@ -444,6 +455,12 @@ fn watch(
             Ok(()) => println!("ScanStop ok"),
             Err(error) => println!("ScanStop failed: {error}"),
         }
+        stream(
+            &events,
+            Instant::now() + Duration::from_secs(3),
+            save_images,
+            None,
+        )?;
     }
     println!("done; final status {:?}", driver.status());
     Ok(())
