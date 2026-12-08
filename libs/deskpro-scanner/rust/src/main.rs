@@ -400,9 +400,6 @@ impl Session {
             driver::Event::IncompatibleImage(size) => {
                 self.output.event(&Event::IncompatibleImage { size });
             }
-            driver::Event::OperationalState(state) => {
-                self.output.event(&Event::OperationalState { state });
-            }
         }
         Flow::Continue
     }
@@ -419,7 +416,9 @@ fn ok((): ()) -> ResponseBody {
 
 fn error_response(error: &driver::Error) -> ResponseBody {
     let code = match error {
-        driver::Error::Load(_) => ErrorCode::DriverUnavailable,
+        driver::Error::Load(_) | driver::Error::NoopDialogEnabled { .. } => {
+            ErrorCode::DriverUnavailable
+        }
         driver::Error::AlreadyConnected => ErrorCode::AlreadyConnected,
         driver::Error::Api {
             code: driver::ErrorCode(ffi::ERR_SCANNER_CONNECTED),

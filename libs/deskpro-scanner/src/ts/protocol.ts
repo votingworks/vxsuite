@@ -268,8 +268,6 @@ export type DaemonEvent =
   /** The daemon lost the scanner and is exiting; start a new client to reconnect. */
   | { readonly kind: 'disconnected'; readonly message: string }
   | { readonly kind: 'incompatibleImage'; readonly size: number }
-  /** The scanner's operational state changed; 0 while an error is active. */
-  | { readonly kind: 'operationalState'; readonly state: number }
   /** An image's frame would exceed {@link MAX_FRAME_PAYLOAD}, so the daemon dropped it. */
   | {
       readonly kind: 'oversizedImage';
@@ -288,7 +286,6 @@ const DaemonEventSchema: z.ZodType<DaemonEvent> = z.discriminatedUnion('kind', [
   }),
   z.object({ kind: z.literal('disconnected'), message: z.string() }),
   z.object({ kind: z.literal('incompatibleImage'), size: I32 }),
-  z.object({ kind: z.literal('operationalState'), state: I32 }),
   z.object({
     kind: z.literal('oversizedImage'),
     seqId: I64,

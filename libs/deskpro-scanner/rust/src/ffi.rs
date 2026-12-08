@@ -4,6 +4,7 @@
 #![allow(non_camel_case_types, non_snake_case, dead_code)]
 
 use std::ffi::{c_char, c_void};
+use std::os::unix::ffi::OsStrExt;
 use std::path::{Path, PathBuf};
 
 pub const CTYPE_ERROR: u32 = 1; // CType - Errors
@@ -523,14 +524,9 @@ pub mod vendor_heap {
     }
 }
 
-/// With `[GUI] local=off` the driver calls its `lpfn_currentOperationalState` slot without a null
-/// check, crashing on the first operational-state message. This points the slot at our own
-/// handler, locating it through the library's `.symtab` and the mapping base from `dladdr`.
-pub mod ui_shim {
-    use std::ffi::{CStr, c_char, c_int, c_void};
-
-    const SLOT_SYMBOL: &str = "lpfn_currentOperationalState";
-
+/// The path of the shared object that contains the address `addr`, as the dynamic loader opened it.
+#[must_use]
+pub fn loaded_library_path(addr: usize) -> Option<PathBuf> {
     #[repr(C)]
     #[allow(clippy::struct_field_names)] // the C names
     struct DlInfo {
@@ -541,134 +537,20 @@ pub mod ui_shim {
     }
 
     unsafe extern "C" {
-        fn dladdr(addr: *const c_void, info: *mut DlInfo) -> c_int;
+        fn dladdr(addr: *const c_void, info: *mut DlInfo) -> std::ffi::c_int;
     }
 
-    /// The driver's operational-state callback.
-    pub type OperationalStateFn = unsafe extern "C" fn(c_int);
-
-    /// What [`install`] did.
-    #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-    pub enum Outcome {
-        /// The slot now points at the given handler (it may already have, from an earlier connect).
-        Patched,
-        /// The slot was already set — the GUI module is loaded, or the driver has been fixed.
-        AlreadySet,
+    let mut info = DlInfo {
+        dli_fname: std::ptr::null(),
+        dli_fbase: std::ptr::null_mut(),
+        dli_sname: std::ptr::null(),
+        dli_saddr: std::ptr::null_mut(),
+    };
+    // SAFETY: `info` is a valid out-parameter; `dladdr` only reads `addr`'s value.
+    if unsafe { dladdr(addr as *const c_void, &raw mut info) } == 0 || info.dli_fname.is_null() {
+        return None;
     }
-
-    /// Points the slot in the library that `exported_fn` belongs to at `handler`.
-    ///
-    /// # Safety
-    /// `exported_fn` must be resolved from the `InoTec` driver, and nothing may use the slot
-    /// concurrently (true before `ScannerConnect`).
-    ///
-    /// # Errors
-    /// If the library's path, mapping base or symbol table cannot be found, with the reason.
-    pub unsafe fn install(
-        exported_fn: *const c_void,
-        handler: OperationalStateFn,
-    ) -> Result<Outcome, String> {
-        let mut info = DlInfo {
-            dli_fname: std::ptr::null(),
-            dli_fbase: std::ptr::null_mut(),
-            dli_sname: std::ptr::null(),
-            dli_saddr: std::ptr::null_mut(),
-        };
-        // SAFETY: `info` is a valid out-parameter; `dladdr` only reads `exported_fn`'s value.
-        if unsafe { dladdr(exported_fn, &raw mut info) } == 0
-            || info.dli_fname.is_null()
-            || info.dli_fbase.is_null()
-        {
-            return Err("dladdr could not identify the driver's mapping".to_owned());
-        }
-        // SAFETY: `dladdr` returns a NUL-terminated path owned by the loader.
-        let path = unsafe { CStr::from_ptr(info.dli_fname) }
-            .to_string_lossy()
-            .into_owned();
-        let image = std::fs::read(&path).map_err(|e| format!("could not read {path}: {e}"))?;
-        let offset = find_symbol(&image, SLOT_SYMBOL)
-            .ok_or_else(|| format!("{path} has no `{SLOT_SYMBOL}` in its symbol table"))?;
-        let offset = usize::try_from(offset).map_err(|_| "symbol offset out of range")?;
-
-        let slot = info
-            .dli_fbase
-            .wrapping_byte_add(offset)
-            .cast::<Option<OperationalStateFn>>();
-        // SAFETY: `slot` is the library's own `.bss` variable, writable and 8-aligned, and the
-        // caller guarantees nothing reads it concurrently.
-        unsafe {
-            match slot.read() {
-                None => slot.write(Some(handler)),
-                Some(current) if current as usize == handler as usize => {}
-                Some(_) => return Ok(Outcome::AlreadySet),
-            }
-        }
-        Ok(Outcome::Patched)
-    }
-
-    fn u16_at(bytes: &[u8], at: usize) -> Option<u16> {
-        Some(u16::from_le_bytes(bytes.get(at..at + 2)?.try_into().ok()?))
-    }
-    fn u32_at(bytes: &[u8], at: usize) -> Option<u32> {
-        Some(u32::from_le_bytes(bytes.get(at..at + 4)?.try_into().ok()?))
-    }
-    fn u64_at(bytes: &[u8], at: usize) -> Option<u64> {
-        Some(u64::from_le_bytes(bytes.get(at..at + 8)?.try_into().ok()?))
-    }
-
-    /// The `st_value` of `name` in an ELF64 little-endian image's `.symtab`, if present.
-    #[must_use]
-    pub fn find_symbol(image: &[u8], name: &str) -> Option<u64> {
-        const ELF_MAGIC: &[u8] = b"\x7fELF\x02\x01";
-        const SHT_SYMTAB: u32 = 2;
-        const SYM_SIZE: usize = 24;
-        if image.get(..ELF_MAGIC.len())? != ELF_MAGIC {
-            return None;
-        }
-        let shoff = usize::try_from(u64_at(image, 0x28)?).ok()?;
-        let shentsize = usize::from(u16_at(image, 0x3a)?);
-        let shnum = usize::from(u16_at(image, 0x3c)?);
-
-        let section = |index: usize| -> Option<(u32, usize, usize, u32)> {
-            let base = shoff.checked_add(index.checked_mul(shentsize)?)?;
-            Some((
-                u32_at(image, base + 0x4)?,
-                usize::try_from(u64_at(image, base + 0x18)?).ok()?,
-                usize::try_from(u64_at(image, base + 0x20)?).ok()?,
-                u32_at(image, base + 0x28)?,
-            ))
-        };
-
-        for index in 0..shnum {
-            let (kind, offset, size, link) = section(index)?;
-            if kind != SHT_SYMTAB {
-                continue;
-            }
-            let (_, str_offset, str_size, _) = section(usize::try_from(link).ok()?)?;
-            let strtab = image.get(str_offset..str_offset.checked_add(str_size)?)?;
-            let symtab = image.get(offset..offset.checked_add(size)?)?;
-            for sym in symtab.as_chunks::<SYM_SIZE>().0 {
-                let name_offset = usize::try_from(u32_at(sym, 0)?).ok()?;
-                let rest = strtab.get(name_offset..)?;
-                let end = rest.iter().position(|&b| b == 0)?;
-                if &rest[..end] == name.as_bytes() {
-                    return u64_at(sym, 8);
-                }
-            }
-        }
-        None
-    }
-
-    #[cfg(test)]
-    mod tests {
-        use super::find_symbol;
-
-        #[test]
-        fn finds_an_unmangled_symbol_in_this_test_binary() {
-            let image = std::fs::read(std::env::current_exe().expect("exe")).expect("read");
-            assert!(find_symbol(&image, "main").is_some());
-            assert!(find_symbol(&image, "definitely_not_a_symbol_here").is_none());
-            assert!(find_symbol(b"not an elf", "main").is_none());
-        }
-    }
+    // SAFETY: `dladdr` returns a NUL-terminated path owned by the loader.
+    let name = unsafe { std::ffi::CStr::from_ptr(info.dli_fname) };
+    Some(PathBuf::from(std::ffi::OsStr::from_bytes(name.to_bytes())))
 }

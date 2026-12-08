@@ -1013,7 +1013,6 @@ test('ignores events that do not bear on the batch', async () => {
   const { batch, daemon, firstSheet } = await startFeeding();
 
   daemon.sendEvent({ kind: 'log', message: 'hello' });
-  daemon.sendEvent({ kind: 'operationalState', state: 1 });
   daemon.sendEvent(control(ControlType.Error, 0));
   daemon.sendEvent(control(CTYPE_FEEDERNEXT, 0, 'Next feeder empty'));
   daemon.sendEvent(control(ControlType.Status, ScannerState.Ready));

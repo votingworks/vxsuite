@@ -136,7 +136,6 @@ const EXPECTED: Record<string, Expected> = {
   'event.incompatibleImage': {
     event: { kind: 'incompatibleImage', size: 30_000 },
   },
-  'event.operationalState': { event: { kind: 'operationalState', state: 0 } },
   'event.oversizedImage': {
     event: { kind: 'oversizedImage', seqId: 42, scanSide: 1, size: 70_000_000 },
   },
