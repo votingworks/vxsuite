@@ -307,7 +307,7 @@ export const BASE_RULES: DummyRuleMap = {
   'import/no-mutable-exports': 'error',
   'import/no-amd': 'error',
   'import/first': 'error',
-  'import/no-duplicates': 'error',
+  'import/no-duplicates': ['error', { preferInline: true }],
   'import/newline-after-import': 'error',
   'import/no-absolute-path': 'error',
   'import/no-dynamic-require': 'error',
