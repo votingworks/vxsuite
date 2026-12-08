@@ -30,11 +30,9 @@ import {
   richTextStyles,
   styled,
 } from '@votingworks/ui';
-import React, { useContext, useId, useState } from 'react';
+import React, { useState } from 'react';
 import { Buffer } from 'node:buffer';
 import { ImageInputButton } from './image_input.tsx';
-import { ElectionDefinitionContext } from './election_definition_context.tsx';
-import { ImageFileInputUnavailableNotice } from './image_file_input_unavailable_notice.tsx';
 import type { NormalizeParams } from './image_normalization.ts';
 
 const ControlGroup = styled.div`
@@ -47,10 +45,6 @@ const ControlGroup = styled.div`
   > button,
   > label /* Image input button is rendered as a label */ {
     border: 0;
-  }
-
-  &[data-disabled='true'] {
-    border-style: dashed;
   }
 `;
 
@@ -117,12 +111,6 @@ const ToolbarErrorCallout = styled(Callout)`
   }
 `;
 
-const ToolbarImageFileInputUnavailableNotice = styled(
-  ImageFileInputUnavailableNotice
-)`
-  padding: 0 0.5rem;
-`;
-
 function ControlButton({
   isActive,
   ...props
@@ -161,11 +149,6 @@ const NORMALIZE_PARAMS: Readonly<NormalizeParams> = {
 
 function Toolbar({ disabled, editor }: { disabled?: boolean; editor: Editor }) {
   const [imageError, setImageError] = useState<Error>();
-  const electionDefinitionContext = useContext(ElectionDefinitionContext);
-  const imageUnavailableMessage = disabled
-    ? undefined
-    : electionDefinitionContext?.imageFileInputUnavailableMessage;
-  const imageUnavailableMessageId = useId();
   const isActive = useEditorState({
     editor,
     selector: (state) => ({
@@ -227,7 +210,7 @@ function Toolbar({ disabled, editor }: { disabled?: boolean; editor: Editor }) {
           onPress={() => editor.chain().focus().toggleOrderedList().run()}
         />
       </ControlGroup>
-      <ControlGroup data-disabled={Boolean(imageUnavailableMessage)}>
+      <ControlGroup>
         <ImageInputButton
           buttonProps={{
             fill: 'transparent',
@@ -248,9 +231,6 @@ function Toolbar({ disabled, editor }: { disabled?: boolean; editor: Editor }) {
           }}
           onError={(error) => setImageError(error)}
           aria-label="Insert Image"
-          aria-describedby={
-            imageUnavailableMessage ? imageUnavailableMessageId : undefined
-          }
         >
           <Icons.Image />
         </ImageInputButton>
@@ -321,12 +301,6 @@ function Toolbar({ disabled, editor }: { disabled?: boolean; editor: Editor }) {
           </React.Fragment>
         )}
       </ControlGroup>
-      {imageUnavailableMessage && (
-        <ToolbarImageFileInputUnavailableNotice
-          id={imageUnavailableMessageId}
-          message={imageUnavailableMessage}
-        />
-      )}
       {imageError && (
         <ToolbarErrorCallout color="warning" icon="Warning">
           {imageError.message}

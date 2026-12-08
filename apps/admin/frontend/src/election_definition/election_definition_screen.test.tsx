@@ -36,12 +36,7 @@ import {
   HmpbBallotPaperSize,
   LanguageCode,
 } from '@votingworks/types';
-import {
-  fireEvent,
-  screen,
-  waitFor,
-  within,
-} from '../../test/react_testing_library.tsx';
+import { screen, waitFor, within } from '../../test/react_testing_library.tsx';
 import {
   eitherNeitherElectionDefinition,
   renderInAppContext,
@@ -263,9 +258,7 @@ test('in kiosk-browser, the seal image is picked from the USB drive', async () =
   apiMock.electionDefinitionApiClient.readImageFile
     .expectCallWith({ filePath: '/test-mount-point/new-seal.svg' })
     .resolves(ok(Buffer.from('<svg>new seal</svg>')));
-  expect(fireEvent.click(screen.getByLabelText('Upload Seal Image'))).toEqual(
-    false
-  );
+  await userEvent.click(screen.getButton('Upload Seal Image'));
   await waitFor(() =>
     expect(screen.getByAltText('Upload preview')).toHaveAttribute(
       'src',
@@ -281,9 +274,11 @@ test('in kiosk-browser, the seal image is picked from the USB drive', async () =
   });
 });
 
-test('image uploads are disabled until a USB drive is inserted', async () => {
+test('image uploads ask for a USB drive when none is inserted', async () => {
   expectCurrentInProgressElection(generalElectionInfo);
   expectElectionInfoQueries(generalElectionInfo);
+  const kiosk = mockKiosk(vi.fn);
+  window.kiosk = kiosk;
   renderScreen(
     routerPaths.electionDefinitionInfo(electionId),
     true,
@@ -291,11 +286,13 @@ test('image uploads are disabled until a USB drive is inserted', async () => {
   );
   await userEvent.click(await screen.findButton('Edit'));
 
-  expect(screen.getByLabelText('Upload Seal Image')).toHaveAttribute(
-    'aria-disabled',
-    'true'
-  );
-  screen.getByText('Insert a USB drive in order to upload an image.');
+  await userEvent.click(screen.getButton('Upload Seal Image'));
+  const modal = await screen.findByRole('alertdialog');
+  within(modal).getByRole('heading', { name: 'No USB Drive Detected' });
+  within(modal).getByText('Insert a USB drive to upload an image.');
+  await userEvent.click(within(modal).getButton('Cancel'));
+  expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument();
+  expect(kiosk.showOpenDialog).not.toHaveBeenCalled();
 });
 
 test('the Districts tab edits the election districts', async () => {

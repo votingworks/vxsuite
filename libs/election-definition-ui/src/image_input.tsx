@@ -12,12 +12,11 @@ import {
   type ImageFileReadError,
   MAX_IMAGE_FILE_BYTES,
 } from '@votingworks/utils';
-import { throwIllegalValue, unique } from '@votingworks/basics';
+import { type Result, throwIllegalValue, unique } from '@votingworks/basics';
 import {
   Fragment,
   useContext,
   useEffect,
-  useId,
   useRef,
   useState,
   type ChangeEvent,
@@ -26,11 +25,7 @@ import {
   type NormalizeParams,
   normalizeImageToSvg,
 } from './image_normalization.ts';
-import {
-  ElectionDefinitionContext,
-  type PickImageFile,
-} from './election_definition_context.tsx';
-import { ImageFileInputUnavailableNotice } from './image_file_input_unavailable_notice.tsx';
+import { ElectionDefinitionContext } from './election_definition_context.tsx';
 
 const IMAGE_FILE_TOO_LARGE_MESSAGE = `Image file size must be less than ${
   MAX_IMAGE_FILE_BYTES / 1_000 / 1_000
@@ -120,10 +115,20 @@ function sanitizeSvg(svg: string): string {
   });
 }
 
+const HiddenRequiredInput = styled.input`
+  position: absolute;
+  opacity: 0;
+  width: 0;
+  height: 0;
+  padding: 0;
+  border: 0;
+`;
+
 interface ImageInputButtonProps extends Pick<
   FileInputButtonProps,
-  'disabled' | 'buttonProps' | 'children' | 'aria-describedby'
+  'disabled' | 'buttonProps' | 'children'
 > {
+  'aria-label'?: string;
   onChange: (svgImage: string) => void;
   onError: (error: Error) => void;
   required?: boolean;
@@ -134,13 +139,14 @@ export function ImageInputButton({
   onChange,
   onError,
   normalizeParams,
+  required,
   ...props
 }: ImageInputButtonProps): JSX.Element {
   const inputRef = useRef<HTMLInputElement>(null);
   const electionDefinitionContext = useContext(ElectionDefinitionContext);
   const reportUnexpectedError =
     electionDefinitionContext?.reportUnexpectedError;
-  const pickImageFile = electionDefinitionContext?.pickImageFile;
+  const ImageFileButton = electionDefinitionContext?.ImageFileButton;
 
   function handleError(msg: string) {
     onError(new Error(msg));
@@ -206,11 +212,19 @@ export function ImageInputButton({
     await handleFile(file);
   }
 
-  async function pickFile(pick: PickImageFile) {
-    const result = await pick();
-    if (!result) {
-      return;
-    }
+  if (!ImageFileButton) {
+    return (
+      <FileInputButton
+        {...props}
+        required={required}
+        accept={ALLOWED_IMAGE_TYPES.join(',')}
+        onChange={handleChange}
+        innerRef={inputRef}
+      />
+    );
+  }
+
+  async function handlePick(result: Result<File, ImageFileReadError>) {
     if (result.isErr()) {
       return handleError(pickImageFileErrorMessage(result.err()));
     }
@@ -218,30 +232,19 @@ export function ImageInputButton({
   }
 
   return (
-    <FileInputButton
-      {...props}
-      ariaDisabled={Boolean(
-        electionDefinitionContext?.imageFileInputUnavailableMessage
-      )}
-      accept={ALLOWED_IMAGE_TYPES.join(',')}
-      onChange={handleChange}
-      onClick={
-        pickImageFile &&
-        ((event) => {
-          event.preventDefault();
-          void pickFile(pickImageFile);
-        })
-      }
-      innerRef={inputRef}
-    />
+    <Fragment>
+      <ImageFileButton {...props} onPick={handlePick} />
+      <HiddenRequiredInput
+        ref={inputRef}
+        aria-hidden
+        tabIndex={-1}
+        required={required}
+        value=""
+        onChange={() => {}}
+      />
+    </Fragment>
   );
 }
-
-const StyledImageFileInputUnavailableNotice = styled(
-  ImageFileInputUnavailableNotice
-)`
-  margin-bottom: 0.5rem;
-`;
 
 export interface ImageInputProps {
   value?: string;
@@ -265,11 +268,6 @@ export function ImageInput({
   normalizeParams,
 }: ImageInputProps): JSX.Element {
   const [error, setError] = useState<Error>();
-  const electionDefinitionContext = useContext(ElectionDefinitionContext);
-  const unavailableMessage = disabled
-    ? undefined
-    : electionDefinitionContext?.imageFileInputUnavailableMessage;
-  const unavailableMessageId = useId();
 
   // Clear error if the parent component has stopped interacting with this one
   useEffect(() => {
@@ -326,26 +324,15 @@ export function ImageInput({
           {removeButtonLabel}
         </Button>
       ) : (
-        <Fragment>
-          {unavailableMessage && (
-            <StyledImageFileInputUnavailableNotice
-              id={unavailableMessageId}
-              message={unavailableMessage}
-            />
-          )}
-          <ImageInputButton
-            disabled={disabled}
-            aria-describedby={
-              unavailableMessage ? unavailableMessageId : undefined
-            }
-            onChange={onSuccessfulImageUpload}
-            onError={onError}
-            required={value ? false : required}
-            normalizeParams={normalizeParams}
-          >
-            {buttonLabel}
-          </ImageInputButton>
-        </Fragment>
+        <ImageInputButton
+          disabled={disabled}
+          onChange={onSuccessfulImageUpload}
+          onError={onError}
+          required={value ? false : required}
+          normalizeParams={normalizeParams}
+        >
+          {buttonLabel}
+        </ImageInputButton>
       )}
     </div>
   );

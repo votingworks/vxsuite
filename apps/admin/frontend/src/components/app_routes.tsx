@@ -54,8 +54,8 @@ import { FinalizeScreen } from '../election_definition/finalize_screen.tsx';
 import { TranslationsScreen } from '../election_definition/translations_screen.tsx';
 import { ProofBallotsScreen } from '../election_definition/proof_ballots_screen.tsx';
 import { reportUnexpectedError } from '../logger.ts';
-import { useUsbDriveImageFilePicker } from '../hooks/use_usb_drive_image_file_picker.ts';
 import { CvrDataRefresher } from './cvr_data_refresher.tsx';
+import { UsbDriveImageFileButton } from './usb_drive_image_file_button.tsx';
 
 export function AppRoutes(): JSX.Element | null {
   const {
@@ -64,14 +64,12 @@ export function AppRoutes(): JSX.Element | null {
     machineConfig,
     auth,
     isElectionDefinitionEnabled,
-    usbDriveStatus,
   } = useContext(AppContext);
   const election = electionDefinition?.election;
   const apiClient = useApiClient();
   const checkPinMutation = checkPin.useMutation();
   const logOutMutation = logOut.useMutation();
   const unconfigureMutation = unconfigure.useMutation();
-  const pickImageFile = useUsbDriveImageFilePicker();
 
   const hasCardReaderAttached = !(
     auth.status === 'logged_out' && auth.reason === 'no_card_reader'
@@ -160,12 +158,9 @@ export function AppRoutes(): JSX.Element | null {
               <ElectionDefinitionContextProvider
                 api={electionDefinitionApi}
                 reportUnexpectedError={reportUnexpectedError}
-                imageFileInputUnavailableMessage={
-                  usbDriveStatus.status === 'mounted'
-                    ? undefined
-                    : 'Insert a USB drive in order to upload an image.'
+                ImageFileButton={
+                  window.kiosk ? UsbDriveImageFileButton : undefined
                 }
-                pickImageFile={pickImageFile}
               >
                 <Switch>
                   <Route path={routerPaths.electionDefinition}>

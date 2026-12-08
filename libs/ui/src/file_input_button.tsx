@@ -1,4 +1,4 @@
-import type { ChangeEvent, FormEvent, MouseEvent, RefObject } from 'react';
+import type { ChangeEvent, FormEvent, RefObject } from 'react';
 import { styled } from './styled.ts';
 import { LabelButton, type ButtonProps } from './button.tsx';
 
@@ -29,14 +29,11 @@ export interface FileInputButtonProps {
   accept?: string;
   buttonProps?: Omit<ButtonProps, 'onPress'>;
   disabled?: boolean;
-  ariaDisabled?: boolean;
-  'aria-describedby'?: string;
   required?: boolean;
   name?: string;
   multiple?: boolean;
   children: React.ReactNode;
   onChange: (event: ChangeEvent<HTMLInputElement>) => void;
-  onClick?: (event: MouseEvent<HTMLInputElement>) => void;
   innerRef?: RefObject<HTMLInputElement>;
 }
 
@@ -45,9 +42,7 @@ export function FileInputButton({
   buttonProps,
   children,
   disabled,
-  ariaDisabled,
   onChange,
-  onClick,
   innerRef,
   ...rest
 }: FileInputButtonProps): JSX.Element {
@@ -56,20 +51,12 @@ export function FileInputButton({
     input?.blur();
   }
   return (
-    <LabelButtonContainer {...buttonProps} disabled={disabled || ariaDisabled}>
+    <LabelButtonContainer {...buttonProps} disabled={disabled}>
       <HiddenFileInput
         {...rest}
         accept={accept}
         disabled={disabled}
-        aria-disabled={ariaDisabled || undefined}
         onBlur={onBlur}
-        onClick={(event) => {
-          if (ariaDisabled) {
-            event.preventDefault();
-            return;
-          }
-          onClick?.(event);
-        }}
         onChange={(event) => {
           onChange(event);
           // Reset the input value to allow re-selecting the same file
