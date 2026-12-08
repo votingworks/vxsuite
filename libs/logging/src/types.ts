@@ -45,4 +45,5 @@ export const DEVICE_TYPES_FOR_APP: Dictionary<EventLogging.DeviceType> = {
     EventLogging.DeviceType.BallotActivation,
   [LogSource.VxMarkScanFrontend]: EventLogging.DeviceType.Bmd,
   [LogSource.VxPollBookFrontend]: EventLogging.DeviceType.ElectronicPollBook,
+  [LogSource.VxPrintFrontend]: EventLogging.DeviceType.BlankBallotPrinting,
 };

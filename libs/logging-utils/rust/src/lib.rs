@@ -234,6 +234,7 @@ fn device_type_for_source(source: Source) -> Option<cdf::EventLoggingDeviceType>
             Some(cdf::EventLoggingDeviceType::Bmd)
         }
         Source::VxBallotActivationFrontend => Some(cdf::EventLoggingDeviceType::BallotActivation),
+        Source::VxPrintFrontend => Some(cdf::EventLoggingDeviceType::BlankBallotPrinting),
         _ => None,
     }
 }
