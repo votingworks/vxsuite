@@ -18,6 +18,7 @@ export default function buildTyped(plugin: VxPlugin): Linter.Config[] {
         '**/prodserver/**',
         '**/public/**',
         '**/.storybook/**',
+        '**/stubs/**',
         'codemods/**',
         'script/**',
         'libs/coverage-check/fixtures/**',

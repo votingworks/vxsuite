@@ -111,6 +111,7 @@ export default defineConfig({
     '.lintstagedrc*',
     '.stylelintrc*',
     'prodserver/',
+    'stubs/',
     'libs/ui/.storybook/',
     'libs/{ballot-interpreter,fs,logging-utils}/index.js',
     'libs/coverage-check/fixtures/',
