@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
+import { Buffer } from 'node:buffer';
 import { userEvent } from '@testing-library/user-event';
 import { createMemoryHistory } from 'history';
 import { DateWithoutTime, deferred, err, ok } from '@votingworks/basics';
@@ -112,6 +113,7 @@ beforeEach(() => {
 
 afterEach(() => {
   apiMock.assertComplete();
+  window.kiosk = undefined;
 });
 
 function renderScreen(
@@ -195,7 +197,11 @@ test('Create New Election… creates an election and opens Election Info', async
   apiMock.electionDefinitionApiClient.getCurrentInProgressElection
     .expectCallWith()
     .resolves(null);
-  const history = renderScreen();
+  const history = renderScreen(
+    routerPaths.election,
+    true,
+    mockUsbDriveStatus('mounted')
+  );
 
   apiMock.electionDefinitionApiClient.createInProgressElection
     .expectCallWith()
@@ -243,6 +249,62 @@ test('Create New Election… creates an election and opens Election Info', async
   expectCurrentInProgressElection(updatedElectionInfo);
   await userEvent.click(screen.getButton('Save'));
   await screen.findButton('Edit');
+});
+
+test('in kiosk-browser, the seal image is picked from the USB drive', async () => {
+  const kiosk = mockKiosk(vi.fn);
+  window.kiosk = kiosk;
+  expectCurrentInProgressElection(generalElectionInfo);
+  expectElectionInfoQueries(generalElectionInfo);
+  renderScreen(
+    routerPaths.electionDefinitionInfo(electionId),
+    true,
+    mockUsbDriveStatus('mounted')
+  );
+  await userEvent.click(await screen.findButton('Edit'));
+
+  kiosk.showOpenDialog.mockResolvedValueOnce({
+    canceled: false,
+    filePaths: ['/test-mount-point/new-seal.svg'],
+  });
+  apiMock.electionDefinitionApiClient.readImageFile
+    .expectCallWith({ filePath: '/test-mount-point/new-seal.svg' })
+    .resolves(ok(Buffer.from('<svg>new seal</svg>')));
+  await userEvent.click(screen.getButton('Upload Seal Image'));
+  await waitFor(() =>
+    expect(screen.getByAltText('Upload preview')).toHaveAttribute(
+      'src',
+      `data:image/svg+xml;base64,${Buffer.from('<svg>new seal</svg>').toString(
+        'base64'
+      )}`
+    )
+  );
+  expect(kiosk.showOpenDialog).toHaveBeenLastCalledWith({
+    properties: ['openFile'],
+    defaultPath: '/test-mount-point',
+    filters: [{ name: '', extensions: ['svg', 'png', 'jpg', 'jpeg'] }],
+  });
+});
+
+test('image uploads ask for a USB drive when none is inserted', async () => {
+  expectCurrentInProgressElection(generalElectionInfo);
+  expectElectionInfoQueries(generalElectionInfo);
+  const kiosk = mockKiosk(vi.fn);
+  window.kiosk = kiosk;
+  renderScreen(
+    routerPaths.electionDefinitionInfo(electionId),
+    true,
+    mockUsbDriveStatus('no_drive')
+  );
+  await userEvent.click(await screen.findButton('Edit'));
+
+  await userEvent.click(screen.getButton('Upload Seal Image'));
+  const modal = await screen.findByRole('alertdialog');
+  within(modal).getByRole('heading', { name: 'No USB Drive Detected' });
+  within(modal).getByText('Insert a USB drive to upload an image.');
+  await userEvent.click(within(modal).getButton('Cancel'));
+  expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument();
+  expect(kiosk.showOpenDialog).not.toHaveBeenCalled();
 });
 
 test('the Districts tab edits the election districts', async () => {
@@ -1436,7 +1498,11 @@ test('Create Election From Existing… creates an election from a file and opens
   apiMock.electionDefinitionApiClient.getCurrentInProgressElection
     .expectCallWith()
     .resolves(null);
-  const history = renderScreen();
+  const history = renderScreen(
+    routerPaths.election,
+    true,
+    mockUsbDriveStatus('mounted')
+  );
 
   kiosk.showOpenDialog.mockResolvedValueOnce({ canceled: true, filePaths: [] });
   await userEvent.click(
@@ -1444,10 +1510,12 @@ test('Create Election From Existing… creates an election from a file and opens
   );
   expect(kiosk.showOpenDialog).toHaveBeenLastCalledWith({
     properties: ['openFile'],
+    defaultPath: '/test-mount-point',
     filters: [{ name: '', extensions: ['zip', 'json'] }],
   });
 
   const errors: Array<[ElectionImportError, string]> = [
+    [{ type: 'file-not-on-usb-drive' }, 'The file must be on the USB drive.'],
     [
       { type: 'invalid-package', error: { type: 'invalid-zip' } },
       'Invalid election package zip file.',

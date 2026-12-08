@@ -55,6 +55,7 @@ import { TranslationsScreen } from '../election_definition/translations_screen.t
 import { ProofBallotsScreen } from '../election_definition/proof_ballots_screen.tsx';
 import { reportUnexpectedError } from '../logger.ts';
 import { CvrDataRefresher } from './cvr_data_refresher.tsx';
+import { UsbDriveImageFileButton } from './usb_drive_image_file_button.tsx';
 
 export function AppRoutes(): JSX.Element | null {
   const {
@@ -157,6 +158,9 @@ export function AppRoutes(): JSX.Element | null {
               <ElectionDefinitionContextProvider
                 api={electionDefinitionApi}
                 reportUnexpectedError={reportUnexpectedError}
+                ImageFileButton={
+                  window.kiosk ? UsbDriveImageFileButton : undefined
+                }
               >
                 <Switch>
                   <Route path={routerPaths.electionDefinition}>

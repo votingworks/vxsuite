@@ -3,6 +3,9 @@ import { SYSTEM_LIMITS } from '@votingworks/types';
 import { electionPackageErrorMessage } from './election_package_error.ts';
 
 test('electionPackageErrorMessage', () => {
+  expect(
+    electionPackageErrorMessage({ type: 'file-not-on-usb-drive' })
+  ).toEqual('The file must be on the USB drive.');
   expect(electionPackageErrorMessage({ type: 'invalid-zip' })).toEqual(
     'Invalid election package zip file.'
   );

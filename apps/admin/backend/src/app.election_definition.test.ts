@@ -1,3 +1,4 @@
+import { Buffer } from 'node:buffer';
 import {
   existsSync,
   mkdirSync,
@@ -2958,6 +2959,7 @@ describe('createInProgressElectionFromFile', () => {
       apiClient,
       electionDefinitionApiClient: api,
       auth,
+      logger,
     } = buildTestEnvironment();
     mockSystemAdministratorAuth(auth);
     const filePath = saveTmpFile(
@@ -2966,12 +2968,15 @@ describe('createInProgressElectionFromFile', () => {
     );
 
     vi.stubEnv('NODE_ENV', 'production');
-    await suppressingConsoleOutput(() =>
-      expect(
-        api.createInProgressElectionFromFile({ filePath })
-      ).rejects.toThrow(
-        'Can only create an election from a file on removable media in production'
-      )
+    expect(await api.createInProgressElectionFromFile({ filePath })).toEqual(
+      err({ type: 'file-not-on-usb-drive' })
+    );
+    expect(logger.logAsCurrentRole).toHaveBeenLastCalledWith(
+      LogEventId.ElectionDefinitionCreated,
+      {
+        message: `Error creating an election definition from ${filePath}: file is not on the USB drive`,
+        disposition: 'failure',
+      }
     );
     vi.stubEnv('NODE_ENV', 'test');
 
@@ -3227,5 +3232,71 @@ describe('ElectionDefinitionStore.getElection() sets primaryType', () => {
     });
 
     expect(election.primaryType).toEqual<PrimaryElectionType>('closed');
+  });
+});
+
+describe('readImageFile', () => {
+  test('reads an image file of up to 5 MB, logging files it cannot read', async () => {
+    const {
+      electionDefinitionApiClient: api,
+      auth,
+      logger,
+    } = buildTestEnvironment();
+    mockSystemAdministratorAuth(auth);
+
+    const contents = Buffer.from('<svg></svg>');
+    expect(
+      await api.readImageFile({ filePath: saveTmpFile(contents, '.svg') })
+    ).toEqual(ok(contents));
+
+    const tooLargePath = saveTmpFile(
+      Buffer.alloc(5 * 1_000 * 1_000 + 1),
+      '.png'
+    );
+    expect(await api.readImageFile({ filePath: tooLargePath })).toEqual(
+      err({ type: 'file-too-large' })
+    );
+    expect(logger.logAsCurrentRole).toHaveBeenLastCalledWith(
+      LogEventId.FileReadError,
+      {
+        message: `Error reading image file ${tooLargePath}: FileExceedsMaxSize`,
+        disposition: 'failure',
+      }
+    );
+
+    const directoryPath = dirname(tooLargePath);
+    expect(await api.readImageFile({ filePath: directoryPath })).toEqual(
+      err({ type: 'file-unreadable' })
+    );
+    expect(logger.logAsCurrentRole).toHaveBeenLastCalledWith(
+      LogEventId.FileReadError,
+      {
+        message: `Error reading image file ${directoryPath}: NotRegularFile`,
+        disposition: 'failure',
+      }
+    );
+  });
+
+  test('requires removable media in production', async () => {
+    const {
+      electionDefinitionApiClient: api,
+      auth,
+      logger,
+    } = buildTestEnvironment();
+    mockSystemAdministratorAuth(auth);
+    const filePath = saveTmpFile('<svg></svg>', '.svg');
+
+    vi.stubEnv('NODE_ENV', 'production');
+    expect(await api.readImageFile({ filePath })).toEqual(
+      err({ type: 'file-not-on-usb-drive' })
+    );
+    expect(logger.logAsCurrentRole).toHaveBeenLastCalledWith(
+      LogEventId.FileReadError,
+      {
+        message: `Error reading image file ${filePath}: not on the USB drive`,
+        disposition: 'failure',
+      }
+    );
+    vi.stubEnv('NODE_ENV', 'test');
   });
 });
