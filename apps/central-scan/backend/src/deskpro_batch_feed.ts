@@ -60,8 +60,13 @@ function scanErrorCode(
   controlType: number,
   scannerCode: string
 ): BatchScannerErrorCode {
-  if (scannerCode === ScannerErrorCode.StapleDetected) {
-    return 'staple_detected';
+  switch (scannerCode) {
+    case ScannerErrorCode.StapleDetected:
+      return 'staple_detected';
+    case ScannerErrorCode.QuickStopPressed:
+      return 'stopped_on_scanner';
+    default:
+      break;
   }
   switch (controlType) {
     case ControlType.ScanErrorInterlock:
