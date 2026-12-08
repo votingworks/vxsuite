@@ -208,12 +208,12 @@ fn check_noop_dialog_disabled(library_path: &Path) -> Result<(), Error> {
     }
 }
 
-/// The path of the shared object that contains the address `addr`, as the dynamic loader opened it.
+/// The path of the shared object that contains `addr`, as the dynamic loader opened it.
 #[must_use]
-fn loaded_library_path(addr: usize) -> Option<PathBuf> {
+fn loaded_library_path(addr: *const c_void) -> Option<PathBuf> {
     let mut info = std::mem::MaybeUninit::<libc::Dl_info>::zeroed();
     // SAFETY: `info` is a valid out-parameter; `dladdr` only reads `addr`'s value.
-    if unsafe { libc::dladdr(addr as *const c_void, info.as_mut_ptr()) } == 0 {
+    if unsafe { libc::dladdr(addr, info.as_mut_ptr()) } == 0 {
         return None;
     }
     // SAFETY: `dladdr` succeeded, so it filled in `info`.
@@ -718,7 +718,7 @@ impl Driver {
         // SAFETY: the signatures in `Symbols` mirror the driver's own headers.
         let symbols = unsafe { Symbols::load(library_path) }?;
         check_noop_dialog_disabled(
-            &loaded_library_path(symbols.ScannerConnect as usize)
+            &loaded_library_path(symbols.ScannerConnect as *const c_void)
                 .unwrap_or_else(|| library_path.to_owned()),
         )?;
 
