@@ -4,7 +4,6 @@
 #![allow(non_camel_case_types, non_snake_case, dead_code)]
 
 use std::ffi::{c_char, c_void};
-use std::os::unix::ffi::OsStrExt;
 use std::path::{Path, PathBuf};
 
 pub const CTYPE_ERROR: u32 = 1; // CType - Errors
@@ -522,22 +521,4 @@ pub mod vendor_heap {
             let _ = unsafe { (heap().free)(ptr) };
         }
     }
-}
-
-/// The path of the shared object that contains the address `addr`, as the dynamic loader opened it.
-#[must_use]
-pub fn loaded_library_path(addr: usize) -> Option<PathBuf> {
-    let mut info = std::mem::MaybeUninit::<libc::Dl_info>::zeroed();
-    // SAFETY: `info` is a valid out-parameter; `dladdr` only reads `addr`'s value.
-    if unsafe { libc::dladdr(addr as *const c_void, info.as_mut_ptr()) } == 0 {
-        return None;
-    }
-    // SAFETY: `dladdr` succeeded, so it filled in `info`.
-    let info = unsafe { info.assume_init() };
-    if info.dli_fname.is_null() {
-        return None;
-    }
-    // SAFETY: `dladdr` returns a NUL-terminated path owned by the loader.
-    let name = unsafe { std::ffi::CStr::from_ptr(info.dli_fname) };
-    Some(PathBuf::from(std::ffi::OsStr::from_bytes(name.to_bytes())))
 }

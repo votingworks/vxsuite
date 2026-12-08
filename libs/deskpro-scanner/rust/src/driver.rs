@@ -7,7 +7,7 @@
 #![allow(clippy::missing_errors_doc)]
 
 use std::borrow::Cow;
-use std::ffi::{CStr, CString, NulError, c_char};
+use std::ffi::{CStr, CString, NulError, OsStr, c_char, c_void};
 use std::fmt;
 use std::marker::PhantomData;
 use std::os::unix::ffi::OsStrExt;
@@ -206,6 +206,24 @@ fn check_noop_dialog_disabled(library_path: &Path) -> Result<(), Error> {
         Ok(text) if noop_dialog_disabled(&text) => Ok(()),
         _ => Err(Error::NoopDialogEnabled { config }),
     }
+}
+
+/// The path of the shared object that contains the address `addr`, as the dynamic loader opened it.
+#[must_use]
+fn loaded_library_path(addr: usize) -> Option<PathBuf> {
+    let mut info = std::mem::MaybeUninit::<libc::Dl_info>::zeroed();
+    // SAFETY: `info` is a valid out-parameter; `dladdr` only reads `addr`'s value.
+    if unsafe { libc::dladdr(addr as *const c_void, info.as_mut_ptr()) } == 0 {
+        return None;
+    }
+    // SAFETY: `dladdr` succeeded, so it filled in `info`.
+    let info = unsafe { info.assume_init() };
+    if info.dli_fname.is_null() {
+        return None;
+    }
+    // SAFETY: `dladdr` returns a NUL-terminated path owned by the loader.
+    let name = unsafe { CStr::from_ptr(info.dli_fname) };
+    Some(PathBuf::from(OsStr::from_bytes(name.to_bytes())))
 }
 
 fn check(function: &'static str, code: u32) -> Result<(), Error> {
@@ -700,7 +718,7 @@ impl Driver {
         // SAFETY: the signatures in `Symbols` mirror the driver's own headers.
         let symbols = unsafe { Symbols::load(library_path) }?;
         check_noop_dialog_disabled(
-            &ffi::loaded_library_path(symbols.ScannerConnect as usize)
+            &loaded_library_path(symbols.ScannerConnect as usize)
                 .unwrap_or_else(|| library_path.to_owned()),
         )?;
 
