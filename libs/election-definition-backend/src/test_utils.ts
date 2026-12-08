@@ -1539,6 +1539,108 @@ export function describeElectionDefinitionMethods(
       });
     });
 
+    async function setUpPrimaryWithBreakdowns() {
+      const { methods, electionId } = await setUpElectionWithParties([
+        democraticParty,
+        republicanParty,
+      ]);
+      expect(
+        await methods.updateElectionInfo(electionInfoUpdate(electionId))
+      ).toEqual(ok());
+      expect(
+        await methods.createPrecinct({
+          electionId,
+          newPrecinct: precinct,
+          registeredVoterCounts: {
+            total: 350,
+            byParty: { [democraticParty.id]: 100, [republicanParty.id]: 200 },
+            nonpartisan: 50,
+          },
+        })
+      ).toEqual(ok());
+      expect(
+        await methods.createPrecinct({
+          electionId,
+          newPrecinct: precinctWithSplits,
+          registeredVoterCounts: {
+            splits: {
+              'split-2a': {
+                total: 35,
+                byParty: { [republicanParty.id]: 30 },
+                nonpartisan: 5,
+              },
+              'split-2b': { total: 7, byParty: {}, nonpartisan: 7 },
+              'split-2c': { total: 300 },
+            },
+          },
+        })
+      ).toEqual(ok());
+      return { methods, electionId };
+    }
+
+    test('changing a primary to a general election clears party breakdowns but keeps totals', async () => {
+      const { methods, electionId } = await setUpPrimaryWithBreakdowns();
+
+      expect(
+        await methods.updateElectionInfo({
+          ...electionInfoUpdate(electionId),
+          type: 'general',
+        })
+      ).toEqual(ok());
+      expect(await methods.getRegisteredVoterCounts({ electionId })).toEqual({
+        [precinct.id]: { total: 350 },
+        [precinctWithSplits.id]: {
+          splits: {
+            'split-2a': { total: 35 },
+            'split-2b': { total: 7 },
+            'split-2c': { total: 300 },
+          },
+        },
+      });
+    });
+
+    test('updating a general election keeps party breakdowns saved in it', async () => {
+      const { methods, electionId } = await setUpElectionWithParties([
+        democraticParty,
+      ]);
+      const counts: RegisteredVoterCount = {
+        total: 100,
+        byParty: { [democraticParty.id]: 100 },
+      };
+      expect(
+        await methods.createPrecinct({
+          electionId,
+          newPrecinct: precinct,
+          registeredVoterCounts: counts,
+        })
+      ).toEqual(ok());
+
+      expect(
+        await methods.updateElectionInfo({
+          ...electionInfoUpdate(electionId),
+          type: 'general',
+        })
+      ).toEqual(ok());
+      expect(await methods.getRegisteredVoterCounts({ electionId })).toEqual({
+        [precinct.id]: counts,
+      });
+    });
+
+    test('updating a primary keeps its party breakdowns', async () => {
+      const { methods, electionId } = await setUpPrimaryWithBreakdowns();
+      const counts = await methods.getRegisteredVoterCounts({ electionId });
+
+      expect(
+        await methods.updateElectionInfo({
+          ...electionInfoUpdate(electionId),
+          title: 'Renamed Primary Election',
+        })
+      ).toEqual(ok());
+      expect(await methods.getRegisteredVoterCounts({ electionId })).toEqual(
+        counts
+      );
+    });
+
     test('saving a total replaces a breakdown', async () => {
       const { methods, electionId } = await setUpElectionWithParties([
         democraticParty,

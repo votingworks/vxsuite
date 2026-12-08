@@ -1773,6 +1773,127 @@ test('registered voter counts may not include a party from another election', as
   expect(await apiClient.listPrecincts({ electionId })).toEqual([]);
 });
 
+test('changing an election to a general clears only its own registered voter count party breakdowns', async () => {
+  const { apiClient, auth0 } = await setupApp({
+    organizations,
+    jurisdictions,
+    users,
+  });
+  auth0.setLoggedInUser(nonVxUser);
+
+  function electionInfo(electionId: ElectionId, type: ElectionType) {
+    return {
+      electionId,
+      type,
+      isMiCombinedBallotPrimary: false,
+      title: `Election ${electionId}`,
+      date: new DateWithoutTime('2027-03-02'),
+      jurisdictionName: 'Demo County',
+      state: 'Demo State',
+      seal: '<svg>seal</svg>',
+      languageCodes: [LanguageCode.ENGLISH],
+    };
+  }
+
+  async function createPrimaryWithBreakdowns(id: string) {
+    const electionId = (
+      await apiClient.createElection({
+        jurisdictionId: nonVxJurisdiction.id,
+        id: unsafeParse(ElectionIdSchema, id),
+      })
+    ).unsafeUnwrap();
+    (
+      await apiClient.updateElectionInfo(electionInfo(electionId, 'primary'))
+    ).unsafeUnwrap();
+    const party: Party = {
+      id: `${id}-party`,
+      name: 'Democrat',
+      fullName: 'Democratic Party',
+      abbrev: 'D',
+    };
+    (
+      await apiClient.updateParties({ electionId, newParties: [party] })
+    ).unsafeUnwrap();
+    (
+      await apiClient.updateDistricts({
+        electionId,
+        newDistricts: [
+          { id: `${id}-district-1`, name: 'District 1' },
+          { id: `${id}-district-2`, name: 'District 2' },
+        ],
+      })
+    ).unsafeUnwrap();
+    (
+      await apiClient.createPrecinct({
+        electionId,
+        newPrecinct: {
+          id: `${id}-precinct`,
+          name: 'Precinct',
+          districtIds: [],
+        },
+        registeredVoterCounts: {
+          total: 30,
+          byParty: { [party.id]: 20 },
+          nonpartisan: 10,
+        },
+      })
+    ).unsafeUnwrap();
+    (
+      await apiClient.createPrecinct({
+        electionId,
+        newPrecinct: {
+          id: `${id}-precinct-with-splits`,
+          name: 'Precinct With Splits',
+          splits: [
+            {
+              id: `${id}-split-1`,
+              name: 'Split 1',
+              districtIds: [`${id}-district-1`],
+            },
+            {
+              id: `${id}-split-2`,
+              name: 'Split 2',
+              districtIds: [`${id}-district-2`],
+            },
+          ],
+        },
+        registeredVoterCounts: {
+          splits: {
+            [`${id}-split-1`]: { total: 5, byParty: { [party.id]: 5 } },
+            [`${id}-split-2`]: { total: 7, byParty: {}, nonpartisan: 7 },
+          },
+        },
+      })
+    ).unsafeUnwrap();
+    return electionId;
+  }
+
+  const electionId = await createPrimaryWithBreakdowns('election-rvc-general');
+  const otherElectionId = await createPrimaryWithBreakdowns(
+    'election-rvc-other-primary'
+  );
+  const otherElectionCounts = await apiClient.getRegisteredVoterCounts({
+    electionId: otherElectionId,
+  });
+
+  (
+    await apiClient.updateElectionInfo(electionInfo(electionId, 'general'))
+  ).unsafeUnwrap();
+
+  expect(await apiClient.getRegisteredVoterCounts({ electionId })).toEqual({
+    'election-rvc-general-precinct': { total: 30 },
+    'election-rvc-general-precinct-with-splits': {
+      splits: {
+        'election-rvc-general-split-1': { total: 5 },
+        'election-rvc-general-split-2': { total: 7 },
+      },
+    },
+  });
+  expect(
+    await apiClient.getRegisteredVoterCounts({ electionId: otherElectionId })
+  ).toEqual(otherElectionCounts);
+});
+
 test('updateParties', async () => {
   const { apiClient: api, auth0 } = await setupApp({
     organizations,

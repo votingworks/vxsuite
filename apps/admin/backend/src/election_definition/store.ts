@@ -717,34 +717,60 @@ export class ElectionDefinitionStore {
   }
 
   updateInProgressElectionInfo(electionInfo: ElectionInfoUpdate): void {
+    this.client.transaction(() => {
+      const { type: previousType } = assertDefined(
+        this.client.one(
+          'select type from design_elections where id = ?',
+          electionInfo.electionId
+        ) as { type: ElectionType } | undefined
+      );
+      this.client.run(
+        `
+        update design_elections
+        set
+          type = ?,
+          is_mi_combined_ballot_primary = ?,
+          title = ?,
+          date = ?,
+          state = ?,
+          jurisdiction_name = ?,
+          seal = ?,
+          signature_image = ?,
+          signature_caption = ?,
+          language_codes = ?,
+          updated_at = current_timestamp
+        where id = ?
+      `,
+        electionInfo.type,
+        electionInfo.isMiCombinedBallotPrimary ? 1 : 0,
+        electionInfo.title,
+        electionInfo.date.toISOString(),
+        electionInfo.state,
+        electionInfo.jurisdictionName,
+        electionInfo.seal,
+        electionInfo.signatureImage ?? null,
+        electionInfo.signatureCaption ?? null,
+        JSON.stringify(electionInfo.languageCodes),
+        electionInfo.electionId
+      );
+      if (previousType === 'primary' && electionInfo.type === 'general') {
+        this.clearRegisteredVoterCountBreakdowns();
+      }
+    });
+  }
+
+  private clearRegisteredVoterCountBreakdowns(): void {
     this.client.run(
-      `
-      update design_elections
-      set
-        type = ?,
-        is_mi_combined_ballot_primary = ?,
-        title = ?,
-        date = ?,
-        state = ?,
-        jurisdiction_name = ?,
-        seal = ?,
-        signature_image = ?,
-        signature_caption = ?,
-        language_codes = ?,
-        updated_at = current_timestamp
-      where id = ?
-    `,
-      electionInfo.type,
-      electionInfo.isMiCombinedBallotPrimary ? 1 : 0,
-      electionInfo.title,
-      electionInfo.date.toISOString(),
-      electionInfo.state,
-      electionInfo.jurisdictionName,
-      electionInfo.seal,
-      electionInfo.signatureImage ?? null,
-      electionInfo.signatureCaption ?? null,
-      JSON.stringify(electionInfo.languageCodes),
-      electionInfo.electionId
+      'delete from design_precinct_party_registered_voter_counts'
+    );
+    this.client.run(
+      'delete from design_precinct_split_party_registered_voter_counts'
+    );
+    this.client.run(
+      'update design_precinct_registered_voter_counts set has_party_breakdown = 0'
+    );
+    this.client.run(
+      'update design_precinct_split_registered_voter_counts set has_party_breakdown = 0'
     );
   }
 
