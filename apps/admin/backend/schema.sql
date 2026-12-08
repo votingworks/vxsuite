@@ -541,6 +541,7 @@ create table design_districts_precinct_splits (
 create table design_precinct_registered_voter_counts (
   precinct_id text primary key,
   count integer not null,
+  has_party_breakdown integer not null default 0,
   foreign key (precinct_id) references design_precincts(id)
     on delete cascade
 ) strict;
@@ -548,9 +549,42 @@ create table design_precinct_registered_voter_counts (
 create table design_precinct_split_registered_voter_counts (
   split_id text primary key,
   count integer not null,
+  has_party_breakdown integer not null default 0,
   foreign key (split_id) references design_precinct_splits(id)
     on delete cascade
 ) strict;
+
+create table design_precinct_party_registered_voter_counts (
+  precinct_id text not null,
+  party_id text,
+  count integer not null,
+  foreign key (precinct_id) references design_precincts(id)
+    on delete cascade,
+  foreign key (party_id) references design_parties(id)
+    on delete cascade
+) strict;
+
+create unique index design_precinct_party_registered_voter_counts_unique_index
+  on design_precinct_party_registered_voter_counts (
+    precinct_id,
+    ifnull(party_id, '')
+  );
+
+create table design_precinct_split_party_registered_voter_counts (
+  split_id text not null,
+  party_id text,
+  count integer not null,
+  foreign key (split_id) references design_precinct_splits(id)
+    on delete cascade,
+  foreign key (party_id) references design_parties(id)
+    on delete cascade
+) strict;
+
+create unique index design_precinct_split_party_registered_voter_counts_unique_index
+  on design_precinct_split_party_registered_voter_counts (
+    split_id,
+    ifnull(party_id, '')
+  );
 
 create table design_polling_places (
   id text primary key,

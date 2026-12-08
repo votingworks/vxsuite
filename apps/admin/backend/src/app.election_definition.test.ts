@@ -58,6 +58,7 @@ import {
   type PollingPlace,
   type Precinct,
   type PrimaryElectionType,
+  type RegisteredVoterCount,
   type StraightPartyContest,
   type SystemSettings,
   type YesNoContest,
@@ -1403,6 +1404,67 @@ test('edit precincts', async () => {
   expect(await api.getRegisteredVoterCounts({ electionId })).toEqual({});
 });
 
+test('edit registered voter counts by party', async () => {
+  const { electionDefinitionApiClient: api, auth } = buildTestEnvironment();
+  mockSystemAdministratorAuth(auth);
+  const electionId = await api.createInProgressElection();
+  (
+    await api.updateParties({ electionId, newParties: [democrats] })
+  ).unsafeUnwrap();
+
+  const precinct: Precinct = {
+    id: 'precinct-1',
+    name: 'Precinct 1',
+    districtIds: [],
+  };
+  const precinctCount: RegisteredVoterCount = {
+    total: 100,
+    byParty: { [democrats.id]: 60 },
+    nonpartisan: 40,
+  };
+  (
+    await api.createPrecinct({
+      electionId,
+      newPrecinct: precinct,
+      registeredVoterCounts: precinctCount,
+    })
+  ).unsafeUnwrap();
+  expect(await api.getRegisteredVoterCounts({ electionId })).toEqual({
+    'precinct-1': precinctCount,
+  });
+
+  const splitPrecinct: Precinct = {
+    id: 'precinct-1',
+    name: 'Precinct 1',
+    splits: [{ id: 'split-1', name: 'Split 1', districtIds: [] }],
+  };
+  const splitCount: RegisteredVoterCount = {
+    total: 50,
+    byParty: { [democrats.id]: 50 },
+  };
+  (
+    await api.updatePrecinct({
+      electionId,
+      updatedPrecinct: splitPrecinct,
+      registeredVoterCounts: { splits: { 'split-1': splitCount } },
+    })
+  ).unsafeUnwrap();
+  expect(await api.getRegisteredVoterCounts({ electionId })).toEqual({
+    'precinct-1': { splits: { 'split-1': splitCount } },
+  });
+
+  expect(
+    await api.updatePrecinct({
+      electionId,
+      updatedPrecinct: precinct,
+      registeredVoterCounts: { total: 10, byParty: { 'unknown-party': 10 } },
+    })
+  ).toEqual(err('invalid-registered-voter-count-party'));
+  expect(await api.getRegisteredVoterCounts({ electionId })).toEqual({
+    'precinct-1': { splits: { 'split-1': splitCount } },
+  });
+});
+
 test('rejects duplicate precinct names and split districts', async () => {
   const {
     electionDefinitionApiClient: api,
@@ -1789,6 +1851,24 @@ test('finalize locks the election definition, builds its election package and co
   } = buildTestEnvironment();
   mockSystemAdministratorAuth(auth);
   const electionId = await createFinalizableElection(api);
+  (
+    await api.updateParties({ electionId, newParties: [democrats] })
+  ).unsafeUnwrap();
+  const registeredVoterCount: RegisteredVoterCount = {
+    total: 100,
+    byParty: { [democrats.id]: 60 },
+    nonpartisan: 40,
+  };
+  (
+    await api.updatePrecinct({
+      electionId,
+      updatedPrecinct: find(
+        await api.listPrecincts({ electionId }),
+        (precinct) => precinct.id === 'precinct-1'
+      ),
+      registeredVoterCounts: registeredVoterCount,
+    })
+  ).unsafeUnwrap();
   expect(await api.getElectionPackageRenderingStatus({ electionId })).toEqual(
     null
   );
@@ -1858,6 +1938,10 @@ test('finalize locks the election definition, builds its election package and co
   expect(parsedPackage.systemSettings).toEqual(
     stateDefaultSystemSettings('DEMO')
   );
+  expect(parsedPackage.registeredVoterCounts).toEqual({ 'precinct-1': 100 });
+  expect(parsedPackage.registeredVoterCountsByParty).toEqual({
+    'precinct-1': registeredVoterCount,
+  });
   expect(
     existsSync(join(filesPath, electionPackage.officialBallotsPath))
   ).toEqual(true);
