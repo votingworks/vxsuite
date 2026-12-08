@@ -2,10 +2,9 @@ import React, { useState } from 'react';
 import { Redirect, Route, Switch, useParams } from 'react-router-dom';
 import {
   Button,
-  Callout,
-  type CalloutProps,
   Card,
   Font,
+  Icons,
   Modal,
   P,
   ProgressBar,
@@ -13,7 +12,11 @@ import {
 } from '@votingworks/ui';
 import type { ElectionPackageRenderingStatus } from '@votingworks/admin-backend';
 import { throwIllegalValue } from '@votingworks/basics';
-import { getFinalizeBlocker } from '@votingworks/election-definition-ui';
+import {
+  FinalizeBlockerCallout,
+  StatusCallout,
+  useFinalizeBlocker,
+} from '@votingworks/election-definition-ui';
 import type { ElectionId } from '@votingworks/types';
 import {
   electionDefinitionApi,
@@ -30,14 +33,7 @@ const Content = styled.div`
   display: flex;
   flex-direction: column;
   gap: 1rem;
-  max-width: 50rem;
-`;
-
-const CalloutContent = styled.div`
-  display: flex;
-  flex-direction: column;
-  flex-grow: 1;
-  gap: 0.5rem;
+  max-width: 40rem;
 `;
 
 const Row = styled.div`
@@ -46,31 +42,6 @@ const Row = styled.div`
   gap: 1rem;
   justify-content: space-between;
 `;
-
-function StatusCallout({
-  title,
-  action,
-  children,
-  ...calloutProps
-}: Omit<CalloutProps, 'children'> & {
-  title: string;
-  action?: React.ReactNode;
-  children?: React.ReactNode;
-}): JSX.Element {
-  return (
-    <Callout {...calloutProps}>
-      <CalloutContent>
-        <Row>
-          <div>
-            <Font weight="bold">{title}</Font>
-            {children}
-          </div>
-          {action}
-        </Row>
-      </CalloutContent>
-    </Callout>
-  );
-}
 
 function FinalizeElectionButton({
   electionId,
@@ -130,69 +101,39 @@ function NotFinalizedCallout({
 }): JSX.Element | null {
   const getElectionInfoQuery =
     electionDefinitionApi.getElectionInfo.useQuery(electionId);
-  const getStateFeaturesQuery =
-    electionDefinitionApi.getStateFeatures.useQuery(electionId);
-  const listBallotStylesQuery =
-    electionDefinitionApi.listBallotStyles.useQuery(electionId);
-  const listContestsQuery =
-    electionDefinitionApi.listContests.useQuery(electionId);
-  const listPrecinctsQuery =
-    electionDefinitionApi.listPrecincts.useQuery(electionId);
-  const getRegisteredVoterCountsQuery =
-    electionDefinitionApi.getRegisteredVoterCounts.useQuery(electionId);
-  const listPollingPlacesQuery =
-    electionDefinitionApi.listPollingPlaces.useQuery(electionId);
+  const finalizeBlockerResult = useFinalizeBlocker(electionId, 'VxAdmin');
 
-  if (
-    !getElectionInfoQuery.isSuccess ||
-    !getStateFeaturesQuery.isSuccess ||
-    !listBallotStylesQuery.isSuccess ||
-    !listContestsQuery.isSuccess ||
-    !listPrecinctsQuery.isSuccess ||
-    !getRegisteredVoterCountsQuery.isSuccess ||
-    !listPollingPlacesQuery.isSuccess
-  ) {
+  if (!getElectionInfoQuery.isSuccess || finalizeBlockerResult.isLoading) {
     return null;
   }
   const electionInfo = getElectionInfoQuery.data;
 
   if (electionInfo.title === '' || electionInfo.jurisdictionName === '') {
     return (
-      <StatusCallout color="neutral" icon="Info" title="Election Incomplete">
-        <P>
-          Enter the election title and jurisdiction in Election Info before
-          finalizing.
-        </P>
+      <StatusCallout
+        color="neutral"
+        icon={<Icons.Info />}
+        title="Election Incomplete"
+      >
+        Enter the election title and jurisdiction in Election Info before
+        finalizing.
       </StatusCallout>
     );
   }
 
-  const finalizeBlocker = getFinalizeBlocker({
-    appName: 'VxAdmin',
-    features: getStateFeaturesQuery.data,
-    electionType: electionInfo.type,
-    ballotStyles: listBallotStylesQuery.data,
-    contests: listContestsQuery.data,
-    precincts: listPrecinctsQuery.data,
-    registeredVoterCounts: getRegisteredVoterCountsQuery.data,
-    pollingPlaces: listPollingPlacesQuery.data,
-  });
+  const { finalizeBlocker } = finalizeBlockerResult;
   if (finalizeBlocker) {
-    return (
-      <StatusCallout color="neutral" icon="Info" title={finalizeBlocker.title}>
-        <P>{finalizeBlocker.message}</P>
-      </StatusCallout>
-    );
+    return <FinalizeBlockerCallout finalizeBlocker={finalizeBlocker} />;
   }
 
   return (
     <StatusCallout
       color="neutral"
-      icon="Info"
+      icon={<Icons.Info />}
       title="Election Not Finalized"
       action={<FinalizeElectionButton electionId={electionId} />}
     >
-      <P>Proof each ballot style, then finalize the election.</P>
+      Proof each ballot style, then finalize the election.
     </StatusCallout>
   );
 }
@@ -280,8 +221,12 @@ function FinalizeContent({
     case 'failed':
       return (
         <React.Fragment>
-          <StatusCallout color="danger" icon="Danger" title="Finalizing Failed">
-            <P>{electionPackage.error}</P>
+          <StatusCallout
+            color="danger"
+            icon={<Icons.Danger color="danger" />}
+            title="Finalizing Failed"
+          >
+            {electionPackage.error}
           </StatusCallout>
           <NotFinalizedCallout electionId={electionId} />
         </React.Fragment>
@@ -290,11 +235,13 @@ function FinalizeContent({
     case 'succeeded':
       return (
         <React.Fragment>
-          <StatusCallout color="primary" icon="Done" title="Election Finalized">
-            <P>
-              The election can no longer be edited. Save ballots to a USB drive
-              for printing.
-            </P>
+          <StatusCallout
+            color="primary"
+            icon={<Icons.Done color="primary" />}
+            title="Election Finalized"
+          >
+            The election can no longer be edited. Save ballots to a USB drive
+            for printing.
           </StatusCallout>
           {electionPackage.ballotFilesAvailable ? (
             <React.Fragment>
@@ -314,13 +261,11 @@ function FinalizeContent({
           ) : (
             <StatusCallout
               color="warning"
-              icon="Warning"
+              icon={<Icons.Warning color="warning" />}
               title="Ballot Files Unavailable"
             >
-              <P>
-                The ballot files for this election are not on this machine, so
-                they cannot be saved. This can happen after restoring a backup.
-              </P>
+              The ballot files for this election are not on this machine, so
+              they cannot be saved. This can happen after restoring a backup.
             </StatusCallout>
           )}
         </React.Fragment>

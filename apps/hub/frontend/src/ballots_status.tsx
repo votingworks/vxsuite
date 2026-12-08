@@ -1,19 +1,12 @@
 import React, { useState } from 'react';
 import { useParams } from 'react-router-dom';
-import {
-  LinkButton,
-  P,
-  Button,
-  H3,
-  Icons,
-  Modal,
-  Callout as CalloutBase,
-  type CalloutProps,
-  Font,
-  styled,
-} from '@votingworks/ui';
+import { LinkButton, P, Button, Icons, Modal } from '@votingworks/ui';
 
-import { getFinalizeBlocker, Row } from '@votingworks/election-definition-ui';
+import {
+  FinalizeBlockerCallout,
+  StatusCallout,
+  useFinalizeBlocker,
+} from '@votingworks/election-definition-ui';
 import * as api from './api.ts';
 import { type ElectionIdParams, routes } from './routes.ts';
 
@@ -21,34 +14,19 @@ export function BallotsStatus(): React.ReactNode {
   const [isConfirmingFinalize, setIsConfirmingFinalize] = useState(false);
 
   const { electionId } = useParams<ElectionIdParams>();
-  const listBallotStylesQuery =
-    api.electionDefinitionApi.listBallotStyles.useQuery(electionId);
   const approvedAtQuery = api.getBallotsApprovedAt.useQuery(electionId);
   const finalizedAtQuery = api.getBallotsFinalizedAt.useQuery(electionId);
   const getStateFeaturesQuery =
     api.electionDefinitionApi.getStateFeatures.useQuery(electionId);
-  const getElectionInfoQuery = api.getElectionInfo.useQuery(electionId);
-  const listContestsQuery =
-    api.electionDefinitionApi.listContests.useQuery(electionId);
-  const listPrecinctsQuery =
-    api.electionDefinitionApi.listPrecincts.useQuery(electionId);
-  const getRegisteredVoterCountsQuery =
-    api.electionDefinitionApi.getRegisteredVoterCounts.useQuery(electionId);
-  const listPollingPlacesQuery =
-    api.electionDefinitionApi.listPollingPlaces.useQuery(electionId);
+  const finalizeBlockerResult = useFinalizeBlocker(electionId, 'VxHub');
 
   const finalizeBallotsMutation = api.finalizeBallots.useMutation();
 
   if (
-    !listBallotStylesQuery.isSuccess ||
     !finalizedAtQuery.isSuccess ||
     !approvedAtQuery.isSuccess ||
     !getStateFeaturesQuery.isSuccess ||
-    !getElectionInfoQuery.isSuccess ||
-    !listContestsQuery.isSuccess ||
-    !listPrecinctsQuery.isSuccess ||
-    !getRegisteredVoterCountsQuery.isSuccess ||
-    !listPollingPlacesQuery.isSuccess
+    finalizeBlockerResult.isLoading
   ) {
     return null;
   }
@@ -57,31 +35,14 @@ export function BallotsStatus(): React.ReactNode {
   const approved = !!approvedAtQuery.data;
   const features = getStateFeaturesQuery.data;
 
-  const finalizeBlocker = getFinalizeBlocker({
-    appName: 'VxHub',
-    features,
-    electionType: getElectionInfoQuery.data.type,
-    ballotStyles: listBallotStylesQuery.data,
-    contests: listContestsQuery.data,
-    precincts: listPrecinctsQuery.data,
-    registeredVoterCounts: getRegisteredVoterCountsQuery.data,
-    pollingPlaces: listPollingPlacesQuery.data,
-  });
+  const { finalizeBlocker } = finalizeBlockerResult;
   if (finalizeBlocker) {
-    return (
-      <Callout
-        color="neutral"
-        icon={<Icons.Info />}
-        title={finalizeBlocker.title}
-      >
-        {finalizeBlocker.message}
-      </Callout>
-    );
+    return <FinalizeBlockerCallout finalizeBlocker={finalizeBlocker} />;
   }
 
   if (approved) {
     return (
-      <Callout
+      <StatusCallout
         action={
           <LinkButton
             rightIcon="Next"
@@ -96,26 +57,26 @@ export function BallotsStatus(): React.ReactNode {
         title="Ready for Download"
       >
         Ballots are finalized and approved for download.
-      </Callout>
+      </StatusCallout>
     );
   }
 
   if (finalized) {
     return (
-      <Callout
+      <StatusCallout
         color="neutral"
         icon={<Icons.Done color="primary" />}
         title="Ballots Finalized"
       >
         You will receive an email when the election package is ready for
         download.
-      </Callout>
+      </StatusCallout>
     );
   }
 
   return (
     <React.Fragment>
-      <Callout
+      <StatusCallout
         action={
           <Button
             icon="Done"
@@ -132,7 +93,7 @@ export function BallotsStatus(): React.ReactNode {
         title="Ballots Not Finalized"
       >
         Proof each ballot style, then finalize ballots.
-      </Callout>
+      </StatusCallout>
 
       {isConfirmingFinalize && (
         <Modal
@@ -177,44 +138,5 @@ export function BallotsStatus(): React.ReactNode {
         />
       )}
     </React.Fragment>
-  );
-}
-
-const CalloutContent = styled.div`
-  align-items: baseline;
-  display: flex;
-  flex-grow: 1;
-  gap: 0.5rem;
-`;
-
-function Callout(
-  props: CalloutProps & {
-    action?: React.ReactNode;
-    icon: React.ReactNode;
-    title: React.ReactNode;
-  }
-) {
-  const { action, children, icon, title, ...rest } = props;
-  return (
-    <CalloutBase style={{ maxWidth: '40rem', minWidth: '4rem' }} {...rest}>
-      <CalloutContent>
-        <H3 aria-hidden>{icon}</H3>
-        <Row
-          style={{
-            alignItems: 'center',
-            flexGrow: 1,
-            flexWrap: 'wrap',
-            gap: '0.5rem',
-          }}
-        >
-          <div style={{ flexGrow: 1 }}>
-            <H3>{title}</H3>
-            <Font>{children}</Font>
-          </div>
-
-          {action}
-        </Row>
-      </CalloutContent>
-    </CalloutBase>
   );
 }
