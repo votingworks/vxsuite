@@ -685,16 +685,9 @@ async function interpretBmdBallot(
         return [{ type: 'BlankPage' }, { type: 'BlankPage' }];
       }
       case 'multiple-qr-codes': {
-        const [frontReason, backReason] = error.source;
         return [
-          {
-            type: 'UnreadablePage',
-            reason: JSON.stringify(frontReason),
-          },
-          {
-            type: 'UnreadablePage',
-            reason: JSON.stringify(backReason),
-          },
+          { type: 'UnreadablePage', reason: error.type },
+          { type: 'UnreadablePage', reason: error.type },
         ];
       }
       default:

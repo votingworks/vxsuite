@@ -1,10 +1,11 @@
 import { writeFileSync } from 'node:fs';
 import { getLifetimeSheetCountFilePath } from '@votingworks/backend';
-import { err, ok, typedAs } from '@votingworks/basics';
+import { err, iter, ok, typedAs } from '@votingworks/basics';
 import {
   electionGeneralFixtures,
   electionGridLayoutNewHampshireTestBallotFixtures,
 } from '@votingworks/fixtures';
+import type { Logger } from '@votingworks/logging';
 import { vxFamousNamesFixtures } from '@votingworks/hmpb/fixtures';
 import { mockScannerStatus } from '@votingworks/pdi-scanner';
 import {
@@ -32,6 +33,13 @@ import {
   waitForStatus,
 } from '../test/helpers/shared_helpers.ts';
 import { delays } from './scanner.ts';
+
+function allLoggedPayloads(logger: Logger): string {
+  return JSON.stringify([
+    vi.mocked(logger.log).mock.calls,
+    vi.mocked(logger.logAsCurrentRole).mock.calls,
+  ]);
+}
 
 vi.setConfig({ testTimeout: 20_000 });
 
@@ -179,6 +187,60 @@ test('configure and scan bmd ballot', async () => {
         interpretation,
         ballotsCounted: 1,
       });
+    }
+  );
+});
+
+test('does not log the ballot audit ID from a scanned ballot', async () => {
+  const ballotAuditId = 'b6a0c2d4-5f1e-4c8a-9d3b-7e2f1a0c9b8d';
+  await withApp(
+    async ({
+      apiClient,
+      mockScanner,
+      mockUsbDrive,
+      mockAuth,
+      logger,
+      workspace,
+      clock,
+    }) => {
+      await configureApp(apiClient, mockAuth, mockUsbDrive, {
+        testMode: true,
+        pollingPlaceId: POLLING_PLACE_ID_COMPETE_BMD,
+      });
+
+      clock.increment(delays.DELAY_SCANNING_ENABLED_POLLING_INTERVAL);
+      await waitForStatus(apiClient, { state: 'waiting_for_ballot' });
+
+      await simulateScan(
+        apiClient,
+        mockScanner,
+        await ballotImages.completeBmd(ballotAuditId)
+      );
+      await waitForStatus(apiClient, {
+        state: 'accepting',
+        interpretation: { type: 'ValidSheet' },
+      });
+      mockScanner.setScannerStatus(mockScannerStatus.idleScanningDisabled);
+      clock.increment(delays.DELAY_SCANNER_STATUS_POLLING_INTERVAL);
+      await waitForStatus(apiClient, {
+        state: 'accepted',
+        interpretation: { type: 'ValidSheet' },
+        ballotsCounted: 1,
+      });
+
+      const [sheet] = iter(workspace.store.forEachAcceptedSheet()).toArray();
+      expect(JSON.stringify(sheet!.interpretation)).toContain(ballotAuditId);
+
+      expect(logger.log).toHaveBeenCalledWith(
+        'scanner-state-machine-transition',
+        'system',
+        {
+          message: 'Context updated',
+          changedFields: expect.stringMatching(/"ballotAuditId":"\[hidden\]"/),
+        },
+        expect.any(Function)
+      );
+      expect(allLoggedPayloads(logger)).not.toContain(ballotAuditId);
     }
   );
 });
