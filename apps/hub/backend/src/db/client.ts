@@ -129,13 +129,6 @@ export class Client {
     try {
       successful = await fn();
       return successful;
-    } catch (error) {
-      // @coverage-defer
-      await this.query('rollback').catch((errRollback) => {
-        throw errRollback;
-      });
-
-      throw error;
     } finally {
       if (successful) {
         await this.query('commit');
