@@ -91,6 +91,8 @@ pub enum Source {
     VxPollBookBarcodeScannerDaemon,
     #[serde(rename = "vx-print-frontend")]
     VxPrintFrontend,
+    #[serde(rename = "vx-print-frontend-server")]
+    VxPrintFrontendServer,
     #[serde(rename = "vx-print-backend")]
     VxPrintBackend,
 }

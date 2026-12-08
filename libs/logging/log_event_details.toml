@@ -103,6 +103,9 @@ source = 'vx-pollbook-barcode-scanner-daemon'
 [LogSources.VxPrintFrontend]
 source = 'vx-print-frontend'
 
+[LogSources.VxPrintFrontendServer]
+source = 'vx-print-frontend-server'
+
 [LogSources.VxPrintBackend]
 source = 'vx-print-backend'
 

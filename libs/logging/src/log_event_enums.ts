@@ -57,6 +57,7 @@ export const LogSource = {
   VxPollBookBackend: 'vx-pollbook-backend',
   VxPollBookBarcodeScannerDaemon: 'vx-pollbook-barcode-scanner-daemon',
   VxPrintFrontend: 'vx-print-frontend',
+  VxPrintFrontendServer: 'vx-print-frontend-server',
   VxPrintBackend: 'vx-print-backend',
 } as const;
 export type LogSource = (typeof LogSource)[keyof typeof LogSource];
