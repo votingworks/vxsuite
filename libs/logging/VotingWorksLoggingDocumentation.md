@@ -142,6 +142,14 @@ IDs are logged with each log to identify the log being written.
 **Type:** [user-action](#user-action)
 **Description:** User has triggered the machine to power down.
 **Machines:** All
+### system-clock-change-init
+**Type:** [user-action](#user-action)
+**Description:** User has initiated a change to the system date, time and/or timezone. The current and requested values are specified with the "previousDatetime", "previousTimezone", "newDatetime" and "newTimezone" keys.
+**Machines:** All
+### system-clock-change-complete
+**Type:** [user-action](#user-action)
+**Description:** User has finished changing the system date, time and/or timezone. Success or failure is indicated by the disposition. The previous and requested values are specified with the "previousDatetime", "previousTimezone", "newDatetime" and "newTimezone" keys.
+**Machines:** All
 ### diagnostic-init
 **Type:** [user-action](#user-action)
 **Description:** The user has started a hardware diagnostic.

@@ -14,7 +14,7 @@ import { exportLogsToUsb } from './export_logs_to_usb.ts';
 import { reboot } from './reboot.ts';
 import { rebootToVendorMenu } from './reboot_to_vendor_menu.ts';
 import { powerDown } from './power_down.ts';
-import { setClock } from './set_clock.ts';
+import { type SetClockParams, setClock } from './set_clock.ts';
 import { getBatteryInfo } from './get_battery_info.ts';
 import { getAudioInfo } from './get_audio_info.ts';
 import { getDiskSpaceSummaries } from './disk_space_summaries.ts';
@@ -59,7 +59,7 @@ function buildApi({
     rebootToVendorMenu: async () =>
       rebootToVendorMenu({ getAuthStatus, logger }),
     powerDown: async () => powerDown(logger),
-    setClock,
+    setClock: async (input: SetClockParams) => setClock({ ...input, logger }),
     getBatteryInfo: async () => getBatteryInfo({ logger }),
     getAudioInfo: async () => getAudioInfo({ logger, nodeEnv: getNodeEnv() }),
     getUsbPortStatus: async () =>

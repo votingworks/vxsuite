@@ -179,6 +179,10 @@ pub enum EventId {
     RebootMachine,
     #[serde(rename = "power-down-machine")]
     PowerDown,
+    #[serde(rename = "system-clock-change-init")]
+    SystemClockChangeInit,
+    #[serde(rename = "system-clock-change-complete")]
+    SystemClockChangeComplete,
     #[serde(rename = "diagnostic-init")]
     DiagnosticInit,
     #[serde(rename = "diagnostic-error")]
