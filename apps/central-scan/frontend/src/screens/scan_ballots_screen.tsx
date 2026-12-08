@@ -194,6 +194,8 @@ function scannerErrorSubtitle(code: BatchScannerErrorCode): string {
       return `The scanner jammed. Clear the jam, discard this batch, then rescan the ballots.`;
     case 'cover_open':
       return `The scanner cover is open. Close it, discard this batch, then rescan the ballots.`;
+    case 'staple_detected':
+      return `The scanner detected a staple or paper clip. Open the scanner, remove any ballots inside, and remove the staple or clip. Then clear the error on the scanner’s screen, discard this batch, and rescan the ballots.`;
     case 'error_active':
       return `The scanner is showing an error. Clear it on the scanner’s screen, discard this batch, then rescan the ballots.`;
     case 'scan_failed':

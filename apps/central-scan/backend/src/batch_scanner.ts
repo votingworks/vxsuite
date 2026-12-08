@@ -36,6 +36,7 @@ export interface BatchControl {
 export type BatchScannerErrorCode =
   | 'jammed'
   | 'cover_open'
+  | 'staple_detected'
   | 'error_active'
   | 'scan_failed';
 

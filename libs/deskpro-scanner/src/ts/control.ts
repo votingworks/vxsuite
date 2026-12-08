@@ -10,6 +10,11 @@ export const ControlType = {
   ScanErrorDoubleFeed: 604,
 } as const;
 
+/** Scanner error codes, as carried in a scan-error `control` event's `strData`. */
+export const ScannerErrorCode = {
+  StapleDetected: '244',
+} as const;
+
 /** A {@link ControlType.Status} event's `numData`, as observed from the scanner. */
 export const ScannerState = {
   Offline: 0,

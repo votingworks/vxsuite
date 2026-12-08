@@ -287,6 +287,11 @@ test.each([
       'The scanner cover is open. Close it, discard this batch, then rescan the ballots.',
   },
   {
+    code: 'staple_detected',
+    subtitle:
+      'The scanner detected a staple or paper clip. Open the scanner, remove any ballots inside, and remove the staple or clip. Then clear the error on the scanner’s screen, discard this batch, and rescan the ballots.',
+  },
+  {
     code: 'error_active',
     subtitle:
       'The scanner is showing an error. Clear it on the scanner’s screen, discard this batch, then rescan the ballots.',

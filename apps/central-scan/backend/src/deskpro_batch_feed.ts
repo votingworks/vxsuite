@@ -10,6 +10,7 @@ import {
 } from '@votingworks/basics';
 import {
   ControlType,
+  ScannerErrorCode,
   type DaemonEvent,
   type ScannedImage,
   type ScannerClient,
@@ -55,7 +56,13 @@ interface SheetSides {
   ballotAuditId?: string;
 }
 
-function scanErrorCode(controlType: number): BatchScannerErrorCode {
+function scanErrorCode(
+  controlType: number,
+  scannerCode: string
+): BatchScannerErrorCode {
+  if (scannerCode === ScannerErrorCode.StapleDetected) {
+    return 'staple_detected';
+  }
   switch (controlType) {
     case ControlType.ScanErrorInterlock:
       return 'cover_open';
@@ -234,7 +241,7 @@ export class DeskProBatchFeed {
   }: Extract<DaemonEvent, { kind: 'control' }>): void {
     if (isScanError(controlType)) {
       this.fail(
-        scanErrorCode(controlType),
+        scanErrorCode(controlType, strData),
         `DeskPro reported scan error ${controlType} (scanner code ${strData})`
       );
       return;
