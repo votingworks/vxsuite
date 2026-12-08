@@ -572,7 +572,7 @@ fn print_event(event: &Event, save_images: Option<&Path>) -> color_eyre::Result<
         ),
         Event::Image(image) => {
             println!(
-                "image    seq={} side={:?} {}x{} {}bpp res={} fmt={} bytes={} endorser={:?}/{:?} counters={:?} doubleFeed={}",
+                "image    seq={} side={:?} {}x{} {}bpp res={} fmt={:?} bytes={} endorser={:?}/{:?} counters={:?} doubleFeed={:?} output={:?}",
                 image.seq_id(),
                 image.scan_side(),
                 image.pixels_per_line(),
@@ -584,7 +584,8 @@ fn print_event(event: &Event, save_images: Option<&Path>) -> color_eyre::Result<
                 image.endorser_front_text(),
                 image.endorser_back_text(),
                 image.counters(),
-                image.double_feed()
+                image.double_feed(),
+                image.output()
             );
             if let Some(directory) = save_images {
                 let name =
