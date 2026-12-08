@@ -258,31 +258,100 @@ unsafe fn fetch_string(
     }
 }
 
-/// `ImageProperties_t.scanSide`.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum ScanSide {
-    Front,
-    Back,
-    Other(i32),
+/// Defines an enum for an `INO_IP_*` value with an `Other` fallback and conversions to and from `i32`.
+macro_rules! ffi_enum {
+    ($(#[$meta:meta])* $name:ident { $($variant:ident = $value:path),+ $(,)? }) => {
+        $(#[$meta])*
+        #[derive(Debug, Clone, Copy, PartialEq, Eq)]
+        pub enum $name {
+            $($variant,)+
+            Other(i32),
+        }
+
+        impl From<i32> for $name {
+            fn from(value: i32) -> Self {
+                match value {
+                    $($value => Self::$variant,)+
+                    other => Self::Other(other),
+                }
+            }
+        }
+
+        impl From<$name> for i32 {
+            fn from(value: $name) -> Self {
+                match value {
+                    $($name::$variant => $value,)+
+                    $name::Other(other) => other,
+                }
+            }
+        }
+    };
 }
 
-impl From<i32> for ScanSide {
-    fn from(value: i32) -> Self {
-        match value {
-            ffi::INO_IP_SCANSIDE_FRONT => ScanSide::Front,
-            ffi::INO_IP_SCANSIDE_BACK => ScanSide::Back,
-            other => ScanSide::Other(other),
-        }
+ffi_enum! {
+    /// `ImageProperties_t.scanSide`.
+    ScanSide {
+        Front = ffi::INO_IP_SCANSIDE_FRONT,
+        Back = ffi::INO_IP_SCANSIDE_BACK,
     }
 }
 
-impl From<ScanSide> for i32 {
-    fn from(side: ScanSide) -> Self {
-        match side {
-            ScanSide::Front => ffi::INO_IP_SCANSIDE_FRONT,
-            ScanSide::Back => ffi::INO_IP_SCANSIDE_BACK,
-            ScanSide::Other(value) => value,
-        }
+ffi_enum! {
+    /// `ImageProperties_t.fileformat`.
+    FileFormat {
+        Tiff = ffi::INO_IP_FILEFORMAT_TIFF,
+        Bmp = ffi::INO_IP_FILEFORMAT_BMP,
+        Jfif = ffi::INO_IP_FILEFORMAT_JFIF,
+    }
+}
+
+ffi_enum! {
+    /// `ImageProperties_t.compression`.
+    Compression {
+        None = ffi::INO_IP_COMPRESSION_NONE,
+        PackBits = ffi::INO_IP_COMPRESSION_PACKBITS,
+        Group4 = ffi::INO_IP_COMPRESSION_GROUP4,
+        Jpeg = ffi::INO_IP_COMPRESSION_JPEG,
+    }
+}
+
+ffi_enum! {
+    /// `ImageProperties_t.output`: the tray the sheet went to.
+    OutputTray {
+        Rear = ffi::INO_IP_OUTPUT_REAR,
+        First = ffi::INO_IP_OUTPUT_FIRST,
+        Second = ffi::INO_IP_OUTPUT_SECOND,
+        Third = ffi::INO_IP_OUTPUT_THIRD,
+        Fourth = ffi::INO_IP_OUTPUT_FOURTH,
+    }
+}
+
+ffi_enum! {
+    /// `ImageProperties_t.doubleFeed`.
+    DoubleFeed {
+        None = ffi::INO_IP_DOUBLEFEED_NONE,
+        Detected = ffi::INO_IP_DOUBLEFEED_YES,
+        Transfer = ffi::INO_IP_DOUBLEFEED_TRANSFER,
+    }
+}
+
+ffi_enum! {
+    /// `ImageProperties_t.blankPage`.
+    BlankPage {
+        None = ffi::INO_IP_BLANKPAGE_NONE,
+        Marked = ffi::INO_IP_BLANKPAGE_MARKED,
+        Deleted = ffi::INO_IP_BLANKPAGE_DELETED,
+    }
+}
+
+ffi_enum! {
+    /// `ImageProperties_t.integrity`.
+    Integrity {
+        Ok = ffi::INO_IP_INTEGRITY_OK,
+        FrontFailed = ffi::INO_IP_INTEGRITY_FRONTFAILED,
+        BackFailed = ffi::INO_IP_INTEGRITY_BACKFAILED,
+        BothFailed = ffi::INO_IP_INTEGRITY_BOTHFAILED,
+        Transfer = ffi::INO_IP_INTEGRITY_TRANSFER,
     }
 }
 
@@ -391,30 +460,29 @@ impl Image {
     pub fn size(&self) -> i32 {
         self.props.size
     }
-    /// `INO_IP_FILEFORMAT_*`.
     #[must_use]
-    pub fn file_format(&self) -> i32 {
-        self.props.fileformat
+    pub fn file_format(&self) -> FileFormat {
+        self.props.fileformat.into()
     }
-    /// `INO_IP_COMPRESSION_*`.
     #[must_use]
-    pub fn compression(&self) -> i32 {
-        self.props.compression
+    pub fn compression(&self) -> Compression {
+        self.props.compression.into()
     }
-    /// `INO_IP_DOUBLEFEED_*`.
     #[must_use]
-    pub fn double_feed(&self) -> i32 {
-        self.props.doubleFeed
+    pub fn output(&self) -> OutputTray {
+        self.props.output.into()
     }
-    /// `INO_IP_BLANKPAGE_*`.
     #[must_use]
-    pub fn blank_page(&self) -> i32 {
-        self.props.blankPage
+    pub fn double_feed(&self) -> DoubleFeed {
+        self.props.doubleFeed.into()
     }
-    /// `INO_IP_INTEGRITY_*`.
     #[must_use]
-    pub fn integrity(&self) -> i32 {
-        self.props.integrity
+    pub fn blank_page(&self) -> BlankPage {
+        self.props.blankPage.into()
+    }
+    #[must_use]
+    pub fn integrity(&self) -> Integrity {
+        self.props.integrity.into()
     }
     /// What the imprinter printed on this sheet's front, if anything.
     #[must_use]
@@ -454,6 +522,8 @@ impl fmt::Debug for Image {
             .field("compression", &self.compression())
             .field("size", &self.size())
             .field("endorser_front_text", &self.endorser_front_text())
+            .field("double_feed", &self.double_feed())
+            .field("output", &self.output())
             .finish_non_exhaustive()
     }
 }
@@ -1142,10 +1212,10 @@ mod tests {
         assert_eq!(image.seq_id(), 0x1234_5678_9abc);
         assert_eq!(image.counters(), [7, 0, 0, -1]);
         assert_eq!(image.resolution(), 200);
-        assert_eq!(image.file_format(), INO_IP_FILEFORMAT_BMP);
+        assert_eq!(image.file_format(), FileFormat::Bmp);
         assert_eq!(image.endorser_front_text().as_deref(), Some("batch-1_0007"));
         assert_eq!(image.endorser_back_text(), None);
-        assert_eq!(image.integrity(), INO_IP_INTEGRITY_BACKFAILED);
+        assert_eq!(image.integrity(), Integrity::BackFailed);
         assert_eq!(image.data(), b"ab\0");
     }
 
