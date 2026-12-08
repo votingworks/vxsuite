@@ -517,7 +517,10 @@ describe('importTranslations', () => {
       writeCsv([TITLE_ROW, { ...STATE_ROW, Translation: 'Estado de Hamilton' }])
     );
 
-    expect(result.ok()).toEqual({ numLoaded: 1, warnings: [] });
+    expect(result.ok()).toEqual({
+      numLoaded: 1,
+      warnings: [{ type: 'TranslationCleared', key: 'electionTitle' }],
+    });
     const saved = savedTranslations(store);
     expect(saved.size).toEqual(rows.length);
     expect(saved.get('jurisdictionName')).toEqual('Condado de Franklin');

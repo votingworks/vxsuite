@@ -59,7 +59,8 @@ export type TranslationsImportError =
  */
 export type TranslationsImportWarning =
   | { type: 'EnglishTextMismatch'; key: string }
-  | { type: 'InvalidKey'; key: string };
+  | { type: 'InvalidKey'; key: string }
+  | { type: 'TranslationCleared'; key: string };
 
 /**
  * The result of importing a translations CSV file. Contains the number of
@@ -304,7 +305,11 @@ export async function importTranslations(
     } else {
       const translatedText = row.translation.trim() || undefined;
       translationsByKey.set(row.id, { ...savedTranslation, translatedText });
-      if (translatedText) numLoaded += 1;
+      if (translatedText) {
+        numLoaded += 1;
+      } else if (savedTranslation.translatedText) {
+        warnings.push({ type: 'TranslationCleared', key: row.id });
+      }
     }
   }
 
