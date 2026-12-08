@@ -69,10 +69,10 @@ const DEV_DEPENDENCY_FILES = [
   '**/test_utils.tsx',
   '**/vitest_setup.ts',
   '**/*.bench.ts',
-  '**/scripts/**',
   // eslint-plugin-import resolves these against the cwd, so make them absolute.
   ...[
     'apps/*/integration-testing/**',
+    'apps/pollbook/backend/src/scripts/**',
     'libs/eslint-plugin-vx/tests/**',
     'libs/hmpb/src/all_bubble_ballot_fixtures.ts',
     'libs/hmpb/src/ballot_fixtures.ts',
