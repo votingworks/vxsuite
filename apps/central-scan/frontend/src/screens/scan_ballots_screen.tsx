@@ -191,9 +191,9 @@ function SheetCount({ count }: { count: number }): JSX.Element {
 function scannerErrorSubtitle(code: BatchScannerErrorCode): string {
   switch (code) {
     case 'jammed':
-      return `The scanner jammed. Clear the jam, discard this batch, then rescan the ballots.`;
+      return `The scanner jammed. Open the scanner and remove any ballots inside. Then clear any error on the scanner’s screen, discard this batch, and rescan the ballots.`;
     case 'cover_open':
-      return `The scanner cover is open. Close it, discard this batch, then rescan the ballots.`;
+      return `The scanner cover is open. Remove any ballots inside and close the cover. Then clear any error on the scanner’s screen, discard this batch, and rescan the ballots.`;
     case 'staple_detected':
       return `The scanner detected a staple or paper clip. Open the scanner, remove any ballots inside, and remove the staple or clip. Then clear the error on the scanner’s screen, discard this batch, and rescan the ballots.`;
     case 'error_active':
