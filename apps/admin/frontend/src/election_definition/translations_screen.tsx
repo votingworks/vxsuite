@@ -212,9 +212,11 @@ function WarningCallouts({
 function LoadTranslationsButton({
   electionId,
   languageCode,
+  disabled,
 }: {
   electionId: ElectionId;
   languageCode: NonEnglishLanguageCode;
+  disabled: boolean;
 }): JSX.Element {
   const usbDriveStatusQuery = getUsbDriveStatus.useQuery();
   const loadTranslationsFileMutation = loadTranslationsFile.useMutation();
@@ -256,7 +258,7 @@ function LoadTranslationsButton({
 
   return (
     <React.Fragment>
-      <Button icon="Import" onPress={onPress}>
+      <Button icon="Import" disabled={disabled} onPress={onPress}>
         Load Translations
       </Button>
       {loadTranslationsFileMutation.isLoading && (
@@ -318,10 +320,12 @@ function LanguageTranslations({
   electionId,
   languageCodes,
   defaultLanguageCode,
+  isLocked,
 }: {
   electionId: ElectionId;
   languageCodes: NonEnglishLanguageCode[];
   defaultLanguageCode: NonEnglishLanguageCode;
+  isLocked: boolean;
 }): JSX.Element {
   const [selectedLanguageCode, setSelectedLanguageCode] =
     useState(defaultLanguageCode);
@@ -347,6 +351,7 @@ function LanguageTranslations({
       <LoadTranslationsButton
         electionId={electionId}
         languageCode={selectedLanguageCode}
+        disabled={isLocked}
       />
     </Row>
   );
@@ -369,9 +374,11 @@ function TranslationsContent({
   if (!getElectionPackageQuery.isSuccess) {
     return null;
   }
-  if (getElectionPackageQuery.data?.status === 'loaded') {
+  const electionPackage = getElectionPackageQuery.data;
+  if (electionPackage?.status === 'loaded') {
     return <Redirect to={routerPaths.electionDefinitionInfo(electionId)} />;
   }
+  const isLocked = !!electionPackage && electionPackage.status !== 'failed';
 
   return (
     <ElectionDefinitionNavigationScreen
@@ -383,6 +390,7 @@ function TranslationsContent({
           electionId={electionId}
           languageCodes={languageCodes}
           defaultLanguageCode={defaultLanguageCode}
+          isLocked={isLocked}
         />
       ) : (
         <Callout icon="Info" color="neutral">

@@ -3,6 +3,7 @@ import React from 'react';
 import { userEvent } from '@testing-library/user-event';
 import { createMemoryHistory } from 'history';
 import type {
+  ElectionPackageRenderingStatus,
   TranslationsImportError,
   TranslationsImportResult,
 } from '@votingworks/admin-backend';
@@ -68,7 +69,8 @@ function UsbDriveStatusProbe(): JSX.Element {
 
 function renderScreen(
   languageCodes: LanguageCode[],
-  usbDriveStatus: UsbDriveStatus = mockUsbDriveStatus('no_drive')
+  usbDriveStatus: UsbDriveStatus = mockUsbDriveStatus('no_drive'),
+  electionPackage: ElectionPackageRenderingStatus | null = null
 ) {
   const queryClient = createQueryClient();
   apiMock.expectGetUsbDriveStatus(usbDriveStatus.status);
@@ -80,7 +82,7 @@ function renderScreen(
     .resolves({ BALLOT_LANGUAGE_CONFIG: true });
   apiMock.electionDefinitionApiClient.getElectionPackageRenderingStatus
     .expectCallWith({ electionId })
-    .resolves(null);
+    .resolves(electionPackage);
   renderInAppContext(
     <React.Fragment>
       <TranslationsScreen />
@@ -403,6 +405,27 @@ test('shows a loading modal while a file is loading', async () => {
   loading.resolve(ok({ numLoaded: 1, warnings: [] }));
   await screen.findByRole('heading', { name: 'Translations Loaded' });
   expect(screen.queryByText('Loading translations')).not.toBeInTheDocument();
+});
+
+test('allows saving but not loading translations once the election is finalized', async () => {
+  renderScreen(
+    [LanguageCode.ENGLISH, LanguageCode.SPANISH],
+    mockUsbDriveStatus('mounted'),
+    { status: 'building' }
+  );
+
+  expect(await screen.findButton('Load Translations')).toBeDisabled();
+  expect(screen.getButton('Save Translations')).toBeEnabled();
+});
+
+test('allows loading translations after finalizing fails', async () => {
+  renderScreen(
+    [LanguageCode.ENGLISH, LanguageCode.SPANISH],
+    mockUsbDriveStatus('mounted'),
+    { status: 'failed', error: 'Something went wrong' }
+  );
+
+  expect(await screen.findButton('Load Translations')).toBeEnabled();
 });
 
 test('opens the file picker once a USB drive is inserted', async () => {
