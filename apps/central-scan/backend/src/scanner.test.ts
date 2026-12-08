@@ -654,3 +654,91 @@ test('tray empty pause reason takes precedence over manual pausing', async () =>
     pauseReason: { type: 'tray-empty' },
   });
 });
+
+test.each(['start', 'resume'] as const)(
+  'waits for a slow scanner connect when asked to %s',
+  async (action) => {
+    const scanner = makeMockScanner();
+    const { machine, workspace } = await setup(scanner);
+    await configureElection(workspace);
+    if (action === 'resume') {
+      scanner.withNextScannerSession().end();
+      await machine.startBatch();
+      await waitForStatus(machine, { state: 'paused' });
+    }
+
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    onTestFinished(() => {
+      vi.useRealTimers();
+    });
+    const imprinterCheck = deferred<boolean>();
+    vi.spyOn(scanner, 'isImprinterDetected').mockReturnValueOnce(
+      imprinterCheck.promise
+    );
+    scanner.withNextScannerSession().end();
+    const acting =
+      action === 'start' ? machine.startBatch() : machine.resumeBatch();
+    await vi.advanceTimersByTimeAsync(60_000);
+
+    imprinterCheck.resolve(false);
+    await acting;
+    expect(machine.status()).toMatchObject({
+      state: 'paused',
+      pauseReason: { type: 'tray-empty' },
+    });
+  }
+);
+
+test('waits for a slow scanner connect when asked to pause', async () => {
+  const scanner = makeMockScanner();
+  const { machine, workspace } = await setup(scanner);
+  await configureElection(workspace);
+
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+  onTestFinished(() => {
+    vi.useRealTimers();
+  });
+  const imprinterCheck = deferred<boolean>();
+  vi.spyOn(scanner, 'isImprinterDetected').mockReturnValueOnce(
+    imprinterCheck.promise
+  );
+  scanner.withNextScannerSession().end();
+  const starting = machine.startBatch();
+  const pausing = machine.pauseBatch();
+  await vi.advanceTimersByTimeAsync(60_000);
+
+  imprinterCheck.resolve(false);
+  await starting;
+  await pausing;
+  expect(machine.status()).toMatchObject({ state: 'paused' });
+});
+
+test.each(['start', 'resume'] as const)(
+  'gives up on a scanner that never finishes connecting when asked to %s',
+  async (action) => {
+    const scanner = makeMockScanner();
+    const { machine, workspace } = await setup(scanner);
+    await configureElection(workspace);
+    if (action === 'resume') {
+      scanner.withNextScannerSession().end();
+      await machine.startBatch();
+      await waitForStatus(machine, { state: 'paused' });
+    }
+
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    onTestFinished(() => {
+      vi.useRealTimers();
+    });
+    vi.spyOn(scanner, 'isImprinterDetected').mockReturnValueOnce(
+      deferred<boolean>().promise
+    );
+    const outcome = (
+      action === 'start' ? machine.startBatch() : machine.resumeBatch()
+    ).then(
+      () => 'finished',
+      (error: Error) => error.message
+    );
+    await vi.advanceTimersByTimeAsync(5 * 60_000);
+    expect(await outcome).toMatch(/^Timeout/);
+  }
+);

@@ -1153,15 +1153,13 @@ test('stops a scanner that starts feeding after the feed has already failed', as
   await daemon.expectCommand({ kind: 'scanStart' });
   daemon.sendEvent(control(ControlType.Error, 56));
   daemon.respondOk();
+  await daemon.expectCommand({ kind: 'scanStop' });
+  daemon.respondOk();
 
   expect(await sheet).toEqual(
     err({ code: 'scan_failed', message: 'DeskPro driver error 56' })
   );
-  const ended = batch.endBatch();
-  await daemon.expectCommand({ kind: 'scanStop' });
-  daemon.respondOk();
-  await daemon.expectExit();
-  await ended;
+  await expectEndWithoutStopping(batch, daemon);
 });
 
 test('ignores the end of the batch and later images once the feed has failed', async () => {
@@ -1284,6 +1282,22 @@ test.each<[string, (daemon: ScriptedDaemon) => void, string]>([
   expect(await firstSheet).toEqual(err({ code: 'scan_failed', message }));
 
   await expectEndAfterStopping(batch, daemon);
+});
+
+test('stops the scanner as soon as the feed fails so it feeds no more sheets', async () => {
+  const { batch, daemon, firstSheet } = await startFeeding();
+  daemon.sendSheet(1);
+  expect(await firstSheet).toEqual(sheetImages(1));
+
+  daemon.sendEvent(control(ControlType.Error, 53));
+  await daemon.expectCommand({ kind: 'scanStop' });
+  daemon.sendSheet(2);
+  daemon.respondOk();
+  expect(await batch.scanSheet()).toEqual(
+    err({ code: 'scan_failed', message: 'DeskPro driver error 53' })
+  );
+
+  await expectEndWithoutStopping(batch, daemon);
 });
 
 test('fails the batch when the daemon exits mid-batch', async () => {
