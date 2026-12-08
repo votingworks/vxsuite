@@ -15,7 +15,7 @@ import {
   type ExternalElectionSource,
   type StateCode,
 } from '@votingworks/election-definition-backend';
-import { z } from 'zod/v4';
+import type { z } from 'zod/v4';
 import { baseUrl } from './globals.ts';
 
 export interface Organization {
@@ -78,7 +78,6 @@ export interface ElectionListing {
 
 export interface ElectionInfo extends SharedElectionInfo {
   jurisdictionId: string;
-  isMiCombinedBallotPrimary: boolean;
 }
 
 export type ElectionInfoUpdate = Omit<
@@ -87,9 +86,7 @@ export type ElectionInfoUpdate = Omit<
 >;
 
 export const ElectionInfoUpdateSchema: z.ZodType<ElectionInfoUpdate> =
-  SharedElectionInfoUpdateSchema.extend({
-    isMiCombinedBallotPrimary: z.boolean(),
-  });
+  SharedElectionInfoUpdateSchema;
 
 export type ElectionUpload =
   | {
