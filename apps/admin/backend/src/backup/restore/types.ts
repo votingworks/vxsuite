@@ -12,6 +12,7 @@ export type RestoreError =
   | { type: 'backup-verification-failed'; message: string }
   | { type: 'unsupported-backup-version'; message: string }
   | { type: 'unsupported-software-version'; message: string }
+  | { type: 'machine-state-mismatch'; message: string }
   | {
       type: 'insufficient-workspace-storage';
       available: number;

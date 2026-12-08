@@ -9,7 +9,7 @@ import {
 /**
  * The current backup manifest version. Change this whenever the schema changes.
  */
-export const BACKUP_MANIFEST_VERSION = 1;
+export const BACKUP_MANIFEST_VERSION = 2;
 
 /**
  * The directory within a backup holding the copied workspace files, and thus
@@ -75,6 +75,7 @@ export const BackupManifestStructSchema = z.object({
   version: z.literal(BACKUP_MANIFEST_VERSION),
   softwareVersion: z.string().nonempty(),
   machineId: z.string().nonempty(),
+  machineState: z.string().nonempty(),
   createdAt: Iso8601DateTimeSchema,
   election: ElectionMetadataSchema,
   cvrCount: z.number().int().nonnegative(),
@@ -104,6 +105,7 @@ export interface BackupDetails extends Pick<
 export class BackupManifest {
   private readonly manifestSoftwareVersion: string;
   private readonly manifestMachineId: string;
+  private readonly manifestMachineState: string;
   private readonly manifestCreatedAt: Iso8601Timestamp;
   private readonly manifestElection: ElectionMetadata;
   private readonly manifestCvrCount: number;
@@ -112,6 +114,7 @@ export class BackupManifest {
   constructor({
     softwareVersion,
     machineId,
+    machineState,
     createdAt,
     election,
     cvrCount,
@@ -119,6 +122,7 @@ export class BackupManifest {
   }: Omit<BackupManifestStruct, 'version'>) {
     this.manifestSoftwareVersion = softwareVersion;
     this.manifestMachineId = machineId;
+    this.manifestMachineState = machineState;
     this.manifestCreatedAt = createdAt;
     this.manifestElection = election;
     this.manifestCvrCount = cvrCount;
@@ -135,6 +139,10 @@ export class BackupManifest {
 
   get machineId(): string {
     return this.manifestMachineId;
+  }
+
+  get machineState(): string {
+    return this.manifestMachineState;
   }
 
   get createdAt(): Iso8601Timestamp {
@@ -158,6 +166,7 @@ export class BackupManifest {
       version: BACKUP_MANIFEST_VERSION,
       softwareVersion: this.manifestSoftwareVersion,
       machineId: this.manifestMachineId,
+      machineState: this.manifestMachineState,
       createdAt: this.manifestCreatedAt.toString(),
       election: this.manifestElection,
       cvrCount: this.manifestCvrCount,

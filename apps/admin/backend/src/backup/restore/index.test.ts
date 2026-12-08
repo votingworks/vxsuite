@@ -619,6 +619,29 @@ test('restore fails if the backup was signed in another jurisdiction', async () 
   ]);
 });
 
+test('restore fails if the backup was created under another machine state', async () => {
+  const backup = await makeBackup();
+  vi.stubEnv('VX_MACHINE_STATE', 'NH');
+
+  const workspacePath = makeUnconfiguredWorkspacePath();
+  const result = await restoreBackup({
+    backup: backup.path,
+    workspacePath,
+    logger: mockLogger({ fn: vi.fn, role: 'system_administrator' }),
+  });
+
+  expect(result.err()).toEqual({
+    type: 'machine-state-mismatch',
+    message:
+      'Backup was created on a VxAdmin with Machine State DEMO, but this machine has Machine State NH',
+  });
+  expect(listWorkspace(workspacePath)).toEqual([
+    'ballot-images',
+    ADMIN_WORKSPACE_DATABASE_NAME,
+    'election-packages',
+  ]);
+});
+
 test.each<{ description: string; tamper: (backup: Backup) => Promise<void> }>([
   {
     description: 'signature does not match the manifest',

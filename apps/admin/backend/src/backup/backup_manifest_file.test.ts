@@ -10,6 +10,7 @@ const validManifestJson = JSON.stringify({
   version: BACKUP_MANIFEST_VERSION,
   softwareVersion: '4.0.0',
   machineId: 'VX-00-001',
+  machineState: 'DEMO',
   createdAt: '2026-08-18T12:00:00.000Z',
   election: {
     id: 'election-1',
