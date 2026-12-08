@@ -92,6 +92,7 @@ import {
   unsafeParseJson,
   type YesNoContest,
   YesNoOptionSchema,
+  type PrimaryElectionType,
 } from '@votingworks/types';
 import { z } from 'zod/v4';
 import type { TranslatedString } from './translations.ts';
@@ -402,10 +403,14 @@ export class ElectionDefinitionStore {
     if (!row) {
       return undefined;
     }
+
+    const primaryType: PrimaryElectionType =
+      row.isMiCombinedBallotPrimary === 1 ? 'combined' : 'closed';
+
     return {
       electionId: row.electionId,
       type: row.type,
-      isMiCombinedBallotPrimary: row.isMiCombinedBallotPrimary === 1,
+      primaryType: row.type === 'general' ? null : primaryType,
       title: row.title,
       date: new DateWithoutTime(row.date),
       state: row.state,
@@ -702,7 +707,7 @@ export class ElectionDefinitionStore {
     `,
       electionInfo.electionId,
       electionInfo.type,
-      electionInfo.isMiCombinedBallotPrimary ? 1 : 0,
+      electionInfo.primaryType === 'combined' ? 1 : 0,
       ballotTemplateId,
       electionInfo.title,
       electionInfo.date.toISOString(),
@@ -742,7 +747,7 @@ export class ElectionDefinitionStore {
         where id = ?
       `,
         electionInfo.type,
-        electionInfo.isMiCombinedBallotPrimary ? 1 : 0,
+        electionInfo.primaryType === 'combined' ? 1 : 0,
         electionInfo.title,
         electionInfo.date.toISOString(),
         electionInfo.state,
@@ -2151,7 +2156,7 @@ export class ElectionDefinitionStore {
 function deriveElectionTypeConfig(electionInfo: ElectionInfo) {
   return makeElectionTypeConfig({
     election: { type: electionInfo.type },
-    isCombinedPrimary: !!electionInfo.isMiCombinedBallotPrimary,
+    isCombinedPrimary: electionInfo.primaryType === 'combined',
     withNonPartisanPrimaryBallots:
       !!getMachineState()?.features.NON_PARTISAN_PRIMARY_BALLOTS,
   });

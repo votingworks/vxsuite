@@ -168,6 +168,7 @@ export function addInProgressElectionDefinition(
     {
       electionId,
       type: 'general',
+      primaryType: null,
       date: new DateWithoutTime('2026-11-03'),
       title: 'Design Election',
       state: 'DEMO',

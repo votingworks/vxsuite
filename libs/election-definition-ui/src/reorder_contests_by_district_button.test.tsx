@@ -97,6 +97,7 @@ const testElectionId = 'test-election-id';
 const testElectionInfo: ElectionInfo = {
   electionId: testElectionId,
   type: 'general',
+  primaryType: null,
   date: DateWithoutTime.today(),
   title: 'Test Election',
   state: 'CA',

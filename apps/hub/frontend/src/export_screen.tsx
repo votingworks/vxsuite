@@ -141,7 +141,7 @@ export function ExportScreen(): JSX.Element | null {
     features.EXPORT_TEST_DECKS &&
     stateFeatures.EXPORT_TEST_BALLOTS &&
     // Test decks have not yet been updated to support combined ballot primaries
-    !electionInfo.isMiCombinedBallotPrimary;
+    electionInfo.primaryType !== 'combined';
 
   async function onSelectCvrsToDecrypt(event: FormEvent<HTMLInputElement>) {
     const input = event.currentTarget;

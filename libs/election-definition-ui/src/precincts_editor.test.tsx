@@ -57,6 +57,7 @@ function editPath(precinctId: string): string {
 const electionInfo: ElectionInfo = {
   electionId,
   type: 'general',
+  primaryType: null,
   date: new DateWithoutTime('2026-11-03'),
   title: 'General Election',
   state: 'Demo State',

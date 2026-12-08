@@ -176,7 +176,7 @@ test('omits test deck exports for combined ballot primary elections', async () =
   apiMock.getElectionInfo.expectCallWith({ electionId }).resolves({
     ...electionInfoFromRecord(electionRecord),
     type: 'primary',
-    isMiCombinedBallotPrimary: true,
+    primaryType: 'combined',
   });
 
   renderScreen();

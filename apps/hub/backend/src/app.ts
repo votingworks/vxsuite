@@ -436,11 +436,8 @@ export function buildApi(ctx: AppContext) {
       },
       context: ApiContext
     ): Promise<ElectionId> {
-      const {
-        election: sourceElection,
-        isMiCombinedBallotPrimary,
-        ballotTemplateId,
-      } = await store.getElection(input.electionId);
+      const { election: sourceElection, ballotTemplateId } =
+        await store.getElection(input.electionId);
 
       const destJurisdiction = await store.getJurisdiction(
         input.destJurisdictionId
@@ -463,7 +460,7 @@ export function buildApi(ctx: AppContext) {
       await store.createElection({
         jurisdiction: destJurisdiction,
         election,
-        isMiCombinedBallotPrimary,
+        isMiCombinedBallotPrimary: sourceElection.primaryType === 'combined',
         ballotTemplateId,
         systemSettings: defaultSystemSettings(destJurisdiction),
       });
@@ -475,7 +472,6 @@ export function buildApi(ctx: AppContext) {
     }): Promise<ElectionInfo> {
       const {
         election,
-        isMiCombinedBallotPrimary,
         ballotLanguageConfigs,
         jurisdictionId,
         externalSource,
@@ -486,7 +482,7 @@ export function buildApi(ctx: AppContext) {
         title: election.title,
         date: election.date,
         type: election.type,
-        isMiCombinedBallotPrimary,
+        primaryType: election.primaryType ?? null,
         state: election.state,
         jurisdictionName: election.jurisdiction.name,
         seal: election.seal,
@@ -737,7 +733,7 @@ export function buildApi(ctx: AppContext) {
       // Test decks have not yet been updated to support combined ballot primaries
       if (
         stateFeatures.EXPORT_TEST_BALLOTS &&
-        !isCombinedBallotPrimary(election)
+        election.primaryType !== 'combined'
       ) {
         await store.createTestDecksBackgroundTask(input.electionId, 'vxf');
       }

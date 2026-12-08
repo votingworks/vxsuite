@@ -195,7 +195,7 @@ test('create, edit and discard an election definition', async () => {
   ).toEqual({
     electionId,
     type: 'general',
-    isMiCombinedBallotPrimary: false,
+    primaryType: null,
     date: new DateWithoutTime('2026-11-05'),
     title: '',
     state: 'DEMO',
@@ -213,7 +213,7 @@ test('create, edit and discard an election definition', async () => {
   const electionInfoUpdate: ElectionInfoUpdate = {
     electionId,
     type: 'primary',
-    isMiCombinedBallotPrimary: false,
+    primaryType: 'closed',
     date: new DateWithoutTime('2027-03-02'),
     title: ' Primary Election ',
     state: 'Demo State',
@@ -370,7 +370,7 @@ test('rejects combined ballot primaries when the state does not support them', a
         title: 'Primary Election',
         jurisdictionName: 'Demo County',
         type: 'primary',
-        isMiCombinedBallotPrimary: true,
+        primaryType: 'combined',
       })
     ).rejects.toThrow(
       'Combined ballot primaries are not supported in this state.'
@@ -389,7 +389,7 @@ test('saves a combined ballot primary when the state supports it', async () => {
   const electionInfo = await electionDefinitionApiClient.getElectionInfo({
     electionId,
   });
-  expect(electionInfo.isMiCombinedBallotPrimary).toEqual(false);
+  expect(electionInfo.primaryType).toBeNull();
 
   (
     await electionDefinitionApiClient.updateElectionInfo({
@@ -397,12 +397,12 @@ test('saves a combined ballot primary when the state supports it', async () => {
       title: 'Primary Election',
       jurisdictionName: 'Demo County',
       type: 'primary',
-      isMiCombinedBallotPrimary: true,
+      primaryType: 'combined',
     })
   ).unsafeUnwrap();
   expect(
     await electionDefinitionApiClient.getElectionInfo({ electionId })
-  ).toMatchObject({ type: 'primary', isMiCombinedBallotPrimary: true });
+  ).toMatchObject({ type: 'primary', primaryType: 'combined' });
 });
 
 test('edit districts', async () => {
@@ -1016,6 +1016,7 @@ describe('NON_PARTISAN_PRIMARY_BALLOTS state feature', () => {
     const infoRes = await api.updateElectionInfo({
       electionId,
       type: 'primary',
+      primaryType: 'closed',
       date: new DateWithoutTime('2027-03-02'),
       title: 'Primary Election',
       state: 'Demo State',
@@ -2620,7 +2621,7 @@ describe('createInProgressElectionFromFile', () => {
     expect(await api.getElectionInfo({ electionId })).toEqual({
       electionId,
       type: election.type,
-      isMiCombinedBallotPrimary: false,
+      primaryType: null,
       date: election.date,
       title: election.title,
       state: election.state,
@@ -2748,7 +2749,7 @@ describe('createInProgressElectionFromFile', () => {
     ).unsafeUnwrap();
     expect(await api.getElectionInfo({ electionId })).toMatchObject({
       type: 'primary',
-      isMiCombinedBallotPrimary: true,
+      primaryType: 'combined',
     });
   });
 
@@ -3148,7 +3149,7 @@ describe('viewing a configured election', () => {
       await api.getElectionInfo({
         electionId: loadedElectionDefinition.election.id,
       })
-    ).toMatchObject({ type: 'primary', isMiCombinedBallotPrimary: true });
+    ).toMatchObject({ type: 'primary', primaryType: 'combined' });
   });
 
   test('a configured election keeps its straight party contest instead of generating one', async () => {
@@ -3245,7 +3246,7 @@ describe('viewing a configured election', () => {
 
 describe('ElectionDefinitionStore.getElection() sets primaryType', () => {
   async function createElection(partial: {
-    isMiCombinedBallotPrimary: boolean;
+    primaryType: PrimaryElectionType | null;
     type: ElectionType;
   }) {
     const env = buildTestEnvironment();
@@ -3279,29 +3280,29 @@ describe('ElectionDefinitionStore.getElection() sets primaryType', () => {
 
   test('general election: sets to undefined', async () => {
     const election = await createElection({
-      isMiCombinedBallotPrimary: false,
+      primaryType: null,
       type: 'general',
     });
 
     expect(election.primaryType).toBeUndefined();
   });
 
-  test('primary election, isMiCombinedBallotPrimary = true: sets to "combined"', async () => {
+  test('combined primary election: sets to "combined"', async () => {
     vi.mocked(getStateFeaturesConfig).mockReturnValue({
       COMBINED_BALLOT_PRIMARIES: true,
     });
 
     const election = await createElection({
-      isMiCombinedBallotPrimary: true,
+      primaryType: 'combined',
       type: 'primary',
     });
 
     expect(election.primaryType).toEqual<PrimaryElectionType>('combined');
   });
 
-  test('primary election, isMiCombinedBallotPrimary = false: sets to "closed"', async () => {
+  test('closed primary election: sets to "closed"', async () => {
     const election = await createElection({
-      isMiCombinedBallotPrimary: false,
+      primaryType: 'closed',
       type: 'primary',
     });
 

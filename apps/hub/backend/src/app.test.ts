@@ -455,7 +455,7 @@ test('create/list/delete elections', async () => {
     state: sliElection.state,
     seal: sliElection.seal,
     type: sliElection.type,
-    isMiCombinedBallotPrimary: false,
+    primaryType: null,
   });
   const election2Districts = await apiClient.listDistricts({
     electionId: sliElectionId,
@@ -687,7 +687,7 @@ test('update election info', async () => {
       state: nonVxJurisdiction.stateCode,
       seal: '',
       type: 'general',
-      isMiCombinedBallotPrimary: false,
+      primaryType: null,
       date: DateWithoutTime.today(),
       languageCodes: [LanguageCode.ENGLISH],
     }
@@ -702,7 +702,7 @@ test('update election info', async () => {
     state: '   NH   ',
     seal: '\r\n<svg>updated seal</svg>\r\n',
     type: 'primary',
-    isMiCombinedBallotPrimary: false,
+    primaryType: 'closed',
     date: new DateWithoutTime('2022-01-01'),
     languageCodes: [LanguageCode.ENGLISH, LanguageCode.SPANISH],
   };
@@ -716,7 +716,7 @@ test('update election info', async () => {
       state: 'NH',
       seal: '\r\n<svg>updated seal</svg>\r\n',
       type: 'primary',
-      isMiCombinedBallotPrimary: false,
+      primaryType: 'closed',
       date: new DateWithoutTime('2022-01-01'),
       languageCodes: [LanguageCode.ENGLISH, LanguageCode.SPANISH],
     }
@@ -738,7 +738,7 @@ test('update election info', async () => {
       state: 'NH',
       seal: '\r\n<svg>updated seal</svg>\r\n',
       type: 'primary',
-      isMiCombinedBallotPrimary: false,
+      primaryType: 'closed',
       date: new DateWithoutTime('2022-01-01'),
       languageCodes: [LanguageCode.ENGLISH, LanguageCode.SPANISH],
     }
@@ -751,7 +751,7 @@ test('update election info', async () => {
     state: '   NH   ',
     seal: '\r\n<svg>updated seal</svg>\r\n',
     type: 'primary',
-    isMiCombinedBallotPrimary: false,
+    primaryType: 'closed',
     date: new DateWithoutTime('2022-01-01'),
     languageCodes: [LanguageCode.ENGLISH, LanguageCode.SPANISH],
     signatureCaption: 'New Caption',
@@ -771,7 +771,7 @@ test('update election info', async () => {
       state: 'NH',
       seal: '\r\n<svg>updated seal</svg>\r\n',
       type: 'primary',
-      isMiCombinedBallotPrimary: false,
+      primaryType: 'closed',
       date: new DateWithoutTime('2022-01-01'),
       languageCodes: [LanguageCode.ENGLISH, LanguageCode.SPANISH],
       signatureCaption: 'New Caption',
@@ -793,7 +793,7 @@ test('update election info', async () => {
       state: 'NH',
       seal: '\r\n<svg>updated seal</svg>\r\n',
       type: 'primary',
-      isMiCombinedBallotPrimary: false,
+      primaryType: 'closed',
       date: new DateWithoutTime('2022-01-01'),
       languageCodes: [LanguageCode.ENGLISH, LanguageCode.SPANISH],
       signatureCaption: 'New Caption',
@@ -817,7 +817,7 @@ test('update election info', async () => {
       state: 'NH',
       seal: '\r\n<svg>updated seal</svg>\r\n',
       type: 'primary',
-      isMiCombinedBallotPrimary: false,
+      primaryType: 'closed',
       date: new DateWithoutTime('2022-01-01'),
       languageCodes: [LanguageCode.ENGLISH, LanguageCode.SPANISH],
     }
@@ -844,7 +844,7 @@ test('update election info', async () => {
       apiClient.updateElectionInfo({
         electionId,
         type: 'primary',
-        isMiCombinedBallotPrimary: false,
+        primaryType: 'closed',
         title: '',
         jurisdictionName: '  ',
         state: '',
@@ -3676,8 +3676,10 @@ test('combined ballot primary elections', async () => {
   const combinedBallotPrimaryInfo = await apiClient.getElectionInfo({
     electionId,
   });
-  expect(combinedBallotPrimaryInfo.type).toEqual('primary');
-  expect(combinedBallotPrimaryInfo.isMiCombinedBallotPrimary).toEqual(true);
+  expect(combinedBallotPrimaryInfo.type).toEqual<ElectionType>('primary');
+  expect(combinedBallotPrimaryInfo.primaryType).toEqual<PrimaryElectionType>(
+    'combined'
+  );
 
   // Combined ballot primary elections generate one ballot style per precinct with no
   // partyId — voters see all parties' contests on a single ballot.
@@ -3717,8 +3719,8 @@ test('combined ballot primary elections', async () => {
   const clonedInfo = await apiClient.getElectionInfo({
     electionId: clonedElectionId,
   });
-  expect(clonedInfo.type).toEqual('primary');
-  expect(clonedInfo.isMiCombinedBallotPrimary).toEqual(true);
+  expect(clonedInfo.type).toEqual<ElectionType>('primary');
+  expect(clonedInfo.primaryType).toEqual<PrimaryElectionType>('combined');
 
   // Cloning a combined ballot primary into a jurisdiction without COMBINED_BALLOT_PRIMARIES is rejected
   await suppressingConsoleOutput(() =>
@@ -4311,7 +4313,7 @@ describe('NON_PARTISAN_PRIMARY_BALLOTS state feature', () => {
 
 describe('Store.getElection() sets primaryType', () => {
   async function createElection(partial: {
-    isMiCombinedBallotPrimary: boolean;
+    primaryType: PrimaryElectionType | null;
     type: ElectionType;
   }) {
     const { apiClient, auth0, workspace } = await setupApp({
@@ -4348,25 +4350,25 @@ describe('Store.getElection() sets primaryType', () => {
 
   test('general election: sets to undefined', async () => {
     const election = await createElection({
-      isMiCombinedBallotPrimary: false,
+      primaryType: null,
       type: 'general',
     });
 
     expect(election.primaryType).toBeUndefined();
   });
 
-  test('primary election, isMiCombinedBallotPrimary = true: sets to "combined"', async () => {
+  test('combined primary election: sets to "combined"', async () => {
     const election = await createElection({
-      isMiCombinedBallotPrimary: true,
+      primaryType: 'combined',
       type: 'primary',
     });
 
     expect(election.primaryType).toEqual<PrimaryElectionType>('combined');
   });
 
-  test('primary election, isMiCombinedBallotPrimary = false: sets to "closed"', async () => {
+  test('closed primary election: sets to "closed"', async () => {
     const election = await createElection({
-      isMiCombinedBallotPrimary: false,
+      primaryType: 'closed',
       type: 'primary',
     });
 

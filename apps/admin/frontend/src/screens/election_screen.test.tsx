@@ -64,6 +64,7 @@ describe('as System Admin', () => {
       .resolves({
         electionId: 'design-election',
         type: 'general',
+        primaryType: null,
         date: election.date,
         title: election.title,
         state: election.state,

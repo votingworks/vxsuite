@@ -122,7 +122,6 @@ export interface ElectionRecord {
   jurisdictionId: string;
   election: Election;
   candidateOrderings: CandidateOrderingsMap;
-  isMiCombinedBallotPrimary: boolean;
   systemSettings: SystemSettings;
   createdAt: Iso8601Timestamp;
   ballotLanguageConfigs: BallotLanguageConfigs;
@@ -1358,7 +1357,6 @@ export class Store {
       return {
         election,
         candidateOrderings: new CandidateOrderingsMap(candidateOrderings),
-        isMiCombinedBallotPrimary: electionRow.isMiCombinedBallotPrimary,
         systemSettings,
         ballotTemplateId: electionRow.ballotTemplateId,
         createdAt: electionRow.createdAt.toISOString(),
@@ -1647,7 +1645,7 @@ export class Store {
               returning (select type from previous) as "previousType"
             `,
             electionInfoUpdate.type,
-            electionInfoUpdate.isMiCombinedBallotPrimary,
+            electionInfoUpdate.primaryType === 'combined',
             electionInfoUpdate.title,
             electionInfoUpdate.date.toISOString(),
             electionInfoUpdate.jurisdictionName,

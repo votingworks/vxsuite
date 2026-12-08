@@ -24,6 +24,7 @@ import { useElectionDefinitionApi } from './election_definition_context.tsx';
 const electionInfoUpdate: ElectionInfoUpdate = {
   electionId: 'election-1',
   type: 'general',
+  primaryType: null,
   date: new DateWithoutTime('2026-11-03'),
   title: 'General Election',
   state: 'Demo State',

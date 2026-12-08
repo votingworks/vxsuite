@@ -120,6 +120,7 @@ function blankElectionInfo(
   return {
     electionId,
     type: 'general',
+    primaryType: null,
     date: DateWithoutTime.today(),
     title: '',
     state: stateCode,
@@ -383,7 +384,7 @@ function createElectionDefinitionApiMethods({
     ): Promise<Result<void, never>> {
       const electionInfoUpdate = unsafeParse(ElectionInfoUpdateSchema, input);
       assert(
-        !electionInfoUpdate.isMiCombinedBallotPrimary ||
+        electionInfoUpdate.primaryType !== 'combined' ||
           assertDefined(getMachineState()).features.COMBINED_BALLOT_PRIMARIES,
         'Combined ballot primaries are not supported in this state.'
       );

@@ -36,6 +36,7 @@ function createDraftElection(): void {
     {
       electionId: election.id,
       type: election.type,
+      primaryType: 'closed',
       date: election.date,
       title: election.title,
       state: election.state,

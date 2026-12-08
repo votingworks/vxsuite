@@ -23,8 +23,9 @@ import {
 import {
   type Election,
   type ElectionId,
-  isCombinedBallotPrimary,
+  getPrimaryElectionType,
   LanguageCode,
+  type PrimaryElectionType,
   safeParseElectionAnyVersion,
   type SystemSettings,
 } from '@votingworks/types';
@@ -205,14 +206,14 @@ function describeElectionWriteError(
 function writeImportedElection({
   store,
   election,
-  isMiCombinedBallotPrimary,
+  primaryType,
   systemSettings,
   ballotTemplateId,
   loadedFromConfiguredElection,
 }: {
   store: ElectionDefinitionStore;
   election: Election;
-  isMiCombinedBallotPrimary: boolean;
+  primaryType: PrimaryElectionType | null;
   systemSettings: SystemSettings;
   ballotTemplateId: BallotTemplateId;
   loadedFromConfiguredElection: boolean;
@@ -225,7 +226,7 @@ function writeImportedElection({
   const electionInfo: ElectionInfoUpdate = {
     electionId,
     type: election.type,
-    isMiCombinedBallotPrimary,
+    primaryType,
     date: election.date,
     title: election.title,
     state: election.state,
@@ -269,8 +270,8 @@ export async function createElectionDefinitionFromFile({
   if (fileResult.isErr()) return fileResult;
   const { election: sourceElection, systemSettings } = fileResult.ok();
 
-  const isMiCombinedBallotPrimary = isCombinedBallotPrimary(sourceElection);
-  if (isMiCombinedBallotPrimary && !stateFeatures.COMBINED_BALLOT_PRIMARIES) {
+  const primaryType = getPrimaryElectionType(sourceElection);
+  if (primaryType === 'combined' && !stateFeatures.COMBINED_BALLOT_PRIMARIES) {
     return err({
       type: 'unsupported-election',
       message: 'Combined ballot primaries are not supported in this state.',
@@ -290,7 +291,7 @@ export async function createElectionDefinitionFromFile({
   const writeResult = writeImportedElection({
     store,
     election,
-    isMiCombinedBallotPrimary,
+    primaryType,
     systemSettings,
     ballotTemplateId: defaultBallotTemplate(stateCode),
     loadedFromConfiguredElection: false,
@@ -322,7 +323,7 @@ export function importConfiguredElection({
       ...election,
       contests: splitCandidateNames(election.contests),
     },
-    isMiCombinedBallotPrimary: isCombinedBallotPrimary(election),
+    primaryType: getPrimaryElectionType(election),
     systemSettings,
     ballotTemplateId: defaultBallotTemplate(stateCode),
     loadedFromConfiguredElection: true,
