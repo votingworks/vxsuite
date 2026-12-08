@@ -279,7 +279,7 @@ test.each([
   {
     code: 'jammed',
     subtitle:
-      'The scanner jammed. Clear the jam, discard this batch, then rescan the ballots.',
+      'The scanner jammed. Open the scanner and remove any ballots inside. Then clear any error on the scanner’s screen, discard this batch, and rescan the ballots.',
   },
   {
     code: 'cover_open',
