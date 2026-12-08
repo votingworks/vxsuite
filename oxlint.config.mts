@@ -128,6 +128,14 @@ export default defineConfig({
     ...BASE_RULES,
     ...VX_RULES,
     'import/no-cycle': 'error',
+    'import-js/export': 'error',
+    'import-js/no-import-module-exports': ['error', { exceptions: [] }],
+    'import-js/no-relative-packages': 'error',
+    'import-js/no-useless-path-segments': ['error', { commonjs: true }],
+    'import-js/order': [
+      'error',
+      { groups: [['builtin', 'external', 'internal']] },
+    ],
     'import-js/no-extraneous-dependencies': [
       'error',
       { devDependencies: DEV_DEPENDENCY_FILES },
