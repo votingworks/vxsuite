@@ -284,7 +284,7 @@ test.each([
   {
     code: 'cover_open',
     subtitle:
-      'The scanner cover is open. Close it, discard this batch, then rescan the ballots.',
+      'The scanner cover is open. Remove any ballots inside and close the cover. Then clear any error on the scanner’s screen, discard this batch, and rescan the ballots.',
   },
   {
     code: 'staple_detected',
