@@ -72,6 +72,20 @@ test('does nothing when the machine state is unchanged', async () => {
   expect(logger.log).not.toHaveBeenCalled();
 });
 
+test('keeps an election configured after a manual unconfigure', async () => {
+  const logger = mockBaseLogger({ fn: vi.fn });
+  vi.stubEnv('VX_MACHINE_STATE', 'NH');
+  store.setMachineState('NH');
+  await configureElection();
+  await store.reset();
+  await configureElection();
+
+  await unconfigureIfMachineStateChanged({ store, logger });
+
+  expect(store.getCurrentElectionId()).toBeDefined();
+  expect(logger.log).not.toHaveBeenCalled();
+});
+
 test('unconfigures a configured election when the machine state changes', async () => {
   const logger = mockBaseLogger({ fn: vi.fn });
   vi.stubEnv('VX_MACHINE_STATE', 'NH');

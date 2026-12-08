@@ -364,7 +364,9 @@ export class Store implements BaseStore {
    * Resets the database, clearing any existing data.
    */
   async reset(): Promise<void> {
+    const machineState = this.getMachineState();
     this.client.reset();
+    this.setMachineState(machineState);
     await this.clearBallotImages();
     await this.clearElectionPackages();
   }
