@@ -2147,7 +2147,8 @@ test('a failed build deletes its partial output and returns the election definit
   await api.finalizeElection({ electionId });
   expect(await waitForElectionPackage(api, electionId)).toEqual({
     status: 'failed',
-    error: 'ENOSPC: no space left on device',
+    error:
+      'An unexpected error occurred. Finalize the election again to retry.',
   });
   expect(existsSync(outputPath)).toEqual(false);
   expect(
@@ -2183,7 +2184,8 @@ test('finalize skips the absentee polling place check when polling places are ge
   await api.finalizeElection({ electionId });
   expect(await waitForElectionPackage(api, electionId)).toEqual({
     status: 'failed',
-    error: 'not rendered',
+    error:
+      'An unexpected error occurred. Finalize the election again to retry.',
   });
 });
 
@@ -2329,7 +2331,8 @@ test('a failed election package build returns the election definition to editing
   await api.finalizeElection({ electionId });
   expect(await waitForElectionPackage(api, electionId)).toEqual({
     status: 'failed',
-    error: 'Contest is too long',
+    error:
+      'An unexpected error occurred. Finalize the election again to retry.',
   });
   expect(logger.log).toHaveBeenCalledWith(
     LogEventId.ElectionDefinitionElectionPackageBuilt,
@@ -2361,8 +2364,16 @@ test('a failed election package build returns the election definition to editing
   expect(await waitForElectionPackage(api, electionId)).toEqual({
     status: 'failed',
     error:
-      'VxAdmin could not be configured with the election package (invalid-zip).',
+      'An unexpected error occurred. Finalize the election again to retry.',
   });
+  expect(logger.log).toHaveBeenCalledWith(
+    LogEventId.ElectionDefinitionElectionPackageBuilt,
+    'system',
+    {
+      message: `Error building the election package for election definition ${electionId}: VxAdmin could not be configured with the election package (invalid-zip).`,
+      disposition: 'failure',
+    }
+  );
   expect(await apiClient.getCurrentElectionMetadata()).toEqual(null);
   expect(existsSync(staleBallotsPath)).toEqual(false);
 });

@@ -15,6 +15,9 @@ import { getMachineState } from './state.ts';
 
 const RENDERER_POOL_SIZE = 4;
 
+const BUILD_FAILED_ERROR =
+  'An unexpected error occurred. Finalize the election again to retry.';
+
 /** Whether the election definition's election package is being built. */
 export function isElectionPackageBuildRunning(store: Store): boolean {
   const electionInfo = store.electionDefinition.getElectionInfo();
@@ -139,7 +142,10 @@ export async function buildElectionPackage({
       recursive: true,
       force: true,
     });
-    store.electionDefinition.failElectionPackage(electionId, message);
+    store.electionDefinition.failElectionPackage(
+      electionId,
+      BUILD_FAILED_ERROR
+    );
     logger.log(LogEventId.ElectionDefinitionElectionPackageBuilt, 'system', {
       message: `Error building the election package for election definition ${electionId}: ${message}`,
       disposition: 'failure',

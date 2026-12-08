@@ -79,7 +79,11 @@ test('a build whose setup fails is marked failed and logged instead of rejecting
   await buildElectionPackage({ store, logger, electionId: 'design-election' });
   expect(
     store.electionDefinition.getElectionPackage('design-election')
-  ).toEqual({ status: 'failed', error: expect.any(String) });
+  ).toEqual({
+    status: 'failed',
+    error:
+      'An unexpected error occurred. Finalize the election again to retry.',
+  });
   expect(logger.log).toHaveBeenCalledWith(
     LogEventId.ElectionDefinitionElectionPackageBuilt,
     'system',
