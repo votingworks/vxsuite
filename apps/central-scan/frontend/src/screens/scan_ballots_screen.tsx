@@ -3,7 +3,6 @@ import { Button, Callout, H2, Icons, Modal, P, styled } from '@votingworks/ui';
 import type {
   BatchErrorReason,
   BatchPauseReason,
-  BatchScannerErrorCode,
   ScanStatus,
 } from '@votingworks/central-scan-backend';
 import { format } from '@votingworks/utils';
@@ -189,7 +188,9 @@ function SheetCount({ count }: { count: number }): JSX.Element {
   );
 }
 
-function scannerErrorSubtitle(code: BatchScannerErrorCode): string {
+function scannerErrorSubtitle(
+  code: Extract<BatchErrorReason, { type: 'scanner' }>['code']
+): string {
   switch (code) {
     case 'jammed':
       return `The scanner jammed. Open the scanner and remove any ballots inside. Then clear any error on the scanner’s screen, discard this batch, and rescan the ballots.`;

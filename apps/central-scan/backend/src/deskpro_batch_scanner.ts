@@ -290,9 +290,15 @@ export class DeskProBatchScanner implements BatchScanner {
 
     return {
       scanSheet: async () => {
-        opening ??= this.openSession(imprintIdPrefix).then((opened) =>
-          opened.isOk() ? this.startFeeding(opened.ok()) : opened
-        );
+        opening ??= this.openSession(imprintIdPrefix)
+          .then((opened) =>
+            opened.isOk() ? this.startFeeding(opened.ok()) : opened
+          )
+          .then((opened) =>
+            opened.isErr() && !this.isAttached()
+              ? err({ ...opened.err(), code: 'disconnected' })
+              : opened
+          );
         const opened = await opening;
         if (opened.isErr()) {
           return opened;

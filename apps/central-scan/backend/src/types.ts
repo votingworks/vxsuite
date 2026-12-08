@@ -11,7 +11,7 @@ export type BatchPauseReason =
   | { type: 'manual' };
 
 export type BatchErrorReason =
-  | { type: 'scanner'; code: BatchScannerErrorCode }
+  | { type: 'scanner'; code: Exclude<BatchScannerErrorCode, 'disconnected'> }
   | { type: 'internal' };
 
 export type BatchScannerMachineStatus =

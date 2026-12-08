@@ -104,6 +104,10 @@ const assignError = assign(
 
 const catchError = { target: '#error', actions: assignError } as const;
 
+function isDisconnected(event: ScannerResultDoneEvent): boolean {
+  return event.data.isErr() && event.data.err().code === 'disconnected';
+}
+
 export interface BatchScannerStateMachine {
   status(): BatchScannerMachineStatus;
 
@@ -362,20 +366,23 @@ function buildMachine({
     errorReason: undefined,
   });
 
+  function logScannerError(_context: Context, event: ScannerResultDoneEvent) {
+    const { code, message } = event.data.unsafeUnwrapErr();
+    logger.log(LogEventId.ScannerEvent, 'system', {
+      message: `Scanner reported an error: ${code} (${message})`,
+      disposition: 'failure',
+    });
+  }
+
   const recordScannerError = [
     assign<Context, ScannerResultDoneEvent>({
-      errorReason: (_context, event) => ({
-        type: 'scanner',
-        code: event.data.unsafeUnwrapErr().code,
-      }),
+      errorReason: (_context, event) => {
+        const { code } = event.data.unsafeUnwrapErr();
+        assert(code !== 'disconnected');
+        return { type: 'scanner', code };
+      },
     }),
-    (_context: Context, event: ScannerResultDoneEvent) => {
-      const { code, message } = event.data.unsafeUnwrapErr();
-      logger.log(LogEventId.ScannerEvent, 'system', {
-        message: `Scanner reported an error: ${code} (${message})`,
-        disposition: 'failure',
-      });
-    },
+    logScannerError,
   ];
 
   return createMachine<Context, Event>({
@@ -440,6 +447,22 @@ function buildMachine({
             assertDefined(context.batchContext).control.scanSheet(),
           onDone: [
             {
+              cond: (context, event: ScannerResultDoneEvent) =>
+                isDisconnected(event) &&
+                assertDefined(context.batchContext).chunkIndex === 0,
+              target: 'discardingUnstartedBatch',
+              actions: logScannerError,
+            },
+            {
+              cond: (_context, event: ScannerResultDoneEvent) =>
+                isDisconnected(event),
+              target: 'paused',
+              actions: [
+                logScannerError,
+                assign({ pauseReason: (_context) => ({ type: 'manual' }) }),
+              ],
+            },
+            {
               cond: (_context, event: DoneEvent<BatchControl['scanSheet']>) =>
                 event.data.isErr(),
               target: 'error',
@@ -463,6 +486,14 @@ function buildMachine({
               }),
             },
           ],
+          onError: catchError,
+        },
+      },
+
+      discardingUnstartedBatch: {
+        invoke: {
+          src: discardBatch,
+          onDone: '#idle',
           onError: catchError,
         },
       },
@@ -755,6 +786,7 @@ export function createBatchScannerStateMachine({
         [
           'startingBatch',
           'scanningSheet',
+          'discardingUnstartedBatch',
           'interpretingSheet',
           'stoppingForReview',
         ].some((scanningState) => state.matches(scanningState))

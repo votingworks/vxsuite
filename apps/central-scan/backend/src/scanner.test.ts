@@ -631,6 +631,56 @@ test('resume: error in starting new scan session', async () => {
   expect(existsSync(workspace.batchImagesPath(batch!.id))).toEqual(false);
 });
 
+test('discards a new batch when the scanner is disconnected before it feeds', async () => {
+  const scanner = makeMockScanner();
+  const { machine, workspace, logger } = await setup(scanner);
+  await configureElection(workspace);
+
+  scanner
+    .withNextScannerSession()
+    .error({ code: 'disconnected', message: 'no scanner' })
+    .end();
+  await machine.startBatch();
+  await waitForStatus(machine, { state: 'idle' });
+
+  expect(workspace.store.getBatches()).toEqual([]);
+  expect(logger.log).toHaveBeenCalledWith(
+    LogEventId.ScannerEvent,
+    'system',
+    expect.objectContaining({
+      message: 'Scanner reported an error: disconnected (no scanner)',
+      disposition: 'failure',
+    })
+  );
+});
+
+test('pauses a resumed batch when the scanner is disconnected before it feeds', async () => {
+  const scanner = makeMockScanner();
+  const { machine, workspace } = await setup(scanner);
+  await configureElection(workspace);
+
+  scanner.withNextScannerSession().end();
+  await machine.startBatch();
+  const [batch] = workspace.store.getBatches();
+  await waitForStatus(machine, {
+    state: 'paused',
+    pauseReason: { type: 'tray-empty' },
+  });
+
+  scanner
+    .withNextScannerSession()
+    .error({ code: 'disconnected', message: 'no scanner' })
+    .end();
+  await machine.resumeBatch();
+  await waitForStatus(machine, {
+    state: 'paused',
+    pauseReason: { type: 'manual' },
+  });
+  expect(workspace.store.getBatches()).toEqual([
+    expect.objectContaining({ id: batch!.id }),
+  ]);
+});
+
 test('tray empty pause reason takes precedence over manual pausing', async () => {
   const scanner = makeMockScanner();
   const { machine, workspace } = await setup(scanner);
