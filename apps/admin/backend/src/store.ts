@@ -364,7 +364,9 @@ export class Store implements BaseStore {
    * Resets the database, clearing any existing data.
    */
   async reset(): Promise<void> {
+    const machineState = this.getMachineState();
     this.client.reset();
+    this.setMachineState(machineState);
     await this.clearBallotImages();
     await this.clearElectionPackages();
   }
@@ -841,6 +843,26 @@ export class Store implements BaseStore {
     ) as { currentElectionId: Id | null };
 
     return currentElectionId ?? undefined;
+  }
+
+  /**
+   * Gets the machine state setting that the workspace's data was created under
+   */
+  getMachineState(): Optional<string> {
+    const { machineState } = this.client.one(
+      'select machine_state as machineState from settings'
+    ) as { machineState: string | null };
+    return machineState ?? undefined;
+  }
+
+  /**
+   * Records the machine state setting that the workspace's data is created under
+   */
+  setMachineState(machineState?: string): void {
+    this.client.run(
+      'update settings set machine_state = ?',
+      machineState ?? null
+    );
   }
 
   /**

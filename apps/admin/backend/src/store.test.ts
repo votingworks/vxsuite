@@ -894,6 +894,24 @@ test('current election id', async () => {
   expect(store.getCurrentElectionId()).toBeUndefined();
 });
 
+test('setMachineState and getMachineState', () => {
+  const store = Store.memoryStore(makeTemporaryDirectory());
+  expect(store.getMachineState()).toBeUndefined();
+
+  store.setMachineState('DEMO');
+  expect(store.getMachineState()).toEqual('DEMO');
+
+  store.setMachineState(undefined);
+  expect(store.getMachineState()).toBeUndefined();
+});
+
+test('reset keeps the machine state', async () => {
+  const store = Store.memoryStore(makeTemporaryDirectory());
+  store.setMachineState('MI');
+  await store.reset();
+  expect(store.getMachineState()).toEqual('MI');
+});
+
 test('saveSystemSettings and getSystemSettings write and read system settings', async () => {
   const store = Store.memoryStore(makeTemporaryDirectory());
 

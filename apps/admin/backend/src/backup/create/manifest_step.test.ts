@@ -33,6 +33,7 @@ function makeManifest(): BackupManifest {
   return new BackupManifest({
     softwareVersion: LATEST_SOFTWARE_VERSION,
     machineId: DEV_MACHINE_ID,
+    machineState: 'DEMO',
     createdAt: DateTime.now().toISO(),
     election: {
       id: election.id,

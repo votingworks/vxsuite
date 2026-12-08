@@ -15,6 +15,7 @@ const manifest = unsafeParse(BackupManifestStructSchema, {
   version: BACKUP_MANIFEST_VERSION,
   softwareVersion: '4.0.0',
   machineId: 'VX-00-001',
+  machineState: 'DEMO',
   createdAt: CREATED_AT,
   election: {
     id: 'election-1',

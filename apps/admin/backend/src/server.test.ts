@@ -253,6 +253,7 @@ test('logs when there is stored election results data present at startup', async
   });
   const { electionId } = packageResult.unsafeUnwrap();
   workspace.store.setCurrentElectionId(electionId);
+  workspace.store.setMachineState('DEMO');
   const importResult = await importCastVoteRecords(
     workspace.store,
     castVoteRecordExport.asDirectoryPath(),
@@ -303,6 +304,42 @@ test('logs when there is stored election results data present at startup', async
       numManualResults: 1,
     }
   );
+});
+
+test('unconfigures at startup when the machine state has changed', async () => {
+  const electionDefinition =
+    electionGridLayoutNewHampshireTestBallotFixtures.readElectionDefinition();
+  const logger = mockLogger({ fn: vi.fn });
+  const workspacePath = makeTemporaryDirectory();
+  const workspace = createWorkspace(workspacePath, logger);
+  const { electionId } = (
+    await workspace.store.importElectionPackage({
+      packagePath: await writeTempElectionZip({ electionDefinition }),
+    })
+  ).unsafeUnwrap();
+  workspace.store.setCurrentElectionId(electionId);
+  workspace.store.setMachineState('NH');
+  workspace.store.close();
+
+  const usbPlatform = new SimulatedUsbPlatform(makeTemporaryDirectory());
+  const multiUsbDrive = detectMultiUsbDrive({ logger, platform: usbPlatform });
+  const { printer } = createMockPrinterHandler();
+  server = await suppressingConsoleOutput(() =>
+    start({ workspacePath, logger, multiUsbDrive, printer, port: 0 })
+  );
+
+  expect(logger.log).toHaveBeenCalledWith(
+    LogEventId.ElectionUnconfigured,
+    'system',
+    {
+      message:
+        "The machine was automatically unconfigured due to the machine's configuration state setting being changed from NH to DEMO.",
+      disposition: 'success',
+    }
+  );
+  const reopened = createWorkspace(workspacePath, logger);
+  expect(reopened.store.getCurrentElectionId()).toBeUndefined();
+  expect(reopened.store.getMachineState()).toEqual('DEMO');
 });
 
 test('does not start networking in host mode without multi-station enabled', async () => {

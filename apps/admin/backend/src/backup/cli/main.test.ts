@@ -87,6 +87,7 @@ async function writeManifest(backupPath: string): Promise<void> {
     new BackupManifest({
       softwareVersion: '4.0.0',
       machineId: 'VX-00-001',
+      machineState: 'DEMO',
       createdAt: MANIFEST_CREATED_AT,
       election: {
         id: 'election-1',

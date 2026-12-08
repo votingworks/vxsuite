@@ -26,6 +26,7 @@ const validStruct: BackupManifestStruct = {
   version: BACKUP_MANIFEST_VERSION,
   softwareVersion: '4.0.0',
   machineId: 'VX-00-001',
+  machineState: 'DEMO',
   createdAt: '2026-08-18T12:00:00.000Z',
   election,
   cvrCount: 2,
@@ -167,6 +168,7 @@ test('toJSON fails fast on an invalid manifest', () => {
   const manifest = new BackupManifest({
     softwareVersion: '4.0.0',
     machineId: 'VX-00-001',
+    machineState: 'DEMO',
     createdAt: '2026-08-18T12:00:00.000Z',
     election,
     cvrCount: 2,

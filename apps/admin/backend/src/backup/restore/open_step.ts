@@ -1,7 +1,16 @@
-import { err, ok, type Result, throwIllegalValue } from '@votingworks/basics';
+import {
+  assertDefined,
+  err,
+  ok,
+  type Result,
+  throwIllegalValue,
+} from '@votingworks/basics';
 import { type Logger, LogEventId } from '@votingworks/logging';
 import { LATEST_SOFTWARE_VERSION } from '@votingworks/types';
-import { getMachineConfig } from '../../machine_config.ts';
+import {
+  getMachineConfig,
+  getMachineStateSetting,
+} from '../../machine_config.ts';
 import type { AuthenticatedBackup } from '../authenticated_backup.ts';
 import { Backup } from '../backup.ts';
 import {
@@ -97,6 +106,17 @@ export async function vetManifest(
         `Backup was signed by a VxAdmin in jurisdiction ` +
         `${backup.signer.jurisdiction}, but this machine belongs to ` +
         `${jurisdiction}`,
+    });
+  }
+
+  const machineState = assertDefined(getMachineStateSetting()).toUpperCase();
+  if (manifest.machineState !== machineState) {
+    return err({
+      type: 'machine-state-mismatch',
+      message:
+        `Backup was created on a VxAdmin with Machine State ` +
+        `${manifest.machineState}, but this machine has Machine State ` +
+        `${machineState}`,
     });
   }
 

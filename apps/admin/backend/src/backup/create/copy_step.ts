@@ -10,7 +10,10 @@ import {
   type BackupManifestEntry,
 } from '../backup_manifest.ts';
 import type { CopyBackupOptions } from './types.ts';
-import { getMachineConfig } from '../../machine_config.ts';
+import {
+  getMachineConfig,
+  getMachineStateSetting,
+} from '../../machine_config.ts';
 
 /**
  * How many bytes of a single file must be copied before another progress event
@@ -133,6 +136,7 @@ export async function copy(
     new BackupManifest({
       softwareVersion,
       machineId: machineConfig.machineId,
+      machineState: assertDefined(getMachineStateSetting()).toUpperCase(),
       createdAt: DateTime.now().toISO(),
       election: electionMetadata,
       cvrCount,
