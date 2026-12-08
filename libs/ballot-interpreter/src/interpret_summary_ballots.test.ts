@@ -559,8 +559,10 @@ describe('VX BMD interpretation', () => {
       [bmdSummaryBallotPage, bmdSummaryBallotPage]
     );
 
-    expect(interpretationResult[0].type).toEqual('UnreadablePage');
-    expect(interpretationResult[1].type).toEqual('UnreadablePage');
+    expect(interpretationResult).toEqual([
+      { type: 'UnreadablePage', reason: 'multiple-qr-codes' },
+      { type: 'UnreadablePage', reason: 'multiple-qr-codes' },
+    ]);
   });
 
   test('interpretSimplexBmdBallot', async () => {
