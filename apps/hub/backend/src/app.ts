@@ -64,6 +64,7 @@ import {
   getExportedCastVoteRecordIds,
   splitPerPrecinctTallyIntoSinglePrecinctTallies,
   decodeAndReadPerPrecinctCompressedTally,
+  validateRegisteredVoterCountBreakdowns,
 } from '@votingworks/utils';
 import { readdir, readFile, writeFile } from 'node:fs/promises';
 import { dirSync, tmpNameSync } from 'tmp';
@@ -143,7 +144,6 @@ import {
   type ConvertMsResultsError,
 } from './convert_ms_results.ts';
 import { defaultSystemSettings } from './system_settings.ts';
-import { validateRegisteredVoterCountBreakdowns } from './registered_voter_counts.ts';
 import { logActivity } from './activity_logs.ts';
 
 const debug = rootDebug.extend('app');
