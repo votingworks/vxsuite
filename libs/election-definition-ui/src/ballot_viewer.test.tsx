@@ -38,9 +38,10 @@ const electionId = election.id;
 const ballotStyle = election.ballotStyles[0]!;
 const precinct = election.precincts[0]!;
 
-const electionInfo: ElectionInfo = {
+const generalElectionInfo: ElectionInfo = {
   electionId,
   type: 'general',
+  primaryType: null,
   date: new DateWithoutTime('2026-11-03'),
   title: 'General Election',
   state: 'Demo State',
@@ -98,7 +99,9 @@ beforeEach(() => {
   apiMock.listPrecincts
     .expectCallWith({ electionId })
     .resolves(election.precincts);
-  apiMock.getElectionInfo.expectCallWith({ electionId }).resolves(electionInfo);
+  apiMock.getElectionInfo
+    .expectCallWith({ electionId })
+    .resolves(generalElectionInfo);
   apiMock.listParties.expectCallWith({ electionId }).resolves(election.parties);
   apiMock.getBallotLayoutSettings.expectCallWith({ electionId }).resolves({
     paperSize: election.ballotLayout.paperSize,
@@ -536,4 +539,82 @@ test('renders the actions with the preview once it loads', async () => {
     previewInput,
     preview: expect.objectContaining({ fileName: 'proof.pdf' }),
   });
+});
+
+test.each([
+  {
+    description: 'party ballot',
+    partyId: election.parties[0]!.id,
+    expectedLabel: election.parties[0]!.fullName,
+    unexpectedLabels: ['Nonpartisan', 'Nonpartisan Contests'],
+  },
+  {
+    description: 'nonpartisan ballot',
+    partyId: undefined,
+    expectedLabel: 'Nonpartisan Contests',
+    unexpectedLabels: election.parties.flatMap((p) => [p.name, p.fullName]),
+  },
+])(
+  'renders party label on closed primary ballots: $description',
+  async ({ partyId, expectedLabel, unexpectedLabels }) => {
+    apiMock.getElectionInfo.reset();
+    apiMock.getElectionInfo.expectCallWith({ electionId }).resolves({
+      ...generalElectionInfo,
+      type: 'primary',
+      primaryType: 'closed',
+    });
+
+    apiMock.listBallotStyles.reset();
+    apiMock.listBallotStyles
+      .expectCallWith({ electionId })
+      .resolves([{ ...ballotStyle, partyId }]);
+
+    apiMock.getBallotPreviewPdf
+      .expectCallWith({
+        electionId,
+        ballotStyleId: ballotStyle.id,
+        precinctId: precinct.id,
+        ballotType: BallotType.Precinct,
+        ballotMode: 'official',
+        variant: undefined,
+      })
+      .resolves(
+        ok({
+          pdfData: Buffer.from('mock ballot'),
+          fileName: 'mock.pdf',
+        })
+      );
+
+    renderViewer();
+
+    await screen.findByRole('heading', { name: 'View Ballot' });
+    screen.getByText('Party');
+    screen.getByText(expectedLabel);
+
+    for (const unexpectedLabel of unexpectedLabels) {
+      expect(screen.queryByText(unexpectedLabel)).not.toBeInTheDocument();
+    }
+  }
+);
+
+test('omits party label on general election ballots', async () => {
+  apiMock.getBallotPreviewPdf
+    .expectCallWith({
+      electionId,
+      ballotStyleId: ballotStyle.id,
+      precinctId: precinct.id,
+      ballotType: BallotType.Precinct,
+      ballotMode: 'official',
+      variant: undefined,
+    })
+    .resolves(
+      ok({
+        pdfData: Buffer.from('mock ballot'),
+        fileName: 'mock.pdf',
+      })
+    );
+  renderViewer();
+
+  await screen.findByRole('heading', { name: 'View Ballot' });
+  expect(screen.queryByText('Party')).not.toBeInTheDocument();
 });

@@ -31,12 +31,19 @@ const electionId = 'election-1';
 const generalElectionInfo: ElectionInfo = {
   electionId,
   type: 'general',
+  primaryType: null,
   date: new DateWithoutTime('2026-11-03'),
   title: 'General Election',
   state: 'Demo State',
   jurisdictionName: 'Demo County',
   seal: '',
   languageCodes: [LanguageCode.ENGLISH],
+};
+
+const primaryElectionInfo: Omit<ElectionInfo, 'primaryType'> = {
+  ...generalElectionInfo,
+  electionId,
+  type: 'primary',
 };
 
 const precincts: Precinct[] = [
@@ -112,6 +119,14 @@ const primaryBallotStyles: BallotStyle[] = [
     precincts: ['center', 'north'],
     districts: ['district-1'],
     partyId: 'party-2',
+    languages: [LanguageCode.ENGLISH],
+  },
+  {
+    id: '1-NP_en',
+    groupId: '1-NP',
+    precincts: ['center', 'north'],
+    districts: ['district-1'],
+    partyId: undefined,
     languages: [LanguageCode.ENGLISH],
   },
 ];
@@ -203,16 +218,21 @@ test('omits view ballot links without getViewBallotPath', async () => {
 });
 
 test('shows a party column for a primary election', async () => {
-  renderTable({ ...generalElectionInfo, type: 'primary' }, primaryBallotStyles);
+  renderTable(
+    { ...primaryElectionInfo, primaryType: 'closed' },
+    primaryBallotStyles
+  );
 
   expect(await getTableContents()).toEqual([
     ['Precinct', 'Ballot Style', 'Party', ''],
     ['Center Springfield', '1-D_en', 'Democratic Party', ''],
     ['Center Springfield', '1-R_en', 'Republican Party', ''],
+    ['Center Springfield', '1-NP_en', 'Nonpartisan Contests', ''],
     ['North Springfield', '', '', ''],
     ['North Springfield - Split 1', 'No contests assigned', '', ''],
     ['North Springfield - Split 2', '1-D_en', 'Democratic Party', ''],
     ['North Springfield - Split 2', '1-R_en', 'Republican Party', ''],
+    ['North Springfield - Split 2', '1-NP_en', 'Nonpartisan Contests', ''],
     ['North Springfield - Split 3', 'No contests assigned', '', ''],
     ['South Springfield', 'No contests assigned', '', ''],
   ]);
@@ -220,11 +240,7 @@ test('shows a party column for a primary election', async () => {
 
 test('hides the party column for a combined ballot primary', async () => {
   renderTable(
-    {
-      ...generalElectionInfo,
-      type: 'primary',
-      isMiCombinedBallotPrimary: true,
-    },
+    { ...primaryElectionInfo, primaryType: 'combined' },
     generalBallotStyles
   );
 

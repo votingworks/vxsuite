@@ -20,6 +20,7 @@ import {
   TaskControls,
   TaskHeader,
   TaskScreen,
+  getPrimaryBallotSubtitle,
   styled,
 } from '@votingworks/ui';
 import { Document, Page, pdfjs } from 'react-pdf';
@@ -378,16 +379,20 @@ export function BallotViewer({
             {precinct.name}
           </div>
 
-          {electionInfo.type === 'primary' &&
-            // @coverage-defer
-            !electionInfo.isMiCombinedBallotPrimary && (
-              // @coverage-defer
-              <div>
-                <FieldName>Party</FieldName>
-                {/* @coverage-defer */}
-                {find(parties, (p) => p.id === ballotStyle.partyId).fullName}
-              </div>
-            )}
+          {electionInfo.primaryType === 'closed' && (
+            <div>
+              <FieldName>Party</FieldName>
+              {getPrimaryBallotSubtitle({
+                ballotStyle,
+                election: {
+                  ballotStyles,
+                  parties,
+                  primaryType: electionInfo.primaryType,
+                  type: electionInfo.type,
+                },
+              })}
+            </div>
+          )}
 
           <div>
             <FieldName>Page Size</FieldName>

@@ -1,5 +1,12 @@
-import { Table, TH, TD, LinkButton, Font, styled } from '@votingworks/ui';
-import { find } from '@votingworks/basics';
+import {
+  Table,
+  TH,
+  TD,
+  LinkButton,
+  Font,
+  styled,
+  getPrimaryBallotSubtitle,
+} from '@votingworks/ui';
 import {
   type BallotStyle,
   type BallotStyleId,
@@ -8,6 +15,7 @@ import {
   type PrecinctId,
 } from '@votingworks/types';
 import { ballotStyleHasPrecinctOrSplit } from '@votingworks/utils';
+import { assertDefined } from '@votingworks/basics';
 import { useElectionDefinitionApi } from './election_definition_context.tsx';
 
 const NestedTr = styled.tr`
@@ -69,11 +77,25 @@ export function BallotStylesTable({
   const precincts = listPrecinctsQuery.data;
   const ballotStyles = listBallotStylesQuery.data;
   const parties = listPartiesQuery.data;
-  const showPartyColumn =
-    electionInfo.type === 'primary' && !electionInfo.isMiCombinedBallotPrimary;
+  const showPartyColumn = electionInfo.primaryType === 'closed';
 
   if (ballotStyles.length === 0) {
     return null;
+  }
+
+  function partyLabel(ballotStyle: BallotStyle) {
+    return getPrimaryBallotSubtitle({
+      ballotStyle,
+      election: {
+        ballotStyles,
+        parties,
+        type: electionInfo.type,
+        primaryType: assertDefined(
+          electionInfo.primaryType,
+          'primaryType missing in closed primary election info'
+        ),
+      },
+    });
   }
 
   return (
@@ -110,14 +132,7 @@ export function BallotStylesTable({
               <tr key={precinct.id + ballotStyle.id}>
                 <TD>{precinct.name}</TD>
                 <TD>{ballotStyle.id}</TD>
-                {showPartyColumn && (
-                  <TD>
-                    {
-                      find(parties, (party) => party.id === ballotStyle.partyId)
-                        .fullName
-                    }
-                  </TD>
-                )}
+                {showPartyColumn && <TD>{partyLabel(ballotStyle)}</TD>}
                 <TD>{viewBallotButton(ballotStyle, precinct.id)}</TD>
               </tr>
             ));
@@ -157,14 +172,7 @@ export function BallotStylesTable({
               <NestedTr key={split.id + ballotStyle.id}>
                 <TD>{split.name}</TD>
                 <TD>{ballotStyle.id}</TD>
-                {showPartyColumn && (
-                  <TD>
-                    {
-                      find(parties, (party) => party.id === ballotStyle.partyId)
-                        .fullName
-                    }
-                  </TD>
-                )}
+                {showPartyColumn && <TD>{partyLabel(ballotStyle)}</TD>}
                 <TD>{viewBallotButton(ballotStyle, precinct.id)}</TD>
               </NestedTr>
             ));

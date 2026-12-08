@@ -8,7 +8,11 @@ import {
   SegmentedButton,
   styled,
 } from '@votingworks/ui';
-import { DateWithoutTime, throwIllegalValue } from '@votingworks/basics';
+import {
+  assert,
+  DateWithoutTime,
+  throwIllegalValue,
+} from '@votingworks/basics';
 import type {
   ElectionInfo,
   StateFeaturesConfig,
@@ -16,7 +20,9 @@ import type {
 import {
   type ElectionId,
   ElectionStringKey,
+  type ElectionType,
   LanguageCode,
+  type PrimaryElectionType,
 } from '@votingworks/types';
 import {
   type AudioPanelRoutes,
@@ -63,6 +69,44 @@ type ElectionInfoFormProps = Omit<
   features: StateFeaturesConfig;
   audioRoutes?: AudioPanelRoutes;
 };
+
+const TYPE_OPTIONS = [
+  { id: 'general', label: 'General' },
+  { id: 'primary', label: 'Primary' },
+] as const;
+
+const EXTENDED_TYPE_OPTIONS = [
+  { id: 'general', label: 'General' },
+  { id: 'primary-closed', label: 'Closed Primary' },
+  { id: 'primary-open', label: 'Open Primary' },
+] as const;
+
+type ExtendedElectionType = (typeof EXTENDED_TYPE_OPTIONS)[number]['id'];
+
+const ELECTION_TYPE_TO_PRIMARY_TYPE: Readonly<
+  Record<ExtendedElectionType | ElectionType, PrimaryElectionType | null>
+> = {
+  general: null,
+  primary: 'closed',
+  'primary-closed': 'closed',
+  'primary-open': 'combined',
+};
+
+const PRIMARY_TYPE_TO_EXTENDED_ELECTION_TYPE: Readonly<
+  Record<PrimaryElectionType, ExtendedElectionType>
+> = {
+  closed: 'primary-closed',
+  combined: 'primary-open',
+};
+
+function getExtendedElectionType(
+  electionInfo: ElectionInfo
+): ExtendedElectionType {
+  if (electionInfo.type === 'general') return 'general';
+
+  assert(!!electionInfo.primaryType, 'missing primaryType in primary election');
+  return PRIMARY_TYPE_TO_EXTENDED_ELECTION_TYPE[electionInfo.primaryType];
+}
 
 function ElectionInfoForm({
   savedElectionInfo,
@@ -192,31 +236,22 @@ function ElectionInfoForm({
         </InputGroup>
         <SegmentedButton
           label="Type"
-          options={[
-            { label: 'General', id: 'general' as const },
-            ...(features.COMBINED_BALLOT_PRIMARIES
-              ? [
-                  {
-                    label: 'Closed Primary',
-                    id: 'closed-primary' as const,
-                  },
-                  { label: 'Open Primary', id: 'open-primary' as const },
-                ]
-              : [{ label: 'Primary', id: 'closed-primary' as const }]),
-          ]}
+          options={
+            features.COMBINED_BALLOT_PRIMARIES
+              ? EXTENDED_TYPE_OPTIONS
+              : TYPE_OPTIONS
+          }
           selectedOptionId={
-            electionInfo.type === 'general'
-              ? 'general'
-              : electionInfo.isMiCombinedBallotPrimary
-                ? 'open-primary'
-                : 'closed-primary'
+            features.COMBINED_BALLOT_PRIMARIES
+              ? getExtendedElectionType(electionInfo)
+              : electionInfo.type
           }
           onChange={(option) =>
             setElectionInfo({
               ...electionInfo,
               // @coverage-defer
               type: option === 'general' ? 'general' : 'primary',
-              isMiCombinedBallotPrimary: option === 'open-primary',
+              primaryType: ELECTION_TYPE_TO_PRIMARY_TYPE[option],
             })
           }
           disabled={disabled || hasExternalSource}

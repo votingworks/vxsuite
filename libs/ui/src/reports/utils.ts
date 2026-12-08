@@ -10,6 +10,7 @@ import {
 } from '@votingworks/types';
 import { getGroupedBallotStyles } from '@votingworks/utils';
 
+const NON_PARTISAN_BALLOT_REPORT_TITLE = 'Nonpartisan Contests';
 const NON_PARTISAN_BALLOT_REPORT_LABEL = 'Nonpartisan';
 
 export type LabeledScannerBatch = Tabulation.ScannerBatch & { label: string };
@@ -75,6 +76,18 @@ export function getBallotPartyLabel(p: {
 
   const party = getPartyForBallotStyle(p.election, p.ballotStyle);
   return party?.name ?? NON_PARTISAN_BALLOT_REPORT_LABEL;
+}
+
+// @coverage-defer: [TODO] Pending consolidation with similar utils. Currently
+// tested via callers
+export function getPrimaryBallotSubtitle(p: {
+  election: Pick<Election, 'ballotStyles' | 'parties' | 'primaryType' | 'type'>;
+  ballotStyle: Pick<BallotStyle | BallotStyleGroup, 'partyId'>;
+}): string | null {
+  if (getPrimaryElectionType(p.election) !== 'closed') return null;
+
+  const party = getPartyForBallotStyle(p.election, p.ballotStyle);
+  return party?.fullName ?? NON_PARTISAN_BALLOT_REPORT_TITLE;
 }
 
 export function prefixedTitle({
