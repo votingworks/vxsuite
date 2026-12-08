@@ -1217,25 +1217,26 @@ test('stopping the feed once the scanner has finished only counts the sheets not
   await expectEndWithoutStopping(batch, daemon);
 });
 
-test.each<[string, number, BatchScannerError['code']]>([
-  ['an interlock', ControlType.ScanErrorInterlock, 'cover_open'],
-  ['a jam', ControlType.ScanErrorPaperJam, 'jammed'],
-  ['a double feed', ControlType.ScanErrorDoubleFeed, 'jammed'],
-  ['paper inside', ControlType.ScanErrorPaperInside, 'scan_failed'],
-  ['an unknown scan error', ControlType.ScanErrorUnknown, 'scan_failed'],
+test.each<[string, number, string, BatchScannerError['code']]>([
+  ['an interlock', ControlType.ScanErrorInterlock, '263', 'cover_open'],
+  ['a jam', ControlType.ScanErrorPaperJam, '263', 'jammed'],
+  ['a double feed', ControlType.ScanErrorDoubleFeed, '263', 'jammed'],
+  ['paper inside', ControlType.ScanErrorPaperInside, '263', 'scan_failed'],
+  ['an unknown scan error', ControlType.ScanErrorUnknown, '263', 'scan_failed'],
+  ['a staple', ControlType.ScanErrorUnknown, '244', 'staple_detected'],
 ])(
   'delivers sheets scanned before %s, then the error',
-  async (_name, controlType, code) => {
+  async (_name, controlType, scannerCode, code) => {
     const { batch, daemon, firstSheet } = await startFeeding();
 
     daemon.sendSheet(1);
     daemon.sendSide(2, ScanSide.Front);
-    daemon.sendEvent(control(controlType, 0, '263'));
+    daemon.sendEvent(control(controlType, 0, scannerCode));
     expect(await firstSheet).toEqual(sheetImages(1));
     expect(await batch.scanSheet()).toEqual(
       err({
         code,
-        message: `DeskPro reported scan error ${controlType} (scanner code 263)`,
+        message: `DeskPro reported scan error ${controlType} (scanner code ${scannerCode})`,
       })
     );
 
