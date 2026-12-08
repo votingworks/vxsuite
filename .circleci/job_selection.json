@@ -68,7 +68,9 @@
   ],
   "runAllPrefixes": [
     ".circleci/",
-    "script/"
+    "script/",
+    "eslint.config.mjs",
+    "oxlint.config.mts"
   ],
   "rustJob": "test-rust-crates",
   "rustPattern": "(\\.rs|(^|/)Cargo\\.(toml|lock)|(^|/)rust-toolchain(\\.toml)?)$",
