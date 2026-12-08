@@ -99,6 +99,12 @@ export default defineConfig({
   env: { builtin: true, es2024: true, node: true },
   settings: {
     react: { version: '18.3.1' },
+    'import/resolver': {
+      typescript: {
+        alwaysTryTypes: true,
+        project: [`${import.meta.dirname}/tsconfig.json`],
+      },
+    },
   },
   ignorePatterns: [
     'script/',
