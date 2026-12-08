@@ -985,6 +985,19 @@ mod tests {
         std::fs::remove_dir_all(root).unwrap();
     }
 
+    #[test]
+    fn loaded_library_path_names_the_shared_object_holding_an_address() {
+        let path = loaded_library_path(libc::malloc as *const c_void).unwrap();
+        assert!(
+            path.file_name()
+                .unwrap()
+                .to_string_lossy()
+                .starts_with("libc.so"),
+            "{path:?}"
+        );
+        assert_eq!(loaded_library_path(ptr::null()), None);
+    }
+
     // From a C++ probe of `ino.hpp` on x86_64, so CI catches Rust-side edits without the header;
     // `tests/vendor_header.rs` checks every field against the installed header itself.
     #[test]
