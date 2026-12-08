@@ -218,7 +218,10 @@ describe('exportTranslations', () => {
       English: 'Franklin, "The Big" County\nEast',
     });
     expect(rows[2]).toEqual({ ...TITLE_ROW, English: ' General Election ' });
-    expect((await importCsv(store, filePath)).ok()).toEqual([]);
+    expect((await importCsv(store, filePath)).ok()).toEqual({
+      numLoaded: 0,
+      warnings: [],
+    });
   });
 });
 
@@ -235,7 +238,10 @@ describe('importTranslations', () => {
         number0: 'cero',
       })
     );
-    expect((await importCsv(store, filePath)).ok()).toEqual([]);
+    expect((await importCsv(store, filePath)).ok()).toEqual({
+      numLoaded: 3,
+      warnings: [],
+    });
 
     const { rows: exportedRows } = await exportCsv(store, usbDrive);
     expect(exportedRows.slice(0, 4)).toEqual([
@@ -268,7 +274,10 @@ describe('importTranslations', () => {
       }))
     );
 
-    expect((await importCsv(store, filePath)).ok()).toEqual([]);
+    expect((await importCsv(store, filePath)).ok()).toEqual({
+      numLoaded: 1,
+      warnings: [],
+    });
     expect(savedTranslations(store).get('electionTitle')).toEqual(
       'Elección General'
     );
@@ -285,7 +294,10 @@ describe('importTranslations', () => {
         stateName: ' Estado de  Hamilton\n',
       })
     );
-    expect((await importCsv(store, filePath)).ok()).toEqual([]);
+    expect((await importCsv(store, filePath)).ok()).toEqual({
+      numLoaded: 1,
+      warnings: [],
+    });
 
     const saved = savedTranslations(store);
     expect(saved.get('electionTitle')).toEqual(undefined);
@@ -387,7 +399,7 @@ describe('importTranslations', () => {
             )
           )
         ).ok()
-      ).toEqual([]);
+      ).toEqual({ numLoaded: 1, warnings: [] });
 
       const result = await importCsv(
         store,
@@ -430,11 +442,14 @@ describe('importTranslations', () => {
       ])
     );
 
-    expect(result.ok()).toEqual([
-      { type: 'InvalidKey', key: 'districtName:district-1' },
-      { type: 'EnglishTextMismatch', key: 'electionTitle' },
-      { type: 'InvalidKey', key: 'contestTitle:no-such-contest' },
-    ]);
+    expect(result.ok()).toEqual({
+      numLoaded: 2,
+      warnings: [
+        { type: 'InvalidKey', key: 'districtName:district-1' },
+        { type: 'EnglishTextMismatch', key: 'electionTitle' },
+        { type: 'InvalidKey', key: 'contestTitle:no-such-contest' },
+      ],
+    });
     const saved = savedTranslations(store);
     expect(saved.get('jurisdictionName')).toEqual('Condado de Franklin');
     expect(saved.get('stateName')).toEqual('Estado de Hamilton');
@@ -456,7 +471,7 @@ describe('importTranslations', () => {
           )
         )
       ).ok()
-    ).toEqual([]);
+    ).toEqual({ numLoaded: 1, warnings: [] });
 
     const result = await importCsv(
       store,
@@ -469,9 +484,10 @@ describe('importTranslations', () => {
       ])
     );
 
-    expect(result.ok()).toEqual([
-      { type: 'EnglishTextMismatch', key: 'electionTitle' },
-    ]);
+    expect(result.ok()).toEqual({
+      numLoaded: 0,
+      warnings: [{ type: 'EnglishTextMismatch', key: 'electionTitle' }],
+    });
     expect(savedTranslations(store).get('electionTitle')).toEqual(
       'Elección General'
     );
@@ -494,14 +510,14 @@ describe('importTranslations', () => {
           )
         )
       ).ok()
-    ).toEqual([]);
+    ).toEqual({ numLoaded: 3, warnings: [] });
 
     const result = await importCsv(
       store,
       writeCsv([TITLE_ROW, { ...STATE_ROW, Translation: 'Estado de Hamilton' }])
     );
 
-    expect(result.ok()).toEqual([]);
+    expect(result.ok()).toEqual({ numLoaded: 1, warnings: [] });
     const saved = savedTranslations(store);
     expect(saved.size).toEqual(rows.length);
     expect(saved.get('jurisdictionName')).toEqual('Condado de Franklin');
@@ -526,7 +542,7 @@ describe('importTranslations', () => {
       })
     );
 
-    expect(result.ok()).toEqual([]);
+    expect(result.ok()).toEqual({ numLoaded: 1, warnings: [] });
     expect(savedTranslations(store).get('electionTitle')).toEqual(
       'Elección General'
     );
@@ -548,7 +564,7 @@ describe('importTranslations', () => {
           )
         )
       ).ok()
-    ).toEqual([]);
+    ).toEqual({ numLoaded: 1, warnings: [] });
 
     expect(savedTranslations(store, CHINESE).size).toEqual(0);
     const { rows: chineseRows } = await exportCsv(store, usbDrive, CHINESE);
@@ -571,7 +587,7 @@ describe('importTranslations', () => {
           )
         )
       ).ok()
-    ).toEqual([]);
+    ).toEqual({ numLoaded: 2, warnings: [] });
 
     store.updateInProgressElectionInfo({
       ...ELECTION_INFO,
@@ -593,7 +609,10 @@ describe('importTranslations', () => {
     const store = setupStore();
     const usbDrive = setupUsbDrive();
     const { rows } = await exportCsv(store, usbDrive);
-    expect((await importCsv(store, writeCsv(rows))).ok()).toEqual([]);
+    expect((await importCsv(store, writeCsv(rows))).ok()).toEqual({
+      numLoaded: 0,
+      warnings: [],
+    });
     expect(savedTranslations(store).has('districtName:district-1')).toEqual(
       true
     );
@@ -606,9 +625,10 @@ describe('importTranslations', () => {
       .unsafeUnwrap();
     const { rows: rowsAfterDelete } = await exportCsv(store, usbDrive);
     expect(rowsAfterDelete).toHaveLength(rows.length - 1);
-    expect((await importCsv(store, writeCsv(rowsAfterDelete))).ok()).toEqual(
-      []
-    );
+    expect((await importCsv(store, writeCsv(rowsAfterDelete))).ok()).toEqual({
+      numLoaded: 0,
+      warnings: [],
+    });
 
     const saved = savedTranslations(store);
     expect(saved.size).toEqual(rows.length - 1);
@@ -619,7 +639,10 @@ describe('importTranslations', () => {
     const store = setupStore();
     const usbDrive = setupUsbDrive();
     const { rows } = await exportCsv(store, usbDrive);
-    expect((await importCsv(store, writeCsv(rows))).ok()).toEqual([]);
+    expect((await importCsv(store, writeCsv(rows))).ok()).toEqual({
+      numLoaded: 0,
+      warnings: [],
+    });
     expect(savedTranslations(store).size).toEqual(rows.length);
 
     store.deleteInProgressElection();

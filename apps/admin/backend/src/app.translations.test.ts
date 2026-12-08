@@ -128,7 +128,12 @@ test('saves and loads a translations file', async () => {
       languageCode: SPANISH,
       filePath,
     })
-  ).toEqual(ok([{ type: 'InvalidKey', key: 'contestTitle:no-such-contest' }]));
+  ).toEqual(
+    ok({
+      numLoaded: 1,
+      warnings: [{ type: 'InvalidKey', key: 'contestTitle:no-such-contest' }],
+    })
+  );
   expect(logger.logAsCurrentRole).toHaveBeenCalledWith(
     LogEventId.TranslationsFileLoaded,
     {
