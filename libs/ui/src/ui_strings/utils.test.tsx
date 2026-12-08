@@ -1,12 +1,19 @@
-import { test } from 'vitest';
+import { describe, expect, test } from 'vitest';
 import {
+  type BallotStyle,
   type Candidate,
   type Election,
   ElectionStringKey,
   type Parties,
+  type Party,
   type PollingPlace,
 } from '@votingworks/types';
-import { CandidatePartyList, PollingPlaceName } from './utils.tsx';
+import {
+  CandidatePartyList,
+  PollingPlaceName,
+  primaryBallotLabel,
+  primaryBallotSubtitle,
+} from './utils.tsx';
 import { newTestContext } from '../../test/test_context.tsx';
 import { H1 } from '../index.ts';
 import { screen } from '../../test/react_testing_library.tsx';
@@ -136,8 +143,122 @@ test('PollingPlaceName - no selection', async () => {
   await screen.findByRole('heading', { name: 'Polling Place:' });
 });
 
+describe('primaryBallotSubtitle() & primaryBallotLabel()', () => {
+  test('general election: both return null', () => {
+    const election = mockElection({ type: 'general' });
+    const ballotStyle = mockBallotStyle({ partyId: undefined });
+
+    const title = primaryBallotSubtitle(election, ballotStyle);
+    const label = primaryBallotLabel(election, ballotStyle);
+
+    expect(title).toBeNull();
+    expect(label).toBeNull();
+  });
+
+  test('combined primary election: both return null', () => {
+    const election = mockElection({ type: 'primary', primaryType: 'combined' });
+    const ballotStyle = mockBallotStyle({ partyId: undefined });
+
+    const title = primaryBallotSubtitle(election, ballotStyle);
+    const label = primaryBallotLabel(election, ballotStyle);
+
+    expect(title).toBeNull();
+    expect(label).toBeNull();
+  });
+
+  test('inferred combined primary election: both return null', () => {
+    const ballotStyle = mockBallotStyle({ partyId: undefined });
+    const election = mockElection({
+      type: 'primary',
+      ballotStyles: [ballotStyle],
+    });
+
+    const title = primaryBallotSubtitle(election, ballotStyle);
+    const label = primaryBallotLabel(election, ballotStyle);
+
+    expect(title).toBeNull();
+    expect(label).toBeNull();
+  });
+
+  test('closed primary election, partisan ballot style: party names returned', async () => {
+    const { render } = newTestContext();
+
+    const party1 = mockParty({ fullName: 'Party One', name: 'One', id: 'p1' });
+    const party2 = mockParty({ fullName: 'Party Two', name: 'Two', id: 'p2' });
+    const election = mockElection({
+      type: 'primary',
+      primaryType: 'closed',
+      parties: [party1, party2],
+    });
+
+    const ballotStyle = mockBallotStyle({ partyId: 'p2' });
+
+    render(
+      <div>
+        <h1>{primaryBallotSubtitle(election, ballotStyle)}</h1>
+        <span>{primaryBallotLabel(election, ballotStyle)}</span>
+      </div>
+    );
+
+    await screen.findByRole('heading', { name: 'Party Two' });
+    screen.getByText('Two', { selector: 'span' });
+  });
+
+  test('inferred closed primary election, partisan ballot style: party names returned', async () => {
+    const { render } = newTestContext();
+
+    const party1 = mockParty({ fullName: 'Party One', name: 'One', id: 'p1' });
+    const party2 = mockParty({ fullName: 'Party Two', name: 'Two', id: 'p2' });
+    const ballotStyle = mockBallotStyle({ partyId: 'p2' });
+    const election = mockElection({
+      type: 'primary',
+      ballotStyles: [ballotStyle],
+      parties: [party1, party2],
+    });
+
+    render(
+      <div>
+        <h1>{primaryBallotSubtitle(election, ballotStyle)}</h1>
+        <span>{primaryBallotLabel(election, ballotStyle)}</span>
+      </div>
+    );
+
+    await screen.findByRole('heading', { name: 'Party Two' });
+    screen.getByText('Two', { selector: 'span' });
+  });
+
+  test('closed primary election, nonpartisan ballot style: both return nonpartisan label', async () => {
+    const { render } = newTestContext();
+
+    const party1 = mockParty({ fullName: 'Party One', name: 'One', id: 'p1' });
+    const election = mockElection({
+      type: 'primary',
+      primaryType: 'closed',
+      parties: [party1],
+    });
+    const ballotStyle = mockBallotStyle({ partyId: undefined });
+
+    render(
+      <div>
+        <h1>{primaryBallotSubtitle(election, ballotStyle)}</h1>
+        <span>{primaryBallotLabel(election, ballotStyle)}</span>
+      </div>
+    );
+    await screen.findByRole('heading', { name: 'Nonpartisan Contests' });
+    screen.getByText('Nonpartisan', { selector: 'span' });
+  });
+});
+
+function mockBallotStyle(partial: Partial<BallotStyle>): BallotStyle {
+  return partial as BallotStyle;
+}
+
 function mockElection(partial: Partial<Election>): Election {
   return partial as Election;
+}
+
+function mockParty(partial: Partial<Party>): Party {
+  return partial as Party;
 }
 
 function mockPollingPlace(partial: Partial<PollingPlace>): PollingPlace {
