@@ -236,7 +236,8 @@ export function getPartyForBallotStyle(
   election: Pick<Election, 'parties'>,
   ballotStyle: Pick<BallotStyle, 'partyId'>
 ): Party | undefined {
-  return election.parties.find((p) => p.id === ballotStyle.partyId);
+  if (!ballotStyle.partyId) return undefined;
+  return find(election.parties, (p) => p.id === ballotStyle.partyId);
 }
 
 /**
