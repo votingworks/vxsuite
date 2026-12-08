@@ -171,6 +171,24 @@ export async function recordScannedSheet({
   debug('Stored %s sheet: %s', acceptedOrRejected, sheetId);
 }
 
+const HIDDEN_LOG_VALUE = '[hidden]';
+
+const HIDDEN_LOG_KEYS: Readonly<Record<string, readonly string[]>> = {
+  // Protect voter privacy
+  markInfo: [],
+  votes: [],
+  unmarkedWriteIns: [],
+  adjudicationInfo: [],
+  reasons: [],
+  metadata: ['ballotAuditId'],
+  // Hide large values
+  layout: [],
+  client: [],
+  rootListenerRef: [],
+  imagePath: [],
+  sheetId: [],
+};
+
 export function cleanLogData(key: string, value: unknown): unknown {
   if (value === undefined) {
     return 'undefined';
@@ -187,23 +205,23 @@ export function cleanLogData(key: string, value: unknown): unknown {
   if (value instanceof Error) {
     return { ...value, message: value.message, stack: value.stack };
   }
-  if (
-    [
-      // Protect voter privacy
-      'markInfo',
-      'votes',
-      'unmarkedWriteIns',
-      'adjudicationInfo',
-      'reasons',
-      // Hide large values
-      'layout',
-      'client',
-      'rootListenerRef',
-      'imagePath',
-      'sheetId',
-    ].includes(key)
-  ) {
-    return '[hidden]';
+  if (!Object.hasOwn(HIDDEN_LOG_KEYS, key)) {
+    return value;
+  }
+  const hiddenSubkeys = assertDefined(HIDDEN_LOG_KEYS[key]);
+  // If there are no specific subkeys to hide, the entire value should be hidden.
+  if (hiddenSubkeys.length === 0) {
+    return HIDDEN_LOG_VALUE;
+  }
+  if (typeof value === 'object' && value !== null) {
+    return {
+      ...value,
+      ...Object.fromEntries(
+        hiddenSubkeys
+          .filter((subkey) => subkey in value)
+          .map((subkey) => [subkey, HIDDEN_LOG_VALUE])
+      ),
+    };
   }
   return value;
 }
