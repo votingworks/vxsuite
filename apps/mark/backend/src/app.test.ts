@@ -647,9 +647,39 @@ test('"test" mode', async () => {
 
   await apiClient.setTestMode({ isTestMode: false });
   await expectElectionState({ isTestMode: false });
+  expect(logger.logAsCurrentRole).toHaveBeenCalledWith(
+    LogEventId.TogglingTestMode,
+    {
+      message: 'Toggling from test to official mode',
+      isTestMode: false,
+    }
+  );
+  expect(logger.logAsCurrentRole).toHaveBeenLastCalledWith(
+    LogEventId.ToggledTestMode,
+    {
+      disposition: 'success',
+      message: 'Successfully toggled from test to official mode.',
+      isTestMode: false,
+    }
+  );
 
   await apiClient.setTestMode({ isTestMode: true });
   await expectElectionState({ isTestMode: true });
+  expect(logger.logAsCurrentRole).toHaveBeenCalledWith(
+    LogEventId.TogglingTestMode,
+    {
+      message: 'Toggling from official to test mode',
+      isTestMode: true,
+    }
+  );
+  expect(logger.logAsCurrentRole).toHaveBeenLastCalledWith(
+    LogEventId.ToggledTestMode,
+    {
+      disposition: 'success',
+      message: 'Successfully toggled from official to test mode.',
+      isTestMode: true,
+    }
+  );
 });
 
 test('barcode activation mode', async () => {
