@@ -11,8 +11,6 @@ import {
   formatBallotHash,
   getSortedCandidateVote,
   getContests,
-  getPartyForBallotStyle,
-  getPrimaryElectionType,
   isCombinedBallotPrimary,
   type OptionalCandidateOrderings,
   type OptionalYesNoVote,
@@ -48,6 +46,8 @@ import {
   CandidatePartyList,
   InEnglish,
   NumberString,
+  primaryBallotLabel,
+  primaryBallotSubtitle,
 } from './ui_strings/index.ts';
 import { CAPITAL_HEIGHT_TO_FULL_FONT_HEIGHT_RATIO } from './themes/make_theme.ts';
 
@@ -753,8 +753,8 @@ export function BmdPaperBallot({
     ? electionStrings.precinctSplitName(precinctOrSplit.split)
     : electionStrings.precinctName(precinctOrSplit.precinct);
 
-  const shouldShowPartyLabel = getPrimaryElectionType(election) === 'closed';
-  const party = getPartyForBallotStyle(election, ballotStyle);
+  const primarySubtitle = primaryBallotSubtitle(election, ballotStyle);
+  const primaryLabel = primaryBallotLabel(election, ballotStyle);
 
   const ballotLayout =
     layout ??
@@ -787,15 +787,13 @@ export function BmdPaperBallot({
                   : appStrings.titleUnofficialTestBallot()}
               </DualLanguageText>
             </H4>
-            {shouldShowPartyLabel && (
+            {primarySubtitle && (
               <H5 style={{ margin: 0 }}>
                 <DualLanguageText
                   primaryLanguage={primaryBallotLanguage}
                   englishTextWrapper={AdjacentTextWithSeparator}
                 >
-                  {party
-                    ? electionStrings.partyFullName(party)
-                    : appStrings.titleNonPartisanPrimaryBallot()}
+                  {primarySubtitle}
                 </DualLanguageText>
               </H5>
             )}
@@ -842,12 +840,10 @@ export function BmdPaperBallot({
                   <strong>
                     <InEnglish>
                       {precinctOrSplitName}
-                      {shouldShowPartyLabel && (
+                      {primaryLabel && (
                         <React.Fragment>
                           {' - '}
-                          {party
-                            ? electionStrings.partyName(party)
-                            : appStrings.labelNonPartisan()}
+                          {primaryLabel}
                         </React.Fragment>
                       )}
                     </InEnglish>
