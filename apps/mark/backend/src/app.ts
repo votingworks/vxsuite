@@ -665,11 +665,23 @@ export function buildApi(ctx: Context) {
       await logger.logAsCurrentRole(logEvent, { disposition: 'success' });
     },
 
-    setTestMode(input: { isTestMode: boolean }) {
+    async setTestMode(input: { isTestMode: boolean }) {
+      const logMessage = input.isTestMode
+        ? 'official to test'
+        : 'test to official';
+      await logger.logAsCurrentRole(LogEventId.TogglingTestMode, {
+        message: `Toggling from ${logMessage} mode`,
+        isTestMode: input.isTestMode,
+      });
       endCardlessVoterSessionIfAny();
       store.setTestMode(input.isTestMode);
       store.setPollsState('polls_closed_initial');
       resetBallotsPrintedCount();
+      await logger.logAsCurrentRole(LogEventId.ToggledTestMode, {
+        disposition: 'success',
+        message: `Successfully toggled from ${logMessage} mode.`,
+        isTestMode: input.isTestMode,
+      });
     },
 
     setPollingPlaceId(input: { id: string }): void {

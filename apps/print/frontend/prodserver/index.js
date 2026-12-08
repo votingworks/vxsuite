@@ -12,7 +12,7 @@ import { setupProxy } from './setupProxy.js';
 
 const app = express();
 const frontendPort = Number(process.env.FRONTEND_PORT || 3000);
-const logger = new Logger(LogSource.VxPrintFrontend);
+const logger = new Logger(LogSource.VxPrintFrontendServer);
 
 handleUncaughtExceptions(logger);
 

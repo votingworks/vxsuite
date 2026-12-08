@@ -103,6 +103,9 @@ source = 'vx-pollbook-barcode-scanner-daemon'
 [LogSources.VxPrintFrontend]
 source = 'vx-print-frontend'
 
+[LogSources.VxPrintFrontendServer]
+source = 'vx-print-frontend-server'
+
 [LogSources.VxPrintBackend]
 source = 'vx-print-backend'
 
@@ -309,6 +312,16 @@ documentationMessage = "User has triggered a reboot of the machine."
 eventId = "power-down-machine"
 eventType = "user-action"
 documentationMessage = "User has triggered the machine to power down."
+
+[Events.SystemClockChangeInit]
+eventId = "system-clock-change-init"
+eventType = "user-action"
+documentationMessage = 'User has initiated a change to the system date, time and/or timezone. The current and requested values are specified with the "previousDatetime", "previousTimezone", "newDatetime" and "newTimezone" keys.'
+
+[Events.SystemClockChangeComplete]
+eventId = "system-clock-change-complete"
+eventType = "user-action"
+documentationMessage = 'User has finished changing the system date, time and/or timezone. Success or failure is indicated by the disposition. The previous and requested values are specified with the "previousDatetime", "previousTimezone", "newDatetime" and "newTimezone" keys.'
 
 [Events.DiagnosticInit]
 eventId = "diagnostic-init"

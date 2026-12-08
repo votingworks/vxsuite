@@ -29,6 +29,7 @@ export const CLIENT_SIDE_LOG_SOURCES = [
   LogSource.VxMarkFrontend,
   LogSource.VxMarkScanFrontend,
   LogSource.VxPollBookFrontend,
+  LogSource.VxPrintFrontend,
 ];
 
 /**

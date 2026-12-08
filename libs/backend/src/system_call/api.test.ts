@@ -210,6 +210,14 @@ test('setClock', async () => {
     'America/Chicago',
     '2020-11-03 09:00:00',
   ]);
+  expect(logger.logAsCurrentRole).toHaveBeenLastCalledWith(
+    LogEventId.SystemClockChangeComplete,
+    expect.objectContaining({
+      disposition: 'success',
+      newDatetime: '2020-11-03T15:00Z',
+      newTimezone: 'America/Chicago',
+    })
+  );
 });
 
 test('getAudioInfo', async () => {

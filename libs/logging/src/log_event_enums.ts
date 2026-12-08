@@ -57,6 +57,7 @@ export const LogSource = {
   VxPollBookBackend: 'vx-pollbook-backend',
   VxPollBookBarcodeScannerDaemon: 'vx-pollbook-barcode-scanner-daemon',
   VxPrintFrontend: 'vx-print-frontend',
+  VxPrintFrontendServer: 'vx-print-frontend-server',
   VxPrintBackend: 'vx-print-backend',
 } as const;
 export type LogSource = (typeof LogSource)[keyof typeof LogSource];
@@ -101,6 +102,8 @@ export const LogEventId = {
   LogConversionToCdfLogLineError: 'convert-log-cdf-log-line-error',
   RebootMachine: 'reboot-machine',
   PowerDown: 'power-down-machine',
+  SystemClockChangeInit: 'system-clock-change-init',
+  SystemClockChangeComplete: 'system-clock-change-complete',
   DiagnosticInit: 'diagnostic-init',
   DiagnosticError: 'diagnostic-error',
   DiagnosticComplete: 'diagnostic-complete',
@@ -525,6 +528,20 @@ const PowerDown: LogDetails = {
   eventId: LogEventId.PowerDown,
   eventType: LogEventType.UserAction,
   documentationMessage: 'User has triggered the machine to power down.',
+};
+
+const SystemClockChangeInit: LogDetails = {
+  eventId: LogEventId.SystemClockChangeInit,
+  eventType: LogEventType.UserAction,
+  documentationMessage:
+    'User has initiated a change to the system date, time and/or timezone. The current and requested values are specified with the "previousDatetime", "previousTimezone", "newDatetime" and "newTimezone" keys.',
+};
+
+const SystemClockChangeComplete: LogDetails = {
+  eventId: LogEventId.SystemClockChangeComplete,
+  eventType: LogEventType.UserAction,
+  documentationMessage:
+    'User has finished changing the system date, time and/or timezone. Success or failure is indicated by the disposition. The previous and requested values are specified with the "previousDatetime", "previousTimezone", "newDatetime" and "newTimezone" keys.',
 };
 
 const DiagnosticInit: LogDetails = {
@@ -1926,6 +1943,10 @@ export function getDetailsForEventId(eventId: LogEventId): LogDetails {
       return RebootMachine;
     case LogEventId.PowerDown:
       return PowerDown;
+    case LogEventId.SystemClockChangeInit:
+      return SystemClockChangeInit;
+    case LogEventId.SystemClockChangeComplete:
+      return SystemClockChangeComplete;
     case LogEventId.DiagnosticInit:
       return DiagnosticInit;
     case LogEventId.DiagnosticError:
