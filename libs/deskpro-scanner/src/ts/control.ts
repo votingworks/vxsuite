@@ -12,6 +12,7 @@ export const ControlType = {
 
 /** Scanner error codes, as carried in a scan-error `control` event's `strData`. */
 export const ScannerErrorCode = {
+  QuickStopPressed: '222',
   StapleDetected: '244',
 } as const;
 

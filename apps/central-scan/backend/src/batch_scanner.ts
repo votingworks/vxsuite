@@ -37,6 +37,7 @@ export type BatchScannerErrorCode =
   | 'jammed'
   | 'cover_open'
   | 'staple_detected'
+  | 'stopped_on_scanner'
   | 'error_active'
   | 'scan_failed';
 

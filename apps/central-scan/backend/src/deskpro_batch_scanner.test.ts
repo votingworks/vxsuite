@@ -1223,6 +1223,7 @@ test.each<[string, number, string, BatchScannerError['code']]>([
   ['paper inside', ControlType.ScanErrorPaperInside, '263', 'scan_failed'],
   ['an unknown scan error', ControlType.ScanErrorUnknown, '263', 'scan_failed'],
   ['a staple', ControlType.ScanErrorUnknown, '244', 'staple_detected'],
+  ['a quick stop', ControlType.ScanErrorUnknown, '222', 'stopped_on_scanner'],
 ])(
   'delivers sheets scanned before %s, then the error',
   async (_name, controlType, scannerCode, code) => {
