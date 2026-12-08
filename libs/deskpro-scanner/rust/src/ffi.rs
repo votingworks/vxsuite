@@ -4,7 +4,6 @@
 #![allow(non_camel_case_types, non_snake_case, dead_code)]
 
 use std::ffi::{c_char, c_void};
-use std::os::unix::ffi::OsStrExt;
 use std::path::{Path, PathBuf};
 
 pub const CTYPE_ERROR: u32 = 1; // CType - Errors
@@ -522,35 +521,4 @@ pub mod vendor_heap {
             let _ = unsafe { (heap().free)(ptr) };
         }
     }
-}
-
-/// The path of the shared object that contains the address `addr`, as the dynamic loader opened it.
-#[must_use]
-pub fn loaded_library_path(addr: usize) -> Option<PathBuf> {
-    #[repr(C)]
-    #[allow(clippy::struct_field_names)] // the C names
-    struct DlInfo {
-        dli_fname: *const c_char,
-        dli_fbase: *mut c_void,
-        dli_sname: *const c_char,
-        dli_saddr: *mut c_void,
-    }
-
-    unsafe extern "C" {
-        fn dladdr(addr: *const c_void, info: *mut DlInfo) -> std::ffi::c_int;
-    }
-
-    let mut info = DlInfo {
-        dli_fname: std::ptr::null(),
-        dli_fbase: std::ptr::null_mut(),
-        dli_sname: std::ptr::null(),
-        dli_saddr: std::ptr::null_mut(),
-    };
-    // SAFETY: `info` is a valid out-parameter; `dladdr` only reads `addr`'s value.
-    if unsafe { dladdr(addr as *const c_void, &raw mut info) } == 0 || info.dli_fname.is_null() {
-        return None;
-    }
-    // SAFETY: `dladdr` returns a NUL-terminated path owned by the loader.
-    let name = unsafe { std::ffi::CStr::from_ptr(info.dli_fname) };
-    Some(PathBuf::from(std::ffi::OsStr::from_bytes(name.to_bytes())))
 }

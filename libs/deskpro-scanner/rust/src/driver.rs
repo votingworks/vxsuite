@@ -7,7 +7,7 @@
 #![allow(clippy::missing_errors_doc)]
 
 use std::borrow::Cow;
-use std::ffi::{CStr, CString, NulError, c_char};
+use std::ffi::{CStr, CString, NulError, OsStr, c_char, c_void};
 use std::fmt;
 use std::marker::PhantomData;
 use std::os::unix::ffi::OsStrExt;
@@ -206,6 +206,24 @@ fn check_noop_dialog_disabled(library_path: &Path) -> Result<(), Error> {
         Ok(text) if noop_dialog_disabled(&text) => Ok(()),
         _ => Err(Error::NoopDialogEnabled { config }),
     }
+}
+
+/// The path of the shared object that contains `addr`, as the dynamic loader opened it.
+#[must_use]
+fn loaded_library_path(addr: *const c_void) -> Option<PathBuf> {
+    let mut info = std::mem::MaybeUninit::<libc::Dl_info>::zeroed();
+    // SAFETY: `info` is a valid out-parameter; `dladdr` only reads `addr`'s value.
+    if unsafe { libc::dladdr(addr, info.as_mut_ptr()) } == 0 {
+        return None;
+    }
+    // SAFETY: `dladdr` succeeded, so it filled in `info`.
+    let info = unsafe { info.assume_init() };
+    if info.dli_fname.is_null() {
+        return None;
+    }
+    // SAFETY: `dladdr` returns a NUL-terminated path owned by the loader.
+    let name = unsafe { CStr::from_ptr(info.dli_fname) };
+    Some(PathBuf::from(OsStr::from_bytes(name.to_bytes())))
 }
 
 fn check(function: &'static str, code: u32) -> Result<(), Error> {
@@ -700,7 +718,7 @@ impl Driver {
         // SAFETY: the signatures in `Symbols` mirror the driver's own headers.
         let symbols = unsafe { Symbols::load(library_path) }?;
         check_noop_dialog_disabled(
-            &ffi::loaded_library_path(symbols.ScannerConnect as usize)
+            &loaded_library_path(symbols.ScannerConnect as *const c_void)
                 .unwrap_or_else(|| library_path.to_owned()),
         )?;
 
@@ -965,6 +983,19 @@ mod tests {
         std::os::unix::fs::symlink(&library, &link).unwrap();
         assert!(check_noop_dialog_disabled(&link).is_ok());
         std::fs::remove_dir_all(root).unwrap();
+    }
+
+    #[test]
+    fn loaded_library_path_names_the_shared_object_holding_an_address() {
+        let path = loaded_library_path(libc::malloc as *const c_void).unwrap();
+        assert!(
+            path.file_name()
+                .unwrap()
+                .to_string_lossy()
+                .starts_with("libc.so"),
+            "{path:?}"
+        );
+        assert_eq!(loaded_library_path(ptr::null()), None);
     }
 
     // From a C++ probe of `ino.hpp` on x86_64, so CI catches Rust-side edits without the header;
