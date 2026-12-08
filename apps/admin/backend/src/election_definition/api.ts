@@ -979,6 +979,12 @@ function createElectionDefinitionApiMethods({
         filePath: string;
       }
     ): Promise<TranslationsImportResult> {
+      assert(
+        getNodeEnv() === 'production' && !isIntegrationTest()
+          ? matchesGlob(normalize(input.filePath), getRealUsbDriveGlobPattern())
+          : true,
+        'Can only load translations from a file on removable media in production'
+      );
       loadEditableElectionInfo(input);
       const result = await importTranslations(
         store.electionDefinition,

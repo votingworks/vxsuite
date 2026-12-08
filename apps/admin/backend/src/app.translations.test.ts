@@ -5,6 +5,7 @@ import { assertDefined, ok } from '@votingworks/basics';
 import { makeTemporaryFile } from '@votingworks/fixtures';
 import type * as grout from '@votingworks/grout';
 import { LogEventId } from '@votingworks/logging';
+import { suppressingConsoleOutput } from '@votingworks/test-utils';
 import { type ElectionId, LanguageCode } from '@votingworks/types';
 import {
   BooleanEnvironmentVariableName,
@@ -211,4 +212,37 @@ test('translations file names are safe to save to a USB drive', async () => {
     LogEventId.TranslationsFileSaved,
     expect.objectContaining({ path: 'translations_es_US_.csv' })
   );
+});
+
+test('loads translations only from removable media in production', async () => {
+  const { electionDefinitionApiClient, auth } = buildTestEnvironment();
+  mockSystemAdministratorAuth(auth);
+  const electionId = await setupElection(electionDefinitionApiClient);
+  const filePath = makeTemporaryFile({
+    content:
+      'ID,Context,English,Translation\nelectionTitle,Election Title,General Election,Elección General\n',
+  });
+
+  vi.stubEnv('NODE_ENV', 'production');
+  vi.stubEnv('VX_MACHINE_STATE', 'DEMO');
+  await suppressingConsoleOutput(() =>
+    expect(
+      electionDefinitionApiClient.loadTranslationsFile({
+        electionId,
+        languageCode: SPANISH,
+        filePath,
+      })
+    ).rejects.toThrow(
+      'Can only load translations from a file on removable media in production'
+    )
+  );
+  vi.stubEnv('NODE_ENV', 'test');
+
+  expect(
+    await electionDefinitionApiClient.loadTranslationsFile({
+      electionId,
+      languageCode: SPANISH,
+      filePath,
+    })
+  ).toEqual(ok({ numLoaded: 1, warnings: [] }));
 });

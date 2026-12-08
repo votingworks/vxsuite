@@ -1470,3 +1470,10 @@ export const saveTranslationsFile = {
     return useMutation(apiClient.saveTranslationsFile);
   },
 } as const;
+
+export const loadTranslationsFile = {
+  useMutation() {
+    const apiClient = useElectionDefinitionApiClient();
+    return useMutation(apiClient.loadTranslationsFile);
+  },
+} as const;
