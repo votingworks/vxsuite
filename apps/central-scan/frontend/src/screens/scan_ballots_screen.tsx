@@ -11,6 +11,7 @@ import { throwIllegalValue } from '@votingworks/basics';
 import { NavigationScreen } from '../navigation_screen.tsx';
 import { BatchSummaryStats } from '../components/batch_summary_stats.tsx';
 import { UncountedSheetsNotice } from '../components/uncounted_sheets_notice.tsx';
+import { DiscardedBatchesNotice } from '../components/discarded_batches_notice.tsx';
 import {
   discardBatch,
   getNetworkStatus,
@@ -286,6 +287,7 @@ export function ScanBallotsScreen({
                       subtitle="Connect the scanner to begin scanning."
                       batch={batch}
                     />
+                    <DiscardedBatchesNotice />
                     {stats}
                   </ControlsPanel>
                 </Container>
@@ -304,6 +306,7 @@ export function ScanBallotsScreen({
                     subtitle="Place ballots in the input tray"
                     batch={batch}
                   />
+                  <DiscardedBatchesNotice />
                   {isPollingPlaceUnconfigured && (
                     <Callout color="warning" icon="Warning">
                       No polling place selected. Select a polling place on the

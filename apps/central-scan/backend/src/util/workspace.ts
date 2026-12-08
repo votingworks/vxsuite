@@ -9,6 +9,7 @@ import type { DiskSpaceSummary } from '@votingworks/utils';
 import type { Id } from '@votingworks/types';
 import type { BaseLogger } from '@votingworks/logging';
 import { Store } from '../store.ts';
+import type { DiscardedBatchesSummary } from '../types.ts';
 
 export interface Workspace extends Disposable {
   /**
@@ -66,7 +67,13 @@ export interface Workspace extends Disposable {
   /**
    * Clears incomplete batches from the database as well as their ballot image directories.
    */
-  cleanupIncompleteBatches(): void;
+  cleanupIncompleteBatches(): DiscardedBatchesSummary;
+
+  /** Returns the batches discarded at startup until the operator dismisses the notice. */
+  getDiscardedBatches(): DiscardedBatchesSummary | undefined;
+
+  /** Clears the record of batches discarded at startup. */
+  clearDiscardedBatches(): void;
 
   /**
    * Get the disk space summary for the workspace.
@@ -95,6 +102,8 @@ export function createWorkspace(root: string, logger: BaseLogger): Workspace {
     logger,
   });
 
+  let discardedBatches: DiscardedBatchesSummary | undefined;
+
   return {
     path: resolvedRoot,
     ballotImagesPath,
@@ -105,6 +114,7 @@ export function createWorkspace(root: string, logger: BaseLogger): Workspace {
     lifetimeSheetCounter,
     resetElectionSession() {
       store.resetElectionSession();
+      discardedBatches = undefined;
       rmSync(ballotImagesPath, { recursive: true, force: true });
       mkdirSync(ballotImagesPath, { recursive: true });
     },
@@ -118,7 +128,10 @@ export function createWorkspace(root: string, logger: BaseLogger): Workspace {
       mkdirSync(uploadsPath, { recursive: true });
     },
     cleanupIncompleteBatches() {
-      store.cleanupIncompleteBatches();
+      const summary = store.cleanupIncompleteBatches();
+      if (summary.sheetCount > 0) {
+        discardedBatches = summary;
+      }
       const batchImagesPaths = new Set(
         store.getAllBatchIds().map(batchImagesPath)
       );
@@ -131,6 +144,13 @@ export function createWorkspace(root: string, logger: BaseLogger): Workspace {
           rmSync(entryPath, { recursive: true, force: true });
         }
       }
+      return summary;
+    },
+    getDiscardedBatches() {
+      return discardedBatches;
+    },
+    clearDiscardedBatches() {
+      discardedBatches = undefined;
     },
     getDiskSpaceSummary: async () => {
       const [summary] = await getDiskSpaceSummaries([resolvedRoot]);

@@ -90,7 +90,7 @@ test('logs when sheet counts are present at startup', async () => {
   });
 
   expect(workspace.store.getBallotsCounted()).toEqual(0);
-  // Create a batch and add a sheet to it
+  // Create a finished batch with a sheet in it
   const batchId = workspace.store.addBatch();
   workspace.store.addSheet(uuid(), batchId, [
     {
@@ -106,6 +106,7 @@ test('logs when sheet counts are present at startup', async () => {
       },
     },
   ]);
+  workspace.store.finishBatch(batchId);
   expect(workspace.store.getBallotsCounted()).toEqual(1);
 
   const logger = buildMockLogger(auth, workspace);
@@ -190,6 +191,12 @@ test('logs when sheet counts are not present at startup', () => {
       sheetCount: 0,
     }
   );
+  expect(logger.log).not.toHaveBeenCalledWith(
+    LogEventId.IncompleteBatchesDiscarded,
+    expect.anything(),
+    expect.anything()
+  );
+  expect(workspace.getDiscardedBatches()).toBeUndefined();
 });
 
 test('removes unfinished batches and orphaned batch image directories at startup', async () => {
@@ -214,6 +221,16 @@ test('removes unfinished batches and orphaned batch image directories at startup
   workspace.store.finishBatch(deletedBatchId);
   workspace.store.deleteBatch(deletedBatchId);
   const unfinishedBatchId = workspace.store.addBatch();
+  workspace.store.addSheet(uuid(), unfinishedBatchId, [
+    {
+      imagePath: '/tmp/front-page.png',
+      interpretation: { type: 'UnreadablePage' },
+    },
+    {
+      imagePath: '/tmp/back-page.png',
+      interpretation: { type: 'UnreadablePage' },
+    },
+  ]);
   const strayBatchImagesPath = workspace.batchImagesPath(uuid());
   for (const batchImagesPath of [
     workspace.batchImagesPath(finishedBatchId),
@@ -264,4 +281,19 @@ test('removes unfinished batches and orphaned batch image directories at startup
   );
   expect(existsSync(strayBatchImagesPath)).toEqual(false);
   expect(existsSync(otherPath)).toEqual(true);
+
+  expect(logger.log).toHaveBeenCalledWith(
+    LogEventId.IncompleteBatchesDiscarded,
+    'system',
+    expect.objectContaining({ batchCount: 1, sheetCount: 1 })
+  );
+  expect(logger.log).toHaveBeenCalledWith(
+    LogEventId.DataCheckOnStartup,
+    'system',
+    expect.objectContaining({ sheetCount: 0 })
+  );
+  expect(workspace.getDiscardedBatches()).toEqual({
+    batchCount: 1,
+    sheetCount: 1,
+  });
 });

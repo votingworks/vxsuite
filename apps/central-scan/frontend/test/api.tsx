@@ -41,11 +41,15 @@ import { screen } from './react_testing_library.tsx';
 
 export type MockApiClient = Omit<
   MockClient<Api>,
-  'getBatteryInfo' | 'getDiskSpaceSummary' | 'getNetworkStatus'
+  | 'getBatteryInfo'
+  | 'getDiscardedBatches'
+  | 'getDiskSpaceSummary'
+  | 'getNetworkStatus'
 > & {
-  // Because these are polled so frequently, we opt for a standard vitest mock instead of a
+  // Because these are queried so often, we opt for a standard vitest mock instead of a
   // libs/test-utils mock since the latter requires every call to be explicitly mocked
   getBatteryInfo: Mock;
+  getDiscardedBatches: Mock;
   getDiskSpaceSummary: Mock;
   getNetworkStatus: Mock;
 };
@@ -62,6 +66,9 @@ export function createMockApiClient(): MockApiClient {
       isEnabled: false,
       connection: { status: 'offline' },
     })
+  );
+  (mockApiClient.getDiscardedBatches as unknown as Mock) = vi.fn(() =>
+    Promise.resolve(null)
   );
   (mockApiClient.getDiskSpaceSummary as unknown as Mock) = vi.fn(() =>
     Promise.resolve({ total: 3, used: 2, available: 1 })

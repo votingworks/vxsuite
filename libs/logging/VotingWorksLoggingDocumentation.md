@@ -422,6 +422,10 @@ IDs are logged with each log to identify the log being written.
 **Type:** [user-action](#user-action)
 **Description:** User has completed deleting a scanning batch. Number of ballots in batch specified by keep `numberOfBallotsInBatch`. Batch ID specified by `batchId`.
 **Machines:** vx-central-scan
+### incomplete-batches-discarded
+**Type:** [application-action](#application-action)
+**Description:** Batches left incomplete when the application stopped were discarded at startup. Counts specified by `batchCount` and `sheetCount`. The discarded sheets must be rescanned.
+**Machines:** vx-central-scan
 ### fujitsu-scan-init
 **Type:** [application-action](#application-action)
 **Description:** Application is initiating a new scanning batch on the fujitsu scanner.

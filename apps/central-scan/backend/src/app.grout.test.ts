@@ -399,6 +399,48 @@ test('getting / setting test mode', async () => {
   });
 });
 
+test('getDiscardedBatches and dismissDiscardedBatches', async () => {
+  await withApp(async ({ apiClient, workspace, store, logger }) => {
+    expect(await apiClient.getDiscardedBatches()).toEqual(null);
+
+    await configureStore(store, {
+      electionDefinition: famousNamesDefinition,
+      jurisdiction,
+      electionPackageHash: 'test-election-package-hash',
+      pollingPlaceId: anyPollingPlace(famousNamesDefinition.election).id,
+    });
+    const batchId = store.addBatch();
+    store.addSheet(uuid(), batchId, sheet);
+    workspace.cleanupIncompleteBatches();
+
+    expect(await apiClient.getDiscardedBatches()).toEqual({
+      batchCount: 1,
+      sheetCount: 1,
+    });
+
+    await apiClient.dismissDiscardedBatches();
+    expect(await apiClient.getDiscardedBatches()).toEqual(null);
+
+    store.addBatch();
+    workspace.cleanupIncompleteBatches();
+    expect(await apiClient.getDiscardedBatches()).toEqual(null);
+
+    store.addSheet(uuid(), store.addBatch(), sheet);
+    workspace.cleanupIncompleteBatches();
+    expect(await apiClient.getDiscardedBatches()).not.toEqual(null);
+    await apiClient.clearBallotData();
+    expect(await apiClient.getDiscardedBatches()).toEqual(null);
+    expect(logger.log).toHaveBeenCalledWith(
+      LogEventId.IncompleteBatchesDiscarded,
+      expect.anything(),
+      expect.objectContaining({
+        message:
+          'User dismissed the notice about discarded incomplete batches.',
+      })
+    );
+  });
+});
+
 test('usbDrive', async () => {
   await withApp(async ({ apiClient, mockUsbDrive }) => {
     const { usbDrive } = mockUsbDrive;

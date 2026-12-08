@@ -119,7 +119,9 @@ test('scanBatch with multiple sheets', async () => {
       .sheet(scannedBallot)
       .end();
 
+    const clearDiscardedBatches = vi.spyOn(workspace, 'clearDiscardedBatches');
     await apiClient.scanBatch();
+    expect(clearDiscardedBatches).toHaveBeenCalled();
     const pausedStatus = await waitForStatus(apiClient, {
       state: 'paused',
       pauseReason: { type: 'tray-empty' },

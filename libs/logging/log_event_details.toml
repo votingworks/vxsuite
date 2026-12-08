@@ -700,6 +700,12 @@ eventType = "user-action"
 documentationMessage = "User has completed deleting a scanning batch. Number of ballots in batch specified by keep `numberOfBallotsInBatch`. Batch ID specified by `batchId`."
 restrictInDocumentationToApps = ["vx-central-scan"]
 
+[Events.IncompleteBatchesDiscarded]
+eventId = "incomplete-batches-discarded"
+eventType = "application-action"
+documentationMessage = "Batches left incomplete when the application stopped were discarded at startup. Counts specified by `batchCount` and `sheetCount`. The discarded sheets must be rescanned."
+restrictInDocumentationToApps = ["vx-central-scan"]
+
 [Events.FujitsuScanInit]
 eventId = "fujitsu-scan-init"
 eventType = "application-action"
