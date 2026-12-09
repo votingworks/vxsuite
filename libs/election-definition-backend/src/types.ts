@@ -18,6 +18,8 @@ import {
   type Precinct,
   type PrecinctId,
   type PrecinctRegisteredVoterCountByPartyEntry,
+  type PrimaryElectionType,
+  PrimaryElectionTypeSchema,
 } from '@votingworks/types';
 import { z } from 'zod/v4';
 
@@ -26,7 +28,7 @@ export type ExternalElectionSource = 'ms-sems';
 export interface ElectionInfo {
   electionId: ElectionId;
   type: ElectionType;
-  isMiCombinedBallotPrimary?: boolean;
+  primaryType: PrimaryElectionType | null;
   date: DateWithoutTime;
   title: string;
   state: string;
@@ -45,19 +47,40 @@ const TextInput = z
   .transform((s) => s.trim())
   .refine((s) => s.length > 0);
 
-export const ElectionInfoUpdateSchema = z.object({
-  electionId: ElectionIdSchema,
-  type: ElectionTypeSchema,
-  isMiCombinedBallotPrimary: z.boolean().optional(),
-  date: DateWithoutTimeSchema,
-  title: TextInput,
-  state: TextInput,
-  jurisdictionName: TextInput,
-  seal: z.string(),
-  signatureImage: z.string().optional(),
-  signatureCaption: z.string().optional(),
-  languageCodes: z.array(LanguageCodeSchema),
-}) satisfies z.ZodType<ElectionInfoUpdate>;
+export const ElectionInfoUpdateSchema = z
+  .object({
+    electionId: ElectionIdSchema,
+    type: ElectionTypeSchema,
+    primaryType: PrimaryElectionTypeSchema.nullable(),
+    date: DateWithoutTimeSchema,
+    title: TextInput,
+    state: TextInput,
+    jurisdictionName: TextInput,
+    seal: z.string(),
+    signatureImage: z.string().optional(),
+    signatureCaption: z.string().optional(),
+    languageCodes: z.array(LanguageCodeSchema),
+  })
+  .check((ctx) => {
+    const info = ctx.value;
+    if (info.type === 'general' && !!info.primaryType) {
+      ctx.issues.push({
+        code: 'custom',
+        input: info,
+        message: 'primary type must not be set for general elections',
+        path: ['primaryType'],
+      });
+    }
+
+    if (info.type === 'primary' && !info.primaryType) {
+      ctx.issues.push({
+        code: 'custom',
+        input: info,
+        message: 'primary type is required for primary elections',
+        path: ['primaryType'],
+      });
+    }
+  }) satisfies z.ZodType<ElectionInfoUpdate>;
 
 export interface DistrictsUpdate {
   readonly electionId: ElectionId;

@@ -14,6 +14,7 @@ function createFinalizedElection(store: Store): void {
     {
       electionId: 'design-election',
       type: 'general',
+      primaryType: null,
       date: new DateWithoutTime('2026-11-03'),
       title: '',
       state: 'DEMO',

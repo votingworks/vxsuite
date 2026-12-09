@@ -31,6 +31,7 @@ import {
   type BallotPositions,
   type CandidateOrderings,
   getContests,
+  getPrimaryElectionType,
   hasSplits,
   type SheetPositions,
   type ContestPosition,
@@ -2748,7 +2749,7 @@ test('design election round trip', () => {
   const electionInfo = {
     electionId: 'design-election',
     type: 'primary',
-    isMiCombinedBallotPrimary: true,
+    primaryType: 'combined',
     date: new DateWithoutTime('2026-11-03'),
     title: 'Primary Election',
     state: 'Demo State',
@@ -2779,14 +2780,14 @@ test('design election round trip', () => {
   store.electionDefinition.updateInProgressElectionInfo({
     ...withoutSignature,
     type: 'general',
-    isMiCombinedBallotPrimary: false,
+    primaryType: null,
     title: 'General Election',
     languageCodes: [LanguageCode.ENGLISH, LanguageCode.SPANISH],
   });
   expect(store.electionDefinition.getElectionInfo()).toEqual({
     ...withoutSignature,
     type: 'general',
-    isMiCombinedBallotPrimary: false,
+    primaryType: null,
     title: 'General Election',
     languageCodes: [LanguageCode.ENGLISH, LanguageCode.SPANISH],
   });
@@ -2803,6 +2804,7 @@ test('getElectionDefinitionBallotFilePaths lists the built ballot files', () => 
     {
       electionId: 'design-election',
       type: 'general',
+      primaryType: null,
       date: new DateWithoutTime('2026-11-03'),
       title: '',
       state: 'DEMO',
@@ -2841,6 +2843,7 @@ test('createInProgressElectionFromElection requires no election definition and n
   const electionInfo: ElectionInfoUpdate = {
     electionId: election.id,
     type: election.type,
+    primaryType: getPrimaryElectionType(election),
     date: election.date,
     title: election.title,
     state: election.state,
@@ -2883,6 +2886,7 @@ test('only one design election can exist', () => {
   const electionInfo = {
     electionId: 'design-election',
     type: 'general',
+    primaryType: null,
     date: new DateWithoutTime('2026-11-03'),
     title: '',
     state: 'DEMO',
@@ -2930,6 +2934,7 @@ test('getElection assembles the in-progress election', () => {
   const electionInfo = {
     electionId: 'design-election',
     type: 'general',
+    primaryType: null,
     date: new DateWithoutTime('2026-11-03'),
     title: 'General Election',
     state: 'Demo State',
@@ -3053,6 +3058,7 @@ describe('design finalization and election package', () => {
       {
         electionId,
         type: 'general',
+        primaryType: null,
         date: new DateWithoutTime('2026-11-03'),
         title: '',
         state: 'DEMO',
@@ -3214,6 +3220,7 @@ describe('design ballot layout and ballot styles', () => {
       {
         electionId,
         type: 'general',
+        primaryType: null,
         date: new DateWithoutTime('2026-11-03'),
         title: '',
         state: 'DEMO',
@@ -3441,6 +3448,7 @@ describe('design districts', () => {
       {
         electionId,
         type: 'general',
+        primaryType: null,
         date: new DateWithoutTime('2026-11-03'),
         title: '',
         state: 'DEMO',
@@ -3608,6 +3616,7 @@ describe('design parties', () => {
       {
         electionId,
         type: 'general',
+        primaryType: null,
         date: new DateWithoutTime('2026-11-03'),
         title: '',
         state: 'DEMO',
@@ -3911,6 +3920,7 @@ describe('design contests', () => {
       {
         electionId,
         type: 'primary',
+        primaryType: 'closed',
         date: new DateWithoutTime('2026-11-03'),
         title: '',
         state: 'DEMO',
@@ -4383,6 +4393,7 @@ describe('design precincts', () => {
       {
         electionId,
         type: 'general',
+        primaryType: null,
         date: new DateWithoutTime('2026-11-03'),
         title: '',
         state: 'DEMO',
@@ -4758,6 +4769,7 @@ describe('design polling places', () => {
       {
         electionId,
         type: 'general',
+        primaryType: null,
         date: new DateWithoutTime('2026-11-03'),
         title: '',
         state: 'DEMO',

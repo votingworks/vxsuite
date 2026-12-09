@@ -33,6 +33,7 @@ const { SPANISH, CHINESE_SIMPLIFIED: CHINESE } = LanguageCode;
 const ELECTION_INFO: ElectionInfoUpdate = {
   electionId: ELECTION_ID,
   type: 'general',
+  primaryType: null,
   date: new DateWithoutTime('2026-11-03'),
   title: 'General Election',
   state: 'State of Hamilton',

@@ -28,7 +28,7 @@ function electionInfoUpdate(electionId: ElectionId): ElectionInfoUpdate {
   return {
     electionId,
     type: 'primary',
-    isMiCombinedBallotPrimary: false,
+    primaryType: 'closed',
     date: new DateWithoutTime('2027-03-02'),
     title: 'Primary Election',
     state: 'Demo State',
@@ -42,13 +42,6 @@ function electionInfoUpdate(electionId: ElectionId): ElectionInfoUpdate {
 
 const VALID_SVG =
   '<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10"></svg>';
-
-function withoutCombinedPrimary(
-  update: ElectionInfoUpdate
-): Omit<ElectionInfoUpdate, 'isMiCombinedBallotPrimary'> {
-  const { isMiCombinedBallotPrimary: _, ...rest } = update;
-  return rest;
-}
 
 async function expectRejection(result: unknown): Promise<void> {
   const consoleError = vi.spyOn(console, 'error').mockImplementation(() => {});
@@ -83,9 +76,7 @@ export function describeElectionDefinitionMethods(
     const update = electionInfoUpdate(electionId);
 
     expect(await methods.updateElectionInfo(update)).toEqual(ok());
-    expect(await methods.getElectionInfo({ electionId })).toMatchObject(
-      withoutCombinedPrimary(update)
-    );
+    expect(await methods.getElectionInfo({ electionId })).toMatchObject(update);
   });
 
   test('updateElectionInfo trims text fields', async () => {
@@ -101,9 +92,7 @@ export function describeElectionDefinitionMethods(
         jurisdictionName: 'Demo County  ',
       })
     ).toEqual(ok());
-    expect(await methods.getElectionInfo({ electionId })).toMatchObject(
-      withoutCombinedPrimary(update)
-    );
+    expect(await methods.getElectionInfo({ electionId })).toMatchObject(update);
   });
 
   test('updateElectionInfo clears an omitted signature', async () => {
@@ -1380,6 +1369,7 @@ export function describeElectionDefinitionMethods(
       await methods.updateElectionInfo({
         ...electionInfoUpdate(electionId),
         type: 'general',
+        primaryType: null,
         seal: VALID_SVG,
         signatureImage: VALID_SVG,
         languageCodes: [LanguageCode.ENGLISH],
@@ -1585,6 +1575,7 @@ export function describeElectionDefinitionMethods(
         await methods.updateElectionInfo({
           ...electionInfoUpdate(electionId),
           type: 'general',
+          primaryType: null,
         })
       ).toEqual(ok());
       expect(await methods.getRegisteredVoterCounts({ electionId })).toEqual({
@@ -1619,6 +1610,7 @@ export function describeElectionDefinitionMethods(
         await methods.updateElectionInfo({
           ...electionInfoUpdate(electionId),
           type: 'general',
+          primaryType: null,
         })
       ).toEqual(ok());
       expect(await methods.getRegisteredVoterCounts({ electionId })).toEqual({

@@ -30,7 +30,7 @@ const electionId = 'election-1';
 const electionInfo: ElectionInfo = {
   electionId,
   type: 'general',
-  isMiCombinedBallotPrimary: false,
+  primaryType: null,
   date: new DateWithoutTime('2026-11-03'),
   title: 'General Election',
   state: 'Demo State',
@@ -199,7 +199,7 @@ test('edit and save election info', async () => {
     title: 'New Title',
     date: new DateWithoutTime('2027-09-06'),
     type: 'primary',
-    isMiCombinedBallotPrimary: false,
+    primaryType: 'closed',
     state: 'New State',
     jurisdictionName: 'New County',
     seal: '<svg>new seal</svg>',
@@ -296,7 +296,7 @@ test('election type selector with combined ballot primaries', async () => {
   const openPrimaryInfo: ElectionInfo = {
     ...electionInfo,
     type: 'primary',
-    isMiCombinedBallotPrimary: true,
+    primaryType: 'combined',
   };
   apiMock.updateElectionInfo.expectCallWith(openPrimaryInfo).resolves(ok());
   apiMock.getElectionInfo
@@ -311,7 +311,7 @@ test('election type selector with combined ballot primaries', async () => {
   );
   const closedPrimaryInfo: ElectionInfo = {
     ...openPrimaryInfo,
-    isMiCombinedBallotPrimary: false,
+    primaryType: 'closed',
   };
   apiMock.updateElectionInfo.expectCallWith(closedPrimaryInfo).resolves(ok());
   apiMock.getElectionInfo

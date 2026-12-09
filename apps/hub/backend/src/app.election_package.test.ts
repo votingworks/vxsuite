@@ -1279,7 +1279,7 @@ test('Election package export with VxDefaultBallot drops signature field', async
       state: baseElectionDefinition.election.state,
       seal: baseElectionDefinition.election.seal,
       type: baseElectionDefinition.election.type,
-      isMiCombinedBallotPrimary: false,
+      primaryType: null,
       date: baseElectionDefinition.election.date,
       languageCodes: [LanguageCode.ENGLISH],
       signatureImage: 'test-signature-image',
