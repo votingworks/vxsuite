@@ -142,6 +142,18 @@ test('saves and loads a translations file', async () => {
     }
   );
 
+  const translations = await electionDefinitionApiClient.getTranslations({
+    electionId,
+    languageCode: SPANISH,
+  });
+  expect(translations).toHaveLength(rows.length);
+  expect(translations[2]).toEqual({
+    key: 'electionTitle',
+    context: 'Election Title',
+    englishText: 'General Election',
+    translatedText: 'Elección General',
+  });
+
   const [resavedPath] = (
     await electionDefinitionApiClient.saveTranslationsFile({
       electionId,

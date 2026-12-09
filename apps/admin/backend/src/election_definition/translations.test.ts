@@ -23,6 +23,7 @@ import { Store } from '../store.ts';
 import type { ElectionDefinitionStore } from './store.ts';
 import {
   exportTranslations,
+  loadStringsAndTranslations,
   importTranslations,
   type TranslationsImportError,
 } from './translations.ts';
@@ -160,6 +161,59 @@ const UNKNOWN_ROW: CsvRow = {
   English: 'Mayor',
   Translation: 'Alcalde',
 };
+
+describe('loadStringsAndTranslations', () => {
+  test('lists every string with its context and saved translation', async () => {
+    const store = setupStore();
+    const usbDrive = setupUsbDrive();
+    const { rows } = await exportCsv(store, usbDrive);
+    (
+      await importCsv(
+        store,
+        writeCsv(
+          withTranslations(rows, {
+            electionTitle: 'Elección General',
+            number0: 'cero',
+          })
+        )
+      )
+    ).unsafeUnwrap();
+    const strings = loadStringsAndTranslations(store, ELECTION_ID, SPANISH);
+
+    expect(strings.slice(0, 4)).toEqual([
+      {
+        key: 'jurisdictionName',
+        context: 'Jurisdiction Name',
+        englishText: 'Franklin County',
+        translatedText: undefined,
+      },
+      {
+        key: 'districtName:district-1',
+        context: 'District Name',
+        englishText: 'District 1',
+        translatedText: undefined,
+      },
+      {
+        key: 'electionTitle',
+        context: 'Election Title',
+        englishText: 'General Election',
+        translatedText: 'Elección General',
+      },
+      {
+        key: 'stateName',
+        context: 'State Name',
+        englishText: 'State of Hamilton',
+        translatedText: undefined,
+      },
+    ]);
+    expect(strings.find((string) => string.key === 'number0')).toEqual({
+      key: 'number0',
+      context: 'VxSuite Interface',
+      englishText: '0',
+      translatedText: 'cero',
+    });
+  });
+});
 
 describe('exportTranslations', () => {
   test('writes a BOM, a header, and a row per string with its context', async () => {
