@@ -26,6 +26,7 @@ import {
   useQueryChangeListener,
 } from '@votingworks/ui';
 import {
+  FILE_NOT_ON_USB_DRIVE_MESSAGE,
   format,
   generateFileTimeSuffix,
   SECTION_SEPARATOR,
@@ -94,6 +95,8 @@ function SaveTranslationsButton({
 
 function importErrorMessage(error: TranslationsImportError): React.ReactNode {
   switch (error.type) {
+    case 'file-not-on-usb-drive':
+      return FILE_NOT_ON_USB_DRIVE_MESSAGE;
     case 'OpenFileError':
     case 'NotRegularFile':
     case 'ReadFileError':
@@ -222,9 +225,10 @@ function LoadTranslationsButton({
   const loadTranslationsFileMutation = loadTranslationsFile.useMutation();
   const [isWaitingForUsbDrive, setIsWaitingForUsbDrive] = useState(false);
 
-  async function selectAndLoadFile() {
+  async function selectAndLoadFile(usbDriveMountpoint: string) {
     const dialogResult = await assertDefined(window.kiosk).showOpenDialog({
       properties: ['openFile'],
+      defaultPath: usbDriveMountpoint,
       filters: [{ name: '', extensions: ['csv'] }],
     });
     const [filePath] = dialogResult.filePaths;
@@ -233,18 +237,17 @@ function LoadTranslationsButton({
   }
 
   useQueryChangeListener(usbDriveStatusQuery, {
-    select: ({ status }) => status,
-    onChange: async (status) => {
-      if (isWaitingForUsbDrive && status === 'mounted') {
+    onChange: async (usbDriveStatus) => {
+      if (isWaitingForUsbDrive && usbDriveStatus.status === 'mounted') {
         setIsWaitingForUsbDrive(false);
-        await selectAndLoadFile();
+        await selectAndLoadFile(usbDriveStatus.mountpoint);
       }
     },
   });
 
   async function onPress() {
     if (usbDriveStatusQuery.data?.status === 'mounted') {
-      await selectAndLoadFile();
+      await selectAndLoadFile(usbDriveStatusQuery.data.mountpoint);
     } else {
       setIsWaitingForUsbDrive(true);
     }

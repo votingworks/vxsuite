@@ -6,6 +6,7 @@ import {
   type NonEnglishLanguageCode,
 } from '@votingworks/types';
 import type { UsbDrive } from '@votingworks/usb-drive';
+import type { FileNotOnUsbDriveError } from '@votingworks/utils';
 import {
   assert,
   assertDefined,
@@ -47,6 +48,7 @@ type TranslationsCsvRow = Record<(typeof REQUIRED_COLUMNS)[number], string>;
  * Possible errors when importing a translations CSV file.
  */
 export type TranslationsImportError =
+  | FileNotOnUsbDriveError
   | ReadFileError
   | { type: 'ParseError'; error: CsvError }
   | { type: 'Empty' }

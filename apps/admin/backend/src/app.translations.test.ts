@@ -1,11 +1,10 @@
 import { readFileSync } from 'node:fs';
 import { basename } from 'node:path';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
-import { assertDefined, ok } from '@votingworks/basics';
+import { assertDefined, err, ok } from '@votingworks/basics';
 import { makeTemporaryFile } from '@votingworks/fixtures';
 import type * as grout from '@votingworks/grout';
 import { LogEventId } from '@votingworks/logging';
-import { suppressingConsoleOutput } from '@votingworks/test-utils';
 import { type ElectionId, LanguageCode } from '@votingworks/types';
 import {
   BooleanEnvironmentVariableName,
@@ -215,7 +214,7 @@ test('translations file names are safe to save to a USB drive', async () => {
 });
 
 test('loads translations only from removable media in production', async () => {
-  const { electionDefinitionApiClient, auth } = buildTestEnvironment();
+  const { electionDefinitionApiClient, auth, logger } = buildTestEnvironment();
   mockSystemAdministratorAuth(auth);
   const electionId = await setupElection(electionDefinitionApiClient);
   const filePath = makeTemporaryFile({
@@ -225,16 +224,19 @@ test('loads translations only from removable media in production', async () => {
 
   vi.stubEnv('NODE_ENV', 'production');
   vi.stubEnv('VX_MACHINE_STATE', 'DEMO');
-  await suppressingConsoleOutput(() =>
-    expect(
-      electionDefinitionApiClient.loadTranslationsFile({
-        electionId,
-        languageCode: SPANISH,
-        filePath,
-      })
-    ).rejects.toThrow(
-      'Can only load translations from a file on removable media in production'
-    )
+  expect(
+    await electionDefinitionApiClient.loadTranslationsFile({
+      electionId,
+      languageCode: SPANISH,
+      filePath,
+    })
+  ).toEqual(err({ type: 'file-not-on-usb-drive' }));
+  expect(logger.logAsCurrentRole).toHaveBeenCalledWith(
+    LogEventId.TranslationsFileLoaded,
+    {
+      message: `Error loading es-US translations file for election definition ${electionId}: file-not-on-usb-drive`,
+      disposition: 'failure',
+    }
   );
   vi.stubEnv('NODE_ENV', 'test');
 

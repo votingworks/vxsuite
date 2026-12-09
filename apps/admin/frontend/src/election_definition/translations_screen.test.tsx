@@ -204,6 +204,7 @@ test('loads a translations file for the selected language', async () => {
   await userEvent.click(screen.getButton('Load Translations'));
   expect(kiosk.showOpenDialog).toHaveBeenLastCalledWith({
     properties: ['openFile'],
+    defaultPath: '/test-mount-point',
     filters: [{ name: '', extensions: ['csv'] }],
   });
   expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument();
@@ -288,6 +289,7 @@ test('shows why a translations file could not be loaded', async () => {
   const filePath = '/media/vx/usb-drive/translations.csv';
 
   const errors: Array<[TranslationsImportError, string]> = [
+    [{ type: 'file-not-on-usb-drive' }, 'The file must be on the USB drive.'],
     [
       { type: 'OpenFileError', error: new Error('ENOENT') },
       'The file could not be read.',
@@ -461,6 +463,11 @@ test('opens the file picker once a USB drive is inserted', async () => {
     screen.queryByRole('heading', { name: 'No USB Drive Detected' })
   ).not.toBeInTheDocument();
   expect(kiosk.showOpenDialog).toHaveBeenCalledTimes(1);
+  expect(kiosk.showOpenDialog).toHaveBeenLastCalledWith({
+    properties: ['openFile'],
+    defaultPath: '/test-mount-point',
+    filters: [{ name: '', extensions: ['csv'] }],
+  });
 });
 
 test('does not open the file picker for a USB drive inserted after cancelling', async () => {

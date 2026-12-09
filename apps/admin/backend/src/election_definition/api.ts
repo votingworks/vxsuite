@@ -979,19 +979,17 @@ function createElectionDefinitionApiMethods({
         filePath: string;
       }
     ): Promise<TranslationsImportResult> {
-      assert(
-        getNodeEnv() === 'production' && !isIntegrationTest()
-          ? matchesGlob(normalize(input.filePath), getRealUsbDriveGlobPattern())
-          : true,
-        'Can only load translations from a file on removable media in production'
-      );
       loadEditableElectionInfo(input);
-      const result = await importTranslations(
-        store.electionDefinition,
-        input.electionId,
-        input.filePath,
-        input.languageCode
-      );
+      const result: TranslationsImportResult = isImportableFilePath(
+        input.filePath
+      )
+        ? await importTranslations(
+            store.electionDefinition,
+            input.electionId,
+            input.filePath,
+            input.languageCode
+          )
+        : err({ type: 'file-not-on-usb-drive' });
       await logger.logAsCurrentRole(
         LogEventId.TranslationsFileLoaded,
         result.isOk()
