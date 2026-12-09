@@ -545,13 +545,13 @@ test.each([
   {
     description: 'party ballot',
     partyId: election.parties[0]!.id,
-    expectedLabel: election.parties[0]!.fullName,
-    unexpectedLabels: ['Nonpartisan', 'Nonpartisan Contests'],
+    expectedLabel: election.parties[0]!.name,
+    unexpectedLabels: ['Nonpartisan'],
   },
   {
     description: 'nonpartisan ballot',
     partyId: undefined,
-    expectedLabel: 'Nonpartisan Contests',
+    expectedLabel: 'Nonpartisan',
     unexpectedLabels: election.parties.flatMap((p) => [p.name, p.fullName]),
   },
 ])(

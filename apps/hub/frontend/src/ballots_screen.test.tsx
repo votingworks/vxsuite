@@ -143,17 +143,17 @@ describe('Ballot styles tab', () => {
             .map((cell) => cell.textContent)
         )
     ).toEqual([
-      ['Precinct 1', '1-Ma_en', 'Mammal Party', 'View Ballot'],
-      ['Precinct 1', '1-F_en', 'Fish Party', 'View Ballot'],
-      ['Precinct 2', '1-Ma_en', 'Mammal Party', 'View Ballot'],
-      ['Precinct 2', '1-F_en', 'Fish Party', 'View Ballot'],
-      ['Precinct 3', '2-Ma_en', 'Mammal Party', 'View Ballot'],
-      ['Precinct 3', '2-F_en', 'Fish Party', 'View Ballot'],
+      ['Precinct 1', '1-Ma_en', 'Mammal', 'View Ballot'],
+      ['Precinct 1', '1-F_en', 'Fish', 'View Ballot'],
+      ['Precinct 2', '1-Ma_en', 'Mammal', 'View Ballot'],
+      ['Precinct 2', '1-F_en', 'Fish', 'View Ballot'],
+      ['Precinct 3', '2-Ma_en', 'Mammal', 'View Ballot'],
+      ['Precinct 3', '2-F_en', 'Fish', 'View Ballot'],
       ['Precinct 4', '', '', ''],
-      ['Precinct 4 - Split 1', '3-Ma_en', 'Mammal Party', 'View Ballot'],
-      ['Precinct 4 - Split 1', '3-F_en', 'Fish Party', 'View Ballot'],
-      ['Precinct 4 - Split 2', '4-Ma_en', 'Mammal Party', 'View Ballot'],
-      ['Precinct 4 - Split 2', '4-F_en', 'Fish Party', 'View Ballot'],
+      ['Precinct 4 - Split 1', '3-Ma_en', 'Mammal', 'View Ballot'],
+      ['Precinct 4 - Split 1', '3-F_en', 'Fish', 'View Ballot'],
+      ['Precinct 4 - Split 2', '4-Ma_en', 'Mammal', 'View Ballot'],
+      ['Precinct 4 - Split 2', '4-F_en', 'Fish', 'View Ballot'],
     ]);
   });
 

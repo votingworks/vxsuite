@@ -5,7 +5,7 @@ import {
   LinkButton,
   Font,
   styled,
-  getPrimaryBallotSubtitle,
+  getBallotPartyLabel,
 } from '@votingworks/ui';
 import {
   type BallotStyle,
@@ -84,7 +84,7 @@ export function BallotStylesTable({
   }
 
   function partyLabel(ballotStyle: BallotStyle) {
-    return getPrimaryBallotSubtitle({
+    return getBallotPartyLabel({
       ballotStyle,
       election: {
         ballotStyles,

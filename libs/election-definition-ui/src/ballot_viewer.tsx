@@ -20,7 +20,7 @@ import {
   TaskControls,
   TaskHeader,
   TaskScreen,
-  getPrimaryBallotSubtitle,
+  getBallotPartyLabel,
   styled,
 } from '@votingworks/ui';
 import { Document, Page, pdfjs } from 'react-pdf';
@@ -382,7 +382,7 @@ export function BallotViewer({
           {electionInfo.primaryType === 'closed' && (
             <div>
               <FieldName>Party</FieldName>
-              {getPrimaryBallotSubtitle({
+              {getBallotPartyLabel({
                 ballotStyle,
                 election: {
                   ballotStyles,

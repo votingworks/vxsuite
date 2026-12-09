@@ -225,14 +225,14 @@ test('shows a party column for a primary election', async () => {
 
   expect(await getTableContents()).toEqual([
     ['Precinct', 'Ballot Style', 'Party', ''],
-    ['Center Springfield', '1-D_en', 'Democratic Party', ''],
-    ['Center Springfield', '1-R_en', 'Republican Party', ''],
-    ['Center Springfield', '1-NP_en', 'Nonpartisan Contests', ''],
+    ['Center Springfield', '1-D_en', 'Democrat', ''],
+    ['Center Springfield', '1-R_en', 'Republican', ''],
+    ['Center Springfield', '1-NP_en', 'Nonpartisan', ''],
     ['North Springfield', '', '', ''],
     ['North Springfield - Split 1', 'No contests assigned', '', ''],
-    ['North Springfield - Split 2', '1-D_en', 'Democratic Party', ''],
-    ['North Springfield - Split 2', '1-R_en', 'Republican Party', ''],
-    ['North Springfield - Split 2', '1-NP_en', 'Nonpartisan Contests', ''],
+    ['North Springfield - Split 2', '1-D_en', 'Democrat', ''],
+    ['North Springfield - Split 2', '1-R_en', 'Republican', ''],
+    ['North Springfield - Split 2', '1-NP_en', 'Nonpartisan', ''],
     ['North Springfield - Split 3', 'No contests assigned', '', ''],
     ['South Springfield', 'No contests assigned', '', ''],
   ]);
