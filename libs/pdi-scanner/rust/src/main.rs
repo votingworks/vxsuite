@@ -208,7 +208,25 @@ async fn initialize_connected_scanner(
         Err(_) => return Err(Error::RecvTimeout),
     };
 
+    client.discard_pending_events()?;
+
     Ok((client, calibration_tables))
+}
+
+/// Disables the feeder so no sheet is scanned while no host is listening,
+/// then disconnects.
+async fn shut_down(mut client: Client) {
+    match timeout(
+        Duration::from_secs(1),
+        client.set_feeder_mode(FeederMode::Disabled),
+    )
+    .await
+    {
+        Ok(Ok(())) => {}
+        Ok(Err(e)) => tracing::warn!("failed to disable feeder before disconnecting: {e:?}"),
+        Err(_) => tracing::warn!("timed out disabling feeder before disconnecting"),
+    }
+    client.disconnect().await;
 }
 
 /// TLV frame type for a JSON-encoded [`Message`] (all responses and events
@@ -371,8 +389,8 @@ impl Drop for Output {
 
 /// Runs the main command/event loop. Reads newline-delimited JSON commands
 /// from `stdin`, writes TLV-framed responses and events to `stdout` (see
-/// [`Output`]), and uses `connect` to create new scanner connections.
-#[allow(clippy::too_many_lines)]
+/// [`Output`]), and uses `connect` to create new scanner connections. Disables
+/// the feeder and disconnects on every exit, including errors.
 async fn handle_commands_and_events<
     R: tokio::io::AsyncBufRead + Unpin,
     W: Write + Send + 'static,
@@ -383,8 +401,24 @@ async fn handle_commands_and_events<
 ) -> color_eyre::Result<()> {
     let mut stdin_lines = stdin.lines();
     let mut output = Output::new(stdout);
-
     let mut client: Option<Client> = None;
+
+    let result = run_command_loop(&mut stdin_lines, &mut output, &mut connect, &mut client).await;
+
+    if let Some(client) = client.take() {
+        shut_down(client).await;
+    }
+
+    result
+}
+
+#[allow(clippy::too_many_lines)]
+async fn run_command_loop<R: tokio::io::AsyncBufRead + Unpin>(
+    stdin_lines: &mut tokio::io::Lines<R>,
+    output: &mut Output,
+    connect: &mut impl FnMut() -> pdi_scanner::Result<Client>,
+    client: &mut Option<Client>,
+) -> color_eyre::Result<()> {
     let mut image_calibration_tables: Option<ImageCalibrationTables> = None;
     let mut raw_image_data = RawImageData::new();
 
@@ -426,7 +460,7 @@ async fn handle_commands_and_events<
                             })?;
                             continue;
                         }
-                        match (&mut client, command) {
+                        match (&mut *client, command) {
                             (_, Command::Exit) => unreachable!(),
                             (Some(_), Command::Connect) => {
                                 output.send_response(Response::Error {
@@ -440,7 +474,8 @@ async fn handle_commands_and_events<
                                     match initialize_connected_scanner(c).await {
                                         Ok((c, calibration_tables)) => {
                                             image_calibration_tables = Some(calibration_tables);
-                                            client = Some(c);
+                                            raw_image_data.clear();
+                                            *client = Some(c);
                                             output.send_response(Response::Ok)?;
                                         }
                                         Err(e) => {
@@ -458,7 +493,7 @@ async fn handle_commands_and_events<
                                 // disconnect(), which waits for the background
                                 // task to stop and the USB handle to be released.
                                 if let Some(client) = client.take() {
-                                    client.disconnect().await;
+                                    shut_down(client).await;
                                 }
                                 output.send_response(Response::Ok)?;
                             }
@@ -561,7 +596,7 @@ async fn handle_commands_and_events<
             }
 
             received = async {
-                match &mut client {
+                match &mut *client {
                     Some(client) => client.recv().await,
                     None => pending().await, // never resolves
                 }
@@ -573,7 +608,7 @@ async fn handle_commands_and_events<
                     },
                     Err(Error::TryRecvError(tokio::sync::mpsc::error::TryRecvError::Disconnected)) => {
                         tracing::debug!("scanner channel disconnected");
-                        client = None;
+                        *client = None;
                         // No event is emitted on this path, so clear the scan
                         // flag directly: a disconnected scanner is not
                         // scanning, and a stuck flag would reject every
@@ -2185,5 +2220,123 @@ mod tests {
         .await
         .unwrap();
         result.unwrap();
+    }
+
+    #[tokio::test]
+    async fn exit_disables_feeder() {
+        let (client, mut harness) = setup_connected_client();
+        let mut client_slot = Some(client);
+        let (stdin_read, mut stdin_write) = tokio::io::duplex(4096);
+        let (stdout_writer, mut output_rx) = ChannelWriter::new();
+
+        let (result, ()) = timeout(TEST_TIMEOUT, async {
+            tokio::join!(
+                handle_commands_and_events(BufReader::new(stdin_read), stdout_writer, || {
+                    Ok(client_slot.take().expect("connect called more than once"))
+                }),
+                async {
+                    send_command(&mut stdin_write, &mut output_rx, r#"{"command":"connect"}"#)
+                        .await;
+                    while harness.outgoing_rx.try_recv().is_ok() {}
+                    send_exit(&mut stdin_write).await;
+                }
+            )
+        })
+        .await
+        .unwrap();
+        result.unwrap();
+
+        assert!(matches!(
+            harness.outgoing_rx.try_recv(),
+            Ok(Outgoing::DisableFeederRequest)
+        ));
+    }
+
+    #[tokio::test]
+    async fn connect_discards_scan_from_before_connect() {
+        let (client, harness) = setup_connected_client();
+        let mut client_slot = Some(client);
+        let (stdin_read, mut stdin_write) = tokio::io::duplex(4096);
+        let (stdout_writer, mut output_rx) = ChannelWriter::new();
+
+        harness
+            .events_tx
+            .send(Ok(Incoming::ImageData(ImageData(vec![0; 64]))))
+            .unwrap();
+        harness.events_tx.send(Ok(Incoming::EndScanEvent)).unwrap();
+
+        let (result, ()) = timeout(TEST_TIMEOUT, async {
+            tokio::join!(
+                handle_commands_and_events(BufReader::new(stdin_read), stdout_writer, || {
+                    Ok(client_slot.take().expect("connect called more than once"))
+                }),
+                async {
+                    let msg =
+                        send_command(&mut stdin_write, &mut output_rx, r#"{"command":"connect"}"#)
+                            .await;
+                    assert_eq!(msg, json!({"response": "ok"}));
+                    let msg = send_command(
+                        &mut stdin_write,
+                        &mut output_rx,
+                        r#"{"command":"disableScanning"}"#,
+                    )
+                    .await;
+                    assert_eq!(msg, json!({"response": "ok"}));
+                    send_exit(&mut stdin_write).await;
+                }
+            )
+        })
+        .await
+        .unwrap();
+        result.unwrap();
+        assert_eq!(drain_output(&mut output_rx), Vec::<Value>::new());
+    }
+
+    struct BrokenPipe;
+
+    impl io::Write for BrokenPipe {
+        fn write(&mut self, _buf: &[u8]) -> io::Result<usize> {
+            Err(io::ErrorKind::BrokenPipe.into())
+        }
+
+        fn flush(&mut self) -> io::Result<()> {
+            Ok(())
+        }
+    }
+
+    #[tokio::test]
+    async fn output_failure_disables_feeder() {
+        let (client, mut harness) = setup_connected_client();
+        let mut client_slot = Some(client);
+        let (stdin_read, mut stdin_write) = tokio::io::duplex(4096);
+        stdin_write
+            .write_all(b"{\"command\":\"connect\"}\n")
+            .await
+            .unwrap();
+
+        let events_tx = harness.events_tx.clone();
+        let result = timeout(TEST_TIMEOUT, async {
+            let run = handle_commands_and_events(BufReader::new(stdin_read), BrokenPipe, || {
+                Ok(client_slot.take().expect("connect called more than once"))
+            });
+            tokio::pin!(run);
+            loop {
+                tokio::select! {
+                    result = &mut run => break result,
+                    () = tokio::time::sleep(Duration::from_millis(10)) => {
+                        let _ = events_tx.send(Ok(Incoming::CoverOpenEvent));
+                    }
+                }
+            }
+        })
+        .await
+        .unwrap();
+        assert!(result.is_err());
+
+        let mut last_packet = None;
+        while let Ok(packet) = harness.outgoing_rx.try_recv() {
+            last_packet = Some(packet);
+        }
+        assert!(matches!(last_packet, Some(Outgoing::DisableFeederRequest)));
     }
 }

@@ -1076,6 +1076,24 @@ impl Client {
         Ok(())
     }
 
+    /// Discards events and image data the scanner sent before now.
+    ///
+    /// # Errors
+    ///
+    /// Returns any queued USB error, or an error if the connection was lost.
+    pub fn discard_pending_events(&mut self) -> Result<()> {
+        loop {
+            match self.scanner.events_rx.try_recv() {
+                Ok(Ok(event)) => tracing::debug!("discarding stale event: {event:?}"),
+                Ok(Err(error)) => return Err(error),
+                Err(TryRecvError::Empty) => return Ok(()),
+                Err(TryRecvError::Disconnected) => {
+                    return Err(Error::TryRecvError(TryRecvError::Disconnected));
+                }
+            }
+        }
+    }
+
     /// Disconnects from the scanner, stopping the background task and
     /// releasing the USB interface. Waits for full cleanup before returning.
     /// Consumes self to prevent reuse of a disconnected client.
@@ -1325,5 +1343,33 @@ mod tests {
             error.to_string().contains("failed to send packet"),
             "{error}"
         );
+    }
+
+    #[tokio::test]
+    async fn test_discard_pending_events_returns_queued_usb_error() {
+        let (mut client, harness) = mock_client();
+        harness
+            .events_tx
+            .send(Ok(Incoming::BeginScanEvent))
+            .unwrap();
+        harness
+            .events_tx
+            .send(Err(crate::UsbError::WriteTimeout.into()))
+            .unwrap();
+
+        assert!(client.discard_pending_events().is_err());
+    }
+
+    #[tokio::test]
+    async fn test_discard_pending_events_drops_stale_events() {
+        let (mut client, harness) = mock_client();
+        harness
+            .events_tx
+            .send(Ok(Incoming::BeginScanEvent))
+            .unwrap();
+        harness.events_tx.send(Ok(Incoming::EndScanEvent)).unwrap();
+
+        client.discard_pending_events().unwrap();
+        assert!(client.scanner.events_rx.try_recv().is_err());
     }
 }
