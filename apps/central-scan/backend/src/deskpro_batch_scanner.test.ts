@@ -1,6 +1,6 @@
 import { Buffer } from 'node:buffer';
 import { readFileSync } from 'node:fs';
-import { expect, onTestFinished, test, vi } from 'vitest';
+import { beforeEach, expect, onTestFinished, test, vi } from 'vitest';
 import { type Device, isDeviceAttached } from '@votingworks/backend';
 import { err, ok, range } from '@votingworks/basics';
 import {
@@ -38,6 +38,10 @@ vi.mock(import('@votingworks/backend'), async (importActual) => ({
 }));
 
 const isDeviceAttachedMock = vi.mocked(isDeviceAttached);
+
+beforeEach(() => {
+  isDeviceAttachedMock.mockReturnValue(true);
+});
 
 const NO_MORE_SHEETS = ok(undefined);
 /** A control type the feed doesn't act on. */
@@ -774,6 +778,44 @@ test.each<[ErrorCodeName, string, BatchScannerError['code']]>([
     err({ code: errorCode, message: `DeskPro connect failed: ${message}` })
   );
   expect(daemons.count()).toEqual(1);
+});
+
+test('reports a scanner that cannot connect because it is no longer attached as disconnected', async () => {
+  const { scanner, daemons } = setUpScanner();
+  const sheet = scanner.startBatch().scanSheet();
+
+  const daemon = await daemons.next();
+  await daemon.expectConnect();
+  isDeviceAttachedMock.mockReturnValue(false);
+  daemon.respondError(
+    'driver',
+    'ScannerConnect failed: ERR_FX3 (21): No FX3 USB device found attached to the CyUsb driver'
+  );
+  await daemon.expectExit();
+
+  expect(await sheet).toEqual(
+    err({
+      code: 'disconnected',
+      message:
+        'DeskPro connect failed: ScannerConnect failed: ERR_FX3 (21): No FX3 USB device found attached to the CyUsb driver',
+    })
+  );
+});
+
+test('reports a scanner that does not answer setup because it is no longer attached as disconnected', async () => {
+  const { scanner, daemons } = setUpScanner({ setupTimeoutMs: 10 });
+  const sheet = scanner.startBatch().scanSheet();
+
+  const daemon = await daemons.next();
+  await daemon.expectConnect();
+  isDeviceAttachedMock.mockReturnValue(false);
+
+  expect(await sheet).toEqual(
+    err({
+      code: 'disconnected',
+      message: 'DeskPro did not respond during setup',
+    })
+  );
 });
 
 test('kills a daemon that dies before saying hello', async () => {

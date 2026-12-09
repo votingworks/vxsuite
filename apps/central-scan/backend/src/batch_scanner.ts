@@ -39,6 +39,8 @@ export type BatchScannerErrorCode =
   | 'staple_detected'
   | 'stopped_on_scanner'
   | 'error_active'
+  /** The scanner went off USB before the batch fed a sheet. */
+  | 'disconnected'
   | 'scan_failed';
 
 export interface BatchScannerError {
