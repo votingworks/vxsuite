@@ -12,7 +12,7 @@ import {
   testUiStrings,
 } from '../../test/test_ui_strings.tsx';
 import { newTestContext } from '../../test/test_context.tsx';
-import { UiRichTextString, UiString } from './ui_string.tsx';
+import { sanitizeRichText, UiRichTextString, UiString } from './ui_string.tsx';
 import { UiStringAudioDataAttributeName } from './with_audio.tsx';
 
 describe('UiString', () => {
@@ -173,4 +173,12 @@ describe('UiRichTextString', () => {
     );
     await screen.findByText('fall back text');
   });
+});
+
+test('sanitizeRichText allows data URLs for images only', () => {
+  expect(
+    sanitizeRichText(
+      '<img src="data:image/png;base64,AAAA"><a href="data:text/html,hello">link</a>'
+    )
+  ).toEqual('<img src="data:image/png;base64,AAAA" /><a>link</a>');
 });

@@ -64,7 +64,8 @@ const sanitizeOptions: sanitizeHtml.IOptions = {
     ...sanitizeHtml.defaults.allowedAttributes,
     img: ['src', 'alt'],
   },
-  allowedSchemes: ['data'],
+  allowedSchemes: [],
+  allowedSchemesByTag: { img: ['data'] },
 };
 
 export function sanitizeRichText(html: string): string {
