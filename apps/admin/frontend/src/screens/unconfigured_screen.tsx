@@ -272,7 +272,7 @@ export function UnconfiguredScreen(): JSX.Element {
     return (
       <NavigationScreen title="Election">
         <ElectionCardLink
-          to={routerPaths.electionDefinitionInfo(
+          to={routerPaths.electionDefinitionForElection(
             currentElectionDefinition.electionId
           )}
           action="edit"

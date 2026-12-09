@@ -49,6 +49,7 @@ import { AdjudicationStartScreen } from '../screens/adjudication_start_screen.ts
 import { BallotAdjudicationScreenWrapper as BallotAdjudicationScreen } from '../screens/ballot_adjudication_screen.tsx';
 import { WriteInCandidatesScreen } from '../screens/write_in_candidates_screen.tsx';
 import { ElectionDefinitionScreen } from '../election_definition/election_definition_screen.tsx';
+import { LastDefinitionTabProvider } from '../election_definition/last_definition_tab_context.tsx';
 import { ElectionPackageRenderingRefresher } from '../election_definition/election_package_rendering_refresher.tsx';
 import { FinalizeScreen } from '../election_definition/finalize_screen.tsx';
 import { TranslationsScreen } from '../election_definition/translations_screen.tsx';
@@ -138,7 +139,7 @@ export function AppRoutes(): JSX.Element | null {
 
   if (isSystemAdministratorAuth(auth)) {
     return (
-      <React.Fragment>
+      <LastDefinitionTabProvider>
         {isElectionDefinitionEnabled && !election && (
           <ElectionPackageRenderingRefresher />
         )}
@@ -190,7 +191,7 @@ export function AppRoutes(): JSX.Element | null {
           </Route>
           <Redirect to={routerPaths.election} />
         </Switch>
-      </React.Fragment>
+      </LastDefinitionTabProvider>
     );
   }
 

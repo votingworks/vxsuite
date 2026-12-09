@@ -924,7 +924,7 @@ test('Delete Election discards the election definition', async () => {
   expect(history.location.pathname).toEqual(routerPaths.election);
 });
 
-test('the Definition nav item opens Election Info from Proof Ballots', async () => {
+test('the Definition nav item opens Election Info when no Definition tab has been visited', async () => {
   expectCurrentInProgressElection(generalElectionInfo);
   apiMock.electionDefinitionApiClient.getElectionInfo
     .expectCallWith({ electionId })
@@ -955,6 +955,57 @@ test('the Definition nav item opens Election Info from Proof Ballots', async () 
     routerPaths.electionDefinitionInfo(electionId)
   );
   expect(getActiveNavItems()).toEqual(['Definition']);
+});
+
+test('the Definition area reopens the last Definition tab visited', async () => {
+  const district: District = { id: 'district-1', name: 'District 1' };
+  expectCurrentInProgressElection(generalElectionInfo);
+  expectElectionInfoQueries(generalElectionInfo);
+  const history = renderScreen(routerPaths.electionDefinitionInfo(electionId));
+  await screen.findButton('Edit');
+
+  apiMock.electionDefinitionApiClient.listDistricts
+    .expectCallWith({ electionId })
+    .resolves([district]);
+  await userEvent.click(screen.getByRole('tab', { name: 'Districts' }));
+  await userEvent.click(await screen.findButton('Edit Districts'));
+  expect(history.location.pathname).toEqual(
+    `${routerPaths.electionDefinitionDistricts(electionId)}/edit`
+  );
+
+  apiMock.electionDefinitionApiClient.listPrecincts
+    .expectCallWith({ electionId })
+    .resolves([]);
+  apiMock.electionDefinitionApiClient.listBallotStyles
+    .expectCallWith({ electionId })
+    .resolves([]);
+  apiMock.electionDefinitionApiClient.listParties
+    .expectCallWith({ electionId })
+    .resolves([]);
+  await userEvent.click(
+    within(screen.getByRole('navigation')).getButton('Proof Ballots')
+  );
+  await screen.findByRole('tab', { name: 'Ballot Styles', selected: true });
+
+  await userEvent.click(
+    within(screen.getByRole('navigation')).getButton('Definition')
+  );
+  await screen.findByRole('tab', { name: 'Districts', selected: true });
+  expect(history.location.pathname).toEqual(
+    routerPaths.electionDefinitionDistricts(electionId)
+  );
+
+  apiMock.expectListPotentialElectionPackagesOnUsbDrive([]);
+  await userEvent.click(
+    within(screen.getByRole('navigation')).getButton('Back')
+  );
+  await userEvent.click(
+    await screen.findByRole('link', { name: /General Election/ })
+  );
+  await screen.findByRole('tab', { name: 'Districts', selected: true });
+  expect(history.location.pathname).toEqual(
+    routerPaths.electionDefinitionDistricts(electionId)
+  );
 });
 
 test('the Definition area redirects to the Election screen without an election definition', async () => {

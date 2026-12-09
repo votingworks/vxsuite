@@ -88,7 +88,7 @@ describe('as System Admin', () => {
     within(card).getByText('View');
     await userEvent.click(card);
     expect(history.location.pathname).toEqual(
-      '/election-definition/design-election/info'
+      '/election-definition/design-election'
     );
   });
 
