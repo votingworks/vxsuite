@@ -56,14 +56,15 @@ test('failInterruptedElectionPackageBuilds fails and logs builds left running an
     store.electionDefinition.getElectionPackage('design-election')
   ).toEqual({
     status: 'failed',
-    error: 'VxAdmin restarted before the election package was built.',
+    error:
+      'VxAdmin restarted before finalizing finished. Finalize the election again to retry.',
   });
   expect(logger.log).toHaveBeenCalledWith(
     LogEventId.ElectionDefinitionElectionPackageBuilt,
     'system',
     {
       message:
-        'Error building the election package for election definition design-election: VxAdmin restarted before the election package was built.',
+        'Error building the election package for election definition design-election: VxAdmin restarted before finalizing finished. Finalize the election again to retry.',
       disposition: 'failure',
     }
   );

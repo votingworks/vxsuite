@@ -166,7 +166,8 @@ export async function failInterruptedElectionPackageBuilds({
     recursive: true,
     force: true,
   });
-  const error = 'VxAdmin restarted before the election package was built.';
+  const error =
+    'VxAdmin restarted before finalizing finished. Finalize the election again to retry.';
   for (const electionId of store.electionDefinition.failInterruptedElectionPackages(
     error
   )) {
