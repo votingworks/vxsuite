@@ -312,7 +312,7 @@ function BackupList({
     ...backup,
     details: backup.detailsResult.unsafeUnwrap(),
   }));
-  // eslint-disable-next-line vx/no-array-sort-mutation
+  // oxlint-disable-next-line vx/no-array-sort-mutation
   availableBackups.sort(
     (a, b) =>
       new Date(b.details.createdAt).getTime() -

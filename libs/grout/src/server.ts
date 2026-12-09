@@ -1,4 +1,4 @@
-/* eslint-disable no-underscore-dangle */
+/* oxlint-disable no-underscore-dangle */
 import type Express from 'express';
 import {
   assert,
@@ -28,7 +28,7 @@ const perfDebug = debug.extend('perf');
  * extras (e.g. undefined, Error, Result). See the serialization module for
  * specifics.
  */
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
+// oxlint-disable-next-line @typescript-eslint/no-explicit-any
 export type AnyRpcMethod = (input: any, context?: any) => any;
 // Notes(jonah):
 // - We can't enforce the constraints on method input at compile time, because
@@ -62,10 +62,10 @@ export interface Api<
   Methods extends AnyMethods,
   Context extends AnyContext = AnyContext,
 > {
-  // eslint-disable-next-line vx/gts-jsdoc
+  // oxlint-disable-next-line vx/gts-jsdoc
   /** @private Grout internal use only */
   _methods: Methods;
-  // eslint-disable-next-line vx/gts-jsdoc
+  // oxlint-disable-next-line vx/gts-jsdoc
   /** @private Grout internal use only */
   _middlewares?: Middlewares<Context>;
   /**
@@ -190,7 +190,7 @@ export function createApi<
 export class UserError extends Error {}
 
 function exitWithError(message: string): never {
-  // eslint-disable-next-line no-console
+  // oxlint-disable-next-line no-console
   console.error(new Error(`Grout error: ${message}`));
   process.exit(1);
 }
@@ -205,7 +205,7 @@ function handleInvalidInput(
   diagnosticMessage: string
 ): void {
   if (invalidInputBehavior === 'error') {
-    // eslint-disable-next-line no-console
+    // oxlint-disable-next-line no-console
     console.error(new Error(`Grout error: ${diagnosticMessage}`));
     response.status(400).json({ message: 'Invalid request body' });
     return;
@@ -374,7 +374,7 @@ export function buildRouter(
         }
         response.status(statusCode).json({ message });
         if (!(error instanceof UserError)) {
-          // eslint-disable-next-line no-console
+          // oxlint-disable-next-line no-console
           console.error(error); // To aid debugging, log the full error with stack trace
           next(error);
         }

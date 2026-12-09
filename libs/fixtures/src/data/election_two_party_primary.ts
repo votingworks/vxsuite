@@ -12,13 +12,13 @@ export function makeSinglePrecinctElection(): Election {
   const election = electionJson.readElection();
   return {
     ...election,
-    // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+    // oxlint-disable-next-line @typescript-eslint/no-non-null-assertion
     precincts: [election.precincts[0]!],
-    // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+    // oxlint-disable-next-line @typescript-eslint/no-non-null-assertion
     pollingPlaces: [election.pollingPlaces[0]!],
     ballotStyles: election.ballotStyles.map((ballotStyle) => ({
       ...ballotStyle,
-      // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+      // oxlint-disable-next-line @typescript-eslint/no-non-null-assertion
       precincts: [election.precincts[0]!.id],
     })),
   };

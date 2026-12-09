@@ -12,12 +12,12 @@ export function constructPrefixedMessage(
   messageType: string,
   messagePayload: string
 ): string;
-// eslint-disable-next-line vx/gts-jsdoc
+// oxlint-disable-next-line vx/gts-jsdoc
 export function constructPrefixedMessage(
   messageType: string,
   messagePayload: Buffer | NodeJS.ReadableStream
 ): CombinedStream;
-// eslint-disable-next-line vx/gts-jsdoc
+// oxlint-disable-next-line vx/gts-jsdoc
 export function constructPrefixedMessage(
   messageType: string,
   messagePayload: string | Buffer | NodeJS.ReadableStream

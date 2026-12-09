@@ -266,7 +266,7 @@ export interface JobSelection {
   /** Package directory to its test job. */
   readonly packageJobs: { readonly [path: string]: string };
   readonly alwaysJobs: readonly string[];
-  /** Changes under these paths, which Turbo doesn't see, run every job. */
+  /** Changes to these paths, which Turbo doesn't see, run every job. */
   readonly runAllPrefixes: readonly string[];
   readonly rustJob: string;
   /** Changed files matching this also run `rustJob`. */
@@ -306,7 +306,12 @@ function generateJobSelection(
       testedPackages.map((pkg) => [pkg.relativePath, jobIdForPackage(pkg)])
     ),
     alwaysJobs: ALWAYS_RUN_JOB_IDS,
-    runAllPrefixes: ['.circleci/', 'script/'],
+    runAllPrefixes: [
+      '.circleci/',
+      'script/',
+      'eslint.config.mjs',
+      'oxlint.config.mts',
+    ],
     rustJob: RUST_CRATES_JOB_ID,
     rustPattern: String.raw`(\.rs|(^|/)Cargo\.(toml|lock)|(^|/)rust-toolchain(\.toml)?)$`,
     rootCargoPackages: iter(pnpmPackages.values())

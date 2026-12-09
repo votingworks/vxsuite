@@ -95,7 +95,7 @@ export function ConvertResultsScreen(): JSX.Element | null {
                     const error = convertMsResultsMutation.data.err();
                     if (error instanceof Error) {
                       return error.message.split('\n').map((line, index) => (
-                        // eslint-disable-next-line react/no-array-index-key
+                        // oxlint-disable-next-line react/no-array-index-key
                         <div key={index}>
                           <Caption>{line}</Caption>
                         </div>

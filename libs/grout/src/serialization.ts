@@ -159,7 +159,7 @@ const setTagger: Tagger<Set<unknown>, unknown[]> = {
   deserialize: (value) => new Set(value),
 };
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
+// oxlint-disable-next-line @typescript-eslint/no-explicit-any
 const taggers: Array<Tagger<any, any>> = [
   undefinedTagger,
   dateTagger,
@@ -183,12 +183,12 @@ function tagValueIfNeeded(value: unknown): TaggedValue | unknown {
   return taggedValue;
 }
 
-/* eslint-disable no-underscore-dangle */
+/* oxlint-disable no-underscore-dangle */
 function isTaggedUndefined(value: unknown) {
   return isTaggedValue(value) && value.__grout_type === undefinedTagger.tag;
 }
 
-/* eslint-disable no-underscore-dangle */
+/* oxlint-disable no-underscore-dangle */
 function untagValueIfNeeded(value: JsonBuiltInValue): unknown {
   if (!isTaggedValue(value)) return value;
   const tagger = taggers.find((t) => t.tag === value.__grout_type);

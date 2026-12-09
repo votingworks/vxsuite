@@ -1,4 +1,4 @@
-/* eslint-disable no-console */
+/* oxlint-disable no-console */
 import React from 'react';
 import { Exporter } from '@votingworks/backend';
 import { setInterval } from 'node:timers/promises';
@@ -36,7 +36,7 @@ async function* splitIntoBalancedChunks<T>(
   let currentChunkWeight = 0;
   let numChunksYielded = 0;
   for await (const [i, item] of iter(items).enumerate()) {
-    // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+    // oxlint-disable-next-line @typescript-eslint/no-non-null-assertion
     const weight = itemWeights[i]!;
     if (
       currentChunkWeight + weight >= targetWeight &&
@@ -125,7 +125,7 @@ export async function getBackupPaperChecklistPdfs(
         ...counts,
         [voter.party]: (counts[voter.party] ?? 0) + 1,
       }),
-      // eslint-disable-next-line vx/gts-object-literal-types
+      // oxlint-disable-next-line vx/gts-object-literal-types
       {} as Record<PartyAbbreviation, number>
     );
   const certificationPage = React.createElement(CertificationPage, {

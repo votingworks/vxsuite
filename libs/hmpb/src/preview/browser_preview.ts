@@ -1,4 +1,4 @@
-/* eslint-disable no-restricted-globals -- runs in the browser */
+/* oxlint-disable no-restricted-globals -- runs in the browser */
 import './polyfills.ts';
 import {
   type BaseBallotProps,
@@ -72,7 +72,7 @@ async function loadConfigFromSearchParams(url: URL): Promise<Config> {
   const response = await fetch(electionUrl);
   const election = safeParseElection(await response.json()).unsafeUnwrap();
   const ballotStyle: BallotStyle = {
-    // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+    // oxlint-disable-next-line @typescript-eslint/no-non-null-assertion
     ...election.ballotStyles[0]!,
     languages: languages.length
       ? languages
@@ -88,7 +88,7 @@ async function loadConfigFromSearchParams(url: URL): Promise<Config> {
       ballotStyles: [ballotStyle],
     },
     ballotStyle,
-    // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+    // oxlint-disable-next-line @typescript-eslint/no-non-null-assertion
     precinctId: ballotStyle.precincts[0]!,
     ballotType: BallotType.Absentee,
     ballotMode: 'test',

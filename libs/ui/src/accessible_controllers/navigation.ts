@@ -59,7 +59,7 @@ export function advanceElementFocus(direction: 1 | -1): void {
   const currentIndex = focusableElements.indexOf(activeElement as HTMLElement);
   const nextIndex = (currentIndex + 1) % focusableElements.length;
 
-  // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+  // oxlint-disable-next-line @typescript-eslint/no-non-null-assertion
   focusableElements[nextIndex]!.focus();
 }
 

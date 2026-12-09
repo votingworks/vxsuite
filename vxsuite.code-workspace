@@ -278,10 +278,11 @@
   "settings": {
     "editor.formatOnSave": true,
     "editor.codeActionsOnSave": {
+      "source.fixAll.oxc": "explicit",
       "source.fixAll.eslint": "explicit",
       "source.fixAll.stylelint": "explicit"
     },
-    "oxc.enable.oxlint": false,
+    "oxc.enable.oxlint": true,
     "[typescript]": {
       "editor.defaultFormatter": "oxc.oxc-vscode"
     },

@@ -474,7 +474,7 @@ export function buildApi(ctx: Context) {
 
           if (electionDefinition.election.pollingPlaces?.length === 1) {
             store.setPollingPlaceId(
-              // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+              // oxlint-disable-next-line @typescript-eslint/no-non-null-assertion
               electionDefinition.election.pollingPlaces[0]!.id
             );
           }

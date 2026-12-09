@@ -478,7 +478,7 @@ export function getAllPrecinctsAndSplits(
     for (const split of precinct.splits) list.push({ precinct, split });
   }
 
-  // eslint-disable-next-line vx/no-array-sort-mutation
+  // oxlint-disable-next-line vx/no-array-sort-mutation
   list.sort((a, b) => {
     const nameA = a.split?.name || a.precinct.name;
     const nameB = b.split?.name || b.precinct.name;

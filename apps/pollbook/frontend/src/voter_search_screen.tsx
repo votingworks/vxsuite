@@ -249,7 +249,7 @@ export function VoterSearch({
             };
 
       if (typeof searchResult === 'object' && searchResult.length === 1) {
-        // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+        // oxlint-disable-next-line @typescript-eslint/no-non-null-assertion
         onBarcodeScanMatch({ ...searchResult[0]! }, identificationMethod);
       }
     }
@@ -307,7 +307,7 @@ export function VoterSearch({
                 }
                 style={{ flex: 1 }}
                 type="text"
-                // eslint-disable-next-line jsx-a11y/no-autofocus
+                // oxlint-disable-next-line jsx-a11y/no-autofocus
                 autoFocus
               />
             </InputGroup>

@@ -14,7 +14,7 @@ test('writeImageData (Canvas) vs writeImageToPng (Rust)', async () => {
   const image = await pdfToPageImages(blankBallotPath).first();
   assert(image);
 
-  // eslint-disable-next-line no-console
+  // oxlint-disable-next-line no-console
   console.log(`Image size: ${image.width}x${image.height}`);
 
   const tmpPath = makeTemporaryDirectory();

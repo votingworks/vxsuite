@@ -142,7 +142,7 @@ const rule: TSESLint.RuleModule<'noForEach', readonly unknown[]> = createRule({
         return { forEachCall, forEachIdentifier, collection };
       }
 
-      // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+      // oxlint-disable-next-line @typescript-eslint/no-non-null-assertion
       const callback = node.arguments[0]!;
 
       if (callback.type !== AST_NODE_TYPES.ArrowFunctionExpression) {

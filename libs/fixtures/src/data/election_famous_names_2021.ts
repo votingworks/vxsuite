@@ -16,7 +16,7 @@ export const { readElection, readElectionDefinition, toElectionPackage } =
 export const electionPackage = builders.file(
   'data/electionFamousNames2021/election-package-default-system-settings.zip'
 );
-// eslint-disable-next-line vx/gts-identifiers, camelcase
+// oxlint-disable-next-line vx/gts-identifiers
 export const baseElection_DEPRECATED = builders.election(
   'data/electionFamousNames2021/electionBase.json'
 );

@@ -85,7 +85,7 @@ export function PrinterStatusDisplay({
     }
   })();
 
-  // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+  // oxlint-disable-next-line @typescript-eslint/no-non-null-assertion
   const marker = richStatus.markerInfos[0]!;
   const markerLow = marker.level <= marker.lowLevel;
   return (

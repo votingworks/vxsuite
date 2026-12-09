@@ -1,4 +1,4 @@
-/* eslint-disable vx/gts-jsdoc */
+/* oxlint-disable vx/gts-jsdoc */
 import { assertDefined, find } from '@votingworks/basics';
 import {
   type AdjudicationInfo,

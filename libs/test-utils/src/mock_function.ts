@@ -2,7 +2,7 @@ import { inspect } from 'node:util';
 import { diff } from 'jest-diff';
 import { assertDefined, deepEqual } from '@votingworks/basics';
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
+// oxlint-disable-next-line @typescript-eslint/no-explicit-any
 type AnyFunc = (...args: any[]) => any;
 
 interface Call<Func extends AnyFunc> {
@@ -143,7 +143,7 @@ function formatExpectedAndActualCalls(
  * - Always call mockFunction.assertComplete() to ensure that all expected calls were used
  * - If you are going to reuse a mock between test cases, call mockFunction.reset() in afterEach
  */
-// eslint-disable-next-line vx/gts-no-return-type-only-generics
+// oxlint-disable-next-line vx/gts-no-return-type-only-generics
 export function mockFunction<Func extends AnyFunc>(
   name: string
 ): MockFunction<Func> {
@@ -191,7 +191,7 @@ export function mockFunction<Func extends AnyFunc>(
     // Special case - [] and [undefined] are equivalent as args
     // @coverage-defer
     if (input.length === 1 && input[0] === undefined) {
-      // eslint-disable-next-line no-param-reassign
+      // oxlint-disable-next-line no-param-reassign
       input = [] as unknown as Parameters<Func>;
     }
 

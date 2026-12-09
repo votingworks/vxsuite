@@ -1,5 +1,4 @@
 /// <reference types="kiosk-browser" />
-/* eslint-disable react/sort-comp */
 import React, { useEffect } from 'react';
 import { LogEventId, type BaseLogger } from '@votingworks/logging';
 import { extractErrorMessage } from '@votingworks/basics';
@@ -45,7 +44,7 @@ export class ErrorBoundary extends React.Component<Props, State> {
   componentDidCatch(error: unknown, errorInfo: React.ErrorInfo): void {
     const { logger } = this.props;
 
-    // eslint-disable-next-line no-console
+    // oxlint-disable-next-line no-console
     console.error('Error boundary caught error:', error, errorInfo);
 
     logger?.log(LogEventId.UnknownError, 'system', {
@@ -66,7 +65,7 @@ export class ErrorBoundary extends React.Component<Props, State> {
     const { logger } = this.props;
     const error: unknown = event.reason;
 
-    // eslint-disable-next-line no-console
+    // oxlint-disable-next-line no-console
     console.error('Error boundary caught unhandled promise rejection:', error);
 
     logger?.log(LogEventId.UnknownError, 'system', {

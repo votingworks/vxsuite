@@ -217,7 +217,7 @@ test('can render all attribute columns', () => {
       }}
       maxSheetsPerBallot={0}
       cardCountsList={maximalAttributeCardCountsList.map((cardCounts) => {
-        // eslint-disable-next-line @typescript-eslint/no-unused-vars
+        // oxlint-disable-next-line @typescript-eslint/no-unused-vars
         const { scannerId, partyId, ...rest } = cardCounts;
         return rest;
       })}

@@ -9,11 +9,11 @@ import {
 export function getMockInterpretation(
   electionDefinition: ElectionDefinition
 ): InterpretedBmdPage {
-  // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+  // oxlint-disable-next-line @typescript-eslint/no-non-null-assertion
   const contest = electionDefinition.election.contests[0]!;
   let votes: VotesDict = {};
   if (contest.type === 'candidate') {
-    // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+    // oxlint-disable-next-line @typescript-eslint/no-non-null-assertion
     const candidate = contest.candidates[0]!;
     votes = {
       [contest.title]: [
@@ -33,11 +33,11 @@ export function getMockInterpretation(
   return {
     type: 'InterpretedBmdPage',
     metadata: {
-      // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+      // oxlint-disable-next-line @typescript-eslint/no-non-null-assertion
       ballotStyleId: electionDefinition.election.ballotStyles[0]!.id,
       ballotHash: electionDefinition.ballotHash,
       isTestMode: true,
-      // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+      // oxlint-disable-next-line @typescript-eslint/no-non-null-assertion
       precinctId: electionDefinition.election.precincts[0]!.id,
       ballotType: BallotType.Precinct,
       pageNumber: 1,

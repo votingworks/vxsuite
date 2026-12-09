@@ -175,7 +175,7 @@ interface Props {
   aggregateInsignificantWriteIns?: boolean;
 }
 
-// eslint-disable-next-line vx/gts-no-return-type-only-generics
+// oxlint-disable-next-line vx/gts-no-return-type-only-generics
 function assertIsOptional<T>(_value?: unknown): asserts _value is Optional<T> {
   // noop
 }
@@ -283,7 +283,7 @@ export function ContestResultsTable({
             optionLabel={
               find(election.parties, (party) => party.id === partyId).fullName
             }
-            // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+            // oxlint-disable-next-line @typescript-eslint/no-non-null-assertion
             scannedTally={scannedContestResults.tallies[partyId]!}
             manualTally={manualContestResults?.tallies[partyId] ?? 0}
             showManualTally={hasManualResults}

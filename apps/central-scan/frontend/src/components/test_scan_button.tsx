@@ -116,7 +116,7 @@ function TestScanModal({
           throwIllegalValue(outcome);
       }
     }
-    // eslint-disable-next-line no-fallthrough
+    // oxlint-disable-next-line no-fallthrough
     default:
       throwIllegalValue(status);
   }

@@ -26,7 +26,7 @@ interface Props {
   electionDefinition?: ElectionDefinition;
   electionPackageHash?: string;
   machineConfig: MachineConfig;
-  // eslint-disable-next-line vx/gts-use-optionals
+  // oxlint-disable-next-line vx/gts-use-optionals
   pollingPlaceId: string | undefined;
 }
 

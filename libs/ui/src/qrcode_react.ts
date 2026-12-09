@@ -1,5 +1,5 @@
 // The namespace juggling below is deliberate interop, not prop drilling.
-/* eslint-disable vx/gts-direct-module-export-access-only */
+/* oxlint-disable vx/gts-direct-module-export-access-only */
 import * as qrcodeReactNamespace from 'qrcode.react';
 
 /**

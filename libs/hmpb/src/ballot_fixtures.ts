@@ -134,7 +134,7 @@ export const vxFamousNamesFixtures = lazyFixtures(() => {
   );
   // For backwards compatibility, use test mode as default
   const allBallotProps = allBallotPropsTest;
-  // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+  // oxlint-disable-next-line @typescript-eslint/no-non-null-assertion
   const blankBallotProps = allBallotProps[0]!;
   const { ballotStyle } = blankBallotProps;
   const contests = getContests({ election, ballotStyle });
@@ -206,7 +206,7 @@ export const vxFamousNamesFixtures = lazyFixtures(() => {
     ) {
       const { generatePageImages = false, scratchDir } = opts;
 
-      // eslint-disable-next-line @typescript-eslint/no-shadow
+      // oxlint-disable-next-line @typescript-eslint/no-shadow
       const allBallotProps = [
         ...allBallotPropsTest,
         ...allBallotPropsOfficial,
@@ -257,9 +257,9 @@ export const vxFamousNamesFixtures = lazyFixtures(() => {
       } = await rendererPool.runTask(async (renderer) => {
         // Generate test mode ballots
         const ballotDocument = await renderer.documentFromPath(testLayoutPath);
-        // eslint-disable-next-line @typescript-eslint/no-shadow
+        // oxlint-disable-next-line @typescript-eslint/no-shadow
         const blankBallotPdf = await renderBallotPdfWithMetadataQrCode(
-          // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+          // oxlint-disable-next-line @typescript-eslint/no-non-null-assertion
           allBallotPropsTest[0]!,
           ballotDocument,
           electionDefinition,
@@ -268,14 +268,14 @@ export const vxFamousNamesFixtures = lazyFixtures(() => {
 
         debug(`Generating: ${markedBallotPath}`);
         await markBallotDocument(ballotDocument, votes);
-        // eslint-disable-next-line @typescript-eslint/no-shadow
+        // oxlint-disable-next-line @typescript-eslint/no-shadow
         const markedBallotPdf = await ballotDocument.renderToPdf();
 
         debug(`Generating: ${misvotedBallotPath}`);
         const misvotedBallotDocument =
           await renderer.documentFromPath(testLayoutPath);
         await renderBallotPdfWithMetadataQrCode(
-          // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+          // oxlint-disable-next-line @typescript-eslint/no-non-null-assertion
           allBallotPropsTest[0]!,
           misvotedBallotDocument,
           electionDefinition,
@@ -287,15 +287,15 @@ export const vxFamousNamesFixtures = lazyFixtures(() => {
           misvotedBallot.unmarkedWriteIns,
           misvotedBallot.marginalMarks
         );
-        // eslint-disable-next-line @typescript-eslint/no-shadow
+        // oxlint-disable-next-line @typescript-eslint/no-shadow
         const misvotedBallotPdf = await misvotedBallotDocument.renderToPdf();
 
         // Generate official mode ballots
         const officialBallotDocument =
           await renderer.documentFromPath(officialLayoutPath);
-        // eslint-disable-next-line @typescript-eslint/no-shadow
+        // oxlint-disable-next-line @typescript-eslint/no-shadow
         const blankOfficialBallotPdf = await renderBallotPdfWithMetadataQrCode(
-          // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+          // oxlint-disable-next-line @typescript-eslint/no-non-null-assertion
           allBallotPropsOfficial[0]!,
           officialBallotDocument,
           electionDefinition,
@@ -304,16 +304,16 @@ export const vxFamousNamesFixtures = lazyFixtures(() => {
 
         debug(`Generating: ${markedOfficialBallotPath}`);
         await markBallotDocument(officialBallotDocument, votes);
-        // eslint-disable-next-line @typescript-eslint/no-shadow
+        // oxlint-disable-next-line @typescript-eslint/no-shadow
         const markedOfficialBallotPdf =
           await officialBallotDocument.renderToPdf();
 
         // Generate sample mode ballots
         const sampleBallotDocument =
           await renderer.documentFromPath(sampleLayoutPath);
-        // eslint-disable-next-line @typescript-eslint/no-shadow
+        // oxlint-disable-next-line @typescript-eslint/no-shadow
         const sampleBallotPdf = await renderBallotPdfWithMetadataQrCode(
-          // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+          // oxlint-disable-next-line @typescript-eslint/no-non-null-assertion
           allBallotPropsSample[0]!,
           sampleBallotDocument,
           electionDefinition,
@@ -388,7 +388,7 @@ export const vxGeneralElectionFixtures = lazyFixtures(() => {
   function makeElectionFixtureSpec(election: Election) {
     const electionDir = join(
       dir,
-      // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+      // oxlint-disable-next-line @typescript-eslint/no-non-null-assertion
       [election.ballotLayout.paperSize, election.ballotStyles[0]!.languages[0]]
         .filter((label) => Boolean(label))
         .join('-')
@@ -414,7 +414,7 @@ export const vxGeneralElectionFixtures = lazyFixtures(() => {
     const contests = getContests({ election, ballotStyle });
     const { votes, unmarkedWriteIns } = createTestVotes(contests);
     const { paperSize } = election.ballotLayout;
-    // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+    // oxlint-disable-next-line @typescript-eslint/no-non-null-assertion
     const languageCode = ballotStyle.languages[0]!;
     return {
       electionDir,
@@ -493,7 +493,7 @@ export const vxGeneralElectionFixtures = lazyFixtures(() => {
         const { blankBallotPdf, markedBallotPdf } = await rendererPool.runTask(
           async (renderer) => {
             const ballotDocument = await renderer.documentFromPath(layoutPath);
-            // eslint-disable-next-line @typescript-eslint/no-shadow
+            // oxlint-disable-next-line @typescript-eslint/no-shadow
             const blankBallotPdf = await renderBallotPdfWithMetadataQrCode(
               ballotProps,
               ballotDocument,
@@ -507,7 +507,7 @@ export const vxGeneralElectionFixtures = lazyFixtures(() => {
               spec.votes,
               spec.unmarkedWriteIns
             );
-            // eslint-disable-next-line @typescript-eslint/no-shadow
+            // oxlint-disable-next-line @typescript-eslint/no-shadow
             const markedBallotPdf = await ballotDocument.renderToPdf();
 
             return { blankBallotPdf, markedBallotPdf };
@@ -633,7 +633,7 @@ export const vxPrimaryElectionFixtures = lazyFixtures(() => {
           async (renderer) => {
             const ballotDocument = await renderer.documentFromPath(layoutPath);
             // @coverage-defer
-            // eslint-disable-next-line @typescript-eslint/no-shadow
+            // oxlint-disable-next-line @typescript-eslint/no-shadow
             const blankBallotPdf = markedOnly
               ? Buffer.from('')
               : await renderBallotPdfWithMetadataQrCode(
@@ -645,7 +645,7 @@ export const vxPrimaryElectionFixtures = lazyFixtures(() => {
 
             debug(`Generating: ${spec.markedBallotPath}`);
             await markBallotDocument(ballotDocument, spec.votes);
-            // eslint-disable-next-line @typescript-eslint/no-shadow
+            // oxlint-disable-next-line @typescript-eslint/no-shadow
             const markedBallotPdf = await renderBallotPdfWithMetadataQrCode(
               ballotProps,
               ballotDocument,
@@ -856,7 +856,7 @@ export const nhGeneralElectionFixtures = lazyFixtures(() => {
         const { blankBallotPdf, markedBallotPdf } = await rendererPool.runTask(
           async (renderer) => {
             const ballotDocument = await renderer.documentFromPath(layoutPath);
-            // eslint-disable-next-line @typescript-eslint/no-shadow
+            // oxlint-disable-next-line @typescript-eslint/no-shadow
             const blankBallotPdf = await renderBallotPdfWithMetadataQrCode(
               ballotProps,
               ballotDocument,
@@ -870,7 +870,7 @@ export const nhGeneralElectionFixtures = lazyFixtures(() => {
               spec.votes,
               spec.unmarkedWriteIns
             );
-            // eslint-disable-next-line @typescript-eslint/no-shadow
+            // oxlint-disable-next-line @typescript-eslint/no-shadow
             const markedBallotPdf = await ballotDocument.renderToPdf();
 
             return { blankBallotPdf, markedBallotPdf };
@@ -916,16 +916,16 @@ export const nhStateGeneralElectionFixtures = lazyFixtures(() => {
   // picks them up for FOO ballots.
   const contests = baseElection.contests.map((contest) => {
     if (contest.title === 'President and Vice-President') {
-      // eslint-disable-next-line no-param-reassign
+      // oxlint-disable-next-line no-param-reassign
       contest = {
         ...contest,
         title: 'President and Vice-President of the United States',
       };
     } else if (contest.title === 'Senator') {
-      // eslint-disable-next-line no-param-reassign
+      // oxlint-disable-next-line no-param-reassign
       contest = { ...contest, title: 'United States Senator' };
     } else if (contest.title === 'Representative, District 6') {
-      // eslint-disable-next-line no-param-reassign
+      // oxlint-disable-next-line no-param-reassign
       contest = {
         ...contest,
         title: 'Representative in Congress, District 6',
@@ -1451,7 +1451,7 @@ export const msGeneralElectionFixtures = lazyFixtures(() => {
       ballotMode: 'test',
     }))
   );
-  // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+  // oxlint-disable-next-line @typescript-eslint/no-non-null-assertion
   const blankBallotProps = allBallotProps[0]!;
   const { ballotStyle } = blankBallotProps;
   const contests = getContests({ election, ballotStyle });
@@ -1479,14 +1479,14 @@ export const msGeneralElectionFixtures = lazyFixtures(() => {
           resolveScratchDir(scratchDir)
         );
 
-      // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+      // oxlint-disable-next-line @typescript-eslint/no-non-null-assertion
       const layoutPath = layoutPaths[0]!;
       const { blankBallotPdf, markedBallotPdf } = await rendererPool.runTask(
         async (renderer) => {
           const ballotDocument = await renderer.documentFromPath(layoutPath);
-          // eslint-disable-next-line @typescript-eslint/no-shadow
+          // oxlint-disable-next-line @typescript-eslint/no-shadow
           const blankBallotPdf = await renderBallotPdfWithMetadataQrCode(
-            // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+            // oxlint-disable-next-line @typescript-eslint/no-non-null-assertion
             allBallotProps[0]!,
             ballotDocument,
             electionDefinition,
@@ -1495,7 +1495,7 @@ export const msGeneralElectionFixtures = lazyFixtures(() => {
 
           debug(`Generating: ${markedBallotPath}`);
           await markBallotDocument(ballotDocument, votes);
-          // eslint-disable-next-line @typescript-eslint/no-shadow
+          // oxlint-disable-next-line @typescript-eslint/no-shadow
           const markedBallotPdf = await ballotDocument.renderToPdf();
 
           return { blankBallotPdf, markedBallotPdf };

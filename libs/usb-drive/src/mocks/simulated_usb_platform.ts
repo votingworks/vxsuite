@@ -1,5 +1,5 @@
-/* eslint-disable max-classes-per-file */
-/* eslint-disable no-param-reassign */
+/* oxlint-disable max-classes-per-file */
+/* oxlint-disable no-param-reassign */
 import {
   assert,
   isNonExistentFileOrDirectoryError,

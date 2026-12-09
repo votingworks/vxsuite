@@ -111,7 +111,7 @@ test('initial table without manual tallies & adding a manual tally - primary ele
 });
 
 test('adding a manual tally - general election', async () => {
-  // eslint-disable-next-line @typescript-eslint/no-shadow
+  // oxlint-disable-next-line @typescript-eslint/no-shadow
   const electionDefinition = readElectionGeneralDefinition();
   const history = createMemoryHistory();
   apiMock.expectGetManualResultsMetadata([]);

@@ -3,13 +3,13 @@ import { getAllowedExportPatterns } from '@votingworks/backend';
 /**
  * Default port for the admin API.
  */
-// eslint-disable-next-line vx/gts-safe-number-parse
+// oxlint-disable-next-line vx/gts-safe-number-parse
 export const PORT = Number(process.env.FRONTEND_PORT || 3000) + 1;
 
 /**
  * Default port for the peer API (host-client communication).
  */
-// eslint-disable-next-line vx/gts-safe-number-parse
+// oxlint-disable-next-line vx/gts-safe-number-parse
 export const PEER_PORT = Number(process.env['PEER_PORT'] || PORT + 1);
 
 /** How long to wait before considering a machine stale (in milliseconds) */

@@ -157,7 +157,7 @@ export function PartiesEditor(props: PartiesEditorProps): JSX.Element | null {
     index: number,
     party: Party
   ) {
-    // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+    // oxlint-disable-next-line @typescript-eslint/no-non-null-assertion
     if (error?.partyId === party.id && isChanged(list[index]!, party)) {
       updatePartiesMutation.reset();
     }
@@ -321,7 +321,7 @@ function PartyRow(props: {
   onChange: (party: Party) => void;
   onDelete: (partyId: PartyId) => void;
   party: Party;
-  // eslint-disable-next-line vx/gts-use-optionals -- require explicit prop
+  // oxlint-disable-next-line vx/gts-use-optionals -- require explicit prop
   updateError: DuplicatePartyError | undefined;
 }) {
   const {

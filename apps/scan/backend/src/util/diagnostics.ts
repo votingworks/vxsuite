@@ -25,7 +25,7 @@ export function testPrintFailureDiagnosticMessage(
         default:
           throwIllegalValue(failureStatus.type);
       }
-    // eslint-disable-next-line no-fallthrough
+    // oxlint-disable-next-line no-fallthrough
     default:
       throwIllegalValue(failureStatus, 'state');
   }

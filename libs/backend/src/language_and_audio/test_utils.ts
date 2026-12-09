@@ -1,4 +1,4 @@
-/* eslint-disable vx/gts-jsdoc */
+/* oxlint-disable vx/gts-jsdoc */
 
 import type { Mocked, vi } from 'vitest';
 import { assertDefined } from '@votingworks/basics';

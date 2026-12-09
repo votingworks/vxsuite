@@ -29,7 +29,7 @@ export function KeyboardShortcutHandlers(): React.ReactNode {
           const nextIndex =
             (currentLanguageIndex + 1) % availableLanguages.length;
 
-          // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+          // oxlint-disable-next-line @typescript-eslint/no-non-null-assertion
           setLanguage(availableLanguages[nextIndex]!);
           break;
         }

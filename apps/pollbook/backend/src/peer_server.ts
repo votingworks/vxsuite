@@ -10,7 +10,7 @@ export function start(context: PeerAppContext): number {
   const app = buildPeerApp(context);
 
   app.listen(PEER_PORT, () => {
-    // eslint-disable-next-line no-console
+    // oxlint-disable-next-line no-console
     console.log(
       `VxPollBook p2p backend running at http://localhost:${PEER_PORT}/`
     );

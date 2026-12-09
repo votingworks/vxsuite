@@ -82,7 +82,7 @@ ruleTester.run('gts-unicode-escapes', rule, {
       errors: [{ messageId: 'escapeSequenceMissingComment', line: 1 }],
     },
     {
-      // eslint-disable-next-line no-template-curly-in-string
+      // oxlint-disable-next-line no-template-curly-in-string
       code: '`${"abc"}\\x00`',
       errors: [{ messageId: 'escapeSequenceMissingComment', line: 1 }],
     },

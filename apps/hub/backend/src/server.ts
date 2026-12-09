@@ -11,9 +11,9 @@ export function start(context: AppContext): void {
   const app = buildApp(context);
 
   app.listen(PORT, () => {
-    // eslint-disable-next-line no-console
+    // oxlint-disable-next-line no-console
     console.log(`VxHub backend running at http://localhost:${PORT}/`);
-    // eslint-disable-next-line no-console
+    // oxlint-disable-next-line no-console
     console.log(QaConfig.fromEnv()?.summary() ?? 'Automated QA: disabled');
   });
 }

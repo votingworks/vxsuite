@@ -6,7 +6,7 @@ export type ExtendedTest = typeof test & {
 };
 
 const extendedTest: ExtendedTest = ((...args) =>
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  // oxlint-disable-next-line @typescript-eslint/no-explicit-any
   (test as any)(...args)) as ExtendedTest;
 
 extendedTest.electrical = electricalTest;

@@ -1,4 +1,4 @@
-/* eslint-disable prefer-regex-literals */
+/* oxlint-disable prefer-regex-literals */
 
 import {
   beforeEach,

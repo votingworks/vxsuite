@@ -51,7 +51,7 @@ let uuidCounter = 0;
 let timeCounter = 0;
 vi.mock('node:crypto', async (importActual) => ({
   ...(await importActual<typeof import('node:crypto')>()),
-  // eslint-disable-next-line vx/gts-identifiers
+  // oxlint-disable-next-line vx/gts-identifiers
   randomUUID: vi.fn(() => {
     uuidCounter += 1;
     return `00000000-0000-0000-0000-${String(uuidCounter).padStart(12, '0')}`;

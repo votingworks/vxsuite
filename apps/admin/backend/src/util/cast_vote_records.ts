@@ -192,7 +192,7 @@ export function updateMarkScoreDistributionFromMarkScores(
   for (const contestMarkScores of Object.values(markScores)) {
     for (const score of Object.values(contestMarkScores)) {
       if (score > 0.0) {
-        // eslint-disable-next-line no-param-reassign
+        // oxlint-disable-next-line no-param-reassign
         scoreDist.total += 1;
         if (score <= 0.2) {
           const bucket = Math.floor(score * 100) / 100;

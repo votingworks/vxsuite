@@ -105,7 +105,7 @@ function ConfirmUndoCheckInModal({
             <P>Record the reason for undoing the check-in:</P>
             <textarea
               aria-label="reason for undoing check-in"
-              // eslint-disable-next-line jsx-a11y/no-autofocus
+              // oxlint-disable-next-line jsx-a11y/no-autofocus
               autoFocus
               value={reason}
               onChange={(e) => setReason(e.target.value)}

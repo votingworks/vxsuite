@@ -83,7 +83,7 @@ export function createVoterCheckInEvent(
   const match = voterId.match(/voter-([0-9]+)/);
   let ballotParty: PartyAbbreviation;
   if (!match) {
-    // eslint-disable-next-line no-console
+    // oxlint-disable-next-line no-console
     console.warn(
       'Unexpected voter ID format may result in uneven distribution of declared party in check-ins'
     );
@@ -294,7 +294,7 @@ export function createTestPeerStore(
   );
   const testElection = getTestElectionDefinition();
   store.setElectionAndVoters(testElection, 'mock-package-hash', [], voters);
-  // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+  // oxlint-disable-next-line @typescript-eslint/no-non-null-assertion
   store.setConfiguredPrecinct(testElection.election.precincts[0]!.id);
   return store;
 }

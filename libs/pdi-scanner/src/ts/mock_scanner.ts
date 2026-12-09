@@ -114,10 +114,10 @@ type MachineEvent =
   | { type: 'REMOVE_SHEET' };
 
 function assign(
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  // oxlint-disable-next-line @typescript-eslint/no-explicit-any
   arg: Assigner<MachineContext, any> | PropertyAssigner<MachineContext, any>
 ) {
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  // oxlint-disable-next-line @typescript-eslint/no-explicit-any
   return xassign<MachineContext, any>(arg);
 }
 

@@ -519,7 +519,7 @@ async function BallotPageContent(
     const contestElements = section.map((contest) => (
       <Contest key={contest.id} contest={contest} election={election} />
     ));
-    // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+    // oxlint-disable-next-line @typescript-eslint/no-non-null-assertion
     const numColumns = section[0]!.type === 'candidate' ? 3 : 2;
     const columnWidthPx =
       (dimensions.width - horizontalGapPx * (numColumns - 1)) / numColumns;
@@ -590,7 +590,7 @@ async function BallotPageContent(
   if (heightUsed === 0) {
     return err({
       error: 'contestTooLong',
-      // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+      // oxlint-disable-next-line @typescript-eslint/no-non-null-assertion
       contest: leftoverContests[0]!,
     });
   }

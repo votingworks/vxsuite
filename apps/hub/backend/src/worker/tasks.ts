@@ -33,7 +33,7 @@ export async function processBackgroundTask(
       // since the disk is ephemeral and wiped during scheduled restarts, or
       // when a deploy/crash-restart cycle occurs.
       // @coverage-defer
-      // eslint-disable-next-line no-console
+      // oxlint-disable-next-line no-console
       console.error('scratch dir cleanup failed:', error);
     }
   }
@@ -53,7 +53,7 @@ async function processTask(
         total,
       })
       .catch((error) => {
-        // eslint-disable-next-line no-console
+        // oxlint-disable-next-line no-console
         console.error(
           `Error updating progress for background task ${taskId}:`,
           error

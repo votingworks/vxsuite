@@ -66,7 +66,7 @@ vi.mock(import('@votingworks/ballot-encoder'), async (importActual) => {
 
 vi.mock('node:crypto', async (importActual) => ({
   ...(await importActual<typeof import('node:crypto')>()),
-  // eslint-disable-next-line vx/gts-identifiers
+  // oxlint-disable-next-line vx/gts-identifiers
   randomUUID: () => '00000000-0000-0000-0000-000000000000',
 }));
 
@@ -154,7 +154,7 @@ describe('createSummaryBallotTestDeck - multi-page flow', () => {
     // Mock renderToPdf to return mock PDFs (one per React element)
     const mockPdf1 = Uint8Array.of(0x01);
     const mockPdf2 = Uint8Array.of(0x02);
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    // oxlint-disable-next-line @typescript-eslint/no-explicit-any
     vi.mocked(renderToPdf).mockResolvedValue(ok([mockPdf1, mockPdf2]) as any);
 
     // Mock concatenatePdfs to return a combined PDF
@@ -281,7 +281,7 @@ describe('createSummaryBallotTestDeck - multi-page flow', () => {
       Uint8Array.of(0x02),
       Uint8Array.of(0x03),
     ];
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    // oxlint-disable-next-line @typescript-eslint/no-explicit-any
     vi.mocked(renderToPdf).mockResolvedValue(ok(mockPdfs) as any);
     vi.mocked(concatenatePdfs).mockResolvedValue(Uint8Array.of(0xff));
 
@@ -361,7 +361,7 @@ describe('createSummaryBallotTestDeck - multi-page flow', () => {
       )
     );
     vi.mocked(renderToPdf).mockResolvedValue(
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      // oxlint-disable-next-line @typescript-eslint/no-explicit-any
       ok([Uint8Array.of(0x01), Uint8Array.of(0x02)]) as any
     );
     vi.mocked(concatenatePdfs).mockResolvedValue(Uint8Array.of(0xff));
@@ -464,7 +464,7 @@ describe('createSummaryBallotTestDeck - multi-page flow', () => {
     );
 
     vi.mocked(renderToPdf).mockResolvedValue(
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      // oxlint-disable-next-line @typescript-eslint/no-explicit-any
       ok([Uint8Array.of(0x01), Uint8Array.of(0x02)]) as any
     );
     vi.mocked(concatenatePdfs).mockResolvedValue(Uint8Array.of(0xff));

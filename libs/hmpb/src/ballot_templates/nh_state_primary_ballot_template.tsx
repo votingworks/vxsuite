@@ -628,7 +628,7 @@ export async function BallotPageContent(
         colorTint={colorTint}
       />
     ));
-    // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+    // oxlint-disable-next-line @typescript-eslint/no-non-null-assertion
     const numColumns = section[0]!.type === 'candidate' ? 3 : 1;
     const columnWidthPx =
       (dimensions.width - horizontalGapPx * (numColumns - 1)) / numColumns;
@@ -703,7 +703,7 @@ export async function BallotPageContent(
   if (heightUsed === 0) {
     return err({
       error: 'contestTooLong',
-      // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+      // oxlint-disable-next-line @typescript-eslint/no-non-null-assertion
       contest: leftoverContests[0]!,
     });
   }

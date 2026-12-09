@@ -43,7 +43,7 @@ export type PrintSizeMode = 'print';
 export type SizeMode = DesktopSizeMode | PrintSizeMode | TouchSizeMode;
 
 export function isTouchSizeMode(sizeMode: SizeMode): sizeMode is TouchSizeMode {
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  // oxlint-disable-next-line @typescript-eslint/no-explicit-any
   return TOUCH_SIZE_MODES.includes(sizeMode as any);
 }
 

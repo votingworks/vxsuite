@@ -527,7 +527,7 @@ export function ContestForm(props: ContestFormProps): React.ReactNode {
                             disabled={disabled || hasExternalSource}
                             type="text"
                             value={candidate.firstName}
-                            // eslint-disable-next-line jsx-a11y/no-autofocus
+                            // oxlint-disable-next-line jsx-a11y/no-autofocus
                             autoFocus={
                               index === contest.candidates.length - 1 &&
                               candidate.firstName === ''

@@ -67,11 +67,11 @@ const HeaderInfoSchema = z.object({
   TownName: z.string(),
   WardName: z.union([z.string(), z.number()]),
   PartyName: z.string(),
-  // eslint-disable-next-line vx/gts-identifiers
+  // oxlint-disable-next-line vx/gts-identifiers
   TownID: z.string(),
-  // eslint-disable-next-line vx/gts-identifiers
+  // oxlint-disable-next-line vx/gts-identifiers
   PrecinctID: z.string(),
-  // eslint-disable-next-line vx/gts-identifiers
+  // oxlint-disable-next-line vx/gts-identifiers
   ElectionID: z.string(),
   BallotType: z.string(),
   BallotSize: z.string(),
@@ -86,7 +86,7 @@ export const NhBallotStyleSchema = z.object({
   fileType: z.string(),
   version: z.string(),
   encoding: z.string(),
-  // eslint-disable-next-line vx/gts-identifiers
+  // oxlint-disable-next-line vx/gts-identifiers
   AVSInterface: AvsInterfaceSchema,
 });
 
@@ -125,12 +125,12 @@ function parseElectionDate(raw: string): DateWithoutTime {
       OCTOBER: 10,
       NOVEMBER: 11,
       DECEMBER: 12,
-      // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+      // oxlint-disable-next-line @typescript-eslint/no-non-null-assertion
     }[monthName!.toUpperCase()],
     `Unsupported election date format: ${raw}`
   );
   return new DateWithoutTime(
-    // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+    // oxlint-disable-next-line @typescript-eslint/no-non-null-assertion
     `${year}-${String(month).padStart(2, '0')}-${day!.padStart(2, '0')}`
   );
 }
@@ -211,7 +211,7 @@ function contestCandidateInfos(
 
 function districtNameForWards(wards: string[]): string {
   if (wards.length === 1) {
-    // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+    // oxlint-disable-next-line @typescript-eslint/no-non-null-assertion
     return wards[0]!;
   }
   if (wards.some((w) => !/^Ward .+$/.test(w))) {
@@ -313,19 +313,19 @@ export function convertNhElection(
 
   const dates = unique(headerInfos.map((header) => header.ElectionDate));
   assert(dates.length === 1);
-  // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+  // oxlint-disable-next-line @typescript-eslint/no-non-null-assertion
   const date = parseElectionDate(dates[0]!);
 
   const electionNames = unique(
     headerInfos.map((header) => header.ElectionName)
   );
   assert(electionNames.length === 1);
-  // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+  // oxlint-disable-next-line @typescript-eslint/no-non-null-assertion
   const title = toTitleCase(electionNames[0]!);
 
   const townNames = unique(headerInfos.map((header) => header.TownName));
   assert(townNames.length === 1);
-  // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+  // oxlint-disable-next-line @typescript-eslint/no-non-null-assertion
   const townName = toTitleCase(townNames[0]!);
 
   // In a primary, every file's header carries the ballot's party; general
@@ -532,7 +532,7 @@ export function convertNhElection(
   }));
 
   const paperSize = (() => {
-    // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+    // oxlint-disable-next-line @typescript-eslint/no-non-null-assertion
     switch (nhBallotStyles[0]!.AVSInterface.HeaderInfo.BallotSize) {
       case '8.5x11':
         return HmpbBallotPaperSize.Letter;
@@ -540,7 +540,7 @@ export function convertNhElection(
         return HmpbBallotPaperSize.Legal;
       default:
         throw new Error(
-          // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+          // oxlint-disable-next-line @typescript-eslint/no-non-null-assertion
           `Unsupported ballot size: ${nhBallotStyles[0]!.AVSInterface.HeaderInfo.BallotSize}`
         );
     }

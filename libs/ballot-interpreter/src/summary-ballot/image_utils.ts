@@ -27,7 +27,7 @@ export interface Inset {
  */
 export const CROP_BORDERS_THRESHOLD_RATIO: number = 0.1;
 
-/* eslint-disable vx/gts-identifiers */
+/* oxlint-disable vx/gts-identifiers */
 
 /**
  * Finds the inset of a scanned document in an image such that each side of the

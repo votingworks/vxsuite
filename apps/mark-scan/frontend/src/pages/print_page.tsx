@@ -22,7 +22,7 @@ export function PrintPage(): JSX.Element | null {
     });
 
     // No re-triggering deps - we only want to run this once on first render:
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // oxlint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   return (

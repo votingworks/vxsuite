@@ -89,7 +89,7 @@ export class TaskController<State = void, Product = void> {
   static started<State = void, Product = void>(
     state: State
   ): TaskController<State, Product>;
-  // eslint-disable-next-line vx/gts-no-return-type-only-generics
+  // oxlint-disable-next-line vx/gts-no-return-type-only-generics
   static started<State = void, Product = void>(
     state?: State
   ): TaskController<State, Product> {

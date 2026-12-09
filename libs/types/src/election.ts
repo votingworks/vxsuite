@@ -1196,7 +1196,7 @@ export function validateCandidateOrderings(p: {
 }): CandidateOrderingValidationError[] {
   const errors: CandidateOrderingValidationError[] = [];
 
-  /* eslint-disable @typescript-eslint/no-non-null-assertion */
+  /* oxlint-disable @typescript-eslint/no-non-null-assertion */
   for (const contestId of Object.keys(p.orderings)) {
     const contest = p.contestsById.get(contestId);
     if (!contest) {
@@ -1264,7 +1264,7 @@ export function validateCandidateOrderings(p: {
       }
     }
   }
-  /* eslint-enable @typescript-eslint/no-non-null-assertion */
+  /* oxlint-enable @typescript-eslint/no-non-null-assertion */
 
   return errors;
 }

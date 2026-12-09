@@ -1,0 +1,300 @@
+import { defineConfig } from 'oxlint';
+import { AST_NODE_TYPES } from '@typescript-eslint/utils';
+import {
+  BASE_RULES,
+  BROWSER_RESTRICTED_GLOBALS,
+  NODE_RESTRICTED_GLOBALS,
+  REACT_RULES,
+  TYPESCRIPT_FILE_RULES,
+  VX_RULES,
+} from './libs/eslint-plugin-vx/src/oxlint/index.ts';
+
+const REACT_PACKAGES = [
+  'apps/*/frontend',
+  'libs/*/frontend',
+  'libs/bmd-ballot-fixtures',
+  'libs/election-definition-ui',
+  'libs/mark-flow-ui',
+  'libs/ui',
+];
+
+const NO_JSDOC_PACKAGES = [
+  'apps/*/backend',
+  'apps/*/frontend',
+  'libs/ballot-interpreter',
+  'libs/bmd-ballot-fixtures',
+  'libs/custom-paper-handler',
+  'libs/dev-dock',
+  'libs/election-definition-backend',
+  'libs/election-definition-ui',
+  'libs/eslint-plugin-vx',
+  'libs/fixtures',
+  'libs/fujitsu-thermal-printer',
+  'libs/hmpb',
+  'libs/logging',
+  'libs/mark-flow-ui',
+  'libs/printing',
+  'libs/test-decks',
+  'libs/test-utils',
+  'libs/types',
+  'libs/ui',
+  'libs/usb-drive',
+  'libs/utils',
+];
+
+const IDENTIFIER_ALLOWED_NAMES = [
+  '/CVR.*/',
+  '/buildCVR.*/',
+  'toJSON',
+  'baseURL',
+  '$schema',
+  '$ref',
+];
+
+const DEV_DEPENDENCY_FILES = [
+  '**/*.test.ts',
+  '**/*.test.tsx',
+  '**/test/**',
+  '**/benchmarks/**',
+  '**/*.stories.ts',
+  '**/*.stories.tsx',
+  '**/test_utils.ts',
+  '**/test_utils.tsx',
+  '**/vitest_setup.ts',
+  '**/*.bench.ts',
+  // eslint-plugin-import resolves these against the cwd, so make them absolute.
+  ...[
+    'apps/*/integration-testing/**',
+    'apps/pollbook/backend/src/scripts/**',
+    'libs/eslint-plugin-vx/tests/**',
+    'libs/hmpb/src/all_bubble_ballot_fixtures.ts',
+    'libs/hmpb/src/ballot_fixtures.ts',
+    'libs/hmpb/src/generate_fixtures.ts',
+    'libs/test-utils/src/expect.ts',
+    'libs/ui/src/themes/render_with_themes.tsx',
+    'libs/usb-drive/src/mocks/memory_usb_drive.ts',
+  ].map((pattern) => `${import.meta.dirname}/${pattern}`),
+];
+
+export default defineConfig({
+  plugins: ['typescript', 'import', 'unicorn', 'react', 'jsx-a11y', 'vitest'],
+  categories: { correctness: 'off' },
+  jsPlugins: [
+    { name: 'vx', specifier: './libs/eslint-plugin-vx/src/plugin.ts' },
+    { name: 'import-js', specifier: 'eslint-plugin-import' },
+    { name: 'storybook', specifier: 'eslint-plugin-storybook' },
+  ],
+  options: {
+    reportUnusedDisableDirectives: 'error',
+    // `eslint-disable` comments are for the rules ESLint still runs.
+    respectEslintDisableDirectives: false,
+  },
+  env: { builtin: true, es2024: true, node: true },
+  settings: {
+    react: { version: '18.3.1' },
+    'import/resolver': {
+      typescript: {
+        alwaysTryTypes: true,
+        project: [`${import.meta.dirname}/tsconfig.json`],
+      },
+    },
+  },
+  ignorePatterns: [
+    'script/',
+    'vitest.config.shared.mts',
+    'build/',
+    'coverage/',
+    '**/*.d.ts',
+    '**/*.config.{ts,mts,js,mjs}',
+    '!**/playwright.config.ts',
+    '.lintstagedrc*',
+    '.stylelintrc*',
+    'prodserver/',
+    'stubs/',
+    'libs/ui/.storybook/',
+    'libs/{ballot-interpreter,fs,logging-utils}/index.js',
+    'libs/coverage-check/fixtures/',
+    'libs/coverage-check/*.cjs',
+    'libs/eslint-plugin-vx/tests/fixtures/',
+  ],
+  rules: {
+    ...BASE_RULES,
+    ...VX_RULES,
+    'import/no-cycle': 'error',
+    'import-js/export': 'error',
+    'import-js/no-import-module-exports': ['error', { exceptions: [] }],
+    'import-js/no-relative-packages': 'error',
+    'import-js/no-useless-path-segments': ['error', { commonjs: true }],
+    'import-js/order': [
+      'error',
+      { groups: [['builtin', 'external', 'internal']] },
+    ],
+    'import-js/no-extraneous-dependencies': [
+      'error',
+      { devDependencies: DEV_DEPENDENCY_FILES },
+    ],
+    'no-bitwise': 'off',
+    'no-inner-declarations': [
+      'error',
+      'functions',
+      { blockScopedFunctions: 'allow' },
+    ],
+    'no-restricted-globals': NODE_RESTRICTED_GLOBALS,
+    'unicorn/prefer-node-protocol': 'error',
+    'vx/gts-identifiers': ['error', { allowedNames: IDENTIFIER_ALLOWED_NAMES }],
+  },
+  overrides: [
+    {
+      files: ['**/*.{ts,tsx,mts,cts}'],
+      rules: TYPESCRIPT_FILE_RULES,
+    },
+    {
+      files: NO_JSDOC_PACKAGES.map((pkg) => `${pkg}/**`),
+      rules: { 'vx/gts-jsdoc': 'off' },
+    },
+    {
+      files: ['apps/admin/backend/**'],
+      rules: { 'vx/gts-jsdoc': 'error' },
+    },
+    {
+      files: ['apps/admin/backend/test/*'],
+      rules: { 'vx/gts-jsdoc': 'off' },
+    },
+    {
+      files: REACT_PACKAGES.map((pkg) => `${pkg}/**`),
+      env: { browser: true },
+      rules: {
+        ...REACT_RULES,
+        'no-restricted-globals': BROWSER_RESTRICTED_GLOBALS,
+      },
+    },
+    {
+      files: ['apps/{admin,central-scan}/frontend/**'],
+      rules: {
+        // Polling must go through usePollingQuery so that any number of
+        // components can subscribe to a polled query without multiplying the
+        // request rate.
+        'vx/no-refetch-interval': 'error',
+      },
+    },
+    {
+      files: ['**/scripts/**'],
+      rules: { 'no-console': 'off' },
+    },
+    {
+      files: ['**/*.test.ts', '**/*.test.tsx'],
+      rules: {
+        'no-loop-func': 'off',
+        'typescript/no-non-null-assertion': 'off',
+        'vitest/no-commented-out-tests': 'error',
+        'vitest/no-identical-title': 'error',
+        'vitest/no-import-node-test': 'error',
+        'vitest/require-local-test-context-for-concurrent-snapshots': 'error',
+        'vitest/valid-describe-callback': 'error',
+        'vitest/valid-expect': ['error', { maxArgs: 2 }],
+        'vitest/valid-title': 'error',
+        'vitest/no-focused-tests': 'error',
+        'vx/gts-direct-module-export-access-only': 'off',
+        'vx/no-expect-to-be': 'error',
+      },
+    },
+    {
+      // vitest setup files run before the test file, so anything they import at
+      // module scope is instantiated before any `vi.mock` is registered.
+      files: [
+        '**/test/setup.ts',
+        '**/tests/setup.ts',
+        '**/test/set_env_vars.ts',
+      ],
+      rules: {
+        'vx/no-esm-workspace-import-in-test-setup': [
+          'error',
+          {
+            allow: [
+              '@votingworks/printing/vitest-setup',
+              '@votingworks/image-utils/vitest-setup',
+              '@votingworks/fixtures/vitest-setup',
+              '@votingworks/fixtures/tmpdir',
+              '@votingworks/election-definition-ui/vitest-setup',
+              '@votingworks/test-utils/id-factory',
+              '@votingworks/test-utils/vitest-setup',
+            ],
+          },
+        ],
+      },
+    },
+    {
+      files: ['**/*.stories.{ts,tsx}'],
+      rules: {
+        'react/rules-of-hooks': 'off',
+        'vx/gts-no-default-exports': 'off',
+        'storybook/await-interactions': 'error',
+        'storybook/context-in-play-function': 'error',
+        'storybook/default-exports': 'error',
+        'storybook/hierarchy-separator': 'warn',
+        'storybook/no-redundant-story-name': 'warn',
+        'storybook/no-renderer-packages': 'error',
+        'storybook/prefer-pascal-case': 'warn',
+        'storybook/story-exports': 'error',
+        'storybook/use-storybook-expect': 'error',
+        'storybook/use-storybook-testing-library': 'error',
+      },
+    },
+    {
+      files: ['**/playwright.config.ts'],
+      rules: { 'vx/gts-no-default-exports': 'off' },
+    },
+    {
+      files: ['apps/hub/backend/migrations/**'],
+      rules: { 'vx/gts-module-snake-case': 'off' },
+    },
+    {
+      files: ['libs/basics/**'],
+      rules: { 'vx/no-assert-result-predicates': 'off' },
+    },
+    {
+      files: ['libs/eslint-plugin-vx/**'],
+      rules: {
+        'vx/gts-identifiers': [
+          'error',
+          {
+            allowedNames: [
+              ...IDENTIFIER_ALLOWED_NAMES,
+              ...Object.keys(AST_NODE_TYPES),
+            ],
+          },
+        ],
+        'vx/gts-no-default-exports': 'off',
+      },
+    },
+    {
+      // Rule option names come from upstream plugins.
+      files: ['libs/eslint-plugin-vx/src/oxlint/*_rules.ts'],
+      rules: { 'vx/gts-identifiers': 'off' },
+    },
+    {
+      files: ['libs/ui/src/**/*.{ts,tsx}'],
+      rules: {
+        'no-restricted-imports': [
+          'error',
+          {
+            patterns: [
+              {
+                regex: '(^|/)(test_utils|render_with_themes)\\.js$',
+                message: 'Test helpers belong in `@votingworks/ui/test-utils`.',
+              },
+            ],
+          },
+        ],
+      },
+    },
+    {
+      files: [
+        'libs/ui/src/**/*.{test,stories}.{ts,tsx}',
+        'libs/ui/src/**/test_utils.{ts,tsx}',
+        'libs/ui/src/themes/render_with_themes.tsx',
+      ],
+      rules: { 'no-restricted-imports': 'off' },
+    },
+  ],
+});

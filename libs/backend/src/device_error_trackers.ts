@@ -1,4 +1,4 @@
-/* eslint-disable max-classes-per-file */
+/* oxlint-disable max-classes-per-file */
 import type { CardStatus } from '@votingworks/auth';
 import { assert, throwIllegalValue } from '@votingworks/basics';
 

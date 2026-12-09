@@ -47,7 +47,7 @@ function getElectionDistricts(
 ): Cdf.ReportingUnit[] {
   // Any GpUnit that is associated with contests is a "district" in VXF
   return cdfBallotDefinition.GpUnit.filter((gpUnit) =>
-    // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+    // oxlint-disable-next-line @typescript-eslint/no-non-null-assertion
     cdfBallotDefinition.Election[0]!.Contest.some(
       (contest) => contest.ElectionDistrictId === gpUnit['@id']
     )
@@ -828,7 +828,7 @@ export function convertVxfElectionToCdfBallotDefinition(
               : undefined,
           })),
 
-        // eslint-disable-next-line array-callback-return
+        // oxlint-disable-next-line array-callback-return
         Contest: vxfElection.contests.map((contest) => {
           // @coverage-exclude
           if (contest.type === 'straight-party') {
@@ -1067,10 +1067,10 @@ export function convertVxfElectionToCdfBallotDefinition(
 export function convertCdfBallotDefinitionToVxfElection(
   cdfBallotDefinition: Cdf.BallotDefinition
 ): Vxf.Election {
-  // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+  // oxlint-disable-next-line @typescript-eslint/no-non-null-assertion
   const election = cdfBallotDefinition.Election[0]!;
   const gpUnits = cdfBallotDefinition.GpUnit;
-  // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+  // oxlint-disable-next-line @typescript-eslint/no-non-null-assertion
   const ballotFormat = cdfBallotDefinition.BallotFormat[0]!;
 
   const state = find(
@@ -1124,7 +1124,7 @@ export function convertCdfBallotDefinitionToVxfElection(
           contest.ContestOption,
           (option) => option['@id'] === optionId
         );
-        // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+        // oxlint-disable-next-line @typescript-eslint/no-non-null-assertion
         return assertDefined(candidateOption.CandidateIds)[0]!;
       }
       case 'BallotDefinition.BallotMeasureContest':
@@ -1169,10 +1169,10 @@ export function convertCdfBallotDefinitionToVxfElection(
           election.Contest,
           (c) => c['@id'] === orderedContest.ContestId
         );
-        // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+        // oxlint-disable-next-line @typescript-eslint/no-non-null-assertion
         return orderedContest.Physical[0]!.PhysicalContestOption.map(
           (option): FlatOptionPosition => {
-            // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+            // oxlint-disable-next-line @typescript-eslint/no-non-null-assertion
             const optionPosition = option.OptionPosition[0]!;
             const bubbleCenter: Vxf.GridPoint = {
               row: optionPosition.Y,
@@ -1202,13 +1202,13 @@ export function convertCdfBallotDefinitionToVxfElection(
                     option.ContestOptionId
                   ),
                   writeInArea: rectToGridRect({
-                    // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+                    // oxlint-disable-next-line @typescript-eslint/no-non-null-assertion
                     x: option.WriteInPosition[0]!.X,
-                    // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+                    // oxlint-disable-next-line @typescript-eslint/no-non-null-assertion
                     y: option.WriteInPosition[0]!.Y,
-                    // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+                    // oxlint-disable-next-line @typescript-eslint/no-non-null-assertion
                     width: option.WriteInPosition[0]!.W,
-                    // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+                    // oxlint-disable-next-line @typescript-eslint/no-non-null-assertion
                     height: option.WriteInPosition[0]!.H,
                   }),
                 },
@@ -1426,7 +1426,7 @@ export function convertCdfBallotDefinitionToVxfElection(
       // context).
       assert(ballotStyle.ExternalIdentifier.length === 1);
 
-      // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+      // oxlint-disable-next-line @typescript-eslint/no-non-null-assertion
       const ballotStyleId = ballotStyle.ExternalIdentifier[0]!.Value;
 
       const idParts = ballotStyleId.split('_');
@@ -1456,7 +1456,7 @@ export function convertCdfBallotDefinitionToVxfElection(
                 (c) => c['@id'] === orderedContest.ContestId
               ) as Cdf.CandidateContest;
               const candidateOptions =
-                // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+                // oxlint-disable-next-line @typescript-eslint/no-non-null-assertion
                 orderedContest.Physical[0]!.PhysicalContestOption.filter(
                   (option) => !option.WriteInPosition
                 ).map((option) => {
@@ -1489,7 +1489,7 @@ export function convertCdfBallotDefinitionToVxfElection(
 
       return {
         id: ballotStyleId,
-        // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+        // oxlint-disable-next-line @typescript-eslint/no-non-null-assertion
         groupId: useExtractedGroupId ? idParts[0]! : ballotStyleId,
         districts: districtIds,
         precincts: precinctIds,

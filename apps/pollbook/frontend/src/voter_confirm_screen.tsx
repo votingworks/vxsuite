@@ -42,7 +42,7 @@ import { UpdateMailingAddressFlow } from './update_mailing_address_flow.tsx';
 import { getVoter } from './api.ts';
 import { getVoterPrecinct } from './types.ts';
 
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
+// oxlint-disable-next-line @typescript-eslint/no-unused-vars
 const { NH, ...usJurisdictionsWithoutNewHampshire } = usJurisdictions;
 
 function isIdentificationMethodComplete(

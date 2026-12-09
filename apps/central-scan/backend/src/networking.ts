@@ -119,7 +119,7 @@ export function startScannerNetworking({
 
         let hostMachine: VxAdminHostMachine;
         if (hostMachines.length === 1) {
-          // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+          // oxlint-disable-next-line @typescript-eslint/no-non-null-assertion
           hostMachine = hostMachines[0]!;
         } else {
           // Avahi advertisements alone can be stale (e.g. an orphaned
@@ -152,7 +152,7 @@ export function startScannerNetworking({
             setConnectionInfo({ status: 'online-multiple-hosts-detected' });
             return;
           }
-          // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+          // oxlint-disable-next-line @typescript-eslint/no-non-null-assertion
           hostMachine = reachableHosts[0]!;
         }
         const { machineId: hostMachineId } = hostMachine;

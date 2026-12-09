@@ -84,7 +84,7 @@ function selectLayout(contestCount: number, machineType: MachineType): Layout {
   const layout = layouts.find((l) => contestCount >= l.minContests);
   // Fallback is defensive - all machine types have a layout with minContests: 0
   // @coverage-exclude
-  // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+  // oxlint-disable-next-line @typescript-eslint/no-non-null-assertion
   return layout ?? layouts[layouts.length - 1]!;
 }
 
@@ -204,7 +204,7 @@ async function measureBallotHeight(
 
   // Measure actual content height
   const contentHeight = await page.evaluate((wrapperId: string) => {
-    // eslint-disable-next-line no-restricted-globals
+    // oxlint-disable-next-line no-restricted-globals
     const wrapper = document.getElementById(wrapperId);
     if (!wrapper) return 0;
     const rect = wrapper.getBoundingClientRect();

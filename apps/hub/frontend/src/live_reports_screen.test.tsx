@@ -291,7 +291,7 @@ test('shows error message when exported election is out of date', async () => {
 
   apiMock.getLiveReportsSummary
     .expectRepeatedCallsWith({ electionId })
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    // oxlint-disable-next-line @typescript-eslint/no-explicit-any
     .resolves(err('election-out-of-date') as any);
   renderScreen();
 

@@ -188,7 +188,7 @@ export function normalizePdf(pdf: Uint8Array): Buffer {
   // latin1 range (code points > 0xFF), which would silently corrupt binary data
   // when encoding back to a Buffer.
   assert(
-    !/[^\x00-\xFF]/.test(str), // eslint-disable-line no-control-regex -- checking full latin1 byte range
+    !/[^\x00-\xFF]/.test(str), // oxlint-disable-line no-control-regex -- checking full latin1 byte range
     'PDF normalization introduced non-latin1 characters'
   );
 

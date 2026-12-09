@@ -97,7 +97,7 @@ beforeAll(() => {
   expect(systemSettings.auth).not.toEqual(DEFAULT_SYSTEM_SETTINGS.auth);
 });
 
-// eslint-disable-next-line @typescript-eslint/no-shadow
+// oxlint-disable-next-line @typescript-eslint/no-shadow
 async function configureMachine(systemSettings: SystemSettings): Promise<void> {
   await configureStore(workspace.store, {
     electionDefinition,

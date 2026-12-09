@@ -129,7 +129,7 @@ export function PrintScreen({
   }, [getElectionRecordQuery.data, pollingPlaceId, isElectionManagerAuth]);
 
   if (!selectedPrecinctId && precincts.length > 0) {
-    // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+    // oxlint-disable-next-line @typescript-eslint/no-non-null-assertion
     const defaultSelection = precincts[0]!.id;
     setSelectedPrecinctId(defaultSelection);
   }

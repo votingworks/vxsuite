@@ -255,7 +255,7 @@ function getCellContent({
           throwIllegalValue(column);
         }
       }
-    // eslint-disable-next-line no-fallthrough
+    // oxlint-disable-next-line no-fallthrough
     case 'filler':
       return '';
     case 'count':

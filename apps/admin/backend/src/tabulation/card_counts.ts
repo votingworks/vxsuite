@@ -29,11 +29,11 @@ function addCardTallyToCardCounts({
   if (card.type === 'bmd') {
     // Sheet number is 1 for single-page BMD, or the page number for multi-page BMD
     const sheetNumber = card.sheetNumber ?? 1;
-    // eslint-disable-next-line no-param-reassign
+    // oxlint-disable-next-line no-param-reassign
     cardCounts.bmd[sheetNumber - 1] =
       (cardCounts.bmd[sheetNumber - 1] ?? 0) + tally;
   } else {
-    // eslint-disable-next-line no-param-reassign
+    // oxlint-disable-next-line no-param-reassign
     cardCounts.hmpb[card.sheetNumber - 1] =
       (cardCounts.hmpb[card.sheetNumber - 1] ?? 0) + tally;
   }

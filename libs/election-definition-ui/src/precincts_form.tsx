@@ -223,7 +223,7 @@ function PrecinctFormContents(
   function onRemoveSplitPress(index: number) {
     assert(precinct && hasSplits(precinct));
     const { splits, ...rest } = precinct;
-    // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+    // oxlint-disable-next-line @typescript-eslint/no-non-null-assertion
     const removedSplitId = splits[index]!.id;
     const newSplits = splits.filter((_, i) => i !== index);
     if (newSplits.length > 1) {
@@ -246,13 +246,13 @@ function PrecinctFormContents(
     } else {
       setPrecinct({
         ...rest,
-        // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+        // oxlint-disable-next-line @typescript-eslint/no-non-null-assertion
         districtIds: newSplits[0]!.districtIds,
       });
       setRegisteredVoterCounts(
         registeredVoterCounts !== undefined &&
           isSplitCounts(registeredVoterCounts)
-          ? // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+          ? // oxlint-disable-next-line @typescript-eslint/no-non-null-assertion
             registeredVoterCounts.splits[newSplits[0]!.id]
           : undefined
       );
@@ -608,7 +608,7 @@ function PrecinctFormContents(
               icon="Delete"
               onPress={setIsConfirmingDelete}
               disabled={someMutationIsLoading}
-              // eslint-disable-next-line react/jsx-boolean-value
+              // oxlint-disable-next-line react/jsx-boolean-value
               value={true}
             >
               Delete Precinct

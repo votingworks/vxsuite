@@ -1,5 +1,3 @@
-/* eslint-disable react/destructuring-assignment */
-
 import {
   type BallotStyle,
   type Candidate,
@@ -152,6 +150,6 @@ export const electionStrings = {
   ),
 } satisfies Record<
   Key,
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  // oxlint-disable-next-line @typescript-eslint/no-explicit-any
   (..._args: any[]) => JSX.Element
 >;

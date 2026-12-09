@@ -192,7 +192,7 @@ export type AuthErrorCode =
   | 'auth:forbidden';
 
 class AuthError extends grout.UserError {
-  // eslint-disable-next-line @typescript-eslint/no-useless-constructor
+  // oxlint-disable-next-line @typescript-eslint/no-useless-constructor
   constructor(code: AuthErrorCode) {
     super(code);
   }
@@ -1037,7 +1037,7 @@ export function buildApi(ctx: AppContext) {
         });
       } catch (error) {
         Sentry.captureException(error);
-        // eslint-disable-next-line no-console
+        // oxlint-disable-next-line no-console
         console.error('Error converting MS results:', error);
         return wrapException(error);
       }
@@ -1065,9 +1065,9 @@ export function buildApi(ctx: AppContext) {
         let cvrExportDirectory = inputCvrDirectory;
         const zipEntries = await readdir(cvrExportDirectory);
         // @coverage-exclude
-        // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+        // oxlint-disable-next-line @typescript-eslint/no-non-null-assertion
         if (zipEntries.length === 1 && zipEntries[0]!.startsWith('machine')) {
-          // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+          // oxlint-disable-next-line @typescript-eslint/no-non-null-assertion
           cvrExportDirectory = path.join(cvrExportDirectory, zipEntries[0]!);
         }
 
@@ -1441,10 +1441,10 @@ export function buildApp(context: AppContext): Application {
       auth0Middleware({
         authRequired: false,
         baseURL: baseUrl(),
-        // eslint-disable-next-line vx/gts-identifiers
+        // oxlint-disable-next-line vx/gts-identifiers
         clientID: auth0ClientId(),
         enableTelemetry: false,
-        // eslint-disable-next-line vx/gts-identifiers
+        // oxlint-disable-next-line vx/gts-identifiers
         issuerBaseURL: auth0IssuerBaseUrl(),
         routes: {
           callback: 'auth/callback',
@@ -1487,7 +1487,7 @@ export function buildApp(context: AppContext): Application {
       const statusCode = error instanceof grout.UserError ? 400 : 500;
       res.status(statusCode).json({ message });
       if (!(error instanceof grout.UserError)) {
-        // eslint-disable-next-line no-console
+        // oxlint-disable-next-line no-console
         console.error(error); // To aid debugging, log the full error with stack trace
         next(error);
       }
@@ -1586,7 +1586,7 @@ export function buildApp(context: AppContext): Application {
         error: message,
       });
       res.status(500).json({ error: message });
-      // eslint-disable-next-line no-console
+      // oxlint-disable-next-line no-console
       console.error(error);
       next(error);
     }
