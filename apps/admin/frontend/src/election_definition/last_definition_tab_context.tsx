@@ -1,10 +1,4 @@
-import {
-  createContext,
-  type ReactNode,
-  useContext,
-  useEffect,
-  useState,
-} from 'react';
+import { createContext, type ReactNode, useContext, useState } from 'react';
 import { useRouteMatch } from 'react-router-dom';
 import { routerPaths } from '../router_paths.ts';
 
@@ -20,11 +14,9 @@ export function LastDefinitionTabProvider({
     `${routerPaths.electionDefinition}/:electionId/:tab`
   )?.url;
 
-  useEffect(() => {
-    if (definitionTabUrl) {
-      setLastDefinitionTabPath(definitionTabUrl);
-    }
-  }, [definitionTabUrl]);
+  if (definitionTabUrl && definitionTabUrl !== lastDefinitionTabPath) {
+    setLastDefinitionTabPath(definitionTabUrl);
+  }
 
   return (
     <LastDefinitionTabContext.Provider value={lastDefinitionTabPath}>
