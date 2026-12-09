@@ -18,7 +18,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
   # Node/PNPM:
   && curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.1/install.sh | bash && \
   . ~/.bashrc && \
-  nvm install && \
+  nvm install 24.24.0 && \
   node -v && \
   npm i -g pnpm@12.16.1 && \
   pnpm -v
