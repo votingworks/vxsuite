@@ -167,7 +167,7 @@ export class Exporter {
         });
       }
     } finally {
-      await rm(temporaryDirectory, { recursive: true, force: true });
+      await removeIgnoringErrors(temporaryDirectory);
     }
     return ok([safePath]);
   }
@@ -285,6 +285,10 @@ export class Exporter {
       throw error;
     }
   }
+}
+
+async function removeIgnoringErrors(path: string): Promise<void> {
+  await rm(path, { recursive: true, force: true }).catch(() => undefined);
 }
 
 function describeMkdirError(error: unknown): string {

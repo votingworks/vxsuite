@@ -7,6 +7,7 @@ import {
   mkdtemp,
   readFile,
   readdir,
+  rm,
   symlink,
   writeFile,
 } from 'node:fs/promises';
@@ -38,6 +39,7 @@ vi.mock(
       lstat: vi.fn(actual.lstat) as unknown as typeof actual.lstat,
       mkdir: vi.fn(actual.mkdir) as unknown as typeof actual.mkdir,
       mkdtemp: vi.fn(actual.mkdtemp) as unknown as typeof actual.mkdtemp,
+      rm: vi.fn(actual.rm) as unknown as typeof actual.rm,
     };
   }
 );
@@ -369,6 +371,40 @@ test('exportData with a failing write is a file system error', async () => {
       message: expect.stringContaining('EFBIG'),
     })
   );
+});
+
+test('exportData with a failing write and a failing cleanup is a file system error', async () => {
+  const tmpDir = makeTemporaryDirectory();
+  const path = join(tmpDir, 'test.txt');
+  vi.mocked(rm).mockRejectedValueOnce(
+    Object.assign(new Error('EROFS: read-only file system'), { code: 'EROFS' })
+  );
+  const result = await exporter.exportData(
+    path,
+    Readable.from(
+      (function* failingSource() {
+        yield 'partial';
+        throw new Error('EIO: i/o error');
+      })()
+    )
+  );
+  expect(result).toEqual<ExportDataResult>(
+    err({
+      type: 'file-system-error',
+      message: `Unable to write ${path}: EIO: i/o error`,
+    })
+  );
+});
+
+test('exportData succeeds when only the cleanup fails', async () => {
+  const tmpDir = makeTemporaryDirectory();
+  const path = join(tmpDir, 'test.txt');
+  vi.mocked(rm).mockRejectedValueOnce(
+    Object.assign(new Error('EIO: i/o error'), { code: 'EIO' })
+  );
+  const result = await exporter.exportData(path, 'bar');
+  expect(result).toEqual<ExportDataResult>(ok([path]));
+  expect(await readFile(path, 'utf-8')).toEqual('bar');
 });
 
 test('exportData with a symbolic link', async () => {
