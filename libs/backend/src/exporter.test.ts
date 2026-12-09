@@ -4,6 +4,7 @@ import { Buffer } from 'node:buffer';
 import {
   lstat,
   mkdir,
+  mkdtemp,
   readFile,
   readdir,
   symlink,
@@ -35,6 +36,8 @@ vi.mock(
     return {
       ...actual,
       lstat: vi.fn(actual.lstat) as unknown as typeof actual.lstat,
+      mkdir: vi.fn(actual.mkdir) as unknown as typeof actual.mkdir,
+      mkdtemp: vi.fn(actual.mkdtemp) as unknown as typeof actual.mkdtemp,
     };
   }
 );
@@ -262,6 +265,55 @@ test('exportData that cannot inspect the destination is a file system error', as
     err({
       type: 'file-system-error',
       message: `Unable to inspect ${path}: EACCES: permission denied`,
+    })
+  );
+  expect(await readdir(tmpDir)).toEqual([]);
+});
+
+test('exportData that cannot create the destination directory on a read-only file system is a file system error', async () => {
+  const tmpDir = makeTemporaryDirectory();
+  const path = join(tmpDir, 'reports', 'test.txt');
+  vi.mocked(mkdir).mockRejectedValueOnce(
+    Object.assign(new Error('ENOENT: no such file or directory, mkdir'), {
+      code: 'ENOENT',
+    })
+  );
+  const result = await exporter.exportData(path, 'bar');
+  expect(result).toEqual<ExportDataResult>(
+    err({
+      type: 'file-system-error',
+      message: `Unable to create directory for ${path}: ENOENT: no such file or directory, mkdir (the file system may be read-only)`,
+    })
+  );
+  expect(await readdir(tmpDir)).toEqual([]);
+});
+
+test('exportData that is denied creating the destination directory is a file system error', async () => {
+  const tmpDir = makeTemporaryDirectory();
+  const path = join(tmpDir, 'reports', 'test.txt');
+  vi.mocked(mkdir).mockRejectedValueOnce(
+    Object.assign(new Error('EACCES: permission denied'), { code: 'EACCES' })
+  );
+  const result = await exporter.exportData(path, 'bar');
+  expect(result).toEqual<ExportDataResult>(
+    err({
+      type: 'file-system-error',
+      message: `Unable to create directory for ${path}: EACCES: permission denied`,
+    })
+  );
+});
+
+test('exportData that cannot create its temporary directory is a file system error', async () => {
+  const tmpDir = makeTemporaryDirectory();
+  const path = join(tmpDir, 'test.txt');
+  vi.mocked(mkdtemp).mockRejectedValueOnce(
+    Object.assign(new Error('EROFS: read-only file system'), { code: 'EROFS' })
+  );
+  const result = await exporter.exportData(path, 'bar');
+  expect(result).toEqual<ExportDataResult>(
+    err({
+      type: 'file-system-error',
+      message: `Unable to create temporary directory for ${path}: EROFS: read-only file system`,
     })
   );
   expect(await readdir(tmpDir)).toEqual([]);
