@@ -8,7 +8,7 @@ const base = {
   '*.+(cjs|mjs|css|graphql|less|md|mdx|sass|scss|yaml|yml)': [OXFMT],
   '!(package).json': [OXFMT],
   'package.json': ['sort-package-json', OXFMT],
-  '*.+(js|jsx|ts|tsx)': [
+  '*.+(js|jsx|ts|tsx|mts|cts)': [
     'oxlint --fix --quiet --no-error-on-unmatched-pattern',
     'eslint --cache --quiet --no-warn-ignored --fix',
     OXFMT,
@@ -21,7 +21,7 @@ const base = {
 
 const frontend = {
   ...base,
-  '*.+(js|jsx|ts|tsx)': [
+  '*.+(js|jsx|ts|tsx|mts|cts)': [
     'stylelint --quiet --fix',
     'oxlint --fix --quiet --no-error-on-unmatched-pattern',
     'eslint --cache --quiet --no-warn-ignored --fix',
