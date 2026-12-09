@@ -6,6 +6,8 @@ import {
 } from '@votingworks/fixtures';
 import {
   hasSplits,
+  type BallotStyle,
+  type Election,
   type Precinct,
   type PrecinctOrSplit,
 } from '@votingworks/types';
@@ -158,10 +160,22 @@ describe('general election', () => {
   });
 });
 
-describe('primary election', () => {
-  const electionDefinitionPrimary =
-    electionPrimaryPrecinctSplitsFixtures.readElectionDefinition();
-  const { election } = electionDefinitionPrimary;
+describe('closed primary election', () => {
+  const fixtures = electionPrimaryPrecinctSplitsFixtures;
+  const baseElection = fixtures.readElection();
+  const nonPartisanBallotStyle: BallotStyle = {
+    ...baseElection.ballotStyles[0]!,
+    groupId: '1-NP',
+    id: '1-NP_en',
+    languages: ['en'],
+    partyId: undefined,
+  };
+
+  const election: Election = {
+    ...baseElection,
+    ballotStyles: [...baseElection.ballotStyles, nonPartisanBallotStyle],
+    primaryType: 'closed',
+  };
 
   test('single precinct configuration', async () => {
     const precinct = election.precincts[0]!;
@@ -176,6 +190,7 @@ describe('primary election', () => {
 
     screen.getByText('Select ballot style:');
     screen.getButton('Fish');
+    screen.getButton('Nonpartisan');
     await userEvent.click(screen.getButton('Mammal'));
     expect(onSelect).toHaveBeenCalledOnce();
     expect(onSelect).toHaveBeenCalledWith(precinct.id, '1-Ma_en');

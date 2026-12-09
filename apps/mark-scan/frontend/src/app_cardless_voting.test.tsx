@@ -369,7 +369,7 @@ test('primary election', async () => {
   });
   await screen.findByText('Remove Card to Begin Voting Session');
   screen.getByText(hasTextAcrossElements('Precinct: Precinct 4 - Split 1'));
-  screen.getByText(hasTextAcrossElements('Ballot Style: Mammal'));
+  screen.getByText(hasTextAcrossElements('Ballot Style: Mammal Party'));
 
   // Poll worker removes their card
   apiMock.setAuthStatusCardlessVoterLoggedIn(expectedCardlessVoterArgs);

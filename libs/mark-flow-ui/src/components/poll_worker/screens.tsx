@@ -1,5 +1,3 @@
-// @coverage-exclude-file: currently tested via apps
-
 import type React from 'react';
 
 import { Icons, P, RemoveCardImage } from '@votingworks/ui';
