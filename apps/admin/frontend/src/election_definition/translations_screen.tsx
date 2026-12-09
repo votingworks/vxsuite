@@ -1,5 +1,9 @@
 import React, { useState } from 'react';
-import { assertDefined } from '@votingworks/basics';
+import type {
+  TranslationsImportError,
+  TranslationsImportWarning,
+} from '@votingworks/admin-backend';
+import { assertDefined, groupBy, throwIllegalValue } from '@votingworks/basics';
 import { Link, Redirect, Route, Switch, useParams } from 'react-router-dom';
 import type { ElectionInfo } from '@votingworks/election-definition-backend';
 import {
@@ -7,15 +11,32 @@ import {
   LanguageCode,
   type NonEnglishLanguageCode,
 } from '@votingworks/types';
-import { Button, Callout, SearchSelect, styled } from '@votingworks/ui';
 import {
+  Button,
+  Callout,
+  cssThemedScrollbars,
+  Modal,
+  P,
+  SearchSelect,
+  Card,
+  H1,
+  Icons,
+  LabelledText,
+  styled,
+  useQueryChangeListener,
+} from '@votingworks/ui';
+import {
+  FILE_NOT_ON_USB_DRIVE_MESSAGE,
   format,
   generateFileTimeSuffix,
   SECTION_SEPARATOR,
 } from '@votingworks/utils';
+import pluralize from 'pluralize';
 import {
   getCurrentInProgressElection,
   getElectionPackageRenderingStatus,
+  getUsbDriveStatus,
+  loadTranslationsFile,
   saveTranslationsFile,
 } from '../api.ts';
 import { SaveBackendFileModal } from '../components/save_backend_file_modal.tsx';
@@ -72,14 +93,242 @@ function SaveTranslationsButton({
   );
 }
 
+function importErrorMessage(error: TranslationsImportError): React.ReactNode {
+  switch (error.type) {
+    case 'file-not-on-usb-drive':
+      return FILE_NOT_ON_USB_DRIVE_MESSAGE;
+    case 'OpenFileError':
+    case 'NotRegularFile':
+    case 'ReadFileError':
+      return 'The file could not be read.';
+    case 'FileExceedsMaxSize':
+      return 'The file is too large.';
+    case 'ParseError':
+      return 'The file is not a valid CSV file.';
+    case 'Empty':
+      return 'The file has no entries.';
+    case 'MissingColumns':
+      return `The file is missing required columns: ${error.columns.join(', ')}`;
+    case 'DuplicateKey':
+      return (
+        <React.Fragment>
+          The file has more than one row with the ID: <code>{error.key}</code>
+        </React.Fragment>
+      );
+    default: {
+      throwIllegalValue(error, 'type');
+    }
+  }
+}
+
+const LoadingMessage = styled(H1)`
+  margin: 0;
+`;
+
+const LoadedCount = styled.div`
+  font-size: 1.8rem;
+  font-weight: ${(p) => p.theme.sizes.fontWeight.semiBold};
+  line-height: 1.2;
+`;
+
+const LoadResult = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+`;
+
+const WarningIds = styled(Card)`
+  background: ${(p) => p.theme.colors.containerLow};
+  margin-top: 0.5rem;
+  max-height: 5rem;
+  overflow-y: auto;
+  overflow-wrap: anywhere;
+  font-size: 0.8rem;
+
+  > div {
+    padding: 0.375rem 0.5rem;
+  }
+
+  ${cssThemedScrollbars}
+`;
+
+function WarningMessage({
+  type,
+  count,
+}: {
+  type: TranslationsImportWarning['type'];
+  count: number;
+}): JSX.Element {
+  const translations = `${format.count(count)} ${pluralize('translation', count)}`;
+  switch (type) {
+    case 'InvalidKey':
+      return (
+        <div>
+          Skipped {translations} where the ID was not found. They may have been
+          removed from the election definition.
+        </div>
+      );
+    case 'EnglishTextMismatch':
+      return (
+        <div>
+          Skipped {translations} where the English text is outdated. Save a new
+          copy of the translations file to get the latest English text.
+        </div>
+      );
+    case 'TranslationCleared':
+      return (
+        <div>
+          Deleted {translations} where the translation in the file was blank.
+        </div>
+      );
+    default: {
+      throwIllegalValue(type);
+    }
+  }
+}
+
+function WarningCallouts({
+  warnings,
+}: {
+  warnings: TranslationsImportWarning[];
+}): JSX.Element {
+  return (
+    <React.Fragment>
+      {groupBy(warnings, (warning) => warning.type).map(
+        ([type, warningsOfType]) => (
+          <Callout key={type} icon="Warning" color="warning">
+            <div>
+              <WarningMessage type={type} count={warningsOfType.length} />
+              <WarningIds>
+                <code>
+                  {warningsOfType.map((warning) => warning.key).join(', ')}
+                </code>
+              </WarningIds>
+            </div>
+          </Callout>
+        )
+      )}
+    </React.Fragment>
+  );
+}
+
+function LoadTranslationsButton({
+  electionId,
+  languageCode,
+  disabled,
+}: {
+  electionId: ElectionId;
+  languageCode: NonEnglishLanguageCode;
+  disabled: boolean;
+}): JSX.Element {
+  const usbDriveStatusQuery = getUsbDriveStatus.useQuery();
+  const loadTranslationsFileMutation = loadTranslationsFile.useMutation();
+  const [isWaitingForUsbDrive, setIsWaitingForUsbDrive] = useState(false);
+
+  async function selectAndLoadFile(usbDriveMountpoint: string) {
+    const dialogResult = await assertDefined(window.kiosk).showOpenDialog({
+      properties: ['openFile'],
+      defaultPath: usbDriveMountpoint,
+      filters: [{ name: '', extensions: ['csv'] }],
+    });
+    const [filePath] = dialogResult.filePaths;
+    if (!filePath) return;
+    loadTranslationsFileMutation.mutate({ electionId, languageCode, filePath });
+  }
+
+  useQueryChangeListener(usbDriveStatusQuery, {
+    onChange: async (usbDriveStatus) => {
+      if (isWaitingForUsbDrive && usbDriveStatus.status === 'mounted') {
+        setIsWaitingForUsbDrive(false);
+        await selectAndLoadFile(usbDriveStatus.mountpoint);
+      }
+    },
+  });
+
+  async function onPress() {
+    if (usbDriveStatusQuery.data?.status === 'mounted') {
+      await selectAndLoadFile(usbDriveStatusQuery.data.mountpoint);
+    } else {
+      setIsWaitingForUsbDrive(true);
+    }
+  }
+
+  const result = loadTranslationsFileMutation.data;
+  const closeResultModal = loadTranslationsFileMutation.reset;
+  function closeNoUsbDriveModal() {
+    setIsWaitingForUsbDrive(false);
+  }
+
+  return (
+    <React.Fragment>
+      <Button icon="Import" disabled={disabled} onPress={onPress}>
+        Load Translations
+      </Button>
+      {loadTranslationsFileMutation.isLoading && (
+        <Modal
+          centerContent
+          content={
+            <LoadingMessage>
+              <Icons.Loading /> Loading translations
+            </LoadingMessage>
+          }
+        />
+      )}
+      {isWaitingForUsbDrive && (
+        <Modal
+          title="No USB Drive Detected"
+          content={<P>Insert a USB drive to load a translations file.</P>}
+          actions={<Button onPress={closeNoUsbDriveModal}>Cancel</Button>}
+          onOverlayClick={closeNoUsbDriveModal}
+        />
+      )}
+      {result?.isErr() && (
+        <Modal
+          title="Failed to Load Translations"
+          content={<P>{importErrorMessage(result.err())}</P>}
+          actions={<Button onPress={closeResultModal}>Close</Button>}
+          onOverlayClick={closeResultModal}
+        />
+      )}
+      {result?.isOk() && (
+        <Modal
+          title={
+            result.ok().numLoaded === 0
+              ? 'No Translations Loaded'
+              : 'Translations Loaded'
+          }
+          content={
+            <LoadResult>
+              {result.ok().numLoaded > 0 && (
+                <Card>
+                  <LabelledText label="Loaded Translations">
+                    <LoadedCount>
+                      {format.count(result.ok().numLoaded)}
+                    </LoadedCount>
+                  </LabelledText>
+                </Card>
+              )}
+              <WarningCallouts warnings={result.ok().warnings} />
+            </LoadResult>
+          }
+          actions={<Button onPress={closeResultModal}>Close</Button>}
+          onOverlayClick={closeResultModal}
+        />
+      )}
+    </React.Fragment>
+  );
+}
+
 function LanguageTranslations({
   electionId,
   languageCodes,
   defaultLanguageCode,
+  isLocked,
 }: {
   electionId: ElectionId;
   languageCodes: NonEnglishLanguageCode[];
   defaultLanguageCode: NonEnglishLanguageCode;
+  isLocked: boolean;
 }): JSX.Element {
   const [selectedLanguageCode, setSelectedLanguageCode] =
     useState(defaultLanguageCode);
@@ -102,6 +351,11 @@ function LanguageTranslations({
         electionId={electionId}
         languageCode={selectedLanguageCode}
       />
+      <LoadTranslationsButton
+        electionId={electionId}
+        languageCode={selectedLanguageCode}
+        disabled={isLocked}
+      />
     </Row>
   );
 }
@@ -123,9 +377,11 @@ function TranslationsContent({
   if (!getElectionPackageQuery.isSuccess) {
     return null;
   }
-  if (getElectionPackageQuery.data?.status === 'loaded') {
+  const electionPackage = getElectionPackageQuery.data;
+  if (electionPackage?.status === 'loaded') {
     return <Redirect to={routerPaths.electionDefinitionInfo(electionId)} />;
   }
+  const isLocked = !!electionPackage && electionPackage.status !== 'failed';
 
   return (
     <ElectionDefinitionNavigationScreen
@@ -137,6 +393,7 @@ function TranslationsContent({
           electionId={electionId}
           languageCodes={languageCodes}
           defaultLanguageCode={defaultLanguageCode}
+          isLocked={isLocked}
         />
       ) : (
         <Callout icon="Info" color="neutral">

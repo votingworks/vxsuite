@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { basename } from 'node:path';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
-import { assertDefined, ok } from '@votingworks/basics';
+import { assertDefined, err, ok } from '@votingworks/basics';
 import { makeTemporaryFile } from '@votingworks/fixtures';
 import type * as grout from '@votingworks/grout';
 import { LogEventId } from '@votingworks/logging';
@@ -128,7 +128,12 @@ test('saves and loads a translations file', async () => {
       languageCode: SPANISH,
       filePath,
     })
-  ).toEqual(ok([{ type: 'InvalidKey', key: 'contestTitle:no-such-contest' }]));
+  ).toEqual(
+    ok({
+      numLoaded: 1,
+      warnings: [{ type: 'InvalidKey', key: 'contestTitle:no-such-contest' }],
+    })
+  );
   expect(logger.logAsCurrentRole).toHaveBeenCalledWith(
     LogEventId.TranslationsFileLoaded,
     {
@@ -206,4 +211,40 @@ test('translations file names are safe to save to a USB drive', async () => {
     LogEventId.TranslationsFileSaved,
     expect.objectContaining({ path: 'translations_es_US_.csv' })
   );
+});
+
+test('loads translations only from removable media in production', async () => {
+  const { electionDefinitionApiClient, auth, logger } = buildTestEnvironment();
+  mockSystemAdministratorAuth(auth);
+  const electionId = await setupElection(electionDefinitionApiClient);
+  const filePath = makeTemporaryFile({
+    content:
+      'ID,Context,English,Translation\nelectionTitle,Election Title,General Election,Elección General\n',
+  });
+
+  vi.stubEnv('NODE_ENV', 'production');
+  vi.stubEnv('VX_MACHINE_STATE', 'DEMO');
+  expect(
+    await electionDefinitionApiClient.loadTranslationsFile({
+      electionId,
+      languageCode: SPANISH,
+      filePath,
+    })
+  ).toEqual(err({ type: 'file-not-on-usb-drive' }));
+  expect(logger.logAsCurrentRole).toHaveBeenCalledWith(
+    LogEventId.TranslationsFileLoaded,
+    {
+      message: `Error loading es-US translations file for election definition ${electionId}: file-not-on-usb-drive`,
+      disposition: 'failure',
+    }
+  );
+  vi.stubEnv('NODE_ENV', 'test');
+
+  expect(
+    await electionDefinitionApiClient.loadTranslationsFile({
+      electionId,
+      languageCode: SPANISH,
+      filePath,
+    })
+  ).toEqual(ok({ numLoaded: 1, warnings: [] }));
 });

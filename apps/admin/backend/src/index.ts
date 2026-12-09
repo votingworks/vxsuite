@@ -22,6 +22,11 @@ export type {
 } from './election_definition/store.ts';
 export type { ElectionImportError } from './election_definition/election_import.ts';
 export type {
+  TranslationsImportError,
+  TranslationsImportResult,
+  TranslationsImportWarning,
+} from './election_definition/translations.ts';
+export type {
   BackupListing,
   AvailableBackup,
   RestoreApi,

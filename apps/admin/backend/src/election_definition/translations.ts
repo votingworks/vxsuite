@@ -6,6 +6,7 @@ import {
   type NonEnglishLanguageCode,
 } from '@votingworks/types';
 import type { UsbDrive } from '@votingworks/usb-drive';
+import type { FileNotOnUsbDriveError } from '@votingworks/utils';
 import {
   assert,
   assertDefined,
@@ -47,6 +48,7 @@ type TranslationsCsvRow = Record<(typeof REQUIRED_COLUMNS)[number], string>;
  * Possible errors when importing a translations CSV file.
  */
 export type TranslationsImportError =
+  | FileNotOnUsbDriveError
   | ReadFileError
   | { type: 'ParseError'; error: CsvError }
   | { type: 'Empty' }
@@ -59,7 +61,21 @@ export type TranslationsImportError =
  */
 export type TranslationsImportWarning =
   | { type: 'EnglishTextMismatch'; key: string }
-  | { type: 'InvalidKey'; key: string };
+  | { type: 'InvalidKey'; key: string }
+  | { type: 'TranslationCleared'; key: string };
+
+/**
+ * The result of importing a translations CSV file. Contains the number of
+ * successfully loaded translations and any warnings, or an error if the import
+ * failed.
+ */
+export type TranslationsImportResult = Result<
+  {
+    numLoaded: number;
+    warnings: TranslationsImportWarning[];
+  },
+  TranslationsImportError
+>;
 
 const TRANSLATIONS_CSV_MAX_SIZE = 10_000_000; // 10 MB
 
@@ -236,7 +252,7 @@ export async function importTranslations(
   electionId: ElectionId,
   filePath: string,
   languageCode: NonEnglishLanguageCode
-): Promise<Result<TranslationsImportWarning[], TranslationsImportError>> {
+): Promise<TranslationsImportResult> {
   const election = assertDefined(store.getElection(electionId));
   assert(
     assertDefined(store.getElectionInfo()).languageCodes.includes(languageCode),
@@ -275,6 +291,7 @@ export async function importTranslations(
   );
 
   const warnings: TranslationsImportWarning[] = [];
+  let numLoaded = 0;
   const seenKeys = new Set<string>();
   for (const row of rows as TranslationsCsvRow[]) {
     if (seenKeys.has(row.id)) {
@@ -288,17 +305,20 @@ export async function importTranslations(
     } else if (savedTranslation.englishText !== row.english) {
       warnings.push({ type: 'EnglishTextMismatch', key: row.id });
     } else {
-      translationsByKey.set(row.id, {
-        ...savedTranslation,
-        translatedText: row.translation.trim() || undefined,
-      });
+      const translatedText = row.translation.trim() || undefined;
+      translationsByKey.set(row.id, { ...savedTranslation, translatedText });
+      if (translatedText) {
+        numLoaded += 1;
+      } else if (savedTranslation.translatedText) {
+        warnings.push({ type: 'TranslationCleared', key: row.id });
+      }
     }
   }
 
   store.updateTranslations(election.id, languageCode, [
     ...translationsByKey.values(),
   ]);
-  return ok(warnings);
+  return ok({ numLoaded, warnings });
 }
 
 /**

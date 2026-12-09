@@ -1,23 +1,31 @@
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
+import React from 'react';
 import { userEvent } from '@testing-library/user-event';
 import { createMemoryHistory } from 'history';
-import { DateWithoutTime, ok } from '@votingworks/basics';
+import type {
+  ElectionPackageRenderingStatus,
+  TranslationsImportError,
+  TranslationsImportResult,
+} from '@votingworks/admin-backend';
+import { DateWithoutTime, deferred, err, ok } from '@votingworks/basics';
 import type { ElectionInfo } from '@votingworks/election-definition-backend';
 import {
   hasTextAcrossElements,
+  mockKiosk,
   mockSessionExpiresAt,
   mockSystemAdministratorUser,
 } from '@votingworks/test-utils';
 import { type DippedSmartCardAuth, LanguageCode } from '@votingworks/types';
 import { mockUsbDriveStatus } from '@votingworks/ui';
 import type { UsbDriveStatus } from '@votingworks/usb-drive';
-import { screen } from '../../test/react_testing_library.tsx';
+import { screen, within } from '../../test/react_testing_library.tsx';
 import { renderInAppContext } from '../../test/render_in_app_context.tsx';
 import {
   type ApiMock,
   createApiMock,
 } from '../../test/helpers/mock_api_client.ts';
 import { TranslationsScreen } from './translations_screen.tsx';
+import { createQueryClient, getUsbDriveStatus } from '../api.ts';
 
 const systemAdministratorAuth: DippedSmartCardAuth.SystemAdministratorLoggedIn =
   {
@@ -42,19 +50,30 @@ const electionInfo: ElectionInfo = {
 };
 
 let apiMock: ApiMock;
+let kiosk: ReturnType<typeof mockKiosk>;
 
 beforeEach(() => {
   apiMock = createApiMock();
+  kiosk = mockKiosk(vi.fn);
+  window.kiosk = kiosk;
 });
 
 afterEach(() => {
+  window.kiosk = undefined;
   apiMock.assertComplete();
 });
 
+function UsbDriveStatusProbe(): JSX.Element {
+  return <div>USB drive: {getUsbDriveStatus.useQuery().data?.status}</div>;
+}
+
 function renderScreen(
   languageCodes: LanguageCode[],
-  usbDriveStatus?: UsbDriveStatus
+  usbDriveStatus: UsbDriveStatus = mockUsbDriveStatus('no_drive'),
+  electionPackage: ElectionPackageRenderingStatus | null = null
 ) {
+  const queryClient = createQueryClient();
+  apiMock.expectGetUsbDriveStatus(usbDriveStatus.status);
   apiMock.electionDefinitionApiClient.getCurrentInProgressElection
     .expectCallWith()
     .resolves({ ...electionInfo, languageCodes });
@@ -63,16 +82,30 @@ function renderScreen(
     .resolves({ BALLOT_LANGUAGE_CONFIG: true });
   apiMock.electionDefinitionApiClient.getElectionPackageRenderingStatus
     .expectCallWith({ electionId })
-    .resolves(null);
-  renderInAppContext(<TranslationsScreen />, {
-    apiMock,
-    auth: systemAdministratorAuth,
-    history: createMemoryHistory({
-      initialEntries: ['/translations/election-1'],
-    }),
-    electionDefinition: null,
-    usbDriveStatus,
-  });
+    .resolves(electionPackage);
+  renderInAppContext(
+    <React.Fragment>
+      <TranslationsScreen />
+      <UsbDriveStatusProbe />
+    </React.Fragment>,
+    {
+      apiMock,
+      queryClient,
+      auth: systemAdministratorAuth,
+      history: createMemoryHistory({
+        initialEntries: ['/translations/election-1'],
+      }),
+      electionDefinition: null,
+      usbDriveStatus,
+    }
+  );
+  return {
+    async changeUsbDriveStatus(status: UsbDriveStatus['status']) {
+      apiMock.expectGetUsbDriveStatus(status);
+      await queryClient.invalidateQueries(getUsbDriveStatus.queryKey());
+      await screen.findByText(`USB drive: ${status}`);
+    },
+  };
 }
 
 test('defaults to the first language other than English and switches between languages', async () => {
@@ -151,4 +184,302 @@ test('saves a translations file for the selected language to a USB drive', async
 
   await userEvent.click(screen.getButton('Close'));
   expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument();
+});
+
+test('loads a translations file for the selected language', async () => {
+  renderScreen(
+    [
+      LanguageCode.ENGLISH,
+      LanguageCode.SPANISH,
+      LanguageCode.CHINESE_SIMPLIFIED,
+    ],
+    mockUsbDriveStatus('mounted')
+  );
+
+  await userEvent.click(await screen.findByLabelText('Language'));
+  await userEvent.click(screen.getByRole('option', { name: 'Spanish (US)' }));
+  expect(kiosk.showOpenDialog).not.toHaveBeenCalled();
+
+  kiosk.showOpenDialog.mockResolvedValueOnce({ canceled: true, filePaths: [] });
+  await userEvent.click(screen.getButton('Load Translations'));
+  expect(kiosk.showOpenDialog).toHaveBeenLastCalledWith({
+    properties: ['openFile'],
+    defaultPath: '/test-mount-point',
+    filters: [{ name: '', extensions: ['csv'] }],
+  });
+  expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument();
+
+  const filePath = '/media/vx/usb-drive/translations.csv';
+  kiosk.showOpenDialog.mockResolvedValueOnce({
+    canceled: false,
+    filePaths: [filePath],
+  });
+  apiMock.electionDefinitionApiClient.loadTranslationsFile
+    .expectCallWith({
+      electionId,
+      languageCode: LanguageCode.SPANISH,
+      filePath,
+    })
+    .resolves(ok({ numLoaded: 1234, warnings: [] }));
+  await userEvent.click(screen.getButton('Load Translations'));
+
+  const modal = await screen.findByRole('alertdialog');
+  within(modal).getByRole('heading', { name: 'Translations Loaded' });
+  within(modal).getByText(hasTextAcrossElements('Loaded Translations1,234'));
+  expect(within(modal).queryByText(/Skipped|Deleted/)).not.toBeInTheDocument();
+
+  await userEvent.click(within(modal).getButton('Close'));
+  expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument();
+});
+
+test('lists the translations skipped when loading a translations file', async () => {
+  renderScreen(
+    [LanguageCode.ENGLISH, LanguageCode.SPANISH],
+    mockUsbDriveStatus('mounted')
+  );
+
+  const filePath = '/media/vx/usb-drive/translations.csv';
+  kiosk.showOpenDialog.mockResolvedValueOnce({
+    canceled: false,
+    filePaths: [filePath],
+  });
+  apiMock.electionDefinitionApiClient.loadTranslationsFile
+    .expectCallWith({
+      electionId,
+      languageCode: LanguageCode.SPANISH,
+      filePath,
+    })
+    .resolves(
+      ok({
+        numLoaded: 1,
+        warnings: [
+          { type: 'InvalidKey', key: 'contestTitle:no-such-contest' },
+          { type: 'EnglishTextMismatch', key: 'electionTitle' },
+          { type: 'InvalidKey', key: 'candidateName:no-such-candidate' },
+          { type: 'TranslationCleared', key: 'stateName' },
+        ],
+      })
+    );
+  await userEvent.click(await screen.findButton('Load Translations'));
+
+  const modal = await screen.findByRole('alertdialog');
+  within(modal).getByRole('heading', { name: 'Translations Loaded' });
+  within(modal).getByText(hasTextAcrossElements('Loaded Translations1'));
+  expect(
+    within(modal)
+      .getAllByText(/^(Skipped|Deleted)/)
+      .map((message) => message.textContent)
+  ).toEqual([
+    'Skipped 2 translations where the ID was not found. They may have been removed from the election definition.',
+    'Skipped 1 translation where the English text is outdated. Save a new copy of the translations file to get the latest English text.',
+    'Deleted 1 translation where the translation in the file was blank.',
+  ]);
+  within(modal).getByText(
+    'contestTitle:no-such-contest, candidateName:no-such-candidate'
+  );
+  within(modal).getByText('electionTitle');
+  within(modal).getByText('stateName');
+});
+
+test('shows why a translations file could not be loaded', async () => {
+  renderScreen(
+    [LanguageCode.ENGLISH, LanguageCode.SPANISH],
+    mockUsbDriveStatus('mounted')
+  );
+  const filePath = '/media/vx/usb-drive/translations.csv';
+
+  const errors: Array<[TranslationsImportError, string]> = [
+    [{ type: 'file-not-on-usb-drive' }, 'The file must be on the USB drive.'],
+    [
+      { type: 'OpenFileError', error: new Error('ENOENT') },
+      'The file could not be read.',
+    ],
+    [{ type: 'NotRegularFile' }, 'The file could not be read.'],
+    [
+      { type: 'ReadFileError', error: new Error('EIO') },
+      'The file could not be read.',
+    ],
+    [
+      { type: 'FileExceedsMaxSize', maxSize: 10_000_000 },
+      'The file is too large.',
+    ],
+    [
+      {
+        type: 'ParseError',
+        error: new Error('bad quote') as Extract<
+          TranslationsImportError,
+          { type: 'ParseError' }
+        >['error'],
+      },
+      'The file is not a valid CSV file.',
+    ],
+    [{ type: 'Empty' }, 'The file has no entries.'],
+    [
+      { type: 'MissingColumns', columns: ['english', 'translation'] },
+      'The file is missing required columns: english, translation',
+    ],
+    [
+      { type: 'DuplicateKey', key: 'electionTitle' },
+      'The file has more than one row with the ID: electionTitle',
+    ],
+  ];
+  for (const [error, message] of errors) {
+    kiosk.showOpenDialog.mockResolvedValueOnce({
+      canceled: false,
+      filePaths: [filePath],
+    });
+    apiMock.electionDefinitionApiClient.loadTranslationsFile
+      .expectCallWith({
+        electionId,
+        languageCode: LanguageCode.SPANISH,
+        filePath,
+      })
+      .resolves(err(error));
+    await userEvent.click(await screen.findButton('Load Translations'));
+
+    const modal = await screen.findByRole('alertdialog');
+    within(modal).getByRole('heading', { name: 'Failed to Load Translations' });
+    within(modal).getByText(hasTextAcrossElements(message));
+    await userEvent.click(within(modal).getButton('Close'));
+    expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument();
+  }
+});
+
+test('says so when a translations file has no translations to load', async () => {
+  renderScreen(
+    [LanguageCode.ENGLISH, LanguageCode.SPANISH],
+    mockUsbDriveStatus('mounted')
+  );
+
+  const filePath = '/media/vx/usb-drive/translations.csv';
+  kiosk.showOpenDialog.mockResolvedValueOnce({
+    canceled: false,
+    filePaths: [filePath],
+  });
+  apiMock.electionDefinitionApiClient.loadTranslationsFile
+    .expectCallWith({
+      electionId,
+      languageCode: LanguageCode.SPANISH,
+      filePath,
+    })
+    .resolves(
+      ok({
+        numLoaded: 0,
+        warnings: [{ type: 'InvalidKey', key: 'contestTitle:no-such-contest' }],
+      })
+    );
+  await userEvent.click(await screen.findButton('Load Translations'));
+
+  const modal = await screen.findByRole('alertdialog');
+  within(modal).getByRole('heading', { name: 'No Translations Loaded' });
+  expect(
+    within(modal).queryByText('Loaded Translations')
+  ).not.toBeInTheDocument();
+  within(modal).getByText(
+    'Skipped 1 translation where the ID was not found. They may have been removed from the election definition.'
+  );
+});
+
+test('shows a loading modal while a file is loading', async () => {
+  renderScreen(
+    [LanguageCode.ENGLISH, LanguageCode.SPANISH],
+    mockUsbDriveStatus('mounted')
+  );
+
+  const filePath = '/media/vx/usb-drive/translations.csv';
+  kiosk.showOpenDialog.mockResolvedValueOnce({
+    canceled: false,
+    filePaths: [filePath],
+  });
+  const loading = deferred<TranslationsImportResult>();
+  apiMock.electionDefinitionApiClient.loadTranslationsFile
+    .expectCallWith({
+      electionId,
+      languageCode: LanguageCode.SPANISH,
+      filePath,
+    })
+    .returns(loading.promise);
+  await userEvent.click(await screen.findButton('Load Translations'));
+  const loadingModal = await screen.findByRole('alertdialog');
+  within(loadingModal).getByText('Loading translations');
+  expect(within(loadingModal).queryByRole('button')).not.toBeInTheDocument();
+
+  loading.resolve(ok({ numLoaded: 1, warnings: [] }));
+  await screen.findByRole('heading', { name: 'Translations Loaded' });
+  expect(screen.queryByText('Loading translations')).not.toBeInTheDocument();
+});
+
+test('allows saving but not loading translations once the election is finalized', async () => {
+  renderScreen(
+    [LanguageCode.ENGLISH, LanguageCode.SPANISH],
+    mockUsbDriveStatus('mounted'),
+    { status: 'building' }
+  );
+
+  expect(await screen.findButton('Load Translations')).toBeDisabled();
+  expect(screen.getButton('Save Translations')).toBeEnabled();
+});
+
+test('allows loading translations after finalizing fails', async () => {
+  renderScreen(
+    [LanguageCode.ENGLISH, LanguageCode.SPANISH],
+    mockUsbDriveStatus('mounted'),
+    { status: 'failed', error: 'Something went wrong' }
+  );
+
+  expect(await screen.findButton('Load Translations')).toBeEnabled();
+});
+
+test('opens the file picker once a USB drive is inserted', async () => {
+  const { changeUsbDriveStatus } = renderScreen([
+    LanguageCode.ENGLISH,
+    LanguageCode.SPANISH,
+  ]);
+
+  await userEvent.click(await screen.findButton('Load Translations'));
+  await screen.findByRole('heading', { name: 'No USB Drive Detected' });
+  screen.getByText('Insert a USB drive to load a translations file.');
+  expect(kiosk.showOpenDialog).not.toHaveBeenCalled();
+
+  await changeUsbDriveStatus('ejected');
+  screen.getByRole('heading', { name: 'No USB Drive Detected' });
+
+  const filePath = '/media/vx/usb-drive/translations.csv';
+  kiosk.showOpenDialog.mockResolvedValueOnce({
+    canceled: false,
+    filePaths: [filePath],
+  });
+  apiMock.electionDefinitionApiClient.loadTranslationsFile
+    .expectCallWith({
+      electionId,
+      languageCode: LanguageCode.SPANISH,
+      filePath,
+    })
+    .resolves(ok({ numLoaded: 3, warnings: [] }));
+  await changeUsbDriveStatus('mounted');
+
+  await screen.findByText(hasTextAcrossElements('Loaded Translations3'));
+  expect(
+    screen.queryByRole('heading', { name: 'No USB Drive Detected' })
+  ).not.toBeInTheDocument();
+  expect(kiosk.showOpenDialog).toHaveBeenCalledTimes(1);
+  expect(kiosk.showOpenDialog).toHaveBeenLastCalledWith({
+    properties: ['openFile'],
+    defaultPath: '/test-mount-point',
+    filters: [{ name: '', extensions: ['csv'] }],
+  });
+});
+
+test('does not open the file picker for a USB drive inserted after cancelling', async () => {
+  const { changeUsbDriveStatus } = renderScreen([
+    LanguageCode.ENGLISH,
+    LanguageCode.SPANISH,
+  ]);
+
+  await userEvent.click(await screen.findButton('Load Translations'));
+  await userEvent.click(await screen.findButton('Cancel'));
+  await changeUsbDriveStatus('mounted');
+
+  expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument();
+  expect(kiosk.showOpenDialog).not.toHaveBeenCalled();
 });

@@ -99,8 +99,7 @@ import type { ElectionDefinitionPackage } from './store.ts';
 import {
   exportTranslations,
   importTranslations,
-  type TranslationsImportError,
-  type TranslationsImportWarning,
+  type TranslationsImportResult,
 } from './translations.ts';
 
 /**
@@ -979,14 +978,18 @@ function createElectionDefinitionApiMethods({
         languageCode: NonEnglishLanguageCode;
         filePath: string;
       }
-    ): Promise<Result<TranslationsImportWarning[], TranslationsImportError>> {
+    ): Promise<TranslationsImportResult> {
       loadEditableElectionInfo(input);
-      const result = await importTranslations(
-        store.electionDefinition,
-        input.electionId,
-        input.filePath,
-        input.languageCode
-      );
+      const result: TranslationsImportResult = isImportableFilePath(
+        input.filePath
+      )
+        ? await importTranslations(
+            store.electionDefinition,
+            input.electionId,
+            input.filePath,
+            input.languageCode
+          )
+        : err({ type: 'file-not-on-usb-drive' });
       await logger.logAsCurrentRole(
         LogEventId.TranslationsFileLoaded,
         result.isOk()
