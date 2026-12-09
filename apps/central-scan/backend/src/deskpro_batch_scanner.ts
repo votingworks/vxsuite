@@ -297,7 +297,15 @@ export class DeskProBatchScanner implements BatchScanner {
         if (opened.isErr()) {
           return opened;
         }
-        return opened.ok().feed.next();
+        const { feed } = opened.ok();
+        const sheet = await feed.next();
+        if (sheet.isErr()) {
+          this.logger.log(LogEventId.ScannerEvent, 'system', {
+            message: `DeskPro driver log before the batch failed (${sheet.err().message})`,
+            driverLog: feed.driverLogTail().join('\n'),
+          });
+        }
+        return sheet;
       },
 
       stopFeeding: async () => {
