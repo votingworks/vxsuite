@@ -1781,13 +1781,17 @@ test('changing an election to a general clears only its own registered voter cou
   });
   auth0.setLoggedInUser(nonVxUser);
 
-  function electionInfo(electionId: ElectionId, type: ElectionType) {
+  function electionInfo(
+    electionId: ElectionId,
+    type: ElectionType
+  ): ElectionInfo {
     return {
       electionId,
       type,
-      isMiCombinedBallotPrimary: false,
+      primaryType: type === 'primary' ? 'closed' : null,
       title: `Election ${electionId}`,
       date: new DateWithoutTime('2027-03-02'),
+      jurisdictionId: nonVxJurisdiction.id,
       jurisdictionName: 'Demo County',
       state: 'Demo State',
       seal: '<svg>seal</svg>',

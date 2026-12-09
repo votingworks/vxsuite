@@ -2089,6 +2089,7 @@ test('finalize rejects a party breakdown missing a party with a ballot style in 
     await api.updateElectionInfo({
       ...(await api.getElectionInfo({ electionId })),
       type: 'primary',
+      primaryType: 'closed',
     })
   ).unsafeUnwrap();
   (

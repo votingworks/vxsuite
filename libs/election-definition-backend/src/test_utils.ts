@@ -1575,6 +1575,7 @@ export function describeElectionDefinitionMethods(
         await methods.updateElectionInfo({
           ...electionInfoUpdate(electionId),
           type: 'general',
+          primaryType: null,
         })
       ).toEqual(ok());
       expect(await methods.getRegisteredVoterCounts({ electionId })).toEqual({
@@ -1609,6 +1610,7 @@ export function describeElectionDefinitionMethods(
         await methods.updateElectionInfo({
           ...electionInfoUpdate(electionId),
           type: 'general',
+          primaryType: null,
         })
       ).toEqual(ok());
       expect(await methods.getRegisteredVoterCounts({ electionId })).toEqual({
