@@ -25,7 +25,7 @@ import {
   getElectionStringConfig,
 } from '@votingworks/backend';
 import { hmpbStringsCatalog } from '@votingworks/hmpb';
-import { appStringsCatalog } from '@votingworks/ui';
+import { appStringsCatalog, sanitizeRichText } from '@votingworks/ui';
 import { buildExporter } from '../util/exporter.ts';
 import type { ElectionDefinitionStore } from './store.ts';
 
@@ -173,7 +173,6 @@ function electionStringContext(
     typeof stringKey === 'string' ? [stringKey, undefined] : stringKey;
   const label = ELECTION_STRING_CONTEXTS[key];
   const parentName = findParentName(election, key, subkey);
-  // @coverage-defer
   return parentName ? `${label}: ${parentName}` : label;
 }
 
@@ -187,6 +186,10 @@ function isTranslatable(
     !config.customTranslationMethod &&
     (config.shouldTranslateByLanguage?.(languageCode, {}) ?? true)
   );
+}
+
+function isRichText(key: string): boolean {
+  return key.startsWith(`${ElectionStringKey.CONTEST_DESCRIPTION}:`);
 }
 
 /**
@@ -305,7 +308,11 @@ export async function importTranslations(
     } else if (savedTranslation.englishText !== row.english) {
       warnings.push({ type: 'EnglishTextMismatch', key: row.id });
     } else {
-      const translatedText = row.translation.trim() || undefined;
+      const translatedText =
+        (isRichText(row.id)
+          ? sanitizeRichText(row.translation)
+          : row.translation
+        ).trim() || undefined;
       translationsByKey.set(row.id, { ...savedTranslation, translatedText });
       if (translatedText) {
         numLoaded += 1;

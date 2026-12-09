@@ -67,6 +67,10 @@ const sanitizeOptions: sanitizeHtml.IOptions = {
   allowedSchemes: ['data'],
 };
 
+export function sanitizeRichText(html: string): string {
+  return sanitizeHtml(html, sanitizeOptions);
+}
+
 /**
  * Renders the UI string for the given key as rich text (i.e. rendering the
  * string as HTML). The translations for the string should all have fully formed
@@ -89,7 +93,7 @@ export function UiRichTextString(props: UiRichTextStringProps): JSX.Element {
         <div
           // eslint-disable-next-line react/no-danger
           dangerouslySetInnerHTML={{
-            __html: sanitizeHtml(children, sanitizeOptions),
+            __html: sanitizeRichText(children),
           }}
         />
       </WithAudio>
@@ -109,7 +113,7 @@ export function UiRichTextString(props: UiRichTextStringProps): JSX.Element {
       <div
         // eslint-disable-next-line react/no-danger
         dangerouslySetInnerHTML={{
-          __html: sanitizeHtml(translatedString, sanitizeOptions),
+          __html: sanitizeRichText(translatedString),
         }}
       />
     </WithAudio>
