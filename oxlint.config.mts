@@ -10,43 +10,36 @@ import {
 } from './libs/eslint-plugin-vx/src/oxlint/index.ts';
 
 const REACT_PACKAGES = [
-  'apps/admin/frontend',
-  'apps/central-scan/frontend',
-  'apps/hub/frontend',
-  'apps/mark-scan/frontend',
-  'apps/mark/frontend',
-  'apps/pollbook/frontend',
-  'apps/print/frontend',
-  'apps/scan/frontend',
+  'apps/*/frontend',
+  'libs/*/frontend',
   'libs/bmd-ballot-fixtures',
-  'libs/dev-dock/frontend',
   'libs/election-definition-ui',
   'libs/mark-flow-ui',
   'libs/ui',
 ];
 
-/** Packages that require JSDoc on exports. */
-const JSDOC_PACKAGES = [
-  'apps/*/integration-testing',
-  'libs/auth',
-  'libs/backend',
-  'libs/ballot-encoder',
-  'libs/basics',
-  'libs/cdf-schema-builder',
-  'libs/coverage-check',
-  'libs/db',
-  'libs/deskpro-scanner',
-  'libs/fixture-generators',
-  'libs/fs',
-  'libs/grout',
-  'libs/image-utils',
-  'libs/integration-test-utils',
-  'libs/logging-utils',
-  'libs/message-coder',
-  'libs/monorepo-utils',
-  'libs/networking',
-  'libs/pdi-scanner',
-  'libs/tsx-hook',
+const NO_JSDOC_PACKAGES = [
+  'apps/*/backend',
+  'apps/*/frontend',
+  'libs/ballot-interpreter',
+  'libs/bmd-ballot-fixtures',
+  'libs/custom-paper-handler',
+  'libs/dev-dock',
+  'libs/election-definition-backend',
+  'libs/election-definition-ui',
+  'libs/eslint-plugin-vx',
+  'libs/fixtures',
+  'libs/fujitsu-thermal-printer',
+  'libs/hmpb',
+  'libs/logging',
+  'libs/mark-flow-ui',
+  'libs/printing',
+  'libs/test-decks',
+  'libs/test-utils',
+  'libs/types',
+  'libs/ui',
+  'libs/usb-drive',
+  'libs/utils',
 ];
 
 const IDENTIFIER_ALLOWED_NAMES = [
@@ -149,7 +142,6 @@ export default defineConfig({
     'no-restricted-globals': NODE_RESTRICTED_GLOBALS,
     'unicorn/prefer-node-protocol': 'error',
     'vx/gts-identifiers': ['error', { allowedNames: IDENTIFIER_ALLOWED_NAMES }],
-    'vx/gts-jsdoc': 'off',
   },
   overrides: [
     {
@@ -157,8 +149,8 @@ export default defineConfig({
       rules: TYPESCRIPT_FILE_RULES,
     },
     {
-      files: JSDOC_PACKAGES.map((pkg) => `${pkg}/**`),
-      rules: { 'vx/gts-jsdoc': 'error' },
+      files: NO_JSDOC_PACKAGES.map((pkg) => `${pkg}/**`),
+      rules: { 'vx/gts-jsdoc': 'off' },
     },
     {
       files: ['apps/admin/backend/**'],
