@@ -291,6 +291,7 @@ async function removeIgnoringErrors(path: string): Promise<void> {
   await rm(path, { recursive: true, force: true }).catch(() => undefined);
 }
 
+// `mkdir` with `recursive: true` fails with ENOENT on a read-only file system.
 function describeMkdirError(error: unknown): string {
   const { code, message } = error as NodeJS.ErrnoException;
   return code === 'ENOENT'
