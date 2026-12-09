@@ -19,11 +19,18 @@ import {
   ScanSide,
 } from '@votingworks/deskpro-scanner';
 import type { EncodedImage } from '@votingworks/types';
+import makeDebug from 'debug';
 import type {
   BatchScannerError,
   BatchScannerErrorCode,
   ScannedSheetInfo,
 } from './batch_scanner.ts';
+
+const debug = makeDebug('deskpro-scanner:feed');
+const debugDriver = makeDebug('deskpro-scanner:driver');
+
+/** How many of the driver's latest log lines to keep for diagnosing a failure. */
+export const DRIVER_LOG_TAIL_LINES = 200;
 
 /** How long to wait for trailing images once the scanner reports the batch is over. */
 export const DEFAULT_BATCH_END_GRACE_MS = 1_000;
@@ -105,6 +112,7 @@ export class DeskProBatchFeed {
   private takenSheets = 0;
   private endTimer?: NodeJS.Timeout;
   private stopping?: Promise<Result<void, ScannerError>>;
+  private readonly driverLog: string[] = [];
 
   constructor(
     client: ScannerClient,
@@ -176,6 +184,11 @@ export class DeskProBatchFeed {
     return this.stopping;
   }
 
+  /** The driver's latest log lines, oldest first. */
+  driverLogTail(): readonly string[] {
+    return this.driverLog;
+  }
+
   private queuedSheetCount(): number {
     return (
       Math.max(0, this.pairedAuditIds.length - this.takenSheets) +
@@ -192,6 +205,14 @@ export class DeskProBatchFeed {
   }
 
   private onImage({ header, data }: ScannedImage): void {
+    debug(
+      'image seq=%d side=%d doubleFeed=%d integrity=%d phase=%s',
+      header.seqId,
+      header.scanSide,
+      header.doubleFeed,
+      header.integrity,
+      this.phase
+    );
     if (this.isSettled()) return;
     // TODO: reject sheets whose header reports `doubleFeed` or a failed
     // `integrity`, once we've seen what values good sheets report.
@@ -243,6 +264,11 @@ export class DeskProBatchFeed {
         );
         break;
       case 'log':
+        debugDriver('%s', event.message);
+        this.driverLog.push(event.message);
+        if (this.driverLog.length > DRIVER_LOG_TAIL_LINES) {
+          this.driverLog.shift();
+        }
         break;
       default:
         throwIllegalValue(event, 'kind');
@@ -254,6 +280,13 @@ export class DeskProBatchFeed {
     numData,
     strData,
   }: Extract<DaemonEvent, { kind: 'control' }>): void {
+    debug(
+      'control type=%d num=%d str=%s phase=%s',
+      controlType,
+      numData,
+      strData,
+      this.phase
+    );
     if (isScanError(controlType)) {
       this.fail(
         scanErrorCode(controlType, strData),
@@ -264,7 +297,7 @@ export class DeskProBatchFeed {
     switch (controlType) {
       case ControlType.Error:
         if (numData !== 0) {
-          this.fail('scan_failed', `DeskPro driver error ${numData}`);
+          this.fail('scan_failed', `DeskPro driver error: ${strData}`);
         }
         return;
       case ControlType.Status:

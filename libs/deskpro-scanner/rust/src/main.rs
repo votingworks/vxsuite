@@ -394,7 +394,7 @@ impl Session {
             driver::Event::Control(control) => self.output.event(&Event::Control {
                 control_type: control.ctype,
                 num_data: control.num_data,
-                str_data: control.str_data_lossy().into_owned(),
+                str_data: control_text(&control),
             }),
             driver::Event::Log(message) => self.output.event(&Event::Log { message }),
             driver::Event::IncompatibleImage(size) => {
@@ -402,6 +402,20 @@ impl Session {
             }
         }
         Flow::Continue
+    }
+}
+
+/// An error control's text names its code, since the driver usually sends none.
+fn control_text(control: &driver::ScannerControl) -> String {
+    let text = control.str_data_lossy().into_owned();
+    if control.ctype != ffi::CTYPE_ERROR {
+        return text;
+    }
+    let described = driver::ErrorCode(control.num_data).to_string();
+    if text.is_empty() {
+        described
+    } else {
+        format!("{described}; {text}")
     }
 }
 
@@ -513,6 +527,24 @@ mod tests {
             decode_frame_header(header.try_into().expect("whole header")).expect("valid header");
         assert_eq!(payload.len(), length as usize);
         (frame_type, payload.to_vec())
+    }
+
+    #[test]
+    fn error_controls_name_their_code() {
+        let control = |ctype, num_data, str_data: &str| driver::ScannerControl {
+            ctype,
+            num_data,
+            str_data: str_data.as_bytes().to_vec(),
+        };
+        assert_eq!(
+            control_text(&control(ffi::CTYPE_ERROR, ffi::ERR_DO_WRONG_INOSID, "")),
+            "ERR_DO_WRONG_INOSID (53): inoSID of the received Data Object didn't match"
+        );
+        assert_eq!(
+            control_text(&control(ffi::CTYPE_ERROR, ffi::ERR_TIMEOUT, "no answer")),
+            "ERR_TIMEOUT (232): A Timeout in response from scanner occurred; no answer"
+        );
+        assert_eq!(control_text(&control(0, 0, "263")), "263");
     }
 
     #[test]

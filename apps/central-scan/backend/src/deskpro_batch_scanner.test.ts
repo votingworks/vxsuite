@@ -2,7 +2,7 @@ import { Buffer } from 'node:buffer';
 import { readFileSync } from 'node:fs';
 import { expect, onTestFinished, test, vi } from 'vitest';
 import { type Device, isDeviceAttached } from '@votingworks/backend';
-import { err, ok } from '@votingworks/basics';
+import { err, ok, range } from '@votingworks/basics';
 import {
   type BaseLogger,
   LogEventId,
@@ -23,6 +23,7 @@ import {
   VX_PROFILE_PATH,
 } from '@votingworks/deskpro-scanner';
 import type { BatchControl, BatchScannerError } from './batch_scanner.ts';
+import { DRIVER_LOG_TAIL_LINES } from './deskpro_batch_feed.ts';
 import {
   DESKPRO_APP_ID,
   DeskProBatchScanner,
@@ -1151,13 +1152,16 @@ test('stops a scanner that starts feeding after the feed has already failed', as
   await daemon.expectCommand({ kind: 'getStatus' });
   daemon.respondFeederStatus(true);
   await daemon.expectCommand({ kind: 'scanStart' });
-  daemon.sendEvent(control(ControlType.Error, 56));
+  daemon.sendEvent(control(ControlType.Error, 56, 'short packet'));
   daemon.respondOk();
   await daemon.expectCommand({ kind: 'scanStop' });
   daemon.respondOk();
 
   expect(await sheet).toEqual(
-    err({ code: 'scan_failed', message: 'DeskPro driver error 56' })
+    err({
+      code: 'scan_failed',
+      message: 'DeskPro driver error: short packet',
+    })
   );
   await expectEndWithoutStopping(batch, daemon);
 });
@@ -1267,8 +1271,8 @@ test.each<[string, (daemon: ScriptedDaemon) => void, string]>([
   ],
   [
     'the driver reports an error',
-    (daemon) => daemon.sendEvent(control(ControlType.Error, 57)),
-    'DeskPro driver error 57',
+    (daemon) => daemon.sendEvent(control(ControlType.Error, 57, 'bad CRC')),
+    'DeskPro driver error: bad CRC',
   ],
   [
     'an image has an unknown side',
@@ -1284,20 +1288,43 @@ test.each<[string, (daemon: ScriptedDaemon) => void, string]>([
   await expectEndAfterStopping(batch, daemon);
 });
 
+const INOSID =
+  "ERR_DO_WRONG_INOSID (53): inoSID of the received Data Object didn't match";
+
 test('stops the scanner as soon as the feed fails so it feeds no more sheets', async () => {
   const { batch, daemon, firstSheet } = await startFeeding();
   daemon.sendSheet(1);
   expect(await firstSheet).toEqual(sheetImages(1));
 
-  daemon.sendEvent(control(ControlType.Error, 53));
+  daemon.sendEvent(control(ControlType.Error, 53, INOSID));
   await daemon.expectCommand({ kind: 'scanStop' });
   daemon.sendSheet(2);
   daemon.respondOk();
   expect(await batch.scanSheet()).toEqual(
-    err({ code: 'scan_failed', message: 'DeskPro driver error 53' })
+    err({ code: 'scan_failed', message: `DeskPro driver error: ${INOSID}` })
   );
 
   await expectEndWithoutStopping(batch, daemon);
+});
+
+test('logs the driver’s latest log lines when the batch fails', async () => {
+  const logger = mockBaseLogger({ fn: vi.fn });
+  const { batch, daemon, firstSheet } = await startFeeding({ logger });
+  for (let line = 1; line <= DRIVER_LOG_TAIL_LINES + 1; line += 1) {
+    daemon.sendEvent({ kind: 'log', message: `line ${line}` });
+  }
+  daemon.sendEvent(control(ControlType.Error, 53, INOSID));
+
+  expect(await firstSheet).toEqual(
+    err({ code: 'scan_failed', message: `DeskPro driver error: ${INOSID}` })
+  );
+  expect(logger.log).toHaveBeenCalledWith(LogEventId.ScannerEvent, 'system', {
+    message: `DeskPro driver log before the batch failed (DeskPro driver error: ${INOSID})`,
+    driverLog: range(2, DRIVER_LOG_TAIL_LINES + 2)
+      .map((line) => `line ${line}`)
+      .join('\n'),
+  });
+  await expectEndAfterStopping(batch, daemon);
 });
 
 test('fails the batch when the daemon exits mid-batch', async () => {
