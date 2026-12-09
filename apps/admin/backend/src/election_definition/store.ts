@@ -29,6 +29,7 @@ import {
   generateStraightPartyContest,
   groupPartyRegisteredVoterCounts,
   hasOnlyElectionParties,
+  registeredVoterCountsMatchPrecinct,
   hasDuplicateOptionLabels,
   type PartiesUpdate,
   type PollingPlaceDelete,
@@ -37,6 +38,8 @@ import {
   type PrecinctDelete,
   type PartyRegisteredVoterCountRow,
   type PrecinctUpdate,
+  type RegisteredVoterCountsUpdate,
+  type RegisteredVoterCountsUpdateError,
   type SetPollingPlaceError,
   toPartyRegisteredVoterCountRows,
 } from '@votingworks/election-definition-backend';
@@ -1811,6 +1814,93 @@ export class ElectionDefinitionStore {
         );
       }
     });
+  }
+
+  updateRegisteredVoterCounts(
+    input: RegisteredVoterCountsUpdate
+  ): Result<void, RegisteredVoterCountsUpdateError> {
+    const precincts = this.listPrecincts(input.electionId);
+    const parties = this.listParties(input.electionId);
+    const updates = input.precincts.map(({ precinctId, ...unparsed }) => {
+      const precinct = assertDefined(
+        precincts.find(({ id }) => id === precinctId),
+        'Precinct not found'
+      );
+      const registeredVoterCounts = parseRegisteredVoterCounts(
+        unparsed.registeredVoterCounts
+      );
+      assert(
+        registeredVoterCounts === undefined ||
+          registeredVoterCountsMatchPrecinct(precinct, registeredVoterCounts),
+        'Registered voter counts do not match the precinct'
+      );
+      return { precinct, registeredVoterCounts };
+    });
+    if (
+      !updates.every(
+        ({ registeredVoterCounts }) =>
+          registeredVoterCounts === undefined ||
+          hasOnlyElectionParties(registeredVoterCounts, parties)
+      )
+    ) {
+      return err('invalid-registered-voter-count-party');
+    }
+    this.client.transaction(() => {
+      for (const { precinct, registeredVoterCounts } of updates) {
+        this.replacePrecinctRegisteredVoterCounts(
+          precinct,
+          registeredVoterCounts
+        );
+      }
+    });
+    return ok();
+  }
+
+  private replacePrecinctRegisteredVoterCounts(
+    precinct: Precinct,
+    registeredVoterCounts?: PrecinctRegisteredVoterCountByPartyEntry
+  ): void {
+    this.client.run(
+      'delete from design_precinct_registered_voter_counts where precinct_id = ?',
+      precinct.id
+    );
+    this.client.run(
+      'delete from design_precinct_party_registered_voter_counts where precinct_id = ?',
+      precinct.id
+    );
+    this.client.run(
+      `
+        delete from design_precinct_split_registered_voter_counts
+        where split_id in (
+          select id from design_precinct_splits where precinct_id = ?
+        )
+      `,
+      precinct.id
+    );
+    this.client.run(
+      `
+        delete from design_precinct_split_party_registered_voter_counts
+        where split_id in (
+          select id from design_precinct_splits where precinct_id = ?
+        )
+      `,
+      precinct.id
+    );
+    if (registeredVoterCounts === undefined) {
+      return;
+    }
+    if (isSplitCounts(registeredVoterCounts)) {
+      for (const [splitId, splitCount] of Object.entries(
+        registeredVoterCounts.splits
+      )) {
+        this.insertSplitRegisteredVoterCount(splitId, splitCount);
+      }
+    } else {
+      this.insertPrecinctRegisteredVoterCount(
+        precinct.id,
+        registeredVoterCounts
+      );
+    }
   }
 
   private insertPrecinctRegisteredVoterCount(

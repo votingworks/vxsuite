@@ -93,6 +93,8 @@ import {
   hasDuplicateOptionLabels,
   type PartiesUpdate,
   type PartyRegisteredVoterCountRow,
+  type PrecinctRegisteredVoterCounts,
+  registeredVoterCountsMatchPrecinct,
   buildRegisteredVoterCount,
   groupPartyRegisteredVoterCounts,
   toPartyRegisteredVoterCountRows,
@@ -303,6 +305,62 @@ async function insertSplitRegisteredVoterCount(
       row.partyId,
       row.count
     );
+  }
+}
+
+async function replacePrecinctRegisteredVoterCounts(
+  client: Client,
+  precinct: Precinct,
+  registeredVoterCounts?: PrecinctRegisteredVoterCountByPartyEntry
+): Promise<void> {
+  await client.query(
+    `delete from precinct_registered_voter_counts where precinct_id = $1`,
+    precinct.id
+  );
+  await client.query(
+    `delete from precinct_party_registered_voter_counts where precinct_id = $1`,
+    precinct.id
+  );
+  await client.query(
+    `
+        delete from precinct_split_registered_voter_counts
+        where split_id in (
+          select id from precinct_splits where precinct_id = $1
+        )
+      `,
+    precinct.id
+  );
+  await client.query(
+    `
+        delete from precinct_split_party_registered_voter_counts
+        where split_id in (
+          select id from precinct_splits where precinct_id = $1
+        )
+      `,
+    precinct.id
+  );
+  if (
+    !hasSplits(precinct) &&
+    registeredVoterCounts !== undefined &&
+    isPrecinctCount(registeredVoterCounts)
+  ) {
+    await insertPrecinctRegisteredVoterCount(
+      client,
+      precinct.id,
+      registeredVoterCounts
+    );
+  }
+  if (
+    hasSplits(precinct) &&
+    registeredVoterCounts !== undefined &&
+    isSplitCounts(registeredVoterCounts)
+  ) {
+    for (const split of precinct.splits) {
+      const splitCount = registeredVoterCounts.splits[split.id];
+      if (splitCount !== undefined) {
+        await insertSplitRegisteredVoterCount(client, split.id, splitCount);
+      }
+    }
   }
 }
 
@@ -1937,58 +1995,43 @@ export class Store {
   ): Promise<void> {
     await this.db.withClient((client) =>
       client.withTransaction(async () => {
-        await client.query(
-          `delete from precinct_registered_voter_counts where precinct_id = $1`,
-          precinct.id
+        await replacePrecinctRegisteredVoterCounts(
+          client,
+          precinct,
+          registeredVoterCounts
         );
-        await client.query(
-          `delete from precinct_party_registered_voter_counts where precinct_id = $1`,
-          precinct.id
+        return true;
+      })
+    );
+  }
+
+  async updateRegisteredVoterCounts(
+    electionId: ElectionId,
+    updates: readonly PrecinctRegisteredVoterCounts[]
+  ): Promise<void> {
+    const precincts = await this.listPrecincts(electionId);
+    const updatedPrecincts = updates.map(
+      ({ precinctId, registeredVoterCounts }) => {
+        const precinct = assertDefined(
+          precincts.find(({ id }) => id === precinctId),
+          'Precinct not found'
         );
-        await client.query(
-          `
-            delete from precinct_split_registered_voter_counts
-            where split_id in (
-              select id from precinct_splits where precinct_id = $1
-            )
-          `,
-          precinct.id
+        assert(
+          registeredVoterCounts === undefined ||
+            registeredVoterCountsMatchPrecinct(precinct, registeredVoterCounts),
+          'Registered voter counts do not match the precinct'
         );
-        await client.query(
-          `
-            delete from precinct_split_party_registered_voter_counts
-            where split_id in (
-              select id from precinct_splits where precinct_id = $1
-            )
-          `,
-          precinct.id
-        );
-        if (
-          !hasSplits(precinct) &&
-          registeredVoterCounts !== undefined &&
-          isPrecinctCount(registeredVoterCounts)
-        ) {
-          await insertPrecinctRegisteredVoterCount(
+        return { precinct, registeredVoterCounts };
+      }
+    );
+    await this.db.withClient((client) =>
+      client.withTransaction(async () => {
+        for (const { precinct, registeredVoterCounts } of updatedPrecincts) {
+          await replacePrecinctRegisteredVoterCounts(
             client,
-            precinct.id,
+            precinct,
             registeredVoterCounts
           );
-        }
-        if (
-          hasSplits(precinct) &&
-          registeredVoterCounts !== undefined &&
-          isSplitCounts(registeredVoterCounts)
-        ) {
-          for (const split of precinct.splits) {
-            const splitCount = registeredVoterCounts.splits[split.id];
-            if (splitCount !== undefined) {
-              await insertSplitRegisteredVoterCount(
-                client,
-                split.id,
-                splitCount
-              );
-            }
-          }
         }
         return true;
       })

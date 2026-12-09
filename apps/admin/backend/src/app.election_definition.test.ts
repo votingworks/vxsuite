@@ -1466,6 +1466,79 @@ test('edit registered voter counts by party', async () => {
   });
 });
 
+test('update registered voter counts for several precincts at once', async () => {
+  const {
+    electionDefinitionApiClient: api,
+    auth,
+    logger,
+  } = buildTestEnvironment();
+  mockSystemAdministratorAuth(auth);
+  const electionId = await api.createInProgressElection();
+  (
+    await api.updateParties({ electionId, newParties: [democrats] })
+  ).unsafeUnwrap();
+  for (const id of ['precinct-1', 'precinct-2']) {
+    (
+      await api.createPrecinct({
+        electionId,
+        newPrecinct: { id, name: id, districtIds: [] },
+      })
+    ).unsafeUnwrap();
+  }
+
+  const count: RegisteredVoterCount = {
+    total: 100,
+    byParty: { [democrats.id]: 60 },
+    nonpartisan: 40,
+  };
+  expect(
+    await api.updateRegisteredVoterCounts({
+      electionId,
+      precincts: [
+        { precinctId: 'precinct-1', registeredVoterCounts: count },
+        { precinctId: 'precinct-2', registeredVoterCounts: count },
+      ],
+    })
+  ).toEqual(ok());
+  expect(logger.logAsCurrentRole).toHaveBeenLastCalledWith(
+    LogEventId.ElectionDefinitionPrecinctUpdated,
+    {
+      message: `Updated registered voter counts for precincts precinct-1, precinct-2 in election definition ${electionId}.`,
+      disposition: 'success',
+    }
+  );
+  expect(await api.getRegisteredVoterCounts({ electionId })).toEqual({
+    'precinct-1': count,
+    'precinct-2': count,
+  });
+
+  expect(
+    await api.updateRegisteredVoterCounts({
+      electionId,
+      precincts: [
+        {
+          precinctId: 'precinct-1',
+          registeredVoterCounts: {
+            total: 10,
+            byParty: { 'unknown-party': 10 },
+          },
+        },
+      ],
+    })
+  ).toEqual(err('invalid-registered-voter-count-party'));
+  expect(logger.logAsCurrentRole).toHaveBeenLastCalledWith(
+    LogEventId.ElectionDefinitionPrecinctUpdated,
+    {
+      message: `Error updating registered voter counts for precincts precinct-1 in election definition ${electionId}: registered voter counts include a party that is not in the election.`,
+      disposition: 'failure',
+    }
+  );
+  expect(await api.getRegisteredVoterCounts({ electionId })).toEqual({
+    'precinct-1': count,
+    'precinct-2': count,
+  });
+});
+
 test('rejects duplicate precinct names and split districts', async () => {
   const {
     electionDefinitionApiClient: api,

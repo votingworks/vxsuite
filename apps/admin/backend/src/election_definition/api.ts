@@ -36,6 +36,8 @@ import {
   type PrecinctCreate,
   type PrecinctDelete,
   type PrecinctUpdate,
+  type RegisteredVoterCountsUpdate,
+  type RegisteredVoterCountsUpdateError,
   type SetPollingPlaceError,
   type StateCode,
   defaultBallotTemplate,
@@ -665,6 +667,30 @@ function createElectionDefinitionApiMethods({
       return store.electionDefinition.getRegisteredVoterCounts(
         input.electionId
       );
+    },
+
+    async updateRegisteredVoterCounts(
+      input: RegisteredVoterCountsUpdate
+    ): Promise<Result<void, RegisteredVoterCountsUpdateError>> {
+      loadEditableElectionInfo(input);
+      const result =
+        store.electionDefinition.updateRegisteredVoterCounts(input);
+      const precinctIds = input.precincts
+        .map(({ precinctId }) => precinctId)
+        .join(', ');
+      await logger.logAsCurrentRole(
+        LogEventId.ElectionDefinitionPrecinctUpdated,
+        result.isOk()
+          ? {
+              message: `Updated registered voter counts for precincts ${precinctIds} in election definition ${input.electionId}.`,
+              disposition: 'success',
+            }
+          : {
+              message: `Error updating registered voter counts for precincts ${precinctIds} in election definition ${input.electionId}: registered voter counts include a party that is not in the election.`,
+              disposition: 'failure',
+            }
+      );
+      return result;
     },
 
     listPollingPlaces(input: ElectionInput): PollingPlace[] {

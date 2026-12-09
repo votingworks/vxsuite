@@ -1,6 +1,9 @@
 import { expect, test } from 'vitest';
-import type { Party } from '@votingworks/types';
-import { hasOnlyElectionParties } from './registered_voter_count_parties.ts';
+import type { Party, Precinct } from '@votingworks/types';
+import {
+  hasOnlyElectionParties,
+  registeredVoterCountsMatchPrecinct,
+} from './registered_voter_count_parties.ts';
 
 const parties: Party[] = [
   { id: 'party-1', name: 'Party 1', fullName: 'Party 1', abbrev: '1' },
@@ -51,5 +54,41 @@ test('rejects breakdowns with a party not in the election', () => {
       },
       parties
     )
+  ).toEqual(false);
+});
+
+test('registered voter counts match a precinct without splits', () => {
+  const precinct: Precinct = { id: 'precinct-1', name: 'P1', districtIds: [] };
+  expect(registeredVoterCountsMatchPrecinct(precinct, { total: 10 })).toEqual(
+    true
+  );
+  expect(
+    registeredVoterCountsMatchPrecinct(precinct, {
+      splits: { 'split-1': { total: 10 } },
+    })
+  ).toEqual(false);
+});
+
+test('registered voter counts match a precinct with splits', () => {
+  const precinct: Precinct = {
+    id: 'precinct-1',
+    name: 'P1',
+    splits: [
+      { id: 'split-1', name: 'S1', districtIds: [] },
+      { id: 'split-2', name: 'S2', districtIds: [] },
+    ],
+  };
+  expect(
+    registeredVoterCountsMatchPrecinct(precinct, {
+      splits: { 'split-1': { total: 10 } },
+    })
+  ).toEqual(true);
+  expect(registeredVoterCountsMatchPrecinct(precinct, { total: 10 })).toEqual(
+    false
+  );
+  expect(
+    registeredVoterCountsMatchPrecinct(precinct, {
+      splits: { 'split-unknown': { total: 10 } },
+    })
   ).toEqual(false);
 });

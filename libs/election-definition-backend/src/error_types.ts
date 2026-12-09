@@ -15,6 +15,9 @@ export type DuplicatePrecinctError =
   | 'duplicate-split-districts'
   | 'invalid-registered-voter-count-party';
 
+export type RegisteredVoterCountsUpdateError =
+  'invalid-registered-voter-count-party';
+
 export type SetPollingPlaceError = 'duplicate-name' | 'invalid-precinct';
 
 export type DuplicatePartyErrorCode =
