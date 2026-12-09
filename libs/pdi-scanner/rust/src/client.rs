@@ -15,7 +15,7 @@ use crate::{
 };
 
 use super::protocol::{
-    packets::{Command, Incoming, Outgoing},
+    packets::{Incoming, Outgoing},
     types::{
         BitonalAdjustment, ClampedPercentage, ColorMode, DoubleFeedDetectionCalibrationType,
         EjectMotion, Resolution, ScanSideMode, Settings, Speed, Status, Version,
@@ -628,16 +628,6 @@ impl Client {
         }
     }
 
-    /// Sends a command to the scanner.
-    ///
-    /// # Errors
-    ///
-    /// This function will return an error if the connection to the scanner is
-    /// lost.
-    async fn send_command(&mut self, command: &Command) -> Result<()> {
-        self.send_raw_packet(&command.to_bytes()).await
-    }
-
     /// Sends raw packet data to the scanner.
     ///
     /// # Errors
@@ -1007,10 +997,6 @@ impl Client {
             self.set_boot_eject_motion(boot_eject_motion).await?;
         }
 
-        // This command enables "flow control" on the scanner
-        // // OUT UNKNOWN Packet { transfer_type: 0x03, endpoint_address: 0x05, data: <02 1b 55 03 a0> } (string: "\u{2}\u{1b}U\u{3}�") (length: 5)
-        // self.send_command(&Command::new(b"\x1bU"))?;
-
         self.get_image_calibration_tables().await
     }
 
@@ -1031,8 +1017,6 @@ impl Client {
         self.set_scan_resolution(DEFAULT_RESOLUTION).await?;
         // OUT SetScannerToDuplexModeRequest
         self.set_scan_side_mode(ScanSideMode::Duplex).await?;
-        // OUT Enable AutoScanStart
-        self.send_command(&Command::new(b"g")).await?;
         // OUT EnablePickOnCommandModeRequest
         // Ensure the next scan will not start until we explicitly enable the feeder.
         // This ensures we can safely process the results of one scan before another starts.
