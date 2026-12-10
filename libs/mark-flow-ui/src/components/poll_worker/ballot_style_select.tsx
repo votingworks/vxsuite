@@ -1,6 +1,5 @@
 import { assert, assertDefined, find } from '@votingworks/basics';
 import {
-  getPartyForBallotStyleId,
   isCombinedBallotPrimary,
   type BallotStyleId,
   type Election,
@@ -8,7 +7,14 @@ import {
   type PrecinctOrSplit,
   type PrecinctSplitId,
 } from '@votingworks/types';
-import { Button, Font, P, SearchSelect } from '@votingworks/ui';
+import {
+  Button,
+  Font,
+  P,
+  primaryBallotLabel,
+  SearchSelect,
+  TextOnly,
+} from '@votingworks/ui';
 import { getBallotStyleGroupsForPrecinctOrSplit } from '@votingworks/utils';
 import { useState } from 'react';
 import { ButtonGrid } from './elements.tsx';
@@ -174,29 +180,26 @@ export function BallotStyleSelect(props: BallotStyleSelectProps): JSX.Element {
               election,
               precinctOrSplit: selectedPrecinctOrSplit,
             }).map((ballotStyleGroup) => {
-              const ballotStyleId =
-                ballotStyleGroup.defaultLanguageBallotStyle.id;
+              const ballotStyle = ballotStyleGroup.defaultLanguageBallotStyle;
               return (
                 <Button
-                  key={ballotStyleId}
+                  key={ballotStyle.id}
                   onPress={() =>
                     selectBallotStyle(
                       selectedPrecinctOrSplit.precinct.id,
-                      ballotStyleId
+                      ballotStyle.id
                     )
                   }
-                  disabled={isBallotStyleButtonDisabled(ballotStyleId)}
+                  disabled={isBallotStyleButtonDisabled(ballotStyle.id)}
                   variant={
-                    ballotStyleId === selectedBallotStyleId
+                    ballotStyle.id === selectedBallotStyleId
                       ? 'primary'
                       : 'neutral'
                   }
                 >
-                  {
-                    assertDefined(
-                      getPartyForBallotStyleId({ election, ballotStyleId })
-                    ).name
-                  }
+                  <TextOnly>
+                    {assertDefined(primaryBallotLabel(election, ballotStyle))}
+                  </TextOnly>
                 </Button>
               );
             })}

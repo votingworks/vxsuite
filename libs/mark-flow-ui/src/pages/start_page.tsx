@@ -13,6 +13,7 @@ import {
   ReadOnIdle,
   Seal,
   styled,
+  primaryBallotSubtitle,
 } from '@votingworks/ui';
 
 import { assert, assertDefined, find } from '@votingworks/basics';
@@ -21,7 +22,6 @@ import {
   type BallotStyleId,
   type ElectionDefinition,
   getBallotStyle,
-  getPartyForBallotStyleId,
   type PrecinctId,
 } from '@votingworks/types';
 import { getPrecinctsAndSplitsForBallotStyle } from '@votingworks/utils';
@@ -113,7 +113,7 @@ export function StartPage(props: StartPageProps): JSX.Element {
     ? electionStrings.precinctSplitName(precinctOrSplit.split)
     : electionStrings.precinctName(precinctOrSplit.precinct);
 
-  const party = getPartyForBallotStyleId({ ballotStyleId, election });
+  const primaryTitle = primaryBallotSubtitle(election, ballotStyle);
 
   const electionInfo = (
     <ElectionInfo>
@@ -125,7 +125,7 @@ export function StartPage(props: StartPageProps): JSX.Element {
         }}
       />
       <div>
-        {party && <H1>{electionStrings.partyFullName(party)}</H1>}
+        {primaryTitle && <H1>{primaryTitle}</H1>}
         <H1>{electionStrings.electionTitle(election)}</H1>
         <P>{electionStrings.electionDate(election)}</P>
         <P>

@@ -1,15 +1,20 @@
 // @coverage-exclude-file: currently tested via apps
 
 import React from 'react';
-import { electionStrings, P, Font, styled } from '@votingworks/ui';
+import {
+  electionStrings,
+  P,
+  Font,
+  styled,
+  TextOnly,
+  primaryBallotSubtitle,
+} from '@votingworks/ui';
 
 import { assertDefined, find } from '@votingworks/basics';
 import {
   type CardlessVoterUser,
   type Election,
   getBallotStyle,
-  getPartyForBallotStyleId,
-  isCombinedBallotPrimary,
 } from '@votingworks/types';
 import { getPrecinctsAndSplitsForBallotStyle } from '@votingworks/utils';
 
@@ -33,9 +38,9 @@ export function BallotStyleLabel(props: BallotStyleLabelProps): JSX.Element {
     ? electionStrings.precinctSplitName(precinctOrSplit.split)
     : electionStrings.precinctName(precinctOrSplit.precinct);
 
-  // Combined ballot primary ballot styles have no party, so show just the precinct name
-  // like in a general election.
-  if (election.type === 'general' || isCombinedBallotPrimary(election)) {
+  const primaryLabel = primaryBallotSubtitle(election, ballotStyle);
+
+  if (!primaryLabel) {
     return (
       <P>
         <Font weight="semiBold">Ballot Style:</Font> {precinctOrSplitName}
@@ -50,14 +55,7 @@ export function BallotStyleLabel(props: BallotStyleLabelProps): JSX.Element {
       </P>
       <P>
         <Font weight="semiBold">Ballot Style:</Font>{' '}
-        {
-          assertDefined(
-            getPartyForBallotStyleId({
-              election,
-              ballotStyleId: ballotStyle.id,
-            })
-          ).name
-        }
+        <TextOnly>{primaryLabel}</TextOnly>
       </P>
     </React.Fragment>
   );
