@@ -52,7 +52,7 @@ import {
   renderCalibrationSheetPdf,
 } from './ballot_pdfs.ts';
 import {
-  addPollingPlacesForExport,
+  addDefaultPollingPlaces,
   formatElectionForExport,
 } from './election_export.ts';
 import type { FileStorageClient } from './file_storage_client.ts';
@@ -179,7 +179,7 @@ async function generate(
     name: ElectionPackageFileName.METADATA,
   });
 
-  const election = addPollingPlacesForExport(
+  const election = addDefaultPollingPlaces(
     input.election,
     { stateCode: input.stateCode },
     systemSettings

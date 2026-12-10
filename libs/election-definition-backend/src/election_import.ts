@@ -102,7 +102,7 @@ export function regenerateElectionIds(
 
   const pollingPlaces: PollingPlace[] = (() => {
     // Note: For states where editing is not enabled, polling places are
-    // generated at export-time (see addPollingPlacesForExport), so leave them
+    // generated at export-time (see addDefaultPollingPlaces), so leave them
     // empty here.
     if (!stateFeatures.EDIT_POLLING_PLACES) return [];
 

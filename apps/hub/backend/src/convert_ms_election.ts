@@ -455,7 +455,7 @@ export function convertMsElection(
     districts,
     precincts,
     // Polling places are generated at export-time (see
-    // addPollingPlacesForExport) for MS, but need a dummy place to pass
+    // addDefaultPollingPlaces) for MS, but need a dummy place to pass
     // validation.
     pollingPlaces: [
       {
