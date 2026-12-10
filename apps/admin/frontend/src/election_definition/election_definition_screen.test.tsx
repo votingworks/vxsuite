@@ -551,6 +551,12 @@ test('the Registered Voters tab shows registered voter counts', async () => {
   const history = renderScreen(routerPaths.electionDefinitionInfo(electionId));
   await screen.findButton('Edit');
 
+  apiMock.electionDefinitionApiClient.listParties
+    .expectCallWith({ electionId })
+    .resolves([]);
+  apiMock.electionDefinitionApiClient.listBallotStyles
+    .expectCallWith({ electionId })
+    .resolves([]);
   apiMock.electionDefinitionApiClient.listPrecincts
     .expectCallWith({ electionId })
     .resolves([precinct]);
@@ -569,6 +575,59 @@ test('the Registered Voters tab shows registered voter counts', async () => {
   ).toEqual(['Precinct', 'Total']);
   expect(
     screen.getByRole('spinbutton', { name: `${precinct.name} Total` })
+  ).toHaveValue(100);
+});
+
+test('the Registered Voters tab shows registered voter counts by party in a primary', async () => {
+  const primaryElectionInfo: ElectionInfo = {
+    ...generalElectionInfo,
+    type: 'primary',
+  };
+  const party: Party = {
+    id: 'party-1',
+    name: 'Democrat',
+    fullName: 'Democratic Party',
+    abbrev: 'D',
+  };
+  const precinct: Precinct = {
+    id: 'precinct-1',
+    name: 'Precinct 1',
+    districtIds: [],
+  };
+  expectCurrentInProgressElection(primaryElectionInfo);
+  expectElectionInfoQueries(primaryElectionInfo, {
+    REGISTERED_VOTER_COUNTS_BY_PARTY: true,
+  });
+  renderScreen(routerPaths.electionDefinitionInfo(electionId));
+  await screen.findButton('Edit');
+
+  apiMock.electionDefinitionApiClient.listParties
+    .expectCallWith({ electionId })
+    .resolves([party]);
+  const ballotStyle: BallotStyle = {
+    id: 'ballot-style-1',
+    groupId: 'ballot-style-1',
+    precincts: [precinct.id],
+    districts: [],
+    partyId: party.id,
+    languages: [LanguageCode.ENGLISH],
+  };
+  apiMock.electionDefinitionApiClient.listBallotStyles
+    .expectCallWith({ electionId })
+    .resolves([ballotStyle]);
+  apiMock.electionDefinitionApiClient.listPrecincts
+    .expectCallWith({ electionId })
+    .resolves([precinct]);
+  apiMock.electionDefinitionApiClient.getRegisteredVoterCounts
+    .expectCallWith({ electionId })
+    .resolves({ [precinct.id]: { total: 100, byParty: { [party.id]: 100 } } });
+  await userEvent.click(screen.getByRole('tab', { name: 'Registered Voters' }));
+  await screen.findByRole('rowheader', { name: precinct.name });
+  expect(
+    screen.getAllByRole('columnheader').map((header) => header.textContent)
+  ).toEqual(['Precinct', party.name, 'Total']);
+  expect(
+    screen.getByRole('spinbutton', { name: `${precinct.name} ${party.name}` })
   ).toHaveValue(100);
 });
 
