@@ -1,9 +1,10 @@
 import { expect, test } from 'vitest';
+import { iter } from '@votingworks/basics';
 import {
   electionPrimaryPrecinctSplitsFixtures,
   readElectionTwoPartyPrimaryDefinition,
 } from '@votingworks/fixtures';
-import type { Tabulation } from '@votingworks/types';
+import { type ElectionDefinition, Tabulation } from '@votingworks/types';
 import { screen, within } from '@testing-library/react';
 import { render } from '../../test/react_testing_library.tsx';
 import { VoterTurnoutReport } from './voter_turnout_report.tsx';
@@ -260,3 +261,138 @@ test.each([
     );
   }
 );
+
+function getRows(grid: HTMLElement): Array<Array<string | null>> {
+  return iter(grid.children)
+    .map((cell) => cell.textContent)
+    .chunks(4)
+    .toArray();
+}
+
+function generatePartyCardCounts(
+  precinctId: string,
+  partyId: string | Tabulation.NoPartyId | undefined,
+  bmd: number
+): Tabulation.GroupOf<Tabulation.CardCounts> {
+  return { precinctId, partyId, bmd: [bmd], hmpb: [] };
+}
+
+const HEADER_ROW = ['Precinct', 'Ballots Cast', 'Registered Voters', 'Turnout'];
+
+test('breaks each row out by party, with nonpartisan registered voters but no nonpartisan ballots', () => {
+  render(
+    <VoterTurnoutReport
+      electionDefinition={electionDefinition}
+      electionPackageHash={ELECTION_PACKAGE_HASH}
+      isOfficial={false}
+      isTest={false}
+      cardCountsList={[
+        generatePartyCardCounts('precinct-1', '0', 3),
+        generatePartyCardCounts('precinct-1', '1', 2),
+        generatePartyCardCounts('precinct-2', '0', 1),
+      ]}
+      registeredVoterCounts={{
+        'precinct-1': { total: 12, byParty: { 0: 5, 1: 4 }, nonpartisan: 3 },
+        'precinct-2': { total: 6, byParty: { 0: 2, 1: 2 }, nonpartisan: 2 },
+      }}
+      breakOutByParty
+      generatedAtTime={GENERATED_AT}
+    />
+  );
+
+  expect(getRows(screen.getByTestId('turnout-grid'))).toEqual([
+    HEADER_ROW,
+    ['Precinct 1', '5', '12', '41.7%'],
+    ['Mammal', '3', '5', '60.0%'],
+    ['Fish', '2', '4', '50.0%'],
+    ['Nonpartisan', '—', '3', '—'],
+    ['Precinct 2', '1', '6', '16.7%'],
+    ['Mammal', '1', '2', '50.0%'],
+    ['Fish', '0', '2', '0.0%'],
+    ['Nonpartisan', '—', '2', '—'],
+    ['Total', '6', '18', '33.3%'],
+    ['Mammal', '4', '7', '57.1%'],
+    ['Fish', '2', '6', '33.3%'],
+    ['Nonpartisan', '—', '5', '—'],
+  ]);
+});
+
+test('counts nonpartisan ballots when the election has a nonpartisan ballot style', () => {
+  const { election } = electionDefinition;
+  const nonpartisanElectionDefinition: ElectionDefinition = {
+    ...electionDefinition,
+    election: {
+      ...election,
+      ballotStyles: [
+        ...election.ballotStyles,
+        { ...election.ballotStyles[0]!, id: 'NP', partyId: undefined },
+      ],
+    },
+  };
+  render(
+    <VoterTurnoutReport
+      electionDefinition={nonpartisanElectionDefinition}
+      electionPackageHash={ELECTION_PACKAGE_HASH}
+      isOfficial={false}
+      isTest={false}
+      cardCountsList={[
+        generatePartyCardCounts('precinct-1', '0', 3),
+        generatePartyCardCounts('precinct-1', undefined, 2),
+        generatePartyCardCounts('precinct-1', Tabulation.NO_PARTY_ID, 1),
+      ]}
+      registeredVoterCounts={{
+        'precinct-1': { total: 3, byParty: { 0: 2 }, nonpartisan: 1 },
+        'precinct-2': { total: 4, byParty: { 0: 2, 1: 2 } },
+      }}
+      breakOutByParty
+      generatedAtTime={GENERATED_AT}
+    />
+  );
+
+  expect(getRows(screen.getByTestId('turnout-grid'))).toEqual([
+    HEADER_ROW,
+    ['Precinct 1', '6', '3', '200.0%'],
+    ['Mammal', '3', '2', '150.0%'],
+    ['Fish', '0', '0', '—'],
+    ['Nonpartisan', '3', '1', '300.0%'],
+    ['Precinct 2', '0', '4', '0.0%'],
+    ['Mammal', '0', '2', '0.0%'],
+    ['Fish', '0', '2', '0.0%'],
+    ['Nonpartisan', '0', '0', '—'],
+    ['Total', '6', '7', '85.7%'],
+    ['Mammal', '3', '4', '75.0%'],
+    ['Fish', '0', '2', '0.0%'],
+    ['Nonpartisan', '3', '1', '300.0%'],
+  ]);
+});
+
+test('has no nonpartisan row without nonpartisan registered voter counts', () => {
+  render(
+    <VoterTurnoutReport
+      electionDefinition={electionDefinition}
+      electionPackageHash={ELECTION_PACKAGE_HASH}
+      isOfficial={false}
+      isTest={false}
+      cardCountsList={[generatePartyCardCounts('precinct-1', '1', 2)]}
+      registeredVoterCounts={{
+        'precinct-1': { total: 4, byParty: { 0: 2, 1: 2 } },
+        'precinct-2': { total: 4, byParty: { 0: 2, 1: 2 } },
+      }}
+      breakOutByParty
+      generatedAtTime={GENERATED_AT}
+    />
+  );
+
+  expect(getRows(screen.getByTestId('turnout-grid'))).toEqual([
+    HEADER_ROW,
+    ['Precinct 1', '2', '4', '50.0%'],
+    ['Mammal', '0', '2', '0.0%'],
+    ['Fish', '2', '2', '100.0%'],
+    ['Precinct 2', '0', '4', '0.0%'],
+    ['Mammal', '0', '2', '0.0%'],
+    ['Fish', '0', '2', '0.0%'],
+    ['Total', '2', '8', '25.0%'],
+    ['Mammal', '0', '4', '0.0%'],
+    ['Fish', '2', '4', '50.0%'],
+  ]);
+});
