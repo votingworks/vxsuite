@@ -16,6 +16,7 @@ import { routerPaths } from '../router_paths.ts';
 import {
   getCurrentInProgressElection,
   getElectionPackageRenderingStatus,
+  getSystemLimitViolation,
   printBallotPreviewPdf,
   saveBallotPreviewPdf,
 } from '../api.ts';
@@ -27,6 +28,20 @@ const BallotStylesPanel = styled.div`
   gap: 1rem;
   max-width: 40rem;
 `;
+
+function ProofFinalizeBlockerStatus({
+  electionId,
+}: {
+  electionId: ElectionId;
+}): JSX.Element {
+  return (
+    <FinalizeBlockerStatus
+      electionId={electionId}
+      appName="VxAdmin"
+      systemLimitViolationQuery={getSystemLimitViolation.useQuery(electionId)}
+    />
+  );
+}
 
 function ProofBallotActions({
   previewInput,
@@ -140,10 +155,7 @@ function ProofBallotsTabs({
         <Route path={routerPaths.proofBallotsBallotStyles(':electionId')}>
           <TabPanel>
             <BallotStylesPanel>
-              <FinalizeBlockerStatus
-                electionId={electionId}
-                appName="VxAdmin"
-              />
+              <ProofFinalizeBlockerStatus electionId={electionId} />
               <BallotStylesTable
                 electionId={electionId}
                 getViewBallotPath={(ballotStyleId, precinctId) =>

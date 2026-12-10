@@ -4,6 +4,7 @@ import type { ElectionInfo } from '@votingworks/election-definition-backend';
 import { type BallotStyle, LanguageCode } from '@votingworks/types';
 import {
   createMockApiClient,
+  createTestQueryClient,
   type MockApiClient,
   provideApi,
 } from '../test/api_helpers.tsx';
@@ -83,6 +84,50 @@ test('FinalizeBlockerStatus shows nothing when nothing blocks finalizing', async
 
   await waitFor(() => apiMock.assertComplete());
   expect(container).toBeEmptyDOMElement();
+});
+
+test('FinalizeBlockerStatus warns about a system limit violation once it loads', async () => {
+  expectFinalizeBlockerQueries([ballotStyle]);
+  const violation = {
+    limitScope: 'contest',
+    limitType: 'candidates',
+    valueExceedingLimit: 101,
+    contestId: 'mayor',
+  } as const;
+  const queryClient = createTestQueryClient();
+  const { rerender } = render(
+    provideApi(
+      apiMock,
+      <FinalizeBlockerStatus
+        electionId={electionId}
+        appName="VxAdmin"
+        systemLimitViolationQuery={{ isSuccess: false }}
+      />,
+      { queryClient }
+    )
+  );
+  await waitFor(() => apiMock.assertComplete());
+  expect(
+    screen.queryByRole('heading', { name: 'Election Exceeds System Limits' })
+  ).not.toBeInTheDocument();
+
+  rerender(
+    provideApi(
+      apiMock,
+      <FinalizeBlockerStatus
+        electionId={electionId}
+        appName="VxAdmin"
+        systemLimitViolationQuery={{ isSuccess: true, data: violation }}
+      />,
+      { queryClient }
+    )
+  );
+  await screen.findByRole('heading', {
+    name: 'Election Exceeds System Limits',
+  });
+  screen.getByText(
+    'Number of candidates in contest mayor (101) exceeds system limit of 100. Edit the election to stay within system limits before finalizing.'
+  );
 });
 
 test('StatusCallout shows its title, content and action without an icon', () => {

@@ -1,6 +1,6 @@
 import type React from 'react';
 import { Callout, type CalloutProps, H3, Icons, styled } from '@votingworks/ui';
-import type { ElectionId } from '@votingworks/types';
+import type { ElectionId, SystemLimitViolation } from '@votingworks/types';
 import { useElectionDefinitionApi } from './election_definition_context.tsx';
 import {
   type FinalizeBlocker,
@@ -59,9 +59,15 @@ export type FinalizeBlockerResult =
   | { isLoading: true }
   | { isLoading: false; finalizeBlocker?: FinalizeBlocker };
 
+export interface SystemLimitViolationQuery {
+  isSuccess: boolean;
+  data?: SystemLimitViolation | null;
+}
+
 export function useFinalizeBlocker(
   electionId: ElectionId,
-  appName: string
+  appName: string,
+  systemLimitViolationQuery?: SystemLimitViolationQuery
 ): FinalizeBlockerResult {
   const api = useElectionDefinitionApi();
   const getElectionInfoQuery = api.getElectionInfo.useQuery(electionId);
@@ -80,7 +86,8 @@ export function useFinalizeBlocker(
     !listContestsQuery.isSuccess ||
     !listPrecinctsQuery.isSuccess ||
     !getRegisteredVoterCountsQuery.isSuccess ||
-    !listPollingPlacesQuery.isSuccess
+    !listPollingPlacesQuery.isSuccess ||
+    (systemLimitViolationQuery && !systemLimitViolationQuery.isSuccess)
   ) {
     return { isLoading: true };
   }
@@ -96,6 +103,7 @@ export function useFinalizeBlocker(
       precincts: listPrecinctsQuery.data,
       registeredVoterCounts: getRegisteredVoterCountsQuery.data,
       pollingPlaces: listPollingPlacesQuery.data,
+      systemLimitViolation: systemLimitViolationQuery?.data ?? undefined,
     }),
   };
 }
@@ -105,10 +113,11 @@ export function FinalizeBlockerCallout({
 }: {
   finalizeBlocker: FinalizeBlocker;
 }): JSX.Element {
+  const isWarning = finalizeBlocker.severity === 'warning';
   return (
     <StatusCallout
-      color="neutral"
-      icon={<Icons.Info />}
+      color={isWarning ? 'warning' : 'neutral'}
+      icon={isWarning ? <Icons.Warning color="warning" /> : <Icons.Info />}
       title={finalizeBlocker.title}
     >
       {finalizeBlocker.message}
@@ -119,11 +128,17 @@ export function FinalizeBlockerCallout({
 export function FinalizeBlockerStatus({
   electionId,
   appName,
+  systemLimitViolationQuery,
 }: {
   electionId: ElectionId;
   appName: string;
+  systemLimitViolationQuery?: SystemLimitViolationQuery;
 }): JSX.Element | null {
-  const finalizeBlockerResult = useFinalizeBlocker(electionId, appName);
+  const finalizeBlockerResult = useFinalizeBlocker(
+    electionId,
+    appName,
+    systemLimitViolationQuery
+  );
 
   if (
     finalizeBlockerResult.isLoading ||

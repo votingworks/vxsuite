@@ -32,6 +32,7 @@ import {
   type Party,
   type PollingPlace,
   type Precinct,
+  type SystemLimitViolation,
   constructElectionKey,
   HmpbBallotPaperSize,
   LanguageCode,
@@ -180,10 +181,15 @@ function expectStateFeatures(features: StateFeaturesConfig = {}) {
     .resolves(features);
 }
 
-function expectFinalizeBlockerQueries() {
+function expectFinalizeBlockerQueries(
+  systemLimitViolation: SystemLimitViolation | null = null
+) {
   apiMock.electionDefinitionApiClient.listContests
     .expectCallWith({ electionId })
     .resolves([]);
+  apiMock.electionDefinitionApiClient.getSystemLimitViolation
+    .expectCallWith({ electionId })
+    .resolves(systemLimitViolation);
   apiMock.electionDefinitionApiClient.getRegisteredVoterCounts
     .expectCallWith({ electionId })
     .resolves({});
@@ -1228,12 +1234,14 @@ function expectFinalizeQueries({
   precincts = [finalizePrecinct],
   registeredVoterCounts = {},
   pollingPlaces = [absenteePollingPlace],
+  systemLimitViolation = null,
 }: {
   electionInfo?: ElectionInfo;
   ballotStyles?: BallotStyle[];
   precincts?: Precinct[];
   registeredVoterCounts?: ElectionRegisteredVoterCountsByParty;
   pollingPlaces?: PollingPlace[];
+  systemLimitViolation?: SystemLimitViolation | null;
 } = {}) {
   apiMock.electionDefinitionApiClient.getElectionInfo
     .expectCallWith({ electionId })
@@ -1256,6 +1264,9 @@ function expectFinalizeQueries({
   apiMock.electionDefinitionApiClient.listPollingPlaces
     .expectCallWith({ electionId })
     .resolves(pollingPlaces);
+  apiMock.electionDefinitionApiClient.getSystemLimitViolation
+    .expectCallWith({ electionId })
+    .resolves(systemLimitViolation);
 }
 
 test('Finalize Election renders every ballot with progress, then offers the official and test ballots to save', async () => {
@@ -1417,6 +1428,18 @@ test.each<{
     queries: { pollingPlaces: [] },
     title: 'Absentee polling places must cover every precinct.',
   },
+  {
+    description: 'a system limit violation',
+    queries: {
+      systemLimitViolation: {
+        limitScope: 'contest',
+        limitType: 'candidates',
+        valueExceedingLimit: 101,
+        contestId: 'mayor',
+      },
+    },
+    title: 'Election Exceeds System Limits',
+  },
 ])(
   'the election cannot be finalized with $description',
   async ({ queries, title }) => {
@@ -1428,6 +1451,33 @@ test.each<{
     expect(screen.queryButton('Finalize Election')).not.toBeInTheDocument();
   }
 );
+
+test('Proof Ballots warns when the election exceeds system limits', async () => {
+  expectCurrentInProgressElection(generalElectionInfo);
+  expectElectionInfoQueries(generalElectionInfo);
+  apiMock.electionDefinitionApiClient.listPrecincts
+    .expectCallWith({ electionId })
+    .resolves([finalizePrecinct]);
+  apiMock.electionDefinitionApiClient.listBallotStyles
+    .expectCallWith({ electionId })
+    .resolves([finalizeBallotStyle]);
+  apiMock.electionDefinitionApiClient.listParties
+    .expectCallWith({ electionId })
+    .resolves([]);
+  expectFinalizeBlockerQueries({
+    limitScope: 'contest',
+    limitType: 'candidates',
+    valueExceedingLimit: 101,
+    contestId: 'mayor',
+  });
+  expectNoElectionPackage();
+  renderScreen(routerPaths.proofBallotsBallotStyles(electionId));
+
+  await screen.findByText('Election Exceeds System Limits');
+  screen.getByText(
+    'Number of candidates in contest mayor (101) exceeds system limit of 100. Edit the election to stay within system limits before finalizing.'
+  );
+});
 
 test('a build that finishes while the Election screen is open refreshes the configured election and its system settings', async () => {
   const queryClient = createQueryClient();

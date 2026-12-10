@@ -23,6 +23,7 @@ import {
   finalizeElection,
   getCurrentInProgressElection,
   getElectionPackageRenderingStatus,
+  getSystemLimitViolation,
   saveElectionPackageBallots,
 } from '../api.ts';
 import { SaveBackendFileModal } from '../components/save_backend_file_modal.tsx';
@@ -101,7 +102,11 @@ function NotFinalizedCallout({
 }): JSX.Element | null {
   const getElectionInfoQuery =
     electionDefinitionApi.getElectionInfo.useQuery(electionId);
-  const finalizeBlockerResult = useFinalizeBlocker(electionId, 'VxAdmin');
+  const finalizeBlockerResult = useFinalizeBlocker(
+    electionId,
+    'VxAdmin',
+    getSystemLimitViolation.useQuery(electionId)
+  );
 
   if (!getElectionInfoQuery.isSuccess || finalizeBlockerResult.isLoading) {
     return null;

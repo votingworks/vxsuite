@@ -95,3 +95,22 @@ test('blocks precincts without an absentee polling place when polling places are
     })
   ).toEqual(undefined);
 });
+
+test('blocks an election that exceeds system limits', () => {
+  expect(
+    getFinalizeBlocker({
+      ...finalizableInput,
+      systemLimitViolation: {
+        limitScope: 'contest',
+        limitType: 'candidates',
+        valueExceedingLimit: 101,
+        contestId: 'mayor',
+      },
+    })
+  ).toEqual({
+    title: 'Election Exceeds System Limits',
+    message:
+      'Number of candidates in contest mayor (101) exceeds system limit of 100. Edit the election to stay within system limits before finalizing.',
+    severity: 'warning',
+  });
+});
