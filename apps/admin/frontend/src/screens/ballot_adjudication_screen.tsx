@@ -563,6 +563,7 @@ export function BallotAdjudicationScreen(
   const [selectedContestId, setSelectedContestId] = useState<ContestId | null>(
     null
   );
+  const [lastOpenedContestId, setLastOpenedContestId] = useState<ContestId>();
 
   const adjudicatedContestsBaseline = new Map(
     ballotAdjudicationData.adjudicatedContests.map((c) => [c.contestId, c])
@@ -627,7 +628,11 @@ export function BallotAdjudicationScreen(
       haveEditsBeenMade={
         !deepEqual(adjudicatedContests, adjudicatedContestsBaseline)
       }
-      setSelectedContestId={setSelectedContestId}
+      onOpenContest={(contestId) => {
+        setSelectedContestId(contestId);
+        setLastOpenedContestId(contestId);
+      }}
+      lastOpenedContestId={lastOpenedContestId}
       contestItems={contestItems}
       {...props}
     />
@@ -637,7 +642,8 @@ export function BallotAdjudicationScreen(
 function BallotView({
   adjudicatedContests,
   haveEditsBeenMade,
-  setSelectedContestId,
+  onOpenContest,
+  lastOpenedContestId,
   contestItems,
   cvrId,
   ballotAdjudicationData,
@@ -656,7 +662,8 @@ function BallotView({
 }: {
   adjudicatedContests: AdjudicatedContests;
   haveEditsBeenMade: boolean;
-  setSelectedContestId: (contestId: ContestId | null) => void;
+  onOpenContest: (contestId: ContestId) => void;
+  lastOpenedContestId?: ContestId;
   contestItems: ContestListItem[];
 } & Omit<BallotAdjudicationScreenProps, 'writeInCandidates'>): React.ReactNode {
   const { electionDefinition } = useContext(AppContext);
@@ -666,6 +673,9 @@ function BallotView({
     cvrTag.isBlankBallot || cvrTag.hasCrossoverVote
       ? undefined
       : contestItems.find((contest) => !contest.isResolved);
+  const focusedContest =
+    firstUnresolvedContest ??
+    contestItems.find((item) => item.contest.id === lastOpenedContestId);
 
   const visibleContestItems =
     systemSettings.limitAdminAdjudicationToFlaggedContests
@@ -689,7 +699,7 @@ function BallotView({
     null
   );
   const [selectedSide, setSelectedSide] = useState<Side>(
-    firstUnresolvedContest?.side ?? 'front'
+    focusedContest?.side ?? 'front'
   );
 
   function onNavigation(action: () => void): () => void {
@@ -828,13 +838,13 @@ function BallotView({
             <AdjudicationContestList
               key={cvrId}
               adjudicatedContests={adjudicatedContests}
-              firstUnresolvedContestId={firstUnresolvedContest?.contest.id}
+              scrollToContestId={focusedContest?.contest.id}
               contestItems={visibleContestItems}
               cvrTag={cvrTag}
               election={election}
               isBallotResolved={ballotAdjudicationData.isResolved}
               onHover={(contestId) => setHoveredContestId(contestId)}
-              onSelect={(contestId) => setSelectedContestId(contestId)}
+              onSelect={onOpenContest}
               onSelectSide={setSelectedSide}
               selectedSide={selectedSide}
               showUndervoteStatus={showUndervoteStatus}

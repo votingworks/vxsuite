@@ -373,7 +373,7 @@ function BallotSideContestList({
   adjudicatedContests,
   contests,
   election,
-  firstUnresolvedContestId,
+  scrollToContestId,
   isVisibleSide,
   onHeaderClick,
   onHover,
@@ -386,7 +386,7 @@ function BallotSideContestList({
   adjudicatedContests: AdjudicatedContests;
   contests: ContestListItem[];
   election: Election;
-  firstUnresolvedContestId?: ContestId;
+  scrollToContestId?: ContestId;
   isVisibleSide: boolean;
   onHeaderClick: () => void;
   onHover: (contestId: ContestId | null) => void;
@@ -422,7 +422,6 @@ function BallotSideContestList({
           const { contest, adjudicationData, isResolved } = item;
           const { tag } = adjudicationData;
           const adjudicatedContest = adjudicatedContests.get(contest.id);
-          const isFirstUnresolved = contest.id === firstUnresolvedContestId;
           const isOnlyUndervote = tag && isContestTagOnlyUndervote(tag);
 
           const suppressContestAdjudicationInfo =
@@ -438,7 +437,7 @@ function BallotSideContestList({
               key={contest.id}
               onSelect={onSelect}
               onHover={onHover}
-              autoScrollIntoView={isFirstUnresolved}
+              autoScrollIntoView={contest.id === scrollToContestId}
               hasWarning={
                 (!isResolved && !suppressContestAdjudicationInfo) ||
                 // oxlint-disable-next-line @typescript-eslint/no-non-null-assertion
@@ -480,7 +479,7 @@ function BallotSideContestList({
 export interface AdjudicationContestListProps {
   adjudicatedContests: AdjudicatedContests;
   contestItems: ContestListItem[];
-  firstUnresolvedContestId?: ContestId;
+  scrollToContestId?: ContestId;
   cvrTag: CvrTag;
   election: Election;
   isBallotResolved: boolean;
@@ -495,7 +494,7 @@ export interface AdjudicationContestListProps {
 export function AdjudicationContestList({
   adjudicatedContests,
   contestItems,
-  firstUnresolvedContestId,
+  scrollToContestId,
   cvrTag,
   election,
   isBallotResolved,
@@ -529,7 +528,7 @@ export function AdjudicationContestList({
           adjudicatedContests={adjudicatedContests}
           contests={frontContests}
           election={election}
-          firstUnresolvedContestId={firstUnresolvedContestId}
+          scrollToContestId={scrollToContestId}
           isVisibleSide={selectedSide === 'front'}
           onHeaderClick={() => onSelectSide('front')}
           onHover={onHover}
@@ -545,7 +544,7 @@ export function AdjudicationContestList({
           adjudicatedContests={adjudicatedContests}
           contests={backContests}
           election={election}
-          firstUnresolvedContestId={firstUnresolvedContestId}
+          scrollToContestId={scrollToContestId}
           isVisibleSide={selectedSide === 'back'}
           onHeaderClick={() => onSelectSide('back')}
           onHover={onHover}
