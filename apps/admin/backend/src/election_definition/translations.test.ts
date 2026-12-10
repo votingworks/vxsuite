@@ -260,6 +260,53 @@ describe('importTranslations', () => {
     expect(saved.get('stateName')).toEqual(undefined);
   });
 
+  test('sanitizes HTML in contest description translations only', async () => {
+    const store = setupStore();
+    for (const id of ['measure-1', 'measure-2']) {
+      store
+        .createContest({
+          electionId: ELECTION_ID,
+          newContest: {
+            id,
+            type: 'yesno',
+            title: id,
+            districtId: DISTRICT.id,
+            description: '<p>Should we?</p>',
+            options: [
+              { id: `${id}-yes`, label: 'Yes' },
+              { id: `${id}-no`, label: 'No' },
+            ],
+          },
+        })
+        .unsafeUnwrap();
+    }
+    const usbDrive = setupUsbDrive();
+    const { rows } = await exportCsv(store, usbDrive);
+
+    const result = await importCsv(
+      store,
+      writeCsv(
+        withTranslations(rows, {
+          'contestDescription:measure-1':
+            '<p onclick="alert(1)">¿<strong>Deberíamos</strong>?</p><script>alert(1)</script><a href="https://example.com">enlace</a><img src="data:image/png;base64,AAAA" alt="Seal" onerror="alert(1)">',
+          'contestTitle:measure-1': 'Medida <b>1</b><script>alert(1)</script>',
+          'contestDescription:measure-2':
+            '<script>alert(1)</script> <script>alert(2)</script>',
+        })
+      )
+    );
+
+    expect(result.ok()).toEqual({ numLoaded: 2, warnings: [] });
+    const saved = savedTranslations(store);
+    expect(saved.get('contestDescription:measure-1')).toEqual(
+      '<p>¿<strong>Deberíamos</strong>?</p><a>enlace</a><img src="data:image/png;base64,AAAA" alt="Seal" />'
+    );
+    expect(saved.get('contestTitle:measure-1')).toEqual(
+      'Medida <b>1</b><script>alert(1)</script>'
+    );
+    expect(saved.get('contestDescription:measure-2')).toEqual(undefined);
+  });
+
   test('accepts any header case, extra columns, and any column order', async () => {
     const store = setupStore();
     const usbDrive = setupUsbDrive();

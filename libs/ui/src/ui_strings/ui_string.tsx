@@ -64,8 +64,13 @@ const sanitizeOptions: sanitizeHtml.IOptions = {
     ...sanitizeHtml.defaults.allowedAttributes,
     img: ['src', 'alt'],
   },
-  allowedSchemes: ['data'],
+  allowedSchemes: [],
+  allowedSchemesByTag: { img: ['data'] },
 };
+
+export function sanitizeRichText(html: string): string {
+  return sanitizeHtml(html, sanitizeOptions);
+}
 
 /**
  * Renders the UI string for the given key as rich text (i.e. rendering the
@@ -89,7 +94,7 @@ export function UiRichTextString(props: UiRichTextStringProps): JSX.Element {
         <div
           // oxlint-disable-next-line react/no-danger
           dangerouslySetInnerHTML={{
-            __html: sanitizeHtml(children, sanitizeOptions),
+            __html: sanitizeRichText(children),
           }}
         />
       </WithAudio>
@@ -109,7 +114,7 @@ export function UiRichTextString(props: UiRichTextStringProps): JSX.Element {
       <div
         // oxlint-disable-next-line react/no-danger
         dangerouslySetInnerHTML={{
-          __html: sanitizeHtml(translatedString, sanitizeOptions),
+          __html: sanitizeRichText(translatedString),
         }}
       />
     </WithAudio>
