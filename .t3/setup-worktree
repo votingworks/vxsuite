@@ -1,0 +1,38 @@
+#!/usr/bin/env bash
+# Run by T3 Code (see t3.json) when it creates a worktree. Reflinks the project
+# root's git-ignored files (dependencies, build outputs, local config) into the
+# worktree, or copies only local config files when the filesystem can't
+# reflink, then brings node_modules up to date with the lockfile.
+set -euo pipefail
+
+src=${T3CODE_PROJECT_ROOT:?}
+dst=${T3CODE_WORKTREE_PATH:?}
+
+if [[ "$(realpath "$src")" == "$(realpath "$dst")" ]]; then
+  exit 0
+fi
+
+probe="$dst/.t3-reflink-probe"
+if cp --reflink=always "$src/package.json" "$probe" 2>/dev/null; then
+  copy=(cp -a --reflink=always)
+  keep='.'
+else
+  echo "Reflinks unavailable; copying only local config files." >&2
+  copy=(cp -a)
+  keep='(^|/)[^/]*\.local(\.json)?$'
+fi
+rm -f "$probe"
+
+skip='(^|/)(\.turbo|\.mock-state|dev-workspace|coverage|reports|test-results|playwright-report|__diff_output__|~)/$'
+skip+='|(^|/)(\.eslintcache|junit\.xml|[^/]*\.tsbuildinfo)$'
+while IFS= read -r -d '' path; do
+  [[ "$path" =~ $skip || ! "$path" =~ $keep ]] && continue
+  path=${path%/}
+  # Anything already in the fresh worktree came from its checkout.
+  [[ -e "$dst/$path" || -L "$dst/$path" ]] && continue
+  mkdir -p "$dst/$(dirname "$path")"
+  "${copy[@]}" "$src/$path" "$dst/$path"
+done < <(git -C "$src" ls-files -z --others --ignored --exclude-standard --directory)
+
+cd "$dst"
+pnpm install --frozen-lockfile --prefer-offline
