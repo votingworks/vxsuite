@@ -51,6 +51,7 @@ import {
   normalizeBallotColorModeForPrinting,
   renderCalibrationSheetPdf,
 } from './ballot_pdfs.ts';
+import { ballotsZipFileName } from './ballots_zip.ts';
 import {
   addPollingPlacesForExport,
   formatElectionForExport,
@@ -403,14 +404,14 @@ async function generate(
     writeZipFile(
       ctx,
       officialBallotsZip.finalize(),
-      `official-ballots-${ballotHash}.zip`
+      ballotsZipFileName('official', ballotHash)
     ),
 
     shouldExportSampleBallots
       ? writeZipFile(
           ctx,
           sampleBallotsZip.finalize(),
-          `sample-ballots-${ballotHash}.zip`
+          ballotsZipFileName('sample', ballotHash)
         )
       : undefined,
 
@@ -418,7 +419,7 @@ async function generate(
       ? writeZipFile(
           ctx,
           testBallotsZip.finalize(),
-          `test-ballots-${ballotHash}.zip`
+          ballotsZipFileName('test', ballotHash)
         )
       : undefined,
   ]);

@@ -6,6 +6,7 @@ export * from './ballot_templates.ts';
 export * from './contests.ts';
 export * from './election_import.ts';
 export * from './election_package/ballot_pdfs.ts';
+export * from './election_package/ballots_zip.ts';
 export * from './election_package/election_export.ts';
 export * from './election_package/file_storage_client.ts';
 export * from './election_package/render_election_package_and_ballots.ts';

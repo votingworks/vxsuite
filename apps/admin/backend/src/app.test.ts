@@ -551,6 +551,8 @@ test('listPotentialElectionPackagesOnUsbDrive', async () => {
     '_election-package-1.zip': fileContents,
     '._election-package-2.zip': fileContents,
     '.election-package-3.zip': fileContents,
+    'official-ballots-abc1234.zip': fileContents,
+    'test-ballots-abc1234.zip': fileContents,
   });
   expect(
     await apiClient.listPotentialElectionPackagesOnUsbDrive()
