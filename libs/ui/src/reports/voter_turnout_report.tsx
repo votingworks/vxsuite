@@ -1,11 +1,17 @@
+import { iter } from '@votingworks/basics';
 import {
   type ElectionDefinition,
   type ElectionRegisteredVoterCountsByParty,
   isPrecinctCount,
+  type PartyId,
   type PrecinctRegisteredVoterCountByPartyEntry,
-  type Tabulation,
+  type RegisteredVoterCount,
+  Tabulation,
 } from '@votingworks/types';
-import { getBallotCount } from '@votingworks/utils';
+import {
+  getBallotCount,
+  getRegisteredVoterCountParties,
+} from '@votingworks/utils';
 import { ThemeProvider } from 'styled-components';
 import React from 'react';
 import { styled } from '../styled.ts';
@@ -77,24 +83,74 @@ const TurnoutGrid = styled.div`
   .no-bottom-border {
     border-bottom: none;
   }
+
+  .sub-row {
+    padding-left: 1.5em;
+  }
 `;
 
-function sumRegisteredVoters(
-  entry: PrecinctRegisteredVoterCountByPartyEntry
-): number {
-  if (isPrecinctCount(entry)) return entry.total;
-  return Object.values(entry.splits).reduce(
-    (acc, count) => acc + count.total,
-    0
-  );
+const NONPARTISAN_KEY = 'nonpartisan';
+
+interface TurnoutCounts {
+  readonly ballotsCast?: number;
+  readonly registeredVoters: number;
 }
 
-function formatTurnoutPercent(
-  ballotsCast: number,
-  registeredVoters: number
-): string {
-  if (registeredVoters === 0) return EM_DASH;
+interface TurnoutSubRow extends TurnoutCounts {
+  readonly key: string;
+  readonly name: string;
+}
+
+interface SubRowColumn {
+  readonly key: string;
+  readonly name: string;
+  readonly countBallots: boolean;
+  readonly registeredVoters: (count: RegisteredVoterCount) => number;
+}
+
+function listCounts(
+  entry: PrecinctRegisteredVoterCountByPartyEntry
+): RegisteredVoterCount[] {
+  return isPrecinctCount(entry) ? [entry] : Object.values(entry.splits);
+}
+
+function ballotPartyKey(partyId?: PartyId | Tabulation.NoPartyId): string {
+  return partyId === undefined || Tabulation.isNoPartyId(partyId)
+    ? NONPARTISAN_KEY
+    : partyId;
+}
+
+function formatTurnoutPercent({
+  ballotsCast,
+  registeredVoters,
+}: TurnoutCounts): string {
+  if (ballotsCast === undefined || registeredVoters === 0) return EM_DASH;
   return `${((ballotsCast / registeredVoters) * 100).toFixed(1)}%`;
+}
+
+function TurnoutRow({
+  name,
+  counts,
+  className = '',
+  nameClassName = '',
+}: {
+  name: string;
+  counts: TurnoutCounts;
+  className?: string;
+  nameClassName?: string;
+}): JSX.Element {
+  return (
+    <React.Fragment>
+      <span className={`${className} ${nameClassName}`}>{name}</span>
+      <span className={className}>
+        {counts.ballotsCast?.toLocaleString() ?? EM_DASH}
+      </span>
+      <span className={className}>
+        {counts.registeredVoters.toLocaleString()}
+      </span>
+      <span className={className}>{formatTurnoutPercent(counts)}</span>
+    </React.Fragment>
+  );
 }
 
 export interface VoterTurnoutReportProps {
@@ -104,6 +160,11 @@ export interface VoterTurnoutReportProps {
   isTest: boolean;
   cardCountsList: Tabulation.GroupList<Tabulation.CardCounts>;
   registeredVoterCounts: ElectionRegisteredVoterCountsByParty;
+  /**
+   * Whether to break each row out by party. Requires card counts grouped by
+   * party and registered voter counts broken out by party.
+   */
+  breakOutByParty?: boolean;
   generatedAtTime: Date;
   includeSignatureLines?: boolean;
 }
@@ -115,33 +176,102 @@ export function VoterTurnoutReport({
   isTest,
   cardCountsList,
   registeredVoterCounts,
+  breakOutByParty = false,
   generatedAtTime,
   includeSignatureLines,
 }: VoterTurnoutReportProps): JSX.Element {
   const { election } = electionDefinition;
   const title = prefixedTitle({ isOfficial, title: 'Voter Turnout Report' });
 
-  const ballotsByPrecinct = new Map<string, number>();
+  const ballotsByPrecinct = new Map<string, Map<string, number>>();
   for (const group of cardCountsList) {
     // @coverage-defer
     if (group.precinctId) {
-      ballotsByPrecinct.set(group.precinctId, getBallotCount(group));
+      const ballotsByParty =
+        ballotsByPrecinct.get(group.precinctId) ?? new Map<string, number>();
+      const partyKey = ballotPartyKey(group.partyId);
+      ballotsByParty.set(
+        partyKey,
+        (ballotsByParty.get(partyKey) ?? 0) + getBallotCount(group)
+      );
+      ballotsByPrecinct.set(group.precinctId, ballotsByParty);
     }
   }
 
-  let totalBallotsCast = 0;
-  let totalRegisteredVoters = 0;
+  const allCounts = Object.values(registeredVoterCounts).flatMap(listCounts);
+  const subRowColumns: SubRowColumn[] = breakOutByParty
+    ? [
+        ...getRegisteredVoterCountParties(election).map(
+          (party): SubRowColumn => ({
+            key: party.id,
+            name: party.name,
+            countBallots: true,
+            registeredVoters: (count) => count.byParty?.[party.id] ?? 0,
+          })
+        ),
+        ...(allCounts.some((count) => count.nonpartisan !== undefined)
+          ? [
+              {
+                key: NONPARTISAN_KEY,
+                name: 'Nonpartisan',
+                countBallots: election.ballotStyles.some(
+                  (ballotStyle) => ballotStyle.partyId === undefined
+                ),
+                registeredVoters: (count: RegisteredVoterCount) =>
+                  count.nonpartisan ?? 0,
+              },
+            ]
+          : []),
+      ]
+    : [];
+
+  function subRows(
+    ballotsByParty: ReadonlyMap<string, number>,
+    counts: readonly RegisteredVoterCount[]
+  ): TurnoutSubRow[] {
+    return subRowColumns.map((column) => ({
+      key: column.key,
+      name: column.name,
+      ballotsCast: column.countBallots
+        ? (ballotsByParty.get(column.key) ?? 0)
+        : undefined,
+      registeredVoters: iter(counts).map(column.registeredVoters).sum(),
+    }));
+  }
 
   const rows = election.precincts.map((precinct) => {
-    const ballotsCast = ballotsByPrecinct.get(precinct.id) ?? 0;
+    const ballotsByParty =
+      ballotsByPrecinct.get(precinct.id) ?? new Map<string, number>();
     // oxlint-disable-next-line @typescript-eslint/no-non-null-assertion
-    const rv = sumRegisteredVoters(registeredVoterCounts[precinct.id]!);
-    totalBallotsCast += ballotsCast;
-    totalRegisteredVoters += rv;
-    return { precinct, ballotsCast, rv };
+    const counts = listCounts(registeredVoterCounts[precinct.id]!);
+    return {
+      precinct,
+      ballotsCast: iter(ballotsByParty.values()).sum(),
+      rv: iter(counts)
+        .map((count) => count.total)
+        .sum(),
+      subRows: subRows(ballotsByParty, counts),
+    };
   });
 
-  const totalRv = totalRegisteredVoters;
+  const allBallotsByParty = new Map<string, number>();
+  for (const ballotsByParty of ballotsByPrecinct.values()) {
+    for (const [partyKey, ballots] of ballotsByParty) {
+      allBallotsByParty.set(
+        partyKey,
+        (allBallotsByParty.get(partyKey) ?? 0) + ballots
+      );
+    }
+  }
+  const totalCounts: TurnoutCounts = {
+    ballotsCast: iter(rows)
+      .map((row) => row.ballotsCast)
+      .sum(),
+    registeredVoters: iter(rows)
+      .map((row) => row.rv)
+      .sum(),
+  };
+  const totalSubRows = subRows(allBallotsByParty, allCounts);
 
   return (
     <ThemeProvider theme={printedReportThemeFn}>
@@ -164,28 +294,42 @@ export function VoterTurnoutReport({
           <span className="header">Registered Voters</span>
           <span className="header">Turnout</span>
 
-          {rows.map(({ precinct, ballotsCast, rv }) => (
-            <React.Fragment key={precinct.id}>
-              <span className="striping">{precinct.name}</span>
-              <span className="striping">{ballotsCast.toLocaleString()}</span>
-              <span className="striping">{rv.toLocaleString()}</span>
-              <span className="striping">
-                {formatTurnoutPercent(ballotsCast, rv)}
-              </span>
+          {rows.map((row) => (
+            <React.Fragment key={row.precinct.id}>
+              <TurnoutRow
+                name={row.precinct.name}
+                counts={{
+                  ballotsCast: row.ballotsCast,
+                  registeredVoters: row.rv,
+                }}
+                className="striping"
+              />
+              {row.subRows.map((subRow) => (
+                <TurnoutRow
+                  key={subRow.key}
+                  name={subRow.name}
+                  counts={subRow}
+                  className="striping"
+                  nameClassName="sub-row"
+                />
+              ))}
             </React.Fragment>
           ))}
-          <span className="bold thicker-top-border no-bottom-border">
-            Total
-          </span>
-          <span className="bold thicker-top-border no-bottom-border">
-            {totalBallotsCast.toLocaleString()}
-          </span>
-          <span className="bold thicker-top-border no-bottom-border">
-            {totalRv.toLocaleString()}
-          </span>
-          <span className="bold thicker-top-border no-bottom-border">
-            {formatTurnoutPercent(totalBallotsCast, totalRv)}
-          </span>
+          <TurnoutRow
+            name="Total"
+            counts={totalCounts}
+            className={`bold thicker-top-border${
+              totalSubRows.length === 0 ? ' no-bottom-border' : ''
+            }`}
+          />
+          {totalSubRows.map((subRow) => (
+            <TurnoutRow
+              key={subRow.key}
+              name={subRow.name}
+              counts={subRow}
+              nameClassName="sub-row"
+            />
+          ))}
         </TurnoutGrid>
       </PrintedReport>
     </ThemeProvider>
