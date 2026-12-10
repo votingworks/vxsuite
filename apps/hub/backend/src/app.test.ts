@@ -84,7 +84,6 @@ import { join } from 'node:path';
 import { Readable } from 'node:stream';
 import { LogEventId } from '@votingworks/logging';
 import { readdir, readFile } from 'node:fs/promises';
-import { createSummaryBallotTestDeck } from '@votingworks/test-decks';
 import {
   type DuplicateDistrictError,
   type DuplicatePartyError,
@@ -98,10 +97,6 @@ import {
   exportElectionPackage,
   testSetupHelpers,
 } from '../test/helpers.ts';
-import {
-  createPrecinctTestDeck,
-  createTestDeckTallyReports,
-} from './test_decks.ts';
 import {
   type ElectionInfo,
   type ElectionInfoUpdate,
@@ -186,12 +181,10 @@ vi.mock(import('@votingworks/hmpb'), async (importActual) => {
   const original = await importActual();
   return {
     ...original,
-    createElectionDefinition: vi.fn(original.createElectionDefinition),
     generateBallotStyles: vi.fn(original.generateBallotStyles),
     renderAllBallotPdfsAndCreateElectionDefinition: vi.fn(
       original.renderAllBallotPdfsAndCreateElectionDefinition
     ),
-    layOutBallots: vi.fn(original.layOutBallots),
   } as unknown as typeof original;
 });
 
@@ -202,24 +195,6 @@ vi.mock('@votingworks/auth', async (importActual) => ({
     .fn()
     .mockImplementation((_key, data) => `decrypted-${data}`),
 }));
-
-// Spy on test deck functions so we can mock them in specific tests
-vi.mock(import('./test_decks.ts'), async (importActual) => {
-  const original = await importActual();
-  return {
-    ...original,
-    createPrecinctTestDeck: vi.fn(original.createPrecinctTestDeck),
-    createTestDeckTallyReports: vi.fn(original.createTestDeckTallyReports),
-  };
-});
-
-vi.mock(import('@votingworks/test-decks'), async (importActual) => {
-  const original = await importActual();
-  return {
-    ...original,
-    createSummaryBallotTestDeck: vi.fn(original.createSummaryBallotTestDeck),
-  };
-});
 
 vi.mock(
   import('@votingworks/election-definition-backend'),
@@ -247,9 +222,6 @@ beforeEach(() => {
 
 afterEach(() => {
   vi.mocked(renderAllBallotPdfsAndCreateElectionDefinition).mockRestore();
-  vi.mocked(createPrecinctTestDeck).mockRestore();
-  vi.mocked(createSummaryBallotTestDeck).mockRestore();
-  vi.mocked(createTestDeckTallyReports).mockRestore();
   vi.mocked(generateBallotStyles).mockRestore();
   vi.mocked(getStateFeaturesConfig).mockRestore();
 });

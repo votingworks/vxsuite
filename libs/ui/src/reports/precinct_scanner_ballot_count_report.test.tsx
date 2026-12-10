@@ -1,9 +1,5 @@
-import { expect, test, vi } from 'vitest';
+import { expect, test } from 'vitest';
 import { readElectionGeneralDefinition } from '@votingworks/fixtures';
-import {
-  type BooleanEnvironmentVariableName as Feature,
-  getFeatureFlagMock,
-} from '@votingworks/utils';
 import { hasTextAcrossElements } from '@votingworks/test-utils';
 import {
   anyPollingPlace,
@@ -12,12 +8,6 @@ import {
 } from '@votingworks/types';
 import { render, screen } from '../../test/react_testing_library.tsx';
 import { PrecinctScannerBallotCountReport } from './precinct_scanner_ballot_count_report.tsx';
-
-const mockFeatureFlagger = getFeatureFlagMock();
-vi.mock(import('@votingworks/utils'), async (importActual) => ({
-  ...(await importActual()),
-  isFeatureFlagEnabled: (f: Feature) => mockFeatureFlagger.isEnabled(f),
-}));
 
 const electionGeneralDefinition = readElectionGeneralDefinition();
 const pollsTransitionedTime = new Date(2021, 8, 19, 11, 5).getTime();

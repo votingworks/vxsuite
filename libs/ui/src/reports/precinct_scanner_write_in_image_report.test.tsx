@@ -3,22 +3,12 @@ import {
   electionFamousNames2021Fixtures,
   electionTwoPartyPrimaryFixtures,
 } from '@votingworks/fixtures';
-import {
-  type BooleanEnvironmentVariableName as Feature,
-  getFeatureFlagMock,
-} from '@votingworks/utils';
 import { assertDefined } from '@votingworks/basics';
 import { render, screen } from '../../test/react_testing_library.tsx';
 import {
   type ContestWriteIns,
   PrecinctScannerWriteInImageReport,
 } from './precinct_scanner_write_in_image_report.tsx';
-
-const mockFeatureFlagger = getFeatureFlagMock();
-vi.mock(import('@votingworks/utils'), async (importActual) => ({
-  ...(await importActual()),
-  isFeatureFlagEnabled: (f: Feature) => mockFeatureFlagger.isEnabled(f),
-}));
 
 vi.mock(import('@votingworks/types'), async (importActual) => {
   const original = await importActual();

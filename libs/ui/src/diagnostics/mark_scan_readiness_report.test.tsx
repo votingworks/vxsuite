@@ -1,7 +1,6 @@
-import { expect, test, vi } from 'vitest';
+import { expect, test } from 'vitest';
 import { hasTextAcrossElements } from '@votingworks/test-utils';
 import { readElectionTwoPartyPrimaryDefinition } from '@votingworks/fixtures';
-import { getFeatureFlagMock } from '@votingworks/utils';
 import { assertDefined } from '@votingworks/basics';
 import { MarkScanReadinessReport } from './mark_scan_readiness_report.tsx';
 import { render, screen } from '../../test/react_testing_library.tsx';
@@ -10,12 +9,6 @@ import {
   expectDiagnosticResult,
 } from './test_utils.ts';
 import { DiagnosticSectionTitle } from './types.ts';
-
-const mockFeatureFlagger = getFeatureFlagMock();
-vi.mock(import('@votingworks/utils'), async (importActual) => ({
-  ...(await importActual()),
-  isFeatureFlagEnabled: (flag) => mockFeatureFlagger.isEnabled(flag),
-}));
 
 const electionDef = readElectionTwoPartyPrimaryDefinition();
 const { election } = electionDef;
