@@ -24,7 +24,7 @@ import { assert, assertDefined, iter } from '@votingworks/basics';
 import path from 'node:path';
 import z from 'zod/v4';
 import {
-  addPollingPlacesForExport,
+  addDefaultPollingPlaces,
   Archiver,
   formatElectionForExport,
 } from '@votingworks/election-definition-backend';
@@ -91,7 +91,7 @@ async function generate(
       'Test deck generation is not supported for software version v4.0'
     );
   }
-  const election = addPollingPlacesForExport(
+  const election = addDefaultPollingPlaces(
     electionRecord.election,
     jurisdiction,
     systemSettings

@@ -23,7 +23,7 @@ function allPrecinctsWhole(election: Election): PollingPlace['precincts'] {
  * Auto-generates polling places for states that don't require the ability to custom define them
  * and for whom we accordingly hide the polling place editor.
  */
-export function addPollingPlacesForExport(
+export function addDefaultPollingPlaces(
   election: Election,
   jurisdiction: { stateCode: StateCode },
   systemSettings: SystemSettings
