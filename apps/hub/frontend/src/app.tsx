@@ -38,6 +38,7 @@ import { ReportingResultsConfirmationScreen } from './reporting_results_confirma
 import { LiveReportsScreen } from './live_reports_screen.tsx';
 import { ConvertResultsScreen } from './convert_results_screen.tsx';
 import { PartiesScreen } from './parties_screen.tsx';
+import { RegisteredVotersScreen } from './registered_voters_screen.tsx';
 import { DistrictsScreen } from './districts_screen.tsx';
 import { PrecinctsScreen } from './precincts_screen.tsx';
 import { HomeScreen } from './home_screen.tsx';
@@ -79,6 +80,10 @@ function ElectionScreens(): JSX.Element {
       <Route
         path={electionParamRoutes.contests.root.path}
         component={ContestsScreen}
+      />
+      <Route
+        path={electionParamRoutes.registeredVoters.root.path}
+        component={RegisteredVotersScreen}
       />
       <Route
         path={electionParamRoutes.ballots.root.path}
