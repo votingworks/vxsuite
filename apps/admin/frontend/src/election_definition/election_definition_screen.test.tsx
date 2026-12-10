@@ -982,6 +982,7 @@ test('the Definition area reopens the last Definition tab visited', async () => 
   apiMock.electionDefinitionApiClient.listParties
     .expectCallWith({ electionId })
     .resolves([]);
+  expectFinalizeBlockerQueries();
   await userEvent.click(
     within(screen.getByRole('navigation')).getButton('Proof Ballots')
   );
