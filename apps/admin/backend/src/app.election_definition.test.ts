@@ -1864,6 +1864,44 @@ async function waitForElectionPackage(
   );
 }
 
+test('system limit violations block finalizing when system limit checks are on', async () => {
+  vi.stubEnv('VX_MACHINE_STATE', 'SLI');
+  const { electionDefinitionApiClient: api, auth } = buildTestEnvironment();
+  mockSystemAdministratorAuth(auth);
+  const electionId = await createFinalizableElection(api);
+  expect(await api.getSystemLimitViolation({ electionId })).toEqual(null);
+
+  const longTitle = 'A'.repeat(101);
+  (
+    await api.updateElectionInfo({
+      ...(await api.getElectionInfo({ electionId })),
+      title: longTitle,
+    })
+  ).unsafeUnwrap();
+  expect(await api.getSystemLimitViolation({ electionId })).toEqual({
+    limitScope: 'textField',
+    limitType: 'characters',
+    valueExceedingLimit: 101,
+    fieldValue: longTitle,
+  });
+  await expect(api.finalizeElection({ electionId })).rejects.toThrow(
+    'Election definition exceeds system limits'
+  );
+});
+
+test('system limit violations are ignored when system limit checks are disabled', async () => {
+  const { electionDefinitionApiClient: api, auth } = buildTestEnvironment();
+  mockSystemAdministratorAuth(auth);
+  const electionId = await createFinalizableElection(api);
+  (
+    await api.updateElectionInfo({
+      ...(await api.getElectionInfo({ electionId })),
+      title: 'A'.repeat(101),
+    })
+  ).unsafeUnwrap();
+  expect(await api.getSystemLimitViolation({ electionId })).toEqual(null);
+});
+
 test('finalize locks the election definition, builds its election package and configures VxAdmin with it until unconfigure', async () => {
   const {
     apiClient,
