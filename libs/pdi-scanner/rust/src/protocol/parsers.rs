@@ -878,7 +878,8 @@ pub fn get_current_firmware_build_version_string_response(input: &[u8]) -> IResu
         tag(b":".as_slice()),
         take(2usize),
         tag(b":".as_slice()),
-        take(2usize),
+        // V7031 firmware drops the final seconds digit (e.g. "15:04:0").
+        take_while_m_n(1, 2, |byte: u8| byte.is_ascii_digit()),
     ))
     .parse(input)
         && let Some(body) = extract_packet_body(input)
@@ -1563,5 +1564,19 @@ mod tests {
         simple(b"\x02X\x03\xb6").expect("valid request data");
         simple(b"\x02X\x03\xb5").expect_err("CRC mismatch");
         simple(b"\x02D\x03\xb4").expect_err("tag mismatch");
+    }
+
+    #[test]
+    fn test_get_current_firmware_build_version_string_response() {
+        for input in [
+            &b"\x02XApr 12 2024/15:04:07\x03"[..],
+            &b"\x02XApr 12 2024/15:04:0\x03"[..],
+        ] {
+            let (remainder, _) =
+                get_current_firmware_build_version_string_response(input).expect("valid");
+            assert_eq!(remainder, b"");
+        }
+        get_current_firmware_build_version_string_response(b"\x02XApr 12 2024/15:04:\x03")
+            .expect_err("missing seconds");
     }
 }

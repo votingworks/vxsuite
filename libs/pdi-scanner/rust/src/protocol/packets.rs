@@ -780,7 +780,7 @@ impl Outgoing {
                 parsers::set_length_of_document_to_scan_request
             ),
             Self::SetScanDelayIntervalForDocumentFeedRequest { delay_interval } => checked!(
-                Command::new(b"\x1Bj").with_data(delay_interval.as_millis().to_string().as_bytes()),
+                Command::new(b"\x1Bj").with_data(&[scan_delay_interval_byte(*delay_interval)]),
                 parsers::set_scan_delay_interval_for_document_feed_request
             ),
             Self::TurnArrayLightSourceOnRequest => checked!(
@@ -1406,6 +1406,17 @@ impl Command {
     }
 }
 
+/// Encodes a feed delay as the single raw byte `ESC j` takes: `0x20` plus the
+/// number of 16 ms steps, capped at 200 steps.
+fn scan_delay_interval_byte(delay_interval: Duration) -> u8 {
+    const STEP_MILLIS: u128 = 16;
+    const MAX_STEPS: u8 = 200;
+    let steps = u8::try_from(delay_interval.as_millis() / STEP_MILLIS)
+        .unwrap_or(MAX_STEPS)
+        .min(MAX_STEPS);
+    0x20 + steps
+}
+
 /// Computes the CRC for the given data. This is used to verify the integrity of
 /// the data sent to the scanner. It is only used for requests, not responses.
 ///
@@ -1439,5 +1450,28 @@ mod tests {
     fn test_command_to_bytes() {
         let command = Command::new(b"V");
         assert_eq!(command.to_bytes(), b"\x02V\x03\xb7");
+    }
+
+    #[test]
+    fn test_scan_delay_interval_is_one_raw_byte() {
+        for (millis, byte) in [(0, 0x20), (15, 0x20), (16, 0x21), (100, 0x26), (3200, 0xe8)] {
+            let bytes = Outgoing::SetScanDelayIntervalForDocumentFeedRequest {
+                delay_interval: Duration::from_millis(millis),
+            }
+            .to_bytes();
+            assert_eq!(bytes[..4], [0x02, 0x1b, b'j', byte]);
+            assert_eq!(bytes[4], 0x03);
+        }
+    }
+
+    #[test]
+    fn test_scan_delay_interval_round_trips() {
+        let delay_interval = Duration::from_millis(96);
+        let bytes =
+            Outgoing::SetScanDelayIntervalForDocumentFeedRequest { delay_interval }.to_bytes();
+        assert_eq!(
+            parsers::set_scan_delay_interval_for_document_feed_request(&bytes),
+            Ok((&b""[..], delay_interval))
+        );
     }
 }

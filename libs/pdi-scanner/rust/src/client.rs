@@ -15,7 +15,7 @@ use crate::{
 };
 
 use super::protocol::{
-    packets::{Command, Incoming, Outgoing},
+    packets::{Incoming, Outgoing},
     types::{
         BitonalAdjustment, ClampedPercentage, ColorMode, DoubleFeedDetectionCalibrationType,
         EjectMotion, Resolution, ScanSideMode, Settings, Speed, Status, Version,
@@ -628,16 +628,6 @@ impl Client {
         }
     }
 
-    /// Sends a command to the scanner.
-    ///
-    /// # Errors
-    ///
-    /// This function will return an error if the connection to the scanner is
-    /// lost.
-    async fn send_command(&mut self, command: &Command) -> Result<()> {
-        self.send_raw_packet(&command.to_bytes()).await
-    }
-
     /// Sends raw packet data to the scanner.
     ///
     /// # Errors
@@ -1007,10 +997,6 @@ impl Client {
             self.set_boot_eject_motion(boot_eject_motion).await?;
         }
 
-        // This command enables "flow control" on the scanner
-        // // OUT UNKNOWN Packet { transfer_type: 0x03, endpoint_address: 0x05, data: <02 1b 55 03 a0> } (string: "\u{2}\u{1b}U\u{3}�") (length: 5)
-        // self.send_command(&Command::new(b"\x1bU"))?;
-
         self.get_image_calibration_tables().await
     }
 
@@ -1031,8 +1017,6 @@ impl Client {
         self.set_scan_resolution(DEFAULT_RESOLUTION).await?;
         // OUT SetScannerToDuplexModeRequest
         self.set_scan_side_mode(ScanSideMode::Duplex).await?;
-        // OUT Enable AutoScanStart
-        self.send_command(&Command::new(b"g")).await?;
         // OUT EnablePickOnCommandModeRequest
         // Ensure the next scan will not start until we explicitly enable the feeder.
         // This ensures we can safely process the results of one scan before another starts.
@@ -1090,6 +1074,24 @@ impl Client {
         self.set_feeder_mode(FeederMode::AutoScanSheets).await?;
 
         Ok(())
+    }
+
+    /// Discards events and image data the scanner sent before now.
+    ///
+    /// # Errors
+    ///
+    /// Returns any queued USB error, or an error if the connection was lost.
+    pub fn discard_pending_events(&mut self) -> Result<()> {
+        loop {
+            match self.scanner.events_rx.try_recv() {
+                Ok(Ok(event)) => tracing::debug!("discarding stale event: {event:?}"),
+                Ok(Err(error)) => return Err(error),
+                Err(TryRecvError::Empty) => return Ok(()),
+                Err(TryRecvError::Disconnected) => {
+                    return Err(Error::TryRecvError(TryRecvError::Disconnected));
+                }
+            }
+        }
     }
 
     /// Disconnects from the scanner, stopping the background task and
@@ -1341,5 +1343,33 @@ mod tests {
             error.to_string().contains("failed to send packet"),
             "{error}"
         );
+    }
+
+    #[tokio::test]
+    async fn test_discard_pending_events_returns_queued_usb_error() {
+        let (mut client, harness) = mock_client();
+        harness
+            .events_tx
+            .send(Ok(Incoming::BeginScanEvent))
+            .unwrap();
+        harness
+            .events_tx
+            .send(Err(crate::UsbError::WriteTimeout.into()))
+            .unwrap();
+
+        assert!(client.discard_pending_events().is_err());
+    }
+
+    #[tokio::test]
+    async fn test_discard_pending_events_drops_stale_events() {
+        let (mut client, harness) = mock_client();
+        harness
+            .events_tx
+            .send(Ok(Incoming::BeginScanEvent))
+            .unwrap();
+        harness.events_tx.send(Ok(Incoming::EndScanEvent)).unwrap();
+
+        client.discard_pending_events().unwrap();
+        assert!(client.scanner.events_rx.try_recv().is_err());
     }
 }
