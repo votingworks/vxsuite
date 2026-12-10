@@ -4,7 +4,6 @@ import type { UsbDrive } from '@votingworks/usb-drive';
 import type { Store } from './store.ts';
 import { exportCastVoteRecordsToUsbDrive } from './export.ts';
 import type { Workspace } from './util/workspace.ts';
-import { getCurrentTime } from './util/get_current_time.ts';
 
 export type OpenPollsResult = Result<void, 'ballots-already-scanned'>;
 
@@ -31,7 +30,7 @@ export async function openPolls({
     return err('ballots-already-scanned');
   }
 
-  store.transitionPolls({ type: 'open_polls', time: getCurrentTime() });
+  store.transitionPolls({ type: 'open_polls', time: Date.now() });
   await logger.logAsCurrentRole(LogEventId.PollsOpened, {
     disposition: 'success',
     message: 'User opened the polls.',
@@ -63,7 +62,7 @@ export async function closePolls({
     previousPollsState === 'polls_open' || previousPollsState === 'polls_paused'
   );
 
-  store.transitionPolls({ type: 'close_polls', time: getCurrentTime() });
+  store.transitionPolls({ type: 'close_polls', time: Date.now() });
   await logger.logAsCurrentRole(LogEventId.PollsClosed, {
     disposition: 'success',
     message: 'User closed the polls.',
@@ -107,7 +106,7 @@ export async function pauseVoting({
   const previousPollsState = store.getPollsState();
   assert(previousPollsState === 'polls_open');
 
-  store.transitionPolls({ type: 'pause_voting', time: getCurrentTime() });
+  store.transitionPolls({ type: 'pause_voting', time: Date.now() });
   await logger.logAsCurrentRole(LogEventId.VotingPaused, {
     disposition: 'success',
     message: 'User paused voting.',
@@ -133,7 +132,7 @@ export async function resumeVoting({
   const previousPollsState = store.getPollsState();
   assert(previousPollsState === 'polls_paused');
 
-  store.transitionPolls({ type: 'resume_voting', time: getCurrentTime() });
+  store.transitionPolls({ type: 'resume_voting', time: Date.now() });
   await logger.logAsCurrentRole(LogEventId.VotingResumed, {
     disposition: 'success',
     message: 'User resumed voting.',
@@ -156,7 +155,7 @@ export async function resetPollsToPaused({
 }): Promise<void> {
   const previousPollsState = store.getPollsState();
   assert(previousPollsState === 'polls_closed_final');
-  store.transitionPolls({ type: 'pause_voting', time: getCurrentTime() });
+  store.transitionPolls({ type: 'pause_voting', time: Date.now() });
   await logger.logAsCurrentRole(LogEventId.ResetPollsToPaused, {
     disposition: 'success',
     message: 'User reset the polls to paused.',

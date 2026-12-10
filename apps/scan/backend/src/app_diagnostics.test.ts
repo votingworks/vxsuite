@@ -40,17 +40,9 @@ beforeEach(() => {
 });
 
 const mockTime = new Date('2021-01-01T00:00:00.000');
-vi.mock(import('./util/get_current_time.ts'), async (importActual) => ({
-  ...(await importActual()),
-  getCurrentTime: () => mockTime.getTime(),
-}));
-
-async function wrapWithFakeSystemTime<T>(fn: () => Promise<T>): Promise<T> {
-  vi.useFakeTimers().setSystemTime(mockTime.getTime());
-  const result = await fn();
-  vi.useRealTimers();
-  return result;
-}
+beforeEach(() => {
+  vi.setSystemTime(mockTime);
+});
 
 vi.mock(
   import('@votingworks/backend'),
@@ -112,9 +104,7 @@ test('"test" page failing mid-print is logged', async () => {
       state: 'error',
       type: 'disconnected',
     });
-    expect(
-      await wrapWithFakeSystemTime(() => apiClient.printTestPage())
-    ).toEqual(
+    expect(await apiClient.printTestPage()).toEqual(
       err({
         state: 'error',
         type: 'disconnected',
@@ -144,9 +134,7 @@ test('user logged "pass" after a test print completes', async () => {
   await withApp(async ({ apiClient, logger }) => {
     expect(await apiClient.getMostRecentPrinterDiagnostic()).toBeNull();
 
-    await wrapWithFakeSystemTime(() =>
-      apiClient.logTestPrintOutcome({ outcome: 'pass' })
-    );
+    await apiClient.logTestPrintOutcome({ outcome: 'pass' });
 
     expect(
       await apiClient.getMostRecentPrinterDiagnostic()
@@ -169,9 +157,7 @@ test('user logged "fail" after a test print completes', async () => {
   await withApp(async ({ apiClient, logger }) => {
     expect(await apiClient.getMostRecentPrinterDiagnostic()).toBeNull();
 
-    await wrapWithFakeSystemTime(() =>
-      apiClient.logTestPrintOutcome({ outcome: 'fail' })
-    );
+    await apiClient.logTestPrintOutcome({ outcome: 'fail' });
 
     expect(
       await apiClient.getMostRecentPrinterDiagnostic()
@@ -199,12 +185,10 @@ test('printing a readiness report', async () => {
         openPolls: false,
       });
       mockUsbDrive.insertUsbDrive({});
-      await wrapWithFakeSystemTime(async () => {
-        await apiClient.logTestPrintOutcome({ outcome: 'pass' });
-        workspace.store.addDiagnosticRecord({
-          type: 'blank-sheet-scan',
-          outcome: 'pass',
-        });
+      await apiClient.logTestPrintOutcome({ outcome: 'pass' });
+      workspace.store.addDiagnosticRecord({
+        type: 'blank-sheet-scan',
+        outcome: 'pass',
       });
 
       const exportResult = await apiClient.saveReadinessReport();
@@ -230,9 +214,7 @@ test('user logged "pass" for UPS diagnostic', async () => {
   await withApp(async ({ apiClient, logger }) => {
     expect(await apiClient.getMostRecentUpsDiagnostic()).toBeNull();
 
-    await wrapWithFakeSystemTime(() =>
-      apiClient.logUpsDiagnosticOutcome({ outcome: 'pass' })
-    );
+    await apiClient.logUpsDiagnosticOutcome({ outcome: 'pass' });
 
     expect(
       await apiClient.getMostRecentUpsDiagnostic()
@@ -255,9 +237,7 @@ test('user logged "fail" for UPS diagnostic', async () => {
   await withApp(async ({ apiClient, logger }) => {
     expect(await apiClient.getMostRecentUpsDiagnostic()).toBeNull();
 
-    await wrapWithFakeSystemTime(() =>
-      apiClient.logUpsDiagnosticOutcome({ outcome: 'fail' })
-    );
+    await apiClient.logUpsDiagnosticOutcome({ outcome: 'fail' });
 
     expect(
       await apiClient.getMostRecentUpsDiagnostic()

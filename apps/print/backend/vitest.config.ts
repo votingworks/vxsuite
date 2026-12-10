@@ -11,7 +11,6 @@ export default defineConfig({
         '**/*.d.ts',
         '**/types.ts',
         'src/**/index.ts',
-        'src/util/get_current_time.ts',
       ],
     },
   },

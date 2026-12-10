@@ -22,7 +22,6 @@ import type { PeerApi } from './peer_app.ts';
 import type { HlcTimestamp } from './hybrid_logical_clock.ts';
 import type { LocalStore } from './local_store.ts';
 import type { PeerStore } from './peer_store.ts';
-import { getCurrentTime } from './get_current_time.ts';
 
 export interface MachineConfig {
   machineId: string;
@@ -249,7 +248,7 @@ export function createConnectedPollbookServiceFromConfiguration(
 ): PollbookService {
   return {
     ...configurationInformation,
-    lastSeen: new Date(getCurrentTime()),
+    lastSeen: new Date(),
     apiClient,
     address,
     status,

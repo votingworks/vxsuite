@@ -8,7 +8,6 @@ import type { UsbDrive } from '@votingworks/usb-drive';
 import { join } from 'node:path';
 import type { Store } from '../store.ts';
 import { generateTitleForReport } from './titles.ts';
-import { getCurrentTime } from '../util/get_current_time.ts';
 import type { ExportDataResult } from '../types.ts';
 import {
   type BallotCountReportWarning,
@@ -70,7 +69,7 @@ function buildBallotCountReport({
     electionPackageHash,
     customFilter: displayedFilter,
     scannerBatches,
-    generatedAtTime: new Date(getCurrentTime()),
+    generatedAtTime: new Date(),
     groupBy,
     includeSheetCounts,
     maxSheetsPerBallot: store.getMaxSheetsPerBallot({ electionId }),

@@ -68,7 +68,6 @@ import { saveReadinessReport } from './reports/readiness.ts';
 import type { DeviceStatuses } from './types.ts';
 import { getMachineConfig } from './machine_config.ts';
 import { findBallotStyleId } from './util/ballot_styles.ts';
-import { getCurrentTime } from './util/get_current_time.ts';
 import type { IncrementBallotPrintCountParams } from './store.ts';
 
 interface TestDeckBallotToPrint {
@@ -199,7 +198,7 @@ export function buildApi(ctx: AppContext) {
           isForLogicAndAccuracyTesting: true,
           testId: 'vxprint-test-deck-tally-report',
           tallyReportResults,
-          generatedAtTime: new Date(getCurrentTime()),
+          generatedAtTime: new Date(),
         }),
         paperDimensions: ballotPaperDimensions(election.ballotLayout.paperSize),
       })

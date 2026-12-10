@@ -54,7 +54,6 @@ import {
 import { getPollsTransitionDestinationState } from '@votingworks/utils';
 import type { ContestWriteIns, WriteInEntry } from '@votingworks/ui';
 import { BaseLogger, LogEventId, LogSource } from '@votingworks/logging';
-import { getCurrentTime } from './util/get_current_time.ts';
 import { rootDebug } from './util/debug.ts';
 import { isHmpbPage, isPageWithVotes } from './util/results.ts';
 import {
@@ -568,7 +567,7 @@ export class Store {
   addBatch(): string {
     const id = uuid();
     const ballotCastingMode = this.getBallotCastingMode();
-    const startedAt = new Date(getCurrentTime()).toISOString();
+    const startedAt = new Date().toISOString();
 
     const pollingPlaceId = this.getPollingPlaceId();
     assert(!!pollingPlaceId, 'polling place required for batch creation');
@@ -600,7 +599,7 @@ export class Store {
    * Marks the batch with id `batchId` as finished.
    */
   finishBatch({ batchId, error }: { batchId: string; error?: string }): void {
-    const endedAt = new Date(getCurrentTime()).toISOString();
+    const endedAt = new Date().toISOString();
     this.client.run(
       'update batches set ended_at = ?, error = ? where id = ?',
       endedAt,

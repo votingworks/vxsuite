@@ -14,7 +14,6 @@ import {
   VX_DEFAULT_MONOSPACE_FONT_FAMILY_DECLARATION,
   styled,
 } from '@votingworks/ui';
-import { getCurrentTime } from '../get_current_time.ts';
 import {
   StyledReceipt,
   ReceiptMetadata,
@@ -326,7 +325,7 @@ export function StatisticsSummaryReceipt({
   };
   eventCounts: EventCounts;
 }): JSX.Element {
-  const now = new Date(getCurrentTime());
+  const now = new Date();
   return (
     <StyledReceipt
       style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}

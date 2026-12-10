@@ -29,7 +29,6 @@ import {
 import type { Store } from '../store.ts';
 import { getMachineConfig } from '../machine_config.ts';
 import { getScannerResultsMemoized } from '../util/results.ts';
-import { getCurrentTime } from '../util/get_current_time.ts';
 import { rootDebug } from '../util/debug.ts';
 import { ADJUSTED_MARGIN_DIMENSIONS } from './constants.ts';
 
@@ -162,7 +161,7 @@ export async function printReport({
   store: Store;
   printer: FujitsuThermalPrinterInterface;
 }): Promise<PrintResult> {
-  const reportPrintedTime = getCurrentTime();
+  const reportPrintedTime = Date.now();
   const sectionPdfs = (
     await renderToPdf(
       await Promise.all(

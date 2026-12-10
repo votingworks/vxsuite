@@ -85,7 +85,6 @@ import {
 import type { AudioPlayer, SoundName } from './audio/player.ts';
 import { saveReadinessReport } from './readiness_report.ts';
 import { printTestPage } from './util/print_test_page.tsx';
-import { getCurrentTime } from './util/get_current_time.ts';
 
 const TEST_UPS_USER_PASS_REASON = 'UPS connected and fully charged per user.';
 const TEST_UPS_USER_FAIL_REASON =
@@ -235,7 +234,7 @@ export function buildApi(ctx: Context) {
           isForLogicAndAccuracyTesting: true,
           testId: 'vxmark-test-deck-tally-report',
           tallyReportResults,
-          generatedAtTime: new Date(getCurrentTime()),
+          generatedAtTime: new Date(),
         }),
       })
     ).unsafeUnwrap();

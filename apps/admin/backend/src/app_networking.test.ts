@@ -42,9 +42,6 @@ import {
 import type { ClientStore } from './client_store.ts';
 import { createClientWorkspace, createWorkspace } from './util/workspace.ts';
 import { STALE_MACHINE_THRESHOLD_MS } from './globals.ts';
-import { getCurrentTime } from './util/get_current_time.ts';
-
-vi.mock('./util/get_current_time');
 
 vi.mock(import('@votingworks/networking'), async (importActual) => {
   const actual = await importActual();
@@ -62,12 +59,10 @@ vi.mock(import('@votingworks/networking'), async (importActual) => {
 
 const mockHasOnlineInterface = vi.mocked(hasOnlineInterface);
 const mockFindAllVxAdminHostMachines = vi.mocked(findAllVxAdminHostMachines);
-const mockGetCurrentTime = vi.mocked(getCurrentTime);
 
 beforeEach(() => {
   vi.useFakeTimers({ shouldAdvanceTime: true });
   vi.clearAllMocks();
-  mockGetCurrentTime.mockImplementation(() => Date.now());
   mockHasOnlineInterface.mockResolvedValue(false);
   mockFindAllVxAdminHostMachines.mockResolvedValue([]);
 });

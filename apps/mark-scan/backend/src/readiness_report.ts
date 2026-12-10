@@ -10,7 +10,6 @@ import {
 import { renderToPdf } from '@votingworks/printing';
 import { generateReadinessReportFilename } from '@votingworks/utils';
 import type { Workspace } from './util/workspace.ts';
-import { getCurrentTime } from './util/get_current_time.ts';
 import {
   getMarkScanBmdModel,
   isAccessibleControllerDaemonRunning,
@@ -32,7 +31,7 @@ export async function saveReadinessReport({
   stateMachine: PaperHandlerStateMachine;
 }): Promise<ExportDataResult> {
   const { store } = workspace;
-  const generatedAtTime = new Date(getCurrentTime());
+  const generatedAtTime = new Date();
   const { electionDefinition, electionPackageHash } =
     store.getElectionRecord() ?? {};
   const pollingPlaceId = store.getPollingPlaceId();

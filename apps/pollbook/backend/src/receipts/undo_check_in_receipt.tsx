@@ -11,7 +11,6 @@ import {
   ReceiptMetadata,
   ReceiptIcon,
 } from './receipt_helpers.tsx';
-import { getCurrentTime } from '../get_current_time.ts';
 
 export function UndoCheckInReceipt({
   voter,
@@ -37,9 +36,7 @@ export function UndoCheckInReceipt({
           <div>
             <strong>Undo Voter Check-In</strong>
           </div>
-          <div>
-            {format.localeNumericDateAndTime(new Date(getCurrentTime()))}
-          </div>
+          <div>{format.localeNumericDateAndTime(new Date())}</div>
         </div>
 
         <ReceiptIcon icon="Undo" />

@@ -146,7 +146,6 @@ import { ElectionDefinitionStore } from './election_definition/store.ts';
 import { buildAdjudicatedContestOption } from './adjudication.ts';
 import { deriveCvrContestTag } from './util/cast_vote_records.ts';
 import { rootDebug } from './util/debug.ts';
-import { getCurrentTime } from './util/get_current_time.ts';
 import { STALE_MACHINE_THRESHOLD_MS } from './globals.ts';
 import type { ElectionMetadata } from './backup/backup_manifest.ts';
 
@@ -4241,7 +4240,7 @@ export class Store implements BaseStore {
       authType,
       pollingPlaceId,
       registrationError,
-      getCurrentTime()
+      Date.now()
     );
   }
 
@@ -4284,7 +4283,7 @@ export class Store implements BaseStore {
   }
 
   cleanupStaleMachines(): void {
-    const now = getCurrentTime();
+    const now = Date.now();
     const staleMachineIds = (
       this.client.all(
         `select machine_id as machineId from machines
@@ -4411,7 +4410,7 @@ export class Store implements BaseStore {
         cvrId,
         electionId,
         machineId,
-        getCurrentTime()
+        Date.now()
       );
       return true;
     } catch {
@@ -4526,7 +4525,7 @@ export class Store implements BaseStore {
         where cvr_id = ? and election_id = ? and status = 'claimed'
         and machine_id = ?
       `,
-      getCurrentTime(),
+      Date.now(),
       cvrId,
       electionId,
       machineId

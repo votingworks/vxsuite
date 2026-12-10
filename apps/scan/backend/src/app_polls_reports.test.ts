@@ -46,9 +46,7 @@ import { getScannerResults } from './util/results.ts';
 
 // UUIDs and timestamps are displayed on the polls reports.
 // Mock them so snapshots are deterministic.
-// Adding calls to getCurrentTime() in the code may result in snapshot changes.
 let uuidCounter = 0;
-let timeCounter = 0;
 vi.mock('node:crypto', async (importActual) => ({
   ...(await importActual<typeof import('node:crypto')>()),
   // eslint-disable-next-line vx/gts-identifiers
@@ -59,13 +57,6 @@ vi.mock('node:crypto', async (importActual) => ({
 }));
 
 const reportPrintedTime = new Date('2021-01-01T00:00:00.000');
-vi.mock(import('./util/get_current_time.ts'), async (importActual) => ({
-  ...(await importActual()),
-  getCurrentTime: () => {
-    timeCounter += 1;
-    return reportPrintedTime.getTime() + timeCounter * 60_000;
-  },
-}));
 
 const electionTwoPartyPrimaryDefinition =
   readElectionTwoPartyPrimaryDefinition();
@@ -89,7 +80,7 @@ vi.mock(import('@votingworks/utils'), async (importActual) => ({
 
 beforeEach(() => {
   uuidCounter = 0;
-  timeCounter = 0;
+  vi.setSystemTime(reportPrintedTime);
   mockFeatureFlagger.enableFeatureFlag(
     BooleanEnvironmentVariableName.SKIP_ELECTION_PACKAGE_AUTHENTICATION
   );

@@ -7,7 +7,6 @@ import type {
 } from '@votingworks/fujitsu-thermal-printer';
 import type { Store } from '../store.ts';
 import { getMachineConfig } from '../machine_config.ts';
-import { getCurrentTime } from '../util/get_current_time.ts';
 import { ADJUSTED_MARGIN_DIMENSIONS } from './constants.ts';
 
 export async function printWriteInImageReport({
@@ -31,7 +30,7 @@ export async function printWriteInImageReport({
     electionPackageHash,
     pollingPlaceId,
     isLiveMode,
-    reportPrintedTime: getCurrentTime(),
+    reportPrintedTime: Date.now(),
     precinctScannerMachineId: machineId,
     contestWriteIns,
   });

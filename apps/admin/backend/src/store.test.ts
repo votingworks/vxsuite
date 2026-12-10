@@ -73,11 +73,8 @@ import type {
   ManualResultsVotingMethod,
   ScannerBatch,
 } from './types.ts';
-import { getCurrentTime } from './util/get_current_time.ts';
 import { STALE_MACHINE_THRESHOLD_MS } from './globals.ts';
 import { writeTempElectionZip } from '../test/app.ts';
-
-vi.mock('./util/get_current_time');
 
 vi.mock(import('@votingworks/types'), async (importActual) => {
   const actual = await importActual();
@@ -1732,8 +1729,6 @@ describe('machine ballot adjudication assignments', () => {
   }
 
   beforeEach(async () => {
-    vi.mocked(getCurrentTime).mockImplementation(() => Date.now());
-
     store = Store.memoryStore(makeTemporaryDirectory());
     const electionDefinition =
       electionTwoPartyPrimaryFixtures.readElectionDefinition();
@@ -1906,12 +1901,10 @@ describe('machine ballot adjudication assignments', () => {
     );
     const claimed = claimNextForClient('client-001');
 
-    vi.mocked(getCurrentTime).mockImplementation(
-      () => Date.now() + STALE_MACHINE_THRESHOLD_MS + 1
-    );
+    vi.setSystemTime(Date.now() + STALE_MACHINE_THRESHOLD_MS + 1);
     store.cleanupStaleMachines();
 
-    vi.mocked(getCurrentTime).mockImplementation(() => Date.now());
+    vi.useRealTimers();
     expect(claimNextForClient('client-002')).toEqual(claimed);
   });
 
@@ -1932,9 +1925,7 @@ describe('machine ballot adjudication assignments', () => {
     const staleClaim = claimNextForClient('client-001');
     const freshClaim = assertDefined(claimNextForClient('client-002'));
 
-    vi.mocked(getCurrentTime).mockImplementation(
-      () => Date.now() + STALE_MACHINE_THRESHOLD_MS + 1
-    );
+    vi.setSystemTime(Date.now() + STALE_MACHINE_THRESHOLD_MS + 1);
     // client-002 heartbeats again, so only client-001 is stale
     store.setNetworkedMachineStatus(
       'client-002',
@@ -1943,7 +1934,7 @@ describe('machine ballot adjudication assignments', () => {
     );
     store.cleanupStaleMachines();
 
-    vi.mocked(getCurrentTime).mockImplementation(() => Date.now());
+    vi.useRealTimers();
     // Only the stale machine's ballot is claimable again
     expect(claimNextForClient('client-003')).toEqual(staleClaim);
     expect(claimNextForClient('client-004')).toBeUndefined();

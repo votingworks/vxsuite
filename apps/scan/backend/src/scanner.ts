@@ -57,7 +57,6 @@ import type {
   PrecinctScannerStatus,
 } from './types.ts';
 import { rootDebug } from './util/debug.ts';
-import { getCurrentTime } from './util/get_current_time.ts';
 import type { Workspace } from './util/workspace.ts';
 import { constructAuthMachineState } from './util/auth.ts';
 import type { Store } from './store.ts';
@@ -1229,8 +1228,7 @@ function buildMachine({
             {
               cond: (context) =>
                 context.lastResetTimestamp === undefined ||
-                getCurrentTime() - context.lastResetTimestamp >
-                  RESET_COOLDOWN_MS,
+                Date.now() - context.lastResetTimestamp > RESET_COOLDOWN_MS,
               target: '#resetting',
             },
             { target: '#unrecoverableError' },
@@ -1261,7 +1259,7 @@ function buildMachine({
                 onDone: {
                   target: '#checkingInitialStatus',
                   actions: assign({
-                    lastResetTimestamp: () => getCurrentTime(),
+                    lastResetTimestamp: () => Date.now(),
                     error: (_context: Context) => undefined,
                   }),
                 },

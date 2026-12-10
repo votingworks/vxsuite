@@ -68,7 +68,6 @@ import { UndoCheckInReceipt } from './receipts/undo_check_in_receipt.tsx';
 import { renderAndPrintReceipt } from './receipts/printing.ts';
 import { UNCONFIGURE_LOCKOUT_TIMEOUT } from './globals.ts';
 import { generateVoterHistoryCsvContent } from './voter_history.ts';
-import { getCurrentTime } from './get_current_time.ts';
 import { MarkInactiveReceipt } from './receipts/mark_inactive_receipt.tsx';
 import { InvalidateRegistrationReceipt } from './receipts/invalidate_registration_receipt.tsx';
 import type { BarcodeScannerClient } from './barcode_scanner/client.ts';
@@ -410,7 +409,7 @@ function buildApi({ context, logger, barcodeScannerClient }: BuildAppParams) {
         machineId,
         receiptNumber: voter.checkIn?.receiptNumber,
         election,
-        reprintTimestamp: new Date(getCurrentTime()),
+        reprintTimestamp: new Date(),
       });
       debug('Reprinting check-in receipt for voter %s', voter.voterId);
       await renderAndPrintReceipt(printer, receipt, workspace.logger);
