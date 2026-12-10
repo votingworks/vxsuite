@@ -1,16 +1,29 @@
-import { afterEach, beforeEach, expect, test, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { MemoryRouter } from 'react-router-dom';
-import { electionFamousNames2021Fixtures } from '@votingworks/fixtures';
+import {
+  electionCombinedBallotPrimaryFixtures,
+  electionFamousNames2021Fixtures,
+  electionTwoPartyPrimaryFixtures,
+} from '@votingworks/fixtures';
 import { HP_4001_PRINTER_CONFIG } from '@votingworks/printing';
 import {
   BallotType,
   DEFAULT_SYSTEM_SETTINGS,
+  hasSplits,
   LanguageCode,
+  type BallotStyle,
+  type Election,
+  type PrecinctWithSplits,
   type PrinterStatus,
 } from '@votingworks/types';
-import { err, ok } from '@votingworks/basics';
+import { assert, err, find, ok } from '@votingworks/basics';
 import { userEvent } from '@testing-library/user-event';
-import { render, screen, within } from '../../test/react_testing_library.tsx';
+import {
+  render,
+  screen,
+  waitFor,
+  within,
+} from '../../test/react_testing_library.tsx';
 import { PRINT_HANDOFF_MODAL_LINGER_SECONDS } from '../constants.ts';
 import {
   type ApiMock,
@@ -148,15 +161,25 @@ test('disables printing when copies is zero', async () => {
 
 const PRINT_JOB_ID = 1;
 
-function expectPrintBallot() {
+function expectPrintBallot(
+  partial: {
+    precinctId?: string;
+    splitId?: string;
+    partyId?: string;
+    languageCode?: LanguageCode;
+    ballotType?: BallotType;
+    copies?: number;
+  } = {}
+) {
   apiMock.printBallot
     .expectCallWith({
       precinctId: '23',
       splitId: '',
-      partyId: '',
+      partyId: undefined,
       languageCode: LanguageCode.ENGLISH,
       ballotType: BallotType.Precinct,
       copies: 1,
+      ...partial,
     })
     .resolves(PRINT_JOB_ID);
 }
@@ -244,6 +267,214 @@ test('treats an unknown print job as a failure', async () => {
   expect(
     screen.queryByText('no status tracked for print job 1')
   ).not.toBeInTheDocument();
+});
+
+describe('closed primary election', () => {
+  function renderWithClosedPrimary(opts: { withNonPartisanBallot: boolean }) {
+    const baseElection = electionTwoPartyPrimaryFixtures.readElection();
+
+    const partisanBallotStyle = baseElection.ballotStyles[0]!;
+    assert(!!partisanBallotStyle.partyId);
+
+    const wholePrecinct = baseElection.precincts[0]!;
+    assert(!hasSplits(wholePrecinct));
+
+    const splitPrecinct: PrecinctWithSplits = {
+      id: 'splitPrecinct',
+      name: 'Split Precinct',
+      splits: [
+        {
+          districtIds: partisanBallotStyle.districts,
+          id: 'split1',
+          name: 'Split 1',
+        },
+        { districtIds: [], id: 'split2', name: 'Split 2' },
+      ],
+    };
+
+    const nonPartisanBallotStyle: BallotStyle = {
+      ...partisanBallotStyle,
+      groupId: '1-NP',
+      id: '1-NP_en',
+      partyId: undefined,
+      precincts: [wholePrecinct.id, splitPrecinct.id],
+    };
+
+    const election: Election = {
+      ...baseElection,
+      ballotStyles: opts.withNonPartisanBallot
+        ? [...baseElection.ballotStyles, nonPartisanBallotStyle]
+        : baseElection.ballotStyles,
+      precincts: [...baseElection.precincts, splitPrecinct],
+      primaryType: 'closed',
+    };
+
+    const pollingPlace = find(
+      election.pollingPlaces,
+      (p) => wholePrecinct.id in p.precincts
+    );
+
+    const party = find(
+      election.parties,
+      (p) => p.id === partisanBallotStyle.partyId
+    );
+
+    mockBaseQueries({ pollingPlaceId: pollingPlace.id });
+    apiMock.getElectionRecord.reset();
+    apiMock.getElectionRecord.expectCallWith().resolves({
+      electionDefinition: { ballotHash: 'irrelevant', election },
+      electionPackageHash: 'test-hash',
+    });
+
+    renderScreen({ isElectionManagerAuth: true });
+
+    return {
+      election,
+      partisanBallotStyle,
+      nonPartisanBallotStyle,
+      party,
+      splitPrecinct,
+      wholePrecinct,
+    };
+  }
+
+  test('omits nonpartisan party option if none present in election', async () => {
+    const ctx = renderWithClosedPrimary({ withNonPartisanBallot: false });
+
+    const precinctOption = await screen.findByRole('option', {
+      name: ctx.wholePrecinct.name,
+    });
+    await userEvent.click(precinctOption);
+    screen.getByRole('radio', { name: ctx.party.name });
+
+    expect(
+      screen.queryByRole('radio', { name: 'Nonpartisan' })
+    ).not.toBeInTheDocument();
+  });
+
+  test('sends print request with undefined party ID for nonpartisan primary ballot', async () => {
+    const ctx = renderWithClosedPrimary({ withNonPartisanBallot: true });
+
+    const precinctOption = await screen.findByRole('option', {
+      name: ctx.splitPrecinct.name,
+    });
+
+    await userEvent.click(precinctOption);
+
+    // Nonpartisan option shouldn't be available until an eligible split is
+    // selected.
+    expect(
+      screen.queryByRole('radio', { name: 'Nonpartisan' })
+    ).not.toBeInTheDocument();
+
+    const split = ctx.splitPrecinct.splits[0]!;
+    await userEvent.click(screen.getByRole('option', { name: split.name }));
+    await userEvent.click(screen.getByRole('radio', { name: 'Nonpartisan' }));
+
+    expectPrintBallot({
+      partyId: undefined,
+      precinctId: ctx.splitPrecinct.id,
+      splitId: split.id,
+    });
+
+    apiMock.getPrintJobStatus
+      .expectRepeatedCallsWith({ jobId: PRINT_JOB_ID })
+      .resolves(ok({ outcome: 'sent-to-printer' }));
+
+    await userEvent.click(screen.getButton('Print Ballot'));
+    await waitFor(() => apiMock.assertComplete());
+  });
+
+  test('sends print request with party ID for partisan primary ballot', async () => {
+    const ctx = renderWithClosedPrimary({ withNonPartisanBallot: true });
+
+    const precinctOption = await screen.findByRole('option', {
+      name: ctx.wholePrecinct.name,
+    });
+    await userEvent.click(precinctOption);
+    await userEvent.click(screen.getByRole('radio', { name: ctx.party.name }));
+
+    expectPrintBallot({
+      partyId: ctx.party.id,
+      precinctId: ctx.wholePrecinct.id,
+    });
+
+    apiMock.getPrintJobStatus
+      .expectRepeatedCallsWith({ jobId: PRINT_JOB_ID })
+      .resolves(ok({ outcome: 'sent-to-printer' }));
+
+    await userEvent.click(screen.getButton('Print Ballot'));
+    await waitFor(() => apiMock.assertComplete());
+  });
+
+  test('clears party selection when switching to precinct with no matching ballot style', async () => {
+    const ctx = renderWithClosedPrimary({ withNonPartisanBallot: true });
+
+    const precinctOption = await screen.findByRole('option', {
+      name: ctx.wholePrecinct.name,
+    });
+    await userEvent.click(precinctOption);
+    await userEvent.click(screen.getByRole('radio', { name: 'Nonpartisan' }));
+
+    const otherPrecinct = find(
+      ctx.election.precincts,
+      (p) =>
+        p.id !== ctx.wholePrecinct.id &&
+        !ctx.nonPartisanBallotStyle.precincts.includes(p.id)
+    );
+    const otherPrecinctOption = screen.getByRole('option', {
+      name: otherPrecinct.name,
+    });
+
+    expect(screen.getButton('Print Ballot')).toBeEnabled();
+    await userEvent.click(otherPrecinctOption);
+    await waitFor(() =>
+      expect(screen.getButton('Print Ballot')).toBeDisabled()
+    );
+  });
+});
+
+describe('combined primary election', () => {
+  function renderWithCombinedPrimary() {
+    const election = electionCombinedBallotPrimaryFixtures.readElection();
+    const ballotStyle = election.ballotStyles[0]!;
+
+    const precinct = find(
+      election.precincts,
+      (p) => p.id === ballotStyle.precincts[0]!
+    );
+
+    const pollingPlace = find(
+      election.pollingPlaces,
+      (p) => precinct.id in p.precincts
+    );
+
+    mockBaseQueries({ pollingPlaceId: pollingPlace.id });
+    apiMock.getElectionRecord.reset();
+    apiMock.getElectionRecord.expectCallWith().resolves({
+      electionDefinition: { ballotHash: 'irrelevant', election },
+      electionPackageHash: 'test-hash',
+    });
+
+    renderScreen({ isElectionManagerAuth: true });
+
+    return { election, ballotStyle, precinct };
+  }
+
+  test('omits party options', async () => {
+    const ctx = renderWithCombinedPrimary();
+    await screen.findByRole('option', { name: ctx.precinct.name });
+
+    for (const p of ctx.election.parties) {
+      expect(
+        screen.queryByRole('radio', { name: p.name })
+      ).not.toBeInTheDocument();
+    }
+
+    expect(
+      screen.queryByRole('radio', { name: 'Nonpartisan' })
+    ).not.toBeInTheDocument();
+  });
 });
 
 function mockChangingDeviceStatuses() {

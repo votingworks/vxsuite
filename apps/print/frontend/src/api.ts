@@ -307,7 +307,6 @@ export const ejectUsbDrive = {
 } as const;
 
 export const printBallotsPrintedReport = {
-  // @coverage-defer
   useMutation() {
     const apiClient = useApiClient();
     return useMutation(apiClient.printBallotsPrintedReport);
