@@ -18,6 +18,7 @@ export * from './layout.tsx';
 export * from './parties_editor.tsx';
 export * from './polling_places_editor.tsx';
 export * from './precincts_editor.tsx';
+export * from './registered_voter_counts_editor.tsx';
 export * from './reorder_contests_by_district_button.tsx';
 export * from './rich_text_editor.tsx';
 export * from './seal_image_input.tsx';
