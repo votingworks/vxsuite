@@ -25,7 +25,7 @@ import {
   listPrecinctsQueryKey,
 } from '@votingworks/election-definition-ui';
 import * as grout from '@votingworks/grout';
-import type { ElectionId } from '@votingworks/types';
+import type { ElectionId, NonEnglishLanguageCode } from '@votingworks/types';
 import type {
   UsbDriveStatus,
   UsbPartitionMountpoint,
@@ -1325,6 +1325,23 @@ export const getCurrentInProgressElection = {
   },
 } as const;
 
+export const getTranslations = {
+  queryKey(
+    electionId: ElectionId,
+    languageCode?: NonEnglishLanguageCode
+  ): QueryKey {
+    return languageCode
+      ? ['getTranslations', electionId, languageCode]
+      : ['getTranslations', electionId];
+  },
+  useQuery(electionId: ElectionId, languageCode: NonEnglishLanguageCode) {
+    const apiClient = useElectionDefinitionApiClient();
+    return useQuery(this.queryKey(electionId, languageCode), () =>
+      apiClient.getTranslations({ electionId, languageCode })
+    );
+  },
+} as const;
+
 async function invalidateElectionQueries(
   queryClient: QueryClient,
   electionId: ElectionId
@@ -1339,6 +1356,7 @@ async function invalidateElectionQueries(
     queryClient.invalidateQueries(getRegisteredVoterCountsQueryKey(electionId)),
     queryClient.invalidateQueries(listPollingPlacesQueryKey(electionId)),
     queryClient.invalidateQueries(listBallotStylesQueryKey(electionId)),
+    queryClient.invalidateQueries(getTranslations.queryKey(electionId)),
   ]);
 }
 
@@ -1474,6 +1492,13 @@ export const saveTranslationsFile = {
 export const loadTranslationsFile = {
   useMutation() {
     const apiClient = useElectionDefinitionApiClient();
-    return useMutation(apiClient.loadTranslationsFile);
+    const queryClient = useQueryClient();
+    return useMutation(apiClient.loadTranslationsFile, {
+      async onSuccess(_, { electionId, languageCode }) {
+        await queryClient.invalidateQueries(
+          getTranslations.queryKey(electionId, languageCode)
+        );
+      },
+    });
   },
 } as const;

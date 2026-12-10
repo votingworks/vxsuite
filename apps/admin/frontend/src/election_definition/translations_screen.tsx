@@ -1,5 +1,6 @@
-import React, { useState } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
 import type {
+  TranslatedString,
   TranslationsImportError,
   TranslationsImportWarning,
 } from '@votingworks/admin-backend';
@@ -7,14 +8,23 @@ import { assertDefined, groupBy, throwIllegalValue } from '@votingworks/basics';
 import { Link, Redirect, Route, Switch, useParams } from 'react-router-dom';
 import type { ElectionInfo } from '@votingworks/election-definition-backend';
 import {
+  Column,
+  EntityList,
+  FixedViewport,
+} from '@votingworks/election-definition-ui';
+import {
   type ElectionId,
+  ElectionStringKey,
   LanguageCode,
   type NonEnglishLanguageCode,
 } from '@votingworks/types';
 import {
   Button,
   Callout,
+  Caption,
   cssThemedScrollbars,
+  RichText,
+  sanitizeRichText,
   Modal,
   P,
   SearchSelect,
@@ -35,6 +45,7 @@ import pluralize from 'pluralize';
 import {
   getCurrentInProgressElection,
   getElectionPackageRenderingStatus,
+  getTranslations,
   getUsbDriveStatus,
   loadTranslationsFile,
   saveTranslationsFile,
@@ -43,10 +54,25 @@ import { SaveBackendFileModal } from '../components/save_backend_file_modal.tsx'
 import { routerPaths } from '../router_paths.ts';
 import { ElectionDefinitionNavigationScreen } from './election_definition_navigation_screen.tsx';
 
-const Row = styled.div`
+const TopRow = styled.div`
   align-items: center;
   display: flex;
   gap: 1rem;
+  justify-content: space-between;
+  padding: 1rem;
+`;
+
+const PickerRow = styled.div`
+  align-items: center;
+  display: flex;
+  gap: 1rem;
+  min-width: 0;
+`;
+
+const Actions = styled.div`
+  display: flex;
+  flex-shrink: 0;
+  gap: 0.5rem;
 `;
 
 function SaveTranslationsButton({
@@ -319,6 +345,333 @@ function LoadTranslationsButton({
   );
 }
 
+const Container = styled.div`
+  border-top: ${(p) => p.theme.sizes.bordersRem.hairline}rem solid
+    ${(p) => p.theme.colors.outline};
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+`;
+
+const ListColumn = styled(Column)`
+  border-right: ${(p) => p.theme.sizes.bordersRem.hairline}rem solid
+    ${(p) => p.theme.colors.outline};
+  flex-shrink: 0;
+  height: 100%;
+  overflow: hidden;
+  width: min(40%, 32rem);
+`;
+
+const SearchRow = styled.div`
+  background: ${(p) => p.theme.colors.containerLow};
+  border-bottom: ${(p) => p.theme.sizes.bordersRem.hairline}rem solid
+    ${(p) => p.theme.colors.outline};
+  padding: 0.5rem;
+`;
+
+const SearchField = styled.div`
+  position: relative;
+`;
+
+const SearchIcon = styled.span`
+  color: ${(p) => p.theme.colors.onBackgroundMuted};
+  left: 0.75rem;
+  pointer-events: none;
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+`;
+
+const SearchInput = styled.input`
+  background: ${(p) => p.theme.colors.background};
+  padding-left: 2.25rem;
+  padding-right: 2.25rem;
+  width: 100%;
+`;
+
+const ClearSearchButton = styled(Button)`
+  padding: 0.5rem;
+  position: absolute;
+  right: 0.125rem;
+  top: 50%;
+  transform: translateY(-50%);
+`;
+
+const StatusLine = styled.div`
+  align-items: center;
+  display: flex;
+  gap: 0.5rem;
+  min-width: 0;
+`;
+
+const ListBox = styled(EntityList.Box)`
+  flex: 1;
+  height: auto;
+  min-height: 0;
+  padding-right: 0;
+`;
+
+const ItemText = styled(Column)`
+  flex: 1;
+  min-width: 0;
+`;
+
+const ItemLabel = styled(EntityList.Label)`
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+`;
+
+const DetailPanel = styled.div`
+  flex-grow: 1;
+  height: 100%;
+  overflow-y: auto;
+  padding: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+
+  ${cssThemedScrollbars}
+`;
+
+const DetailHeading = styled.h3`
+  font-size: 1rem;
+  font-weight: ${(p) => p.theme.sizes.fontWeight.semiBold};
+  margin: 0 0 0.25rem;
+`;
+
+const StringKey = styled(Caption)`
+  display: block;
+  font-family: monospace;
+  overflow-wrap: anywhere;
+`;
+
+const TextCardLabel = styled(Caption)`
+  display: block;
+  font-weight: ${(p) => p.theme.sizes.fontWeight.semiBold};
+  margin-bottom: 0.5rem;
+`;
+
+const PlainText = styled.div`
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+`;
+
+function isRichText(string: TranslatedString): boolean {
+  return string.key.startsWith(`${ElectionStringKey.CONTEST_DESCRIPTION}:`);
+}
+
+function plainText(string: TranslatedString, text: string): string {
+  if (!isRichText(string)) return text;
+  return new DOMParser().parseFromString(sanitizeRichText(text), 'text/html')
+    .body.textContent;
+}
+
+interface SearchableString {
+  string: TranslatedString;
+  englishPlainText: string;
+  translatedPlainText: string;
+}
+
+function toSearchableString(string: TranslatedString): SearchableString {
+  return {
+    string,
+    englishPlainText: plainText(string, string.englishText),
+    translatedPlainText: plainText(string, string.translatedText ?? ''),
+  };
+}
+
+function matchesSearch(
+  { string, englishPlainText, translatedPlainText }: SearchableString,
+  search: string
+): boolean {
+  const normalizedSearch = search.trim().toLowerCase();
+  return (
+    string.key.toLowerCase().includes(normalizedSearch) ||
+    string.context.toLowerCase().includes(normalizedSearch) ||
+    englishPlainText.toLowerCase().includes(normalizedSearch) ||
+    translatedPlainText.toLowerCase().includes(normalizedSearch)
+  );
+}
+
+function StringText({
+  string,
+  text,
+  lang,
+}: {
+  string: TranslatedString;
+  text: string;
+  lang?: LanguageCode;
+}): JSX.Element {
+  if (isRichText(string)) {
+    return (
+      <RichText
+        lang={lang}
+        dangerouslySetInnerHTML={{ __html: sanitizeRichText(text) }}
+      />
+    );
+  }
+  return <PlainText lang={lang}>{text}</PlainText>;
+}
+
+function TranslationsStatus({
+  electionId,
+  languageCode,
+}: {
+  electionId: ElectionId;
+  languageCode: NonEnglishLanguageCode;
+}): JSX.Element | null {
+  const getTranslationsQuery = getTranslations.useQuery(
+    electionId,
+    languageCode
+  );
+  if (!getTranslationsQuery.isSuccess) {
+    return null;
+  }
+  const strings = getTranslationsQuery.data;
+  const numLoaded = strings.filter((string) => string.translatedText).length;
+  if (numLoaded === 0) {
+    return (
+      <StatusLine>
+        <Icons.Circle color="neutral" />
+        <span>No translations loaded</span>
+      </StatusLine>
+    );
+  }
+  return (
+    <StatusLine>
+      {numLoaded < strings.length ? (
+        <Icons.Warning color="warning" />
+      ) : (
+        <Icons.Done color="success" />
+      )}
+      <span>
+        {format.count(numLoaded)}/{format.count(strings.length)} loaded
+      </span>
+    </StatusLine>
+  );
+}
+
+function TranslationsViewer({
+  electionId,
+  languageCode,
+}: {
+  electionId: ElectionId;
+  languageCode: NonEnglishLanguageCode;
+}): JSX.Element | null {
+  const getTranslationsQuery = getTranslations.useQuery(
+    electionId,
+    languageCode
+  );
+  const [selectedKey, setSelectedKey] = useState<string>();
+  const [search, setSearch] = useState('');
+  const searchInputRef = useRef<HTMLInputElement>(null);
+  const searchableStrings = useMemo(
+    () => (getTranslationsQuery.data ?? []).map(toSearchableString),
+    [getTranslationsQuery.data]
+  );
+
+  if (!getTranslationsQuery.isSuccess) {
+    return null;
+  }
+  const strings = getTranslationsQuery.data;
+  const filteredStrings = searchableStrings.filter((searchableString) =>
+    matchesSearch(searchableString, search)
+  );
+  const selectedString =
+    strings.find((string) => string.key === selectedKey) ?? strings[0];
+  const hasAnyTranslations = strings.some((string) => string.translatedText);
+
+  return (
+    <Container>
+      <ListColumn>
+        <SearchRow>
+          <SearchField>
+            <SearchIcon>
+              <Icons.Search />
+            </SearchIcon>
+            <SearchInput
+              ref={searchInputRef}
+              type="text"
+              aria-label="Search strings"
+              placeholder="Search…"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+            />
+            {search && (
+              <ClearSearchButton
+                fill="transparent"
+                icon="X"
+                aria-label="Clear"
+                onPress={() => {
+                  setSearch('');
+                  assertDefined(searchInputRef.current).focus();
+                }}
+              />
+            )}
+          </SearchField>
+        </SearchRow>
+        <ListBox aria-label="Strings">
+          {filteredStrings.length === 0 && (
+            <div style={{ padding: '1rem' }}>No matches</div>
+          )}
+          <EntityList.Items>
+            {filteredStrings.map(({ string, englishPlainText }) => (
+              <EntityList.Item
+                id={string.key}
+                key={string.key}
+                onSelect={setSelectedKey}
+                selected={string.key === selectedString?.key}
+              >
+                <ItemText>
+                  <EntityList.Caption>{string.context}</EntityList.Caption>
+                  <ItemLabel>{englishPlainText}</ItemLabel>
+                </ItemText>
+                {hasAnyTranslations && !string.translatedText && (
+                  <Icons.Warning color="warning" />
+                )}
+              </EntityList.Item>
+            ))}
+          </EntityList.Items>
+        </ListBox>
+      </ListColumn>
+      {selectedString && (
+        <DetailPanel key={selectedString.key}>
+          <div>
+            <DetailHeading>{selectedString.context}</DetailHeading>
+            <StringKey>{selectedString.key}</StringKey>
+          </div>
+          {!selectedString.translatedText && hasAnyTranslations && (
+            <Callout icon="Warning" color="warning">
+              Translation missing
+            </Callout>
+          )}
+          <Card>
+            <TextCardLabel>English</TextCardLabel>
+            <StringText
+              string={selectedString}
+              text={selectedString.englishText}
+            />
+          </Card>
+          <Card>
+            <TextCardLabel>Translation</TextCardLabel>
+            {selectedString.translatedText ? (
+              <StringText
+                string={selectedString}
+                text={selectedString.translatedText}
+                lang={languageCode}
+              />
+            ) : (
+              <span>-</span>
+            )}
+          </Card>
+        </DetailPanel>
+      )}
+    </Container>
+  );
+}
+
 function LanguageTranslations({
   electionId,
   languageCodes,
@@ -333,30 +686,46 @@ function LanguageTranslations({
   const [selectedLanguageCode, setSelectedLanguageCode] =
     useState(defaultLanguageCode);
   return (
-    <Row>
-      <SearchSelect
-        aria-label="Language"
-        isSearchable={false}
-        options={languageCodes.map((code) => ({
-          value: code,
-          label: format.languageDisplayName({
-            languageCode: code,
-            displayLanguageCode: LanguageCode.ENGLISH,
-          }),
-        }))}
-        value={selectedLanguageCode}
-        onChange={(code) => setSelectedLanguageCode(assertDefined(code))}
-      />
-      <SaveTranslationsButton
+    <FixedViewport>
+      <TopRow>
+        <PickerRow>
+          <SearchSelect
+            aria-label="Language"
+            style={{ width: '12rem', flexShrink: 0 }}
+            isSearchable={false}
+            options={languageCodes.map((code) => ({
+              value: code,
+              label: format.languageDisplayName({
+                languageCode: code,
+                displayLanguageCode: LanguageCode.ENGLISH,
+              }),
+            }))}
+            value={selectedLanguageCode}
+            onChange={(code) => setSelectedLanguageCode(assertDefined(code))}
+          />
+          <TranslationsStatus
+            electionId={electionId}
+            languageCode={selectedLanguageCode}
+          />
+        </PickerRow>
+        <Actions>
+          <SaveTranslationsButton
+            electionId={electionId}
+            languageCode={selectedLanguageCode}
+          />
+          <LoadTranslationsButton
+            electionId={electionId}
+            languageCode={selectedLanguageCode}
+            disabled={isLocked}
+          />
+        </Actions>
+      </TopRow>
+      <TranslationsViewer
+        key={selectedLanguageCode}
         electionId={electionId}
         languageCode={selectedLanguageCode}
       />
-      <LoadTranslationsButton
-        electionId={electionId}
-        languageCode={selectedLanguageCode}
-        disabled={isLocked}
-      />
-    </Row>
+    </FixedViewport>
   );
 }
 
@@ -387,6 +756,7 @@ function TranslationsContent({
     <ElectionDefinitionNavigationScreen
       electionId={electionId}
       title="Translations"
+      noPadding={Boolean(defaultLanguageCode)}
     >
       {defaultLanguageCode ? (
         <LanguageTranslations
