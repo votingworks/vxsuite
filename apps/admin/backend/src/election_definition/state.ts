@@ -10,7 +10,7 @@ import {
 } from '@votingworks/utils';
 import { getMachineStateSetting } from '../machine_config.ts';
 
-const SUPPORTED_STATE_CODES: readonly StateCode[] = ['DEMO'];
+const SUPPORTED_STATE_CODES: readonly StateCode[] = ['DEMO', 'SLI'];
 
 /** The machine's state and its election definition features. */
 export interface MachineState {

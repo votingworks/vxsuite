@@ -25,6 +25,7 @@ import {
   type ElectionPackageAndBallotsOutput,
   getStateFeaturesConfig,
   renderElectionPackageAndBallots,
+  SLI_DEFAULT_SYSTEM_SETTINGS,
   stateDefaultSystemSettings,
   stateFeatureConfigs,
 } from '@votingworks/election-definition-backend';
@@ -1794,6 +1795,26 @@ test('createInProgressElection seeds system settings from the state profile', as
   ).toEqual(stateDefaultSystemSettings('DEMO'));
 });
 
+test('createInProgressElection seeds test lab system settings on SLI machines', async () => {
+  vi.stubEnv('VX_MACHINE_STATE', 'SLI');
+  const {
+    electionDefinitionApiClient: api,
+    auth,
+    workspace,
+  } = buildTestEnvironment();
+  mockSystemAdministratorAuth(auth);
+  const electionId = await api.createInProgressElection();
+  expect(
+    workspace.store.electionDefinition.getSystemSettings(electionId)
+  ).toEqual(SLI_DEFAULT_SYSTEM_SETTINGS);
+  expect(
+    workspace.store.electionDefinition.getBallotTemplateId(electionId)
+  ).toEqual('VxDefaultBallot');
+  expect(await api.getElectionInfo({ electionId })).toMatchObject({
+    state: 'SLI',
+  });
+});
+
 async function createFinalizableElection(
   api: ReturnType<typeof buildTestEnvironment>['electionDefinitionApiClient'],
   { withAbsenteePollingPlace = true } = {}
@@ -2747,6 +2768,27 @@ describe('createInProgressElectionFromFile', () => {
     expect(
       workspace.store.electionDefinition.getSystemSettings(electionId)
     ).toEqual(stateDefaultSystemSettings('DEMO'));
+  });
+
+  test('clones an election file with test lab system settings on SLI machines', async () => {
+    vi.stubEnv('VX_MACHINE_STATE', 'SLI');
+    const {
+      electionDefinitionApiClient: api,
+      auth,
+      workspace,
+    } = buildTestEnvironment();
+    mockSystemAdministratorAuth(auth);
+    const filePath = saveTmpFile(
+      JSON.stringify(electionDefinition.election),
+      '.json'
+    );
+
+    const electionId = (
+      await api.createInProgressElectionFromFile({ filePath })
+    ).unsafeUnwrap();
+    expect(
+      workspace.store.electionDefinition.getSystemSettings(electionId)
+    ).toEqual(SLI_DEFAULT_SYSTEM_SETTINGS);
   });
 
   test('keeps the source order of each contest type, with candidate contests first', async () => {

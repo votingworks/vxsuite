@@ -6,4 +6,5 @@ test('defaultBallotTemplate', () => {
   expect(defaultBallotTemplate('MI')).toEqual('MiBallot');
   expect(defaultBallotTemplate('MS')).toEqual('MsBallot');
   expect(defaultBallotTemplate('NH')).toEqual('NhBallot');
+  expect(defaultBallotTemplate('SLI')).toEqual('VxDefaultBallot');
 });

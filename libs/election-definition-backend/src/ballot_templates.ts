@@ -6,6 +6,7 @@ import type { StateCode } from './state_features.ts';
 export function defaultBallotTemplate(stateCode: StateCode): BallotTemplateId {
   switch (stateCode) {
     case 'DEMO':
+    case 'SLI':
       return 'VxDefaultBallot';
     case 'MI':
       return 'MiBallot';

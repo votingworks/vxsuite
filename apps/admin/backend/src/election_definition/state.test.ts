@@ -27,6 +27,7 @@ test('parseStateCode', () => {
   expect(parseStateCode('demo')).toEqual('DEMO');
   expect(parseStateCode('mi')).toEqual('MI');
   expect(parseStateCode('NH')).toEqual('NH');
+  expect(parseStateCode('sli')).toEqual('SLI');
   expect(parseStateCode('vx')).toEqual(undefined);
   expect(parseStateCode('')).toEqual(undefined);
 });
@@ -35,6 +36,15 @@ test('getMachineState', () => {
   vi.stubEnv('VX_MACHINE_STATE', 'demo');
   expect(getMachineState()).toEqual({
     stateCode: 'DEMO',
+    features: {
+      ...stateFeatureConfigs.DEMO,
+      AUDIO_ENABLED: false,
+    },
+  });
+
+  vi.stubEnv('VX_MACHINE_STATE', 'sli');
+  expect(getMachineState()).toEqual({
+    stateCode: 'SLI',
     features: {
       ...stateFeatureConfigs.DEMO,
       AUDIO_ENABLED: false,

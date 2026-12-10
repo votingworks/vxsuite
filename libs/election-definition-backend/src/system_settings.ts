@@ -30,6 +30,22 @@ const commonCustomerSettings = {
   precinctScanDisableScreenReaderAudio: true,
 } as const;
 
+/**
+ * Test lab defaults. Keep them minimal and let the test lab turn on what they need.
+ */
+export const SLI_DEFAULT_SYSTEM_SETTINGS: SystemSettings = {
+  ...commonSettings,
+
+  markThresholds: DEFAULT_MARK_THRESHOLDS,
+
+  precinctScanAdjudicationReasons: [],
+  disallowCastingOvervotes: false,
+  centralScanAdjudicationReasons: [],
+  adminAdjudicationReasons: [],
+
+  bmdPrintMode: 'bubble_ballot',
+};
+
 export function stateDefaultSystemSettings(
   stateCode: StateCode,
   { quickResultsReportingUrl }: { quickResultsReportingUrl?: string } = {}
@@ -142,23 +158,11 @@ export function stateDefaultSystemSettings(
         bmdPrintMode: 'bubble_ballot',
         includeSignatureLinesOnVxAdminReports: true,
       };
+
+    case 'SLI':
+      return SLI_DEFAULT_SYSTEM_SETTINGS;
+
     default:
       throwIllegalValue(stateCode);
   }
 }
-
-/**
- * Test lab defaults. Keep them minimal and let the test lab turn on what they need.
- */
-export const SLI_DEFAULT_SYSTEM_SETTINGS: SystemSettings = {
-  ...commonSettings,
-
-  markThresholds: DEFAULT_MARK_THRESHOLDS,
-
-  precinctScanAdjudicationReasons: [],
-  disallowCastingOvervotes: false,
-  centralScanAdjudicationReasons: [],
-  adminAdjudicationReasons: [],
-
-  bmdPrintMode: 'bubble_ballot',
-};
