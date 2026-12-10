@@ -244,18 +244,6 @@ test('BmdPaperBallot renders when no votes', () => {
   expect(screen.getAllByText(/no selection/i)).toHaveLength(9);
 });
 
-test('BmdPaperBallot accepts a layout override', () => {
-  const ballot = renderBmdPaperBallot({
-    electionDefinition: electionWithMsEitherNeitherDefinition,
-    ballotStyleId: '1',
-    precinctId: '6525',
-    votes: {},
-    layout: ORDERED_BMD_BALLOT_LAYOUTS.markScan[3],
-  });
-
-  expect(ballot).toMatchSnapshot();
-});
-
 test('BmdPaperBallot treats missing entries in the votes dict as undervotes', () => {
   const ballotStyle = getBallotStyle({
     ballotStyleId: '1',
@@ -535,8 +523,11 @@ describe('candidate party names', () => {
     (c): c is CandidateContest => c.type === 'candidate'
   );
 
-  function renderWithGeneratedContests(params: { numContests: number }) {
-    const { numContests } = params;
+  function renderWithGeneratedContests(params: {
+    numContests: number;
+    layout?: Layout;
+  }) {
+    const { numContests, layout } = params;
 
     const contests = Array.from<CandidateContest>({ length: numContests }).map(
       (_unused, index) => ({ ...baseTestContest, id: `contest-${index}` })
@@ -556,6 +547,7 @@ describe('candidate party names', () => {
       ballotStyleId: '5',
       precinctId: '21',
       votes: { [contests[0]!.id]: [chosenCandidate.id] },
+      layout,
     });
 
     return { result, chosenCandidatePartyName };
@@ -567,6 +559,17 @@ describe('candidate party names', () => {
     });
 
     screen.getByText(chosenCandidatePartyName);
+  });
+
+  test('omits party names when a layout override hides them', () => {
+    const { chosenCandidatePartyName } = renderWithGeneratedContests({
+      numContests: 10,
+      layout: ORDERED_BMD_BALLOT_LAYOUTS.markScan[3],
+    });
+
+    expect(
+      screen.queryByText(chosenCandidatePartyName)
+    ).not.toBeInTheDocument();
   });
 
   test('omits party names in high-density layouts', () => {

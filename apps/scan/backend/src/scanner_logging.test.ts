@@ -37,6 +37,7 @@ import {
   waitForStatus,
 } from '../test/helpers/shared_helpers.ts';
 import { cleanLogData, delays } from './scanner.ts';
+import type { Store } from './store.ts';
 
 vi.setConfig({ testTimeout: 20_000 });
 
@@ -54,8 +55,6 @@ beforeEach(() => {
   );
 });
 
-const UUID_PATTERN =
-  /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/g;
 const JSON_STRING_FIELDS = ['eventObject', 'changedFields', 'newState'];
 
 function parseJsonStringFields(data: Record<string, unknown>): unknown {
@@ -88,18 +87,53 @@ function loggedEntries(logger: Logger): unknown[] {
       })
     ),
   ];
-  return JSON.parse(
-    JSON.stringify(
-      entries.toSorted((a, b) => a.order - b.order).map(({ entry }) => entry)
-    ).replace(UUID_PATTERN, '<uuid>')
+  return entries
+    .toSorted((a, b) => a.order - b.order)
+    .map(({ entry }) => entry);
+}
+
+function valuesAtKey(value: unknown, key: string): unknown[] {
+  if (Array.isArray(value)) {
+    return value.flatMap((item) => valuesAtKey(item, key));
+  }
+  if (typeof value === 'object' && value !== null) {
+    return Object.entries(value).flatMap(([k, v]) =>
+      k === key ? [v] : valuesAtKey(v, key)
+    );
+  }
+  return [];
+}
+
+function expectHidden(entries: unknown[], keys: string[]): void {
+  for (const key of keys) {
+    const values = valuesAtKey(entries, key);
+    expect(values, key).not.toHaveLength(0);
+    expect(new Set(values), key).toEqual(new Set(['[hidden]']));
+  }
+}
+
+function votedOptionIds(store: Store): string[] {
+  return [...store.forEachSheet()].flatMap((sheet) =>
+    sheet.type === 'accepted'
+      ? sheet.interpretation.flatMap((page) =>
+          'votes' in page
+            ? Object.values(page.votes).flatMap((contestVotes) =>
+                (contestVotes ?? []).map((v) =>
+                  typeof v === 'string' ? v : v.id
+                )
+              )
+            : []
+        )
+      : []
   );
 }
 
-async function scanAndSnapshotLogs(
+async function scanAndGetLogs(
   configureOptions: Parameters<typeof configureApp>[3],
   sheet: SheetOf<GrayImageData>
-): Promise<unknown[]> {
+): Promise<{ entries: unknown[]; voteIds: string[] }> {
   let entries: unknown[] = [];
+  let voteIds: string[] = [];
   await withApp(
     async ({
       apiClient,
@@ -108,6 +142,7 @@ async function scanAndSnapshotLogs(
       mockAuth,
       logger,
       clock,
+      workspace,
     }) => {
       await configureApp(apiClient, mockAuth, mockUsbDrive, configureOptions);
       clock.increment(delays.DELAY_SCANNING_ENABLED_POLLING_INTERVAL);
@@ -128,17 +163,30 @@ async function scanAndSnapshotLogs(
         ballotsCounted: 1,
       });
       entries = loggedEntries(logger);
+      voteIds = votedOptionIds(workspace.store);
     }
   );
-  return entries;
+  return { entries, voteIds };
 }
 
 test('logs for scanning a summary ballot', async () => {
-  const entries = await scanAndSnapshotLogs(
+  const ballotAuditId = 'b6a0c2d4-5f1e-4c8a-9d3b-7e2f1a0c9b8d';
+  const { entries, voteIds } = await scanAndGetLogs(
     { testMode: true, pollingPlaceId: POLLING_PLACE_ID_COMPETE_BMD },
-    await ballotImages.completeBmd('b6a0c2d4-5f1e-4c8a-9d3b-7e2f1a0c9b8d')
+    await ballotImages.completeBmd(ballotAuditId)
   );
-  expect(entries).toMatchSnapshot();
+  expect(JSON.stringify(entries)).not.toContain(ballotAuditId);
+  expect(voteIds).not.toHaveLength(0);
+  for (const voteId of voteIds) {
+    expect(JSON.stringify(entries)).not.toContain(`"${voteId}"`);
+  }
+  expectHidden(entries, [
+    'ballotAuditId',
+    'votes',
+    'adjudicationInfo',
+    'imagePath',
+    'sheetId',
+  ]);
 });
 
 test('logs for scanning a hand-marked ballot with an audit ID', async () => {
@@ -167,7 +215,7 @@ test('logs for scanning a hand-marked ballot with an audit ID', async () => {
     await pdfToImageSheet(readFileSync(ballotPaths[0]!))
   );
 
-  const entries = await scanAndSnapshotLogs(
+  const { entries, voteIds } = await scanAndGetLogs(
     {
       electionPackage: {
         electionDefinition: electionDefinitionWithAuditId,
@@ -180,7 +228,19 @@ test('logs for scanning a hand-marked ballot with an audit ID', async () => {
     },
     sheet
   );
-  expect(entries).toMatchSnapshot();
+  expect(JSON.stringify(entries)).not.toContain(ballotProps.ballotAuditId);
+  for (const voteId of voteIds) {
+    expect(JSON.stringify(entries)).not.toContain(`"${voteId}"`);
+  }
+  expectHidden(entries, [
+    'ballotAuditId',
+    'votes',
+    'markInfo',
+    'layout',
+    'adjudicationInfo',
+    'imagePath',
+    'sheetId',
+  ]);
 });
 
 test('cleanLogData hides marked subkeys only when present on an object', () => {

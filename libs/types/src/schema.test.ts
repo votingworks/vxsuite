@@ -1,8 +1,9 @@
 import { expect, test } from 'vitest';
-import { assertDefined, err } from '@votingworks/basics';
+import { assert, assertDefined, err } from '@votingworks/basics';
 import { election as electionGeneral, electionData } from '../test/election.ts';
 import * as t from './index.ts';
 import { safeParse, safeParseJson, unsafeParse } from './generic.ts';
+import { issueMessages, issuePaths } from '../test/zod_issues.ts';
 
 test('parsing fails on an empty object', () => {
   t.safeParseVxfElection({}).unsafeUnwrapErr();
@@ -23,32 +24,33 @@ test('parsing JSON without a schema', () => {
 });
 
 test('parsing gives specific errors for nested objects', () => {
-  expect(
-    t
-      .safeParseVxfElection({
-        ...electionGeneral,
-        contests: [
-          ...electionGeneral.contests.slice(1),
-          {
-            ...electionGeneral.contests[0]!,
-            // give title a type it shouldn't have
-            title: 42,
-          },
-        ],
-      })
-      .unsafeUnwrapErr()
-  ).toMatchSnapshot();
+  const error = t
+    .safeParseVxfElection({
+      ...electionGeneral,
+      contests: [
+        ...electionGeneral.contests.slice(1),
+        {
+          ...electionGeneral.contests[0]!,
+          // give title a type it shouldn't have
+          title: 42,
+        },
+      ],
+    })
+    .unsafeUnwrapErr();
+  expect(issuePaths(error)).toEqual([['contests', 1]]);
+  const [issue] = error.issues;
+  assert(issue?.code === 'invalid_union');
+  expect(issue.errors.flat()).toContainEqual(
+    expect.objectContaining({ path: ['title'], expected: 'string' })
+  );
 });
 
 test('ensures election date is YYYY-MM-DD', () => {
-  expect(
-    t
-      .safeParseVxfElection({
-        ...electionGeneral,
-        date: 'not ISO',
-      })
-      .unsafeUnwrapErr()
-  ).toMatchSnapshot();
+  const error = t
+    .safeParseVxfElection({ ...electionGeneral, date: 'not ISO' })
+    .unsafeUnwrapErr();
+  expect(issuePaths(error)).toEqual([['date']]);
+  expect(error.message).toContain('Date must be in the format YYYY-MM-DD');
 });
 
 test('parsing a valid election object succeeds', () => {
@@ -69,11 +71,15 @@ test('parsing a valid election', () => {
 
 test('contest IDs cannot start with an underscore', () => {
   expect(
-    safeParse(t.CandidateContestSchema, {
-      ...electionGeneral.contests[0]!,
-      id: '_president',
-    }).unsafeUnwrapErr()
-  ).toMatchSnapshot();
+    issueMessages(
+      safeParse(t.CandidateContestSchema, {
+        ...electionGeneral.contests[0]!,
+        id: '_president',
+      }).unsafeUnwrapErr()
+    )
+  ).toEqual([
+    { path: ['id'], message: 'IDs may not start with an underscore' },
+  ]);
 });
 
 test('allows valid adjudication reasons', () => {
@@ -90,36 +96,63 @@ test('allows valid adjudication reasons', () => {
 
 test('supports ballot layout paper size', () => {
   expect(
-    t
-      .safeParseVxfElection({
-        ...electionGeneral,
-        ballotLayout: {
-          paperSize: 'A4',
-          metadataEncoding: 'qr-code',
-        },
-      })
-      .unsafeUnwrapErr()
-  ).toMatchSnapshot();
+    issuePaths(
+      t
+        .safeParseVxfElection({
+          ...electionGeneral,
+          ballotLayout: {
+            paperSize: 'A4',
+            metadataEncoding: 'qr-code',
+          },
+        })
+        .unsafeUnwrapErr()
+    )
+  ).toEqual([['ballotLayout', 'paperSize']]);
 
   expect(
-    t
-      .safeParseVxfElection({
-        ...electionGeneral,
-        ballotLayout: 'letter',
-      })
-      .unsafeUnwrapErr()
-  ).toMatchSnapshot();
+    issuePaths(
+      t
+        .safeParseVxfElection({
+          ...electionGeneral,
+          ballotLayout: 'letter',
+        })
+        .unsafeUnwrapErr()
+    )
+  ).toEqual([['ballotLayout']]);
 });
 
 test('parsing validates district references', () => {
   expect(
-    t
-      .safeParseVxfElection({
-        ...electionGeneral,
-        districts: [{ id: 'DIS', name: 'DIS' }],
-      })
-      .unsafeUnwrapErr()
-  ).toMatchSnapshot();
+    issueMessages(
+      t
+        .safeParseVxfElection({
+          ...electionGeneral,
+          districts: [{ id: 'DIS', name: 'DIS' }],
+        })
+        .unsafeUnwrapErr()
+    )
+  ).toEqual([
+    {
+      path: ['contests', 0, 'districtId'],
+      message:
+        "Contest 'CC' has district 'D', but no such district is defined. Districts defined: [DIS].",
+    },
+    {
+      path: ['contests', 1, 'districtId'],
+      message:
+        "Contest 'YNC' has district 'D', but no such district is defined. Districts defined: [DIS].",
+    },
+    {
+      path: ['precincts', 0, 'districtIds', 0],
+      message:
+        "Precinct 'P' has district 'D', but no such district is defined.",
+    },
+    {
+      path: ['ballotStyles', 0, 'districts', 0],
+      message:
+        "Ballot style '1' has district 'D', but no such district is defined. Districts defined: [DIS].",
+    },
+  ]);
 });
 
 test('parsing validates contest district references', () => {
@@ -138,13 +171,31 @@ test('parsing validates contest district references', () => {
 
 test('parsing validates precinct references', () => {
   expect(
-    t
-      .safeParseVxfElection({
-        ...electionGeneral,
-        precincts: [{ id: 'PRE', name: 'PRE', districtIds: ['DIS'] }],
-      })
-      .unsafeUnwrapErr()
-  ).toMatchSnapshot();
+    issueMessages(
+      t
+        .safeParseVxfElection({
+          ...electionGeneral,
+          precincts: [{ id: 'PRE', name: 'PRE', districtIds: ['DIS'] }],
+        })
+        .unsafeUnwrapErr()
+    )
+  ).toEqual([
+    {
+      path: ['precincts', 0, 'districtIds', 0],
+      message:
+        "Precinct 'PRE' has district 'DIS', but no such district is defined.",
+    },
+    {
+      path: ['ballotStyles', 0, 'precincts', 0],
+      message:
+        "Ballot style '1' has precinct 'P', but no such precinct is defined. Precincts defined: [PRE].",
+    },
+    {
+      path: ['pollingPlaces', 0, 'precincts', 'P'],
+      message:
+        "Polling place 'polling-place-1' has precinct 'P', but no such precinct is defined.",
+    },
+  ]);
 });
 
 test('parsing validates precinct and split district references', () => {
@@ -413,20 +464,28 @@ test('parsing validates contest party references', () => {
   );
 
   expect(
-    t
-      .safeParseVxfElection({
-        ...electionGeneral,
-        contests: [
-          {
-            ...contest,
-            partyId: 'not-a-party',
-          },
+    issueMessages(
+      t
+        .safeParseVxfElection({
+          ...electionGeneral,
+          contests: [
+            {
+              ...contest,
+              partyId: 'not-a-party',
+            },
 
-          ...remainingContests,
-        ],
-      })
-      .unsafeUnwrapErr()
-  ).toMatchSnapshot();
+            ...remainingContests,
+          ],
+        })
+        .unsafeUnwrapErr()
+    )
+  ).toEqual([
+    {
+      path: ['contests', 0, 'partyId'],
+      message:
+        "Contest 'CC' has party 'not-a-party', but no such party is defined. Parties defined: [PARTY].",
+    },
+  ]);
 });
 
 test('parsing validates straight-party contest party references', () => {
@@ -472,90 +531,140 @@ test('parsing validates candidate party references', () => {
   );
 
   expect(
-    t
-      .safeParseVxfElection({
-        ...electionGeneral,
-        contests: [
-          {
-            ...contest,
-            candidates: [
-              ...contest.candidates.slice(1),
-              {
-                ...contest.candidates[0]!,
-                partyIds: ['not-a-party'],
-              },
-            ],
-          },
+    issueMessages(
+      t
+        .safeParseVxfElection({
+          ...electionGeneral,
+          contests: [
+            {
+              ...contest,
+              candidates: [
+                ...contest.candidates.slice(1),
+                {
+                  ...contest.candidates[0]!,
+                  partyIds: ['not-a-party'],
+                },
+              ],
+            },
 
-          ...remainingContests,
-        ],
-      })
-      .unsafeUnwrapErr()
-  ).toMatchSnapshot();
+            ...remainingContests,
+          ],
+        })
+        .unsafeUnwrapErr()
+    )
+  ).toEqual([
+    {
+      path: ['contests', 0, 'candidates', 0, 'partyIds', 0],
+      message:
+        "Candidate 'C' in contest 'CC' has party 'not-a-party', but no such party is defined. Parties defined: [PARTY].",
+    },
+  ]);
 });
 
 test('validates uniqueness of district ids', () => {
   expect(
-    t
-      .safeParseVxfElection({
-        ...electionGeneral,
-        districts: [...electionGeneral.districts, ...electionGeneral.districts],
-      })
-      .unsafeUnwrapErr()
-  ).toMatchSnapshot();
+    issueMessages(
+      t
+        .safeParseVxfElection({
+          ...electionGeneral,
+          districts: [
+            ...electionGeneral.districts,
+            ...electionGeneral.districts,
+          ],
+        })
+        .unsafeUnwrapErr()
+    )
+  ).toEqual([
+    { path: ['districts', 1, 'id'], message: "Duplicate district 'D' found." },
+  ]);
 });
 
 test('validates uniqueness of ballot style ids', () => {
   expect(
-    safeParse(t.BallotStylesSchema, [
-      ...electionGeneral.ballotStyles,
-      ...electionGeneral.ballotStyles,
-    ]).unsafeUnwrapErr()
-  ).toMatchSnapshot();
+    issueMessages(
+      safeParse(t.BallotStylesSchema, [
+        ...electionGeneral.ballotStyles,
+        ...electionGeneral.ballotStyles,
+      ]).unsafeUnwrapErr()
+    )
+  ).toEqual([
+    { path: [1, 'id'], message: "Duplicate ballot style '1' found." },
+  ]);
 });
 
 test('validates uniqueness of precinct ids', () => {
   expect(
-    t
-      .safeParseVxfElection({
-        ...electionGeneral,
-        precincts: [...electionGeneral.precincts, ...electionGeneral.precincts],
-      })
-      .unsafeUnwrapErr()
-  ).toMatchSnapshot();
+    issueMessages(
+      t
+        .safeParseVxfElection({
+          ...electionGeneral,
+          precincts: [
+            ...electionGeneral.precincts,
+            ...electionGeneral.precincts,
+          ],
+        })
+        .unsafeUnwrapErr()
+    )
+  ).toEqual([
+    { path: ['precincts', 1, 'id'], message: "Duplicate precinct 'P' found." },
+  ]);
 });
 
 test('validates uniqueness of contest ids', () => {
   expect(
-    t
-      .safeParseVxfElection({
-        ...electionGeneral,
-        contests: [...electionGeneral.contests, ...electionGeneral.contests],
-      })
-      .unsafeUnwrapErr()
-  ).toMatchSnapshot();
+    issueMessages(
+      t
+        .safeParseVxfElection({
+          ...electionGeneral,
+          contests: [...electionGeneral.contests, ...electionGeneral.contests],
+        })
+        .unsafeUnwrapErr()
+    )
+  ).toEqual([
+    { path: ['contests', 2, 'id'], message: "Duplicate contest 'CC' found." },
+    { path: ['contests', 3, 'id'], message: "Duplicate contest 'YNC' found." },
+    {
+      path: ['contests', 2, 'options', 'id'],
+      message: "Duplicate yes/no contest option 'YNC-option-yes' found.",
+    },
+    {
+      path: ['contests', 3, 'options', 'id'],
+      message: "Duplicate yes/no contest option 'YNC-option-no' found.",
+    },
+  ]);
 });
 
 test('validates uniqueness of party ids', () => {
   expect(
-    t
-      .safeParseVxfElection({
-        ...electionGeneral,
-        parties: [...electionGeneral.parties, ...electionGeneral.parties],
-      })
-      .unsafeUnwrapErr()
-  ).toMatchSnapshot();
+    issueMessages(
+      t
+        .safeParseVxfElection({
+          ...electionGeneral,
+          parties: [...electionGeneral.parties, ...electionGeneral.parties],
+        })
+        .unsafeUnwrapErr()
+    )
+  ).toEqual([
+    { path: ['parties', 1, 'id'], message: "Duplicate party 'PARTY' found." },
+  ]);
 });
 
 test('validates uniqueness of candidate ids within a contest', () => {
   const contest = electionGeneral.contests[0] as t.CandidateContest;
 
   expect(
-    safeParse(t.CandidateContestSchema, {
-      ...contest,
-      candidates: [...contest.candidates, ...contest.candidates],
-    }).unsafeUnwrapErr()
-  ).toMatchSnapshot();
+    issueMessages(
+      safeParse(t.CandidateContestSchema, {
+        ...contest,
+        candidates: [...contest.candidates, ...contest.candidates],
+      }).unsafeUnwrapErr()
+    )
+  ).toEqual([
+    {
+      path: ['candidates', 1, 'id'],
+      message: "Duplicate candidate 'C' found.",
+    },
+  ]);
 });
 
 test('validates uniqueness of candidate ids across contests', () => {

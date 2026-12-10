@@ -836,7 +836,7 @@ test('safeParseElection shows VXF parsing errors by default', () => {
   // Try an election that doesn't parse as either VXF or CDF
   const error = safeParseElection({}).unsafeUnwrapErr();
   expect(error.message).toContain('Invalid election:');
-  expect(error).toMatchSnapshot();
+  expect(error.message).toContain('- title: ');
 });
 
 test('safeParseElection shows CDF parsing errors when input seems like it might be CDF', () => {
@@ -845,7 +845,7 @@ test('safeParseElection shows CDF parsing errors when input seems like it might 
     GeneratedDate: 1,
   }).unsafeUnwrapErr();
   expect(error.message).toContain('Invalid CDF election:');
-  expect(error).toMatchSnapshot();
+  expect(error.message).toContain('"GeneratedDate"');
 });
 
 test('ballotPaperDimensions', () => {
