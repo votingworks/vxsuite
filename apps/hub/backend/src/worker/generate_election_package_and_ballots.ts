@@ -11,6 +11,7 @@ import {
 } from '@votingworks/hmpb';
 import { assertDefined, extractErrorMessage } from '@votingworks/basics';
 import {
+  addDefaultPollingPlaces,
   type FileStorageClient,
   renderElectionPackageAndBallots,
 } from '@votingworks/election-definition-backend';
@@ -199,8 +200,11 @@ export async function generateElectionPackageAndBallots(
       emitProgress,
     },
     {
-      election: electionRecord.election,
-      stateCode: jurisdiction.stateCode,
+      election: addDefaultPollingPlaces(
+        electionRecord.election,
+        jurisdiction,
+        systemSettings
+      ),
       ballotLanguageConfigs,
       ballotTemplateId,
       getCandidateOrderings: (bs) => candidateOrderings.get(bs),

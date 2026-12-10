@@ -51,12 +51,8 @@ import {
   normalizeBallotColorModeForPrinting,
   renderCalibrationSheetPdf,
 } from './ballot_pdfs.ts';
-import {
-  addDefaultPollingPlaces,
-  formatElectionForExport,
-} from './election_export.ts';
+import { formatElectionForExport } from './election_export.ts';
 import type { FileStorageClient } from './file_storage_client.ts';
-import type { StateCode } from '../state_features.ts';
 import { Archiver } from './zip.ts';
 
 export type EmitProgressFunction = (
@@ -67,7 +63,6 @@ export type EmitProgressFunction = (
 
 export interface ElectionPackageAndBallotsInput {
   election: Election;
-  stateCode: StateCode;
   ballotLanguageConfigs: BallotLanguageConfigs;
   ballotTemplateId: BallotTemplateId;
   getCandidateOrderings: GetCandidateOrderingsFn;
@@ -156,6 +151,7 @@ async function generate(
 ): Promise<ElectionPackageAndBallotsOutput> {
   const { translator, emitProgress, scratchDir } = ctx;
   const {
+    election,
     ballotLanguageConfigs,
     ballotTemplateId,
     compact,
@@ -178,12 +174,6 @@ async function generate(
   electionPackageZip.addEntry(JSON.stringify(metadata, null, 2), {
     name: ElectionPackageFileName.METADATA,
   });
-
-  const election = addDefaultPollingPlaces(
-    input.election,
-    { stateCode: input.stateCode },
-    systemSettings
-  );
 
   const [appStrings, hmpbStrings, electionStrings] =
     await getAllStringsForElectionPackage(

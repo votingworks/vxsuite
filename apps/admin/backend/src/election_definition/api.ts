@@ -231,12 +231,8 @@ function createElectionDefinitionApiMethods({
     input: BallotPreviewInput
   ): Promise<Result<BallotPreviewPdf, BallotLayoutError>> {
     const electionInfo = loadInProgressElectionInfo(input);
-    const { features } = assertDefined(getMachineState());
     const { election, candidateOrderings } = assertDefined(
-      store.electionDefinition.getElectionWithCandidateOrderings(
-        input.electionId,
-        { straightPartyVoting: !!features.STRAIGHT_PARTY_VOTING }
-      )
+      store.electionDefinition.getElection(input.electionId)
     );
     const result = await renderBallotPreview({
       election,
@@ -494,12 +490,8 @@ function createElectionDefinitionApiMethods({
 
     listContests(input: ElectionInput): Contest[] {
       loadInProgressElectionInfo(input);
-      const { features } = assertDefined(getMachineState());
       const { election } = assertDefined(
-        store.electionDefinition.getElectionWithCandidateOrderings(
-          input.electionId,
-          { straightPartyVoting: !!features.STRAIGHT_PARTY_VOTING }
-        )
+        store.electionDefinition.getElection(input.electionId)
       );
       return [...election.contests];
     },
@@ -855,10 +847,10 @@ function createElectionDefinitionApiMethods({
         !hasPartialRegisteredVoterCounts(precincts, registeredVoterCounts),
         'Registered voter counts must be provided for all precincts and splits or none'
       );
-      validateRegisteredVoterCountBreakdowns(
-        assertDefined(store.electionDefinition.getElection(input.electionId)),
-        registeredVoterCounts
+      const { election } = assertDefined(
+        store.electionDefinition.getElection(input.electionId)
       );
+      validateRegisteredVoterCountBreakdowns(election, registeredVoterCounts);
       if (
         features.EDIT_POLLING_PLACES &&
         !features.OMIT_ABSENTEE_POLLING_PLACES
@@ -872,12 +864,6 @@ function createElectionDefinitionApiMethods({
         );
       }
       if (features.STRAIGHT_PARTY_VOTING && electionInfo.type === 'general') {
-        const { election } = assertDefined(
-          store.electionDefinition.getElectionWithCandidateOrderings(
-            input.electionId,
-            { straightPartyVoting: true }
-          )
-        );
         assert(
           election.contests.some(
             (contest) => contest.type === 'straight-party'

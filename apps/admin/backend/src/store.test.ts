@@ -2996,7 +2996,9 @@ test('getElection assembles the in-progress election', () => {
     .createContest({ electionId: 'design-election', newContest: contest })
     .unsafeUnwrap();
 
-  expect(store.electionDefinition.getElection('design-election')).toEqual({
+  expect(
+    store.electionDefinition.getElection('design-election')?.election
+  ).toEqual({
     id: 'design-election',
     type: 'general',
     title: 'General Election',
@@ -3032,7 +3034,7 @@ test('getElection assembles the in-progress election', () => {
     languageCodes: [...electionInfo.languageCodes],
   });
   expect(
-    store.electionDefinition.getElection('design-election')?.signature
+    store.electionDefinition.getElection('design-election')?.election.signature
   ).toEqual(undefined);
 });
 
@@ -3243,7 +3245,7 @@ describe('design ballot layout and ballot styles', () => {
       store.electionDefinition.getBallotLayoutSettings(electionId)
     ).toEqual({ paperSize: HmpbBallotPaperSize.Legal, compact: true });
     expect(
-      store.electionDefinition.getElection(electionId)?.ballotLayout
+      store.electionDefinition.getElection(electionId)?.election.ballotLayout
     ).toEqual({
       paperSize: HmpbBallotPaperSize.Legal,
       metadataEncoding: 'qr-code',
@@ -3352,8 +3354,7 @@ describe('design ballot layout and ballot styles', () => {
   test('candidate orderings for each ballot style group', () => {
     const store = setUpStore();
     expect(
-      store.electionDefinition.getElectionWithCandidateOrderings(electionId)
-        ?.candidateOrderings
+      store.electionDefinition.getElection(electionId)?.candidateOrderings
     ).toEqual(new Map());
 
     store.electionDefinition
@@ -3401,7 +3402,7 @@ describe('design ballot layout and ballot styles', () => {
       .unsafeUnwrap();
 
     const { election, candidateOrderings } = assertDefined(
-      store.electionDefinition.getElectionWithCandidateOrderings(electionId)
+      store.electionDefinition.getElection(electionId)
     );
     expect(election.ballotStyles.map(({ groupId }) => groupId)).toEqual([
       '1',
@@ -3412,9 +3413,7 @@ describe('design ballot layout and ballot styles', () => {
       candidateOrderings.get('1')?.['contest-1']?.map(({ id }) => id)
     ).toEqual(['candidate-1', 'candidate-2']);
     expect(
-      store.electionDefinition.getElectionWithCandidateOrderings(
-        'other-election'
-      )
+      store.electionDefinition.getElection('other-election')
     ).toBeUndefined();
   });
 
