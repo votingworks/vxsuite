@@ -73,6 +73,12 @@ export const routes = {
           path: `${root}/contests/${contestId}`,
         }),
       },
+      registeredVoters: {
+        root: {
+          title: 'Registered Voters',
+          path: `${root}/registered-voters`,
+        },
+      },
       ballots: {
         root: {
           title: 'Proof Ballots',
@@ -152,6 +158,7 @@ export function electionNavRoutes(
     stateFeatures.EDIT_POLLING_PLACES && r.pollingPlaces.root,
     r.parties.root,
     r.contests.root,
+    !stateFeatures.DISABLE_REGISTERED_VOTER_COUNTS && r.registeredVoters.root,
     r.ballots.root,
     r.downloads,
     !!systemSettings.quickResultsReportingUrl && r.reports.root,
