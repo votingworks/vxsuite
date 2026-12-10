@@ -458,7 +458,7 @@ test('opens to the back side when the only pending contest is on the back', asyn
     .resolves();
 });
 
-test('default side flips to next pending after confirming a contest', async () => {
+test('flips to the side of the next pending contest, then stays on the side and list position of the last pending contest', async () => {
   // Pending tags on both front (Zoo Council) and back (Best Animal).
   const adjData = makeBallotAdjudicationData(CVR_ID_1, [
     makeContestAdjudicationData(
@@ -507,15 +507,18 @@ test('default side flips to next pending after confirming a contest', async () =
     ).toContain(`mock-back-image-${CVR_ID_1}`)
   );
 
-  // Confirm the back contest -> nothing pending -> falls back to front.
+  // Confirm the back contest -> nothing pending -> stays on the back.
   await userEvent.click(screen.getByText('Best Animal'));
   await screen.findByRole('button', { name: /Confirm/ });
   await userEvent.click(screen.getByRole('checkbox', { name: /horse/i }));
+  const scrollIntoView = vi.spyOn(HTMLElement.prototype, 'scrollIntoView');
   await userEvent.click(screen.getByRole('button', { name: /Confirm/ }));
-  await waitFor(() =>
-    expect(
-      screen.getByRole('img', { name: /ballot/i }).style.backgroundImage
-    ).toContain(`mock-front-image-${CVR_ID_1}`)
+  await screen.findByText('Best Animal');
+  expect(
+    screen.getByRole('img', { name: /ballot/i }).style.backgroundImage
+  ).toContain(`mock-back-image-${CVR_ID_1}`);
+  expect(scrollIntoView.mock.contexts).toContain(
+    screen.getByText('Best Animal').closest('li')
   );
 
   apiMock.apiClient.releaseBallotAdjudicationClaim
@@ -523,6 +526,83 @@ test('default side flips to next pending after confirming a contest', async () =
     .resolves();
 });
 
+test.each([
+  {
+    side: 'front',
+    contestId: 'zoo-council-mammal',
+    contestTitle: 'Zoo Council',
+    otherContestId: 'best-animal-mammal',
+    optionToSelect: /lion/i,
+  },
+  {
+    side: 'back',
+    contestId: 'best-animal-mammal',
+    contestTitle: 'Best Animal',
+    otherContestId: 'zoo-council-mammal',
+    optionToSelect: /horse/i,
+  },
+] as const)(
+  'shows the side and list position of the last pending contest after adjudicating it, even if it was opened while viewing the other side ($side)',
+  async ({ side, contestId, contestTitle, otherContestId, optionToSelect }) => {
+    const adjData = makeBallotAdjudicationData(CVR_ID_1, [
+      makeContestAdjudicationData(otherContestId),
+      makeContestAdjudicationData(
+        contestId,
+        makeContestTag({ hasOvervote: true })
+      ),
+    ]);
+
+    apiMock.expectGetBallotAdjudicationQueue([CVR_ID_1]);
+    apiMock.expectGetNextCvrIdForBallotAdjudication(CVR_ID_1);
+    apiMock.expectInitialClaimAndLoadBallot({ cvrId: CVR_ID_1 }, adjData);
+    apiMock.apiClient.getBallotImages
+      .expectRepeatedCallsWith({ cvrId: CVR_ID_1 })
+      .resolves(makeHmpbBallotImages(CVR_ID_1));
+    apiMock.expectGetWriteInCandidates(
+      [],
+      adjData.contests.map((c) => c.contestId)
+    );
+    apiMock.expectGetSystemSettings();
+
+    renderInAppContext(<BallotAdjudicationScreenWrapper />, {
+      electionDefinition,
+      apiMock,
+    });
+
+    await screen.findByText('Ballot 1 of 1');
+    const otherSide = side === 'front' ? 'back' : 'front';
+    const otherSideViewButton = assertDefined(
+      screen
+        .getAllByRole('button', { name: 'View' })
+        .find((b) => !(b as HTMLButtonElement).disabled)
+    );
+    await userEvent.click(otherSideViewButton);
+    await waitFor(() =>
+      expect(
+        screen.getByRole('img', { name: /ballot/i }).style.backgroundImage
+      ).toContain(`mock-${otherSide}-image-${CVR_ID_1}`)
+    );
+
+    await userEvent.click(screen.getByText(contestTitle));
+    await screen.findByRole('button', { name: /Confirm/ });
+    await userEvent.click(
+      screen.getByRole('checkbox', { name: optionToSelect })
+    );
+    const scrollIntoView = vi.spyOn(HTMLElement.prototype, 'scrollIntoView');
+    await userEvent.click(screen.getByRole('button', { name: /Confirm/ }));
+    await screen.findByText(contestTitle);
+    expect(
+      screen.getByRole('img', { name: /ballot/i }).style.backgroundImage
+    ).toContain(`mock-${side}-image-${CVR_ID_1}`);
+    expect(scrollIntoView.mock.contexts).toContain(
+      screen.getByText(contestTitle).closest('li')
+    );
+
+    apiMock.apiClient.releaseBallotAdjudicationClaim
+      .expectOptionalRepeatedCallsWith({ cvrId: CVR_ID_1 })
+      .resolves();
+  }
+);
 test('escalated-only queue shows the escalation banner and advances within escalated ballots', async () => {
   const adjData = makeBallotAdjudicationData(
     CVR_ID_1,
