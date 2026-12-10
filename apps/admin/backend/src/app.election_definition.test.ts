@@ -1905,7 +1905,14 @@ test('finalize locks the election definition, builds its election package and co
     }
   );
   expect(vi.mocked(renderElectionPackageAndBallots)).toHaveBeenLastCalledWith(
-    expect.objectContaining({ outputDirectory: electionId }),
+    expect.objectContaining({
+      outputDirectory: electionId,
+      scratchDir: {
+        path: expect.stringContaining(
+          join(workspace.store.getElectionDefinitionScratchPath(), 'build-')
+        ),
+      },
+    }),
     expect.objectContaining({
       stateCode: 'DEMO',
       ballotTemplateId: 'VxDefaultBallot',
@@ -1915,6 +1922,9 @@ test('finalize locks the election definition, builds its election package and co
     })
   );
   expect(electionPackage.sampleBallotsPath).toBeUndefined();
+  expect(
+    readdirSync(workspace.store.getElectionDefinitionScratchPath())
+  ).toEqual([]);
 
   const filesPath = workspace.store.getElectionDefinitionFilesPath();
   expect(readdirSync(join(filesPath, electionId)).sort()).toEqual(
@@ -2115,6 +2125,48 @@ test('finalize rejects a party breakdown missing a party with a ballot style in 
   );
 });
 
+test('a failed build deletes its partial output and returns the election definition to editing', async () => {
+  const {
+    electionDefinitionApiClient: api,
+    auth,
+    logger,
+    workspace,
+  } = buildTestEnvironment();
+  mockSystemAdministratorAuth(auth);
+  const electionId = await createFinalizableElection(api);
+  const outputPath = join(
+    workspace.store.getElectionDefinitionFilesPath(),
+    electionId
+  );
+  vi.mocked(renderElectionPackageAndBallots).mockImplementationOnce(() => {
+    mkdirSync(outputPath, { recursive: true });
+    writeFileSync(join(outputPath, 'official-ballots.zip'), '');
+    return Promise.reject(new Error('ENOSPC: no space left on device'));
+  });
+
+  await api.finalizeElection({ electionId });
+  expect(await waitForElectionPackage(api, electionId)).toEqual({
+    status: 'failed',
+    error:
+      'An unexpected error occurred. Finalize the election again to retry.',
+  });
+  expect(existsSync(outputPath)).toEqual(false);
+  expect(
+    readdirSync(workspace.store.getElectionDefinitionScratchPath())
+  ).toEqual([]);
+  expect(
+    workspace.store.electionDefinition.isElectionEditable(electionId)
+  ).toEqual(true);
+  expect(logger.log).toHaveBeenCalledWith(
+    LogEventId.ElectionDefinitionElectionPackageBuilt,
+    'system',
+    {
+      message: `Error building the election package for election definition ${electionId}: ENOSPC: no space left on device`,
+      disposition: 'failure',
+    }
+  );
+});
+
 test('finalize skips the absentee polling place check when polling places are generated', async () => {
   vi.mocked(getStateFeaturesConfig).mockReturnValue({
     ...stateFeatureConfigs.DEMO,
@@ -2132,7 +2184,8 @@ test('finalize skips the absentee polling place check when polling places are ge
   await api.finalizeElection({ electionId });
   expect(await waitForElectionPackage(api, electionId)).toEqual({
     status: 'failed',
-    error: 'not rendered',
+    error:
+      'An unexpected error occurred. Finalize the election again to retry.',
   });
 });
 
@@ -2278,7 +2331,8 @@ test('a failed election package build returns the election definition to editing
   await api.finalizeElection({ electionId });
   expect(await waitForElectionPackage(api, electionId)).toEqual({
     status: 'failed',
-    error: 'Contest is too long',
+    error:
+      'An unexpected error occurred. Finalize the election again to retry.',
   });
   expect(logger.log).toHaveBeenCalledWith(
     LogEventId.ElectionDefinitionElectionPackageBuilt,
@@ -2310,8 +2364,16 @@ test('a failed election package build returns the election definition to editing
   expect(await waitForElectionPackage(api, electionId)).toEqual({
     status: 'failed',
     error:
-      'VxAdmin could not be configured with the election package (invalid-zip).',
+      'An unexpected error occurred. Finalize the election again to retry.',
   });
+  expect(logger.log).toHaveBeenCalledWith(
+    LogEventId.ElectionDefinitionElectionPackageBuilt,
+    'system',
+    {
+      message: `Error building the election package for election definition ${electionId}: VxAdmin could not be configured with the election package (invalid-zip).`,
+      disposition: 'failure',
+    }
+  );
   expect(await apiClient.getCurrentElectionMetadata()).toEqual(null);
   expect(existsSync(staleBallotsPath)).toEqual(false);
 });
