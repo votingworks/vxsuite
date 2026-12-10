@@ -22,6 +22,7 @@ import {
   formatElectionHashes,
   getGroupIdFromBallotStyleId,
   getAllPrecinctsAndSplits,
+  findPrecinctOrSplit,
   getOrderedCandidates,
   getSortedCandidateVote,
   getPrimaryElectionType,
@@ -45,6 +46,8 @@ import {
   hasSplits,
   type DistrictId,
   type Precinct,
+  type PrecinctWithSplits,
+  type PrecinctWithoutSplits,
   type CandidateOrderings,
   type Election,
   type PollingPlace,
@@ -52,6 +55,7 @@ import {
   type Party,
   type BallotStyle,
   type PrimaryElectionType,
+  type PrecinctOrSplitId,
 } from './election.ts';
 import { safeParse, safeParseJson, unsafeParse } from './generic.ts';
 import {
@@ -982,6 +986,72 @@ test('getAllPrecinctsAndSplits sorts with numeric-aware locale comparison', () =
     { precinct: precinct10, split: precinct10.splits[0] },
     { precinct: precinct10, split: precinct10.splits[1] },
   ]);
+});
+
+describe('findPrecinctOrSplit', () => {
+  const wholePrecinct: PrecinctWithoutSplits = {
+    id: 'p1',
+    name: 'Precinct 1',
+    districtIds: ['district-1'],
+  };
+
+  const splitPrecinct: PrecinctWithSplits = {
+    id: 'p2',
+    name: 'Precinct 2',
+    splits: [
+      { id: 's0', name: 'Split 1', districtIds: ['district-1'] },
+      { id: 's1', name: 'Split 2', districtIds: ['district-2'] },
+    ],
+  };
+
+  const precincts: readonly Precinct[] = [wholePrecinct, splitPrecinct];
+
+  test('finds a precinct without splits', () => {
+    expectPrecinct({ precinctId: 'p1' }, wholePrecinct);
+    expectPrecinct({ precinctId: 'p1', splitId: '' }, wholePrecinct);
+  });
+
+  test('returns matching splits', () => {
+    expectSplit({ precinctId: 'p2', splitId: 's0' }, splitPrecinct, 0);
+    expectSplit({ precinctId: 'p2', splitId: 's1' }, splitPrecinct, 1);
+  });
+
+  test('returns undefined for a split ID query on a precinct without splits', () => {
+    expectUndefined({ precinctId: 'p1', splitId: 's0' });
+  });
+
+  test('returns undefined if split not matched in precinct with splits', () => {
+    expectUndefined({ precinctId: 'p2' });
+    expectUndefined({ precinctId: 'p2', splitId: '' });
+    expectUndefined({ precinctId: 'p2', splitId: 'dud' });
+  });
+
+  test('returns undefined for an unmatched precinct ID', () => {
+    expectUndefined({ precinctId: '' });
+    expectUndefined({ precinctId: 'dud' });
+  });
+
+  function expectPrecinct(
+    query: PrecinctOrSplitId,
+    precinct: PrecinctWithoutSplits
+  ) {
+    expect(findPrecinctOrSplit(precincts, query)).toEqual({ precinct });
+  }
+
+  function expectSplit(
+    query: PrecinctOrSplitId,
+    precinct: PrecinctWithSplits,
+    splitIndex: number
+  ) {
+    expect(findPrecinctOrSplit(precincts, query)).toEqual({
+      precinct,
+      split: precinct.splits[splitIndex],
+    });
+  }
+
+  function expectUndefined(query: PrecinctOrSplitId) {
+    expect(findPrecinctOrSplit(precincts, query)).toBeUndefined();
+  }
 });
 
 test('getOrderedCandidates returns original candidates when orderedCandidatesByContest is not set', () => {
