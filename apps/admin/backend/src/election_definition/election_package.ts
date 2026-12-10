@@ -52,14 +52,12 @@ export async function buildElectionPackage({
 }): Promise<void> {
   let scratchPath: string | undefined;
   try {
-    const { stateCode, features } = assertDefined(getMachineState());
+    const { features } = assertDefined(getMachineState());
     const electionInfo = assertDefined(
       store.electionDefinition.getElectionInfo()
     );
     const { election, candidateOrderings } = assertDefined(
-      store.electionDefinition.getElectionWithCandidateOrderings(electionId, {
-        straightPartyVoting: !!features.STRAIGHT_PARTY_VOTING,
-      })
+      store.electionDefinition.getElection(electionId)
     );
     await rm(join(store.getElectionDefinitionFilesPath(), electionId), {
       recursive: true,
@@ -88,7 +86,6 @@ export async function buildElectionPackage({
       },
       {
         election,
-        stateCode,
         ballotLanguageConfigs: electionInfo.languageCodes.map(
           (languageCode) => ({ languages: [languageCode] })
         ),

@@ -2045,7 +2045,6 @@ test('finalize locks the election definition, builds its election package and co
       },
     }),
     expect.objectContaining({
-      stateCode: 'DEMO',
       ballotTemplateId: 'VxDefaultBallot',
       ballotLanguageConfigs: [{ languages: [LanguageCode.ENGLISH] }],
       shouldExportSampleBallots: false,
@@ -3495,7 +3494,7 @@ describe('ElectionDefinitionStore.getElection() sets primaryType', () => {
     });
     updateRes.unsafeUnwrap();
 
-    return assertDefined(store.getElection(electionId));
+    return assertDefined(store.getElection(electionId)).election;
   }
 
   test('general election: sets to undefined', async () => {

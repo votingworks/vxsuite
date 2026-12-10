@@ -26,6 +26,7 @@ import {
   buildRegisteredVoterCount,
   type ElectionInfo,
   type ElectionInfoUpdate,
+  addDefaultPollingPlaces,
   generateStraightPartyContest,
   groupPartyRegisteredVoterCounts,
   hasOnlyElectionParties,
@@ -428,15 +429,7 @@ export class ElectionDefinitionStore {
     };
   }
 
-  // TODO fill this method in after all election entities are added to the store
-  getElection(electionId: ElectionId): Election | undefined {
-    return this.getElectionWithCandidateOrderings(electionId)?.election;
-  }
-
-  getElectionWithCandidateOrderings(
-    electionId: ElectionId,
-    { straightPartyVoting = false }: { straightPartyVoting?: boolean } = {}
-  ):
+  getElection(electionId: ElectionId):
     | {
         election: Election;
         candidateOrderings: Map<BallotStyleGroupId, CandidateOrderings>;
@@ -447,6 +440,7 @@ export class ElectionDefinitionStore {
       return undefined;
     }
 
+    const { stateCode, features } = assertDefined(getMachineState());
     const electionTypeConfig = deriveElectionTypeConfig(electionInfo);
     const { ballotStyles, candidateOrderings } = this.generateBallotStyles(
       electionInfo,
@@ -457,7 +451,7 @@ export class ElectionDefinitionStore {
     const parties = this.listParties(electionId);
     const contests = this.listContests(electionId);
     const straightPartyContest =
-      straightPartyVoting &&
+      features.STRAIGHT_PARTY_VOTING &&
       electionInfo.type === 'general' &&
       !contests.some((contest) => contest.type === 'straight-party')
         ? generateStraightPartyContest({
@@ -503,7 +497,14 @@ export class ElectionDefinitionStore {
       },
       ballotStrings: {},
     };
-    return { election, candidateOrderings };
+    return {
+      election: addDefaultPollingPlaces(
+        election,
+        { stateCode },
+        this.getSystemSettings(electionId)
+      ),
+      candidateOrderings,
+    };
   }
 
   getBallotLayoutSettings(electionId: ElectionId): BallotLayoutSettings {

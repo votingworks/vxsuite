@@ -202,7 +202,7 @@ export function loadStringsAndTranslations(
   electionId: ElectionId,
   languageCode: NonEnglishLanguageCode
 ): TranslatedString[] {
-  const election = assertDefined(store.getElection(electionId));
+  const { election } = assertDefined(store.getElection(electionId));
   assert(
     assertDefined(store.getElectionInfo()).languageCodes.includes(languageCode),
     'Language not configured for election definition'
