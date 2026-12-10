@@ -15,7 +15,7 @@ export const NON_PARTISAN_OPTION_VALUE = '__NON_PARTISAN__';
 
 export interface PartyOption {
   readonly label: string;
-  readonly value: PartyId;
+  readonly value: PartyId | typeof NON_PARTISAN_OPTION_VALUE;
 }
 
 export function partyIdFromOptionValue(value: string): PartyId | undefined {
