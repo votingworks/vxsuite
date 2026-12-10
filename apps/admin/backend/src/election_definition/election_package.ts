@@ -138,18 +138,21 @@ export async function buildElectionPackage({
     ) {
       return;
     }
-    await rm(join(store.getElectionDefinitionFilesPath(), electionId), {
-      recursive: true,
-      force: true,
-    });
-    store.electionDefinition.failElectionPackage(
-      electionId,
-      BUILD_FAILED_ERROR
-    );
-    logger.log(LogEventId.ElectionDefinitionElectionPackageBuilt, 'system', {
-      message: `Error building the election package for election definition ${electionId}: ${message}`,
-      disposition: 'failure',
-    });
+    try {
+      await rm(join(store.getElectionDefinitionFilesPath(), electionId), {
+        recursive: true,
+        force: true,
+      });
+    } finally {
+      store.electionDefinition.failElectionPackage(
+        electionId,
+        BUILD_FAILED_ERROR
+      );
+      logger.log(LogEventId.ElectionDefinitionElectionPackageBuilt, 'system', {
+        message: `Error building the election package for election definition ${electionId}: ${message}`,
+        disposition: 'failure',
+      });
+    }
   } finally {
     if (scratchPath) {
       await rm(scratchPath, { recursive: true, force: true });

@@ -1,4 +1,5 @@
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
+import { rm } from 'node:fs/promises';
 import { join } from 'node:path';
 import { expect, test, vi } from 'vitest';
 import { DateWithoutTime } from '@votingworks/basics';
@@ -10,6 +11,11 @@ import {
   buildElectionPackage,
   failInterruptedElectionPackageBuilds,
 } from './election_package.ts';
+
+vi.mock(import('node:fs/promises'), async (importActual) => {
+  const actual = await importActual();
+  return { ...actual, rm: vi.fn(actual.rm) };
+});
 
 function createFinalizedElection(store: Store): void {
   store.electionDefinition.createInProgressElection(
@@ -77,6 +83,33 @@ test('a build whose setup fails is marked failed and logged instead of rejecting
   createFinalizedElection(store);
 
   await buildElectionPackage({ store, logger, electionId: 'design-election' });
+  expect(
+    store.electionDefinition.getElectionPackage('design-election')
+  ).toEqual({
+    status: 'failed',
+    error:
+      'An unexpected error occurred. Finalize the election again to retry.',
+  });
+  expect(logger.log).toHaveBeenCalledWith(
+    LogEventId.ElectionDefinitionElectionPackageBuilt,
+    'system',
+    expect.objectContaining({ disposition: 'failure' })
+  );
+  vi.unstubAllEnvs();
+});
+
+test('a build whose output cleanup fails is still marked failed and logged', async () => {
+  vi.stubEnv('VX_MACHINE_STATE', 'unsupported');
+  const store = Store.memoryStore(makeTemporaryDirectory());
+  const logger = mockBaseLogger({ fn: vi.fn });
+  createFinalizedElection(store);
+  vi.mocked(rm).mockRejectedValueOnce(
+    new Error('EBUSY: resource busy or locked')
+  );
+
+  await expect(
+    buildElectionPackage({ store, logger, electionId: 'design-election' })
+  ).rejects.toThrow('EBUSY: resource busy or locked');
   expect(
     store.electionDefinition.getElectionPackage('design-election')
   ).toEqual({
