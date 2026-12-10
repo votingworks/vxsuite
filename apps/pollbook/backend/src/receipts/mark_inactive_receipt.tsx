@@ -9,7 +9,6 @@ import {
   ReceiptMetadata,
   ReceiptIcon,
 } from './receipt_helpers.tsx';
-import { getCurrentTime } from '../get_current_time.ts';
 
 export function MarkInactiveReceipt({
   voter,
@@ -34,9 +33,7 @@ export function MarkInactiveReceipt({
           <div>
             <strong>Voter Marked Inactive</strong>
           </div>
-          <div>
-            {format.localeNumericDateAndTime(new Date(getCurrentTime()))}
-          </div>
+          <div>{format.localeNumericDateAndTime(new Date())}</div>
         </div>
 
         <ReceiptIcon icon="Cancel" />

@@ -92,18 +92,9 @@ let mockBarcodeClient: MockBarcodeClient;
 
 const mockTime = new Date('2021-01-01T00:00:00.000');
 
-async function wrapWithFakeSystemTime<T>(fn: () => Promise<T>): Promise<T> {
-  vi.useFakeTimers({ toFake: ['Date'] }).setSystemTime(mockTime.getTime());
-  const result = await fn();
-  vi.useRealTimers();
-  return result;
-}
-
-const reportPrintedTime = new Date('2021-01-01T00:00:00.000');
-vi.mock(import('./util/get_current_time.ts'), async (importActual) => ({
-  ...(await importActual()),
-  getCurrentTime: () => reportPrintedTime.getTime(),
-}));
+beforeEach(() => {
+  vi.setSystemTime(mockTime);
+});
 
 beforeEach(() => {
   mockFeatureFlagger.resetFeatureFlags();
@@ -144,11 +135,9 @@ test('getMostRecentDiagnostic returns null when no record exists', async () => {
 });
 
 test('addDiagnosticRecord and getMostRecentDiagnostic', async () => {
-  await wrapWithFakeSystemTime(async () => {
-    await apiClient.addDiagnosticRecord({
-      type: 'mark-pat-input',
-      outcome: 'pass',
-    });
+  await apiClient.addDiagnosticRecord({
+    type: 'mark-pat-input',
+    outcome: 'pass',
   });
 
   expect(
@@ -181,9 +170,7 @@ test('addDiagnosticRecord logs the outcome', async () => {
 });
 
 test('logUpsDiagnosticOutcome pass', async () => {
-  await wrapWithFakeSystemTime(async () => {
-    await apiClient.logUpsDiagnosticOutcome({ outcome: 'pass' });
-  });
+  await apiClient.logUpsDiagnosticOutcome({ outcome: 'pass' });
 
   expect(
     await apiClient.getMostRecentDiagnostic({
@@ -207,9 +194,7 @@ test('logUpsDiagnosticOutcome pass', async () => {
 });
 
 test('logUpsDiagnosticOutcome fail', async () => {
-  await wrapWithFakeSystemTime(async () => {
-    await apiClient.logUpsDiagnosticOutcome({ outcome: 'fail' });
-  });
+  await apiClient.logUpsDiagnosticOutcome({ outcome: 'fail' });
 
   expect(
     await apiClient.getMostRecentDiagnostic({
@@ -297,7 +282,6 @@ test('saveReadinessReport - machine configured', async () => {
   const [pollingPlace] = assertDefined(election.pollingPlaces);
   await apiClient.setPollingPlaceId({ id: pollingPlace!.id });
 
-  vi.useFakeTimers({ toFake: ['Date'] }).setSystemTime(mockTime.getTime());
   await apiClient.addDiagnosticRecord({
     type: 'mark-pat-input',
     outcome: 'pass',
@@ -306,7 +290,6 @@ test('saveReadinessReport - machine configured', async () => {
     type: 'mark-headphone-input',
     outcome: 'pass',
   });
-  vi.useRealTimers();
 
   const result = (await apiClient.saveReadinessReport()).unsafeUnwrap();
 

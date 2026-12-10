@@ -27,10 +27,8 @@ import type { PeerApi } from './peer_app.ts';
 import { Store } from './store.ts';
 import { ClientConnectionStatus } from './types.ts';
 import { ClientStore } from './client_store.ts';
-import { getCurrentTime } from './util/get_current_time.ts';
 import { STALE_MACHINE_THRESHOLD_MS } from './globals.ts';
 
-vi.mock('./util/get_current_time');
 // Partial mock: keep the pure service-name helpers real so the
 // discovery-filtering code paths behave as in production.
 vi.mock(import('@votingworks/networking'), async (importActual) => {
@@ -50,7 +48,6 @@ vi.mock('@votingworks/grout');
 
 beforeEach(() => {
   vi.useFakeTimers({ shouldAdvanceTime: false });
-  vi.mocked(getCurrentTime).mockImplementation(() => Date.now());
   vi.mocked(findAllVxAdminHostMachines).mockResolvedValue([]);
 });
 

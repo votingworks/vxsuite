@@ -5,7 +5,7 @@ import {
   electionMultiPartyPrimaryFixtures,
 } from '@votingworks/fixtures';
 import type { AddressInfo } from 'node:net';
-import { assertDefined, ok } from '@votingworks/basics';
+import { ok } from '@votingworks/basics';
 import { CITIZEN_E351_PRINTER_CONFIG } from '@votingworks/printing';
 import { AvahiService, hasOnlineInterface } from '@votingworks/networking';
 import {
@@ -64,12 +64,6 @@ vi.mock(import('@votingworks/printing'), async (importActual) => {
     renderToPdf: vi.fn().mockResolvedValue(ok([])),
   };
 });
-
-let currentTime = new Date('2021-01-01T00:00:00.000');
-vi.mock(import('./get_current_time.ts'), async (importActual) => ({
-  ...(await importActual()),
-  getCurrentTime: () => currentTime.getTime(),
-}));
 
 vi.mock('@votingworks/networking', () => ({
   hasOnlineInterface: vi.fn().mockResolvedValue(false),
@@ -221,8 +215,6 @@ test('pollbook handles bad ip6 address for self gracefully', async () => {
     // Even after waiting or MACHINE_DISCONNECTED_TIMEOUT we are still connected
     await extendedWaitFor(async () => {
       vitest.advanceTimersByTime(MACHINE_DISCONNECTED_TIMEOUT);
-      // the vitest mock timers will not impact the times we set as last seen for the pollbooks without an additional mock
-      currentTime = assertDefined(vitest.getMockedSystemTime());
       expect(
         await pollbookContext!.localApiClient.getDeviceStatuses()
       ).toMatchObject({
@@ -283,8 +275,6 @@ test('pollbook goes offline if pings fail for the MACHINE_DISCONNECTED_TIMEOUT',
     });
     await extendedWaitFor(async () => {
       vitest.advanceTimersByTime(MACHINE_DISCONNECTED_TIMEOUT);
-      // the vitest mock timers will not impact the times we set as last seen for the pollbooks without an additional mock
-      currentTime = assertDefined(vitest.getMockedSystemTime());
       expect(
         await pollbookContext!.localApiClient.getDeviceStatuses()
       ).toMatchObject({
@@ -674,8 +664,6 @@ test('pollbooks will update connection status to lost connection if pings fail f
     });
     await extendedWaitFor(async () => {
       vitest.advanceTimersByTime(MACHINE_DISCONNECTED_TIMEOUT);
-      // the vitest mock timers will not impact the times we set as last seen for the pollbooks without an additional mock
-      currentTime = assertDefined(vitest.getMockedSystemTime());
       expect(
         await pollbookContext1!.localApiClient.getDeviceStatuses()
       ).toMatchObject({
@@ -794,8 +782,6 @@ test('pollbooks will update connection status to lost connection if pings fail f
     });
     await extendedWaitFor(async () => {
       vitest.advanceTimersByTime(MACHINE_DISCONNECTED_TIMEOUT);
-      // the vitest mock timers will not impact the times we set as last seen for the pollbooks without an additional mock
-      currentTime = assertDefined(vitest.getMockedSystemTime());
       expect(
         await pollbookContext1!.localApiClient.getDeviceStatuses()
       ).toMatchObject({
@@ -914,8 +900,6 @@ test('pollbooks will continue to connect if they establish connection, even when
     // Wait for MACHINE_DISCONNECTED_TIMEOUT and confirm both pollbooks are still online and see each other as MismatchedConfiguration since the ipv6 address will be ignored.
     await extendedWaitFor(async () => {
       vitest.advanceTimersByTime(MACHINE_DISCONNECTED_TIMEOUT);
-      // the vitest mock timers will not impact the times we set as last seen for the pollbooks without an additional mock
-      currentTime = assertDefined(vitest.getMockedSystemTime());
       expect(
         await pollbookContext1!.localApiClient.getDeviceStatuses()
       ).toMatchObject({

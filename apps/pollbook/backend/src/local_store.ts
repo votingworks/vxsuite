@@ -56,7 +56,6 @@ import {
   createVoterFromRegistrationData,
 } from './event_helpers.ts';
 import { HybridLogicalClock } from './hybrid_logical_clock.ts';
-import { getCurrentTime } from './get_current_time.ts';
 import {
   maybeGetStreetInfoForVoterRegistration,
   maybeGetStreetInfoForAddressChange,
@@ -422,7 +421,7 @@ export class LocalStore extends Store {
   }): { voter: Voter; receiptNumber: number } {
     debug(`Recording check-in for voter ${voterId}`);
     const voter = this.getVoter(voterId);
-    const isoTimestamp = new Date(getCurrentTime()).toISOString();
+    const isoTimestamp = new Date().toISOString();
     const receiptNumber = this.getNextEventId();
     voter.checkIn = {
       identificationMethod,
@@ -576,7 +575,7 @@ export class LocalStore extends Store {
     const registrationEvent: VoterRegistration = {
       ...voterRegistration,
       party: voterRegistration.party as 'DEM' | 'REP' | 'UND', // this is already validated
-      timestamp: new Date(getCurrentTime()).toISOString(),
+      timestamp: new Date().toISOString(),
       voterId: generateId(),
       precinct: streetInfo.precinct,
     };
@@ -626,7 +625,7 @@ export class LocalStore extends Store {
 
     const addressChangeData: VoterAddressChange = {
       ...addressChange,
-      timestamp: new Date(getCurrentTime()).toISOString(),
+      timestamp: new Date().toISOString(),
     };
     const updatedVoter: Voter = {
       ...voter,
@@ -661,7 +660,7 @@ export class LocalStore extends Store {
 
     const mailingAddressChangeData: VoterMailingAddressChange = {
       ...mailingAddressChange,
-      timestamp: new Date(getCurrentTime()).toISOString(),
+      timestamp: new Date().toISOString(),
     };
     const updatedVoter: Voter = {
       ...voter,
@@ -697,7 +696,7 @@ export class LocalStore extends Store {
 
     const nameChangeData: VoterNameChange = {
       ...nameChange,
-      timestamp: new Date(getCurrentTime()).toISOString(),
+      timestamp: new Date().toISOString(),
     };
     const updatedVoter: Voter = {
       ...voter,
@@ -834,7 +833,7 @@ export class LocalStore extends Store {
     const throughputStats: ThroughputStat[] = [];
 
     // Generate intervals of start and end times from the start of the hour of the first event until the present time.
-    const now = new Date(getCurrentTime());
+    const now = new Date();
 
     const startOfHour = new Date(
       // oxlint-disable-next-line @typescript-eslint/no-non-null-assertion

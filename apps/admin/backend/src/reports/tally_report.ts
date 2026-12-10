@@ -10,7 +10,6 @@ import type { UsbDrive } from '@votingworks/usb-drive';
 import { join } from 'node:path';
 import { generateTitleForReport } from './titles.ts';
 import type { Store } from '../store.ts';
-import { getCurrentTime } from '../util/get_current_time.ts';
 import { type TallyReportWarning, getTallyReportWarning } from './warnings.ts';
 import type { ExportDataResult } from '../types.ts';
 import { generateReportsDirectoryPath } from '../util/filenames.ts';
@@ -85,7 +84,7 @@ function buildTallyReport({
         isTest,
         customFilter: displayedFilter,
         includeSignatureLines: includeSignatureLinesOnVxAdminReports,
-        generatedAtTime: new Date(getCurrentTime()),
+        generatedAtTime: new Date(),
         aggregateInsignificantWriteIns: !areWriteInCandidatesQualified,
       })
     );

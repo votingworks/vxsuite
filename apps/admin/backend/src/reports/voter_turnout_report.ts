@@ -10,7 +10,6 @@ import type { Tabulation } from '@votingworks/types';
 import type { UsbDrive } from '@votingworks/usb-drive';
 import { join } from 'node:path';
 import type { Store } from '../store.ts';
-import { getCurrentTime } from '../util/get_current_time.ts';
 import type { ExportDataResult } from '../types.ts';
 import { buildExporter } from '../util/exporter.ts';
 import { generateReportsDirectoryPath } from '../util/filenames.ts';
@@ -44,7 +43,7 @@ function buildVoterTurnoutReport({
     isTest,
     cardCountsList,
     registeredVoterCounts,
-    generatedAtTime: new Date(getCurrentTime()),
+    generatedAtTime: new Date(),
     includeSignatureLines: includeSignatureLinesOnVxAdminReports,
   });
 }

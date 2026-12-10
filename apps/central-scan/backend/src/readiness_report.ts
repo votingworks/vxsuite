@@ -11,7 +11,6 @@ import {
 import { renderToPdf } from '@votingworks/printing';
 import { generateReadinessReportFilename } from '@votingworks/utils';
 import type { Workspace } from './util/workspace.ts';
-import { getCurrentTime } from './util/get_current_time.ts';
 
 /**
  * Saves the VxCentralScan hardware readiness report to the USB drive.
@@ -28,7 +27,7 @@ export async function saveReadinessReport({
   logger: Logger;
 }): Promise<ExportDataResult> {
   const { store } = workspace;
-  const generatedAtTime = new Date(getCurrentTime());
+  const generatedAtTime = new Date();
   const { electionDefinition, electionPackageHash } =
     // @coverage-defer
     store.getElectionRecord() ?? {};

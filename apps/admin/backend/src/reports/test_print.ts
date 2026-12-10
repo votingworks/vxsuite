@@ -12,7 +12,6 @@ import {
 } from '@votingworks/basics';
 import { type Printer, renderToPdf } from '@votingworks/printing';
 import { LogEventId, type Logger } from '@votingworks/logging';
-import { getCurrentTime } from '../util/get_current_time.ts';
 
 const REPORT_NUM_ROWS = 30;
 const REPORT_ROW_RANGE = range(0, REPORT_NUM_ROWS);
@@ -30,7 +29,7 @@ function getMockElectionDefinition(): ElectionDefinition {
       title: 'Test Election',
       type: 'general',
       date: new DateWithoutTime(
-        assertDefined(new Date(getCurrentTime()).toISOString().split('T')[0])
+        assertDefined(new Date().toISOString().split('T')[0])
       ),
       seal: '',
       parties: [],
@@ -79,7 +78,7 @@ export async function printTestPage({
     electionDefinition: getMockElectionDefinition(),
     electionPackageHash: '00000000000000000000',
     scannerBatches: [],
-    generatedAtTime: new Date(getCurrentTime()),
+    generatedAtTime: new Date(),
     groupBy: {
       groupByPrecinct: true,
     },

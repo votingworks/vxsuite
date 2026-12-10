@@ -38,10 +38,9 @@ import { generateReportPath } from './util/filenames.ts';
 
 vi.setConfig({ testTimeout: 30_000 });
 
-vi.mock(import('./util/get_current_time.ts'), async (importActual) => ({
-  ...(await importActual()),
-  getCurrentTime: () => new Date('2021-01-01T00:00:00.000').getTime(),
-}));
+beforeEach(() => {
+  vi.setSystemTime(new Date('2021-01-01T00:00:00.000'));
+});
 
 vi.mock(import('@votingworks/types'), async (importActual) => {
   const original = await importActual();

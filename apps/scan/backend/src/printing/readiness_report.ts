@@ -11,7 +11,6 @@ import { generateReadinessReportFilename } from '@votingworks/utils';
 import { ScanReadinessReport } from '@votingworks/ui';
 import type { FujitsuThermalPrinterInterface } from '@votingworks/fujitsu-thermal-printer';
 import type { Workspace } from '../util/workspace.ts';
-import { getCurrentTime } from '../util/get_current_time.ts';
 import type { PrecinctScannerStateMachine } from '../types.ts';
 
 /**
@@ -31,7 +30,7 @@ export async function saveReadinessReport({
   machine: PrecinctScannerStateMachine;
 }): Promise<ExportDataResult> {
   const { store } = workspace;
-  const generatedAtTime = new Date(getCurrentTime());
+  const generatedAtTime = new Date();
   const electionRecord = store.getElectionRecord();
   const markThresholds = store.getSystemSettings()?.markThresholds;
   const printerStatus = await printer.getStatus();

@@ -34,10 +34,9 @@ const electionPackageWithoutQuickResults =
   );
 
 const pollsTransitionTime = new Date('2021-01-01T00:00:00.000').getTime();
-vi.mock(import('./util/get_current_time.ts'), async (importActual) => ({
-  ...(await importActual()),
-  getCurrentTime: () => pollsTransitionTime,
-}));
+beforeEach(() => {
+  vi.setSystemTime(pollsTransitionTime);
+});
 
 beforeEach(() => {
   mockFeatureFlagger.resetFeatureFlags();

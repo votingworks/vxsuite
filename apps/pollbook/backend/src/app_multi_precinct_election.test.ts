@@ -76,10 +76,9 @@ vi.mock(
 );
 
 const reportPrintedTime = new Date('2021-01-01T00:00:00.000');
-vi.mock(import('./get_current_time.ts'), async (importActual) => ({
-  ...(await importActual()),
-  getCurrentTime: () => reportPrintedTime.getTime(),
-}));
+beforeEach(() => {
+  vi.setSystemTime(reportPrintedTime);
+});
 
 let batteryInfo: BatteryInfo | null = null;
 vi.mock(import('@votingworks/backend'), async (importActual) => ({

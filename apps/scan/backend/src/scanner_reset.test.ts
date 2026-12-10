@@ -12,7 +12,6 @@ import {
 } from '../test/helpers/scanner_helpers.ts';
 import { configureApp, waitForStatus } from '../test/helpers/shared_helpers.ts';
 import { delays, RESET_COOLDOWN_MS } from './scanner.ts';
-import { getCurrentTime } from './util/get_current_time.ts';
 
 vi.setConfig({ testTimeout: 20_000 });
 
@@ -23,13 +22,11 @@ vi.mock(import('@votingworks/utils'), async (importActual) => ({
   isFeatureFlagEnabled: (flag) => mockFeatureFlagger.isEnabled(flag),
 }));
 
-vi.mock(import('./util/get_current_time.ts'));
-
 beforeEach(() => {
   mockFeatureFlagger.enableFeatureFlag(
     BooleanEnvironmentVariableName.SKIP_ELECTION_PACKAGE_AUTHENTICATION
   );
-  vi.mocked(getCurrentTime).mockReturnValue(Date.now());
+  vi.setSystemTime(Date.now());
 });
 
 function simulateNonDisconnectError(mockScanner: MockPdiScannerClient) {
@@ -154,7 +151,6 @@ test('scanner error during reset is ignored', async () => {
 
 test('allows reset again after cooldown period', async () => {
   const now = Date.now();
-  vi.mocked(getCurrentTime).mockReturnValue(now);
 
   await withApp(
     async ({ apiClient, mockScanner, mockUsbDrive, mockAuth, clock }) => {
@@ -169,7 +165,7 @@ test('allows reset again after cooldown period', async () => {
       await waitForStatus(apiClient, { state: 'waiting_for_ballot' });
 
       // Advance past cooldown
-      vi.mocked(getCurrentTime).mockReturnValue(now + RESET_COOLDOWN_MS + 1);
+      vi.setSystemTime(now + RESET_COOLDOWN_MS + 1);
 
       // Second error after cooldown: should auto-reset again
       clock.increment(delays.DELAY_SCANNING_ENABLED_POLLING_INTERVAL);

@@ -1,4 +1,4 @@
-import { beforeEach, expect, test, vi } from 'vitest';
+import { expect, test } from 'vitest';
 import { Buffer } from 'node:buffer';
 import type { AddressInfo } from 'node:net';
 import {
@@ -23,13 +23,10 @@ import {
   configureMachine,
   mockElectionManagerAuth,
 } from '../test/app.ts';
-import { getCurrentTime } from './util/get_current_time.ts';
 import {
   addMockCvrFileToStore,
   type MockCastVoteRecordFile,
 } from '../test/mock_cvr_file.ts';
-
-vi.mock('./util/get_current_time');
 
 // Test helper: wraps the unified claimAndLoadBallot endpoint and returns
 // just the claimed cvrId (or undefined) to match the pre-collapse
@@ -46,10 +43,6 @@ async function claimBallot(
   const result = await peerApiClient.claimAndLoadBallot(input);
   return result.unsafeUnwrap()?.cvrId;
 }
-
-beforeEach(() => {
-  vi.mocked(getCurrentTime).mockImplementation(() => Date.now());
-});
 
 test('registerAdjudicationStation registers client and returns host machine config with adjudication status', async () => {
   const { peerApiClient, workspace } = buildTestEnvironment();

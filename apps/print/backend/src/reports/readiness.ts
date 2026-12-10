@@ -10,13 +10,12 @@ import {
 import { generateReadinessReportFilename } from '@votingworks/utils';
 import type { UsbDrive } from '@votingworks/usb-drive';
 import type { Workspace } from '../util/workspace.ts';
-import { getCurrentTime } from '../util/get_current_time.ts';
 import { getPrintAllowedExportPatterns } from '../globals.ts';
 
 async function getReadinessReport({
   workspace,
   printer,
-  generatedAtTime = new Date(getCurrentTime()),
+  generatedAtTime = new Date(),
   logger,
 }: {
   workspace: Workspace;
@@ -60,7 +59,7 @@ export async function saveReadinessReport({
   usbDrive: UsbDrive;
   logger: Logger;
 }): Promise<ExportDataResult> {
-  const generatedAtTime = new Date(getCurrentTime());
+  const generatedAtTime = new Date();
   const report = await getReadinessReport({ workspace, printer, logger });
 
   // Readiness reports shouldn't be large enough to hit the PDF size limit, so

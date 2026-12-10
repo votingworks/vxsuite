@@ -221,16 +221,11 @@ test('getIsAccessibleControllerInputDetected', async () => {
 });
 
 const reportPrintedTime = new Date('2021-01-01T00:00:00.000');
-vi.mock(import('./util/get_current_time.ts'), async (importActual) => ({
-  ...(await importActual()),
-  getCurrentTime: () => reportPrintedTime.getTime(),
-}));
+beforeEach(() => {
+  vi.setSystemTime(reportPrintedTime);
+});
 
 test('saving the readiness report', async () => {
-  vi.useFakeTimers({
-    shouldAdvanceTime: true,
-    now: reportPrintedTime.getTime(),
-  });
   await apiClient.addDiagnosticRecord({
     type: 'mark-scan-accessible-controller',
     outcome: 'pass',
@@ -240,7 +235,6 @@ test('saving the readiness report', async () => {
     outcome: 'pass',
   });
   vi.mocked(isAccessibleControllerDaemonRunning).mockResolvedValueOnce(true);
-  vi.useRealTimers();
 
   const { election } = await configureApp(apiClient, auth, mockUsbDrive);
   const [pollingPlace] = assertDefined(election.pollingPlaces);
@@ -267,16 +261,11 @@ test('saving the readiness report', async () => {
 });
 
 test('failure saving the readiness report', async () => {
-  vi.useFakeTimers({
-    shouldAdvanceTime: true,
-    now: reportPrintedTime.getTime(),
-  });
   await apiClient.addDiagnosticRecord({
     type: 'mark-scan-accessible-controller',
     outcome: 'pass',
   });
   vi.mocked(isAccessibleControllerDaemonRunning).mockResolvedValueOnce(true);
-  vi.useRealTimers();
 
   mockUsbDrive.removeUsbDrive();
   const exportResult = await apiClient.saveReadinessReport();

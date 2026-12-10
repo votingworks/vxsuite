@@ -49,13 +49,10 @@ import type {
   BallotAdjudicationData,
   ContestAdjudicationData,
 } from './types.ts';
-import { getCurrentTime } from './util/get_current_time.ts';
 import {
   getElectionWriteInSummary,
   getTallyReportResults,
 } from './reports/report_data.ts';
-
-vi.mock('./util/get_current_time');
 
 vi.setConfig({
   testTimeout: 30_000,
@@ -103,7 +100,6 @@ function buildNoVoteAdjudicatedContestOptionById(
 
 beforeEach(() => {
   vi.clearAllMocks();
-  vi.mocked(getCurrentTime).mockImplementation(() => Date.now());
   featureFlagMock.enableFeatureFlag(
     BooleanEnvironmentVariableName.SKIP_CVR_BALLOT_HASH_CHECK
   );

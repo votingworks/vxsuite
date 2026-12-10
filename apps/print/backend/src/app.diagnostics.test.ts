@@ -182,10 +182,9 @@ test('unconfiguring clears diagnostic records', async () => {
 });
 
 const reportPrintedTime = new Date('2021-01-01T00:00:00.000');
-vi.mock(import('./util/get_current_time.ts'), async (importActual) => ({
-  ...(await importActual()),
-  getCurrentTime: () => reportPrintedTime.getTime(),
-}));
+beforeEach(() => {
+  vi.setSystemTime(reportPrintedTime);
+});
 
 test('test-page print', async () => {
   const { apiClient, logger, mockPrinterHandler, auth } =
@@ -244,12 +243,10 @@ test('save readiness report', async () => {
   mockPrinterHandler.connectPrinter(HP_4001_PRINTER_CONFIG);
   await apiClient.printTestPage();
 
-  vi.useFakeTimers().setSystemTime(new Date('2021-01-01T00:00:00.000'));
   await apiClient.addDiagnosticRecord({
     type: 'test-print',
     outcome: 'pass',
   });
-  vi.useRealTimers();
 
   mockUsbDrive.insertUsbDrive({});
   mockUsbDrive.usbDrive.sync.expectCallWith().resolves();

@@ -15,7 +15,6 @@ import {
   isPatInputAttached,
 } from './util/accessible_controller.ts';
 import type * as barcodes from './barcodes/index.ts';
-import { getCurrentTime } from './util/get_current_time.ts';
 
 /**
  * Saves the VxMark hardware readiness report to the USB drive.
@@ -34,7 +33,7 @@ export async function saveReadinessReport({
   barcodeClient: barcodes.BarcodeReader;
 }): Promise<ExportDataResult> {
   const { store } = workspace;
-  const generatedAtTime = new Date(getCurrentTime());
+  const generatedAtTime = new Date();
   const { electionDefinition, electionPackageHash } =
     store.getElectionRecord() ?? {};
   const pollingPlaceId = store.getPollingPlaceId();

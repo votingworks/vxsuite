@@ -22,7 +22,6 @@ import type { UsbDrive } from '@votingworks/usb-drive';
 import { join } from 'node:path';
 import type { Buffer } from 'node:buffer';
 import type { Store } from '../store.ts';
-import { getCurrentTime } from '../util/get_current_time.ts';
 import type { ExportDataResult, WriteInRecord } from '../types.ts';
 import { buildExporter } from '../util/exporter.ts';
 import { generateReportsDirectoryPath } from '../util/filenames.ts';
@@ -214,7 +213,7 @@ async function buildWriteInImageReport({
     electionDefinition,
     electionPackageHash,
     isOfficial: isOfficialResults,
-    generatedAtTime: new Date(getCurrentTime()),
+    generatedAtTime: new Date(),
     contestWriteInsById,
     qualifiedWriteInsEnabled: areWriteInCandidatesQualified ?? false,
     includeSignatureLines: includeSignatureLinesOnVxAdminReports,

@@ -14,7 +14,6 @@ import {
   MACHINE_DISCONNECTED_TIMEOUT,
   POLLBOOK_PACKAGE_ASSET_FILE_NAME,
 } from './globals.ts';
-import { getCurrentTime } from './get_current_time.ts';
 import { convertDbRowsToPollbookEvents } from './event_helpers.ts';
 import {
   CommunicatingPollbookConnectionStatuses,
@@ -267,7 +266,7 @@ export class PeerStore extends Store {
       this.connectedPollbooks
     )) {
       if (
-        getCurrentTime() - pollbookService.lastSeen.getTime() >
+        Date.now() - pollbookService.lastSeen.getTime() >
           MACHINE_DISCONNECTED_TIMEOUT &&
         CommunicatingPollbookConnectionStatuses.includes(pollbookService.status)
       ) {
