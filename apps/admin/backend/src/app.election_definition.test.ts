@@ -95,6 +95,7 @@ vi.mock(
       renderElectionPackageAndBallots: vi.fn(
         actual.renderElectionPackageAndBallots
       ),
+      stateDefaultSystemSettings: vi.fn(actual.stateDefaultSystemSettings),
     };
   }
 );
@@ -122,6 +123,7 @@ afterEach(() => {
   featureFlagMock.resetFeatureFlags();
   vi.mocked(getStateFeaturesConfig).mockReset();
   vi.mocked(renderElectionPackageAndBallots).mockReset();
+  vi.mocked(stateDefaultSystemSettings).mockReset();
   vi.mocked(generateBallotStyles).mockReset();
   vi.unstubAllEnvs();
   vi.useRealTimers();
@@ -1120,6 +1122,21 @@ test('rejects invalid ballot layout settings and unknown elections', async () =>
     paperSize: HmpbBallotPaperSize.Letter,
     compact: false,
   });
+});
+
+test('getBallotPreviewPdf passes the transliteration setting to the ballot proof', async () => {
+  vi.mocked(stateDefaultSystemSettings).mockReturnValue({
+    ...DEFAULT_SYSTEM_SETTINGS,
+    shouldTransliterateCandidateNames: true,
+  });
+  const { electionDefinitionApiClient: api, auth } = buildTestEnvironment();
+  mockSystemAdministratorAuth(auth);
+  const spec = await createElectionWithBallotStyle(api, { contests: [mayor] });
+
+  (await api.getBallotPreviewPdf(spec)).unsafeUnwrap();
+  expect(vi.mocked(renderBallotPreview)).toHaveBeenLastCalledWith(
+    expect.objectContaining({ shouldTransliterateCandidateNames: true })
+  );
 });
 
 test('getBallotPreviewPdf renders a ballot proof and logs it', async () => {

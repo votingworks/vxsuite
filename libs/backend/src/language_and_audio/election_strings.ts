@@ -326,6 +326,24 @@ export function extractElectionStrings(
 }
 
 /**
+ * Predicate to determine if a given election string should be translated for
+ * the specified language.
+ */
+export function shouldTranslateElectionString(
+  electionString: ElectionString,
+  languageCode: LanguageCode,
+  options: ElectionStringTranslationOptions = {}
+): boolean {
+  const config = getElectionStringConfig(electionString);
+  return (
+    config.translatable &&
+    !config.customTranslationMethod &&
+    (languageCode === LanguageCode.ENGLISH ||
+      (config.shouldTranslateByLanguage?.(languageCode, options) ?? true))
+  );
+}
+
+/**
  * Finds all election strings that need translation for the given election and set of ballot language configs and returns
  * the translated results.
  */
@@ -337,28 +355,16 @@ export async function extractAndTranslateElectionStrings(
 ): Promise<UiStringsPackage> {
   const languages = getAllBallotLanguages(ballotLanguageConfigs);
   const untranslatedElectionStrings = extractElectionStrings(election);
+
+  const electionStrings: UiStringsPackage = {};
+
+  // Election strings not to translate
   const electionStringsNotToTranslate = untranslatedElectionStrings.filter(
     (electionString) => {
       const config = getElectionStringConfig(electionString);
       return !config.translatable;
     }
   );
-  const electionStringsToCloudTranslate = untranslatedElectionStrings.filter(
-    (electionString) => {
-      const config = getElectionStringConfig(electionString);
-      return config.translatable && !config.customTranslationMethod;
-    }
-  );
-  const electionStringsToCustomTranslate = untranslatedElectionStrings.filter(
-    (electionString) => {
-      const config = getElectionStringConfig(electionString);
-      return config.translatable && config.customTranslationMethod;
-    }
-  );
-
-  const electionStrings: UiStringsPackage = {};
-
-  // Election strings not to translate
   for (const electionString of electionStringsNotToTranslate) {
     setUiString(
       electionStrings,
@@ -368,17 +374,11 @@ export async function extractAndTranslateElectionStrings(
     );
   }
 
-  // Election strings to cloud translate
+  // Election strings to translate (by language)
   for (const languageCode of languages) {
-    const stringsToInclude = electionStringsToCloudTranslate.filter(
-      (electionString) => {
-        const config = getElectionStringConfig(electionString);
-        assert(config.translatable);
-        return (
-          languageCode === LanguageCode.ENGLISH ||
-          (config.shouldTranslateByLanguage?.(languageCode, options) ?? true)
-        );
-      }
+    const stringsToInclude = untranslatedElectionStrings.filter(
+      (electionString) =>
+        shouldTranslateElectionString(electionString, languageCode, options)
     );
     const stringsInEnglish = stringsToInclude.map(
       ({ stringInEnglish }) => stringInEnglish
@@ -400,6 +400,12 @@ export async function extractAndTranslateElectionStrings(
   }
 
   // Election strings to custom translate
+  const electionStringsToCustomTranslate = untranslatedElectionStrings.filter(
+    (electionString) => {
+      const config = getElectionStringConfig(electionString);
+      return config.translatable && config.customTranslationMethod;
+    }
+  );
   for (const electionString of electionStringsToCustomTranslate) {
     const { stringKey, stringInEnglish } = electionString;
     const config = getElectionStringConfig(electionString);

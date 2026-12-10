@@ -12,6 +12,7 @@ import {
   type District,
   LanguageCode,
   type NonEnglishLanguageCode,
+  type SystemSettings,
 } from '@votingworks/types';
 import {
   createMockUsbDrive,
@@ -53,13 +54,14 @@ interface CsvRow {
 }
 
 function setupStore(
-  overrides: Partial<ElectionInfoUpdate> = {}
+  overrides: Partial<ElectionInfoUpdate> = {},
+  systemSettings: SystemSettings = DEFAULT_SYSTEM_SETTINGS
 ): ElectionDefinitionStore {
   const store = Store.memoryStore(makeTemporaryDirectory()).electionDefinition;
   const electionInfo: ElectionInfoUpdate = { ...ELECTION_INFO, ...overrides };
   store.createInProgressElection(
     electionInfo,
-    DEFAULT_SYSTEM_SETTINGS,
+    systemSettings,
     'VxDefaultBallot'
   );
   store
@@ -212,6 +214,68 @@ describe('loadStringsAndTranslations', () => {
       englishText: '0',
       translatedText: 'cero',
     });
+  });
+
+  test('includes candidate names only when the election transliterates them for the language', () => {
+    function candidateNameStrings(
+      store: ElectionDefinitionStore,
+      languageCode: NonEnglishLanguageCode
+    ) {
+      store
+        .createContest({
+          electionId: ELECTION_ID,
+          newContest: {
+            id: 'mayor',
+            type: 'candidate',
+            title: 'Mayor',
+            districtId: DISTRICT.id,
+            seats: 1,
+            allowWriteIns: true,
+            candidates: [
+              {
+                id: 'candidate-1',
+                firstName: 'Ada',
+                lastName: 'Lovelace',
+                name: 'Ada Lovelace',
+              },
+            ],
+          },
+        })
+        .unsafeUnwrap();
+      return loadStringsAndTranslations(
+        store,
+        ELECTION_ID,
+        languageCode
+      ).filter((string) => string.key.startsWith('candidateName:'));
+    }
+    const languageCodes = [LanguageCode.ENGLISH, SPANISH, CHINESE];
+    const transliterate: SystemSettings = {
+      ...DEFAULT_SYSTEM_SETTINGS,
+      shouldTransliterateCandidateNames: true,
+    };
+
+    expect(
+      candidateNameStrings(
+        setupStore({ languageCodes }, transliterate),
+        CHINESE
+      )
+    ).toEqual([
+      {
+        key: 'candidateName:candidate-1',
+        context: 'Candidate Name: Mayor',
+        englishText: 'Ada Lovelace',
+        translatedText: undefined,
+      },
+    ]);
+    expect(
+      candidateNameStrings(
+        setupStore({ languageCodes }, transliterate),
+        SPANISH
+      )
+    ).toEqual([]);
+    expect(
+      candidateNameStrings(setupStore({ languageCodes }), CHINESE)
+    ).toEqual([]);
   });
 });
 

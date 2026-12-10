@@ -19,10 +19,9 @@ import { readFile, type ReadFileError } from '@votingworks/fs';
 import { CsvError, parse as parseCsv } from 'csv-parse/sync';
 import { stringify as stringifyCsv } from 'csv-stringify/sync';
 import {
-  type ElectionString,
   extractElectionStrings,
   type ExportDataResult,
-  getElectionStringConfig,
+  shouldTranslateElectionString,
 } from '@votingworks/backend';
 import { hmpbStringsCatalog } from '@votingworks/hmpb';
 import { appStringsCatalog, sanitizeRichText } from '@votingworks/ui';
@@ -176,18 +175,6 @@ function electionStringContext(
   return parentName ? `${label}: ${parentName}` : label;
 }
 
-function isTranslatable(
-  electionString: ElectionString,
-  languageCode: NonEnglishLanguageCode
-): boolean {
-  const config = getElectionStringConfig(electionString);
-  return (
-    config.translatable &&
-    !config.customTranslationMethod &&
-    (config.shouldTranslateByLanguage?.(languageCode, {}) ?? true)
-  );
-}
-
 function isRichText(key: string): boolean {
   return key.startsWith(`${ElectionStringKey.CONTEST_DESCRIPTION}:`);
 }
@@ -207,6 +194,8 @@ export function loadStringsAndTranslations(
     assertDefined(store.getElectionInfo()).languageCodes.includes(languageCode),
     'Language not configured for election definition'
   );
+  const { shouldTransliterateCandidateNames } =
+    store.getSystemSettings(electionId);
   const savedTranslations = new Map(
     store
       .getTranslations(election.id, languageCode)
@@ -215,7 +204,11 @@ export function loadStringsAndTranslations(
 
   const allStrings = [
     ...extractElectionStrings(election)
-      .filter((electionString) => isTranslatable(electionString, languageCode))
+      .filter((electionString) =>
+        shouldTranslateElectionString(electionString, languageCode, {
+          shouldTransliterateCandidateNames,
+        })
+      )
       .map(({ stringKey, stringInEnglish }) => ({
         key: serializeStringKey(stringKey),
         context: electionStringContext(election, stringKey),

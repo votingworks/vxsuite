@@ -11,7 +11,12 @@ import {
   ElectionStringKey,
 } from '@votingworks/types';
 import { assert, find } from '@votingworks/basics';
-import { extractAndTranslateElectionStrings } from './election_strings.ts';
+import {
+  type ElectionString,
+  type ElectionStringTranslationOptions,
+  extractAndTranslateElectionStrings,
+  shouldTranslateElectionString,
+} from './election_strings.ts';
 import { GoogleCloudTranslator } from './translator.ts';
 import {
   makeMockGoogleCloudTranslationClient,
@@ -202,4 +207,52 @@ describe('extractAndTranslateElectionStrings', () => {
       result[LanguageCode.SPANISH]?.[ElectionStringKey.CANDIDATE_NAME]
     ).toBeUndefined();
   });
+});
+
+test('shouldTranslateElectionString', () => {
+  const contestTitle: ElectionString = {
+    stringKey: [ElectionStringKey.CONTEST_TITLE, 'best-animal'],
+    stringInEnglish: 'Best Animal',
+  };
+  const candidateName: ElectionString = {
+    stringKey: [ElectionStringKey.CANDIDATE_NAME, 'horse'],
+    stringInEnglish: 'Horse',
+  };
+  const ballotStyleId: ElectionString = {
+    stringKey: [ElectionStringKey.BALLOT_STYLE_ID, '1-Ma_en'],
+    stringInEnglish: '1-Ma',
+  };
+  const electionDate: ElectionString = {
+    stringKey: ElectionStringKey.ELECTION_DATE,
+    stringInEnglish: 'September 8, 2021',
+  };
+  const transliterate: ElectionStringTranslationOptions = {
+    shouldTransliterateCandidateNames: true,
+  };
+  const { ENGLISH, SPANISH, CHINESE_SIMPLIFIED } = LanguageCode;
+
+  expect(shouldTranslateElectionString(contestTitle, SPANISH)).toEqual(true);
+  expect(shouldTranslateElectionString(contestTitle, ENGLISH)).toEqual(true);
+
+  expect(shouldTranslateElectionString(ballotStyleId, SPANISH)).toEqual(false);
+  expect(shouldTranslateElectionString(ballotStyleId, ENGLISH)).toEqual(false);
+
+  expect(shouldTranslateElectionString(electionDate, SPANISH)).toEqual(false);
+  expect(shouldTranslateElectionString(electionDate, ENGLISH)).toEqual(false);
+
+  expect(shouldTranslateElectionString(candidateName, ENGLISH)).toEqual(true);
+  expect(shouldTranslateElectionString(candidateName, SPANISH)).toEqual(false);
+  expect(
+    shouldTranslateElectionString(candidateName, SPANISH, transliterate)
+  ).toEqual(false);
+  expect(
+    shouldTranslateElectionString(candidateName, CHINESE_SIMPLIFIED)
+  ).toEqual(false);
+  expect(
+    shouldTranslateElectionString(
+      candidateName,
+      CHINESE_SIMPLIFIED,
+      transliterate
+    )
+  ).toEqual(true);
 });

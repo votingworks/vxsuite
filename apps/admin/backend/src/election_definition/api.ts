@@ -247,6 +247,9 @@ function createElectionDefinitionApiMethods({
       compact: store.electionDefinition.getBallotLayoutSettings(
         input.electionId
       ).compact,
+      shouldTransliterateCandidateNames:
+        store.electionDefinition.getSystemSettings(input.electionId)
+          .shouldTransliterateCandidateNames,
       translator: createEnglishOnlyTranslator(),
       createRenderer: createPlaywrightRenderer,
       spec: input,
