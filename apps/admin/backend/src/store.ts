@@ -79,6 +79,12 @@ import {
   writeFileSync,
 } from 'node:fs';
 import { copyFile, mkdir, rm } from 'node:fs/promises';
+import {
+  buildRegisteredVoterCount,
+  groupPartyRegisteredVoterCounts,
+  type PartyRegisteredVoterCountRow,
+  toPartyRegisteredVoterCountRows,
+} from '@votingworks/election-definition-backend';
 import { dirname, join, sep } from 'node:path';
 import type { Buffer } from 'node:buffer';
 import { randomUUID as uuid } from 'node:crypto';
@@ -734,25 +740,52 @@ export class Store implements BaseStore {
       if (isPrecinctCount(entry)) {
         this.client.run(
           `
-            insert into precinct_registered_voter_counts (election_id, precinct_id, count)
-            values (?, ?, ?)
-            `,
+            insert into precinct_registered_voter_counts (election_id, precinct_id, count, has_party_breakdown)
+            values (?, ?, ?, ?)
+          `,
           electionId,
           precinctId,
-          entry.total
+          entry.total,
+          entry.byParty === undefined ? 0 : 1
         );
+        for (const row of toPartyRegisteredVoterCountRows(precinctId, entry)) {
+          this.client.run(
+            `
+              insert into precinct_party_registered_voter_counts (election_id, precinct_id, party_id, count)
+              values (?, ?, ?, ?)
+            `,
+            electionId,
+            precinctId,
+            row.partyId,
+            row.count
+          );
+        }
       } else {
         for (const [splitId, count] of Object.entries(entry.splits)) {
           this.client.run(
             `
-              insert into precinct_split_registered_voter_counts (election_id, precinct_id, split_id, count)
-              values (?, ?, ?, ?)
-              `,
+              insert into precinct_split_registered_voter_counts (election_id, precinct_id, split_id, count, has_party_breakdown)
+              values (?, ?, ?, ?, ?)
+            `,
             electionId,
             precinctId,
             splitId,
-            count.total
+            count.total,
+            count.byParty === undefined ? 0 : 1
           );
+          for (const row of toPartyRegisteredVoterCountRows(splitId, count)) {
+            this.client.run(
+              `
+                insert into precinct_split_party_registered_voter_counts (election_id, precinct_id, split_id, party_id, count)
+                values (?, ?, ?, ?, ?)
+              `,
+              electionId,
+              precinctId,
+              splitId,
+              row.partyId,
+              row.count
+            );
+          }
         }
       }
     }
@@ -763,40 +796,82 @@ export class Store implements BaseStore {
   ): ElectionRegisteredVoterCountsByParty | undefined {
     const precinctRows = this.client.all(
       `
-      select precinct_id as precinctId, count
+      select
+        precinct_id as precinctId,
+        count,
+        has_party_breakdown as hasPartyBreakdown
       from precinct_registered_voter_counts
       where election_id = ?
       `,
       electionId
-    ) as Array<{ precinctId: string; count: number }>;
+    ) as Array<{ precinctId: string; count: number; hasPartyBreakdown: 0 | 1 }>;
 
     const splitRows = this.client.all(
       `
-      select precinct_id as precinctId, split_id as splitId, count
+      select
+        precinct_id as precinctId,
+        split_id as splitId,
+        count,
+        has_party_breakdown as hasPartyBreakdown
       from precinct_split_registered_voter_counts
       where election_id = ?
       `,
       electionId
-    ) as Array<{ precinctId: string; splitId: string; count: number }>;
+    ) as Array<{
+      precinctId: string;
+      splitId: string;
+      count: number;
+      hasPartyBreakdown: 0 | 1;
+    }>;
 
     if (precinctRows.length === 0 && splitRows.length === 0) {
       return undefined;
     }
 
+    const precinctBreakdowns = groupPartyRegisteredVoterCounts(
+      this.client.all(
+        `
+        select precinct_id as id, party_id as partyId, count
+        from precinct_party_registered_voter_counts
+        where election_id = ?
+        `,
+        electionId
+      ) as PartyRegisteredVoterCountRow[]
+    );
+    const splitBreakdowns = groupPartyRegisteredVoterCounts(
+      this.client.all(
+        `
+        select split_id as id, party_id as partyId, count
+        from precinct_split_party_registered_voter_counts
+        where election_id = ?
+        `,
+        electionId
+      ) as PartyRegisteredVoterCountRow[]
+    );
+
     const counts: ElectionRegisteredVoterCountsByParty = {};
-    for (const { precinctId, count } of precinctRows) {
-      counts[precinctId] = { total: count };
+    for (const { precinctId, count, hasPartyBreakdown } of precinctRows) {
+      counts[precinctId] = buildRegisteredVoterCount(
+        count,
+        hasPartyBreakdown === 1,
+        precinctBreakdowns.get(precinctId)
+      );
     }
-    for (const { precinctId, splitId, count } of splitRows) {
+    for (const { precinctId, splitId, count, hasPartyBreakdown } of splitRows) {
       const existing = counts[precinctId];
       assert(
         existing === undefined || isSplitCounts(existing),
         `Precinct ${precinctId} has both a flat count and split counts`
       );
+      const splitCount = buildRegisteredVoterCount(
+        count,
+        hasPartyBreakdown === 1,
+        splitBreakdowns.get(splitId)
+      );
       if (existing === undefined) {
-        counts[precinctId] = { splits: { [splitId]: { total: count } } };
+        counts[precinctId] = { splits: { [splitId]: splitCount } };
       } else {
-        existing.splits[splitId] = { total: count };
+        existing.splits[splitId] = splitCount;
       }
     }
     return ElectionRegisteredVoterCountsByPartySchema.parse(counts);
