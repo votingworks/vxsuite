@@ -98,7 +98,9 @@ import { getMachineState, isElectionDefinitionEnabled } from './state.ts';
 import type { ElectionDefinitionPackage } from './store.ts';
 import {
   exportTranslations,
+  loadStringsAndTranslations,
   importTranslations,
+  type TranslatedString,
   type TranslationsImportResult,
 } from './translations.ts';
 
@@ -939,6 +941,17 @@ function createElectionDefinitionApiMethods({
         path: filename,
       });
       return exportResult;
+    },
+
+    getTranslations(
+      input: ElectionInput & { languageCode: NonEnglishLanguageCode }
+    ): TranslatedString[] {
+      loadInProgressElectionInfo(input);
+      return loadStringsAndTranslations(
+        store.electionDefinition,
+        input.electionId,
+        input.languageCode
+      );
     },
 
     async saveTranslationsFile(

@@ -4,6 +4,7 @@ import { userEvent } from '@testing-library/user-event';
 import { createMemoryHistory } from 'history';
 import type {
   ElectionPackageRenderingStatus,
+  TranslatedString,
   TranslationsImportError,
   TranslationsImportResult,
 } from '@votingworks/admin-backend';
@@ -15,7 +16,11 @@ import {
   mockSessionExpiresAt,
   mockSystemAdministratorUser,
 } from '@votingworks/test-utils';
-import { type DippedSmartCardAuth, LanguageCode } from '@votingworks/types';
+import {
+  type DippedSmartCardAuth,
+  LanguageCode,
+  type NonEnglishLanguageCode,
+} from '@votingworks/types';
 import { mockUsbDriveStatus } from '@votingworks/ui';
 import type { UsbDriveStatus } from '@votingworks/usb-drive';
 import { screen, within } from '../../test/react_testing_library.tsx';
@@ -67,6 +72,15 @@ function UsbDriveStatusProbe(): JSX.Element {
   return <div>USB drive: {getUsbDriveStatus.useQuery().data?.status}</div>;
 }
 
+function expectGetTranslations(
+  languageCode: NonEnglishLanguageCode,
+  strings: TranslatedString[] = []
+) {
+  apiMock.electionDefinitionApiClient.getTranslations
+    .expectRepeatedCallsWith({ electionId, languageCode })
+    .resolves(strings);
+}
+
 function renderScreen(
   languageCodes: LanguageCode[],
   usbDriveStatus: UsbDriveStatus = mockUsbDriveStatus('no_drive'),
@@ -109,6 +123,8 @@ function renderScreen(
 }
 
 test('defaults to the first language other than English and switches between languages', async () => {
+  expectGetTranslations(LanguageCode.CHINESE_SIMPLIFIED);
+  expectGetTranslations(LanguageCode.SPANISH);
   renderScreen([
     LanguageCode.ENGLISH,
     LanguageCode.SPANISH,
@@ -150,6 +166,8 @@ test('saves a translations file for the selected language to a USB drive', async
     shouldAdvanceTime: true,
     now: new Date('2026-11-05T12:30:15'),
   });
+  expectGetTranslations(LanguageCode.CHINESE_SIMPLIFIED);
+  expectGetTranslations(LanguageCode.SPANISH);
   renderScreen(
     [
       LanguageCode.ENGLISH,
@@ -187,6 +205,8 @@ test('saves a translations file for the selected language to a USB drive', async
 });
 
 test('loads a translations file for the selected language', async () => {
+  expectGetTranslations(LanguageCode.CHINESE_SIMPLIFIED);
+  expectGetTranslations(LanguageCode.SPANISH);
   renderScreen(
     [
       LanguageCode.ENGLISH,
@@ -233,6 +253,7 @@ test('loads a translations file for the selected language', async () => {
 });
 
 test('lists the translations skipped when loading a translations file', async () => {
+  expectGetTranslations(LanguageCode.SPANISH);
   renderScreen(
     [LanguageCode.ENGLISH, LanguageCode.SPANISH],
     mockUsbDriveStatus('mounted')
@@ -282,6 +303,7 @@ test('lists the translations skipped when loading a translations file', async ()
 });
 
 test('shows why a translations file could not be loaded', async () => {
+  expectGetTranslations(LanguageCode.SPANISH);
   renderScreen(
     [LanguageCode.ENGLISH, LanguageCode.SPANISH],
     mockUsbDriveStatus('mounted')
@@ -346,6 +368,7 @@ test('shows why a translations file could not be loaded', async () => {
 });
 
 test('says so when a translations file has no translations to load', async () => {
+  expectGetTranslations(LanguageCode.SPANISH);
   renderScreen(
     [LanguageCode.ENGLISH, LanguageCode.SPANISH],
     mockUsbDriveStatus('mounted')
@@ -381,6 +404,7 @@ test('says so when a translations file has no translations to load', async () =>
 });
 
 test('shows a loading modal while a file is loading', async () => {
+  expectGetTranslations(LanguageCode.SPANISH);
   renderScreen(
     [LanguageCode.ENGLISH, LanguageCode.SPANISH],
     mockUsbDriveStatus('mounted')
@@ -410,6 +434,7 @@ test('shows a loading modal while a file is loading', async () => {
 });
 
 test('allows saving but not loading translations once the election is finalized', async () => {
+  expectGetTranslations(LanguageCode.SPANISH);
   renderScreen(
     [LanguageCode.ENGLISH, LanguageCode.SPANISH],
     mockUsbDriveStatus('mounted'),
@@ -421,6 +446,7 @@ test('allows saving but not loading translations once the election is finalized'
 });
 
 test('allows loading translations after finalizing fails', async () => {
+  expectGetTranslations(LanguageCode.SPANISH);
   renderScreen(
     [LanguageCode.ENGLISH, LanguageCode.SPANISH],
     mockUsbDriveStatus('mounted'),
@@ -431,6 +457,7 @@ test('allows loading translations after finalizing fails', async () => {
 });
 
 test('opens the file picker once a USB drive is inserted', async () => {
+  expectGetTranslations(LanguageCode.SPANISH);
   const { changeUsbDriveStatus } = renderScreen([
     LanguageCode.ENGLISH,
     LanguageCode.SPANISH,
@@ -471,6 +498,7 @@ test('opens the file picker once a USB drive is inserted', async () => {
 });
 
 test('does not open the file picker for a USB drive inserted after cancelling', async () => {
+  expectGetTranslations(LanguageCode.SPANISH);
   const { changeUsbDriveStatus } = renderScreen([
     LanguageCode.ENGLISH,
     LanguageCode.SPANISH,
@@ -482,4 +510,273 @@ test('does not open the file picker for a USB drive inserted after cancelling', 
 
   expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument();
   expect(kiosk.showOpenDialog).not.toHaveBeenCalled();
+});
+
+const electionTitle: TranslatedString = {
+  key: 'electionTitle',
+  context: 'Election Title',
+  englishText: 'General Election',
+  translatedText: 'Elección General',
+};
+const mayorTitle: TranslatedString = {
+  key: 'contestTitle:mayor',
+  context: 'Contest Title',
+  englishText: 'Mayor',
+};
+const measureDescription: TranslatedString = {
+  key: 'contestDescription:measure-1',
+  context: 'Contest Description',
+  englishText:
+    '<p>Shall the <strong>city</strong> build a park?</p><script>alert(1)</script>',
+  translatedText:
+    '<p>¿Debe la <strong>ciudad</strong> construir un parque?</p>',
+};
+
+function getStringOptions(): HTMLElement[] {
+  return within(
+    screen.getByRole('listbox', { name: 'Strings' })
+  ).queryAllByRole('option');
+}
+
+function getStringOptionTexts(): Array<string | null> {
+  return getStringOptions().map((option) => option.textContent);
+}
+
+test('lists the strings for a language and shows the selected string', async () => {
+  expectGetTranslations(LanguageCode.SPANISH, [
+    electionTitle,
+    mayorTitle,
+    measureDescription,
+  ]);
+  renderScreen([LanguageCode.ENGLISH, LanguageCode.SPANISH]);
+
+  await screen.findByText('2/3 loaded');
+  expect(getStringOptionTexts()).toEqual([
+    'Election TitleGeneral Election',
+    'Contest TitleMayor',
+    'Contest DescriptionShall the city build a park?',
+  ]);
+  const [electionTitleOption, mayorOption, measureOption] = getStringOptions();
+  expect(
+    within(electionTitleOption!).queryByRole('img', { hidden: true })
+  ).not.toBeInTheDocument();
+  within(mayorOption!).getByRole('img', { hidden: true });
+  expect(
+    within(measureOption!).queryByRole('img', { hidden: true })
+  ).not.toBeInTheDocument();
+
+  expect(electionTitleOption).toHaveAttribute('aria-selected', 'true');
+  expect(mayorOption).toHaveAttribute('aria-selected', 'false');
+  screen.getByRole('heading', { name: 'Election Title' });
+  screen.getByText('electionTitle');
+  screen.getByText(hasTextAcrossElements('EnglishGeneral Election'));
+  screen.getByText(hasTextAcrossElements('TranslationElección General'));
+  expect(screen.getByText('Elección General')).toHaveAttribute(
+    'lang',
+    LanguageCode.SPANISH
+  );
+  expect(screen.queryByText('Translation missing')).not.toBeInTheDocument();
+
+  await userEvent.click(mayorOption!);
+  expect(electionTitleOption).toHaveAttribute('aria-selected', 'false');
+  expect(mayorOption).toHaveAttribute('aria-selected', 'true');
+  screen.getByRole('heading', { name: 'Contest Title' });
+  screen.getByText('contestTitle:mayor');
+  screen.getByText(hasTextAcrossElements('EnglishMayor'));
+  screen.getByText(hasTextAcrossElements('Translation-'));
+  screen.getByText('Translation missing');
+
+  await userEvent.click(measureOption!);
+  screen.getByRole('heading', { name: 'Contest Description' });
+  screen.getByText('contestDescription:measure-1');
+  screen.getByText(
+    hasTextAcrossElements('EnglishShall the city build a park?')
+  );
+  screen.getByText(
+    hasTextAcrossElements('Translation¿Debe la ciudad construir un parque?')
+  );
+  expect(screen.getByText('city').tagName).toEqual('STRONG');
+  expect(screen.getByText('ciudad').tagName).toEqual('STRONG');
+  expect(screen.getByText('ciudad').closest('[lang]')).toHaveAttribute(
+    'lang',
+    LanguageCode.SPANISH
+  );
+  expect(screen.getByText('city').closest('[lang]')).toBeNull();
+  expect(screen.queryByText('alert(1)')).not.toBeInTheDocument();
+});
+
+test('shows text other than contest descriptions without interpreting HTML', async () => {
+  expectGetTranslations(LanguageCode.SPANISH, [
+    {
+      key: 'contestTitle:mayor',
+      context: 'Contest Title',
+      englishText: 'Mayor <em>at large</em>',
+      translatedText: 'Alcalde <em>general</em>',
+    },
+  ]);
+  renderScreen([LanguageCode.ENGLISH, LanguageCode.SPANISH]);
+
+  await screen.findByText('1/1 loaded');
+  expect(getStringOptionTexts()).toEqual([
+    'Contest TitleMayor <em>at large</em>',
+  ]);
+  screen.getByText(hasTextAcrossElements('EnglishMayor <em>at large</em>'));
+  screen.getByText(
+    hasTextAcrossElements('TranslationAlcalde <em>general</em>')
+  );
+});
+
+test('does not flag each string when no translations are loaded', async () => {
+  expectGetTranslations(LanguageCode.SPANISH, [
+    { ...electionTitle, translatedText: undefined },
+    mayorTitle,
+  ]);
+  renderScreen([LanguageCode.ENGLISH, LanguageCode.SPANISH]);
+
+  await screen.findByText('No translations loaded');
+  expect(getStringOptionTexts()).toEqual([
+    'Election TitleGeneral Election',
+    'Contest TitleMayor',
+  ]);
+  expect(
+    within(screen.getByRole('listbox', { name: 'Strings' })).queryByRole(
+      'img',
+      { hidden: true }
+    )
+  ).not.toBeInTheDocument();
+  screen.getByText(hasTextAcrossElements('Translation-'));
+  expect(screen.queryByText('Translation missing')).not.toBeInTheDocument();
+});
+
+test('searches strings by ID, context, English text, and translation', async () => {
+  expectGetTranslations(LanguageCode.SPANISH, [
+    electionTitle,
+    mayorTitle,
+    measureDescription,
+  ]);
+  renderScreen([LanguageCode.ENGLISH, LanguageCode.SPANISH]);
+
+  const search = await screen.findByRole('textbox', {
+    name: 'Search strings',
+  });
+
+  expect(screen.queryButton('Clear')).not.toBeInTheDocument();
+  await userEvent.type(search, ' MAYOR ');
+  expect(getStringOptionTexts()).toEqual(['Contest TitleMayor']);
+  await userEvent.click(screen.getByRole('option', { name: /Mayor/ }));
+  screen.getByRole('heading', { name: 'Contest Title' });
+
+  await userEvent.clear(search);
+  await userEvent.type(search, 'measure-1');
+  expect(getStringOptionTexts()).toEqual([
+    'Contest DescriptionShall the city build a park?',
+  ]);
+
+  await userEvent.clear(search);
+  await userEvent.type(search, 'contest t');
+  expect(getStringOptionTexts()).toEqual(['Contest TitleMayor']);
+
+  await userEvent.clear(search);
+  await userEvent.type(search, 'elección');
+  expect(getStringOptionTexts()).toEqual(['Election TitleGeneral Election']);
+
+  await userEvent.clear(search);
+  await userEvent.type(search, 'la ciudad');
+  expect(getStringOptionTexts()).toEqual([
+    'Contest DescriptionShall the city build a park?',
+  ]);
+
+  await userEvent.clear(search);
+  await userEvent.type(search, 'the city');
+  expect(getStringOptionTexts()).toEqual([
+    'Contest DescriptionShall the city build a park?',
+  ]);
+
+  expect(screen.queryByText('No matches')).not.toBeInTheDocument();
+  await userEvent.clear(search);
+  await userEvent.type(search, 'strong');
+  expect(getStringOptionTexts()).toEqual([]);
+  screen.getByText('No matches');
+  screen.getByText('2/3 loaded');
+  screen.getByRole('heading', { name: 'Contest Title' });
+
+  await userEvent.click(screen.getButton('Clear'));
+  expect(search).toHaveValue('');
+  expect(search).toHaveFocus();
+  expect(screen.queryButton('Clear')).not.toBeInTheDocument();
+  expect(getStringOptionTexts()).toEqual([
+    'Election TitleGeneral Election',
+    'Contest TitleMayor',
+    'Contest DescriptionShall the city build a park?',
+  ]);
+});
+
+test('shows each language its own strings', async () => {
+  expectGetTranslations(LanguageCode.CHINESE_SIMPLIFIED, [
+    { ...electionTitle, translatedText: '大选' },
+    { ...mayorTitle, translatedText: '市长' },
+  ]);
+  expectGetTranslations(LanguageCode.SPANISH, [electionTitle, mayorTitle]);
+  renderScreen([
+    LanguageCode.ENGLISH,
+    LanguageCode.SPANISH,
+    LanguageCode.CHINESE_SIMPLIFIED,
+  ]);
+
+  await screen.findByText('2/2 loaded');
+  await userEvent.click(screen.getByRole('option', { name: /Mayor/ }));
+  screen.getByText(hasTextAcrossElements('Translation市长'));
+  await userEvent.type(
+    screen.getByRole('textbox', { name: 'Search strings' }),
+    'mayor'
+  );
+  expect(getStringOptionTexts()).toEqual(['Contest TitleMayor']);
+
+  await userEvent.click(screen.getByLabelText('Language'));
+  await userEvent.click(screen.getByRole('option', { name: 'Spanish (US)' }));
+
+  await screen.findByText('1/2 loaded');
+  expect(getStringOptionTexts()).toEqual([
+    'Election TitleGeneral Election',
+    'Contest TitleMayor',
+  ]);
+  expect(screen.getByRole('textbox', { name: 'Search strings' })).toHaveValue(
+    ''
+  );
+  screen.getByText(hasTextAcrossElements('TranslationElección General'));
+});
+
+test('shows the loaded translations after loading a translations file', async () => {
+  apiMock.electionDefinitionApiClient.getTranslations
+    .expectCallWith({ electionId, languageCode: LanguageCode.SPANISH })
+    .resolves([electionTitle, mayorTitle]);
+  renderScreen(
+    [LanguageCode.ENGLISH, LanguageCode.SPANISH],
+    mockUsbDriveStatus('mounted')
+  );
+  await screen.findByText('1/2 loaded');
+
+  const filePath = '/media/vx/usb-drive/translations.csv';
+  kiosk.showOpenDialog.mockResolvedValueOnce({
+    canceled: false,
+    filePaths: [filePath],
+  });
+  apiMock.electionDefinitionApiClient.loadTranslationsFile
+    .expectCallWith({
+      electionId,
+      languageCode: LanguageCode.SPANISH,
+      filePath,
+    })
+    .resolves(ok({ numLoaded: 1, warnings: [] }));
+  apiMock.electionDefinitionApiClient.getTranslations
+    .expectCallWith({ electionId, languageCode: LanguageCode.SPANISH })
+    .resolves([electionTitle, { ...mayorTitle, translatedText: 'Alcalde' }]);
+  await userEvent.click(screen.getButton('Load Translations'));
+
+  await screen.findByText('2/2 loaded');
+  await userEvent.click(
+    within(await screen.findByRole('alertdialog')).getButton('Close')
+  );
+  await userEvent.click(screen.getByRole('option', { name: /Mayor/ }));
+  screen.getByText(hasTextAcrossElements('TranslationAlcalde'));
 });

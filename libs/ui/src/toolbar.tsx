@@ -10,6 +10,7 @@ import { type IconName, Icons } from './icons.tsx';
 export const Toolbar = styled.div`
   display: flex;
   flex-direction: row;
+  flex-shrink: 0;
   position: sticky;
   top: 0;
   width: 100%;

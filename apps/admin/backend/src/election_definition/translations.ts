@@ -197,11 +197,16 @@ function isRichText(key: string): boolean {
  * saved translations. Outdated translations are omitted (if the English source
  * text has changed).
  */
-function loadStringsAndTranslations(
+export function loadStringsAndTranslations(
   store: ElectionDefinitionStore,
-  election: Election,
+  electionId: ElectionId,
   languageCode: NonEnglishLanguageCode
 ): TranslatedString[] {
+  const election = assertDefined(store.getElection(electionId));
+  assert(
+    assertDefined(store.getElectionInfo()).languageCodes.includes(languageCode),
+    'Language not configured for election definition'
+  );
   const savedTranslations = new Map(
     store
       .getTranslations(election.id, languageCode)
@@ -256,11 +261,6 @@ export async function importTranslations(
   filePath: string,
   languageCode: NonEnglishLanguageCode
 ): Promise<TranslationsImportResult> {
-  const election = assertDefined(store.getElection(electionId));
-  assert(
-    assertDefined(store.getElectionInfo()).languageCodes.includes(languageCode),
-    'Language not configured for election definition'
-  );
   const file = await readFile(filePath, { maxSize: TRANSLATIONS_CSV_MAX_SIZE });
   if (file.isErr()) return file;
 
@@ -288,7 +288,7 @@ export async function importTranslations(
   }
 
   const translationsByKey = new Map(
-    loadStringsAndTranslations(store, election, languageCode).map(
+    loadStringsAndTranslations(store, electionId, languageCode).map(
       (translation) => [translation.key, translation]
     )
   );
@@ -322,7 +322,7 @@ export async function importTranslations(
     }
   }
 
-  store.updateTranslations(election.id, languageCode, [
+  store.updateTranslations(electionId, languageCode, [
     ...translationsByKey.values(),
   ]);
   return ok({ numLoaded, warnings });
@@ -338,14 +338,9 @@ export async function exportTranslations(
   languageCode: NonEnglishLanguageCode,
   filename: string
 ): Promise<ExportDataResult> {
-  const election = assertDefined(store.getElection(electionId));
-  assert(
-    assertDefined(store.getElectionInfo()).languageCodes.includes(languageCode),
-    'Language not configured for election definition'
-  );
   const translationRows = loadStringsAndTranslations(
     store,
-    election,
+    electionId,
     languageCode
   ).map((translation) => ({
     ID: translation.key,

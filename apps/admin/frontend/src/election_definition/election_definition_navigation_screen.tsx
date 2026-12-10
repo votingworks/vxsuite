@@ -49,10 +49,12 @@ function getNavItems(
 export function ElectionDefinitionNavigationScreen({
   electionId,
   title,
+  noPadding,
   children,
 }: {
   electionId: ElectionId;
   title?: string;
+  noPadding?: boolean;
   children: React.ReactNode;
 }): JSX.Element | null {
   const getStateFeaturesQuery =
@@ -79,6 +81,7 @@ export function ElectionDefinitionNavigationScreen({
   return (
     <NavigationScreen
       title={title}
+      noPadding={noPadding}
       navItems={navItems}
       backRouterPath={routerPaths.election}
     >
