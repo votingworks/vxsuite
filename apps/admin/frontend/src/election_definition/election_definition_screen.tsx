@@ -13,6 +13,7 @@ import {
   PartiesEditor,
   PollingPlacesEditor,
   PrecinctsEditor,
+  RegisteredVoterCountsEditor,
 } from '@votingworks/election-definition-ui';
 import type { ElectionId } from '@votingworks/types';
 import { routerPaths } from '../router_paths.ts';
@@ -33,11 +34,12 @@ const Container = styled.div`
 
 const TabBar = styled(RouterTabBar)`
   border-color: ${DesktopPalette.Gray30};
-  gap: 1rem;
+  gap: 0.5rem;
   padding: 1rem 1rem 0;
 
   > button {
     min-width: 0;
+    padding: 0.5rem 0.75rem;
   }
 `;
 
@@ -74,6 +76,8 @@ function DefinitionTabs({
     routerPaths.electionDefinitionPollingPlaces(electionId);
   const partiesPath = routerPaths.electionDefinitionParties(electionId);
   const contestsPath = routerPaths.electionDefinitionContests(electionId);
+  const registeredVotersPath =
+    routerPaths.electionDefinitionRegisteredVoterCounts(electionId);
 
   if (!getStateFeaturesQuery.isSuccess || !getElectionPackageQuery.isSuccess) {
     return null;
@@ -81,6 +85,8 @@ function DefinitionTabs({
   const electionPackage = getElectionPackageQuery.data;
   const isLocked = !!electionPackage && electionPackage.status !== 'failed';
   const canEditPollingPlaces = !!getStateFeaturesQuery.data.EDIT_POLLING_PLACES;
+  const canEditRegisteredVoters =
+    !getStateFeaturesQuery.data.DISABLE_REGISTERED_VOTER_COUNTS;
   const tabs = [
     { title: 'Election Info', path: infoPath },
     { title: 'Districts', path: districtsPath },
@@ -90,6 +96,9 @@ function DefinitionTabs({
       : []),
     { title: 'Parties', path: partiesPath },
     { title: 'Contests', path: contestsPath },
+    ...(canEditRegisteredVoters
+      ? [{ title: 'Registered Voters', path: registeredVotersPath }]
+      : []),
   ];
   const redirectPath =
     tabs.find((tab) => tab.path === lastDefinitionTabPath)?.path ?? infoPath;
@@ -129,6 +138,18 @@ function DefinitionTabs({
           <Route path={routerPaths.electionDefinitionContests(':electionId')}>
             <ContestsEditor electionId={electionId} isLocked={isLocked} />
           </Route>
+          {canEditRegisteredVoters && (
+            <Route
+              path={routerPaths.electionDefinitionRegisteredVoterCounts(
+                ':electionId'
+              )}
+            >
+              <RegisteredVoterCountsEditor
+                electionId={electionId}
+                isLocked={isLocked}
+              />
+            </Route>
+          )}
           <Redirect to={redirectPath} />
         </Switch>
       </Container>
