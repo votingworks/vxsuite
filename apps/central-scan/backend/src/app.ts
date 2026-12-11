@@ -36,8 +36,9 @@ import type { BatchScannerStateMachine } from './scanner.ts';
 import type { Workspace } from './util/workspace.ts';
 import type {
   BallotImage,
-  ImprintingStatus,
   DiscardedBatchesSummary,
+  DoubleFeedEjectionStatus,
+  ImprintingStatus,
   MachineConfig,
   NetworkStatus,
   ScanStatus,
@@ -334,6 +335,30 @@ function buildApi({
         message: input.isImprintingEnabled
           ? 'User enabled imprinting.'
           : 'User disabled imprinting.',
+      });
+    },
+
+    getDoubleFeedEjectionStatus(): DoubleFeedEjectionStatus {
+      return {
+        isSupported: scanner.canEjectDoubleFeeds(),
+        isEnabled: store.getIsDoubleFeedEjectionEnabled(),
+      };
+    },
+
+    async setIsDoubleFeedEjectionEnabled(input: {
+      isEnabled: boolean;
+    }): Promise<void> {
+      await assertElectionManagerAuth();
+      assert(
+        machine.status().state === 'idle',
+        'Attempting to change double feed ejection while a batch is in progress'
+      );
+      store.setIsDoubleFeedEjectionEnabled(input.isEnabled);
+      void logger.logAsCurrentRole(LogEventId.DoubleFeedEjectionToggled, {
+        disposition: 'success',
+        message: input.isEnabled
+          ? 'User enabled sending double-fed sheets to the rear output tray.'
+          : 'User disabled sending double-fed sheets to the rear output tray.',
       });
     },
 

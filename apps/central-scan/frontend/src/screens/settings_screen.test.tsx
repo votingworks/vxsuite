@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { userEvent } from '@testing-library/user-event';
-import { createMemoryHistory } from 'history';
+import { createMemoryHistory, type MemoryHistory } from 'history';
+import type { DoubleFeedEjectionStatus } from '@votingworks/central-scan-backend';
 import { electionFamousNames2021Fixtures } from '@votingworks/fixtures';
 import { MIN_TIME_TO_UNCONFIGURE_MACHINE_MS } from '@votingworks/ui';
 import { screen, within } from '../../test/react_testing_library.tsx';
@@ -32,8 +33,15 @@ afterEach(() => {
 
 function renderScreen(
   props: Partial<SettingsScreenProps> = {},
-  history = createMemoryHistory()
+  {
+    history = createMemoryHistory(),
+    doubleFeedEjectionStatus = { isSupported: false, isEnabled: true },
+  }: {
+    history?: MemoryHistory;
+    doubleFeedEjectionStatus?: DoubleFeedEjectionStatus;
+  } = {}
 ) {
+  apiMock.expectGetDoubleFeedEjectionStatus(doubleFeedEjectionStatus);
   return renderInAppContext(
     <SettingsScreen
       canUnconfigure={false}
@@ -82,7 +90,7 @@ test('shows only the open-batch warning when CVRs are also unsaved', () => {
 
 test('clicking "Unconfigure Machine" calls backend', async () => {
   const history = createMemoryHistory({ initialEntries: ['/admin'] });
-  renderScreen({ canUnconfigure: true }, history);
+  renderScreen({ canUnconfigure: true }, { history });
   expect(
     await screen.findByRole('option', { name: 'Test Ballot Mode' })
   ).toBeEnabled();
@@ -152,6 +160,7 @@ test('clicking "Update Date and Time" shows modal to set clock', async () => {
 
 test('shows a polling place picker when the election has polling places', async () => {
   apiMock.expectSetPollingPlaceId({ id: 'central-scanning' });
+  apiMock.expectGetDoubleFeedEjectionStatus();
   renderInAppContext(
     <SettingsScreen
       canUnconfigure={false}
@@ -168,6 +177,7 @@ test('shows a polling place picker when the election has polling places', async 
 });
 
 test('disables the polling place picker after scanning has begun', async () => {
+  apiMock.expectGetDoubleFeedEjectionStatus();
   renderInAppContext(
     <SettingsScreen
       canUnconfigure={false}
@@ -246,5 +256,59 @@ test('disables the imprinting toggle when a batch is open', async () => {
   ).toBeDisabled();
   screen.getByText(
     'You cannot toggle imprinting while a batch is in progress.'
+  );
+});
+
+test('hides double feed handling when the scanner cannot eject double feeds', async () => {
+  renderScreen();
+
+  await screen.findByRole('heading', { name: 'Imprinting' });
+  expect(
+    screen.queryByRole('heading', { name: 'Double Feeds' })
+  ).not.toBeInTheDocument();
+});
+
+test('double feed handling', async () => {
+  renderScreen(
+    {},
+    { doubleFeedEjectionStatus: { isSupported: true, isEnabled: true } }
+  );
+
+  await screen.findByRole('heading', { name: 'Double Feeds' });
+  await vi.waitFor(() =>
+    expect(
+      screen.getByRole('option', { name: 'Eject to Rear Tray' })
+    ).toHaveAttribute('aria-selected', 'true')
+  );
+  screen.getByText(
+    'Double-fed sheets go to the rear output tray, uncounted, and scanning continues.'
+  );
+
+  apiMock.expectSetIsDoubleFeedEjectionEnabled(false);
+  apiMock.expectGetDoubleFeedEjectionStatus({
+    isSupported: true,
+    isEnabled: false,
+  });
+  await userEvent.click(screen.getByRole('option', { name: 'Stop Scanning' }));
+  await vi.waitFor(() =>
+    expect(
+      screen.getByRole('option', { name: 'Stop Scanning' })
+    ).toHaveAttribute('aria-selected', 'true')
+  );
+  screen.getByText(
+    'Scanning stops at a double-fed sheet so it can be removed.'
+  );
+});
+
+test('disables double feed handling when a batch is open', async () => {
+  renderScreen(
+    { isBatchOpen: true },
+    { doubleFeedEjectionStatus: { isSupported: true, isEnabled: true } }
+  );
+
+  await screen.findByRole('heading', { name: 'Double Feeds' });
+  expect(screen.getByRole('option', { name: 'Stop Scanning' })).toBeDisabled();
+  screen.getByText(
+    'You cannot change how double feeds are handled while a batch is in progress.'
   );
 });

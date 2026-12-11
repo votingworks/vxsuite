@@ -2,6 +2,7 @@ import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { userEvent } from '@testing-library/user-event';
 import { deferred } from '@votingworks/basics';
 import type { BatchPauseReason } from '@votingworks/central-scan-backend';
+import type { BatchInfo } from '@votingworks/types';
 import { screen, within } from '../../test/react_testing_library.tsx';
 import {
   ScanBallotsScreen,
@@ -300,6 +301,11 @@ test.each([
       'The scanner jammed. Open the scanner and remove any ballots inside. Then clear any error on the scanner’s screen, discard this batch, and rescan the ballots.',
   },
   {
+    code: 'double_feed',
+    subtitle:
+      'The scanner fed more than one sheet at once. Remove any ballots inside the scanner and separate any sheets stuck together. Then clear the error on the scanner’s screen, discard this batch, and rescan the ballots.',
+  },
+  {
     code: 'cover_open',
     subtitle:
       'The scanner cover is open. Remove any ballots inside and close the cover. Then clear any error on the scanner’s screen, discard this batch, and rescan the ballots.',
@@ -358,4 +364,53 @@ test('error: Discard is the only action', async () => {
   await vi.waitFor(() =>
     expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument()
   );
+});
+
+test.each<[string, (batches: BatchInfo[]) => ScanBallotsScreenProps['status']]>(
+  [
+    [
+      'scanning',
+      (batches) => mockStatus({ batches }, { state: 'scanning', batchId: 'a' }),
+    ],
+    [
+      'paused',
+      (batches) =>
+        mockStatus(
+          { batches },
+          { state: 'paused', batchId: 'a', pauseReason: { type: 'tray-empty' } }
+        ),
+    ],
+    [
+      'error',
+      (batches) =>
+        mockStatus(
+          { batches },
+          { state: 'error', batchId: 'a', errorReason: { type: 'internal' } }
+        ),
+    ],
+  ]
+)('%s: says how many double-fed sheets went to the rear tray', (_, status) => {
+  renderScreen({
+    status: status([{ ...openBatch, ejectedDoubleFeedCount: 2 }]),
+  });
+  screen.getByText(
+    '2 double-fed sheets have been sent to the rear output tray during this batch and were not counted. Separate any sheets in the rear output tray and scan them again.'
+  );
+});
+
+test('says when one double-fed sheet went to the rear tray', () => {
+  renderScreen({
+    status: mockStatus(
+      { batches: [{ ...openBatch, ejectedDoubleFeedCount: 1 }] },
+      { state: 'scanning', batchId: 'a' }
+    ),
+  });
+  screen.getByText(
+    /^1 double-fed sheet has been sent .* and was not counted\./
+  );
+});
+
+test('says nothing about double feeds when none were ejected', () => {
+  renderScreen({ status: scanningStatus() });
+  expect(screen.queryByText(/double-fed/)).not.toBeInTheDocument();
 });

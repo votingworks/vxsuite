@@ -106,6 +106,12 @@ export interface NetworkStatus {
   connection: NetworkConnectionInfo;
 }
 
+export interface DoubleFeedEjectionStatus {
+  /** Whether the attached kind of scanner can send double-fed sheets to a separate tray. */
+  isSupported: boolean;
+  isEnabled: boolean;
+}
+
 export interface ImprintingStatus {
   isImprinterDetected: boolean;
   isImprintingEnabled: boolean;
