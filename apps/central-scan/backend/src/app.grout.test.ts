@@ -165,13 +165,14 @@ test('unconfigure', async () => {
   const electionDefinition =
     electionGridLayoutNewHampshireTestBallotFixtures.readElectionDefinition();
 
-  await withApp(async ({ apiClient, store, logger }) => {
+  await withApp(async ({ apiClient, auth, store, logger }) => {
     await configureStore(store, {
       electionDefinition,
       jurisdiction,
       electionPackageHash: 'test-election-package-hash',
       pollingPlaceId: anyPollingPlace(electionDefinition.election).id,
     });
+    mockElectionManagerAuth(auth, electionDefinition);
     await apiClient.setTestMode({ testMode: false });
 
     const batchId = store.addBatch();
@@ -190,7 +191,7 @@ test('unconfigure', async () => {
     expect(store.getBallotsCounted()).toEqual(0);
     expect(logger.log).toHaveBeenCalledWith(
       LogEventId.ElectionUnconfigured,
-      'unknown',
+      'election_manager',
       {
         disposition: 'success',
         message:
@@ -204,13 +205,14 @@ test('a failed CVR export does not count as a backup', async () => {
   const electionDefinition =
     electionGridLayoutNewHampshireTestBallotFixtures.readElectionDefinition();
 
-  await withApp(async ({ apiClient, store, mockUsbDrive }) => {
+  await withApp(async ({ apiClient, auth, store, mockUsbDrive }) => {
     await configureStore(store, {
       electionDefinition,
       jurisdiction,
       electionPackageHash: 'test-election-package-hash',
       pollingPlaceId: anyPollingPlace(electionDefinition.election).id,
     });
+    mockElectionManagerAuth(auth, electionDefinition);
     await apiClient.setTestMode({ testMode: false });
     const batchId = store.addBatch();
     store.addSheet(uuid(), batchId, sheet);
@@ -228,13 +230,14 @@ test('unconfigure w/ ignoreBackupRequirement', async () => {
   const electionDefinition =
     electionGridLayoutNewHampshireTestBallotFixtures.readElectionDefinition();
 
-  await withApp(async ({ apiClient, store }) => {
+  await withApp(async ({ apiClient, auth, store }) => {
     await configureStore(store, {
       electionDefinition,
       jurisdiction,
       electionPackageHash: 'test-election-package-hash',
       pollingPlaceId: anyPollingPlace(electionDefinition.election).id,
     });
+    mockElectionManagerAuth(auth, electionDefinition);
     await apiClient.setTestMode({ testMode: false });
 
     const batchId = store.addBatch();
@@ -309,13 +312,14 @@ test('clearing scanning data', async () => {
   const electionDefinition =
     electionGridLayoutNewHampshireTestBallotFixtures.readElectionDefinition();
 
-  await withApp(async ({ apiClient, store, logger }) => {
+  await withApp(async ({ apiClient, auth, store, logger }) => {
     await configureStore(store, {
       electionDefinition,
       jurisdiction,
       electionPackageHash: 'test-election-package-hash',
       pollingPlaceId: anyPollingPlace(electionDefinition.election).id,
     });
+    mockElectionManagerAuth(auth, electionDefinition);
     await apiClient.setTestMode({ testMode: false });
 
     const batchId = store.addBatch();
@@ -342,12 +346,12 @@ test('clearing scanning data', async () => {
     expect(clearLogs).toEqual([
       [
         LogEventId.ClearingBallotData,
-        'unknown',
+        'election_manager',
         { message: 'Removing all ballot data...' },
       ],
       [
         LogEventId.ClearedBallotData,
-        'unknown',
+        'election_manager',
         {
           disposition: 'success',
           message: 'Successfully cleared all ballot data.',
@@ -355,12 +359,12 @@ test('clearing scanning data', async () => {
       ],
       [
         LogEventId.ClearingBallotData,
-        'unknown',
+        'election_manager',
         { message: 'Removing all ballot data...' },
       ],
       [
         LogEventId.ClearedBallotData,
-        'unknown',
+        'election_manager',
         {
           disposition: 'success',
           message: 'Successfully cleared all ballot data.',
@@ -374,7 +378,7 @@ test('getting / setting test mode', async () => {
   const electionDefinition =
     electionGridLayoutNewHampshireTestBallotFixtures.readElectionDefinition();
 
-  await withApp(async ({ apiClient, store }) => {
+  await withApp(async ({ apiClient, auth, store }) => {
     await configureStore(store, {
       electionDefinition,
       jurisdiction,
@@ -384,6 +388,7 @@ test('getting / setting test mode', async () => {
 
     expect(await apiClient.getTestMode()).toEqual(true);
 
+    mockElectionManagerAuth(auth, electionDefinition);
     await apiClient.setTestMode({ testMode: false });
     expect(await apiClient.getTestMode()).toEqual(false);
 
@@ -803,5 +808,30 @@ test('getSheetForReview returns interpretation, image data, and layouts for inte
     const [frontImage, backImage] = result.images;
     expect(frontImage.layout).toEqual(frontPage.layout);
     expect(backImage.layout).toEqual(backPage.layout);
+  });
+});
+
+test('only election managers can change settings', async () => {
+  await withApp(async ({ apiClient, store }) => {
+    await configureStore(store, {
+      electionDefinition: famousNamesDefinition,
+      jurisdiction,
+      electionPackageHash: 'test-election-package-hash',
+    });
+
+    await suppressingConsoleOutput(async () => {
+      await expect(apiClient.setTestMode({ testMode: false })).rejects.toThrow(
+        'Only election managers can change settings'
+      );
+      await expect(
+        apiClient.setPollingPlaceId({ id: 'central-scanning' })
+      ).rejects.toThrow('Only election managers can change settings');
+      await expect(
+        apiClient.setIsImprintingEnabled({ isImprintingEnabled: false })
+      ).rejects.toThrow('Only election managers can change settings');
+    });
+    expect(await apiClient.getTestMode()).toEqual(true);
+    expect(await apiClient.getPollingPlaceId()).toEqual(null);
+    expect(store.getIsImprintingEnabled()).toEqual(true);
   });
 });
