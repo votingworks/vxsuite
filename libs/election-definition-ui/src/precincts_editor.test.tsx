@@ -102,9 +102,6 @@ beforeEach(() => {
   apiMock.getElectionInfo
     .expectRepeatedCallsWith({ electionId })
     .resolves(electionInfo);
-  apiMock.getRegisteredVoterCounts
-    .expectRepeatedCallsWith({ electionId })
-    .resolves({});
 });
 
 afterEach(() => {
@@ -462,26 +459,15 @@ test('editing a precinct - removing splits preserves last split voter count', as
   const history = renderEditor();
   await navigateToPrecinctEdit(history, initialPrecinct.id);
 
-  const [split1Card, split2Card] = getSplitCards();
-  await userEvent.type(
-    within(split1Card!).getByLabelText('Registered Voters'),
-    '200'
-  );
-  await userEvent.type(
-    within(split2Card!).getByLabelText('Registered Voters'),
-    '400'
-  );
-
+  const [split1Card] = getSplitCards();
   await userEvent.click(
     within(split1Card!).getByRole('button', { name: 'Remove Split' })
   );
-  expect(screen.getByLabelText('Registered Voters')).toHaveValue(400);
 
   apiMock.updatePrecinct
     .expectCallWith({
       electionId,
       updatedPrecinct: precinctWithoutSplits,
-      registeredVoterCounts: { total: 400 },
     })
     .resolves(ok());
   apiMock.listPrecincts
@@ -764,34 +750,6 @@ test('error message for splits with the same districts', async () => {
   );
 });
 
-test('error message for registered voter counts with a party not in the election', async () => {
-  apiMock.listPrecincts.expectCallWith({ electionId }).resolves(precincts);
-  apiMock.listDistricts.expectCallWith({ electionId }).resolves(districts);
-
-  const history = renderEditor();
-  await expectViewModePrecinct(history, precincts[0]!);
-
-  await userEvent.click(screen.getButton('Add Precinct'));
-  await screen.findByRole('heading', { name: 'Add Precinct' });
-  await userEvent.type(screen.getByLabelText('Name'), 'New Precinct');
-
-  idFactory.next(); // Discarded by StrictMode's double render of the blank form
-  apiMock.createPrecinct
-    .expectCallWith({
-      electionId,
-      newPrecinct: {
-        id: idFactory.next(),
-        name: 'New Precinct',
-        districtIds: [],
-      },
-    })
-    .resolves(err('invalid-registered-voter-count-party'));
-  await userEvent.click(screen.getByRole('button', { name: 'Save' }));
-  await screen.findByText(
-    'Registered voter counts may only include parties in this election.'
-  );
-});
-
 describe('audio editing', () => {
   const precinct: Precinct = {
     id: 'precinct-1',
@@ -909,105 +867,4 @@ test('form controls are disabled in "view" mode', async () => {
   for (const upload of screen.getAllButtons('Remove Signature Image')) {
     expect(upload).toBeDisabled();
   }
-});
-
-test('shows saved registered voter counts', async () => {
-  apiMock.getRegisteredVoterCounts.reset();
-  apiMock.getRegisteredVoterCounts
-    .expectRepeatedCallsWith({ electionId })
-    .resolves({
-      'precinct-1': { total: 100 },
-      'precinct-2': { splits: { 'split-2': { total: 20 } } },
-    });
-  apiMock.listPrecincts.expectCallWith({ electionId }).resolves(precincts);
-  apiMock.listDistricts.expectCallWith({ electionId }).resolves(districts);
-
-  const history = renderEditor();
-  await navigateToPrecinctView(history, precincts[0]!.id);
-  expect(screen.getByLabelText('Registered Voters')).toHaveValue(100);
-
-  await navigateToPrecinctView(history, precincts[1]!.id);
-  const voterCountInputs = screen.getAllByLabelText('Registered Voters');
-  expect(
-    voterCountInputs.map((input) => (input as HTMLInputElement).value)
-  ).toEqual(['', '20']);
-});
-
-test('DISABLE_REGISTERED_VOTER_COUNTS hides voter count fields', async () => {
-  mockStateFeatures({ DISABLE_REGISTERED_VOTER_COUNTS: true });
-  apiMock.listPrecincts.expectCallWith({ electionId }).resolves(precincts);
-  apiMock.listDistricts.expectCallWith({ electionId }).resolves(districts);
-
-  const history = renderEditor();
-  await navigateToPrecinctEdit(history, precincts[0]!.id);
-  expect(screen.queryByLabelText('Registered Voters')).not.toBeInTheDocument();
-
-  await navigateToPrecinctEdit(history, precincts[1]!.id);
-  expect(getSplitCards()).toHaveLength(2);
-  expect(screen.queryByLabelText('Registered Voters')).not.toBeInTheDocument();
-});
-
-test('saves registered voter counts for a precinct with splits', async () => {
-  const savedPrecinct = precincts.find(hasSplits)!;
-  const [, split2] = savedPrecinct.splits;
-
-  apiMock.listPrecincts.expectCallWith({ electionId }).resolves(precincts);
-  apiMock.listDistricts.expectCallWith({ electionId }).resolves(districts);
-
-  const history = renderEditor();
-  await navigateToPrecinctEdit(history, savedPrecinct.id);
-
-  const [split1Card, split2Card] = getSplitCards();
-  await userEvent.type(
-    within(split1Card!).getByLabelText('Registered Voters'),
-    '500'
-  );
-  await userEvent.type(
-    within(split2Card!).getByLabelText('Registered Voters'),
-    '300'
-  );
-  await userEvent.clear(
-    within(split1Card!).getByLabelText('Registered Voters')
-  );
-
-  apiMock.updatePrecinct
-    .expectCallWith({
-      electionId,
-      updatedPrecinct: savedPrecinct,
-      registeredVoterCounts: { splits: { [split2!.id]: { total: 300 } } },
-    })
-    .resolves(ok());
-  apiMock.listPrecincts.expectCallWith({ electionId }).resolves(precincts);
-  apiMock.listDistricts.expectCallWith({ electionId }).resolves(districts);
-  await userEvent.click(screen.getByRole('button', { name: 'Save' }));
-
-  await expectViewModePrecinct(history, savedPrecinct);
-});
-
-test('clears registered voter count for a precinct without splits', async () => {
-  const savedPrecinct = precincts[0]!;
-  assert(!hasSplits(savedPrecinct));
-
-  apiMock.listPrecincts
-    .expectCallWith({ electionId })
-    .resolves([savedPrecinct]);
-  apiMock.listDistricts.expectCallWith({ electionId }).resolves(districts);
-
-  const history = renderEditor();
-  await navigateToPrecinctEdit(history, savedPrecinct.id);
-
-  const voterCountInput = screen.getByLabelText('Registered Voters');
-  await userEvent.type(voterCountInput, '100');
-  await userEvent.clear(voterCountInput);
-
-  apiMock.updatePrecinct
-    .expectCallWith({ electionId, updatedPrecinct: savedPrecinct })
-    .resolves(ok());
-  apiMock.listPrecincts
-    .expectCallWith({ electionId })
-    .resolves([savedPrecinct]);
-  apiMock.listDistricts.expectCallWith({ electionId }).resolves(districts);
-  await userEvent.click(screen.getByRole('button', { name: 'Save' }));
-
-  await expectViewModePrecinct(history, savedPrecinct);
 });

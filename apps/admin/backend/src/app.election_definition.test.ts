@@ -1353,7 +1353,6 @@ test('edit precincts', async () => {
     await api.createPrecinct({
       electionId,
       newPrecinct: precinct,
-      registeredVoterCounts: { total: 100 },
     })
   ).toEqual(ok());
   expect(logger.logAsCurrentRole).toHaveBeenLastCalledWith(
@@ -1364,9 +1363,6 @@ test('edit precincts', async () => {
     }
   );
   expect(await api.listPrecincts({ electionId })).toEqual([precinct]);
-  expect(await api.getRegisteredVoterCounts({ electionId })).toEqual({
-    'precinct-1': { total: 100 },
-  });
 
   const updatedPrecinct: Precinct = {
     id: 'precinct-1',
@@ -1380,7 +1376,6 @@ test('edit precincts', async () => {
     await api.updatePrecinct({
       electionId,
       updatedPrecinct,
-      registeredVoterCounts: { splits: { 'split-1': { total: 60 } } },
     })
   ).toEqual(ok());
   expect(logger.logAsCurrentRole).toHaveBeenLastCalledWith(
@@ -1391,9 +1386,6 @@ test('edit precincts', async () => {
     }
   );
   expect(await api.listPrecincts({ electionId })).toEqual([updatedPrecinct]);
-  expect(await api.getRegisteredVoterCounts({ electionId })).toEqual({
-    'precinct-1': { splits: { 'split-1': { total: 60 } } },
-  });
 
   await api.deletePrecinct({ electionId, precinctId: 'precinct-1' });
   expect(logger.logAsCurrentRole).toHaveBeenLastCalledWith(
@@ -1426,10 +1418,14 @@ test('edit registered voter counts by party', async () => {
     nonpartisan: 40,
   };
   (
-    await api.createPrecinct({
+    await api.createPrecinct({ electionId, newPrecinct: precinct })
+  ).unsafeUnwrap();
+  (
+    await api.updateRegisteredVoterCounts({
       electionId,
-      newPrecinct: precinct,
-      registeredVoterCounts: precinctCount,
+      precincts: [
+        { precinctId: precinct.id, registeredVoterCounts: precinctCount },
+      ],
     })
   ).unsafeUnwrap();
   expect(await api.getRegisteredVoterCounts({ electionId })).toEqual({
@@ -1446,10 +1442,17 @@ test('edit registered voter counts by party', async () => {
     byParty: { [democrats.id]: 50 },
   };
   (
-    await api.updatePrecinct({
+    await api.updatePrecinct({ electionId, updatedPrecinct: splitPrecinct })
+  ).unsafeUnwrap();
+  (
+    await api.updateRegisteredVoterCounts({
       electionId,
-      updatedPrecinct: splitPrecinct,
-      registeredVoterCounts: { splits: { 'split-1': splitCount } },
+      precincts: [
+        {
+          precinctId: splitPrecinct.id,
+          registeredVoterCounts: { splits: { 'split-1': splitCount } },
+        },
+      ],
     })
   ).unsafeUnwrap();
   expect(await api.getRegisteredVoterCounts({ electionId })).toEqual({
@@ -1457,10 +1460,18 @@ test('edit registered voter counts by party', async () => {
   });
 
   expect(
-    await api.updatePrecinct({
+    await api.updateRegisteredVoterCounts({
       electionId,
-      updatedPrecinct: precinct,
-      registeredVoterCounts: { total: 10, byParty: { 'unknown-party': 10 } },
+      precincts: [
+        {
+          precinctId: splitPrecinct.id,
+          registeredVoterCounts: {
+            splits: {
+              'split-1': { total: 10, byParty: { 'unknown-party': 10 } },
+            },
+          },
+        },
+      ],
     })
   ).toEqual(err('invalid-registered-voter-count-party'));
   expect(await api.getRegisteredVoterCounts({ electionId })).toEqual({
@@ -1993,13 +2004,14 @@ test('finalize locks the election definition, builds its election package and co
     nonpartisan: 40,
   };
   (
-    await api.updatePrecinct({
+    await api.updateRegisteredVoterCounts({
       electionId,
-      updatedPrecinct: find(
-        await api.listPrecincts({ electionId }),
-        (precinct) => precinct.id === 'precinct-1'
-      ),
-      registeredVoterCounts: registeredVoterCount,
+      precincts: [
+        {
+          precinctId: 'precinct-1',
+          registeredVoterCounts: registeredVoterCount,
+        },
+      ],
     })
   ).unsafeUnwrap();
   expect(await api.getElectionPackageRenderingStatus({ electionId })).toEqual(
@@ -2175,7 +2187,14 @@ test('finalize rejects an election definition that is not ready', async () => {
         name: 'Precinct 2',
         districtIds: ['district-1'],
       },
-      registeredVoterCounts: { total: 100 },
+    })
+  ).unsafeUnwrap();
+  (
+    await api.updateRegisteredVoterCounts({
+      electionId,
+      precincts: [
+        { precinctId: 'precinct-2', registeredVoterCounts: { total: 100 } },
+      ],
     })
   ).unsafeUnwrap();
   await expect(api.finalizeElection({ electionId })).rejects.toThrow(
@@ -2192,13 +2211,9 @@ async function setPrecinct1RegisteredVoterCount(
   registeredVoterCounts: RegisteredVoterCount
 ) {
   (
-    await api.updatePrecinct({
+    await api.updateRegisteredVoterCounts({
       electionId,
-      updatedPrecinct: find(
-        await api.listPrecincts({ electionId }),
-        (precinct) => precinct.id === 'precinct-1'
-      ),
-      registeredVoterCounts,
+      precincts: [{ precinctId: 'precinct-1', registeredVoterCounts }],
     })
   ).unsafeUnwrap();
 }

@@ -529,27 +529,26 @@ test('Election package and ballots export', async () => {
   // The split precinct gets its counts set separately below since it requires
   // per-split counts rather than a single number.
   const precincts = await apiClient.listPrecincts({ electionId });
-  for (const precinct of precincts) {
-    if (!hasSplits(precinct)) {
-      (
-        await apiClient.updatePrecinct({
-          electionId,
-          updatedPrecinct: precinct,
-          registeredVoterCounts: { total: 1000 },
-        })
-      ).unsafeUnwrap();
-    }
-  }
   (
-    await apiClient.updatePrecinct({
+    await apiClient.updateRegisteredVoterCounts({
       electionId,
-      updatedPrecinct: splitPrecinct,
-      registeredVoterCounts: {
-        splits: {
-          [splitFirstId]: { total: 500 },
-          [splitSecondId]: { total: 300 },
+      precincts: [
+        ...precincts
+          .filter((precinct) => !hasSplits(precinct))
+          .map((precinct) => ({
+            precinctId: precinct.id,
+            registeredVoterCounts: { total: 1000 },
+          })),
+        {
+          precinctId: splitPrecinct.id,
+          registeredVoterCounts: {
+            splits: {
+              [splitFirstId]: { total: 500 },
+              [splitSecondId]: { total: 300 },
+            },
+          },
         },
-      },
+      ],
     })
   ).unsafeUnwrap();
 
@@ -1176,10 +1175,9 @@ test('export - registered voter counts broken out by party', async () => {
   );
   async function setRegisteredVoterCount(count: RegisteredVoterCount) {
     (
-      await apiClient.updatePrecinct({
+      await apiClient.updateRegisteredVoterCounts({
         electionId,
-        updatedPrecinct: precinct,
-        registeredVoterCounts: count,
+        precincts: [{ precinctId: precinct.id, registeredVoterCounts: count }],
       })
     ).unsafeUnwrap();
   }
