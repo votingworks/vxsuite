@@ -261,6 +261,7 @@ function createReactQueryApi(
     },
     getRegisteredVoterCounts: {
       queryKey: getRegisteredVoterCountsQueryKey,
+      // @coverage-defer: unused until the Registered Voters tab is added
       useQuery(electionId: ElectionId) {
         const apiClient = getApiClient();
         return useQuery(getRegisteredVoterCountsQueryKey(electionId), () =>

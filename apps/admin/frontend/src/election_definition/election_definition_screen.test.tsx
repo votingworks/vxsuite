@@ -370,9 +370,6 @@ test('the Precincts tab edits the election precincts', async () => {
   apiMock.electionDefinitionApiClient.listDistricts
     .expectCallWith({ electionId })
     .resolves([district]);
-  apiMock.electionDefinitionApiClient.getRegisteredVoterCounts
-    .expectCallWith({ electionId })
-    .resolves({ [precinct.id]: { total: 100 } });
   await userEvent.click(screen.getByRole('tab', { name: 'Precincts' }));
   await screen.findByRole('heading', { name: 'Precinct Info' });
   screen.getByRole('tab', { name: 'Precincts', selected: true });
@@ -380,7 +377,7 @@ test('the Precincts tab edits the election precincts', async () => {
     electionId
   )}/${precinct.id}`;
   expect(history.location.pathname).toEqual(precinctPath);
-  expect(screen.getByLabelText('Registered Voters')).toHaveValue(100);
+  expect(screen.queryByLabelText('Registered Voters')).not.toBeInTheDocument();
 
   await userEvent.click(screen.getButton('Edit'));
   await screen.findByRole('heading', { name: 'Edit Precinct' });
@@ -394,7 +391,6 @@ test('the Precincts tab edits the election precincts', async () => {
     .expectCallWith({
       electionId,
       updatedPrecinct: renamedPrecinct,
-      registeredVoterCounts: { total: 100 },
     })
     .resolves(ok());
   expectCurrentInProgressElection(generalElectionInfo);
@@ -407,9 +403,6 @@ test('the Precincts tab edits the election precincts', async () => {
   apiMock.electionDefinitionApiClient.listPrecincts
     .expectCallWith({ electionId })
     .resolves([renamedPrecinct]);
-  apiMock.electionDefinitionApiClient.getRegisteredVoterCounts
-    .expectCallWith({ electionId })
-    .resolves({ [precinct.id]: { total: 100 } });
   await userEvent.click(screen.getButton('Save'));
 
   await screen.findByRole('heading', { name: 'Precinct Info' });
