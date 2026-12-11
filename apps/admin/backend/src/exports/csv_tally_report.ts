@@ -11,8 +11,10 @@ import {
   combineGroupSpecifierAndFilter,
   getBallotStyleIdPartyIdLookup,
   getEmptyElectionResults,
+  getRedactedTallyReportCandidateRows,
   getTallyReportCandidateRows,
   groupMapToGroupList,
+  isContestRedacted,
   mergeTabulationGroupMaps,
 } from '@votingworks/utils';
 import type { Store } from '../store.ts';
@@ -36,6 +38,8 @@ export type CsvTallyReportFilter = Omit<Tabulation.Filter, 'partyIds'>;
  * Group by party is not supported for tally report CSV exports.
  */
 export type CsvTallyReportGroupBy = Omit<Tabulation.GroupBy, 'groupByParty'>;
+
+const REDACTED_VALUE = 'REDACTED';
 
 // oxlint-disable-next-line vx/gts-no-return-type-only-generics
 function assertIsOptional<T>(_value?: unknown): asserts _value is Optional<T> {
@@ -68,6 +72,7 @@ function buildRow({
   scannedVotes,
   hasManualResults,
   manualVotes,
+  isRedacted,
 }: {
   metadataValues: string[];
   contest: Contest;
@@ -76,6 +81,7 @@ function buildRow({
   scannedVotes: number;
   hasManualResults: boolean;
   manualVotes: number;
+  isRedacted: boolean;
 }): string {
   const values: string[] = [...metadataValues];
 
@@ -84,10 +90,14 @@ function buildRow({
 
   values.push(contest.title, contest.id, selection, selectionId);
 
-  if (hasManualResults) {
-    values.push(manualVotes.toString(), scannedVotes.toString());
+  function formatVotes(votes: number): string {
+    return isRedacted ? REDACTED_VALUE : votes.toString();
   }
-  values.push((manualVotes + scannedVotes).toString());
+
+  if (hasManualResults) {
+    values.push(formatVotes(manualVotes), formatVotes(scannedVotes));
+  }
+  values.push(formatVotes(manualVotes + scannedVotes));
 
   return stringify([values]);
 }
@@ -105,6 +115,7 @@ function* generateDataRows({
   metadataStructure,
   store,
   hasManualResults,
+  redactBelowBallotCount,
 }: {
   electionId: Id;
   electionDefinition: ElectionDefinition;
@@ -113,6 +124,7 @@ function* generateDataRows({
   metadataStructure: CsvMetadataStructure;
   store: Store;
   hasManualResults: boolean;
+  redactBelowBallotCount?: number;
 }): Generator<string> {
   const { election } = electionDefinition;
   const batchLookup = generateBatchLookup(store, electionId);
@@ -149,6 +161,11 @@ function* generateDataRows({
       const scannedContestResults = scannedResults.contestResults[contest.id];
       assert(scannedContestResults !== undefined);
       const manualContestResults = manualResults?.contestResults[contest.id];
+      const isRedacted = isContestRedacted({
+        scannedContestResults,
+        manualContestResults,
+        redactBelowBallotCount,
+      });
 
       // @coverage-defer
       if (contest.type === 'candidate') {
@@ -157,17 +174,15 @@ function* generateDataRows({
           manualContestResults
         );
 
-        for (const {
-          id,
-          name,
-          scannedTally,
-          manualTally,
-        } of getTallyReportCandidateRows({
-          contest,
-          scannedContestResults,
-          manualContestResults,
-          aggregateInsignificantWriteIns: false,
-        })) {
+        const candidateRows = isRedacted
+          ? getRedactedTallyReportCandidateRows(contest)
+          : getTallyReportCandidateRows({
+              contest,
+              scannedContestResults,
+              manualContestResults,
+              aggregateInsignificantWriteIns: false,
+            });
+        for (const { id, name, scannedTally, manualTally } of candidateRows) {
           yield buildRow({
             metadataValues,
             contest,
@@ -176,6 +191,7 @@ function* generateDataRows({
             scannedVotes: scannedTally,
             hasManualResults,
             manualVotes: manualTally,
+            isRedacted,
           });
         }
       } else if (contest.type === 'yesno') {
@@ -194,6 +210,7 @@ function* generateDataRows({
             manualVotes: manualContestResults
               ? assertDefined(manualContestResults.tallies[option.id])
               : 0,
+            isRedacted,
           });
         }
       }
@@ -206,6 +223,7 @@ function* generateDataRows({
         scannedVotes: scannedContestResults.overvotes,
         hasManualResults,
         manualVotes: manualContestResults?.overvotes ?? 0,
+        isRedacted,
       });
 
       yield buildRow({
@@ -216,6 +234,7 @@ function* generateDataRows({
         scannedVotes: scannedContestResults.undervotes,
         hasManualResults,
         manualVotes: manualContestResults?.undervotes ?? 0,
+        isRedacted,
       });
 
       yield buildRow({
@@ -226,6 +245,7 @@ function* generateDataRows({
         scannedVotes: scannedContestResults.ballots,
         hasManualResults,
         manualVotes: manualContestResults?.ballots ?? 0,
+        isRedacted: false,
       });
     }
   }
@@ -235,7 +255,8 @@ function* generateDataRows({
  * Converts a tally for an election to a CSV file (represented as a string) of tally
  * results. Results are filtered by the `filter` parameter and grouped according to
  * the `groupBy` parameter. Each row is labelled with metadata according to its group
- * and the overall export's filter.
+ * and the overall export's filter. Vote counts for contests with fewer than
+ * `redactBelowBallotCount` ballots are replaced with `REDACTED`.
  *
  * Returns the file as a `NodeJS.ReadableStream` emitting line by line.
  */
@@ -244,11 +265,13 @@ export async function* generateTallyReportCsv({
   filter = {},
   groupBy = {},
   filename,
+  redactBelowBallotCount,
 }: {
   store: Store;
   filter?: CsvTallyReportFilter;
   groupBy?: CsvTallyReportGroupBy;
   filename: string;
+  redactBelowBallotCount?: number;
 }): AsyncGenerator<string> {
   const electionId = store.getCurrentElectionId();
   assert(electionId !== undefined);
@@ -307,5 +330,6 @@ export async function* generateTallyReportCsv({
     metadataStructure,
     store,
     hasManualResults,
+    redactBelowBallotCount,
   });
 }
