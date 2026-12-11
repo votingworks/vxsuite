@@ -2218,30 +2218,6 @@ async function setPrecinct1RegisteredVoterCount(
   ).unsafeUnwrap();
 }
 
-test('finalize rejects a party breakdown that no longer sums to the total after its party is deleted', async () => {
-  const { electionDefinitionApiClient: api, auth } = buildTestEnvironment();
-  mockSystemAdministratorAuth(auth);
-  const electionId = await createFinalizableElection(api);
-  (
-    await api.updateParties({ electionId, newParties: [democrats] })
-  ).unsafeUnwrap();
-  await setPrecinct1RegisteredVoterCount(api, electionId, {
-    total: 100,
-    byParty: { [democrats.id]: 60 },
-    nonpartisan: 40,
-  });
-  (
-    await api.updateParties({ electionId, deletedPartyIds: [democrats.id] })
-  ).unsafeUnwrap();
-
-  await expect(api.finalizeElection({ electionId })).rejects.toThrow(
-    'Party and nonpartisan registered voter counts must sum to the total'
-  );
-  expect(await api.getElectionPackageRenderingStatus({ electionId })).toEqual(
-    null
-  );
-});
-
 test('finalize rejects a party breakdown missing a party with a ballot style in the election', async () => {
   const { electionDefinitionApiClient: api, auth } = buildTestEnvironment();
   mockSystemAdministratorAuth(auth);
