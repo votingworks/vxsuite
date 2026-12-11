@@ -398,12 +398,19 @@ fn.assertComplete(); // verify all expected calls were made (usually in afterEac
 
 ### Key Style Rules
 
+When reviewing code, don't flag violations of rules that a linter or the
+formatter enforces (e.g. array syntax): CI already catches them, and the lint
+rule, not this summary, is the source of truth.
+
 - **Named exports only** — no default exports (except Storybook stories)
 - **Function declarations** — use `function foo() {}` for named functions, not
   arrow function expressions
 - **`const` by default** — only use `let` when reassignment is needed
-- **Interfaces over type aliases** — prefer `interface` for object shapes
-- **Array syntax** — use `T[]` not `Array<T>`
+- **Interfaces over type aliases** — name an object shape with `interface`, not
+  `type`; inline object types (e.g. in a return type) are fine
+- **Array syntax** — use `T[]` when `T` is a plain name (`string[]`,
+  `Foo.Bar[]`) and `Array<T>` otherwise (`Array<{ id: string }>`,
+  `Array<PropertyKey[]>`). Enforced by `vx/gts-array-type-style`.
 - **File naming** — snake_case for all module files (e.g. `app_root.tsx`,
   `use_language_controls.ts`)
 - **Constants** — UPPER_CASE for module-level constants
