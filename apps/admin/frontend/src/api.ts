@@ -16,6 +16,7 @@ import {
 import {
   createElectionDefinitionApi,
   getElectionInfoQueryKey,
+  getFinalizeBlockerQueryKey,
   getRegisteredVoterCountsQueryKey,
   listBallotStylesQueryKey,
   listContestsQueryKey,
@@ -1342,18 +1343,6 @@ export const getTranslations = {
   },
 } as const;
 
-export const getSystemLimitViolation = {
-  queryKey(electionId: ElectionId): QueryKey {
-    return ['getSystemLimitViolation', electionId];
-  },
-  useQuery(electionId: ElectionId) {
-    const apiClient = useElectionDefinitionApiClient();
-    return useQuery(this.queryKey(electionId), () =>
-      apiClient.getSystemLimitViolation({ electionId })
-    );
-  },
-} as const;
-
 async function invalidateElectionQueries(
   queryClient: QueryClient,
   electionId: ElectionId
@@ -1369,7 +1358,7 @@ async function invalidateElectionQueries(
     queryClient.invalidateQueries(listPollingPlacesQueryKey(electionId)),
     queryClient.invalidateQueries(listBallotStylesQueryKey(electionId)),
     queryClient.invalidateQueries(getTranslations.queryKey(electionId)),
-    queryClient.invalidateQueries(getSystemLimitViolation.queryKey(electionId)),
+    queryClient.invalidateQueries(getFinalizeBlockerQueryKey(electionId)),
   ]);
 }
 

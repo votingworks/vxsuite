@@ -3096,6 +3096,7 @@ test('Finalize ballots - allows absentee polling places that cover all precincts
     })
   ).unsafeUnwrap();
 
+  expect(await apiClient.getFinalizeBlocker({ electionId })).toEqual(null);
   await apiClient.finalizeBallots({ electionId });
   expect(await apiClient.getBallotsFinalizedAt({ electionId })).not.toEqual(
     null
@@ -3137,6 +3138,11 @@ test('Finalize ballots - rejects absentee polling places that do not cover all p
     })
   ).unsafeUnwrap();
 
+  expect(await apiClient.getFinalizeBlocker({ electionId })).toEqual({
+    title: 'Absentee polling places must cover every precinct.',
+    message:
+      'Every precinct must be covered by an absentee polling place, so that centrally-scanned ballots have a location to be tabulated under. Add or edit absentee polling places to cover all precincts before finalizing.',
+  });
   await suppressingConsoleOutput(async () => {
     await expect(apiClient.finalizeBallots({ electionId })).rejects.toThrow(
       'Absentee polling places must cover every precinct for central scanning'

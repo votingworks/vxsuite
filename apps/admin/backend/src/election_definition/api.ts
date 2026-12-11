@@ -33,6 +33,8 @@ import {
   type ElectionInfoUpdate,
   ElectionInfoUpdateSchema,
   type ElectionInput,
+  type FinalizeBlocker,
+  getFinalizeBlocker,
   type PartiesUpdate,
   type PollingPlaceDelete,
   type PollingPlaceSet,
@@ -861,9 +863,26 @@ function createElectionDefinitionApiMethods({
       };
     },
 
-    getSystemLimitViolation(input: ElectionInput): SystemLimitViolation | null {
-      loadInProgressElectionInfo(input);
-      return findSystemLimitViolation(input.electionId) ?? null;
+    getFinalizeBlocker(input: ElectionInput): FinalizeBlocker | null {
+      const electionInfo = loadInProgressElectionInfo(input);
+      return (
+        getFinalizeBlocker({
+          appName: 'VxAdmin',
+          features: assertDefined(getMachineState()).features,
+          electionType: electionInfo.type,
+          ballotStyles: store.electionDefinition.listBallotStyles(
+            input.electionId
+          ),
+          contests: methods.listContests(input),
+          precincts: store.electionDefinition.listPrecincts(input.electionId),
+          registeredVoterCounts:
+            store.electionDefinition.getRegisteredVoterCounts(input.electionId),
+          pollingPlaces: store.electionDefinition.listPollingPlaces(
+            input.electionId
+          ),
+          systemLimitViolation: findSystemLimitViolation(input.electionId),
+        }) ?? null
+      );
     },
 
     async finalizeElection(input: ElectionInput): Promise<void> {

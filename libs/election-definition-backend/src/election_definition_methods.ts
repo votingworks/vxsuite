@@ -22,6 +22,7 @@ import type {
   DuplicatePrecinctError,
   SetPollingPlaceError,
 } from './error_types.ts';
+import type { FinalizeBlocker } from './finalize_blocker.ts';
 import type { StateFeaturesConfig } from './state_features.ts';
 import type {
   BallotLayoutSettings,
@@ -100,4 +101,7 @@ export interface ElectionDefinitionMethods {
   getBallotPreviewPdf(
     input: ElectionInput & BallotPreviewSpec
   ): MaybePromise<Result<BallotPreviewPdf, BallotLayoutError>>;
+  getFinalizeBlocker(
+    input: ElectionInput
+  ): MaybePromise<FinalizeBlocker | null>;
 }

@@ -1,4 +1,3 @@
-import type { StateFeaturesConfig } from '@votingworks/election-definition-backend';
 import {
   type BallotStyle,
   type Contest,
@@ -11,6 +10,7 @@ import {
   type SystemLimitViolation,
 } from '@votingworks/types';
 import { systemLimitViolationToString } from '@votingworks/utils';
+import type { StateFeaturesConfig } from './state_features.ts';
 
 /** Why an election's ballots can't be finalized yet. */
 export interface FinalizeBlocker {

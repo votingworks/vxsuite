@@ -71,6 +71,10 @@ export function getBallotLayoutSettingsQueryKey(
   return ['getBallotLayoutSettings', electionId];
 }
 
+export function getFinalizeBlockerQueryKey(electionId: ElectionId): QueryKey {
+  return ['getFinalizeBlocker', electionId];
+}
+
 function getBallotPreviewPdfQueryKey(input: BallotPreviewInput): QueryKey {
   return ['getBallotPreviewPdf', input];
 }
@@ -88,6 +92,7 @@ async function invalidateElectionDefinitionQueries(
     queryClient.invalidateQueries(getRegisteredVoterCountsQueryKey(electionId)),
     queryClient.invalidateQueries(listPollingPlacesQueryKey(electionId)),
     queryClient.invalidateQueries(listBallotStylesQueryKey(electionId)),
+    queryClient.invalidateQueries(getFinalizeBlockerQueryKey(electionId)),
   ]);
 }
 
@@ -342,6 +347,15 @@ function createReactQueryApi(
         const apiClient = getApiClient();
         return useQuery(listBallotStylesQueryKey(electionId), () =>
           apiClient.listBallotStyles({ electionId })
+        );
+      },
+    },
+    getFinalizeBlocker: {
+      queryKey: getFinalizeBlockerQueryKey,
+      useQuery(electionId: ElectionId) {
+        const apiClient = getApiClient();
+        return useQuery(getFinalizeBlockerQueryKey(electionId), () =>
+          apiClient.getFinalizeBlocker({ electionId })
         );
       },
     },

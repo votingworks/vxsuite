@@ -1,12 +1,11 @@
 import type React from 'react';
 import { Callout, type CalloutProps, H3, Icons, styled } from '@votingworks/ui';
-import type { ElectionId, SystemLimitViolation } from '@votingworks/types';
+import type { FinalizeBlocker } from '@votingworks/election-definition-backend';
+import type { ElectionId } from '@votingworks/types';
 import { useElectionDefinitionApi } from './election_definition_context.tsx';
-import {
-  type FinalizeBlocker,
-  getFinalizeBlocker,
-} from './finalize_blocker.ts';
 import { Row } from './layout.tsx';
+
+export type { FinalizeBlocker };
 
 const CalloutContent = styled.div`
   align-items: baseline;
@@ -59,52 +58,19 @@ export type FinalizeBlockerResult =
   | { isLoading: true }
   | { isLoading: false; finalizeBlocker?: FinalizeBlocker };
 
-export interface SystemLimitViolationQuery {
-  isSuccess: boolean;
-  data?: SystemLimitViolation | null;
-}
-
 export function useFinalizeBlocker(
-  electionId: ElectionId,
-  appName: string,
-  systemLimitViolationQuery?: SystemLimitViolationQuery
+  electionId: ElectionId
 ): FinalizeBlockerResult {
   const api = useElectionDefinitionApi();
-  const getElectionInfoQuery = api.getElectionInfo.useQuery(electionId);
-  const getStateFeaturesQuery = api.getStateFeatures.useQuery(electionId);
-  const listBallotStylesQuery = api.listBallotStyles.useQuery(electionId);
-  const listContestsQuery = api.listContests.useQuery(electionId);
-  const listPrecinctsQuery = api.listPrecincts.useQuery(electionId);
-  const getRegisteredVoterCountsQuery =
-    api.getRegisteredVoterCounts.useQuery(electionId);
-  const listPollingPlacesQuery = api.listPollingPlaces.useQuery(electionId);
+  const getFinalizeBlockerQuery = api.getFinalizeBlocker.useQuery(electionId);
 
-  if (
-    !getElectionInfoQuery.isSuccess ||
-    !getStateFeaturesQuery.isSuccess ||
-    !listBallotStylesQuery.isSuccess ||
-    !listContestsQuery.isSuccess ||
-    !listPrecinctsQuery.isSuccess ||
-    !getRegisteredVoterCountsQuery.isSuccess ||
-    !listPollingPlacesQuery.isSuccess ||
-    (systemLimitViolationQuery && !systemLimitViolationQuery.isSuccess)
-  ) {
+  if (!getFinalizeBlockerQuery.isSuccess) {
     return { isLoading: true };
   }
 
   return {
     isLoading: false,
-    finalizeBlocker: getFinalizeBlocker({
-      appName,
-      features: getStateFeaturesQuery.data,
-      electionType: getElectionInfoQuery.data.type,
-      ballotStyles: listBallotStylesQuery.data,
-      contests: listContestsQuery.data,
-      precincts: listPrecinctsQuery.data,
-      registeredVoterCounts: getRegisteredVoterCountsQuery.data,
-      pollingPlaces: listPollingPlacesQuery.data,
-      systemLimitViolation: systemLimitViolationQuery?.data ?? undefined,
-    }),
+    finalizeBlocker: getFinalizeBlockerQuery.data ?? undefined,
   };
 }
 
@@ -127,18 +93,10 @@ export function FinalizeBlockerCallout({
 
 export function FinalizeBlockerStatus({
   electionId,
-  appName,
-  systemLimitViolationQuery,
 }: {
   electionId: ElectionId;
-  appName: string;
-  systemLimitViolationQuery?: SystemLimitViolationQuery;
 }): JSX.Element | null {
-  const finalizeBlockerResult = useFinalizeBlocker(
-    electionId,
-    appName,
-    systemLimitViolationQuery
-  );
+  const finalizeBlockerResult = useFinalizeBlocker(electionId);
 
   if (
     finalizeBlockerResult.isLoading ||
