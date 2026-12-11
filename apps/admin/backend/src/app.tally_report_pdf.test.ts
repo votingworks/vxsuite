@@ -414,6 +414,41 @@ test('tally report warning', async () => {
   // confirm that the warning is being passed through
 });
 
+test('tally report low ballot count warning uses system setting', async () => {
+  const electionDefinition =
+    electionTwoPartyPrimaryFixtures.readElectionDefinition();
+  const { castVoteRecordExport } = electionTwoPartyPrimaryFixtures;
+
+  const { apiClient, auth } = buildTestEnvironment();
+  await configureMachine(apiClient, auth, electionDefinition, {
+    systemSettings: {
+      ...DEFAULT_SYSTEM_SETTINGS,
+      tallyReportMinimumBallotCount: 10_000,
+    },
+  });
+  mockElectionManagerAuth(auth, electionDefinition.election);
+
+  (
+    await apiClient.addCastVoteRecordFile({
+      path: castVoteRecordExport.asDirectoryPath(),
+    })
+  ).assertOk('load file failed');
+
+  expect(
+    (
+      await apiClient.getTallyReportPreview({
+        filter: {},
+        groupBy: {},
+      })
+    ).warning
+  ).toEqual({
+    type: 'privacy',
+    subType: 'low-ballot-count',
+    minimumBallotCount: 10_000,
+    isOnlyOneReport: false,
+  });
+});
+
 test('tally report logging', async () => {
   const electionDefinition =
     electionTwoPartyPrimaryFixtures.readElectionDefinition();

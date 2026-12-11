@@ -1,4 +1,8 @@
-import type { Admin, Tabulation } from '@votingworks/types';
+import {
+  type Admin,
+  DEFAULT_TALLY_REPORT_MINIMUM_BALLOT_COUNT,
+  type Tabulation,
+} from '@votingworks/types';
 import React from 'react';
 import { combineGroupSpecifierAndFilter } from '@votingworks/utils';
 import { assert } from '@votingworks/basics';
@@ -124,9 +128,14 @@ export async function generateTallyReportPreview({
     const {
       electionDefinition: { election },
     } = electionRecord;
+    const { tallyReportMinimumBallotCount } =
+      reportProps.store.getSystemSettings(electionId);
     const warning = getTallyReportWarning({
       allTallyReports: reportProps.allTallyReportResults,
       election,
+      minimumBallotCount:
+        tallyReportMinimumBallotCount ??
+        DEFAULT_TALLY_REPORT_MINIMUM_BALLOT_COUNT,
     });
     if (warning?.type === 'no-reports-match-filter') {
       return { warning };
