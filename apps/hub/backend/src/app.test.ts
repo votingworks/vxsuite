@@ -88,7 +88,6 @@ import {
   type DuplicateDistrictError,
   type DuplicatePartyError,
   getStateFeaturesConfig,
-  SLI_DEFAULT_SYSTEM_SETTINGS,
   stateDefaultSystemSettings,
   stateFeatureConfigs,
 } from '@votingworks/election-definition-backend';
@@ -539,7 +538,7 @@ test('create/list/delete elections', async () => {
   });
   expect(
     await apiClient.getSystemSettings({ electionId: sliElectionId })
-  ).toEqual(SLI_DEFAULT_SYSTEM_SETTINGS);
+  ).toEqual(stateDefaultSystemSettings('SLI'));
   expect(
     await apiClient.getBallotTemplate({ electionId: sliElectionId })
   ).toEqual('VxDefaultBallot');
@@ -4008,10 +4007,10 @@ test('feature configs and default system settings', async () => {
   ).unsafeUnwrap();
   expect(
     await apiClient.getStateFeatures({ electionId: sliElectionId })
-  ).toEqual(stateFeatureConfigs.DEMO);
+  ).toEqual(stateFeatureConfigs.SLI);
   expect(
     await apiClient.getSystemSettings({ electionId: sliElectionId })
-  ).toEqual(SLI_DEFAULT_SYSTEM_SETTINGS);
+  ).toEqual(stateDefaultSystemSettings('SLI'));
   expect(
     await apiClient.getBallotTemplate({ electionId: sliElectionId })
   ).toEqual('VxDefaultBallot');

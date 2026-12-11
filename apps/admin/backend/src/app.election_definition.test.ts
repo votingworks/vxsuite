@@ -25,7 +25,6 @@ import {
   type ElectionPackageAndBallotsOutput,
   getStateFeaturesConfig,
   renderElectionPackageAndBallots,
-  SLI_DEFAULT_SYSTEM_SETTINGS,
   stateDefaultSystemSettings,
   stateFeatureConfigs,
 } from '@votingworks/election-definition-backend';
@@ -1879,7 +1878,7 @@ test('createInProgressElection seeds test lab system settings on SLI machines', 
   const electionId = await api.createInProgressElection();
   expect(
     workspace.store.electionDefinition.getSystemSettings(electionId)
-  ).toEqual(SLI_DEFAULT_SYSTEM_SETTINGS);
+  ).toEqual(stateDefaultSystemSettings('SLI'));
   expect(
     workspace.store.electionDefinition.getBallotTemplateId(electionId)
   ).toEqual('VxDefaultBallot');
@@ -2903,7 +2902,7 @@ describe('createInProgressElectionFromFile', () => {
     ).unsafeUnwrap();
     expect(
       workspace.store.electionDefinition.getSystemSettings(electionId)
-    ).toEqual(SLI_DEFAULT_SYSTEM_SETTINGS);
+    ).toEqual(stateDefaultSystemSettings('SLI'));
   });
 
   test('keeps the source order of each contest type, with candidate contests first', async () => {
