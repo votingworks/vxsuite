@@ -76,6 +76,7 @@ import {
   findDriveByPurpose,
 } from '@votingworks/usb-drive';
 import ZipStream from 'zip-stream';
+import { isBallotsZipFileName } from '@votingworks/election-definition-backend';
 import { AvahiService } from '@votingworks/networking';
 import type {
   CastVoteRecordFileRecord,
@@ -580,7 +581,8 @@ function buildApi({
 
         if (
           entry.type === FileSystemEntryType.File &&
-          entry.name.endsWith('.zip')
+          entry.name.endsWith('.zip') &&
+          !isBallotsZipFileName(entry.name)
         ) {
           potentialElectionPackages.push(entry);
         }
