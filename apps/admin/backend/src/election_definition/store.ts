@@ -440,7 +440,7 @@ export class ElectionDefinitionStore {
       return undefined;
     }
 
-    const { stateCode, features } = assertDefined(getMachineState());
+    const { features } = assertDefined(getMachineState());
     const electionTypeConfig = deriveElectionTypeConfig(electionInfo);
     const { ballotStyles, candidateOrderings } = this.generateBallotStyles(
       electionInfo,
@@ -500,7 +500,7 @@ export class ElectionDefinitionStore {
     return {
       election: addDefaultPollingPlaces(
         election,
-        { stateCode },
+        features,
         this.getSystemSettings(electionId)
       ),
       candidateOrderings,

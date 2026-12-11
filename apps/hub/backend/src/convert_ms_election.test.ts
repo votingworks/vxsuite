@@ -5,7 +5,10 @@ import {
   LATEST_SOFTWARE_VERSION,
   safeParseElection,
 } from '@votingworks/types';
-import { addDefaultPollingPlaces } from '@votingworks/election-definition-backend';
+import {
+  addDefaultPollingPlaces,
+  getStateFeaturesConfig,
+} from '@votingworks/election-definition-backend';
 import { convertMsElection } from './convert_ms_election.ts';
 import { TestStore } from '../test/test_store.ts';
 import type { Jurisdiction } from './types.ts';
@@ -49,7 +52,7 @@ async function expectValidElection(election: Election) {
     safeParseElection(
       addDefaultPollingPlaces(
         stored,
-        jurisdiction,
+        getStateFeaturesConfig(jurisdiction),
         defaultSystemSettings(jurisdiction)
       )
     ).err()

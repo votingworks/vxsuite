@@ -18,6 +18,7 @@ import {
   addDefaultPollingPlaces,
   formatElectionForExport,
 } from './election_export.ts';
+import { stateFeatureConfigs } from '../state_features.ts';
 
 const election = readElectionGeneral();
 
@@ -77,7 +78,7 @@ test('addDefaultPollingPlaces - non-editing state generates election_day places 
 
   const result = addDefaultPollingPlaces(
     electionInput,
-    { stateCode: 'MS' },
+    stateFeatureConfigs.MS,
     DEFAULT_SYSTEM_SETTINGS
   );
   const { pollingPlaces } = result;
@@ -119,7 +120,7 @@ test('addDefaultPollingPlaces - generates an early voting polling place when ear
 
   const result = addDefaultPollingPlaces(
     electionInput,
-    { stateCode: 'MS' },
+    stateFeatureConfigs.MS,
     {
       ...DEFAULT_SYSTEM_SETTINGS,
       enableEarlyVoting: true,
@@ -153,7 +154,7 @@ test('addDefaultPollingPlaces - state that allows empty absentee polling places 
 
   const result = addDefaultPollingPlaces(
     electionInput,
-    { stateCode: 'NH' },
+    stateFeatureConfigs.NH,
     DEFAULT_SYSTEM_SETTINGS
   );
   const pollingPlaces = result.pollingPlaces ?? [];
@@ -177,7 +178,7 @@ test('addDefaultPollingPlaces - editing state keeps user-created absentee places
 
   const result = addDefaultPollingPlaces(
     electionInput,
-    { stateCode: 'MI' },
+    stateFeatureConfigs.MI,
     DEFAULT_SYSTEM_SETTINGS
   );
 
@@ -199,7 +200,7 @@ test('addDefaultPollingPlaces - editing state does not generate a Central Scanni
 
   const result = addDefaultPollingPlaces(
     electionInput,
-    { stateCode: 'MI' },
+    stateFeatureConfigs.MI,
     DEFAULT_SYSTEM_SETTINGS
   );
 
