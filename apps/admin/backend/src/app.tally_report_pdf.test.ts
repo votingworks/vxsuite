@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
+import type React from 'react';
 import {
   electionGridLayoutNewHampshireTestBallotFixtures,
   electionCombinedBallotPrimaryFixtures,
@@ -448,6 +449,61 @@ test('tally report low ballot count warning uses system setting', async () => {
     isOnlyOneReport: false,
   });
 });
+
+test.each([
+  { redact: true, expectedRedactBelowBallotCount: 10_000 },
+  { redact: false, expectedRedactBelowBallotCount: undefined },
+])(
+  'tally report redaction setting $redact',
+  async ({ redact, expectedRedactBelowBallotCount }) => {
+    const electionDefinition =
+      electionTwoPartyPrimaryFixtures.readElectionDefinition();
+    const { castVoteRecordExport } = electionTwoPartyPrimaryFixtures;
+
+    const { apiClient, auth } = buildTestEnvironment();
+    await configureMachine(apiClient, auth, electionDefinition, {
+      systemSettings: {
+        ...DEFAULT_SYSTEM_SETTINGS,
+        tallyReportMinimumBallotCount: 10_000,
+        redactTallyReportsBelowMinimumBallotCount: redact,
+      },
+    });
+    mockElectionManagerAuth(auth, electionDefinition.election);
+
+    (
+      await apiClient.addCastVoteRecordFile({
+        path: castVoteRecordExport.asDirectoryPath(),
+      })
+    ).assertOk('load file failed');
+
+    vi.mocked(renderToPdf).mockClear();
+    const { warning } = await apiClient.getTallyReportPreview({
+      filter: {},
+      groupBy: {},
+    });
+    expect(warning).toEqual(
+      expectedRedactBelowBallotCount === undefined
+        ? {
+            type: 'privacy',
+            subType: 'low-ballot-count',
+            minimumBallotCount: 10_000,
+            isOnlyOneReport: false,
+          }
+        : { type: 'redacted', minimumBallotCount: 10_000 }
+    );
+
+    const [{ document }] = vi.mocked(renderToPdf).mock.calls[0]! as [
+      { document: React.ReactElement<{ children: React.ReactElement[] }> },
+    ];
+    expect(
+      document.props.children.map(
+        (report) =>
+          (report.props as { redactBelowBallotCount?: number })
+            .redactBelowBallotCount
+      )
+    ).toEqual([expectedRedactBelowBallotCount]);
+  }
+);
 
 test('tally report logging', async () => {
   const electionDefinition =

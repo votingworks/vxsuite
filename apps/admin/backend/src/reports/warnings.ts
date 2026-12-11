@@ -1,4 +1,5 @@
 import type { PdfError } from '@votingworks/printing';
+import { assertDefined } from '@votingworks/basics';
 import type {
   Admin,
   ContestId,
@@ -9,6 +10,7 @@ import {
   combineElectionResults,
   convertManualElectionResults,
   getBallotCount,
+  isContestRedacted,
   isLowBallotCount,
 } from '@votingworks/utils';
 
@@ -55,6 +57,7 @@ type TallyReportPrivacyWarning =
  */
 export type TallyReportWarning =
   | { type: 'no-reports-match-filter' }
+  | { type: 'redacted'; minimumBallotCount: number }
   | TallyReportPrivacyWarning
   | { type: PdfError };
 
@@ -80,14 +83,16 @@ function contestHasAllSameVote(
 }
 
 /**
- * Returns the contest IDs of contests where all votes are the same.
+ * Returns the contest IDs of unredacted contests where all votes are the same.
  */
 function getAllSameVoteContestIds({
   tallyReport,
   election,
+  redactBelowBallotCount,
 }: {
   tallyReport: Admin.TallyReportResults;
   election: Election;
+  redactBelowBallotCount?: number;
 }): ContestId[] {
   // The current operating assumption is that the difference between manual and
   // scanned ballots is not relevant to this privacy, so we combine them.
@@ -105,7 +110,13 @@ function getAllSameVoteContestIds({
   const allSameVoteContestIds: ContestId[] = [];
 
   for (const contestResults of Object.values(electionResults.contestResults)) {
-    if (contestHasAllSameVote(contestResults)) {
+    if (
+      contestHasAllSameVote(contestResults) &&
+      !isLowBallotCount({
+        ballotCount: contestResults.ballots,
+        minimumBallotCount: redactBelowBallotCount,
+      })
+    ) {
       allSameVoteContestIds.push(contestResults.contestId);
     }
   }
@@ -122,10 +133,12 @@ export function getTallyReportWarning({
   allTallyReports,
   election,
   minimumBallotCount,
+  redactBelowBallotCount,
 }: {
   allTallyReports: Tabulation.GroupList<Admin.TallyReportResults>;
   election: Election;
   minimumBallotCount: number;
+  redactBelowBallotCount?: number;
 }): TallyReportWarning | undefined {
   if (allTallyReports.length === 0) {
     return {
@@ -150,6 +163,7 @@ export function getTallyReportWarning({
     const sameVoteContestIds = getAllSameVoteContestIds({
       tallyReport,
       election,
+      redactBelowBallotCount,
     });
 
     if (sameVoteContestIds.length > 0) {
@@ -160,6 +174,24 @@ export function getTallyReportWarning({
         isOnlyOneReport,
       };
     }
+  }
+
+  if (
+    redactBelowBallotCount !== undefined &&
+    allTallyReports.some((tallyReport) =>
+      tallyReport.contestIds.some((contestId) =>
+        isContestRedacted({
+          scannedContestResults: assertDefined(
+            tallyReport.scannedResults.contestResults[contestId]
+          ),
+          manualContestResults:
+            tallyReport.manualResults?.contestResults[contestId],
+          redactBelowBallotCount,
+        })
+      )
+    )
+  ) {
+    return { type: 'redacted', minimumBallotCount: redactBelowBallotCount };
   }
 
   // Check for the privacy risk of reports with low ballot counts

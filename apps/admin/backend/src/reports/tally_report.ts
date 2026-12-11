@@ -1,5 +1,6 @@
 import {
   type Admin,
+  getRedactBelowBallotCount,
   getTallyReportMinimumBallotCount,
   type Tabulation,
 } from '@votingworks/types';
@@ -43,10 +44,12 @@ function buildTallyReport({
     electionRecord;
   const isTest = store.getCurrentCvrFileModeForElection(electionId) === 'test';
   const scannerBatches = store.getScannerBatches(electionId);
+  const systemSettings = store.getSystemSettings(electionId);
   const {
     areWriteInCandidatesQualified,
     includeSignatureLinesOnVxAdminReports,
-  } = store.getSystemSettings(electionId);
+  } = systemSettings;
+  const redactBelowBallotCount = getRedactBelowBallotCount(systemSettings);
 
   const allReports: JSX.Element[] = [];
 
@@ -90,6 +93,7 @@ function buildTallyReport({
         includeSignatureLines: includeSignatureLinesOnVxAdminReports,
         generatedAtTime: new Date(),
         aggregateInsignificantWriteIns: !areWriteInCandidatesQualified,
+        redactBelowBallotCount,
       })
     );
   }
@@ -128,12 +132,12 @@ export async function generateTallyReportPreview({
     const {
       electionDefinition: { election },
     } = electionRecord;
+    const systemSettings = reportProps.store.getSystemSettings(electionId);
     const warning = getTallyReportWarning({
       allTallyReports: reportProps.allTallyReportResults,
       election,
-      minimumBallotCount: getTallyReportMinimumBallotCount(
-        reportProps.store.getSystemSettings(electionId)
-      ),
+      minimumBallotCount: getTallyReportMinimumBallotCount(systemSettings),
+      redactBelowBallotCount: getRedactBelowBallotCount(systemSettings),
     });
     if (warning?.type === 'no-reports-match-filter') {
       return { warning };

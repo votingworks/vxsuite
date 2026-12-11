@@ -506,3 +506,15 @@ export function getTallyReportMinimumBallotCount(
     DEFAULT_TALLY_REPORT_MINIMUM_BALLOT_COUNT
   );
 }
+
+/**
+ * Returns the ballot count below which tally report contests are redacted, or
+ * `undefined` if tally reports are not redacted.
+ */
+export function getRedactBelowBallotCount(
+  systemSettings: SystemSettings
+): number | undefined {
+  return systemSettings.redactTallyReportsBelowMinimumBallotCount
+    ? getTallyReportMinimumBallotCount(systemSettings)
+    : undefined;
+}

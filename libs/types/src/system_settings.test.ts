@@ -6,6 +6,7 @@ import {
   DEFAULT_MARK_THRESHOLDS,
   DEFAULT_SYSTEM_SETTINGS,
   DEFAULT_TALLY_REPORT_MINIMUM_BALLOT_COUNT,
+  getRedactBelowBallotCount,
   getTallyReportMinimumBallotCount,
   safeParseSystemSettings,
 } from './system_settings.ts';
@@ -295,6 +296,23 @@ test('getTallyReportMinimumBallotCount', () => {
     getTallyReportMinimumBallotCount({
       ...DEFAULT_SYSTEM_SETTINGS,
       tallyReportMinimumBallotCount: 20,
+    })
+  ).toEqual(20);
+});
+
+test('getRedactBelowBallotCount', () => {
+  expect(getRedactBelowBallotCount(DEFAULT_SYSTEM_SETTINGS)).toBeUndefined();
+  expect(
+    getRedactBelowBallotCount({
+      ...DEFAULT_SYSTEM_SETTINGS,
+      redactTallyReportsBelowMinimumBallotCount: true,
+    })
+  ).toEqual(DEFAULT_TALLY_REPORT_MINIMUM_BALLOT_COUNT);
+  expect(
+    getRedactBelowBallotCount({
+      ...DEFAULT_SYSTEM_SETTINGS,
+      tallyReportMinimumBallotCount: 20,
+      redactTallyReportsBelowMinimumBallotCount: true,
     })
   ).toEqual(20);
 });

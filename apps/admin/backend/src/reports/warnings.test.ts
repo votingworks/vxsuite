@@ -208,6 +208,120 @@ describe('getTallyReportWarning', () => {
     }
   );
 
+  test('redaction notice when any contest is redacted and no unredacted contest has all the same vote', () => {
+    const election = electionTwoPartyPrimary;
+    const tallyReport: Admin.TallyReportResults = {
+      hasPartySplits: true,
+      contestIds: ['best-animal-mammal', 'fishing'],
+      cardCountsByParty: {
+        '0': { bmd: [25], hmpb: [] },
+      },
+      scannedResults: buildElectionResultsFixture({
+        election,
+        cardCounts: { bmd: [25], hmpb: [] },
+        contestResultsSummaries: {
+          'best-animal-mammal': {
+            type: 'candidate',
+            ballots: 25,
+            officialOptionTallies: { horse: 25 },
+          },
+          fishing: { type: 'yesno', ballots: 5, yesTally: 3, noTally: 2 },
+        },
+        includeGenericWriteIn: false,
+      }),
+      manualResults: buildManualResultsFixture({
+        election,
+        ballotCount: 4,
+        contestResultsSummaries: {
+          fishing: { type: 'yesno', ballots: 4, yesTally: 2, noTally: 2 },
+        },
+      }),
+    };
+
+    expect(
+      getTallyReportWarning({
+        allTallyReports: [tallyReport],
+        election,
+        minimumBallotCount: 10,
+      })
+    ).toEqual<TallyReportWarning>({
+      type: 'privacy',
+      subType: 'contest-same-vote',
+      contestIds: ['best-animal-mammal'],
+      isOnlyOneReport: true,
+    });
+    expect(
+      getTallyReportWarning({
+        allTallyReports: [tallyReport],
+        election,
+        minimumBallotCount: 10,
+        redactBelowBallotCount: 10,
+      })
+    ).toEqual<TallyReportWarning>({
+      type: 'privacy',
+      subType: 'contest-same-vote',
+      contestIds: ['best-animal-mammal'],
+      isOnlyOneReport: true,
+    });
+
+    const unanimousRedactedTallyReport: Admin.TallyReportResults = {
+      ...tallyReport,
+      scannedResults: buildElectionResultsFixture({
+        election,
+        cardCounts: { bmd: [25], hmpb: [] },
+        contestResultsSummaries: {
+          'best-animal-mammal': {
+            type: 'candidate',
+            ballots: 25,
+            officialOptionTallies: { horse: 15, otter: 10 },
+          },
+          fishing: { type: 'yesno', ballots: 5, yesTally: 5, noTally: 0 },
+        },
+        includeGenericWriteIn: false,
+      }),
+      manualResults: buildManualResultsFixture({
+        election,
+        ballotCount: 4,
+        contestResultsSummaries: {
+          fishing: { type: 'yesno', ballots: 4, yesTally: 4, noTally: 0 },
+        },
+      }),
+    };
+    expect(
+      getTallyReportWarning({
+        allTallyReports: [unanimousRedactedTallyReport],
+        election,
+        minimumBallotCount: 10,
+      })
+    ).toEqual<TallyReportWarning>({
+      type: 'privacy',
+      subType: 'contest-same-vote',
+      contestIds: ['fishing'],
+      isOnlyOneReport: true,
+    });
+    expect(
+      getTallyReportWarning({
+        allTallyReports: [unanimousRedactedTallyReport],
+        election,
+        minimumBallotCount: 10,
+        redactBelowBallotCount: 10,
+      })
+    ).toEqual<TallyReportWarning>({ type: 'redacted', minimumBallotCount: 10 });
+    expect(
+      getTallyReportWarning({
+        allTallyReports: [unanimousRedactedTallyReport],
+        election,
+        minimumBallotCount: 10,
+        redactBelowBallotCount: 9,
+      })
+    ).toEqual<TallyReportWarning>({
+      type: 'privacy',
+      subType: 'contest-same-vote',
+      contestIds: ['fishing'],
+      isOnlyOneReport: true,
+    });
+  });
+
   test('includes manual results   assessing all-same-vote privacy risk', () => {
     const election = electionTwoPartyPrimary;
 
