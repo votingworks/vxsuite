@@ -29,6 +29,7 @@ import { LogoMark } from '../logo_mark.tsx';
 import { CustomFilterSummary } from './custom_filter_summary.tsx';
 import {
   getBatchLabel,
+  getPollingPlaceLabel,
   getScannerLabel,
   type LabeledScannerBatch,
   prefixedTitle,
@@ -47,6 +48,7 @@ export const ATTRIBUTE_COLUMNS = [
   'ballot-style',
   'party',
   'voting-method',
+  'polling-place',
   'scanner',
   'batch',
   'batch-date',
@@ -89,6 +91,7 @@ const COLUMN_LABELS: Record<AttributeColumnId | BallotCountColumnId, string> = {
   'ballot-style': 'Ballot Style',
   party: 'Party',
   'voting-method': 'Voting Method',
+  'polling-place': 'Polling Place',
   scanner: 'Scanner ID',
   batch: 'Batch',
   'batch-date': 'Batch Date',
@@ -400,6 +403,11 @@ function getCellContent({
           return Tabulation.VOTING_METHOD_LABELS[
             assertDefined(cardCounts.votingMethod)
           ];
+        case 'polling-place':
+          return getPollingPlaceLabel(
+            electionDefinition,
+            assertDefined(cardCounts.pollingPlaceId)
+          );
         case 'scanner':
           return getScannerLabel(getScannerId(cardCounts, scannerBatches));
         case 'batch':
@@ -477,6 +485,9 @@ function BallotCountTable({
   }
   if (groupBy.groupByVotingMethod) {
     columns.push({ type: 'attribute', id: 'voting-method' });
+  }
+  if (groupBy.groupByPollingPlace) {
+    columns.push({ type: 'attribute', id: 'polling-place' });
   }
   if (groupBy.groupByScanner || groupBy.groupByBatch) {
     columns.push({ type: 'attribute', id: 'scanner' });

@@ -46,6 +46,9 @@ function getManualResultsGroupSpecifier(
     batchDate: groupBy.groupByBatchDate
       ? Tabulation.MANUAL_BATCH_DATE
       : undefined,
+    pollingPlaceId: groupBy.groupByPollingPlace
+      ? Tabulation.MANUAL_POLLING_PLACE_ID
+      : undefined,
     // manual results always count toward tallies
     reportingStatus: groupBy.groupByReportingStatus ? 'counted' : undefined,
     scannerId: groupBy.groupByScanner
@@ -99,6 +102,7 @@ export function isFilterCompatibleWithManualResults(
   return (
     !filter.batchIds &&
     !filter.scannerIds &&
+    !filter.pollingPlaceIds &&
     !(filter.adjudicationFlags && filter.adjudicationFlags.length > 0) &&
     filter.reportingStatus !== 'notCounted'
   );

@@ -3,12 +3,16 @@ import {
   type BallotStyle,
   type BallotStyleGroup,
   type Election,
+  type ElectionDefinition,
   getPartyForBallotStyle,
   getPartyForBallotStyleId,
   getPrimaryElectionType,
   Tabulation,
 } from '@votingworks/types';
-import { getGroupedBallotStyles } from '@votingworks/utils';
+import {
+  CachedElectionLookups,
+  getGroupedBallotStyles,
+} from '@votingworks/utils';
 
 const NON_PARTISAN_BALLOT_REPORT_LABEL = 'Nonpartisan';
 
@@ -29,6 +33,18 @@ export function getScannerLabel(scannerId: string): string {
   return scannerId === Tabulation.MANUAL_SCANNER_ID
     ? 'Manual Tallies'
     : scannerId;
+}
+
+export function getPollingPlaceLabel(
+  electionDefinition: ElectionDefinition,
+  pollingPlaceId: string
+): string {
+  return pollingPlaceId === Tabulation.MANUAL_POLLING_PLACE_ID
+    ? 'Manual Tallies'
+    : CachedElectionLookups.getPollingPlaceById(
+        electionDefinition,
+        pollingPlaceId
+      ).name;
 }
 
 export function getBallotStyleLabel(

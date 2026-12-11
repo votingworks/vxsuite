@@ -544,6 +544,71 @@ test('shows batch date groups including manual tallies sentinel', () => {
   expect(footer).toEqual(expectedFooter);
 });
 
+test('shows polling place groups including manual tallies', () => {
+  const electionDefinition = electionTwoPartyPrimaryDefinition;
+
+  const pollingPlaceCardCountsList: Tabulation.GroupList<Tabulation.CardCounts> =
+    [
+      {
+        ...cc(5),
+        pollingPlaceId: 'precinct-1-polling-place',
+      },
+      {
+        ...cc(4),
+        pollingPlaceId: 'precinct-2-polling-place',
+      },
+      {
+        ...cc(0, 3),
+        pollingPlaceId: Tabulation.MANUAL_POLLING_PLACE_ID,
+      },
+    ];
+
+  render(
+    <BallotCountReport
+      title="Full Election Ballot Count Report"
+      isTest={false}
+      isOfficial={false}
+      electionDefinition={electionDefinition}
+      electionPackageHash="test-election-package-hash"
+      scannerBatches={mockScannerBatches}
+      groupBy={{ groupByPollingPlace: true }}
+      maxSheetsPerBallot={0}
+      cardCountsList={pollingPlaceCardCountsList}
+    />
+  );
+
+  const { columns, rows, footer } = parseGrid({ expectFooter: true });
+  expect(columns).toEqual([
+    'polling-place',
+    'center',
+    'manual',
+    'scanned',
+    'total',
+    'right',
+  ]);
+  expect(rows).toEqual([
+    {
+      'polling-place': 'Precinct 1',
+      manual: '0',
+      scanned: '5',
+      total: '5',
+    },
+    {
+      'polling-place': 'Precinct 2',
+      manual: '0',
+      scanned: '4',
+      total: '4',
+    },
+    {
+      'polling-place': 'Manual Tallies',
+      manual: '3',
+      scanned: '0',
+      total: '3',
+    },
+  ]);
+  expect(footer).toEqual({ manual: '3', scanned: '9', total: '12' });
+});
+
 test('ungrouped case', () => {
   const electionDefinition = electionTwoPartyPrimaryDefinition;
 

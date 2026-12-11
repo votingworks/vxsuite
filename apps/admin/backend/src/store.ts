@@ -146,6 +146,7 @@ import { ElectionDefinitionStore } from './election_definition/store.ts';
 import { buildAdjudicatedContestOption } from './adjudication.ts';
 import { deriveCvrContestTag } from './util/cast_vote_records.ts';
 import { rootDebug } from './util/debug.ts';
+import { getFilterPrecinctIds } from './util/filters.ts';
 import { STALE_MACHINE_THRESHOLD_MS } from './globals.ts';
 import type { ElectionMetadata } from './backup/backup_manifest.ts';
 
@@ -1326,7 +1327,8 @@ export class Store implements BaseStore {
   /**
    * Given the group by and filter of a tabulation operation, this method returns
    * what the expected groups would be. Ignores batch and scanner components which
-   * are not currently supported.
+   * are not currently supported. A polling place filter restricts the groups to
+   * the precincts the polling places cover.
    */
   getTabulationGroups({
     electionId,
@@ -1357,13 +1359,14 @@ export class Store implements BaseStore {
       );
       params.push(...filter.partyIds);
     }
-    if (filter.precinctIds) {
+    const precinctIds = getFilterPrecinctIds(election, filter);
+    if (precinctIds) {
       whereParts.push(
         `ballot_styles_to_precincts.precinct_id in ${asQueryPlaceholders(
-          filter.precinctIds
+          precinctIds
         )}`
       );
-      params.push(...filter.precinctIds);
+      params.push(...precinctIds);
     }
     if (filter.votingMethods) {
       whereParts.push(
@@ -1496,13 +1499,14 @@ export class Store implements BaseStore {
       );
       ballotStyleParams.push(...filter.partyIds);
     }
-    if (filter.precinctIds) {
+    const precinctIds = getFilterPrecinctIds(election, filter);
+    if (precinctIds) {
       whereParts.push(
         `ballot_styles_to_precincts.precinct_id in ${asQueryPlaceholders(
-          filter.precinctIds
+          precinctIds
         )}`
       );
-      ballotStyleParams.push(...filter.precinctIds);
+      ballotStyleParams.push(...precinctIds);
     }
 
     // Filter by party ID only in closed primaries (generals and combined ballot primaries
@@ -2085,7 +2089,7 @@ export class Store implements BaseStore {
       scannerBatch.electionId,
       scannerBatch.scannerMachineType ?? null,
       scannerBatch.ballotCastingMode ?? null,
-      scannerBatch.pollingPlaceId ?? null,
+      scannerBatch.pollingPlaceId,
       scannerBatch.startedAt
     );
   }
@@ -2103,7 +2107,6 @@ export class Store implements BaseStore {
         where
           election_id = ? and
           scanner_machine_type = 'central' and
-          polling_place_id is not null and
           exists (
             select 1 from cvrs
             where cvrs.election_id = scanner_batches.election_id
@@ -2139,7 +2142,6 @@ export class Store implements BaseStore {
       ...row,
       scannerMachineType: row.scannerMachineType ?? undefined,
       ballotCastingMode: row.ballotCastingMode ?? undefined,
-      pollingPlaceId: row.pollingPlaceId ?? undefined,
     }));
   }
 
@@ -2420,6 +2422,15 @@ export class Store implements BaseStore {
       params.push(...filter.scannerIds);
     }
 
+    if (filter.pollingPlaceIds) {
+      whereParts.push(
+        `scanner_batches.polling_place_id in ${asQueryPlaceholders(
+          filter.pollingPlaceIds
+        )}`
+      );
+      params.push(...filter.pollingPlaceIds);
+    }
+
     if (filter.adjudicationFlags) {
       const flagToColumn: Record<Admin.CastVoteRecordAdjudicationFlag, string> =
         {
@@ -2512,6 +2523,7 @@ export class Store implements BaseStore {
           ${this.getVotingMethodSqlExpr(electionId)} as votingMethod,
           cvrs.batch_id as batchId,
           scanner_batches.scanner_id as scannerId,
+          scanner_batches.polling_place_id as pollingPlaceId,
           ${this.getReportingStatusSqlExpr(electionId)} as reportingStatus,
           cvrs.card_type as cardType,
           cvrs.sheet_number as sheetNumber,
@@ -2548,6 +2560,7 @@ export class Store implements BaseStore {
         votingMethod: row.votingMethod,
         batchId: row.batchId,
         scannerId: row.scannerId,
+        pollingPlaceId: row.pollingPlaceId,
         precinctId: row.precinctId,
         reportingStatus: row.reportingStatus,
         card: this.convertSheetNumberToCard(row.cardType, row.sheetNumber),
@@ -2618,6 +2631,11 @@ export class Store implements BaseStore {
       orderByParts.push("date(scanner_batches.started_at, 'localtime') asc");
     }
 
+    if (groupBy.groupByPollingPlace) {
+      selectParts.push('scanner_batches.polling_place_id as pollingPlaceId');
+      groupByParts.push('scanner_batches.polling_place_id');
+    }
+
     if (groupBy.groupByPrecinct) {
       selectParts.push('cvrs.precinct_id as precinctId');
       groupByParts.push('cvrs.precinct_id');
@@ -2680,6 +2698,9 @@ export class Store implements BaseStore {
         partyId: groupBy.groupByParty ? (row.partyId ?? undefined) : undefined,
         batchId: groupBy.groupByBatch ? row.batchId : undefined,
         batchDate: groupBy.groupByBatchDate ? row.batchDate : undefined,
+        pollingPlaceId: groupBy.groupByPollingPlace
+          ? row.pollingPlaceId
+          : undefined,
         scannerId: groupBy.groupByScanner ? row.scannerId : undefined,
         precinctId: groupBy.groupByPrecinct ? row.precinctId : undefined,
         votingMethod: groupBy.groupByVotingMethod
@@ -2748,6 +2769,9 @@ export class Store implements BaseStore {
         batchId: groupBy.groupByBatch ? cvr.batchId : undefined,
         batchDate: groupBy.groupByBatchDate
           ? assertDefined(assertDefined(batchDatesByBatchId).get(cvr.batchId))
+          : undefined,
+        pollingPlaceId: groupBy.groupByPollingPlace
+          ? cvr.pollingPlaceId
           : undefined,
         scannerId: groupBy.groupByScanner ? cvr.scannerId : undefined,
         precinctId: groupBy.groupByPrecinct ? cvr.precinctId : undefined,
@@ -3529,6 +3553,10 @@ export class Store implements BaseStore {
       selectParts.push('scanner_batches.scanner_id as scannerId');
     }
 
+    if (groupBy.groupByPollingPlace) {
+      selectParts.push('scanner_batches.polling_place_id as pollingPlaceId');
+    }
+
     if (groupBy.groupByVotingMethod) {
       selectParts.push(
         `${this.getVotingMethodSqlExpr(electionId)} as votingMethod`
@@ -3588,6 +3616,9 @@ export class Store implements BaseStore {
           : undefined,
         batchId: groupBy.groupByBatch ? row.batchId : undefined,
         scannerId: groupBy.groupByScanner ? row.scannerId : undefined,
+        pollingPlaceId: groupBy.groupByPollingPlace
+          ? row.pollingPlaceId
+          : undefined,
         precinctId: groupBy.groupByPrecinct ? row.precinctId : undefined,
         votingMethod: groupBy.groupByVotingMethod
           ? row.votingMethod

@@ -65,6 +65,7 @@ test('canonicalizeGroupBy', () => {
     groupByScanner: false,
     groupByBatch: false,
     groupByBatchDate: false,
+    groupByPollingPlace: false,
     groupByReportingStatus: false,
     groupByBallotStyle: false,
     groupByPrecinct: false,
@@ -76,6 +77,7 @@ test('canonicalizeGroupBy', () => {
     groupByScanner: true,
     groupByBatch: true,
     groupByBatchDate: true,
+    groupByPollingPlace: true,
     groupByReportingStatus: true,
     groupByBallotStyle: true,
     groupByPrecinct: true,
@@ -107,6 +109,11 @@ test('generateBallotCountReportPdfFilename', () => {
       groupBy: { groupByReportingStatus: true },
       expectedFilename:
         'unofficial-ballot-count-report-by-reporting-status__2023-12-09_15-59-32.pdf',
+    },
+    {
+      groupBy: { groupByPollingPlace: true },
+      expectedFilename:
+        'unofficial-ballot-count-report-by-polling-place__2023-12-09_15-59-32.pdf',
     },
     {
       filter: {
