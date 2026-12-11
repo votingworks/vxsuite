@@ -7,7 +7,10 @@ import {
   Tabulation,
 } from '@votingworks/types';
 import { assert, assertDefined } from '@votingworks/basics';
-import { CachedElectionLookups } from '@votingworks/utils';
+import {
+  CachedElectionLookups,
+  type BallotStyleIdPartyIdLookup,
+} from '@votingworks/utils';
 import type { ScannerBatchLookup } from '../types.ts';
 import type { Store } from '../store.ts';
 
@@ -231,11 +234,13 @@ export function getCsvMetadataRowValues({
   metadataStructure,
   electionDefinition,
   batchLookup,
+  partyIdLookup,
 }: {
   filter: Tabulation.Filter;
   metadataStructure: CsvMetadataStructure;
   electionDefinition: ElectionDefinition;
   batchLookup: ScannerBatchLookup;
+  partyIdLookup: BallotStyleIdPartyIdLookup;
 }): string[] {
   const { election } = electionDefinition;
   const values: string[] = [];
@@ -262,12 +267,7 @@ export function getCsvMetadataRowValues({
       }
 
       const ballotStyleGroupId = assertOnlyElement(filter.ballotStyleGroupIds);
-      return assertDefined(
-        CachedElectionLookups.getParentBallotStyleById(
-          electionDefinition,
-          ballotStyleGroupId
-        ).partyId
-      );
+      return assertDefined(partyIdLookup[ballotStyleGroupId]);
     })();
 
     if (Tabulation.isNoPartyId(partyId)) {
@@ -357,7 +357,7 @@ export function getCsvMetadataRowValues({
       assertDefined(filter.partyIds)
         .map((partyId) =>
           Tabulation.isNoPartyId(partyId)
-            ? /* @coverage-defer: TODO: cover in upcoming PR for custom report builder */ NO_PARTY_LABEL
+            ? NO_PARTY_LABEL
             : CachedElectionLookups.getPartyById(electionDefinition, partyId)
                 .name
         )

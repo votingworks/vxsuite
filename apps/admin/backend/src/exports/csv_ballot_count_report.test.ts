@@ -5,12 +5,14 @@ import {
   makeTemporaryDirectory,
 } from '@votingworks/fixtures';
 import {
+  type BallotStyle,
   type BallotStyleGroupId,
   formatBallotHash,
   type Tabulation,
 } from '@votingworks/types';
 import { find } from '@votingworks/basics';
 import { buildManualResultsFixture } from '@votingworks/utils';
+import { createElectionDefinition } from '@votingworks/test-utils';
 import {
   type MockCastVoteRecordFile,
   addMockCvrFileToStore,
@@ -194,6 +196,82 @@ test('uses appropriate headers', async () => {
       expect(value).toEqual(expectedAttributes[header]);
     }
   }
+});
+
+test('nonpartisan ballot style in closed primary', async () => {
+  const store = Store.memoryStore(makeTemporaryDirectory());
+  const baseElection = electionTwoPartyPrimaryFixtures.readElection();
+
+  const nonPartisanGroupId = '1-NP';
+  const nonPartisanBallotStyle: BallotStyle = {
+    ...baseElection.ballotStyles[0]!,
+    id: '1-NP_en',
+    groupId: nonPartisanGroupId,
+    languages: ['en'],
+    partyId: undefined,
+  };
+
+  const electionDefinition = createElectionDefinition({
+    ...baseElection,
+    ballotStyles: [...baseElection.ballotStyles, nonPartisanBallotStyle],
+    primaryType: 'closed',
+  });
+
+  const importResult = await store.importElectionPackage({
+    packagePath: await writeTempElectionZip({ electionDefinition }),
+  });
+  const { electionId } = importResult.unsafeUnwrap();
+  store.setCurrentElectionId(electionId);
+
+  function mockCvr(config: {
+    ballotStyleGroupId: string;
+    multiplier: number;
+  }): MockCastVoteRecordFile[number] {
+    return {
+      batchId: 'batch-1',
+      scannerId: 'scanner-1',
+      precinctId: 'precinct-1',
+      votingMethod: 'precinct',
+      votes: {},
+      card: { type: 'bmd' },
+      ...config,
+    };
+  }
+
+  addMockCvrFileToStore({
+    electionId,
+    mockCastVoteRecordFile: [
+      mockCvr({ ballotStyleGroupId: '1M', multiplier: 2 }),
+      mockCvr({ ballotStyleGroupId: nonPartisanGroupId, multiplier: 3 }),
+    ],
+    store,
+    pollingPlaceId: 'polling-place-1',
+  });
+
+  const iterable = generateBallotCountReportCsv({
+    store,
+    groupBy: { groupByBallotStyle: true },
+    includeSheetCounts: false,
+    filename: mockFileName(),
+  });
+  const { headers, rows } = parseCsv(await iterableToString(iterable));
+
+  expect(headers).toEqual(['Party', 'Party ID', 'Ballot Style ID', 'Total']);
+  expect(find(rows, (r) => r['Ballot Style ID'] === '1M')).toEqual({
+    Party: 'Mammal',
+    'Party ID': '0',
+    'Ballot Style ID': '1M',
+    Total: '2',
+  });
+
+  expect(
+    find(rows, (r) => r['Ballot Style ID'] === nonPartisanGroupId)
+  ).toEqual({
+    Party: 'No Party',
+    'Party ID': '',
+    'Ballot Style ID': nonPartisanGroupId,
+    Total: '3',
+  });
 });
 
 test('includes rows for empty but known result groups', async () => {

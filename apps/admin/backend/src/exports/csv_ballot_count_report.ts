@@ -9,6 +9,7 @@ import { assert, assertDefined } from '@votingworks/basics';
 import {
   combineGroupSpecifierAndFilter,
   getBallotCount,
+  getBallotStyleIdPartyIdLookup,
   getScannedBallotCount,
   getScannedBallotCountForSheet,
   groupMapToGroupList,
@@ -108,7 +109,9 @@ function* generateDataRows({
   maxSheetsPerBallot?: number;
   store: Store;
 }): Generator<string> {
+  const { election } = electionDefinition;
   const batchLookup = generateBatchLookup(store, assertDefined(electionId));
+  const partyIdLookup = getBallotStyleIdPartyIdLookup(election);
 
   for (const cardCounts of allCardCounts) {
     const groupFilter = combineGroupSpecifierAndFilter(
@@ -120,6 +123,7 @@ function* generateDataRows({
       metadataStructure,
       electionDefinition,
       batchLookup,
+      partyIdLookup,
     });
 
     yield buildRow({

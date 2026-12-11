@@ -9,6 +9,7 @@ import type {
 import { type Optional, assert, assertDefined } from '@votingworks/basics';
 import {
   combineGroupSpecifierAndFilter,
+  getBallotStyleIdPartyIdLookup,
   getEmptyElectionResults,
   getTallyReportCandidateRows,
   groupMapToGroupList,
@@ -115,6 +116,7 @@ function* generateDataRows({
 }): Generator<string> {
   const { election } = electionDefinition;
   const batchLookup = generateBatchLookup(store, electionId);
+  const partyIdLookup = getBallotStyleIdPartyIdLookup(election);
 
   for (const resultsGroup of resultGroups) {
     const groupFilter = combineGroupSpecifierAndFilter(
@@ -126,6 +128,7 @@ function* generateDataRows({
       metadataStructure,
       electionDefinition,
       batchLookup,
+      partyIdLookup,
     });
     const contestIds = new Set(
       store.getFilteredContests({
