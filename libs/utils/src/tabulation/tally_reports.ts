@@ -261,6 +261,23 @@ export function isLowBallotCount({
   );
 }
 
+/**
+ * Candidate rows for a redacted tally report: every official candidate plus a
+ * single generic write-in row, so the rows do not depend on the results.
+ */
+export function getRedactedTallyReportCandidateRows(
+  contest: CandidateContest
+): TallyReportCandidateRow[] {
+  const candidates = contest.allowWriteIns
+    ? [...contest.candidates, Tabulation.GENERIC_WRITE_IN_CANDIDATE]
+    : contest.candidates;
+  return candidates.map((candidate) => ({
+    ...candidate,
+    scannedTally: 0,
+    manualTally: 0,
+  }));
+}
+
 // for testing only
 export function shorthandTallyReportCandidateRow(
   row: TallyReportCandidateRow

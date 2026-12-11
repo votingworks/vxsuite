@@ -4,6 +4,7 @@ import { find } from '@votingworks/basics';
 import { type CandidateContest, Tabulation } from '@votingworks/types';
 import { buildContestResultsFixture } from './tabulation.ts';
 import {
+  getRedactedTallyReportCandidateRows,
   getTallyReportCandidateRows,
   isLowBallotCount,
   shorthandTallyReportCandidateRow,
@@ -487,6 +488,28 @@ describe('getTallyReportRows - aggregating insignificant write-ins', () => {
       ['write-in', 'Write-In', 0, 0],
     ]);
   });
+});
+
+test('getRedactedTallyReportCandidateRows', () => {
+  expect(
+    getRedactedTallyReportCandidateRows(contest).map(
+      shorthandTallyReportCandidateRow
+    )
+  ).toEqual([
+    ['zebra', 'Zebra', 0, 0],
+    ['lion', 'Lion', 0, 0],
+    ['kangaroo', 'Kangaroo', 0, 0],
+    ['elephant', 'Elephant', 0, 0],
+    [Tabulation.GENERIC_WRITE_IN_ID, Tabulation.GENERIC_WRITE_IN_NAME, 0, 0],
+  ]);
+
+  const noWriteInContest = find(
+    election.contests,
+    (c) => c.id === 'best-animal-mammal'
+  ) as CandidateContest;
+  expect(
+    getRedactedTallyReportCandidateRows(noWriteInContest).map((row) => row.id)
+  ).toEqual(noWriteInContest.candidates.map((c) => c.id));
 });
 
 test.each([
