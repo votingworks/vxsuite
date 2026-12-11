@@ -25,6 +25,7 @@ import {
   type ElectionPackageAndBallotsOutput,
   getStateFeaturesConfig,
   renderElectionPackageAndBallots,
+  SLI_DEFAULT_SYSTEM_SETTINGS,
   stateDefaultSystemSettings,
   stateFeatureConfigs,
 } from '@votingworks/election-definition-backend';
@@ -1794,6 +1795,26 @@ test('createInProgressElection seeds system settings from the state profile', as
   ).toEqual(stateDefaultSystemSettings('DEMO'));
 });
 
+test('createInProgressElection seeds test lab system settings on SLI machines', async () => {
+  vi.stubEnv('VX_MACHINE_STATE', 'SLI');
+  const {
+    electionDefinitionApiClient: api,
+    auth,
+    workspace,
+  } = buildTestEnvironment();
+  mockSystemAdministratorAuth(auth);
+  const electionId = await api.createInProgressElection();
+  expect(
+    workspace.store.electionDefinition.getSystemSettings(electionId)
+  ).toEqual(SLI_DEFAULT_SYSTEM_SETTINGS);
+  expect(
+    workspace.store.electionDefinition.getBallotTemplateId(electionId)
+  ).toEqual('VxDefaultBallot');
+  expect(await api.getElectionInfo({ electionId })).toMatchObject({
+    state: 'SLI',
+  });
+});
+
 async function createFinalizableElection(
   api: ReturnType<typeof buildTestEnvironment>['electionDefinitionApiClient'],
   { withAbsenteePollingPlace = true } = {}
@@ -1842,6 +1863,43 @@ async function waitForElectionPackage(
     { timeout: 60_000, interval: 100 }
   );
 }
+
+test('system limit violations block finalizing when system limit checks are on', async () => {
+  vi.stubEnv('VX_MACHINE_STATE', 'SLI');
+  const { electionDefinitionApiClient: api, auth } = buildTestEnvironment();
+  mockSystemAdministratorAuth(auth);
+  const electionId = await createFinalizableElection(api);
+  expect(await api.getFinalizeBlocker({ electionId })).toEqual(null);
+
+  const longTitle = 'A'.repeat(101);
+  (
+    await api.updateElectionInfo({
+      ...(await api.getElectionInfo({ electionId })),
+      title: longTitle,
+    })
+  ).unsafeUnwrap();
+  expect(await api.getFinalizeBlocker({ electionId })).toEqual({
+    title: 'Election Exceeds System Limits',
+    message: `Number of characters in text field ${'A'.repeat(49)}… (101) exceeds system limit of 100. Edit the election to stay within system limits before finalizing.`,
+    severity: 'warning',
+  });
+  await expect(api.finalizeElection({ electionId })).rejects.toThrow(
+    'Election definition exceeds system limits'
+  );
+});
+
+test('system limit violations are ignored when system limit checks are disabled', async () => {
+  const { electionDefinitionApiClient: api, auth } = buildTestEnvironment();
+  mockSystemAdministratorAuth(auth);
+  const electionId = await createFinalizableElection(api);
+  (
+    await api.updateElectionInfo({
+      ...(await api.getElectionInfo({ electionId })),
+      title: 'A'.repeat(101),
+    })
+  ).unsafeUnwrap();
+  expect(await api.getFinalizeBlocker({ electionId })).toEqual(null);
+});
 
 test('finalize locks the election definition, builds its election package and configures VxAdmin with it until unconfigure', async () => {
   const {
@@ -2015,6 +2073,11 @@ test('finalize rejects an election definition that is not ready', async () => {
   await expect(api.finalizeElection({ electionId })).rejects.toThrow(
     'Election definition has no ballot styles'
   );
+  expect(await api.getFinalizeBlocker({ electionId })).toEqual({
+    title: 'Ballots Incomplete',
+    message:
+      'VxAdmin will create ballot styles for your election once you have created districts, precincts, and contests.',
+  });
 
   (
     await api.createPrecinct({
@@ -2747,6 +2810,27 @@ describe('createInProgressElectionFromFile', () => {
     expect(
       workspace.store.electionDefinition.getSystemSettings(electionId)
     ).toEqual(stateDefaultSystemSettings('DEMO'));
+  });
+
+  test('clones an election file with test lab system settings on SLI machines', async () => {
+    vi.stubEnv('VX_MACHINE_STATE', 'SLI');
+    const {
+      electionDefinitionApiClient: api,
+      auth,
+      workspace,
+    } = buildTestEnvironment();
+    mockSystemAdministratorAuth(auth);
+    const filePath = saveTmpFile(
+      JSON.stringify(electionDefinition.election),
+      '.json'
+    );
+
+    const electionId = (
+      await api.createInProgressElectionFromFile({ filePath })
+    ).unsafeUnwrap();
+    expect(
+      workspace.store.electionDefinition.getSystemSettings(electionId)
+    ).toEqual(SLI_DEFAULT_SYSTEM_SETTINGS);
   });
 
   test('keeps the source order of each contest type, with candidate contests first', async () => {

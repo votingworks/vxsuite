@@ -15,4 +15,7 @@ test('getStateFeaturesConfig', () => {
   expect(getStateFeaturesConfig({ stateCode: 'NH' })).toEqual(
     stateFeatureConfigs.NH
   );
+  expect(getStateFeaturesConfig({ stateCode: 'SLI' })).toEqual(
+    stateFeatureConfigs.DEMO
+  );
 });

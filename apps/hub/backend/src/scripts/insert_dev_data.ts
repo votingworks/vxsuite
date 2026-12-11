@@ -60,7 +60,7 @@ async function main(): Promise<void> {
   }
 
   const jurisdictions = await workspace.store.listJurisdictions();
-  for (const stateCode of StateCodes) {
+  for (const stateCode of StateCodes.filter((code) => code !== 'SLI')) {
     let jurisdictionWithStateCode = jurisdictions.find(
       (j) => j.stateCode === stateCode
     );

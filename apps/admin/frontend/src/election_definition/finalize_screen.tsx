@@ -101,7 +101,7 @@ function NotFinalizedCallout({
 }): JSX.Element | null {
   const getElectionInfoQuery =
     electionDefinitionApi.getElectionInfo.useQuery(electionId);
-  const finalizeBlockerResult = useFinalizeBlocker(electionId, 'VxAdmin');
+  const finalizeBlockerResult = useFinalizeBlocker(electionId);
 
   if (!getElectionInfoQuery.isSuccess || finalizeBlockerResult.isLoading) {
     return null;

@@ -1,4 +1,3 @@
-import type { StateFeaturesConfig } from '@votingworks/election-definition-backend';
 import {
   type BallotStyle,
   type Contest,
@@ -8,12 +7,16 @@ import {
   hasPartialRegisteredVoterCounts,
   type PollingPlace,
   type Precinct,
+  type SystemLimitViolation,
 } from '@votingworks/types';
+import { systemLimitViolationToString } from '@votingworks/utils';
+import type { StateFeaturesConfig } from './state_features.ts';
 
 /** Why an election's ballots can't be finalized yet. */
 export interface FinalizeBlocker {
   title: string;
   message: string;
+  severity?: 'warning';
 }
 
 /**
@@ -28,6 +31,7 @@ export function getFinalizeBlocker({
   precincts,
   registeredVoterCounts,
   pollingPlaces,
+  systemLimitViolation,
 }: {
   appName: string;
   features: StateFeaturesConfig;
@@ -37,6 +41,7 @@ export function getFinalizeBlocker({
   precincts: readonly Precinct[];
   registeredVoterCounts: ElectionRegisteredVoterCountsByParty;
   pollingPlaces: readonly PollingPlace[];
+  systemLimitViolation?: SystemLimitViolation;
 }): FinalizeBlocker | undefined {
   if (ballotStyles.length === 0) {
     return {
@@ -75,6 +80,14 @@ export function getFinalizeBlocker({
       title: 'Absentee polling places must cover every precinct.',
       message:
         'Every precinct must be covered by an absentee polling place, so that centrally-scanned ballots have a location to be tabulated under. Add or edit absentee polling places to cover all precincts before finalizing.',
+    };
+  }
+
+  if (systemLimitViolation) {
+    return {
+      title: 'Election Exceeds System Limits',
+      message: `${systemLimitViolationToString(systemLimitViolation)} Edit the election to stay within system limits before finalizing.`,
+      severity: 'warning',
     };
   }
 

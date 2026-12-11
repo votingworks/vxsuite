@@ -18,7 +18,7 @@ export function BallotsStatus(): React.ReactNode {
   const finalizedAtQuery = api.getBallotsFinalizedAt.useQuery(electionId);
   const getStateFeaturesQuery =
     api.electionDefinitionApi.getStateFeatures.useQuery(electionId);
-  const finalizeBlockerResult = useFinalizeBlocker(electionId, 'VxHub');
+  const finalizeBlockerResult = useFinalizeBlocker(electionId);
 
   const finalizeBallotsMutation = api.finalizeBallots.useMutation();
 

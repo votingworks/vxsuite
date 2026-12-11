@@ -9,6 +9,7 @@ import type {
 } from '@votingworks/admin-backend';
 import type {
   ElectionInfo,
+  FinalizeBlocker,
   StateFeaturesConfig,
 } from '@votingworks/election-definition-backend';
 import { BooleanEnvironmentVariableName } from '@votingworks/utils';
@@ -28,7 +29,6 @@ import {
   type CandidateContest,
   type DippedSmartCardAuth,
   type District,
-  type ElectionRegisteredVoterCountsByParty,
   type Party,
   type PollingPlace,
   type Precinct,
@@ -180,16 +180,10 @@ function expectStateFeatures(features: StateFeaturesConfig = {}) {
     .resolves(features);
 }
 
-function expectFinalizeBlockerQueries() {
-  apiMock.electionDefinitionApiClient.listContests
+function expectFinalizeBlocker(finalizeBlocker: FinalizeBlocker | null = null) {
+  apiMock.electionDefinitionApiClient.getFinalizeBlocker
     .expectCallWith({ electionId })
-    .resolves([]);
-  apiMock.electionDefinitionApiClient.getRegisteredVoterCounts
-    .expectCallWith({ electionId })
-    .resolves({});
-  apiMock.electionDefinitionApiClient.listPollingPlaces
-    .expectCallWith({ electionId })
-    .resolves([]);
+    .resolves(finalizeBlocker);
 }
 
 test('Create New Election… creates an election and opens Election Info', async () => {
@@ -663,7 +657,7 @@ test('Proof Ballots lists ballot styles and edits the ballot layout in tabs', as
   apiMock.electionDefinitionApiClient.listParties
     .expectCallWith({ electionId })
     .resolves([]);
-  expectFinalizeBlockerQueries();
+  expectFinalizeBlocker();
   expectNoElectionPackage();
   const history = renderScreen(routerPaths.proofBallotsForElection(electionId));
   await screen.findByRole('heading', { name: 'Proof Ballots' });
@@ -730,7 +724,11 @@ test('Proof Ballots explains why there are no ballot styles to proof yet', async
   apiMock.electionDefinitionApiClient.listParties
     .expectCallWith({ electionId })
     .resolves([]);
-  expectFinalizeBlockerQueries();
+  expectFinalizeBlocker({
+    title: 'Ballots Incomplete',
+    message:
+      'VxAdmin will create ballot styles for your election once you have created districts, precincts, and contests.',
+  });
   renderScreen(routerPaths.proofBallotsBallotStyles(electionId));
 
   await screen.findByText('Ballots Incomplete');
@@ -768,7 +766,7 @@ test('View Ballot opens a ballot proof to save, print and close back to Ballot S
   apiMock.electionDefinitionApiClient.listParties
     .expectCallWith({ electionId })
     .resolves([]);
-  expectFinalizeBlockerQueries();
+  expectFinalizeBlocker();
   expectNoElectionPackage();
   const history = renderScreen(
     routerPaths.proofBallotsBallotStyles(electionId),
@@ -848,7 +846,7 @@ test('View Ballot opens a ballot proof to save, print and close back to Ballot S
 
   expectNoElectionPackage();
   expectStateFeatures();
-  expectFinalizeBlockerQueries();
+  expectFinalizeBlocker();
   await userEvent.click(screen.getButton('Close'));
   await screen.findByRole('tab', { name: 'Ballot Styles', selected: true });
   expect(history.location.pathname).toEqual(
@@ -938,7 +936,7 @@ test('the Definition nav item opens Election Info when no Definition tab has bee
   apiMock.electionDefinitionApiClient.listParties
     .expectCallWith({ electionId })
     .resolves([]);
-  expectFinalizeBlockerQueries();
+  expectFinalizeBlocker();
   expectNoElectionPackage();
   apiMock.electionDefinitionApiClient.getStateFeatures
     .expectCallWith({ electionId })
@@ -982,7 +980,7 @@ test('the Definition area reopens the last Definition tab visited', async () => 
   apiMock.electionDefinitionApiClient.listParties
     .expectCallWith({ electionId })
     .resolves([]);
-  expectFinalizeBlockerQueries();
+  expectFinalizeBlocker();
   await userEvent.click(
     within(screen.getByRole('navigation')).getButton('Proof Ballots')
   );
@@ -1115,7 +1113,7 @@ test('the Proof Ballots nav item opens ballot proofing for the current election'
   apiMock.electionDefinitionApiClient.listParties
     .expectCallWith({ electionId })
     .resolves([]);
-  expectFinalizeBlockerQueries();
+  expectFinalizeBlocker();
   expectNoElectionPackage();
   await userEvent.click(
     within(screen.getByRole('navigation')).getButton('Proof Ballots')
@@ -1199,13 +1197,6 @@ const finalizeBallotStyle: BallotStyle = {
   languages: [LanguageCode.ENGLISH],
 };
 
-const absenteePollingPlace: PollingPlace = {
-  id: 'absentee-place',
-  name: 'Town Hall',
-  type: 'absentee',
-  precincts: { [finalizePrecinct.id]: { type: 'whole' } },
-};
-
 const builtElectionPackage: ElectionPackageRenderingStatus = {
   status: 'succeeded',
   ballotHash: 'ballot-hash',
@@ -1224,16 +1215,10 @@ function expectElectionPackage(
 
 function expectFinalizeQueries({
   electionInfo = generalElectionInfo,
-  ballotStyles = [finalizeBallotStyle],
-  precincts = [finalizePrecinct],
-  registeredVoterCounts = {},
-  pollingPlaces = [absenteePollingPlace],
+  finalizeBlocker = null,
 }: {
   electionInfo?: ElectionInfo;
-  ballotStyles?: BallotStyle[];
-  precincts?: Precinct[];
-  registeredVoterCounts?: ElectionRegisteredVoterCountsByParty;
-  pollingPlaces?: PollingPlace[];
+  finalizeBlocker?: FinalizeBlocker | null;
 } = {}) {
   apiMock.electionDefinitionApiClient.getElectionInfo
     .expectCallWith({ electionId })
@@ -1241,21 +1226,7 @@ function expectFinalizeQueries({
   apiMock.electionDefinitionApiClient.getStateFeatures
     .expectCallWith({ electionId })
     .resolves({ EDIT_POLLING_PLACES: true });
-  apiMock.electionDefinitionApiClient.listBallotStyles
-    .expectCallWith({ electionId })
-    .resolves(ballotStyles);
-  apiMock.electionDefinitionApiClient.listContests
-    .expectCallWith({ electionId })
-    .resolves([]);
-  apiMock.electionDefinitionApiClient.listPrecincts
-    .expectCallWith({ electionId })
-    .resolves(precincts);
-  apiMock.electionDefinitionApiClient.getRegisteredVoterCounts
-    .expectCallWith({ electionId })
-    .resolves(registeredVoterCounts);
-  apiMock.electionDefinitionApiClient.listPollingPlaces
-    .expectCallWith({ electionId })
-    .resolves(pollingPlaces);
+  expectFinalizeBlocker(finalizeBlocker);
 }
 
 test('Finalize Election renders every ballot with progress, then offers the official and test ballots to save', async () => {
@@ -1396,26 +1367,25 @@ test.each<{
     title: 'Election Incomplete',
   },
   {
-    description: 'no ballot styles',
-    queries: { ballotStyles: [] },
+    description: 'a finalize blocker',
+    queries: {
+      finalizeBlocker: {
+        title: 'Ballots Incomplete',
+        message: 'Create ballot styles first.',
+      },
+    },
     title: 'Ballots Incomplete',
   },
   {
-    description: 'partial registered voter counts',
+    description: 'a warning finalize blocker',
     queries: {
-      precincts: [
-        finalizePrecinct,
-        { ...finalizePrecinct, id: 'precinct-2', name: 'Precinct 2' },
-      ],
-      registeredVoterCounts: { [finalizePrecinct.id]: { total: 100 } },
+      finalizeBlocker: {
+        title: 'Election Exceeds System Limits',
+        message: 'Too many candidates.',
+        severity: 'warning',
+      },
     },
-    title:
-      'Registered voter counts must be provided for all precincts and splits, or none.',
-  },
-  {
-    description: 'precincts without an absentee polling place',
-    queries: { pollingPlaces: [] },
-    title: 'Absentee polling places must cover every precinct.',
+    title: 'Election Exceeds System Limits',
   },
 ])(
   'the election cannot be finalized with $description',
@@ -1428,6 +1398,30 @@ test.each<{
     expect(screen.queryButton('Finalize Election')).not.toBeInTheDocument();
   }
 );
+
+test('Proof Ballots shows what blocks finalizing', async () => {
+  expectCurrentInProgressElection(generalElectionInfo);
+  expectElectionInfoQueries(generalElectionInfo);
+  apiMock.electionDefinitionApiClient.listPrecincts
+    .expectCallWith({ electionId })
+    .resolves([finalizePrecinct]);
+  apiMock.electionDefinitionApiClient.listBallotStyles
+    .expectCallWith({ electionId })
+    .resolves([finalizeBallotStyle]);
+  apiMock.electionDefinitionApiClient.listParties
+    .expectCallWith({ electionId })
+    .resolves([]);
+  expectFinalizeBlocker({
+    title: 'Election Exceeds System Limits',
+    message: 'Too many candidates.',
+    severity: 'warning',
+  });
+  expectNoElectionPackage();
+  renderScreen(routerPaths.proofBallotsBallotStyles(electionId));
+
+  await screen.findByText('Election Exceeds System Limits');
+  screen.getByText('Too many candidates.');
+});
 
 test('a build that finishes while the Election screen is open refreshes the configured election and its system settings', async () => {
   const queryClient = createQueryClient();

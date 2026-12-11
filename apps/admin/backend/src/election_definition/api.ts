@@ -2,7 +2,10 @@ import type { Buffer } from 'node:buffer';
 import { createReadStream, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import type { DippedSmartCardAuthApi } from '@votingworks/auth';
-import type { ExportDataResult } from '@votingworks/backend';
+import {
+  type ExportDataResult,
+  validateElectionDefinitionAgainstSystemLimits,
+} from '@votingworks/backend';
 import {
   assert,
   assertDefined,
@@ -30,6 +33,8 @@ import {
   type ElectionInfoUpdate,
   ElectionInfoUpdateSchema,
   type ElectionInput,
+  type FinalizeBlocker,
+  getFinalizeBlocker,
   type PartiesUpdate,
   type PollingPlaceDelete,
   type PollingPlaceSet,
@@ -67,6 +72,7 @@ import {
   getPrecinctsWithoutAbsenteePollingPlace,
   hasPartialRegisteredVoterCounts,
   type Precinct,
+  type SystemLimitViolation,
   unsafeParse,
 } from '@votingworks/types';
 import { type Printer, PrintSides } from '@votingworks/printing';
@@ -286,6 +292,28 @@ function createElectionDefinitionApiMethods({
       store.electionDefinition.getElectionPackage(electionId)?.status ===
       'building'
     );
+  }
+
+  function findSystemLimitViolation(
+    electionId: ElectionId
+  ): SystemLimitViolation | undefined {
+    if (
+      store.electionDefinition.getSystemSettings(electionId)
+        .disableSystemLimitChecks
+    ) {
+      return undefined;
+    }
+    const { features } = assertDefined(getMachineState());
+    const { election } = assertDefined(
+      store.electionDefinition.getElectionWithCandidateOrderings(electionId, {
+        straightPartyVoting: !!features.STRAIGHT_PARTY_VOTING,
+      })
+    );
+    const result = validateElectionDefinitionAgainstSystemLimits({
+      election,
+      ballotHash: '',
+    });
+    return result.isErr() ? result.err() : undefined;
   }
 
   const methods = {
@@ -835,6 +863,28 @@ function createElectionDefinitionApiMethods({
       };
     },
 
+    getFinalizeBlocker(input: ElectionInput): FinalizeBlocker | null {
+      const electionInfo = loadInProgressElectionInfo(input);
+      return (
+        getFinalizeBlocker({
+          appName: 'VxAdmin',
+          features: assertDefined(getMachineState()).features,
+          electionType: electionInfo.type,
+          ballotStyles: store.electionDefinition.listBallotStyles(
+            input.electionId
+          ),
+          contests: methods.listContests(input),
+          precincts: store.electionDefinition.listPrecincts(input.electionId),
+          registeredVoterCounts:
+            store.electionDefinition.getRegisteredVoterCounts(input.electionId),
+          pollingPlaces: store.electionDefinition.listPollingPlaces(
+            input.electionId
+          ),
+          systemLimitViolation: findSystemLimitViolation(input.electionId),
+        }) ?? null
+      );
+    },
+
     async finalizeElection(input: ElectionInput): Promise<void> {
       const electionInfo = loadEditableElectionInfo(input);
       assert(
@@ -885,6 +935,10 @@ function createElectionDefinitionApiMethods({
           'A straight party contest needs a district that covers every precinct'
         );
       }
+      assert(
+        findSystemLimitViolation(input.electionId) === undefined,
+        'Election definition exceeds system limits'
+      );
       assert(
         store.getCurrentElectionId() === undefined,
         'Cannot finalize an election definition while VxAdmin is configured'

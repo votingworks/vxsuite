@@ -140,10 +140,7 @@ function ProofBallotsTabs({
         <Route path={routerPaths.proofBallotsBallotStyles(':electionId')}>
           <TabPanel>
             <BallotStylesPanel>
-              <FinalizeBlockerStatus
-                electionId={electionId}
-                appName="VxAdmin"
-              />
+              <FinalizeBlockerStatus electionId={electionId} />
               <BallotStylesTable
                 electionId={electionId}
                 getViewBallotPath={(ballotStyleId, precinctId) =>

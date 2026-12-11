@@ -6,6 +6,7 @@ import type {
 } from '@votingworks/hub-backend';
 import {
   createElectionDefinitionApi,
+  getFinalizeBlockerQueryKey,
   getRegisteredVoterCountsQueryKey,
   listBallotStylesQueryKey,
   listContestsQueryKey,
@@ -313,6 +314,7 @@ async function invalidateElectionQueries(
     queryClient.invalidateQueries(listBallotStylesQueryKey(electionId)),
     queryClient.invalidateQueries(listPartiesQueryKey(electionId)),
     queryClient.invalidateQueries(listContestsQueryKey(electionId)),
+    queryClient.invalidateQueries(getFinalizeBlockerQueryKey(electionId)),
     queryClient.invalidateQueries(ttsStringDefaults.queryKey(electionId)),
   ]);
 }

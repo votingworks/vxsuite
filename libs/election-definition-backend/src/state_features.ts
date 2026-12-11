@@ -1,6 +1,6 @@
 import { z } from 'zod/v4';
 
-export const StateCodes = ['DEMO', 'MI', 'MS', 'NH'] as const;
+export const StateCodes = ['DEMO', 'MI', 'MS', 'NH', 'SLI'] as const;
 export type StateCode = (typeof StateCodes)[number];
 export const StateCodeSchema: z.ZodType<StateCode> = z.enum(StateCodes);
 
@@ -120,15 +120,17 @@ export interface StateFeaturesConfig {
 
 export type StateFeature = keyof StateFeaturesConfig;
 
+const demoStateFeatures: StateFeaturesConfig = {
+  AUDIO_ENABLED: true,
+  BALLOT_LANGUAGE_CONFIG: true,
+  DELETE_LIVE_REPORTS: true,
+  EDIT_POLLING_PLACES: true,
+  EXPORT_TEST_BALLOTS: true,
+  CANDIDATE_DESIGNATIONS: true,
+};
+
 export const stateFeatureConfigs: Record<StateCode, StateFeaturesConfig> = {
-  DEMO: {
-    AUDIO_ENABLED: true,
-    BALLOT_LANGUAGE_CONFIG: true,
-    DELETE_LIVE_REPORTS: true,
-    EDIT_POLLING_PLACES: true,
-    EXPORT_TEST_BALLOTS: true,
-    CANDIDATE_DESIGNATIONS: true,
-  },
+  DEMO: demoStateFeatures,
 
   MI: {
     AUDIO_ENABLED: true,
@@ -156,6 +158,8 @@ export const stateFeatureConfigs: Record<StateCode, StateFeaturesConfig> = {
     PRECINCT_SPLIT_ELECTION_SEAL_OVERRIDE: true,
     PRECINCT_SPLIT_ELECTION_TITLE_OVERRIDE: true,
   },
+
+  SLI: demoStateFeatures,
 };
 
 export function getStateFeaturesConfig(jurisdiction: {

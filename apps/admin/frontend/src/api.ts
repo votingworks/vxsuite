@@ -16,6 +16,7 @@ import {
 import {
   createElectionDefinitionApi,
   getElectionInfoQueryKey,
+  getFinalizeBlockerQueryKey,
   getRegisteredVoterCountsQueryKey,
   listBallotStylesQueryKey,
   listContestsQueryKey,
@@ -1357,6 +1358,7 @@ async function invalidateElectionQueries(
     queryClient.invalidateQueries(listPollingPlacesQueryKey(electionId)),
     queryClient.invalidateQueries(listBallotStylesQueryKey(electionId)),
     queryClient.invalidateQueries(getTranslations.queryKey(electionId)),
+    queryClient.invalidateQueries(getFinalizeBlockerQueryKey(electionId)),
   ]);
 }
 

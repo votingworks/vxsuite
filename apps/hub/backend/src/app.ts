@@ -88,6 +88,8 @@ import {
   type DuplicatePartyError,
   type DuplicatePrecinctError,
   type ElectionDefinitionMethods,
+  type FinalizeBlocker,
+  getFinalizeBlocker,
   getStateFeaturesConfig,
   hasOnlyElectionParties,
   type PartiesUpdate,
@@ -996,6 +998,40 @@ export function buildApi(ctx: AppContext) {
       const electionRecord = await store.getElection(input.electionId);
       await store.deleteQuickReportingResultsForElection(
         electionRecord.election.id
+      );
+    },
+
+    async getFinalizeBlocker(input: {
+      electionId: ElectionId;
+    }): Promise<FinalizeBlocker | null> {
+      const [
+        { election },
+        jurisdiction,
+        ballotStyles,
+        contests,
+        precincts,
+        registeredVoterCounts,
+        pollingPlaces,
+      ] = await Promise.all([
+        store.getElection(input.electionId),
+        store.getElectionJurisdiction(input.electionId),
+        store.listBallotStyles(input.electionId),
+        store.listContests(input.electionId),
+        store.listPrecincts(input.electionId),
+        store.getRegisteredVoterCounts(input.electionId),
+        store.listPollingPlaces(input.electionId),
+      ]);
+      return (
+        getFinalizeBlocker({
+          appName: 'VxHub',
+          features: getStateFeaturesConfig(jurisdiction),
+          electionType: election.type,
+          ballotStyles,
+          contests,
+          precincts,
+          registeredVoterCounts,
+          pollingPlaces,
+        }) ?? null
       );
     },
 

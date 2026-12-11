@@ -11,15 +11,14 @@ const quickResultsReportingUrl = 'http://localhost:3000/report';
 
 // This test is meant to catch accidental changes to default system settings. If a change is
 // intentional, simply update the snapshot.
-test.each<{ identifier: string; systemSettings: SystemSettings }>([
-  ...StateCodes.map((stateCode) => ({
+test.each<{ identifier: string; systemSettings: SystemSettings }>(
+  StateCodes.map((stateCode) => ({
     identifier: stateCode,
     systemSettings: stateDefaultSystemSettings(stateCode, {
       quickResultsReportingUrl,
     }),
-  })),
-  { identifier: 'SLI', systemSettings: SLI_DEFAULT_SYSTEM_SETTINGS },
-])(
+  }))
+)(
   'Default system settings for $identifier - If a change is intentional, update snapshot',
   ({ systemSettings }) => {
     expect(systemSettings).toMatchSnapshot();
@@ -36,4 +35,10 @@ test('stateDefaultSystemSettings omits quick results reporting without a URL', (
       'quickResultsReportingUrl'
     );
   }
+});
+
+test('stateDefaultSystemSettings uses the test lab defaults for SLI', () => {
+  expect(
+    stateDefaultSystemSettings('SLI', { quickResultsReportingUrl })
+  ).toEqual(SLI_DEFAULT_SYSTEM_SETTINGS);
 });
