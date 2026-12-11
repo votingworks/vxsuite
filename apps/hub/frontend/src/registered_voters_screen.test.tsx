@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, expect, test } from 'vitest';
+import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { createMemoryHistory } from 'history';
 import { DEFAULT_SYSTEM_SETTINGS } from '@votingworks/types';
 import type { StateFeaturesConfig } from '@votingworks/hub-backend';
@@ -59,16 +59,18 @@ function mockScreenDependencies(
 
 function renderScreen() {
   const { path } = routes.election(electionId).registeredVoters.root;
+  const history = createMemoryHistory({ initialEntries: [path] });
   render(
     provideApi(
       apiMock,
       withRoute(<RegisteredVotersScreen />, {
-        history: createMemoryHistory({ initialEntries: [path] }),
+        history,
         paramPath: routes.election(':electionId').registeredVoters.root.path,
         path,
       })
     )
   );
+  return history;
 }
 
 test('shows the registered voter counts editor', async () => {
@@ -91,13 +93,19 @@ test('cannot edit once ballots are finalized', async () => {
   expect(screen.queryButton('Edit Registered Voters')).toBeNull();
 });
 
-test('is not in the nav with DISABLE_REGISTERED_VOTER_COUNTS', async () => {
-  mockScreenDependencies(null, { DISABLE_REGISTERED_VOTER_COUNTS: true });
-  renderScreen();
+test('redirects to Election Info with DISABLE_REGISTERED_VOTER_COUNTS', async () => {
+  mockStateFeatures(apiMock, electionId, {
+    DISABLE_REGISTERED_VOTER_COUNTS: true,
+  });
+  apiMock.getBallotsFinalizedAt
+    .expectOptionalRepeatedCallsWith({ electionId })
+    .resolves(null);
+  const history = renderScreen();
 
-  const nav = await screen.findByRole('navigation');
-  await within(nav).findByRole('button', { name: 'Contests' });
-  expect(
-    within(nav).queryByRole('button', { name: 'Registered Voters' })
-  ).toBeNull();
+  await vi.waitFor(() =>
+    expect(history.location.pathname).toEqual(
+      routes.election(electionId).electionInfo.root.path
+    )
+  );
+  expect(screen.queryByRole('table')).toBeNull();
 });
