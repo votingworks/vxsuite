@@ -30,22 +30,6 @@ const commonCustomerSettings = {
   precinctScanDisableScreenReaderAudio: true,
 } as const;
 
-/**
- * Test lab defaults. Keep them minimal and let the test lab turn on what they need.
- */
-export const SLI_DEFAULT_SYSTEM_SETTINGS: SystemSettings = {
-  ...commonSettings,
-
-  markThresholds: DEFAULT_MARK_THRESHOLDS,
-
-  precinctScanAdjudicationReasons: [],
-  disallowCastingOvervotes: false,
-  centralScanAdjudicationReasons: [],
-  adminAdjudicationReasons: [],
-
-  bmdPrintMode: 'bubble_ballot',
-};
-
 export function stateDefaultSystemSettings(
   stateCode: StateCode,
   { quickResultsReportingUrl }: { quickResultsReportingUrl?: string } = {}
@@ -160,7 +144,20 @@ export function stateDefaultSystemSettings(
       };
 
     case 'SLI':
-      return SLI_DEFAULT_SYSTEM_SETTINGS;
+      // Test lab defaults
+      return {
+        // Intentionally not including commonCustomerSettings
+        ...commonSettings,
+
+        markThresholds: DEFAULT_MARK_THRESHOLDS,
+
+        precinctScanAdjudicationReasons: [],
+        disallowCastingOvervotes: false,
+        centralScanAdjudicationReasons: [],
+        adminAdjudicationReasons: [],
+
+        bmdPrintMode: 'bubble_ballot',
+      };
 
     default:
       throwIllegalValue(stateCode);

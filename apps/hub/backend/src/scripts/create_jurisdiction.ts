@@ -2,7 +2,7 @@ import { loadEnvVarsFromDotenvFiles } from '@votingworks/backend';
 import util from 'node:util';
 import { resolve } from 'node:path';
 import { BaseLogger, LogSource } from '@votingworks/logging';
-import { assert, assertDefined } from '@votingworks/basics';
+import { assertDefined } from '@votingworks/basics';
 import { safeParse, SoftwareVersionSchema } from '@votingworks/types';
 import { StateCodeSchema } from '@votingworks/election-definition-backend';
 import { generateId } from '@votingworks/utils';
@@ -40,10 +40,6 @@ async function main(): Promise<void> {
 
   const stateCodeParsed = safeParse(StateCodeSchema, stateCode).assertOk(
     'Invalid state code'
-  );
-  assert(
-    stateCodeParsed !== 'SLI',
-    'SLI is a VxAdmin machine state; use the SLI organization in VxHub'
   );
 
   const softwareVersionParsed = safeParse(
