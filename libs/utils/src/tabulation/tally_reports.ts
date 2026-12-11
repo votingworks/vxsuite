@@ -243,6 +243,24 @@ export function getTallyReportCandidateRows({
   return rows;
 }
 
+/**
+ * Whether a tally report section's ballot count is low enough to risk voter
+ * privacy: above zero but below the minimum. Never true without a minimum.
+ */
+export function isLowBallotCount({
+  ballotCount,
+  minimumBallotCount,
+}: {
+  ballotCount: number;
+  minimumBallotCount?: number;
+}): boolean {
+  return (
+    minimumBallotCount !== undefined &&
+    ballotCount > 0 &&
+    ballotCount < minimumBallotCount
+  );
+}
+
 // for testing only
 export function shorthandTallyReportCandidateRow(
   row: TallyReportCandidateRow

@@ -5,6 +5,7 @@ import { type CandidateContest, Tabulation } from '@votingworks/types';
 import { buildContestResultsFixture } from './tabulation.ts';
 import {
   getTallyReportCandidateRows,
+  isLowBallotCount,
   shorthandTallyReportCandidateRow,
 } from './tally_reports.ts';
 
@@ -487,3 +488,18 @@ describe('getTallyReportRows - aggregating insignificant write-ins', () => {
     ]);
   });
 });
+
+test.each([
+  { ballotCount: 0, minimumBallotCount: 10, expected: false },
+  { ballotCount: 1, minimumBallotCount: 10, expected: true },
+  { ballotCount: 9, minimumBallotCount: 10, expected: true },
+  { ballotCount: 10, minimumBallotCount: 10, expected: false },
+  { ballotCount: 5, minimumBallotCount: undefined, expected: false },
+])(
+  'isLowBallotCount($ballotCount, $minimumBallotCount)',
+  ({ ballotCount, minimumBallotCount, expected }) => {
+    expect(isLowBallotCount({ ballotCount, minimumBallotCount })).toEqual(
+      expected
+    );
+  }
+);

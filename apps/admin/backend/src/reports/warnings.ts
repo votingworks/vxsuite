@@ -9,6 +9,7 @@ import {
   combineElectionResults,
   convertManualElectionResults,
   getBallotCount,
+  isLowBallotCount,
 } from '@votingworks/utils';
 
 /**
@@ -56,16 +57,6 @@ export type TallyReportWarning =
   | { type: 'no-reports-match-filter' }
   | TallyReportPrivacyWarning
   | { type: PdfError };
-
-function isLowBallotCountPrivacyRisk({
-  ballotCount,
-  minimumBallotCount,
-}: {
-  ballotCount: number;
-  minimumBallotCount: number;
-}): boolean {
-  return ballotCount > 0 && ballotCount < minimumBallotCount;
-}
 
 /**
  * Checks if all votes in a contest are for the same option or candidate. This
@@ -174,7 +165,7 @@ export function getTallyReportWarning({
   // Check for the privacy risk of reports with low ballot counts
   for (const cardCounts of allCardCounts) {
     const ballotCount = getBallotCount(cardCounts);
-    if (isLowBallotCountPrivacyRisk({ ballotCount, minimumBallotCount })) {
+    if (isLowBallotCount({ ballotCount, minimumBallotCount })) {
       return {
         type: 'privacy',
         subType: 'low-ballot-count',
