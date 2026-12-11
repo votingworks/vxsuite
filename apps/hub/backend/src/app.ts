@@ -98,6 +98,8 @@ import {
   type PrecinctCreate,
   type PrecinctDelete,
   type PrecinctUpdate,
+  type RegisteredVoterCountsUpdate,
+  type RegisteredVoterCountsUpdateError,
   prepareElectionForEditing,
   regenerateElectionIds,
   type SetPollingPlaceError,
@@ -588,6 +590,35 @@ export function buildApi(ctx: AppContext) {
       electionId: ElectionId;
     }): Promise<ElectionRegisteredVoterCountsByParty> {
       return store.getRegisteredVoterCounts(input.electionId);
+    },
+
+    async updateRegisteredVoterCounts(
+      input: RegisteredVoterCountsUpdate
+    ): Promise<Result<void, RegisteredVoterCountsUpdateError>> {
+      const updates = input.precincts.map(
+        ({ precinctId, registeredVoterCounts }) => ({
+          precinctId,
+          registeredVoterCounts:
+            registeredVoterCounts !== undefined
+              ? unsafeParse(
+                  PrecinctRegisteredVoterCountByPartyEntrySchema,
+                  registeredVoterCounts
+                )
+              : undefined,
+        })
+      );
+      const parties = await store.listParties(input.electionId);
+      if (
+        !updates.every(
+          ({ registeredVoterCounts }) =>
+            registeredVoterCounts === undefined ||
+            hasOnlyElectionParties(registeredVoterCounts, parties)
+        )
+      ) {
+        return err('invalid-registered-voter-count-party');
+      }
+      await store.updateRegisteredVoterCounts(input.electionId, updates);
+      return ok();
     },
 
     async deletePrecinct(input: PrecinctDelete): Promise<void> {

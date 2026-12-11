@@ -20,6 +20,7 @@ import type {
   DuplicateElectionError,
   DuplicatePartyError,
   DuplicatePrecinctError,
+  RegisteredVoterCountsUpdateError,
   SetPollingPlaceError,
 } from './error_types.ts';
 import type { FinalizeBlocker } from './finalize_blocker.ts';
@@ -40,6 +41,7 @@ import type {
   PrecinctCreate,
   PrecinctDelete,
   PrecinctUpdate,
+  RegisteredVoterCountsUpdate,
 } from './types.ts';
 
 type MaybePromise<T> = T | Promise<T>;
@@ -84,6 +86,9 @@ export interface ElectionDefinitionMethods {
   getRegisteredVoterCounts(
     input: ElectionInput
   ): MaybePromise<ElectionRegisteredVoterCountsByParty>;
+  updateRegisteredVoterCounts(
+    input: RegisteredVoterCountsUpdate
+  ): MaybePromise<Result<void, RegisteredVoterCountsUpdateError>>;
   listPollingPlaces(
     input: ElectionInput
   ): MaybePromise<readonly PollingPlace[]>;

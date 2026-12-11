@@ -1107,6 +1107,12 @@ export function describeElectionDefinitionMethods(
         precinctId: 'precinct-1',
       })
     );
+    await expectRejection(
+      methods.updateRegisteredVoterCounts({
+        electionId: 'unknown',
+        precincts: [{ precinctId: 'precinct-1' }],
+      })
+    );
   });
 
   async function createElectionWithPrecincts(
@@ -1884,6 +1890,164 @@ export function describeElectionDefinitionMethods(
         [precinctWithSplits.id]: {
           splits: { 'split-2a': { total: 20, byParty: {} } },
         },
+      });
+    });
+
+    describe('updateRegisteredVoterCounts', () => {
+      const unlistedPrecinct: Precinct = {
+        id: 'precinct-3',
+        name: 'Precinct 3',
+        districtIds: [],
+      };
+      const unlistedCount: RegisteredVoterCount = { total: 5 };
+
+      async function setUpElectionWithPrecincts() {
+        const { methods, electionId } = await setUpElectionWithParties([
+          democraticParty,
+          republicanParty,
+        ]);
+        for (const [newPrecinct, registeredVoterCounts] of [
+          [precinct, { total: 10 }],
+          [precinctWithSplits, { splits: { 'split-2a': { total: 20 } } }],
+          [unlistedPrecinct, unlistedCount],
+        ] as const) {
+          expect(
+            await methods.createPrecinct({
+              electionId,
+              newPrecinct,
+              registeredVoterCounts,
+            })
+          ).toEqual(ok());
+        }
+        return { methods, electionId };
+      }
+
+      test('replaces the counts of every listed precinct at once', async () => {
+        const { methods, electionId } = await setUpElectionWithPrecincts();
+        const precinctCount: RegisteredVoterCount = {
+          total: 30,
+          byParty: { [democraticParty.id]: 10, [republicanParty.id]: 15 },
+          nonpartisan: 5,
+        };
+        const splitCounts: PrecinctRegisteredVoterCountByPartyEntry = {
+          splits: {
+            'split-2b': {
+              total: 12,
+              byParty: { [democraticParty.id]: 12, [republicanParty.id]: 0 },
+            },
+          },
+        };
+        expect(
+          await methods.updateRegisteredVoterCounts({
+            electionId,
+            precincts: [
+              { precinctId: precinct.id, registeredVoterCounts: precinctCount },
+              {
+                precinctId: precinctWithSplits.id,
+                registeredVoterCounts: splitCounts,
+              },
+            ],
+          })
+        ).toEqual(ok());
+        expect(await methods.getRegisteredVoterCounts({ electionId })).toEqual({
+          [precinct.id]: precinctCount,
+          [precinctWithSplits.id]: splitCounts,
+          [unlistedPrecinct.id]: unlistedCount,
+        });
+      });
+
+      test('clears the counts of a listed precinct without counts', async () => {
+        const { methods, electionId } = await setUpElectionWithPrecincts();
+        expect(
+          await methods.updateRegisteredVoterCounts({
+            electionId,
+            precincts: [
+              { precinctId: precinct.id },
+              { precinctId: precinctWithSplits.id },
+            ],
+          })
+        ).toEqual(ok());
+        expect(await methods.getRegisteredVoterCounts({ electionId })).toEqual({
+          [unlistedPrecinct.id]: unlistedCount,
+        });
+      });
+
+      test('saves nothing if any precinct has a party not in the election', async () => {
+        const { methods, electionId } = await setUpElectionWithPrecincts();
+        const savedCounts = await methods.getRegisteredVoterCounts({
+          electionId,
+        });
+        expect(
+          await methods.updateRegisteredVoterCounts({
+            electionId,
+            precincts: [
+              {
+                precinctId: precinct.id,
+                registeredVoterCounts: {
+                  total: 10,
+                  byParty: { [democraticParty.id]: 10 },
+                },
+              },
+              {
+                precinctId: precinctWithSplits.id,
+                registeredVoterCounts: {
+                  splits: {
+                    'split-2a': {
+                      total: 10,
+                      byParty: { 'party-unknown': 10 },
+                    },
+                  },
+                },
+              },
+            ],
+          })
+        ).toEqual(err('invalid-registered-voter-count-party'));
+        expect(await methods.getRegisteredVoterCounts({ electionId })).toEqual(
+          savedCounts
+        );
+      });
+
+      test('saves nothing if counts do not match their precinct', async () => {
+        const { methods, electionId } = await setUpElectionWithPrecincts();
+        const savedCounts = await methods.getRegisteredVoterCounts({
+          electionId,
+        });
+        for (const registeredVoterCounts of [
+          { total: 10 },
+          { splits: { 'split-unknown': { total: 10 } } },
+        ]) {
+          await expectRejection(
+            methods.updateRegisteredVoterCounts({
+              electionId,
+              precincts: [
+                { precinctId: precinct.id },
+                { precinctId: precinctWithSplits.id, registeredVoterCounts },
+              ],
+            })
+          );
+        }
+        expect(await methods.getRegisteredVoterCounts({ electionId })).toEqual(
+          savedCounts
+        );
+      });
+
+      test('saves nothing if a precinct is not in the election', async () => {
+        const { methods, electionId } = await setUpElectionWithPrecincts();
+        const savedCounts = await methods.getRegisteredVoterCounts({
+          electionId,
+        });
+        await expectRejection(
+          methods.updateRegisteredVoterCounts({
+            electionId,
+            precincts: [
+              { precinctId: precinct.id },
+              { precinctId: 'precinct-unknown' },
+            ],
+          })
+        );
+        expect(await methods.getRegisteredVoterCounts({ electionId })).toEqual(
+          savedCounts
+        );
       });
     });
   });

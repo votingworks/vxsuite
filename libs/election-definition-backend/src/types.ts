@@ -137,6 +137,20 @@ export interface PrecinctUpdate {
   readonly registeredVoterCounts?: PrecinctRegisteredVoterCountByPartyEntry;
 }
 
+export interface PrecinctRegisteredVoterCounts {
+  readonly precinctId: PrecinctId;
+  readonly registeredVoterCounts?: PrecinctRegisteredVoterCountByPartyEntry;
+}
+
+/**
+ * Replaces the registered voter counts of each listed precinct, clearing them
+ * where `registeredVoterCounts` is omitted. Unlisted precincts are unchanged.
+ */
+export interface RegisteredVoterCountsUpdate {
+  readonly electionId: ElectionId;
+  readonly precincts: readonly PrecinctRegisteredVoterCounts[];
+}
+
 export interface PrecinctDelete {
   readonly electionId: ElectionId;
   readonly precinctId: PrecinctId;
