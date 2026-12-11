@@ -4072,14 +4072,11 @@ test('feature configs and default system settings', async () => {
 });
 
 test('getResultsReportingUrl', async () => {
-  process.env = {
-    ...process.env,
-    BASE_URL: 'https://test-base-url.com',
-  };
   const { apiClient, auth0 } = await setupApp({
     organizations,
     jurisdictions,
     users,
+    env: { BASE_URL: 'https://test-base-url.com' },
   });
   auth0.setLoggedInUser(vxUser);
   expect(await apiClient.getResultsReportingUrl()).toEqual(
@@ -4096,11 +4093,11 @@ test('getResultsReportingUrl', async () => {
 });
 
 test('getBaseUrl', async () => {
-  process.env = { ...process.env, BASE_URL: 'https://test-base-url.com' };
   const { apiClient, auth0 } = await setupApp({
     organizations,
     jurisdictions,
     users,
+    env: { BASE_URL: 'https://test-base-url.com' },
   });
   auth0.setLoggedInUser(vxUser);
 
