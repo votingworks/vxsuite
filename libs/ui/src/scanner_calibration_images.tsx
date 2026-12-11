@@ -9,7 +9,6 @@ export function CalibrationInsertSingleSheetIllustration(): JSX.Element {
       viewBox="0 0 500 402"
       xmlns="http://www.w3.org/2000/svg"
     >
-      <title>insert-single-sheet</title>
       <Svg.ForegroundFillPath
         fillRule="evenodd"
         clipRule="evenodd"
@@ -29,7 +28,6 @@ export function CalibrationInsertDoubleSheetIllustration(): JSX.Element {
       viewBox="0 0 500 430"
       xmlns="http://www.w3.org/2000/svg"
     >
-      <title>insert-double-sheet</title>
       <Svg.ForegroundFillPath
         fill-rule="evenodd"
         clip-rule="evenodd"
