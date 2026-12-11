@@ -13,6 +13,7 @@ import { assertDefined, extractErrorMessage } from '@votingworks/basics';
 import {
   addDefaultPollingPlaces,
   type FileStorageClient,
+  getStateFeaturesConfig,
   renderElectionPackageAndBallots,
 } from '@votingworks/election-definition-backend';
 import z from 'zod/v4';
@@ -202,7 +203,7 @@ export async function generateElectionPackageAndBallots(
     {
       election: addDefaultPollingPlaces(
         electionRecord.election,
-        jurisdiction,
+        getStateFeaturesConfig(jurisdiction),
         systemSettings
       ),
       ballotLanguageConfigs,

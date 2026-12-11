@@ -2266,6 +2266,51 @@ test('election package includes a generated straight party contest when the stat
   ).toEqual(expectedContest);
 });
 
+test('translations include the default polling places when the state does not support editing them', async () => {
+  vi.mocked(getStateFeaturesConfig).mockReturnValue({
+    ...stateFeatureConfigs.DEMO,
+    EDIT_POLLING_PLACES: false,
+  });
+  const { electionDefinitionApiClient: api, auth } = buildTestEnvironment();
+  mockSystemAdministratorAuth(auth);
+  const electionId = await createFinalizableElection(api, {
+    withAbsenteePollingPlace: false,
+  });
+  (
+    await api.updateElectionInfo({
+      ...(await api.getElectionInfo({ electionId })),
+      languageCodes: [LanguageCode.ENGLISH, LanguageCode.SPANISH],
+    })
+  ).unsafeUnwrap();
+
+  const translations = await api.getTranslations({
+    electionId,
+    languageCode: LanguageCode.SPANISH,
+  });
+  expect(
+    translations.filter(({ key }) => key.startsWith('pollingPlaceName:'))
+  ).toEqual([
+    {
+      key: 'pollingPlaceName:precinct-1-polling-place',
+      context: 'Polling Place Name',
+      englishText: 'Precinct 1',
+      translatedText: undefined,
+    },
+    {
+      key: `pollingPlaceName:${electionId}-central-scanning`,
+      context: 'Polling Place Name',
+      englishText: 'Central Scanning',
+      translatedText: undefined,
+    },
+    {
+      key: `pollingPlaceName:${electionId}-early-voting`,
+      context: 'Polling Place Name',
+      englishText: 'Early Voting',
+      translatedText: undefined,
+    },
+  ]);
+});
+
 test('finalize rejects straight party voting when no district covers every precinct', async () => {
   vi.mocked(getStateFeaturesConfig).mockReturnValue({
     ...stateFeatureConfigs.DEMO,

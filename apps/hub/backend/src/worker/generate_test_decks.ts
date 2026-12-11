@@ -27,6 +27,7 @@ import {
   addDefaultPollingPlaces,
   Archiver,
   formatElectionForExport,
+  getStateFeaturesConfig,
 } from '@votingworks/election-definition-backend';
 import {
   generateTestDeckBallots,
@@ -93,7 +94,7 @@ async function generate(
   }
   const election = addDefaultPollingPlaces(
     electionRecord.election,
-    jurisdiction,
+    getStateFeaturesConfig(jurisdiction),
     systemSettings
   );
   const { compact } = await store.getBallotLayoutSettings(electionId);
