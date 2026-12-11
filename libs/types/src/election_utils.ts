@@ -31,6 +31,7 @@ import {
   type CandidateVote,
   type OptionalCandidateOrderings,
   type PrimaryElectionType,
+  type PrecinctOrSplitId,
 } from './election.ts';
 
 /**
@@ -489,4 +490,22 @@ export function getAllPrecinctsAndSplits(
   });
 
   return list;
+}
+
+export function findPrecinctOrSplit(
+  precincts: readonly Precinct[],
+  query: PrecinctOrSplitId
+): PrecinctOrSplit | undefined {
+  const precinct = precincts.find((p) => p.id === query.precinctId);
+  if (!precinct) return undefined;
+
+  if (!hasSplits(precinct)) {
+    return query.splitId ? undefined : { precinct };
+  }
+
+  for (const split of precinct.splits) {
+    if (split.id === query.splitId) return { precinct, split };
+  }
+
+  return undefined;
 }

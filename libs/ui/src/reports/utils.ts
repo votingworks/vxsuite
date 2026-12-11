@@ -67,6 +67,8 @@ export function getBallotStyleLabel(
   return [districts, party].filter(Boolean).join(' - ');
 }
 
+// [TODO] Move `getBallotPartyLabel` and `getNonPartisanBallotLabel` to a more
+// general location.
 export function getBallotPartyLabel(p: {
   election: Pick<Election, 'ballotStyles' | 'parties' | 'primaryType' | 'type'>;
   ballotStyle: Pick<BallotStyle | BallotStyleGroup, 'partyId'>;
@@ -74,7 +76,11 @@ export function getBallotPartyLabel(p: {
   if (getPrimaryElectionType(p.election) !== 'closed') return null;
 
   const party = getPartyForBallotStyle(p.election, p.ballotStyle);
-  return party?.name ?? NON_PARTISAN_BALLOT_REPORT_LABEL;
+  return party?.name ?? getNonPartisanBallotLabel();
+}
+
+export function getNonPartisanBallotLabel(): string {
+  return NON_PARTISAN_BALLOT_REPORT_LABEL;
 }
 
 export function prefixedTitle({

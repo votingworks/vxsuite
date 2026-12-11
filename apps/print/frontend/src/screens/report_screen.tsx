@@ -13,7 +13,7 @@ import {
   styled,
 } from '@votingworks/ui';
 
-import { hasSplits } from '@votingworks/types';
+import { getPrimaryElectionType, hasSplits } from '@votingworks/types';
 import { format, getLanguageOptions } from '@votingworks/utils';
 import { assert } from '@votingworks/basics';
 
@@ -156,7 +156,7 @@ export function ReportScreen({
   }
 
   assert(election !== undefined);
-  const hasParties = election.type === 'primary';
+  const hasParties = getPrimaryElectionType(election) === 'closed';
   const showLanguage = getLanguageOptions(election).length > 1;
   const ballotPrintCounts = getBallotPrintCountsQuery.data;
   const { printer } = getDeviceStatusesQuery.data;

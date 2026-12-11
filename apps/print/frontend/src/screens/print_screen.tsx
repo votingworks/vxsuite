@@ -15,7 +15,6 @@ import {
   BallotType,
   hasSplits,
   type Id,
-  isCombinedBallotPrimary,
   LanguageCode,
   type PrintJobId,
   pollingPlaceFromElection,
@@ -41,7 +40,11 @@ import {
   getPrintJobStatus,
   printBallot,
 } from '../api.ts';
-import { getPartyOptions, isPrinterReady } from '../utils.ts';
+import {
+  getPartyOptions,
+  isPrinterReady,
+  partyIdFromOptionValue,
+} from '../utils.ts';
 import { PRINT_HANDOFF_MODAL_LINGER_SECONDS } from '../constants.ts';
 
 const FormSection = styled.div`
@@ -134,6 +137,21 @@ export function PrintScreen({
     setSelectedPrecinctId(defaultSelection);
   }
 
+  const partyOptions = React.useMemo(() => {
+    const election = getElectionRecordQuery.data?.electionDefinition.election;
+    if (!election) return [];
+
+    return getPartyOptions({
+      election,
+      precinctId: selectedPrecinctId,
+      splitId: selectedSplitId,
+    });
+  }, [
+    getElectionRecordQuery.data?.electionDefinition.election,
+    selectedPrecinctId,
+    selectedSplitId,
+  ]);
+
   if (
     !getElectionRecordQuery.isSuccess ||
     !pollingPlaceIdQuery.isSuccess ||
@@ -148,11 +166,8 @@ export function PrintScreen({
   const languages = getLanguageOptions(election);
   const hideLanguageSelection = languages.length === 1;
 
-  const parties = getPartyOptions(election);
   const { printer } = getDeviceStatusesQuery.data;
-  const hidePartySelection =
-    // @coverage-defer
-    election.type !== 'primary' || isCombinedBallotPrimary(election);
+  const hidePartySelection = partyOptions.length === 0;
 
   // If VxPrint is configured for a single precinct, hide the precinct
   // selection for Poll Workers and default to the configured precinct
@@ -163,11 +178,17 @@ export function PrintScreen({
     : undefined;
 
   const availableSplits =
-    // @coverage-defer
     selectedPrecinct && hasSplits(selectedPrecinct)
       ? selectedPrecinct.splits
       : [];
   const hideSplitSelection = availableSplits.length === 0;
+
+  if (
+    selectedPartyId &&
+    !partyOptions.find((o) => o.value === selectedPartyId)
+  ) {
+    setSelectedPartyId('');
+  }
 
   // @coverage-defer
   function handlePrint() {
@@ -176,7 +197,7 @@ export function PrintScreen({
       {
         precinctId: assertDefined(selectedPrecinct).id,
         splitId: selectedSplitId,
-        partyId: selectedPartyId,
+        partyId: partyIdFromOptionValue(selectedPartyId),
         languageCode: selectedLanguageCode,
         ballotType: isAbsentee ? BallotType.Absentee : BallotType.Precinct,
         copies: numCopies,
@@ -213,7 +234,6 @@ export function PrintScreen({
                 selectedPrecinctId={selectedPrecinctId}
                 precincts={precincts}
                 onSearch={setSearchValue}
-                // @coverage-defer
                 onSelect={(value) => {
                   if (value !== selectedPrecinctId) {
                     setSelectedPrecinctId(value);
@@ -223,12 +243,10 @@ export function PrintScreen({
               />
             </FormSection>
             {hideSplitSelection ? null : (
-              // @coverage-defer
               <FormSection>
                 <strong style={{ marginBottom: '0.25rem' }}>Split</strong>
                 <ExpandedSelect
                   selectedValue={selectedSplitId}
-                  // @coverage-defer
                   options={availableSplits.map((split) => ({
                     value: split.id,
                     label: split.name,
@@ -240,17 +258,12 @@ export function PrintScreen({
           </Column>
           <Column>
             {hidePartySelection ? null : (
-              // @coverage-defer
               <FormSection style={{ gap: '0.25rem' }}>
                 <strong>Party</strong>
                 <RadioGroup
                   label="Party"
                   value={selectedPartyId}
-                  // @coverage-defer
-                  options={parties.map((party) => ({
-                    label: party.name,
-                    value: party.id,
-                  }))}
+                  options={partyOptions}
                   onChange={setSelectedPartyId}
                   hideLabel
                 />
@@ -314,9 +327,7 @@ export function PrintScreen({
             disabled={
               !selectedPrecinct ||
               !selectedLanguageCode ||
-              // @coverage-defer
               (!hidePartySelection && !selectedPartyId) ||
-              // @coverage-defer
               (!hideSplitSelection && !selectedSplitId) ||
               !numCopies ||
               !isPrinterReady(printer)
