@@ -458,6 +458,10 @@ IDs are logged with each log to identify the log being written.
 **Type:** [user-action](#user-action)
 **Description:** User has enabled or disabled imprinting on scanned ballots
 **Machines:** vx-central-scan
+### double-feed-ejection-toggled
+**Type:** [user-action](#user-action)
+**Description:** User has enabled or disabled sending double-fed sheets to the scanner's rear output tray
+**Machines:** vx-central-scan
 ### central-scan-network-status
 **Type:** [application-status](#application-status)
 **Description:** A status message indicating an update to the network, such as host discovery, client connection changes, or error states.

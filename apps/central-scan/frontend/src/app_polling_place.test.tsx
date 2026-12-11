@@ -49,6 +49,7 @@ test('warns and disables scanning when no polling place is selected', async () =
   apiMock.expectGetElectionRecord(electionDefinition);
   apiMock.expectGetPollingPlaceId(null);
   apiMock.expectGetImprintingStatus();
+  apiMock.expectGetDoubleFeedEjectionStatus();
   render(<App apiClient={apiMock.apiClient} />);
 
   await screen.findByText('VxCentralScan Locked');

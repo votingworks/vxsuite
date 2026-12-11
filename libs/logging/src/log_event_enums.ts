@@ -185,6 +185,7 @@ export const LogEventId = {
   FujitsuScanMessage: 'fujitsu-scan-message',
   ImprinterStatus: 'imprinter-status',
   ImprintingToggled: 'imprinting-toggled',
+  DoubleFeedEjectionToggled: 'double-feed-ejection-toggled',
   CentralScanNetworkStatus: 'central-scan-network-status',
   ConfigurationPackageLoadedFromUsb:
     'configuration-package-load-from-usb-complete',
@@ -1093,6 +1094,14 @@ const ImprintingToggled: LogDetails = {
   eventType: LogEventType.UserAction,
   documentationMessage:
     'User has enabled or disabled imprinting on scanned ballots',
+  restrictInDocumentationToApps: [AppName.VxCentralScan],
+};
+
+const DoubleFeedEjectionToggled: LogDetails = {
+  eventId: LogEventId.DoubleFeedEjectionToggled,
+  eventType: LogEventType.UserAction,
+  documentationMessage:
+    "User has enabled or disabled sending double-fed sheets to the scanner's rear output tray",
   restrictInDocumentationToApps: [AppName.VxCentralScan],
 };
 
@@ -2101,6 +2110,8 @@ export function getDetailsForEventId(eventId: LogEventId): LogDetails {
       return ImprinterStatus;
     case LogEventId.ImprintingToggled:
       return ImprintingToggled;
+    case LogEventId.DoubleFeedEjectionToggled:
+      return DoubleFeedEjectionToggled;
     case LogEventId.CentralScanNetworkStatus:
       return CentralScanNetworkStatus;
     case LogEventId.ConfigurationPackageLoadedFromUsb:

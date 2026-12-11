@@ -164,6 +164,8 @@ function buildMachine({
         // we tell it to start a batch, so we add a chunk index to ensure unique
         // imprint IDs within our logical batch.
         imprintIdPrefix: shouldImprint ? `${batchId}_${chunkIndex}` : undefined,
+        ejectDoubleFeeds: store.getIsDoubleFeedEjectionEnabled(),
+        onDoubleFeedEjected: () => store.recordEjectedDoubleFeed(batchId),
       }),
       rawImageDirectory,
       chunkIndex,

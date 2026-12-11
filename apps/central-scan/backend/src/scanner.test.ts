@@ -21,7 +21,7 @@ import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { createWorkspace, type Workspace } from './util/workspace.ts';
 import { makeMockScanner, type MockScanner } from '../test/util/mocks.ts';
-import type { BatchScanner } from './batch_scanner.ts';
+import type { BatchScanner, ScanOptions } from './batch_scanner.ts';
 import {
   type BatchScannerStateMachine,
   cleanLogData,
@@ -251,6 +251,25 @@ test('imprint prefix is unique across pauses within a batch', async () => {
     `${batch!.id}_2`,
     `${newBatch.id}_0`,
   ]);
+});
+
+test('tells the scanner whether to eject double feeds and counts those it ejects', async () => {
+  const scanner = makeMockScanner();
+  const { machine, workspace } = await setup(scanner);
+  await configureElection(workspace);
+  const startBatch = vi.spyOn(scanner, 'startBatch');
+
+  scanner.withNextScannerSession().end();
+  await machine.startBatch();
+  await waitForStatus(machine, {
+    state: 'paused',
+    pauseReason: { type: 'tray-empty' },
+  });
+  const [batch] = workspace.store.getBatches();
+  const [[options]] = startBatch.mock.calls as [[ScanOptions]];
+  expect(options.ejectDoubleFeeds).toEqual(true);
+  options.onDoubleFeedEjected!();
+  expect(workspace.store.getBatch(batch!.id).ejectedDoubleFeedCount).toEqual(1);
 });
 
 test('does not imprint when imprinting is disabled, even when an imprinter is attached', async () => {

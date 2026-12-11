@@ -62,6 +62,10 @@ export class MockBatchScanner implements BatchScanner, MockBatchScannerApi {
     return true;
   }
 
+  canEjectDoubleFeeds(): boolean {
+    return false;
+  }
+
   isImprinterDetected(): Promise<boolean> {
     return Promise.resolve(false);
   }

@@ -145,6 +145,18 @@ export const getImprintingStatus = {
   },
 } as const;
 
+export const getDoubleFeedEjectionStatus = {
+  queryKey(): QueryKey {
+    return ['getDoubleFeedEjectionStatus'];
+  },
+  useQuery() {
+    const apiClient = useApiClient();
+    return useQuery(this.queryKey(), () =>
+      apiClient.getDoubleFeedEjectionStatus()
+    );
+  },
+} as const;
+
 export const getSystemSettings = {
   queryKey(): QueryKey {
     return ['getSystemSettings'];
@@ -278,6 +290,20 @@ export const dismissDiscardedBatches = {
     return useMutation(apiClient.dismissDiscardedBatches, {
       async onSuccess() {
         await queryClient.invalidateQueries(getDiscardedBatches.queryKey());
+      },
+    });
+  },
+} as const;
+
+export const setIsDoubleFeedEjectionEnabled = {
+  useMutation() {
+    const apiClient = useApiClient();
+    const queryClient = useQueryClient();
+    return useMutation(apiClient.setIsDoubleFeedEjectionEnabled, {
+      async onSuccess() {
+        await queryClient.invalidateQueries(
+          getDoubleFeedEjectionStatus.queryKey()
+        );
       },
     });
   },

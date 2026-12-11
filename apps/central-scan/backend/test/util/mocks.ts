@@ -131,6 +131,10 @@ export function makeMockScanner(): MockScanner {
       return true;
     },
 
+    canEjectDoubleFeeds(): boolean {
+      return false;
+    },
+
     async isImprinterDetected(): Promise<boolean> {
       return Promise.resolve(false);
     },
