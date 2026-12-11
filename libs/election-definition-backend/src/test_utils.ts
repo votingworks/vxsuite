@@ -1668,7 +1668,7 @@ export function describeElectionDefinitionMethods(
       });
     });
 
-    test('deleting a party deletes its counts but not the total', async () => {
+    test('deleting a party deletes its counts and recomputes the total', async () => {
       const { methods, electionId } = await setUpElectionWithParties([
         democraticParty,
         republicanParty,
@@ -1693,9 +1693,9 @@ export function describeElectionDefinitionMethods(
         })
       ).toEqual(ok());
       expect(await methods.getRegisteredVoterCounts({ electionId })).toEqual({
-        [precinct.id]: { total: 400, byParty: { [democraticParty.id]: 150 } },
+        [precinct.id]: { total: 150, byParty: { [democraticParty.id]: 150 } },
         [precinctWithSplits.id]: {
-          splits: { 'split-2a': { total: 35, byParty: {}, nonpartisan: 5 } },
+          splits: { 'split-2a': { total: 5, byParty: {}, nonpartisan: 5 } },
         },
       });
     });
@@ -1803,7 +1803,7 @@ export function describeElectionDefinitionMethods(
       });
     });
 
-    test('deleting the last party leaves an empty breakdown', async () => {
+    test('deleting the last party leaves an empty breakdown with a total of 0', async () => {
       const { methods, electionId } = await setUpElectionWithParties([
         democraticParty,
       ]);
@@ -1826,9 +1826,9 @@ export function describeElectionDefinitionMethods(
         })
       ).toEqual(ok());
       expect(await methods.getRegisteredVoterCounts({ electionId })).toEqual({
-        [precinct.id]: { total: 10, byParty: {} },
+        [precinct.id]: { total: 0, byParty: {} },
         [precinctWithSplits.id]: {
-          splits: { 'split-2a': { total: 20, byParty: {} } },
+          splits: { 'split-2a': { total: 0, byParty: {} } },
         },
       });
     });

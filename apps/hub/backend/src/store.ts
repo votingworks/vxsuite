@@ -791,6 +791,52 @@ function rowToJurisdiction(row: JurisdictionRow): Jurisdiction {
   };
 }
 
+/**
+ * Sets each total with a party breakdown to the sum of its remaining party and
+ * nonpartisan counts, e.g. after deleting a party removes its counts.
+ */
+async function recomputeRegisteredVoterCountBreakdownTotals(
+  client: Client,
+  electionId: ElectionId
+): Promise<void> {
+  await client.query(
+    `
+      update precinct_registered_voter_counts
+      set count = (
+        select coalesce(sum(party_counts.count), 0)
+        from precinct_party_registered_voter_counts as party_counts
+        where
+          party_counts.precinct_id =
+            precinct_registered_voter_counts.precinct_id
+      )
+      where
+        has_party_breakdown
+        and precinct_id in (select id from precincts where election_id = $1)
+    `,
+    electionId
+  );
+  await client.query(
+    `
+      update precinct_split_registered_voter_counts
+      set count = (
+        select coalesce(sum(party_counts.count), 0)
+        from precinct_split_party_registered_voter_counts as party_counts
+        where
+          party_counts.split_id = precinct_split_registered_voter_counts.split_id
+      )
+      where
+        has_party_breakdown
+        and split_id in (
+          select precinct_splits.id
+          from precinct_splits
+          join precincts on precincts.id = precinct_splits.precinct_id
+          where precincts.election_id = $1
+        )
+    `,
+    electionId
+  );
+}
+
 async function clearRegisteredVoterCountBreakdowns(
   client: Client,
   electionId: ElectionId
@@ -2271,6 +2317,12 @@ export class Store {
           res = await this.deleteParty(client, input.electionId, id);
 
           if (res.isErr()) return false;
+        }
+        if (input.deletedPartyIds?.length) {
+          await recomputeRegisteredVoterCountBreakdownTotals(
+            client,
+            input.electionId
+          );
         }
 
         for (const p of input.updatedParties || []) {
