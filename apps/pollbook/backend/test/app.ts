@@ -23,6 +23,7 @@ import type { Application } from 'express';
 import type { Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import {
+  backendWaitFor,
   mockElectionManagerUser,
   mockSessionExpiresAt,
   mockSystemAdministratorUser,
@@ -315,11 +316,17 @@ export async function withManyApps(
     }
   }
 }
+
+const EXTENDED_WAIT_FOR_INTERVAL = 50;
+
 export function extendedWaitFor(
   fn: () => void | Promise<void>,
   timeout: number = 5000
 ): Promise<void> {
-  return vi.waitFor(fn, { timeout });
+  return backendWaitFor(fn, {
+    interval: EXTENDED_WAIT_FOR_INTERVAL,
+    retries: Math.ceil(timeout / EXTENDED_WAIT_FOR_INTERVAL),
+  });
 }
 
 export async function setupUnconfiguredPollbooksOnNetwork(
