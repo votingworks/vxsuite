@@ -33,6 +33,7 @@ interface GridRow {
 }
 
 const Grid = styled.table`
+  align-self: flex-start;
   border-collapse: collapse;
 
   th,
@@ -49,6 +50,10 @@ const Grid = styled.table`
     position: sticky;
     top: -1rem;
     z-index: 1;
+  }
+
+  th:first-child {
+    padding-right: 2.5rem;
   }
 
   input {
