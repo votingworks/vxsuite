@@ -20,9 +20,11 @@ import { ToggleTestModeButton } from '../components/toggle_test_mode_button.tsx'
 import { AppContext } from '../contexts/app_context.ts';
 import {
   ejectUsbDrive,
+  getDoubleFeedEjectionStatus,
   getImprintingStatus,
   getPollingPlaceId,
   logOut,
+  setIsDoubleFeedEjectionEnabled,
   setIsImprintingEnabled,
   setPollingPlaceId,
   unconfigure,
@@ -58,6 +60,9 @@ export function SettingsScreen({
   const setPollingPlaceIdMutation = setPollingPlaceId.useMutation();
   const imprintingStatusQuery = getImprintingStatus.useQuery();
   const setIsImprintingEnabledMutation = setIsImprintingEnabled.useMutation();
+  const doubleFeedEjectionStatusQuery = getDoubleFeedEjectionStatus.useQuery();
+  const setIsDoubleFeedEjectionEnabledMutation =
+    setIsDoubleFeedEjectionEnabled.useMutation();
 
   const { election } = assertDefined(electionDefinition);
   const pollingPlaces = assertDefined(election.pollingPlaces);
@@ -74,6 +79,7 @@ export function SettingsScreen({
 
   const isEditingElectionSettingsDisabled = isBatchOpen || !canUnconfigure;
   const imprintingStatus = imprintingStatusQuery.data;
+  const doubleFeedEjectionStatus = doubleFeedEjectionStatusQuery.data;
 
   return (
     <NavigationScreen title="Settings">
@@ -168,6 +174,46 @@ export function SettingsScreen({
           <Icons.Warning color="warning" /> You cannot toggle imprinting while a
           batch is in progress.
         </Caption>
+      )}
+
+      {doubleFeedEjectionStatus?.isSupported && (
+        <React.Fragment>
+          <H2>Double Feeds</H2>
+          <P>
+            <SegmentedButton
+              disabled={
+                setIsDoubleFeedEjectionEnabledMutation.isLoading || isBatchOpen
+              }
+              label="Double Feeds"
+              hideLabel
+              onChange={(optionId) =>
+                setIsDoubleFeedEjectionEnabledMutation.mutate({
+                  isEnabled: optionId === 'eject',
+                })
+              }
+              options={[
+                { id: 'eject', label: 'Eject to Rear Tray' },
+                { id: 'stop', label: 'Stop Scanning' },
+              ]}
+              selectedOptionId={
+                doubleFeedEjectionStatus.isEnabled ? 'eject' : 'stop'
+              }
+            />
+          </P>
+          <P>
+            <Caption>
+              {doubleFeedEjectionStatus.isEnabled
+                ? 'Double-fed sheets go to the rear output tray, uncounted, and scanning continues.'
+                : 'Scanning stops at a double-fed sheet so it can be removed.'}
+            </Caption>
+          </P>
+          {isBatchOpen && (
+            <Caption>
+              <Icons.Warning color="warning" /> You cannot change how double
+              feeds are handled while a batch is in progress.
+            </Caption>
+          )}
+        </React.Fragment>
       )}
 
       <H2>Logs</H2>

@@ -1696,6 +1696,11 @@ export interface BatchInfo {
    * used on VxCentralScan.
    */
   removedFromAdminAt?: Iso8601Timestamp;
+  /**
+   * How many double-fed sheets the scanner sent to a separate tray without
+   * counting them. Only used on VxCentralScan.
+   */
+  ejectedDoubleFeedCount?: number;
 }
 
 export const BallotCastingModeSchema = z.enum(['early_voting', 'election_day']);

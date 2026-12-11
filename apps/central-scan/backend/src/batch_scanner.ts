@@ -8,6 +8,8 @@ import type {
 export interface BatchScanner {
   isAttached(): boolean;
   isImprinterDetected(): Promise<boolean>;
+  /** Whether the scanner can send double-fed sheets to a separate tray and keep scanning. */
+  canEjectDoubleFeeds(): boolean;
   startBatch(options?: ScanOptions): BatchControl;
 }
 
@@ -18,6 +20,10 @@ export interface ScanOptions {
   pageSize?: HmpbBallotPaperSize;
   /** Prefix for the audit ID to imprint on the ballot, an undefined value means no imprinting. */
   imprintIdPrefix?: string;
+  /** Send double-fed sheets to a separate tray and keep scanning, for scanners that can. */
+  ejectDoubleFeeds?: boolean;
+  /** Called for each double-fed sheet sent to the separate tray. */
+  onDoubleFeedEjected?: () => void;
 }
 
 export interface BatchControl {
@@ -35,6 +41,7 @@ export interface BatchControl {
 
 export type BatchScannerErrorCode =
   | 'jammed'
+  | 'double_feed'
   | 'cover_open'
   | 'staple_detected'
   | 'stopped_on_scanner'

@@ -365,6 +365,32 @@ export class Store {
     );
   }
 
+  getIsDoubleFeedEjectionEnabled(): boolean {
+    const electionRow = this.client.one(
+      'select is_double_feed_ejection_enabled as isEnabled from election'
+    ) as { isEnabled: number } | undefined;
+    return electionRow ? Boolean(electionRow.isEnabled) : true;
+  }
+
+  setIsDoubleFeedEjectionEnabled(isEnabled: boolean): void {
+    assert(
+      this.hasElection(),
+      'Cannot set double feed ejection without an election.'
+    );
+    this.client.run(
+      'update election set is_double_feed_ejection_enabled = ?',
+      isEnabled ? 1 : 0
+    );
+  }
+
+  /** Counts a double-fed sheet the scanner sent to its rear output tray during the batch. */
+  recordEjectedDoubleFeed(batchId: string): void {
+    this.client.run(
+      'update batches set ejected_double_feed_count = ejected_double_feed_count + 1 where id = ?',
+      batchId
+    );
+  }
+
   getBallotPaperSizeForElection(): HmpbBallotPaperSize {
     const electionRecord = this.getElectionRecord();
     return (
@@ -715,6 +741,7 @@ export class Store {
       sentToAdminAt: string | null;
       sendToAdminError: string | null;
       removedFromAdminAt: string | null;
+      ejectedDoubleFeedCount: number;
     }
     const batchInfo = this.client.all(`
       select
@@ -727,6 +754,7 @@ export class Store {
         (case when sent_to_admin_at is null then sent_to_admin_at else strftime('%s', sent_to_admin_at) end) as sentToAdminAt,
         send_to_admin_error as sendToAdminError,
         (case when removed_from_admin_at is null then removed_from_admin_at else strftime('%s', removed_from_admin_at) end) as removedFromAdminAt,
+        batches.ejected_double_feed_count as ejectedDoubleFeedCount,
         count(sheets.batch_id) as count
       from
         batches left join sheets
@@ -767,6 +795,7 @@ export class Store {
           // oxlint-disable-next-line vx/gts-safe-number-parse
           DateTime.fromSeconds(Number(info.removedFromAdminAt)).toISO()) ||
         undefined,
+      ejectedDoubleFeedCount: info.ejectedDoubleFeedCount || undefined,
     }));
   }
 

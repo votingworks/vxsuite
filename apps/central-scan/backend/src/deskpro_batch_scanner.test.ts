@@ -21,8 +21,13 @@ import {
   ScanSide,
   VX_BACK_IMPRINT_PROFILE_PATH,
   VX_PROFILE_PATH,
+  withDoubleFeedEjection,
 } from '@votingworks/deskpro-scanner';
-import type { BatchControl, BatchScannerError } from './batch_scanner.ts';
+import type {
+  BatchControl,
+  BatchScannerError,
+  ScanOptions,
+} from './batch_scanner.ts';
 import { DRIVER_LOG_TAIL_LINES } from './deskpro_batch_feed.ts';
 import {
   DESKPRO_APP_ID,
@@ -148,10 +153,10 @@ class ScriptedDaemon {
     await this.expectExit();
   }
 
-  async expectOpenSession(): Promise<void> {
+  async expectOpenSession(profile = PROFILE): Promise<void> {
     await this.expectConnect();
     this.respondOk();
-    await this.expectCommand({ kind: 'setProfile', profile: PROFILE });
+    await this.expectCommand({ kind: 'setProfile', profile });
     this.respondOk();
     await this.expectCommand({ kind: 'setReady', ready: true });
     this.respondOk();
@@ -187,6 +192,22 @@ class ScriptedDaemon {
       imageHeader(seqId, scanSide, endorserBackText),
       Buffer.from(`${scanSide === ScanSide.Front ? 'front' : 'back'} ${seqId}`)
     );
+  }
+
+  sendDoubleFedSide(
+    seqId: number,
+    scanSide: number,
+    endorserBackText?: string
+  ): void {
+    this.mock.sendImage(
+      { ...imageHeader(seqId, scanSide, endorserBackText), doubleFeed: 1 },
+      Buffer.from(`double feed ${seqId}`)
+    );
+  }
+
+  sendDoubleFedSheet(seqId: number, endorserBackText?: string): void {
+    this.sendDoubleFedSide(seqId, ScanSide.Front, endorserBackText);
+    this.sendDoubleFedSide(seqId, ScanSide.Back, endorserBackText);
   }
 
   sendSheet(seqId: number): void {
@@ -274,6 +295,10 @@ test('attached based on detected USB devices', () => {
   expect(isDeskPro(usbDevice(0x04c5, INOTEC_DESKPRO_PRODUCT_ID))).toEqual(
     false
   );
+});
+
+test('can eject double feeds', () => {
+  expect(setUpScanner().scanner.canEjectDoubleFeeds()).toEqual(true);
 });
 
 test('imprinter is not detected while the scanner is not attached', async () => {
@@ -964,17 +989,20 @@ test('kills a daemon that never answers a setup command', async () => {
 });
 
 async function startFeeding(
-  options: Partial<DeskProBatchScannerOptions> = {}
+  options: Partial<DeskProBatchScannerOptions> = {},
+  scanOptions: ScanOptions = {}
 ): Promise<{
   batch: BatchControl;
   daemon: ScriptedDaemon;
   firstSheet: ReturnType<BatchControl['scanSheet']>;
 }> {
   const { scanner, daemons } = setUpScanner(options);
-  const batch = scanner.startBatch();
+  const batch = scanner.startBatch(scanOptions);
   const firstSheet = batch.scanSheet();
   const daemon = await daemons.next();
-  await daemon.expectOpenSession();
+  await daemon.expectOpenSession(
+    scanOptions.ejectDoubleFeeds ? withDoubleFeedEjection(PROFILE) : PROFILE
+  );
   await daemon.expectStartScan();
   daemon.sendEvent(control(ControlType.Status, ScannerState.Scanning));
   return { batch, daemon, firstSheet };
@@ -1159,6 +1187,11 @@ test('stopping the feed tolerates a refused stop once the feeder is empty', asyn
   await expectEndWithoutStopping(batch, daemon);
 });
 
+const JAMMED = err({
+  code: 'jammed',
+  message: `DeskPro reported scan error ${ControlType.ScanErrorPaperJam} (scanner code 237)`,
+});
+
 test('stopping the feed tolerates a refused stop after the feed has failed', async () => {
   const { batch, daemon, firstSheet } = await startFeeding();
   daemon.sendSheet(1);
@@ -1168,7 +1201,7 @@ test('stopping the feed tolerates a refused stop after the feed has failed', asy
   const stopped = batch.stopFeeding?.();
   await daemon.expectCommand({ kind: 'scanStop' });
   daemon.respondError('other', 'scanner error active');
-  expect(await stopped).toEqual(ok(0));
+  expect(await stopped).toEqual(JAMMED);
 
   await expectEndWithoutStopping(batch, daemon);
 });
@@ -1219,7 +1252,7 @@ test('ignores the end of the batch and later images once the feed has failed', a
   const stopped = batch.stopFeeding?.();
   await daemon.expectCommand({ kind: 'scanStop' });
   daemon.respondOk();
-  expect(await stopped).toEqual(ok(0));
+  expect(await stopped).toEqual(JAMMED);
 
   await expectEndWithoutStopping(batch, daemon);
 });
@@ -1263,7 +1296,7 @@ test('stopping the feed once the scanner has finished only counts the sheets not
 test.each<[string, number, string, BatchScannerError['code']]>([
   ['an interlock', ControlType.ScanErrorInterlock, '263', 'cover_open'],
   ['a jam', ControlType.ScanErrorPaperJam, '263', 'jammed'],
-  ['a double feed', ControlType.ScanErrorDoubleFeed, '263', 'jammed'],
+  ['a double feed', ControlType.ScanErrorDoubleFeed, '263', 'double_feed'],
   ['paper inside', ControlType.ScanErrorPaperInside, '263', 'scan_failed'],
   ['an unknown scan error', ControlType.ScanErrorUnknown, '263', 'scan_failed'],
   ['a staple', ControlType.ScanErrorUnknown, '244', 'staple_detected'],
@@ -1332,6 +1365,136 @@ test.each<[string, (daemon: ScriptedDaemon) => void, string]>([
 
 const INOSID =
   "ERR_DO_WRONG_INOSID (53): inoSID of the received Data Object didn't match";
+
+test('sends double-fed sheets to the rear output tray and keeps feeding without counting them', async () => {
+  const logger = mockBaseLogger({ fn: vi.fn });
+  const onDoubleFeedEjected = vi.fn();
+  const { batch, daemon, firstSheet } = await startFeeding(
+    { logger },
+    { ejectDoubleFeeds: true, onDoubleFeedEjected }
+  );
+
+  daemon.sendSheet(1);
+  expect(await firstSheet).toEqual(sheetImages(1));
+
+  daemon.sendDoubleFedSheet(2, 'X_0002');
+  daemon.sendSheet(3);
+  expect(await batch.scanSheet()).toEqual(sheetImages(3));
+  expect(onDoubleFeedEjected).toHaveBeenCalledTimes(1);
+  expect(logger.log).toHaveBeenCalledWith(LogEventId.ScannerEvent, 'system', {
+    message:
+      'DeskPro reported double-fed sheet 2; the batch will not count it.',
+    ballotAuditId: 'X_0002',
+  });
+
+  daemon.sendBatchEnd();
+  expect(await batch.scanSheet()).toEqual(NO_MORE_SHEETS);
+  await expectEndWithoutStopping(batch, daemon);
+});
+
+test('does not count a double-fed sheet the scanner stops for', async () => {
+  const logger = mockBaseLogger({ fn: vi.fn });
+  const onDoubleFeedEjected = vi.fn();
+  const { batch, daemon, firstSheet } = await startFeeding(
+    { logger },
+    { onDoubleFeedEjected }
+  );
+
+  daemon.sendDoubleFedSheet(1);
+  daemon.sendEvent(control(ControlType.ScanErrorDoubleFeed, 1, '221'));
+  expect(await firstSheet).toEqual(
+    err({
+      code: 'double_feed',
+      message: 'DeskPro reported double-fed sheet 1',
+    })
+  );
+  expect(onDoubleFeedEjected).not.toHaveBeenCalled();
+  expect(logger.log).toHaveBeenCalledWith(LogEventId.ScannerEvent, 'system', {
+    message:
+      'DeskPro reported double-fed sheet 1; the batch will not count it.',
+  });
+
+  await expectEndAfterStopping(batch, daemon);
+});
+
+test('drops both sides of a sheet when only one is flagged as double-fed', async () => {
+  const onDoubleFeedEjected = vi.fn();
+  const { batch, daemon, firstSheet } = await startFeeding(
+    {},
+    { ejectDoubleFeeds: true, onDoubleFeedEjected }
+  );
+
+  daemon.sendSide(1, ScanSide.Front);
+  daemon.sendDoubleFedSide(1, ScanSide.Back);
+  daemon.sendDoubleFedSide(2, ScanSide.Front);
+  daemon.sendSide(2, ScanSide.Back);
+  daemon.sendSheet(3);
+  expect(await firstSheet).toEqual(sheetImages(3));
+  expect(onDoubleFeedEjected).toHaveBeenCalledTimes(2);
+
+  daemon.sendBatchEnd();
+  expect(await batch.scanSheet()).toEqual(NO_MORE_SHEETS);
+  await expectEndWithoutStopping(batch, daemon);
+});
+
+test('stopping the feed reports a double feed the scanner stopped for', async () => {
+  const { batch, daemon, firstSheet } = await startFeeding({
+    batchEndGraceMs: 0,
+  });
+  daemon.sendSheet(1);
+  expect(await firstSheet).toEqual(sheetImages(1));
+
+  const stopped = batch.stopFeeding?.();
+  daemon.sendDoubleFedSheet(2);
+  await daemon.expectCommand({ kind: 'scanStop' });
+  daemon.respondOk();
+  expect(await stopped).toEqual(
+    err({ code: 'double_feed', message: 'DeskPro reported double-fed sheet 2' })
+  );
+
+  await expectEndWithoutStopping(batch, daemon);
+});
+
+test('counts a double-fed sheet ejected after the feed has failed', async () => {
+  const onDoubleFeedEjected = vi.fn();
+  const { batch, daemon, firstSheet } = await startFeeding(
+    {},
+    { ejectDoubleFeeds: true, onDoubleFeedEjected }
+  );
+
+  daemon.sendEvent(control(ControlType.Error, 53, INOSID));
+  expect(await firstSheet).toEqual(
+    err({ code: 'scan_failed', message: `DeskPro driver error: ${INOSID}` })
+  );
+  await daemon.expectCommand({ kind: 'scanStop' });
+  daemon.sendDoubleFedSheet(1);
+  daemon.respondOk();
+  await vi.waitFor(() => expect(onDoubleFeedEjected).toHaveBeenCalledTimes(1));
+
+  await expectEndWithoutStopping(batch, daemon);
+});
+
+test('stopping the feed does not count an ejected double-fed sheet', async () => {
+  const onDoubleFeedEjected = vi.fn();
+  const { batch, daemon, firstSheet } = await startFeeding(
+    { batchEndGraceMs: 0 },
+    { ejectDoubleFeeds: true, onDoubleFeedEjected }
+  );
+  daemon.sendSheet(1);
+  expect(await firstSheet).toEqual(sheetImages(1));
+  daemon.sendSheet(2);
+  daemon.sendDoubleFedSheet(3);
+  daemon.sendSide(4, ScanSide.Front);
+
+  const stopped = batch.stopFeeding?.();
+  await daemon.expectCommand({ kind: 'scanStop' });
+  daemon.sendSide(4, ScanSide.Back);
+  daemon.respondOk();
+  expect(await stopped).toEqual(ok(2));
+  expect(onDoubleFeedEjected).toHaveBeenCalledTimes(1);
+
+  await expectEndWithoutStopping(batch, daemon);
+});
 
 test('stops the scanner as soon as the feed fails so it feeds no more sheets', async () => {
   const { batch, daemon, firstSheet } = await startFeeding();

@@ -30,6 +30,13 @@ const exec = streamExecFile as unknown as MockedFunction<
   (file: string, args: readonly string[]) => ChildProcess
 >;
 
+test('fujitsu scanner cannot eject double feeds', () => {
+  const scanner = new FujitsuScanner({
+    logger: new BaseLogger(LogSource.VxScanService),
+  });
+  expect(scanner.canEjectDoubleFeeds()).toEqual(false);
+});
+
 test('fujitsu scanner calls scanimage with fujitsu device type', async () => {
   const scanimage = mockChildProcess();
   const scanner = new FujitsuScanner({

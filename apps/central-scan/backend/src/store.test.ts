@@ -145,6 +145,46 @@ test('get/set imprinting status', async () => {
   expect(store.getIsImprintingEnabled()).toEqual(true);
 });
 
+test('get/set double feed ejection', async () => {
+  const store = Store.memoryStore();
+
+  expect(store.getIsDoubleFeedEjectionEnabled()).toEqual(true);
+  expect(() => store.setIsDoubleFeedEjectionEnabled(false)).toThrow(
+    'Cannot set double feed ejection without an election'
+  );
+
+  await configureStore(store, {
+    electionDefinition,
+    jurisdiction,
+    electionPackageHash,
+  });
+  expect(store.getIsDoubleFeedEjectionEnabled()).toEqual(true);
+
+  store.setIsDoubleFeedEjectionEnabled(false);
+  expect(store.getIsDoubleFeedEjectionEnabled()).toEqual(false);
+
+  store.setIsDoubleFeedEjectionEnabled(true);
+  expect(store.getIsDoubleFeedEjectionEnabled()).toEqual(true);
+});
+
+test('counts ejected double feeds per batch', async () => {
+  const store = Store.memoryStore();
+  await configureStore(store, {
+    electionDefinition,
+    jurisdiction,
+    electionPackageHash,
+  });
+  store.setPollingPlaceId('pp-1');
+  const batchId = store.addBatch();
+  const otherBatchId = store.addBatch();
+  expect(store.getBatch(batchId).ejectedDoubleFeedCount).toBeUndefined();
+
+  store.recordEjectedDoubleFeed(batchId);
+  store.recordEjectedDoubleFeed(batchId);
+  expect(store.getBatch(batchId).ejectedDoubleFeedCount).toEqual(2);
+  expect(store.getBatch(otherBatchId).ejectedDoubleFeedCount).toBeUndefined();
+});
+
 test('get/set scanner as backed up', async () => {
   const store = Store.memoryStore();
   await configureStore(store, {

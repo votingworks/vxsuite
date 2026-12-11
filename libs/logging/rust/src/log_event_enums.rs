@@ -339,6 +339,8 @@ pub enum EventId {
     ImprinterStatus,
     #[serde(rename = "imprinting-toggled")]
     ImprintingToggled,
+    #[serde(rename = "double-feed-ejection-toggled")]
+    DoubleFeedEjectionToggled,
     #[serde(rename = "central-scan-network-status")]
     CentralScanNetworkStatus,
     #[serde(rename = "configuration-package-load-from-usb-complete")]

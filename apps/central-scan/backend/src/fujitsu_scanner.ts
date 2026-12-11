@@ -110,6 +110,10 @@ export class FujitsuScanner implements BatchScanner {
     );
   }
 
+  canEjectDoubleFeeds(): boolean {
+    return false;
+  }
+
   isImprinterDetected(): Promise<boolean> {
     return new Promise((resolve) => {
       const process = streamExecFile('scanimage', [

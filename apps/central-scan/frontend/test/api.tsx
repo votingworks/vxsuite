@@ -187,6 +187,20 @@ export function createApiMock(
         .resolves();
     },
 
+    expectGetDoubleFeedEjectionStatus(
+      status = { isSupported: false, isEnabled: true }
+    ) {
+      apiClient.getDoubleFeedEjectionStatus
+        .expectRepeatedCallsWith()
+        .resolves(status);
+    },
+
+    expectSetIsDoubleFeedEjectionEnabled(isEnabled: boolean) {
+      apiClient.setIsDoubleFeedEjectionEnabled
+        .expectCallWith({ isEnabled })
+        .resolves();
+    },
+
     expectGetPollingPlaceId(pollingPlaceId: string | null = null) {
       apiClient.getPollingPlaceId
         .expectRepeatedCallsWith()
