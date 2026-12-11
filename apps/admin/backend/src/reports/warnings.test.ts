@@ -46,6 +46,7 @@ describe('getTallyReportWarning', () => {
       getTallyReportWarning({
         allTallyReports: [],
         election: electionTwoPartyPrimary,
+        minimumBallotCount: 10,
       })
     ).toEqual<TallyReportWarning>({
       type: 'no-reports-match-filter',
@@ -63,6 +64,7 @@ describe('getTallyReportWarning', () => {
           }),
         ],
         election,
+        minimumBallotCount: 10,
       })
     ).toBeUndefined();
   });
@@ -148,7 +150,11 @@ describe('getTallyReportWarning', () => {
       };
 
       expect(
-        getTallyReportWarning({ allTallyReports: [tallyReport], election })
+        getTallyReportWarning({
+          allTallyReports: [tallyReport],
+          election,
+          minimumBallotCount: 10,
+        })
       ).toEqual<TallyReportWarning>({
         type: 'privacy',
         subType: 'contest-same-vote',
@@ -158,37 +164,49 @@ describe('getTallyReportWarning', () => {
     }
   });
 
-  test('does give warning when ballot count is low', () => {
-    const election = electionFamousNames2021Fixtures.readElection();
-    const tallyReport: Admin.TallyReportResults = {
-      hasPartySplits: false,
-      cardCounts: {
-        bmd: [5],
+  test.each([
+    { ballotCount: 5, minimumBallotCount: 10, expectWarning: true },
+    { ballotCount: 10, minimumBallotCount: 10, expectWarning: false },
+    { ballotCount: 15, minimumBallotCount: 20, expectWarning: true },
+    { ballotCount: 20, minimumBallotCount: 20, expectWarning: false },
+  ])(
+    'low ballot count warning with $ballotCount ballots and minimum $minimumBallotCount',
+    ({ ballotCount, minimumBallotCount, expectWarning }) => {
+      const election = electionFamousNames2021Fixtures.readElection();
+      const cardCounts: Tabulation.CardCounts = {
+        bmd: [ballotCount],
         hmpb: [],
-      },
-      contestIds: [],
-      scannedResults: buildElectionResultsFixture({
-        election,
-        cardCounts: {
-          bmd: [5],
-          hmpb: [],
-        },
-        contestResultsSummaries: {},
-        includeGenericWriteIn: false,
-      }),
-    };
+      };
+      const tallyReport: Admin.TallyReportResults = {
+        hasPartySplits: false,
+        cardCounts,
+        contestIds: [],
+        scannedResults: buildElectionResultsFixture({
+          election,
+          cardCounts,
+          contestResultsSummaries: {},
+          includeGenericWriteIn: false,
+        }),
+      };
 
-    expect(
-      getTallyReportWarning({
-        allTallyReports: [tallyReport],
-        election,
-      })
-    ).toEqual<TallyReportWarning>({
-      type: 'privacy',
-      subType: 'low-ballot-count',
-      isOnlyOneReport: true,
-    });
-  });
+      expect(
+        getTallyReportWarning({
+          allTallyReports: [tallyReport],
+          election,
+          minimumBallotCount,
+        })
+      ).toEqual<TallyReportWarning | undefined>(
+        expectWarning
+          ? {
+              type: 'privacy',
+              subType: 'low-ballot-count',
+              minimumBallotCount,
+              isOnlyOneReport: true,
+            }
+          : undefined
+      );
+    }
+  );
 
   test('includes manual results   assessing all-same-vote privacy risk', () => {
     const election = electionTwoPartyPrimary;
@@ -247,6 +265,7 @@ describe('getTallyReportWarning', () => {
       getTallyReportWarning({
         allTallyReports: [tallyReportWithoutManualResults],
         election,
+        minimumBallotCount: 10,
       })
     ).toEqual<TallyReportWarning>({
       contestIds: ['fishing'],
@@ -259,6 +278,7 @@ describe('getTallyReportWarning', () => {
       getTallyReportWarning({
         allTallyReports: [tallyReportWithManualResults],
         election,
+        minimumBallotCount: 10,
       })
     ).toBeUndefined();
   });

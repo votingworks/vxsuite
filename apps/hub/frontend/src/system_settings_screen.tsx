@@ -25,6 +25,7 @@ import {
   DEFAULT_OVERALL_SESSION_TIME_LIMIT_HOURS,
   DEFAULT_RETRY_STREAK_WIDTH_THRESHOLD,
   DEFAULT_STARTING_CARD_LOCKOUT_DURATION_SECONDS,
+  DEFAULT_TALLY_REPORT_MINIMUM_BALLOT_COUNT,
   type ElectionId,
   type InactiveSessionTimeLimitMinutes,
   InactiveSessionTimeLimitMinutesSchema,
@@ -831,6 +832,31 @@ export function SystemSettingsForm({
               {...checkboxProps}
               label="Include Signature Lines on VxAdmin Reports"
               setting="includeSignatureLinesOnVxAdminReports"
+              omitWhenUnchecked
+            />
+            <InputGroup label="Minimum Ballot Count for Tally Report Results">
+              <input
+                type="number"
+                value={systemSettings.tallyReportMinimumBallotCount ?? ''}
+                placeholder={String(DEFAULT_TALLY_REPORT_MINIMUM_BALLOT_COUNT)}
+                onChange={(e) => {
+                  const value = e.target.valueAsNumber;
+                  setSystemSettings({
+                    ...systemSettings,
+                    tallyReportMinimumBallotCount: Number.isNaN(value)
+                      ? undefined
+                      : value,
+                  });
+                }}
+                min={1}
+                step={1}
+                disabled={!isEditing}
+              />
+            </InputGroup>
+            <SystemSettingsCheckbox
+              {...checkboxProps}
+              label="Redact Tally Reports Below Minimum Ballot Count"
+              setting="redactTallyReportsBelowMinimumBallotCount"
               omitWhenUnchecked
             />
           </Column>
