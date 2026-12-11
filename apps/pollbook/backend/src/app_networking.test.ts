@@ -22,19 +22,20 @@ beforeEach(() => {
 
 test('resetNetwork calls resetNetworkSetup and AvahiService methods', async () => {
   await withApp(async ({ localApiClient }) => {
-    // Call resetNetwork on the localApiClient
     mockExecFileFn.mockResolvedValue({ stdout: '', stderr: '' });
-    void localApiClient.resetNetwork();
+    vi.mocked(AvahiService.advertiseHttpService).mockClear();
+    const resetNetworkPromise = localApiClient.resetNetwork();
     await vi.waitFor(() => {
-      expect(AvahiService.stopAdvertisedService).toHaveBeenCalled();
+      expect(mockExecFileFn).toHaveBeenCalledWith('sudo', [
+        expect.stringContaining('reset-network'),
+      ]);
     });
+    expect(AvahiService.stopAdvertisedService).toHaveBeenCalled();
 
-    // Fast-forward timers to allow sleep(5000) to resolve
-    vi.advanceTimersByTime(5000);
-    expect(mockExecFileFn).toHaveBeenCalledWith('sudo', [
-      expect.stringContaining('reset-network'),
-    ]);
-
-    expect(AvahiService.advertiseHttpService).toHaveBeenCalled();
+    await vi.waitFor(() => {
+      vi.advanceTimersByTime(5000);
+      expect(AvahiService.advertiseHttpService).toHaveBeenCalled();
+    });
+    expect(await resetNetworkPromise).toEqual(true);
   });
 });
