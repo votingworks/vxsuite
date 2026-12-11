@@ -451,11 +451,11 @@ test('tally report low ballot count warning uses system setting', async () => {
 });
 
 test.each([
-  { redact: true, expectedRedactBelowBallotCount: 10_000 },
-  { redact: false, expectedRedactBelowBallotCount: undefined },
+  { skipRedaction: undefined, expectedRedactBelowBallotCount: 10_000 },
+  { skipRedaction: true, expectedRedactBelowBallotCount: undefined },
 ])(
-  'tally report redaction setting $redact',
-  async ({ redact, expectedRedactBelowBallotCount }) => {
+  'tally report redaction with skipRedaction $skipRedaction',
+  async ({ skipRedaction, expectedRedactBelowBallotCount }) => {
     const electionDefinition =
       electionTwoPartyPrimaryFixtures.readElectionDefinition();
     const { castVoteRecordExport } = electionTwoPartyPrimaryFixtures;
@@ -465,7 +465,7 @@ test.each([
       systemSettings: {
         ...DEFAULT_SYSTEM_SETTINGS,
         tallyReportMinimumBallotCount: 10_000,
-        redactTallyReportsBelowMinimumBallotCount: redact,
+        redactTallyReportsBelowMinimumBallotCount: true,
       },
     });
     mockElectionManagerAuth(auth, electionDefinition.election);
@@ -480,6 +480,7 @@ test.each([
     const { warning } = await apiClient.getTallyReportPreview({
       filter: {},
       groupBy: {},
+      skipRedaction,
     });
     expect(warning).toEqual(
       expectedRedactBelowBallotCount === undefined
@@ -693,5 +694,51 @@ test('tally report PDF - combined ballot primary', async () => {
       groupBy: {},
     },
     identifier: 'combined-ballot-primary-tally-report',
+  });
+});
+
+test('tally report logging notes skipped redaction', async () => {
+  const electionDefinition =
+    electionTwoPartyPrimaryFixtures.readElectionDefinition();
+
+  const { apiClient, auth, logger, mockPrinterHandler, usbPlatform } =
+    buildTestEnvironment();
+  await configureMachine(apiClient, auth, electionDefinition, {
+    systemSettings: {
+      ...DEFAULT_SYSTEM_SETTINGS,
+      tallyReportMinimumBallotCount: 20,
+      redactTallyReportsBelowMinimumBallotCount: true,
+    },
+  });
+  mockElectionManagerAuth(auth, electionDefinition.election);
+  mockPrinterHandler.connectPrinter(HP_4001_PRINTER_CONFIG);
+  await attachUsbDrive(apiClient, usbPlatform);
+
+  const reportSpec: TallyReportSpec = {
+    filter: {},
+    groupBy: {},
+    skipRedaction: true,
+  };
+  const note = ' Results below the minimum ballot count were not redacted.';
+
+  await apiClient.printTallyReport(reportSpec);
+  expect(logger.log).lastCalledWith(
+    LogEventId.ElectionReportPrinted,
+    'election_manager',
+    {
+      message: `User printed a tally report.${note}`,
+      disposition: 'success',
+    }
+  );
+
+  const filename = mockFileName('pdf');
+  (await apiClient.exportTallyReportPdf({ ...reportSpec, filename })).assertOk(
+    'export failed'
+  );
+  const usbRelativeFilePath = generateReportPath(electionDefinition, filename);
+  expect(logger.log).lastCalledWith(LogEventId.FileSaved, 'election_manager', {
+    disposition: 'success',
+    message: `Saved tally report PDF file to ${usbRelativeFilePath} on the USB drive.${note}`,
+    path: usbRelativeFilePath,
   });
 });

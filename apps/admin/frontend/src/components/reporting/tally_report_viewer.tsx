@@ -31,6 +31,7 @@ export interface TallyReportViewerProps {
   groupBy: Tabulation.GroupBy;
   disabled: boolean;
   autoGenerateReport: boolean;
+  skipRedaction?: boolean;
 }
 
 export function TallyReportViewer({
@@ -38,6 +39,7 @@ export function TallyReportViewer({
   groupBy,
   disabled,
   autoGenerateReport,
+  skipRedaction,
 }: TallyReportViewerProps): JSX.Element {
   const { electionDefinition, auth } = useContext(AppContext);
   assert(electionDefinition);
@@ -51,10 +53,15 @@ export function TallyReportViewer({
 
   const isFullElectionReport = isFilterEmpty(filter) && isGroupByEmpty(groupBy);
 
-  const previewQuery = getTallyReportPreview.useQuery(
-    { filter, groupBy },
-    { enabled: !disabled && autoGenerateReport }
-  );
+  const reportSpec: {
+    filter: Admin.FrontendReportingFilter;
+    groupBy: Tabulation.GroupBy;
+    skipRedaction?: boolean;
+  } = skipRedaction ? { filter, groupBy, skipRedaction } : { filter, groupBy };
+
+  const previewQuery = getTallyReportPreview.useQuery(reportSpec, {
+    enabled: !disabled && autoGenerateReport,
+  });
 
   const disableActionButtons =
     disabled ||
@@ -82,7 +89,7 @@ export function TallyReportViewer({
         <ExportActions>
           <PrintButton
             disabled={disableActionButtons || disablePdfExport}
-            print={() => printReportMutation.mutateAsync({ filter, groupBy })}
+            print={() => printReportMutation.mutateAsync(reportSpec)}
             variant={autoGenerateReport ? 'primary' : undefined}
           >
             Print Report
@@ -90,7 +97,7 @@ export function TallyReportViewer({
           <ExportFileButton
             buttonText="Export Report PDF"
             exportMutation={exportReportPdfMutation}
-            exportParameters={{ filter, groupBy }}
+            exportParameters={reportSpec}
             generateFilename={(sharedFilenameProps) =>
               generateTallyReportPdfFilename({
                 filter,
@@ -105,10 +112,7 @@ export function TallyReportViewer({
           <ExportFileButton
             buttonText="Export Report CSV"
             exportMutation={exportReportCsvMutation}
-            exportParameters={{
-              filter,
-              groupBy,
-            }}
+            exportParameters={reportSpec}
             generateFilename={(sharedFilenameProps) =>
               generateTallyReportCsvFilename({
                 filter,

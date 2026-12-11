@@ -26,12 +26,14 @@ import { buildExporter } from '../util/exporter.ts';
 export interface TallyReportSpec {
   filter: Admin.FrontendReportingFilter;
   groupBy: Tabulation.GroupBy;
+  skipRedaction?: boolean;
 }
 
 function buildTallyReport({
   store,
   allTallyReportResults,
   filter,
+  skipRedaction,
 }: TallyReportSpec & {
   store: Store;
   allTallyReportResults: Tabulation.GroupList<Admin.TallyReportResults>;
@@ -49,7 +51,9 @@ function buildTallyReport({
     areWriteInCandidatesQualified,
     includeSignatureLinesOnVxAdminReports,
   } = systemSettings;
-  const redactBelowBallotCount = getRedactBelowBallotCount(systemSettings);
+  const redactBelowBallotCount = skipRedaction
+    ? undefined
+    : getRedactBelowBallotCount(systemSettings);
 
   const allReports: JSX.Element[] = [];
 
@@ -137,7 +141,9 @@ export async function generateTallyReportPreview({
       allTallyReports: reportProps.allTallyReportResults,
       election,
       minimumBallotCount: getTallyReportMinimumBallotCount(systemSettings),
-      redactBelowBallotCount: getRedactBelowBallotCount(systemSettings),
+      redactBelowBallotCount: reportProps.skipRedaction
+        ? undefined
+        : getRedactBelowBallotCount(systemSettings),
     });
     if (warning?.type === 'no-reports-match-filter') {
       return { warning };
@@ -178,7 +184,11 @@ export async function printTallyReport({
     const data = (await renderToPdf({ document: report })).unsafeUnwrap();
     await printer.print({ data });
     await logger.logAsCurrentRole(LogEventId.ElectionReportPrinted, {
-      message: `User printed a tally report.`,
+      message: `User printed a tally report.${
+        reportProps.skipRedaction
+          ? ' Results below the minimum ballot count were not redacted.'
+          : ''
+      }`,
       disposition: 'success',
     });
   } catch (error) {
@@ -228,7 +238,11 @@ export async function exportTallyReportPdf({
     disposition: exportFileResult.isOk() ? 'success' : 'failure',
     message: `${
       exportFileResult.isOk() ? 'Saved' : 'Failed to save'
-    } tally report PDF file to ${reportPath} on the USB drive.`,
+    } tally report PDF file to ${reportPath} on the USB drive.${
+      reportProps.skipRedaction
+        ? ' Results below the minimum ballot count were not redacted.'
+        : ''
+    }`,
     path: reportPath,
   });
 
