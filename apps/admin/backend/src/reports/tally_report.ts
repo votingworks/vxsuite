@@ -1,6 +1,6 @@
 import {
   type Admin,
-  DEFAULT_TALLY_REPORT_MINIMUM_BALLOT_COUNT,
+  getTallyReportMinimumBallotCount,
   type Tabulation,
 } from '@votingworks/types';
 import React from 'react';
@@ -128,14 +128,12 @@ export async function generateTallyReportPreview({
     const {
       electionDefinition: { election },
     } = electionRecord;
-    const { tallyReportMinimumBallotCount } =
-      reportProps.store.getSystemSettings(electionId);
     const warning = getTallyReportWarning({
       allTallyReports: reportProps.allTallyReportResults,
       election,
-      minimumBallotCount:
-        tallyReportMinimumBallotCount ??
-        DEFAULT_TALLY_REPORT_MINIMUM_BALLOT_COUNT,
+      minimumBallotCount: getTallyReportMinimumBallotCount(
+        reportProps.store.getSystemSettings(electionId)
+      ),
     });
     if (warning?.type === 'no-reports-match-filter') {
       return { warning };

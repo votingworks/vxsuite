@@ -5,6 +5,8 @@ import { z } from 'zod/v4';
 import {
   DEFAULT_MARK_THRESHOLDS,
   DEFAULT_SYSTEM_SETTINGS,
+  DEFAULT_TALLY_REPORT_MINIMUM_BALLOT_COUNT,
+  getTallyReportMinimumBallotCount,
   safeParseSystemSettings,
 } from './system_settings.ts';
 import { issueMessages, issuePaths } from '../test/zod_issues.ts';
@@ -283,4 +285,16 @@ test('fills in the write-in ink area threshold, converting a legacy fraction', (
       })
     ).unsafeUnwrapErr()
   ).toBeInstanceOf(z.ZodError);
+});
+
+test('getTallyReportMinimumBallotCount', () => {
+  expect(getTallyReportMinimumBallotCount(DEFAULT_SYSTEM_SETTINGS)).toEqual(
+    DEFAULT_TALLY_REPORT_MINIMUM_BALLOT_COUNT
+  );
+  expect(
+    getTallyReportMinimumBallotCount({
+      ...DEFAULT_SYSTEM_SETTINGS,
+      tallyReportMinimumBallotCount: 20,
+    })
+  ).toEqual(20);
 });
