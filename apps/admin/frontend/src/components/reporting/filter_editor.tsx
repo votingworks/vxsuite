@@ -126,13 +126,19 @@ function generateOptionsForFilter({
       );
     }
     case 'party': {
+      assert(
+        election.type === 'primary',
+        'general elections not supported by party filter'
+      );
+
       const partyOptions = getPartiesWithPrimaryElections(election).map(
         (party) => ({
           value: party.id,
           label: party.name,
         })
       );
-      if (isCombinedBallotPrimary(election)) {
+
+      if (election.ballotStyles.some((bs) => !bs.partyId)) {
         partyOptions.push({
           value: NO_PARTY_FILTER_VALUE,
           label: 'No Party',

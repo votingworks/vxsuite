@@ -3,8 +3,9 @@ import {
   readElectionCombinedBallotPrimaryDefinition,
   readElectionTwoPartyPrimaryDefinition,
 } from '@votingworks/fixtures';
-import { Tabulation } from '@votingworks/types';
+import { type Admin, type Election, Tabulation } from '@votingworks/types';
 import { userEvent } from '@testing-library/user-event';
+import { expectToHaveBeenLastCalledWith } from '@votingworks/test-utils/expect';
 import { renderInAppContext } from '../../../test/render_in_app_context.tsx';
 import { FilterEditor } from './filter_editor.tsx';
 import { screen, within } from '../../../test/react_testing_library.tsx';
@@ -207,6 +208,51 @@ test('party selection', async () => {
   expect(screen.queryByText('No Party')).toBeNull();
   await userEvent.click(screen.getByText('Mammal'));
   expect(onChange).toHaveBeenNthCalledWith(2, { partyIds: ['0'] });
+});
+
+test('party selection, closed primary with nonpartisan ballots - includes "No Party" option', async () => {
+  const baseElection = electionTwoPartyPrimaryDefinition.election;
+  const election: Election = {
+    ...baseElection,
+    primaryType: 'closed',
+    ballotStyles: [
+      ...baseElection.ballotStyles,
+      {
+        ...baseElection.ballotStyles[0]!,
+        groupId: '1-NP',
+        id: '1-NP_en',
+        partyId: undefined,
+      },
+    ],
+  };
+
+  apiMock.expectGetScannerBatches([]);
+  apiMock.expectGetSystemSettings();
+
+  const onChange = vi.fn<(f: Admin.FrontendReportingFilter) => void>();
+  renderInAppContext(
+    <FilterEditor
+      election={election}
+      onChange={onChange}
+      allowedFilters={['party']}
+    />,
+    { apiMock }
+  );
+
+  await userEvent.click(screen.getButton('Add Filter'));
+  await userEvent.click(screen.getByLabelText('Select New Filter Type'));
+  await userEvent.click(screen.getByText('Party'));
+
+  await userEvent.click(screen.getByLabelText('Select Filter Values'));
+  screen.getByText('Mammal');
+  screen.getByText('Fish');
+
+  expectToHaveBeenLastCalledWith(onChange, { partyIds: [] });
+
+  await userEvent.click(screen.getByText('No Party'));
+  expectToHaveBeenLastCalledWith(onChange, {
+    partyIds: [Tabulation.NO_PARTY_ID],
+  });
 });
 
 test('combined ballot primary party selection includes "No Party"', async () => {
