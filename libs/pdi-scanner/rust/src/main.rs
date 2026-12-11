@@ -29,6 +29,9 @@ use pdi_scanner::{
 #[cfg(feature = "recording")]
 use pdi_scanner::recording;
 
+#[cfg(all(test, feature = "ts"))]
+mod ts_bindings;
+
 #[derive(Debug, Parser)]
 struct Config {
     #[clap(long, env = "LOG_LEVEL", default_value = "warn")]
@@ -59,6 +62,7 @@ fn setup_logging(config: &Config) -> color_eyre::Result<()> {
     Ok(())
 }
 
+#[cfg_attr(feature = "ts", derive(ts_rs::TS))]
 #[derive(Debug, serde::Deserialize)]
 #[serde(
     tag = "command",
@@ -97,6 +101,7 @@ enum Command {
     Reboot,
 }
 
+#[cfg_attr(feature = "ts", derive(ts_rs::TS))]
 #[derive(Debug, serde::Serialize)]
 #[serde(rename_all = "camelCase", rename_all_fields = "camelCase")]
 enum ErrorCode {
@@ -108,6 +113,7 @@ enum ErrorCode {
     Other,
 }
 
+#[cfg_attr(feature = "ts", derive(ts_rs::TS))]
 #[derive(Debug, serde::Serialize)]
 #[serde(
     tag = "response",
@@ -131,6 +137,7 @@ enum Response {
     },
 }
 
+#[cfg_attr(feature = "ts", derive(ts_rs::TS))]
 #[derive(Debug, serde::Serialize)]
 #[serde(
     tag = "event",
@@ -156,10 +163,13 @@ enum Event {
 
     ImageSensorCalibrationComplete,
     ImageSensorCalibrationFailed {
+        /// Always a fieldless calibration event, so it serializes as its name.
+        #[cfg_attr(feature = "ts", ts(type = "string"))]
         error: Incoming,
     },
 }
 
+#[cfg_attr(feature = "ts", derive(ts_rs::TS))]
 #[derive(Debug, serde::Serialize)]
 #[serde(untagged)]
 enum Message {
