@@ -6,6 +6,7 @@ import { buildContestResultsFixture } from './tabulation.ts';
 import {
   getRedactedTallyReportCandidateRows,
   getTallyReportCandidateRows,
+  isContestRedacted,
   isLowBallotCount,
   shorthandTallyReportCandidateRow,
 } from './tally_reports.ts';
@@ -526,3 +527,25 @@ test.each([
     );
   }
 );
+
+test('isContestRedacted combines scanned and manual ballots', () => {
+  const scannedContestResults = buildContestResultsFixture({
+    contest,
+    contestResultsSummary: { type: 'candidate', ballots: 6 },
+  });
+  const manualContestResults = buildContestResultsFixture({
+    contest,
+    contestResultsSummary: { type: 'candidate', ballots: 4 },
+  });
+  expect(
+    isContestRedacted({ scannedContestResults, redactBelowBallotCount: 10 })
+  ).toEqual(true);
+  expect(
+    isContestRedacted({
+      scannedContestResults,
+      manualContestResults,
+      redactBelowBallotCount: 10,
+    })
+  ).toEqual(false);
+  expect(isContestRedacted({ scannedContestResults })).toEqual(false);
+});

@@ -262,6 +262,26 @@ export function isLowBallotCount({
 }
 
 /**
+ * Whether a contest's results should be redacted: its ballots cast, scanned
+ * and manual combined, are a low ballot count for the given minimum.
+ */
+export function isContestRedacted({
+  scannedContestResults,
+  manualContestResults,
+  redactBelowBallotCount,
+}: {
+  scannedContestResults: Tabulation.ContestResults;
+  manualContestResults?: Tabulation.ContestResults;
+  redactBelowBallotCount?: number;
+}): boolean {
+  return isLowBallotCount({
+    ballotCount:
+      scannedContestResults.ballots + (manualContestResults?.ballots ?? 0),
+    minimumBallotCount: redactBelowBallotCount,
+  });
+}
+
+/**
  * Candidate rows for a redacted tally report: every official candidate plus a
  * single generic write-in row, so the rows do not depend on the results.
  */
