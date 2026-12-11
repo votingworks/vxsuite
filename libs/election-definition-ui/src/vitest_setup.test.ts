@@ -15,7 +15,7 @@ test('mocks the DOM methods tiptap needs', () => {
   });
   const rects = element.getClientRects();
   expect(rects).toHaveLength(0);
-  expect(rects.item(0)).toBeUndefined();
+  expect(rects.item(0)).toBeNull();
   expect(document.createRange().getClientRects()).toHaveLength(0);
   expect(document.createRange().getBoundingClientRect().width).toEqual(0);
   expect(document.elementFromPoint(0, 0)).toBeNull();

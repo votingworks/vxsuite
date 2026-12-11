@@ -18,8 +18,7 @@ function getBoundingClientRect(): DOMRect {
 // oxlint-disable-next-line vx/gts-identifiers
 class FakeDOMRectList extends Array<DOMRect> implements DOMRectList {
   item(index: number): DOMRect | null {
-    // oxlint-disable-next-line @typescript-eslint/no-non-null-assertion
-    return this[index]!;
+    return this[index] ?? null;
   }
 }
 
