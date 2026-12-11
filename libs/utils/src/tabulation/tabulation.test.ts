@@ -18,6 +18,7 @@ import {
   type BallotStyleGroupId,
   getGroupIdFromBallotStyleId,
   DEV_MACHINE_ID,
+  type Election,
 } from '@votingworks/types';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -686,13 +687,25 @@ test('getScannedBallotCountForSheet', () => {
 });
 
 test('getBallotStyleIdPartyIdLookup', () => {
-  expect(
-    getBallotStyleIdPartyIdLookup(
-      electionTwoPartyPrimaryFixtures.readElection()
-    )
-  ).toEqual({
+  const baseElection = electionTwoPartyPrimaryFixtures.readElection();
+  const election: Election = {
+    ...baseElection,
+    ballotStyles: [
+      ...baseElection.ballotStyles,
+      {
+        ...baseElection.ballotStyles[0]!,
+        groupId: '1-NP',
+        id: '1-NP_en',
+        partyId: undefined,
+      },
+    ],
+    primaryType: 'closed',
+  };
+
+  expect(getBallotStyleIdPartyIdLookup(election)).toEqual({
     '1M': '0',
     '2F': '1',
+    '1-NP': Tabulation.NO_PARTY_ID,
   });
 
   expect(

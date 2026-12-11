@@ -17,9 +17,9 @@ import {
   type Election,
   type PrecinctOrSplit,
   hasSplits,
-  type ElectionDefinition,
-  type Tabulation,
+  Tabulation,
   type PartyId,
+  getPrimaryElectionType,
 } from '@votingworks/types';
 
 const ID_LANGUAGES_SEPARATOR = '_';
@@ -236,16 +236,24 @@ export function getPrecinctsAndSplitsForBallotStyle({
 
 /**
  * Tries to determine party ID from ballot style ID if not available directly.
+ *
+ * Returns {@link Tabulation.NO_PARTY_ID} when inferring party ID for
+ * nonpartisan closed-primary ballot styles.
  */
 export function determinePartyId<T>(
-  electionDefinition: ElectionDefinition,
+  election: Election,
   group: Tabulation.GroupOf<T>
 ): Optional<PartyId | Tabulation.NoPartyId> {
   if (group.partyId) return group.partyId;
+
+  if (getPrimaryElectionType(election) !== 'closed') return undefined;
   if (!group.ballotStyleGroupId) return undefined;
-  const ballotStyleGroup = getBallotStyleGroup({
-    election: electionDefinition.election,
-    ballotStyleGroupId: group.ballotStyleGroupId,
-  });
-  return ballotStyleGroup?.partyId;
+
+  const ballotStyle = election.ballotStyles.find(
+    (bs) => bs.groupId === group.ballotStyleGroupId
+  );
+
+  return ballotStyle
+    ? (ballotStyle.partyId ?? Tabulation.NO_PARTY_ID)
+    : undefined;
 }

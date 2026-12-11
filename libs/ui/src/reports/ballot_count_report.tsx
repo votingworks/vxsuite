@@ -390,9 +390,8 @@ function getCellContent({
           return assertDefined(cardCounts.ballotStyleGroupId);
         case 'party': {
           const partyId = assertDefined(
-            determinePartyId(electionDefinition, cardCounts)
+            determinePartyId(electionDefinition.election, cardCounts)
           );
-          // @coverage-defer
           if (Tabulation.isNoPartyId(partyId)) return 'No Party';
           return CachedElectionLookups.getPartyById(electionDefinition, partyId)
             .name;

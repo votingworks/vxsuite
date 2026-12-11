@@ -13,6 +13,7 @@ import {
   type ContestOptionId,
   type Election,
   type Id,
+  getPrimaryElectionType,
   isCombinedBallotPrimary,
   type PartyId,
   type PrecinctSelection,
@@ -21,7 +22,6 @@ import {
   type StraightPartyContest,
 } from '@votingworks/types';
 import { isGroupByEmpty } from './arguments.ts';
-import { getGroupedBallotStyles } from '../ballot_styles.ts';
 import { readV0CompressedTallyAsContestResults } from './compressed_tallies.ts';
 import {
   inferPartyFromVotes,
@@ -251,19 +251,28 @@ function addCastVoteRecordToElectionResult(
   return electionResult;
 }
 
-export type BallotStyleIdPartyIdLookup = Record<BallotStyleGroupId, PartyId>;
+export type BallotStyleIdPartyIdLookup = Record<
+  BallotStyleGroupId,
+  PartyId | Tabulation.NoPartyId
+>;
 
 /**
- * Creates a dictionary with keys of ballot style ids and values of their
+ * Creates a dictionary with keys of ballot style group IDs and values of their
  * corresponding party ids, if they exist.
+ *
+ * Nonpartisan ballot styles in closed primary elections map to
+ * {@link Tabulation.NO_PARTY_ID}.
  */
 export function getBallotStyleIdPartyIdLookup(
   election: Election
 ): BallotStyleIdPartyIdLookup {
+  const isClosedPrimary = getPrimaryElectionType(election) === 'closed';
   const lookup: BallotStyleIdPartyIdLookup = {};
-  for (const ballotStyle of getGroupedBallotStyles(election.ballotStyles)) {
+  for (const ballotStyle of election.ballotStyles) {
     if (ballotStyle.partyId) {
-      lookup[ballotStyle.id] = ballotStyle.partyId;
+      lookup[ballotStyle.groupId] ??= ballotStyle.partyId;
+    } else if (isClosedPrimary) {
+      lookup[ballotStyle.groupId] ??= Tabulation.NO_PARTY_ID;
     }
   }
   return lookup;

@@ -578,6 +578,83 @@ describe('getTallyReportResults', () => {
       })
     );
   });
+
+  test('handles closed primary election with nonpartisan ballot style', async () => {
+    const baseElection = electionPrimaryPrecinctSplitsFixtures.readElection();
+    const sampleParty = baseElection.parties[0]!;
+
+    const partisanBallotStyle: BallotStyle = {
+      ...baseElection.ballotStyles[0]!,
+      groupId: '1-P',
+      id: '1-P_en',
+      languages: ['en'],
+      partyId: sampleParty.id,
+    };
+
+    const nonPartisanBallotStyle: BallotStyle = {
+      ...baseElection.ballotStyles[0]!,
+      groupId: '1-NP',
+      id: '1-NP_en',
+      languages: ['en'],
+      partyId: undefined,
+    };
+
+    const election: Election = {
+      ...baseElection,
+      ballotStyles: [partisanBallotStyle, nonPartisanBallotStyle],
+      primaryType: 'closed',
+    };
+
+    const nonPartisanContests = getContests({
+      ballotStyle: nonPartisanBallotStyle,
+      election,
+    });
+    assert(
+      nonPartisanContests.length > 0,
+      'test requires a non-empty nonpartisan ballot style'
+    );
+
+    const cvrs = generateTestDeckCastVoteRecords(election, {
+      getBallotPositions: (bs) => bs.ballotPositions,
+      includeSummaryBallots: false,
+      includeBubbleBallots: true,
+    });
+
+    const tallyReportResults = await getTallyReportResults(election, cvrs);
+
+    assert(tallyReportResults.hasPartySplits);
+    expect(tallyReportResults.cardCountsByParty).toEqual({
+      [sampleParty.id]: {
+        bmd: [],
+        hmpb: [expect.toSatisfy((num) => num > 0)],
+      },
+    });
+
+    const partyCounts = tallyReportResults.cardCountsByParty[sampleParty.id]!;
+    const { scannedResults } = tallyReportResults;
+    expect(scannedResults.cardCounts).toEqual({
+      bmd: [],
+      hmpb: [expect.toSatisfy((num) => num > partyCounts.hmpb[0]!)],
+      manual: 0,
+    });
+
+    const totalBallots = scannedResults.cardCounts.hmpb[0]!;
+    for (const contest of nonPartisanContests) {
+      const contestBallots = scannedResults.contestResults[contest.id]?.ballots;
+      expect(contestBallots).toEqual(totalBallots);
+    }
+
+    const partisanContests = getContests({
+      ballotStyle: partisanBallotStyle,
+      election,
+    }).filter((c) => c.type === 'candidate' && c.partyId === sampleParty.id);
+
+    expect(partyCounts.hmpb).toHaveLength(1);
+    for (const contest of partisanContests) {
+      const contestBallots = scannedResults.contestResults[contest.id]?.ballots;
+      expect(contestBallots).toEqual(partyCounts.hmpb[0]);
+    }
+  });
 });
 
 describe('generateTestDeckCastVoteRecords', () => {

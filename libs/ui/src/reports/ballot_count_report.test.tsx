@@ -4,13 +4,18 @@ import {
   readElectionTwoPartyPrimaryDefinition,
 } from '@votingworks/fixtures';
 import {
+  type BallotStyle,
   type Dictionary,
+  type Election,
   formatElectionHashes,
   Tabulation,
 } from '@votingworks/types';
 import { within } from '@testing-library/react';
 import type { Optional } from '@votingworks/basics';
-import { hasTextAcrossElements } from '@votingworks/test-utils';
+import {
+  createElectionDefinition,
+  hasTextAcrossElements,
+} from '@votingworks/test-utils';
 import { render, screen } from '../../test/react_testing_library.tsx';
 import {
   ATTRIBUTE_COLUMNS,
@@ -110,7 +115,22 @@ function parseGrid({
 
 // actual reports like this are not practical, but we can test every column
 test('can render all attribute columns', () => {
-  const electionDefinition = electionTwoPartyPrimaryDefinition;
+  const baseElection = electionTwoPartyPrimaryDefinition.election;
+
+  const nonPartisanBallotStyle: BallotStyle = {
+    ...baseElection.ballotStyles[0]!,
+    groupId: '1-NP',
+    id: '1-NP_en',
+    partyId: undefined,
+  };
+
+  const election: Election = {
+    ...baseElection,
+    ballotStyles: [...baseElection.ballotStyles, nonPartisanBallotStyle],
+    primaryType: 'closed',
+  };
+
+  const electionDefinition = createElectionDefinition(election);
 
   const maximalAttributeCardCountsList: Tabulation.GroupList<Tabulation.CardCounts> =
     [
@@ -119,6 +139,15 @@ test('can render all attribute columns', () => {
         ballotStyleGroupId: '1M',
         precinctId: 'precinct-1',
         partyId: '0',
+        votingMethod: 'precinct',
+        batchId: 'batch-10',
+        scannerId: 'scanner-1',
+      },
+      {
+        ...cc(9, undefined, 42),
+        ballotStyleGroupId: nonPartisanBallotStyle.groupId,
+        precinctId: 'precinct-1',
+        partyId: Tabulation.NO_PARTY_ID,
         votingMethod: 'precinct',
         batchId: 'batch-10',
         scannerId: 'scanner-1',
@@ -178,6 +207,15 @@ test('can render all attribute columns', () => {
       'voting-method': 'Precinct',
     },
     {
+      'ballot-style': nonPartisanBallotStyle.groupId,
+      batch: 'Batch 10',
+      party: 'No Party',
+      precinct: 'Precinct 1',
+      scanner: 'scanner-1',
+      total: '51',
+      'voting-method': 'Precinct',
+    },
+    {
       'ballot-style': '2F',
       batch: 'Batch 20',
       party: 'Fish',
@@ -188,7 +226,7 @@ test('can render all attribute columns', () => {
     },
   ];
   const expectedFooter: RowData = {
-    total: '27',
+    total: '78',
   };
 
   {
