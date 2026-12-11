@@ -149,14 +149,24 @@ export function stateDefaultSystemSettings(
         // Intentionally not including commonCustomerSettings
         ...commonSettings,
 
-        markThresholds: DEFAULT_MARK_THRESHOLDS,
+        markThresholds:
+          DEFAULT_MARK_THRESHOLDS_MARGINAL_MARK_ADJUDICATION_ENABLED,
 
-        precinctScanAdjudicationReasons: [],
+        precinctScanAdjudicationReasons: [
+          AdjudicationReason.Overvote,
+          AdjudicationReason.BlankBallot,
+          AdjudicationReason.UnmarkedWriteIn,
+        ],
         disallowCastingOvervotes: false,
-        centralScanAdjudicationReasons: [],
-        adminAdjudicationReasons: [],
+        centralScanAdjudicationReasons: [AdjudicationReason.UnmarkedWriteIn],
+        adminAdjudicationReasons: [
+          AdjudicationReason.Overvote,
+          AdjudicationReason.BlankBallot,
+          AdjudicationReason.MarginalMark,
+        ],
 
         bmdPrintMode: 'bubble_ballot',
+        enableEarlyVoting: true,
       };
 
     default:
