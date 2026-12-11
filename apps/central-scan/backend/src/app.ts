@@ -84,6 +84,16 @@ function buildApi({
     });
   }
 
+  async function assertElectionManagerAuth(): Promise<void> {
+    const authStatus = await auth.getAuthStatus(
+      constructAuthMachineState(workspace)
+    );
+    assert(
+      isElectionManagerAuth(authStatus),
+      'Only election managers can change settings'
+    );
+  }
+
   return grout.createApi({
     getAuthStatus(): Promise<DippedSmartCardAuth.AuthStatus> {
       return auth.getAuthStatus(constructAuthMachineState(workspace));
@@ -133,6 +143,7 @@ function buildApi({
     },
 
     async setTestMode(input: { testMode: boolean }) {
+      await assertElectionManagerAuth();
       const { testMode } = input;
       await logger.logAsCurrentRole(LogEventId.TogglingTestMode, {
         message: `Toggling to ${testMode ? 'Test' : 'Official'} Ballot Mode...`,
@@ -281,7 +292,8 @@ function buildApi({
       return store.getPollingPlaceId() ?? null;
     },
 
-    setPollingPlaceId(input: { id: string }): void {
+    async setPollingPlaceId(input: { id: string }): Promise<void> {
+      await assertElectionManagerAuth();
       const electionRecord = assertDefined(
         store.getElectionRecord(),
         'Cannot set polling place without an election.'
@@ -308,7 +320,10 @@ function buildApi({
       };
     },
 
-    setIsImprintingEnabled(input: { isImprintingEnabled: boolean }): void {
+    async setIsImprintingEnabled(input: {
+      isImprintingEnabled: boolean;
+    }): Promise<void> {
+      await assertElectionManagerAuth();
       assert(
         machine.status().state === 'idle',
         'Attempting to change imprinting while a batch is in progress'
