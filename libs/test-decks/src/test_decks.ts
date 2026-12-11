@@ -399,8 +399,8 @@ export async function getTallyReportResults(
   });
   const cardCountsByParty: Admin.CardCountsByParty = {};
   for (const partyElectionResults of electionResultsByParty) {
-    const { partyId } = partyElectionResults;
-    assert(partyId !== undefined && !Tabulation.isNoPartyId(partyId));
+    const partyId = assertDefined(partyElectionResults.partyId);
+    if (Tabulation.isNoPartyId(partyId)) continue;
     cardCountsByParty[partyId] = partyElectionResults.cardCounts;
   }
 

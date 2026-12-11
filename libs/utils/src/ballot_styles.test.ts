@@ -4,9 +4,10 @@ import {
   type Election,
   hasSplits,
   type Party,
-  type Tabulation,
+  Tabulation,
 } from '@votingworks/types';
 import {
+  electionCombinedBallotPrimaryFixtures,
   electionFamousNames2021Fixtures,
   electionPrimaryPrecinctSplitsFixtures,
   readElectionGeneral,
@@ -385,7 +386,7 @@ test('getPrecinctsAndSplitsForBallotStyle', () => {
 });
 
 test('determinePartyId', () => {
-  const electionDefinition = electionTwoPartyPrimaryDefinition;
+  const { election } = electionTwoPartyPrimaryDefinition;
 
   const partyCardCounts: Tabulation.GroupOf<Tabulation.CardCounts> = {
     partyId: '0',
@@ -405,18 +406,81 @@ test('determinePartyId', () => {
     hmpb: [1],
   };
 
-  expect(determinePartyId(electionDefinition, partyCardCounts)).toEqual('0');
-  expect(determinePartyId(electionDefinition, ballotStyleCardCounts)).toEqual(
-    '0'
-  );
-  expect(determinePartyId(electionDefinition, precinctCardCounts)).toEqual(
-    undefined
-  );
+  expect(determinePartyId(election, partyCardCounts)).toEqual('0');
+  expect(determinePartyId(election, ballotStyleCardCounts)).toEqual('0');
+  expect(determinePartyId(election, precinctCardCounts)).toEqual(undefined);
+});
+
+test('determinePartyId - infers undefined for general election ballot style groups', () => {
+  const election = electionGeneral;
+
+  for (const bs of election.ballotStyles) {
+    const result = determinePartyId(election, {
+      ballotStyleGroupId: bs.groupId,
+      bmd: [1],
+      hmpb: [1],
+    });
+    expect(result).toBeUndefined();
+  }
+});
+
+test('determinePartyId - infers undefined for combined primary ballot style groups', () => {
+  const election = electionCombinedBallotPrimaryFixtures.readElection();
+
+  for (const bs of election.ballotStyles) {
+    const result = determinePartyId(election, {
+      ballotStyleGroupId: bs.groupId,
+      bmd: [1],
+      hmpb: [1],
+    });
+    expect(result).toBeUndefined();
+  }
+});
+
+test('determinePartyId - is `Tabulation.NO_PARTY_ID` for nonpartisan closed primary ballots', () => {
+  const baseElection = electionTwoPartyPrimaryDefinition.election;
+  const samplePartyId = baseElection.parties[0]!.id;
+
+  const election: Election = {
+    ...baseElection,
+    ballotStyles: [
+      {
+        ...baseElection.ballotStyles[0]!,
+        groupId: '1-P',
+        id: '1-P_en',
+        partyId: samplePartyId,
+      },
+      {
+        ...baseElection.ballotStyles[0]!,
+        groupId: '1-NP',
+        id: '1-NP_en',
+        partyId: undefined,
+      },
+    ],
+    primaryType: 'closed',
+  };
+
+  function forGroupId(ballotStyleGroupId: string) {
+    return determinePartyId(election, {
+      ballotStyleGroupId,
+      bmd: [1],
+      hmpb: [1],
+    });
+  }
+
+  expect(forGroupId('1-P')).toEqual(samplePartyId);
+  expect(forGroupId('1-NP')).toEqual(Tabulation.NO_PARTY_ID);
+
+  const forCountsWithExplicitParty = determinePartyId(election, {
+    partyId: 'some-party',
+    bmd: [1],
+    hmpb: [1],
+  });
+  expect(forCountsWithExplicitParty).toEqual('some-party');
 });
 
 test('determinePartyId - multi language election', () => {
-  const electionDefinition =
-    electionPrimaryPrecinctSplitsFixtures.readElectionDefinition();
+  const election = electionPrimaryPrecinctSplitsFixtures.readElection();
 
   const partyCardCounts: Tabulation.GroupOf<Tabulation.CardCounts> = {
     partyId: '0',
@@ -442,16 +506,10 @@ test('determinePartyId - multi language election', () => {
     hmpb: [1],
   };
 
-  expect(determinePartyId(electionDefinition, partyCardCounts)).toEqual('0');
-  expect(determinePartyId(electionDefinition, ballotStyleCardCounts)).toEqual(
-    '0'
-  );
-  expect(determinePartyId(electionDefinition, precinctCardCounts)).toEqual(
-    undefined
-  );
-  expect(determinePartyId(electionDefinition, ballotStyleCardCounts2)).toEqual(
-    undefined
-  );
+  expect(determinePartyId(election, partyCardCounts)).toEqual('0');
+  expect(determinePartyId(election, ballotStyleCardCounts)).toEqual('0');
+  expect(determinePartyId(election, precinctCardCounts)).toEqual(undefined);
+  expect(determinePartyId(election, ballotStyleCardCounts2)).toEqual(undefined);
 });
 
 test('ballotStyleHasPrecinctOrSplit', () => {
