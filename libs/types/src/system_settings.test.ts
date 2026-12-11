@@ -7,6 +7,7 @@ import {
   DEFAULT_SYSTEM_SETTINGS,
   safeParseSystemSettings,
 } from './system_settings.ts';
+import { issueMessages, issuePaths } from '../test/zod_issues.ts';
 
 const systemSettingsString = JSON.stringify(DEFAULT_SYSTEM_SETTINGS);
 
@@ -24,73 +25,109 @@ test('safeParseSystemSettings returns an error for malformed system settings', (
 
 test('disallows invalid mark thresholds', () => {
   expect(
-    safeParseSystemSettings(
-      JSON.stringify({
-        ...DEFAULT_SYSTEM_SETTINGS,
-        markThresholds: { definite: 0.2, marginal: 0.3 },
-      })
-    ).unsafeUnwrapErr()
-  ).toMatchSnapshot();
+    issueMessages(
+      safeParseSystemSettings(
+        JSON.stringify({
+          ...DEFAULT_SYSTEM_SETTINGS,
+          markThresholds: { definite: 0.2, marginal: 0.3 },
+        })
+      ).unsafeUnwrapErr()
+    )
+  ).toEqual([
+    {
+      path: ['markThresholds'],
+      message:
+        'marginal mark threshold must be less than or equal to definite mark threshold',
+    },
+  ]);
 
   expect(
-    safeParseSystemSettings(
-      JSON.stringify({
-        ...DEFAULT_SYSTEM_SETTINGS,
-        markThresholds: { marginal: 0.3 },
-      })
-    ).unsafeUnwrapErr()
-  ).toMatchSnapshot();
+    issuePaths(
+      safeParseSystemSettings(
+        JSON.stringify({
+          ...DEFAULT_SYSTEM_SETTINGS,
+          markThresholds: { marginal: 0.3 },
+        })
+      ).unsafeUnwrapErr()
+    )
+  ).toEqual([['markThresholds', 'definite']]);
 
   expect(
-    safeParseSystemSettings(
-      JSON.stringify({
-        ...DEFAULT_SYSTEM_SETTINGS,
-        markThresholds: { definite: 1.2, marginal: 0.3 },
-      })
-    ).unsafeUnwrapErr()
-  ).toMatchSnapshot();
+    issuePaths(
+      safeParseSystemSettings(
+        JSON.stringify({
+          ...DEFAULT_SYSTEM_SETTINGS,
+          markThresholds: { definite: 1.2, marginal: 0.3 },
+        })
+      ).unsafeUnwrapErr()
+    )
+  ).toEqual([['markThresholds', 'definite']]);
 });
 
 test('disallows invalid adjudication reasons', () => {
   expect(
-    safeParseSystemSettings(
-      JSON.stringify({
-        ...DEFAULT_SYSTEM_SETTINGS,
-        precinctScanAdjudicationReasons: ['abcdefg'],
-        centralScanAdjudicationReasons: ['abcdefg'],
-        adminAdjudicationReasons: ['abcdefg'],
-      })
-    ).unsafeUnwrapErr()
-  ).toMatchSnapshot();
+    issuePaths(
+      safeParseSystemSettings(
+        JSON.stringify({
+          ...DEFAULT_SYSTEM_SETTINGS,
+          precinctScanAdjudicationReasons: ['abcdefg'],
+          centralScanAdjudicationReasons: ['abcdefg'],
+          adminAdjudicationReasons: ['abcdefg'],
+        })
+      ).unsafeUnwrapErr()
+    )
+  ).toEqual([
+    ['adminAdjudicationReasons', 0],
+    ['centralScanAdjudicationReasons', 0],
+    ['precinctScanAdjudicationReasons', 0],
+  ]);
 
   expect(
-    safeParseSystemSettings(
-      JSON.stringify({
-        ...DEFAULT_SYSTEM_SETTINGS,
-        centralScanAdjudicationReasons: 'foooo',
-      })
-    ).unsafeUnwrapErr()
-  ).toMatchSnapshot();
+    issuePaths(
+      safeParseSystemSettings(
+        JSON.stringify({
+          ...DEFAULT_SYSTEM_SETTINGS,
+          centralScanAdjudicationReasons: 'foooo',
+        })
+      ).unsafeUnwrapErr()
+    )
+  ).toEqual([['centralScanAdjudicationReasons']]);
 });
 
 test('disallows enforcement flags without polls close time', () => {
   expect(
-    safeParseSystemSettings(
-      JSON.stringify({
-        ...DEFAULT_SYSTEM_SETTINGS,
-        disallowClosingPollsBeforeElectionDayPollsCloseTime: true,
-      })
-    ).unsafeUnwrapErr()
-  ).toMatchSnapshot();
+    issueMessages(
+      safeParseSystemSettings(
+        JSON.stringify({
+          ...DEFAULT_SYSTEM_SETTINGS,
+          disallowClosingPollsBeforeElectionDayPollsCloseTime: true,
+        })
+      ).unsafeUnwrapErr()
+    )
+  ).toEqual([
+    {
+      path: ['disallowClosingPollsBeforeElectionDayPollsCloseTime'],
+      message:
+        'Election day polls close time must be set when disallowing closing polls before that time',
+    },
+  ]);
 
   expect(
-    safeParseSystemSettings(
-      JSON.stringify({
-        ...DEFAULT_SYSTEM_SETTINGS,
-        disallowVxAdminTabulationBeforeElectionDayPollsCloseTime: true,
-      })
-    ).unsafeUnwrapErr()
-  ).toMatchSnapshot();
+    issueMessages(
+      safeParseSystemSettings(
+        JSON.stringify({
+          ...DEFAULT_SYSTEM_SETTINGS,
+          disallowVxAdminTabulationBeforeElectionDayPollsCloseTime: true,
+        })
+      ).unsafeUnwrapErr()
+    )
+  ).toEqual([
+    {
+      path: ['disallowVxAdminTabulationBeforeElectionDayPollsCloseTime'],
+      message:
+        'Election day polls close time must be set when disallowing VxAdmin tabulation before that time',
+    },
+  ]);
 });
 
 test('parses a valid number of report copies', () => {
@@ -111,22 +148,26 @@ test('parses a valid number of report copies', () => {
 
 test('disallows a number of report copies less than one or non-integer', () => {
   expect(
-    safeParseSystemSettings(
-      JSON.stringify({
-        ...DEFAULT_SYSTEM_SETTINGS,
-        precinctScanNumberOfReportCopies: 0,
-      })
-    ).unsafeUnwrapErr()
-  ).toMatchSnapshot();
+    issuePaths(
+      safeParseSystemSettings(
+        JSON.stringify({
+          ...DEFAULT_SYSTEM_SETTINGS,
+          precinctScanNumberOfReportCopies: 0,
+        })
+      ).unsafeUnwrapErr()
+    )
+  ).toEqual([['precinctScanNumberOfReportCopies']]);
 
   expect(
-    safeParseSystemSettings(
-      JSON.stringify({
-        ...DEFAULT_SYSTEM_SETTINGS,
-        precinctScanNumberOfReportCopies: 1.5,
-      })
-    ).unsafeUnwrapErr()
-  ).toMatchSnapshot();
+    issuePaths(
+      safeParseSystemSettings(
+        JSON.stringify({
+          ...DEFAULT_SYSTEM_SETTINGS,
+          precinctScanNumberOfReportCopies: 1.5,
+        })
+      ).unsafeUnwrapErr()
+    )
+  ).toEqual([['precinctScanNumberOfReportCopies']]);
 });
 
 test('disallows retry streak threshold greater than or equal to normal threshold', () => {
@@ -150,25 +191,41 @@ test('disallows retry streak threshold greater than or equal to normal threshold
   // Invalid: retry threshold equal to normal threshold
   // (pointless since the check is deterministic)
   expect(
-    safeParseSystemSettings(
-      JSON.stringify({
-        ...DEFAULT_SYSTEM_SETTINGS,
-        maxCumulativeStreakWidth: 5,
-        retryStreakWidthThreshold: 5,
-      })
-    ).unsafeUnwrapErr()
-  ).toMatchSnapshot();
+    issueMessages(
+      safeParseSystemSettings(
+        JSON.stringify({
+          ...DEFAULT_SYSTEM_SETTINGS,
+          maxCumulativeStreakWidth: 5,
+          retryStreakWidthThreshold: 5,
+        })
+      ).unsafeUnwrapErr()
+    )
+  ).toEqual([
+    {
+      path: ['retryStreakWidthThreshold'],
+      message:
+        'Retry streak width threshold must be less than max cumulative streak width',
+    },
+  ]);
 
   // Invalid: retry threshold greater than normal threshold
   expect(
-    safeParseSystemSettings(
-      JSON.stringify({
-        ...DEFAULT_SYSTEM_SETTINGS,
-        maxCumulativeStreakWidth: 5,
-        retryStreakWidthThreshold: 10,
-      })
-    ).unsafeUnwrapErr()
-  ).toMatchSnapshot();
+    issueMessages(
+      safeParseSystemSettings(
+        JSON.stringify({
+          ...DEFAULT_SYSTEM_SETTINGS,
+          maxCumulativeStreakWidth: 5,
+          retryStreakWidthThreshold: 10,
+        })
+      ).unsafeUnwrapErr()
+    )
+  ).toEqual([
+    {
+      path: ['retryStreakWidthThreshold'],
+      message:
+        'Retry streak width threshold must be less than max cumulative streak width',
+    },
+  ]);
 });
 
 test('parses supported ballot image bit depths only', () => {
