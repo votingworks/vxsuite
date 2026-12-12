@@ -49,6 +49,12 @@ function mockScreenDependencies(
   apiMock.getBallotsFinalizedAt
     .expectCallWith({ electionId })
     .resolves(finalizedAt);
+  apiMock.listParties
+    .expectRepeatedCallsWith({ electionId })
+    .resolves(election.parties);
+  apiMock.listBallotStyles
+    .expectRepeatedCallsWith({ electionId })
+    .resolves(election.ballotStyles);
   apiMock.listPrecincts
     .expectRepeatedCallsWith({ electionId })
     .resolves(election.precincts);
@@ -83,6 +89,23 @@ test('shows the registered voter counts editor', async () => {
   });
   await screen.findByRole('rowheader', { name: election.precincts[0]!.name });
   screen.getButton('Edit Registered Voters');
+});
+
+test('breaks out counts by party with REGISTERED_VOTER_COUNTS_BY_PARTY', async () => {
+  mockScreenDependencies(null, { REGISTERED_VOTER_COUNTS_BY_PARTY: true });
+  renderScreen();
+
+  await screen.findByRole('rowheader', { name: election.precincts[0]!.name });
+  const ballotStylePartyIds = new Set(
+    election.ballotStyles.map((ballotStyle) => ballotStyle.partyId)
+  );
+  const partyNames = election.parties
+    .filter((party) => ballotStylePartyIds.has(party.id))
+    .map((party) => party.name);
+  expect(partyNames.length).toBeGreaterThan(0);
+  expect(
+    screen.getAllByRole('columnheader').map((header) => header.textContent)
+  ).toEqual(['Precinct', ...partyNames, 'Total']);
 });
 
 test('cannot edit once ballots are finalized', async () => {

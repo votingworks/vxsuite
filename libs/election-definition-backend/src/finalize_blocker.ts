@@ -5,11 +5,16 @@ import {
   type ElectionType,
   getPrecinctsWithoutAbsenteePollingPlace,
   hasPartialRegisteredVoterCounts,
+  type Party,
   type PollingPlace,
   type Precinct,
+  type PrimaryElectionType,
   type SystemLimitViolation,
 } from '@votingworks/types';
-import { systemLimitViolationToString } from '@votingworks/utils';
+import {
+  hasValidRegisteredVoterCountParties,
+  systemLimitViolationToString,
+} from '@votingworks/utils';
 import type { StateFeaturesConfig } from './state_features.ts';
 
 /** Why an election's ballots can't be finalized yet. */
@@ -26,6 +31,8 @@ export function getFinalizeBlocker({
   appName,
   features,
   electionType,
+  primaryType,
+  parties,
   ballotStyles,
   contests,
   precincts,
@@ -36,6 +43,8 @@ export function getFinalizeBlocker({
   appName: string;
   features: StateFeaturesConfig;
   electionType: ElectionType;
+  primaryType?: PrimaryElectionType | null;
+  parties: readonly Party[];
   ballotStyles: readonly BallotStyle[];
   contests: readonly Contest[];
   precincts: readonly Precinct[];
@@ -68,6 +77,25 @@ export function getFinalizeBlocker({
         'Registered voter counts must be provided for all precincts and splits, or none.',
       message:
         'Registered voter counts are set for some precincts but not all. Set counts for all precincts or remove them from all precincts before finalizing.',
+    };
+  }
+
+  if (
+    !hasValidRegisteredVoterCountParties(
+      {
+        type: electionType,
+        primaryType: primaryType ?? undefined,
+        parties,
+        ballotStyles,
+        precincts,
+      },
+      registeredVoterCounts
+    )
+  ) {
+    return {
+      title: 'Registered voter counts must include every party.',
+      message:
+        'Some precincts or splits are missing a registered voter count for a party. Enter counts for every party on the Registered Voters tab before finalizing.',
     };
   }
 

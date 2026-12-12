@@ -1,5 +1,9 @@
 import { expect, test } from 'vitest';
-import { readElectionGeneral } from '@votingworks/fixtures';
+import { iter } from '@votingworks/basics';
+import {
+  readElectionGeneral,
+  readElectionTwoPartyPrimary,
+} from '@votingworks/fixtures';
 import type { Contest, PollingPlace } from '@votingworks/types';
 import { getFinalizeBlocker } from './finalize_blocker.ts';
 
@@ -25,6 +29,7 @@ const finalizableInput: FinalizeBlockerInput = {
   appName: 'VxTest',
   features: {},
   electionType: 'general',
+  parties: election.parties,
   ballotStyles: election.ballotStyles,
   contests: election.contests,
   precincts: election.precincts,
@@ -75,6 +80,48 @@ test('blocks partial registered voter counts', () => {
   ).toEqual(
     'Registered voter counts must be provided for all precincts and splits, or none.'
   );
+});
+
+test('blocks party breakdowns missing a party with a ballot style', () => {
+  const primaryElection = readElectionTwoPartyPrimary();
+  const [mammal, fish] = primaryElection.parties;
+  const input: FinalizeBlockerInput = {
+    ...finalizableInput,
+    electionType: 'primary',
+    primaryType: 'closed',
+    parties: primaryElection.parties,
+    ballotStyles: primaryElection.ballotStyles,
+    contests: primaryElection.contests,
+    precincts: primaryElection.precincts,
+  };
+  function countsFor(byParty: Record<string, number>) {
+    return Object.fromEntries(
+      primaryElection.precincts.map((precinct) => [
+        precinct.id,
+        {
+          total: iter(Object.values(byParty)).sum(),
+          byParty,
+        },
+      ])
+    );
+  }
+
+  expect(
+    getFinalizeBlocker({
+      ...input,
+      registeredVoterCounts: countsFor({ [mammal!.id]: 10, [fish!.id]: 20 }),
+    })
+  ).toEqual(undefined);
+  expect(
+    getFinalizeBlocker({
+      ...input,
+      registeredVoterCounts: countsFor({ [mammal!.id]: 10 }),
+    })
+  ).toEqual({
+    title: 'Registered voter counts must include every party.',
+    message:
+      'Some precincts or splits are missing a registered voter count for a party. Enter counts for every party on the Registered Voters tab before finalizing.',
+  });
 });
 
 test('blocks precincts without an absentee polling place when polling places are edited', () => {

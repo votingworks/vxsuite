@@ -1009,6 +1009,8 @@ export function buildApi(ctx: AppContext) {
           appName: 'VxHub',
           features: getStateFeaturesConfig(jurisdiction),
           electionType: election.type,
+          primaryType: election.primaryType,
+          parties: election.parties,
           ballotStyles,
           contests,
           precincts,

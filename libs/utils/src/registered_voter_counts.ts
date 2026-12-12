@@ -29,7 +29,10 @@ export function getRegisteredVoterCountParties(
  * {@link getRegisteredVoterCountParties}.
  */
 export function hasValidRegisteredVoterCountParties(
-  election: Election,
+  election: Pick<
+    Election,
+    'type' | 'primaryType' | 'parties' | 'ballotStyles' | 'precincts'
+  >,
   counts: ElectionRegisteredVoterCountsByParty
 ): boolean {
   const parties = getRegisteredVoterCountParties(election);
