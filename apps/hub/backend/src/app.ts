@@ -528,62 +528,14 @@ export function buildApi(ctx: AppContext) {
       input: PrecinctCreate
     ): Promise<Result<void, DuplicatePrecinctError>> {
       const precinct = unsafeParse(PrecinctSchema, input.newPrecinct);
-      const registeredVoterCounts =
-        input.registeredVoterCounts !== undefined
-          ? unsafeParse(
-              PrecinctRegisteredVoterCountByPartyEntrySchema,
-              input.registeredVoterCounts
-            )
-          : undefined;
-      if (
-        registeredVoterCounts !== undefined &&
-        !hasOnlyElectionParties(
-          registeredVoterCounts,
-          await store.listParties(input.electionId)
-        )
-      ) {
-        return err('invalid-registered-voter-count-party');
-      }
-      const result = await store.createPrecinct(input.electionId, precinct);
-      if (result.isErr()) {
-        return result;
-      }
-      await store.setPrecinctRegisteredVoterCounts(
-        precinct,
-        registeredVoterCounts
-      );
-      return ok();
+      return store.createPrecinct(input.electionId, precinct);
     },
 
     async updatePrecinct(
       input: PrecinctUpdate
     ): Promise<Result<void, DuplicatePrecinctError>> {
       const precinct = unsafeParse(PrecinctSchema, input.updatedPrecinct);
-      const registeredVoterCounts =
-        input.registeredVoterCounts !== undefined
-          ? unsafeParse(
-              PrecinctRegisteredVoterCountByPartyEntrySchema,
-              input.registeredVoterCounts
-            )
-          : undefined;
-      if (
-        registeredVoterCounts !== undefined &&
-        !hasOnlyElectionParties(
-          registeredVoterCounts,
-          await store.listParties(input.electionId)
-        )
-      ) {
-        return err('invalid-registered-voter-count-party');
-      }
-      const result = await store.updatePrecinct(input.electionId, precinct);
-      if (result.isErr()) {
-        return result;
-      }
-      await store.setPrecinctRegisteredVoterCounts(
-        precinct,
-        registeredVoterCounts
-      );
-      return ok();
+      return store.updatePrecinct(input.electionId, precinct);
     },
 
     async getRegisteredVoterCounts(input: {

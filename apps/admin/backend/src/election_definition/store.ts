@@ -1686,7 +1686,6 @@ export class ElectionDefinitionStore {
         this.writePrecinct(
           input.electionId,
           input.newPrecinct,
-          input.registeredVoterCounts,
           generatedPollingPlace
         ),
       (result) => result.isOk()
@@ -1703,12 +1702,22 @@ export class ElectionDefinitionStore {
       'Precinct not found'
     );
     return this.client.transaction(
-      () =>
-        this.writePrecinct(
+      () => {
+        const savedRegisteredVoterCounts = this.getRegisteredVoterCounts(
+          input.electionId
+        )[input.updatedPrecinct.id];
+        const result = this.writePrecinct(
           input.electionId,
-          input.updatedPrecinct,
-          input.registeredVoterCounts
-        ),
+          input.updatedPrecinct
+        );
+        if (result.isOk()) {
+          this.replacePrecinctRegisteredVoterCounts(
+            input.updatedPrecinct,
+            savedRegisteredVoterCounts
+          );
+        }
+        return result;
+      },
       (result) => result.isOk()
     );
   }
@@ -1716,24 +1725,11 @@ export class ElectionDefinitionStore {
   private writePrecinct(
     electionId: ElectionId,
     unparsedPrecinct: Precinct,
-    unparsedRegisteredVoterCounts?: PrecinctRegisteredVoterCountByPartyEntry,
     generatedPollingPlace?: PollingPlace
   ): Result<void, DuplicatePrecinctError> {
     const precinct = unsafeParse(PrecinctSchema, unparsedPrecinct);
-    const registeredVoterCounts = parseRegisteredVoterCounts(
-      unparsedRegisteredVoterCounts
-    );
     if (hasDuplicateSplitDistricts(precinct)) {
       return err('duplicate-split-districts');
-    }
-    if (
-      registeredVoterCounts !== undefined &&
-      !hasOnlyElectionParties(
-        registeredVoterCounts,
-        this.listParties(electionId)
-      )
-    ) {
-      return err('invalid-registered-voter-count-party');
     }
     return catchDuplicatePrecinctNames(() => {
       this.client.run(
@@ -1754,14 +1750,6 @@ export class ElectionDefinitionStore {
         'delete from design_precinct_splits where precinct_id = ?',
         precinct.id
       );
-      this.client.run(
-        'delete from design_precinct_registered_voter_counts where precinct_id = ?',
-        precinct.id
-      );
-      this.client.run(
-        'delete from design_precinct_party_registered_voter_counts where precinct_id = ?',
-        precinct.id
-      );
 
       if (hasSplits(precinct)) {
         for (const split of precinct.splits) {
@@ -1780,14 +1768,6 @@ export class ElectionDefinitionStore {
               id
             );
           }
-          const splitCount =
-            registeredVoterCounts !== undefined &&
-            isSplitCounts(registeredVoterCounts)
-              ? registeredVoterCounts.splits[id]
-              : undefined;
-          if (splitCount !== undefined) {
-            this.insertSplitRegisteredVoterCount(id, splitCount);
-          }
         }
       } else {
         for (const districtId of precinct.districtIds) {
@@ -1795,15 +1775,6 @@ export class ElectionDefinitionStore {
             'insert into design_districts_precincts (district_id, precinct_id) values (?, ?)',
             districtId,
             precinct.id
-          );
-        }
-        if (
-          registeredVoterCounts !== undefined &&
-          isPrecinctCount(registeredVoterCounts)
-        ) {
-          this.insertPrecinctRegisteredVoterCount(
-            precinct.id,
-            registeredVoterCounts
           );
         }
       }
@@ -1894,17 +1865,22 @@ export class ElectionDefinitionStore {
     if (registeredVoterCounts === undefined) {
       return;
     }
-    if (isSplitCounts(registeredVoterCounts)) {
-      for (const [splitId, splitCount] of Object.entries(
-        registeredVoterCounts.splits
-      )) {
-        this.insertSplitRegisteredVoterCount(splitId, splitCount);
+    if (!hasSplits(precinct)) {
+      if (isPrecinctCount(registeredVoterCounts)) {
+        this.insertPrecinctRegisteredVoterCount(
+          precinct.id,
+          registeredVoterCounts
+        );
       }
-    } else {
-      this.insertPrecinctRegisteredVoterCount(
-        precinct.id,
-        registeredVoterCounts
-      );
+      return;
+    }
+    if (isSplitCounts(registeredVoterCounts)) {
+      for (const split of precinct.splits) {
+        const splitCount = registeredVoterCounts.splits[split.id];
+        if (splitCount !== undefined) {
+          this.insertSplitRegisteredVoterCount(split.id, splitCount);
+        }
+      }
     }
   }
 

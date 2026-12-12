@@ -4484,22 +4484,32 @@ describe('design precincts', () => {
           name: 'Precinct 10',
           districtIds: ['d2', 'd1'],
         },
-        registeredVoterCounts: { total: 100 },
       })
     ).toEqual(ok());
     expect(
       store.electionDefinition.createPrecinct({
         electionId,
         newPrecinct: splitPrecinct,
-        registeredVoterCounts: {
-          splits: { s2: { total: 20 }, s10: { total: 30 } },
-        },
       })
     ).toEqual(ok());
     expect(
       store.electionDefinition.createPrecinct({
         electionId,
         newPrecinct: { id: 'p2', name: 'Precinct 2', districtIds: [] },
+      })
+    ).toEqual(ok());
+    expect(
+      store.electionDefinition.updateRegisteredVoterCounts({
+        electionId,
+        precincts: [
+          { precinctId: 'p10', registeredVoterCounts: { total: 100 } },
+          {
+            precinctId: 'p1',
+            registeredVoterCounts: {
+              splits: { s2: { total: 20 }, s10: { total: 30 } },
+            },
+          },
+        ],
       })
     ).toEqual(ok());
 
@@ -4523,7 +4533,6 @@ describe('design precincts', () => {
           name: 'Precinct 1A',
           districtIds: ['d3'],
         },
-        registeredVoterCounts: { total: 50 },
       })
     ).toEqual(ok());
     expect(
@@ -4537,7 +4546,6 @@ describe('design precincts', () => {
             { id: 's4', name: 'Split 4', districtIds: ['d2'] },
           ],
         },
-        registeredVoterCounts: { splits: { s3: { total: 5 } } },
       })
     ).toEqual(ok());
     expect(
@@ -4560,10 +4568,19 @@ describe('design precincts', () => {
     ]);
     expect(
       store.electionDefinition.getRegisteredVoterCounts(electionId)
-    ).toEqual({
-      p1: { total: 50 },
-      p10: { splits: { s3: { total: 5 } } },
-    });
+    ).toEqual({});
+    expect(
+      store.electionDefinition.updateRegisteredVoterCounts({
+        electionId,
+        precincts: [
+          { precinctId: 'p1', registeredVoterCounts: { total: 50 } },
+          {
+            precinctId: 'p10',
+            registeredVoterCounts: { splits: { s3: { total: 5 } } },
+          },
+        ],
+      })
+    ).toEqual(ok());
 
     store.electionDefinition.deletePrecinct({ electionId, precinctId: 'p1' });
     expect(
@@ -4574,27 +4591,6 @@ describe('design precincts', () => {
     ).toEqual({
       p10: { splits: { s3: { total: 5 } } },
     });
-  });
-
-  test('ignores counts that do not match whether the precinct has splits', () => {
-    const store = setUpStore();
-    store.electionDefinition
-      .createPrecinct({
-        electionId,
-        newPrecinct: { id: 'p2', name: 'Precinct 2', districtIds: [] },
-        registeredVoterCounts: { splits: { s1: { total: 10 } } },
-      })
-      .unsafeUnwrap();
-    store.electionDefinition
-      .createPrecinct({
-        electionId,
-        newPrecinct: splitPrecinct,
-        registeredVoterCounts: { total: 10 },
-      })
-      .unsafeUnwrap();
-    expect(
-      store.electionDefinition.getRegisteredVoterCounts(electionId)
-    ).toEqual({});
   });
 
   test('duplicate names and split districts roll back the whole write', () => {
@@ -4624,7 +4620,6 @@ describe('design precincts', () => {
       store.electionDefinition.updatePrecinct({
         electionId,
         updatedPrecinct: { ...precinct, name: 'Precinct 1' },
-        registeredVoterCounts: { total: 10 },
       })
     ).toEqual(err('duplicate-precinct-name'));
     expect(
@@ -4663,7 +4658,7 @@ describe('design precincts', () => {
     ).toEqual({});
   });
 
-  test('rejects invalid precincts, counts, districts and ids', () => {
+  test('rejects invalid precincts, districts and ids', () => {
     const store = setUpStore();
     store.electionDefinition
       .createPrecinct({
@@ -4676,13 +4671,6 @@ describe('design precincts', () => {
       store.electionDefinition.createPrecinct({
         electionId,
         newPrecinct: { id: 'p2', name: '', districtIds: [] },
-      })
-    ).toThrow();
-    expect(() =>
-      store.electionDefinition.createPrecinct({
-        electionId,
-        newPrecinct: { id: 'p2', name: 'Precinct 2', districtIds: [] },
-        registeredVoterCounts: { total: -1 },
       })
     ).toThrow();
     expect(() =>
@@ -4767,10 +4755,17 @@ describe('design precincts', () => {
   test('deleting the election deletes its precincts', () => {
     const store = setUpStore();
     store.electionDefinition
-      .createPrecinct({
+      .createPrecinct({ electionId, newPrecinct: splitPrecinct })
+      .unsafeUnwrap();
+    store.electionDefinition
+      .updateRegisteredVoterCounts({
         electionId,
-        newPrecinct: splitPrecinct,
-        registeredVoterCounts: { splits: { s2: { total: 20 } } },
+        precincts: [
+          {
+            precinctId: splitPrecinct.id,
+            registeredVoterCounts: { splits: { s2: { total: 20 } } },
+          },
+        ],
       })
       .unsafeUnwrap();
 

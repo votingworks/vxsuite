@@ -82,9 +82,6 @@ beforeEach(() => {
   apiMock.getSystemSettings
     .expectCallWith({ electionId })
     .resolves(DEFAULT_SYSTEM_SETTINGS);
-  apiMock.getRegisteredVoterCounts
-    .expectRepeatedCallsWith({ electionId })
-    .resolves({});
 
   MockPrecinctAudioPanel.mockReturnValue(
     <div data-testid={MOCK_AUDIO_PANEL_ID} />

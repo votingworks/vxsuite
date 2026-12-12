@@ -180,8 +180,6 @@ function describePrecinctError(error: DuplicatePrecinctError): string {
       return 'two of its splits have the same name';
     case 'duplicate-split-districts':
       return 'two of its splits have the same districts';
-    case 'invalid-registered-voter-count-party':
-      return 'its registered voter counts include a party not in the election';
     default:
       throwIllegalValue(error);
   }
