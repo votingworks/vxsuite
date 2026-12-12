@@ -1,4 +1,4 @@
-import { assert } from '@votingworks/basics';
+import { assert, assertDefined } from '@votingworks/basics';
 import { VoterTurnoutReport } from '@votingworks/ui';
 import {
   type PdfError,
@@ -6,13 +6,61 @@ import {
   renderToPdf,
 } from '@votingworks/printing';
 import { LogEventId, type Logger } from '@votingworks/logging';
-import type { Tabulation } from '@votingworks/types';
+import {
+  type Election,
+  type ElectionRegisteredVoterCountsByParty,
+  isCombinedBallotPrimary,
+  listRegisteredVoterCounts,
+  type Tabulation,
+} from '@votingworks/types';
 import type { UsbDrive } from '@votingworks/usb-drive';
 import { join } from 'node:path';
 import type { Store } from '../store.ts';
 import type { ExportDataResult } from '../types.ts';
 import { buildExporter } from '../util/exporter.ts';
 import { generateReportsDirectoryPath } from '../util/filenames.ts';
+import { getMachineState } from '../election_definition/state.ts';
+import { getCardCounts } from './report_data.ts';
+
+function shouldBreakOutByParty(
+  election: Election,
+  registeredVoterCounts: ElectionRegisteredVoterCountsByParty
+): boolean {
+  return (
+    election.type === 'primary' &&
+    !isCombinedBallotPrimary(election) &&
+    Boolean(getMachineState()?.features.REGISTERED_VOTER_COUNTS_BY_PARTY) &&
+    listRegisteredVoterCounts(election.precincts, registeredVoterCounts).some(
+      ({ count }) => count?.byParty !== undefined
+    )
+  );
+}
+
+/**
+ * Card counts for the voter turnout report: by precinct, and also by party
+ * when the report breaks turnout out by party.
+ */
+export function getVoterTurnoutCardCounts(
+  store: Store
+): Tabulation.GroupList<Tabulation.CardCounts> {
+  const electionId = store.getCurrentElectionId();
+  assert(electionId !== undefined);
+  const electionRecord = store.getElection(electionId);
+  assert(electionRecord);
+  return getCardCounts(store, {
+    filter: {},
+    groupBy: {
+      groupByPrecinct: true,
+      groupByParty: shouldBreakOutByParty(
+        electionRecord.electionDefinition.election,
+        assertDefined(
+          store.getRegisteredVoterCounts(electionId),
+          'Voter turnout report requires registered voter counts'
+        )
+      ),
+    },
+  });
+}
 
 function buildVoterTurnoutReport({
   store,
@@ -43,6 +91,10 @@ function buildVoterTurnoutReport({
     isTest,
     cardCountsList,
     registeredVoterCounts,
+    breakOutByParty: shouldBreakOutByParty(
+      electionDefinition.election,
+      registeredVoterCounts
+    ),
     generatedAtTime: new Date(),
     includeSignatureLines: includeSignatureLinesOnVxAdminReports,
   });
