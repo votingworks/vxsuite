@@ -99,6 +99,7 @@ import {
   faArrowRightArrowLeft,
   faArrowRightFromBracket,
   faArrowsSplitUpAndLeft,
+  faArrowTurnDown,
   faChartLine,
   faPlus,
   faMinus,
@@ -731,6 +732,18 @@ export const Icons = {
   Split(props) {
     return (
       <FaIcon {...props} flipInRtlMode={false} type={faArrowsSplitUpAndLeft} />
+    );
+  },
+
+  /** An arrow pointing down then right, marking a nested item. */
+  SubItem(props) {
+    return (
+      <FaIcon
+        {...props}
+        flipInRtlMode={false}
+        type={faArrowTurnDown}
+        style={{ transform: 'rotate(90deg) scaleY(-1)' }}
+      />
     );
   },
 

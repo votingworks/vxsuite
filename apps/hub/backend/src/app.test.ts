@@ -3322,28 +3322,23 @@ test('Finalize ballots - validates registered voter counts by party', async () =
       deletedPartyIds: [partyWithoutBallotStyle.id],
     })
   ).unsafeUnwrap();
-  await expectFinalizeError(
-    'Party and nonpartisan registered voter counts must sum to the total'
-  );
-
-  const lastParty: Party = {
-    id: 'last-party',
-    name: 'Last',
-    fullName: 'Last Party',
-    abbrev: 'L',
+  const recomputedCount: RegisteredVoterCount = {
+    total: 30,
+    byParty: { [party0!.id]: 10, [party1!.id]: 20 },
   };
-  (
-    await apiClient.updateParties({ electionId, newParties: [lastParty] })
-  ).unsafeUnwrap();
-  await setAllCounts({ total: 10, byParty: { [lastParty.id]: 10 } });
-  (
-    await apiClient.updateParties({
-      electionId,
-      deletedPartyIds: [lastParty.id],
-    })
-  ).unsafeUnwrap();
-  await expectFinalizeError(
-    'Party and nonpartisan registered voter counts must sum to the total'
+  expect(await apiClient.getRegisteredVoterCounts({ electionId })).toEqual(
+    Object.fromEntries(
+      precincts.map((precinct) => [
+        precinct.id,
+        hasSplits(precinct)
+          ? {
+              splits: Object.fromEntries(
+                precinct.splits.map((split) => [split.id, recomputedCount])
+              ),
+            }
+          : recomputedCount,
+      ])
+    )
   );
 
   await setAllCounts({

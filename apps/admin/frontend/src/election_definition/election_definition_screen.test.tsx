@@ -540,6 +540,57 @@ test('the Parties tab edits the election parties', async () => {
   screen.getByDisplayValue(editedParty.abbrev);
 });
 
+test('the Registered Voters tab shows registered voter counts', async () => {
+  const precinct: Precinct = {
+    id: 'precinct-1',
+    name: 'Precinct 1',
+    districtIds: [],
+  };
+  expectCurrentInProgressElection(generalElectionInfo);
+  expectElectionInfoQueries(generalElectionInfo);
+  const history = renderScreen(routerPaths.electionDefinitionInfo(electionId));
+  await screen.findButton('Edit');
+
+  apiMock.electionDefinitionApiClient.listPrecincts
+    .expectCallWith({ electionId })
+    .resolves([precinct]);
+  apiMock.electionDefinitionApiClient.getRegisteredVoterCounts
+    .expectCallWith({ electionId })
+    .resolves({ [precinct.id]: { total: 100 } });
+  await userEvent.click(screen.getByRole('tab', { name: 'Registered Voters' }));
+  await screen.findByRole('tab', { name: 'Registered Voters', selected: true });
+  expect(history.location.pathname).toEqual(
+    routerPaths.electionDefinitionRegisteredVoterCounts(electionId)
+  );
+  await screen.findByRole('rowheader', { name: precinct.name });
+  screen.getButton('Edit Registered Voters');
+  expect(
+    screen.getAllByRole('columnheader').map((header) => header.textContent)
+  ).toEqual(['Precinct', 'Total']);
+  expect(
+    screen.getByRole('spinbutton', { name: `${precinct.name} Total` })
+  ).toHaveValue(100);
+});
+
+test('there is no Registered Voters tab with DISABLE_REGISTERED_VOTER_COUNTS', async () => {
+  expectCurrentInProgressElection(generalElectionInfo);
+  expectElectionInfoQueries(generalElectionInfo, {
+    DISABLE_REGISTERED_VOTER_COUNTS: true,
+  });
+  const history = renderScreen(
+    routerPaths.electionDefinitionRegisteredVoterCounts(electionId)
+  );
+
+  await screen.findButton('Edit');
+  expect(history.location.pathname).toEqual(
+    routerPaths.electionDefinitionInfo(electionId)
+  );
+  screen.getByRole('tab', { name: 'Contests' });
+  expect(
+    screen.queryByRole('tab', { name: 'Registered Voters' })
+  ).not.toBeInTheDocument();
+});
+
 test('the Contests tab edits the election contests', async () => {
   const district: District = { id: 'district-1', name: 'District 1' };
   const contest: CandidateContest = {
