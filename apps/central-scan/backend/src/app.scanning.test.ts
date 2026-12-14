@@ -483,7 +483,7 @@ test('rejectSheet after invalid ballot', async () => {
       })
       // Invalid BMD ballot
       .sheet({ frontPath: bmdFixture.sheet[1], backPath: bmdFixture.sheet[1] })
-      .stopFeedingLeaves(2)
+      .stopFeedingLeaves(2, true)
       .end();
 
     await apiClient.scanBatch();
@@ -516,7 +516,12 @@ test('rejectSheet after invalid ballot', async () => {
     await apiClient.rejectSheet();
     expect(await apiClient.getStatus()).toMatchObject({
       state: 'paused',
-      pauseReason: { type: 'review', sheetId, uncountedSheetCount: 2 },
+      pauseReason: {
+        type: 'review',
+        sheetId,
+        uncountedSheetCount: 2,
+        doubleFed: true,
+      },
     });
     expect(incrementLifetimeSheetCount).toHaveBeenCalledOnce();
     scanner

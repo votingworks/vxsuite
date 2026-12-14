@@ -348,10 +348,14 @@ export class DeskProBatchScanner implements BatchScanner {
         const stopped = await this.stopFeed(session);
         if (stopped.isErr()) {
           await killSession(session);
-          return stopped;
+          return err(stopped.err());
         }
         const failure = session.feed.failedWith();
-        return failure ? err(failure) : stopped;
+        if (failure && failure.code !== 'double_feed') return err(failure);
+        return ok({
+          uncountedSheetCount: stopped.unsafeUnwrap(),
+          doubleFed: failure !== undefined,
+        });
       },
 
       // TODO: stop the feed at manual pauses too, so a resumed batch doesn't

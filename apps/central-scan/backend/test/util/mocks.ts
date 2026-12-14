@@ -10,6 +10,7 @@ import type {
   BatchScanner,
   BatchScannerError,
   ScannedSheetInfo,
+  StoppedFeed,
 } from '../../src/batch_scanner.ts';
 
 type ScanSessionStep =
@@ -24,7 +25,7 @@ type ScanSessionStep =
 class ScannerSessionPlan {
   private readonly steps: ScanSessionStep[] = [];
   private ended = false;
-  private stopFeedingResult?: Result<number, BatchScannerError>;
+  private stopFeedingResult?: Result<StoppedFeed, BatchScannerError>;
 
   getStep(index: number): Optional<ScanSessionStep> {
     return this.steps[index];
@@ -74,8 +75,8 @@ class ScannerSessionPlan {
   /**
    * Makes the session support `stopFeeding`, reporting this many sheets fed but not returned.
    */
-  stopFeedingLeaves(uncountedSheetCount: number): this {
-    this.stopFeedingResult = ok(uncountedSheetCount);
+  stopFeedingLeaves(uncountedSheetCount: number, doubleFed = false): this {
+    this.stopFeedingResult = ok({ uncountedSheetCount, doubleFed });
     return this;
   }
 
@@ -87,7 +88,7 @@ class ScannerSessionPlan {
     return this;
   }
 
-  getStopFeedingResult(): Optional<Result<number, BatchScannerError>> {
+  getStopFeedingResult(): Optional<Result<StoppedFeed, BatchScannerError>> {
     return this.stopFeedingResult;
   }
 
@@ -155,7 +156,9 @@ export function makeMockScanner(): MockScanner {
         ...(stopFeedingResult === undefined
           ? {}
           : {
-              stopFeeding: (): Promise<Result<number, BatchScannerError>> => {
+              stopFeeding: (): Promise<
+                Result<StoppedFeed, BatchScannerError>
+              > => {
                 stepIndex = Infinity;
                 return Promise.resolve(stopFeedingResult);
               },

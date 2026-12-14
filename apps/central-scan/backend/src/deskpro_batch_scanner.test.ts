@@ -650,7 +650,9 @@ test('stopping an imprinting batch logs the IDs imprinted on the sheets it drops
   await daemon.expectCommand({ kind: 'scanStop' });
   daemon.sendSide(3, ScanSide.Front, 'batch-1_0_0003');
   daemon.respondOk();
-  expect(await stopped).toEqual(ok(2));
+  expect(await stopped).toEqual(
+    ok({ uncountedSheetCount: 2, doubleFed: false })
+  );
   expect(logger.log).toHaveBeenCalledWith(LogEventId.ScannerEvent, 'system', {
     message:
       'Dropped 2 imprinted sheet(s) the batch will not count; rescanning imprints a new ID.',
@@ -1133,7 +1135,9 @@ test('stopping the feed stops the scanner and counts the sheets not yet returned
   await daemon.expectCommand({ kind: 'scanStop' });
   daemon.sendSheet(3);
   daemon.respondOk();
-  expect(await stopped).toEqual(ok(2));
+  expect(await stopped).toEqual(
+    ok({ uncountedSheetCount: 2, doubleFed: false })
+  );
 
   await expectEndWithoutStopping(batch, daemon);
 });
@@ -1193,7 +1197,9 @@ test('stopping the feed tolerates a refused stop once the feeder is empty', asyn
   await daemon.expectCommand({ kind: 'scanStop' });
   daemon.respondError('other', 'not scanning');
   await vi.advanceTimersByTimeAsync(1_000);
-  expect(await stopped).toEqual(ok(0));
+  expect(await stopped).toEqual(
+    ok({ uncountedSheetCount: 0, doubleFed: false })
+  );
 
   await expectEndWithoutStopping(batch, daemon);
 });
@@ -1280,7 +1286,9 @@ test('stopping the feed counts sheets the scanner sent only one side of', async 
   await daemon.expectCommand({ kind: 'scanStop' });
   daemon.sendSide(3, ScanSide.Front);
   daemon.respondOk();
-  expect(await stopped).toEqual(ok(2));
+  expect(await stopped).toEqual(
+    ok({ uncountedSheetCount: 2, doubleFed: false })
+  );
 
   await expectEndWithoutStopping(batch, daemon);
 });
@@ -1299,7 +1307,9 @@ test('stopping the feed once the scanner has finished only counts the sheets not
   expect(await firstSheet).toEqual(sheetImages(1));
   await vi.advanceTimersByTimeAsync(1_000);
 
-  expect(await batch.stopFeeding?.()).toEqual(ok(1));
+  expect(await batch.stopFeeding?.()).toEqual(
+    ok({ uncountedSheetCount: 1, doubleFed: false })
+  );
 
   await expectEndWithoutStopping(batch, daemon);
 });
@@ -1430,7 +1440,23 @@ test('does not count a double-fed sheet the scanner stops for', async () => {
   await expectEndAfterStopping(batch, daemon);
 });
 
-test('fails the batch when a double-fed sheet goes to the front output tray', async () => {
+test('returns the sheets fed before a double feed, then the double feed', async () => {
+  const { batch, daemon, firstSheet } = await startFeeding();
+
+  daemon.sendSheet(1);
+  daemon.sendSheet(2);
+  daemon.sendDoubleFedSheet(3);
+  daemon.sendSheet(4);
+  expect(await firstSheet).toEqual(sheetImages(1));
+  expect(await batch.scanSheet()).toEqual(sheetImages(2));
+  expect(await batch.scanSheet()).toEqual(
+    err({ code: 'double_feed', message: 'DeskPro reported double-fed sheet 3' })
+  );
+
+  await expectEndAfterStopping(batch, daemon);
+});
+
+test('stops for a double-fed sheet that goes to the front output tray', async () => {
   const onDoubleFeedEjected = vi.fn();
   const { batch, daemon, firstSheet } = await startFeeding(
     {},
@@ -1472,13 +1498,14 @@ test('stopping the feed reports a double feed the scanner stopped for', async ()
   });
   daemon.sendSheet(1);
   expect(await firstSheet).toEqual(sheetImages(1));
+  daemon.sendSheet(2);
 
   const stopped = batch.stopFeeding?.();
-  daemon.sendDoubleFedSheet(2);
+  daemon.sendDoubleFedSheet(3);
   await daemon.expectCommand({ kind: 'scanStop' });
   daemon.respondOk();
   expect(await stopped).toEqual(
-    err({ code: 'double_feed', message: 'DeskPro reported double-fed sheet 2' })
+    ok({ uncountedSheetCount: 1, doubleFed: true })
   );
 
   await expectEndWithoutStopping(batch, daemon);
@@ -1519,7 +1546,9 @@ test('stopping the feed does not count an ejected double-fed sheet', async () =>
   await daemon.expectCommand({ kind: 'scanStop' });
   daemon.sendSide(4, ScanSide.Back);
   daemon.respondOk();
-  expect(await stopped).toEqual(ok(2));
+  expect(await stopped).toEqual(
+    ok({ uncountedSheetCount: 2, doubleFed: false })
+  );
   expect(onDoubleFeedEjected).toHaveBeenCalledTimes(1);
 
   await expectEndWithoutStopping(batch, daemon);

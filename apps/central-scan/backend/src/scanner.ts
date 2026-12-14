@@ -36,6 +36,7 @@ import type {
   BatchScannerError,
   ScannedSheetFiles,
   ScannedSheetInfo,
+  StoppedFeed,
 } from './batch_scanner.ts';
 import type { Workspace } from './util/workspace.ts';
 import {
@@ -93,7 +94,9 @@ type ErrorEvent = DoneInvokeEvent<Error>;
 type ScannerResultDoneEvent = DoneInvokeEvent<
   Result<unknown, BatchScannerError>
 >;
-type StopFeedingDoneEvent = DoneInvokeEvent<Result<number, BatchScannerError>>;
+type StopFeedingDoneEvent = DoneInvokeEvent<
+  Result<StoppedFeed, BatchScannerError>
+>;
 
 const assignError = assign(
   (_context: Context, event: ErrorEvent): Partial<Context> => ({
@@ -106,6 +109,10 @@ const catchError = { target: '#error', actions: assignError } as const;
 
 function isDisconnected(event: ScannerResultDoneEvent): boolean {
   return event.data.isErr() && event.data.err().code === 'disconnected';
+}
+
+function isDoubleFeed(event: ScannerResultDoneEvent): boolean {
+  return event.data.isErr() && event.data.err().code === 'double_feed';
 }
 
 export interface BatchScannerStateMachine {
@@ -465,6 +472,17 @@ function buildMachine({
               ],
             },
             {
+              cond: (_context, event: ScannerResultDoneEvent) =>
+                isDoubleFeed(event),
+              target: 'paused',
+              actions: [
+                logScannerError,
+                assign({
+                  pauseReason: (_context) => ({ type: 'double-feed' }),
+                }),
+              ],
+            },
+            {
               cond: (_context, event: DoneEvent<BatchControl['scanSheet']>) =>
                 event.data.isErr(),
               target: 'error',
@@ -541,6 +559,7 @@ function buildMachine({
                   type: 'review',
                   sheetId: event.data.sheetId,
                   uncountedSheetCount: 0,
+                  doubleFed: false,
                 }),
               }),
             },
@@ -551,10 +570,13 @@ function buildMachine({
 
       stoppingForReview: {
         invoke: {
-          src: async (context): Promise<Result<number, BatchScannerError>> =>
+          src: async (
+            context
+          ): Promise<Result<StoppedFeed, BatchScannerError>> =>
             (await assertDefined(
               context.batchContext
-            ).control.stopFeeding?.()) ?? ok(0),
+            ).control.stopFeeding?.()) ??
+            ok({ uncountedSheetCount: 0, doubleFed: false }),
           onDone: [
             {
               cond: (_context, event: StopFeedingDoneEvent) =>
@@ -569,7 +591,7 @@ function buildMachine({
                   assert(context.pauseReason?.type === 'review');
                   return {
                     ...context.pauseReason,
-                    uncountedSheetCount: event.data.unsafeUnwrap(),
+                    ...event.data.unsafeUnwrap(),
                   };
                 },
               }),

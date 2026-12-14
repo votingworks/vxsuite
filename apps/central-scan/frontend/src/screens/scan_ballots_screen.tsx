@@ -11,6 +11,7 @@ import { NavigationScreen } from '../navigation_screen.tsx';
 import { BatchSummaryStats } from '../components/batch_summary_stats.tsx';
 import { EjectedDoubleFeedsNotice } from '../components/ejected_double_feeds_notice.tsx';
 import { UncountedSheetsNotice } from '../components/uncounted_sheets_notice.tsx';
+import { DoubleFeedStopNotice } from '../components/double_feed_stop_notice.tsx';
 import { DiscardedBatchesNotice } from '../components/discarded_batches_notice.tsx';
 import {
   discardBatch,
@@ -377,6 +378,7 @@ export function ScanBallotsScreen({
             > = {
               'tray-empty': 'Input tray empty',
               review: 'A ballot required review',
+              'double-feed': 'The scanner fed more than one sheet at once',
               manual: undefined,
             };
             return (
@@ -416,6 +418,11 @@ export function ScanBallotsScreen({
                         count={status.pauseReason.uncountedSheetCount}
                       />
                     )}
+                  {(status.pauseReason.type === 'double-feed' ||
+                    (status.pauseReason.type === 'review' &&
+                      status.pauseReason.doubleFed)) && (
+                    <DoubleFeedStopNotice />
+                  )}
                   {ejectedDoubleFeedsNotice}
                   <ButtonStack>
                     {status.pauseReason.type === 'tray-empty' && (

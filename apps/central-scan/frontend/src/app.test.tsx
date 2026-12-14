@@ -190,6 +190,7 @@ test('shows the ballot eject screen while a sheet needs review', async () => {
           type: 'review',
           sheetId: 'sheet-id-2',
           uncountedSheetCount: 0,
+          doubleFed: false,
         },
       }
     )

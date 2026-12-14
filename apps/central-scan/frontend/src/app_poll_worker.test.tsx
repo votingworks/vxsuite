@@ -145,6 +145,7 @@ test('poll worker can adjudicate a sheet that needs review', async () => {
           type: 'review',
           sheetId: 'sheet-id',
           uncountedSheetCount: 0,
+          doubleFed: false,
         },
       }
     )

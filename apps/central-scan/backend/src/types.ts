@@ -7,7 +7,13 @@ export interface MachineConfig {
 }
 export type BatchPauseReason =
   | { type: 'tray-empty' }
-  | { type: 'review'; sheetId: Id; uncountedSheetCount: number }
+  | {
+      type: 'review';
+      sheetId: Id;
+      uncountedSheetCount: number;
+      doubleFed: boolean;
+    }
+  | { type: 'double-feed' }
   | { type: 'manual' };
 
 export type BatchErrorReason =

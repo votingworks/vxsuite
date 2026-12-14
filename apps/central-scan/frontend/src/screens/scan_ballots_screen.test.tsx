@@ -190,6 +190,7 @@ test('paused after a ballot needed review: Continue or Discard', () => {
       type: 'review',
       sheetId: 's',
       uncountedSheetCount: 0,
+      doubleFed: false,
     }),
   });
   screen.getByText('Paused');
@@ -208,11 +209,40 @@ test('paused after a ballot needed review: says to move back the sheets fed afte
       type: 'review',
       sheetId: 's',
       uncountedSheetCount: 3,
+      doubleFed: false,
     }),
   });
   screen.getByText(
     'The 3 sheets scanned after the ballot that needed review were not counted. Move them from the top of the output tray to the input tray.'
   );
+  expect(screen.queryByText(/stuck together/)).not.toBeInTheDocument();
+});
+
+test('paused after a double feed: says to put back the stuck sheets', () => {
+  renderScreen({ status: pausedStatus({ type: 'double-feed' }) });
+  screen.getByText('Paused');
+  screen.getByText('The scanner fed more than one sheet at once');
+  screen.getByText(/The scanner stopped on sheets stuck together/);
+  expect(
+    screen.queryByRole('button', { name: 'Save Batch' })
+  ).not.toBeInTheDocument();
+  screen.getButton('Continue Scanning');
+  screen.getButton('Discard Batch');
+});
+
+test('paused after a ballot needed review and a double feed: says to put back both', () => {
+  renderScreen({
+    status: pausedStatus({
+      type: 'review',
+      sheetId: 's',
+      uncountedSheetCount: 1,
+      doubleFed: true,
+    }),
+  });
+  screen.getByText(
+    'The sheet scanned after the ballot that needed review was not counted. Move it from the top of the output tray to the input tray.'
+  );
+  screen.getByText(/The scanner stopped on sheets stuck together/);
 });
 
 test('paused with the scanner disconnected: Continue is disabled', () => {

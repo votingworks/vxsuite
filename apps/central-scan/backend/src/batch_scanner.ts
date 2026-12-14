@@ -30,13 +30,19 @@ export interface BatchControl {
   /** Resolves to the next sheet, `undefined` once the tray is empty, or an error the scanner reported. */
   scanSheet(): Promise<Result<ScannedSheetInfo | undefined, BatchScannerError>>;
   /**
-   * Stops feeding sheets and resolves to how many sheets the scanner fed that `scanSheet` will no
-   * longer return, or an error if the scanner won't stop. Only scanners that feed ahead of
-   * `scanSheet` implement it.
+   * Stops feeding sheets, or resolves to an error if the scanner won't stop. Only scanners that
+   * feed ahead of `scanSheet` implement it.
    */
-  stopFeeding?(): Promise<Result<number, BatchScannerError>>;
+  stopFeeding?(): Promise<Result<StoppedFeed, BatchScannerError>>;
   /** Stops the batch and resolves once the scanner has stopped; also called after `scanSheet` fails. */
   endBatch(): Promise<void>;
+}
+
+export interface StoppedFeed {
+  /** How many sheets the scanner fed that `scanSheet` will no longer return. */
+  readonly uncountedSheetCount: number;
+  /** Whether the scanner stopped on a double-fed sheet, which the batch doesn't count. */
+  readonly doubleFed: boolean;
 }
 
 export type BatchScannerErrorCode =
