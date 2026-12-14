@@ -415,6 +415,28 @@ describe('Ballot rendering error handling', () => {
     );
   });
 
+  test('missing translation shows the language that is missing translations', async () => {
+    apiMock.getBallotPreviewPdf
+      .expectCallWith({
+        electionId,
+        ballotStyleId: ballotStyle.id,
+        precinctId: precinct.id,
+        ballotType: BallotType.Precinct,
+        ballotMode: 'official',
+        variant: undefined,
+      })
+      .resolves(
+        err({
+          error: 'missingTranslation',
+          languageCode: LanguageCode.SPANISH,
+        })
+      );
+
+    renderViewer('VxDefaultBallot');
+
+    await screen.findByText('Missing translations for Spanish (US).');
+  });
+
   test.each<{
     name: string;
     ballotTemplateId: BallotTemplateId;

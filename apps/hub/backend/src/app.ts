@@ -55,8 +55,9 @@ import {
   type BallotTemplateId,
   createPlaywrightRenderer,
   renderBallotPreview,
+  hmpbStringsCatalog,
 } from '@votingworks/hmpb';
-import { execFile } from '@votingworks/backend';
+import { execFile, translateBallotStrings } from '@votingworks/backend';
 import { readFileSync } from 'node:fs';
 import { z } from 'zod/v4';
 import { LogEventId } from '@votingworks/logging';
@@ -843,16 +844,23 @@ export function buildApi(ctx: AppContext) {
       } = await store.getElection(input.electionId);
       const { compact } = await store.getBallotLayoutSettings(input.electionId);
       const systemSettings = await store.getSystemSettings(input.electionId);
+      const ballotStrings = await translateBallotStrings(
+        translator,
+        election,
+        hmpbStringsCatalog,
+        ballotLanguageConfigs,
+        {
+          shouldTransliterateCandidateNames:
+            systemSettings.shouldTransliterateCandidateNames,
+        }
+      );
       return renderBallotPreview({
         election,
-        ballotLanguageConfigs,
+        ballotStrings,
         ballotTemplateId,
         getCandidateOrderings: (ballotStyle) =>
           candidateOrderings.get(ballotStyle),
         compact,
-        shouldTransliterateCandidateNames:
-          systemSettings.shouldTransliterateCandidateNames,
-        translator,
         createRenderer: createPlaywrightRenderer,
         spec: input,
       });

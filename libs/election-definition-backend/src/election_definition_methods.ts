@@ -10,6 +10,7 @@ import type {
   District,
   ElectionId,
   ElectionRegisteredVoterCountsByParty,
+  NonEnglishLanguageCode,
   Party,
   PollingPlace,
   Precinct,
@@ -49,6 +50,13 @@ type MaybePromise<T> = T | Promise<T>;
 export interface ElectionInput {
   electionId: ElectionId;
 }
+
+export interface MissingTranslationError {
+  error: 'missingTranslation';
+  languageCode: NonEnglishLanguageCode;
+}
+
+export type BallotPreviewError = BallotLayoutError | MissingTranslationError;
 
 /** API methods needed for election definition CRUD and shared UI. */
 export interface ElectionDefinitionMethods {
@@ -105,7 +113,7 @@ export interface ElectionDefinitionMethods {
   ): MaybePromise<void>;
   getBallotPreviewPdf(
     input: ElectionInput & BallotPreviewSpec
-  ): MaybePromise<Result<BallotPreviewPdf, BallotLayoutError>>;
+  ): MaybePromise<Result<BallotPreviewPdf, BallotPreviewError>>;
   getFinalizeBlocker(
     input: ElectionInput
   ): MaybePromise<FinalizeBlocker | null>;

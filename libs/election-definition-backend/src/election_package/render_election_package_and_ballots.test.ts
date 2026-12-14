@@ -2,6 +2,7 @@ import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { readdir, readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import {
+  translateAllElectionPackageStrings,
   readElectionPackageFromFile,
   type SpeechSynthesizer,
   type Translator,
@@ -11,7 +12,10 @@ import {
   electionFamousNames2021Fixtures,
   makeTemporaryDirectory,
 } from '@votingworks/fixtures';
-import { createPlaywrightRendererPool } from '@votingworks/hmpb';
+import {
+  createPlaywrightRendererPool,
+  hmpbStringsCatalog,
+} from '@votingworks/hmpb';
 import {
   BallotType,
   DEFAULT_SYSTEM_SETTINGS,
@@ -64,13 +68,20 @@ const englishOnlyTranslator: Translator = {
   translateText: () => Promise.reject(new Error('Unexpected translation')),
 };
 
+const translatedStrings = await translateAllElectionPackageStrings(
+  election,
+  englishOnlyTranslator,
+  hmpbStringsCatalog,
+  [{ languages: [LanguageCode.ENGLISH] }]
+);
+
 let storageRoot: string;
 let context: ElectionPackageAndBallotsContext;
 
 function baseInput(): ElectionPackageAndBallotsInput {
   return {
     election,
-    ballotLanguageConfigs: [{ languages: [LanguageCode.ENGLISH] }],
+    translatedStrings,
     ballotTemplateId: 'VxDefaultBallot',
     getCandidateOrderings: (bs) => bs.orderedCandidatesByContest,
     compact: false,
@@ -90,7 +101,6 @@ beforeEach(() => {
   vi.mocked(needsColorNormalization).mockReturnValue(false);
   storageRoot = makeTemporaryDirectory();
   context = {
-    translator: englishOnlyTranslator,
     createRendererPool: () => createPlaywrightRendererPool(2),
     fileStorageClient: new LocalFileStorageClient(storageRoot),
     outputDirectory: 'output',

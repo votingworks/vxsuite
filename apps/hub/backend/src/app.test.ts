@@ -3846,6 +3846,65 @@ test('getBallotPreviewPdf returns a ballot pdf for precinct with no split', asyn
   await expect(result.pdfData).toMatchPdfSnapshot({ failureThreshold: 0.01 });
 });
 
+test('getBallotPreviewPdf transliterates candidate names only when the system setting is on', async () => {
+  const { apiClient, auth0, translator } = await setupApp({
+    organizations,
+    jurisdictions,
+    users,
+  });
+  auth0.setLoggedInUser(nonVxUser);
+  const electionId = (
+    await apiClient.loadElection({
+      newId: 'new-election-id',
+      jurisdictionId: nonVxJurisdiction.id,
+      upload: {
+        format: 'vxf',
+        electionFileContents:
+          electionFamousNames2021Fixtures.readElectionDefinition().electionData,
+      },
+    })
+  ).unsafeUnwrap();
+  (
+    await apiClient.updateElectionInfo({
+      ...(await apiClient.getElectionInfo({ electionId })),
+      languageCodes: [LanguageCode.ENGLISH, LanguageCode.CHINESE_SIMPLIFIED],
+    })
+  ).unsafeUnwrap();
+  const [precinct] = await apiClient.listPrecincts({ electionId });
+  const [ballotStyle] = await apiClient.listBallotStyles({ electionId });
+  const previewInput = {
+    electionId,
+    precinctId: assertDefined(precinct).id,
+    ballotStyleId: assertDefined(ballotStyle).id,
+    ballotType: BallotType.Precinct,
+    ballotMode: 'test',
+  } as const;
+  const translateText = vi.spyOn(translator, 'translateText');
+
+  (await apiClient.getBallotPreviewPdf(previewInput)).unsafeUnwrap();
+  expect(translateText).toHaveBeenCalledWith(
+    expect.arrayContaining(['Mayor']),
+    LanguageCode.CHINESE_SIMPLIFIED
+  );
+  expect(translateText).not.toHaveBeenCalledWith(
+    expect.arrayContaining(['Sherlock Holmes']),
+    LanguageCode.CHINESE_SIMPLIFIED
+  );
+
+  await apiClient.updateSystemSettings({
+    electionId,
+    systemSettings: {
+      ...DEFAULT_SYSTEM_SETTINGS,
+      shouldTransliterateCandidateNames: true,
+    },
+  });
+  (await apiClient.getBallotPreviewPdf(previewInput)).unsafeUnwrap();
+  expect(translateText).toHaveBeenCalledWith(
+    expect.arrayContaining(['Sherlock Holmes']),
+    LanguageCode.CHINESE_SIMPLIFIED
+  );
+});
+
 test('setBallotTemplate changes the ballot template used to render ballots', async () => {
   const electionDefinition =
     electionFamousNames2021Fixtures.readElectionDefinition();

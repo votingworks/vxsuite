@@ -11,6 +11,7 @@ import {
   assertDefined,
   DateWithoutTime,
   err,
+  find,
   ok,
   type Result,
   throwIllegalValue,
@@ -19,6 +20,7 @@ import { readFile } from '@votingworks/fs';
 import {
   type BallotLayoutSettings,
   type BallotLayoutSettingsUpdate,
+  type BallotPreviewError,
   type ContestCreate,
   type ContestDelete,
   type ContestsReorder,
@@ -52,7 +54,6 @@ import {
 } from '@votingworks/election-definition-backend';
 import * as grout from '@votingworks/grout';
 import {
-  type BallotLayoutError,
   type BallotPreviewPdf,
   type BallotPreviewSpec,
   createPlaywrightRenderer,
@@ -101,10 +102,10 @@ import {
   describeElectionImportError,
   type ElectionImportError,
 } from './election_import.ts';
-import { createEnglishOnlyTranslator } from './english_only_translator.ts';
 import { getMachineState, isElectionDefinitionEnabled } from './state.ts';
 import type { ElectionDefinitionPackage } from './store.ts';
 import {
+  loadTranslatedStringsForBallot,
   exportTranslations,
   loadStringsAndTranslations,
   importTranslations,
@@ -237,28 +238,37 @@ function createElectionDefinitionApiMethods({
 
   async function renderProof(
     input: BallotPreviewInput
-  ): Promise<Result<BallotPreviewPdf, BallotLayoutError>> {
+  ): Promise<Result<BallotPreviewPdf, BallotPreviewError>> {
     const electionInfo = loadInProgressElectionInfo(input);
     const { election, candidateOrderings } = assertDefined(
       store.electionDefinition.getElection(input.electionId)
     );
+    const ballotStyle = find(
+      election.ballotStyles,
+      (style) => style.id === input.ballotStyleId
+    );
+    const languageCodes = electionInfo.languageCodes.filter(
+      (electionLanguageCode) =>
+        ballotStyle.languages?.includes(electionLanguageCode)
+    );
+    assert(languageCodes.length === 1);
+    const ballotStrings = loadTranslatedStringsForBallot(
+      store.electionDefinition,
+      election,
+      assertDefined(languageCodes[0])
+    );
+    if (ballotStrings.isErr()) return ballotStrings;
     const result = await renderBallotPreview({
       election,
-      ballotLanguageConfigs: electionInfo.languageCodes.map((languageCode) => ({
-        languages: [languageCode],
-      })),
+      ballotStrings: ballotStrings.ok(),
       ballotTemplateId: store.electionDefinition.getBallotTemplateId(
         input.electionId
       ),
-      getCandidateOrderings: (ballotStyle) =>
-        assertDefined(candidateOrderings.get(ballotStyle.groupId)),
+      getCandidateOrderings: ({ groupId }) =>
+        assertDefined(candidateOrderings.get(groupId)),
       compact: store.electionDefinition.getBallotLayoutSettings(
         input.electionId
       ).compact,
-      shouldTransliterateCandidateNames:
-        store.electionDefinition.getSystemSettings(input.electionId)
-          .shouldTransliterateCandidateNames,
-      translator: createEnglishOnlyTranslator(),
       createRenderer: createPlaywrightRenderer,
       spec: input,
     });
@@ -789,7 +799,7 @@ function createElectionDefinitionApiMethods({
 
     async getBallotPreviewPdf(
       input: BallotPreviewInput
-    ): Promise<Result<BallotPreviewPdf, BallotLayoutError>> {
+    ): Promise<Result<BallotPreviewPdf, BallotPreviewError>> {
       const result = await renderProof(input);
       await logger.logAsCurrentRole(
         LogEventId.ElectionDefinitionBallotProofViewed,
@@ -1013,11 +1023,16 @@ function createElectionDefinitionApiMethods({
       input: ElectionInput & { languageCode: NonEnglishLanguageCode }
     ): TranslatedString[] {
       loadInProgressElectionInfo(input);
-      return loadStringsAndTranslations(
-        store.electionDefinition,
-        input.electionId,
-        input.languageCode
+      const { election } = assertDefined(
+        store.electionDefinition.getElection(input.electionId)
       );
+      return Object.values(
+        loadStringsAndTranslations(
+          store.electionDefinition,
+          election,
+          input.languageCode
+        )
+      ).flat();
     },
 
     async saveTranslationsFile(

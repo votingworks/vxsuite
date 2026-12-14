@@ -9,7 +9,7 @@ import {
   LanguageCode,
 } from '@votingworks/types';
 import { expect, test, vi } from 'vitest';
-import type { Translator } from '@votingworks/backend';
+import { type Translator, translateBallotStrings } from '@votingworks/backend';
 import { assert, deepEqual, err, find, iter } from '@votingworks/basics';
 import type {
   NhBallotProps,
@@ -21,6 +21,7 @@ import {
   renderBallotPreview,
 } from './ballot_preview.ts';
 import { createPlaywrightRenderer } from './playwright_renderer.tsx';
+import { hmpbStringsCatalog } from './hmpb_strings.tsx';
 import { renderBallotPreviewToPdf } from './render_ballot.tsx';
 import type { SingletonRenderer } from './renderer.tsx';
 
@@ -163,11 +164,15 @@ test('renderBallotPreview renders a watermarked proof and closes the renderer', 
 
   const result = await renderBallotPreview({
     election: famousNames,
-    ballotLanguageConfigs: [{ languages: [LanguageCode.ENGLISH] }],
+    ballotStrings: await translateBallotStrings(
+      englishOnlyTranslator,
+      famousNames,
+      hmpbStringsCatalog,
+      [{ languages: [LanguageCode.ENGLISH] }]
+    ),
     ballotTemplateId: 'VxDefaultBallot',
     getCandidateOrderings,
     compact: false,
-    translator: englishOnlyTranslator,
     async createRenderer() {
       renderer = await createPlaywrightRenderer();
       vi.spyOn(renderer, 'close');
@@ -215,12 +220,15 @@ test('renderBallotPreview matches the NH state ballot variant and returns layout
 
   const result = await renderBallotPreview({
     election,
-    ballotLanguageConfigs: [{ languages: [LanguageCode.ENGLISH] }],
+    ballotStrings: await translateBallotStrings(
+      englishOnlyTranslator,
+      election,
+      hmpbStringsCatalog,
+      [{ languages: [LanguageCode.ENGLISH] }]
+    ),
     ballotTemplateId: 'NhStateBallot',
     getCandidateOrderings: () => null,
     compact: true,
-    shouldTransliterateCandidateNames: false,
-    translator: englishOnlyTranslator,
     createRenderer: () => Promise.resolve(renderer),
     spec: {
       precinctId,

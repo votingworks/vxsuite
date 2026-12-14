@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { basename } from 'node:path';
 import { describe, expect, test } from 'vitest';
-import { assertDefined, DateWithoutTime } from '@votingworks/basics';
+import { assertDefined, DateWithoutTime, err } from '@votingworks/basics';
 import type { ElectionInfoUpdate } from '@votingworks/election-definition-backend';
 import {
   makeTemporaryDirectory,
@@ -10,6 +10,7 @@ import {
 import {
   DEFAULT_SYSTEM_SETTINGS,
   type District,
+  type Election,
   LanguageCode,
   type NonEnglishLanguageCode,
   type SystemSettings,
@@ -20,9 +21,13 @@ import {
 } from '@votingworks/usb-drive/mocks';
 import { parse as parseCsv } from 'csv-parse/sync';
 import { stringify as stringifyCsv } from 'csv-stringify/sync';
+import { translateAllElectionPackageStrings } from '@votingworks/backend';
+import { hmpbStringsCatalog } from '@votingworks/hmpb';
 import { Store } from '../store.ts';
 import type { ElectionDefinitionStore } from './store.ts';
 import {
+  loadTranslatedStringsForBallot,
+  loadTranslatedStringsForElectionPackage,
   exportTranslations,
   loadStringsAndTranslations,
   importTranslations,
@@ -71,6 +76,10 @@ function setupStore(
     })
     .unsafeUnwrap();
   return store;
+}
+
+function loadElection(store: ElectionDefinitionStore): Election {
+  return assertDefined(store.getElection(ELECTION_ID)).election;
 }
 
 function setupUsbDrive(): MockUsbDrive {
@@ -180,9 +189,13 @@ describe('loadStringsAndTranslations', () => {
         )
       )
     ).unsafeUnwrap();
-    const strings = loadStringsAndTranslations(store, ELECTION_ID, SPANISH);
+    const strings = loadStringsAndTranslations(
+      store,
+      loadElection(store),
+      SPANISH
+    );
 
-    expect(strings.slice(0, 4)).toEqual([
+    expect(strings.electionStrings.slice(0, 4)).toEqual([
       {
         key: 'jurisdictionName',
         context: 'Jurisdiction Name',
@@ -208,7 +221,9 @@ describe('loadStringsAndTranslations', () => {
         translatedText: undefined,
       },
     ]);
-    expect(strings.find((string) => string.key === 'number0')).toEqual({
+    expect(
+      strings.appStrings.find((string) => string.key === 'number0')
+    ).toEqual({
       key: 'number0',
       context: 'VxSuite Interface',
       englishText: '0',
@@ -244,9 +259,11 @@ describe('loadStringsAndTranslations', () => {
         .unsafeUnwrap();
       return loadStringsAndTranslations(
         store,
-        ELECTION_ID,
+        loadElection(store),
         languageCode
-      ).filter((string) => string.key.startsWith('candidateName:'));
+      ).electionStrings.filter((string) =>
+        string.key.startsWith('candidateName:')
+      );
     }
     const languageCodes = [LanguageCode.ENGLISH, SPANISH, CHINESE];
     const transliterate: SystemSettings = {
@@ -817,4 +834,251 @@ describe('importTranslations', () => {
 
     expect(savedTranslations(store).size).toEqual(0);
   });
+});
+
+describe('loadTranslatedStringsForElectionPackage', () => {
+  test('builds the app, ballot and election strings with the saved translations', async () => {
+    const store = setupStore();
+    const usbDrive = setupUsbDrive();
+    const { rows } = await exportCsv(store, usbDrive);
+    (
+      await importCsv(
+        store,
+        writeCsv(
+          rows.map((row) => ({ ...row, Translation: `es: ${row.English}` }))
+        )
+      )
+    ).unsafeUnwrap();
+
+    const { appStrings, hmpbStrings, electionStrings } =
+      loadTranslatedStringsForElectionPackage(
+        store,
+        loadElection(store)
+      ).unsafeUnwrap();
+
+    expect(appStrings[LanguageCode.ENGLISH]).toMatchObject({ number0: '0' });
+    expect(appStrings[SPANISH]).toMatchObject({
+      number0: 'es: 0',
+      number1: 'es: 1',
+    });
+    expect(hmpbStrings[LanguageCode.ENGLISH]).toMatchObject({
+      hmpbOfficialBallot: 'Official Ballot',
+    });
+    expect(hmpbStrings[SPANISH]).toMatchObject({
+      hmpbOfficialBallot: 'es: Official Ballot',
+      hmpbSampleBallot: 'es: Sample Ballot',
+    });
+    expect(electionStrings).toEqual({
+      [LanguageCode.ENGLISH]: {
+        ballotLanguage: { en: 'English' },
+        districtName: { 'district-1': 'District 1' },
+        electionDate: 'November 3, 2026',
+        electionTitle: 'General Election',
+        jurisdictionName: 'Franklin County',
+        stateName: 'State of Hamilton',
+      },
+      [SPANISH]: {
+        ballotLanguage: { en: 'inglés' },
+        districtName: { 'district-1': 'es: District 1' },
+        electionDate: '3 de noviembre de 2026',
+        electionTitle: 'es: General Election',
+        jurisdictionName: 'es: Franklin County',
+        stateName: 'es: State of Hamilton',
+      },
+    });
+
+    const election = loadElection(store);
+    expect({ appStrings, hmpbStrings, electionStrings }).toEqual(
+      await translateAllElectionPackageStrings(
+        election,
+        {
+          translateText: (textArray) =>
+            Promise.resolve(textArray.map((text) => `es: ${text}`)),
+        },
+        hmpbStringsCatalog,
+        [{ languages: [LanguageCode.ENGLISH] }, { languages: [SPANISH] }]
+      )
+    );
+  });
+
+  test.each([
+    {
+      languageCode: SPANISH,
+      shouldTransliterateCandidateNames: false,
+      expectedCandidateNames: undefined,
+    },
+    {
+      languageCode: CHINESE,
+      shouldTransliterateCandidateNames: true,
+      expectedCandidateNames: { 'candidate-1': 'translated: Ada Lovelace' },
+    },
+  ])(
+    'matches the strings VxHub builds for an election with precincts, parties and candidates in $languageCode',
+    async ({
+      languageCode,
+      shouldTransliterateCandidateNames,
+      expectedCandidateNames,
+    }) => {
+      const store = setupStore(
+        { languageCodes: [LanguageCode.ENGLISH, languageCode] },
+        { ...DEFAULT_SYSTEM_SETTINGS, shouldTransliterateCandidateNames }
+      );
+      store
+        .updateParties({
+          electionId: ELECTION_ID,
+          newParties: [
+            {
+              id: 'party-1',
+              name: 'Federalist',
+              fullName: 'Federalist Party',
+              abbrev: 'F',
+            },
+          ],
+        })
+        .unsafeUnwrap();
+      store
+        .createPrecinct({
+          electionId: ELECTION_ID,
+          newPrecinct: {
+            id: 'precinct-1',
+            name: 'Precinct 1',
+            districtIds: [DISTRICT.id],
+          },
+        })
+        .unsafeUnwrap();
+      store
+        .createContest({
+          electionId: ELECTION_ID,
+          newContest: {
+            id: 'mayor',
+            type: 'candidate',
+            title: 'Mayor',
+            districtId: DISTRICT.id,
+            seats: 1,
+            allowWriteIns: true,
+            candidates: [
+              {
+                id: 'candidate-1',
+                firstName: 'Ada',
+                lastName: 'Lovelace',
+                name: 'Ada Lovelace',
+                partyIds: ['party-1'],
+              },
+            ],
+          },
+        })
+        .unsafeUnwrap();
+      const usbDrive = setupUsbDrive();
+      const { rows } = await exportCsv(store, usbDrive, languageCode);
+      (
+        await importCsv(
+          store,
+          writeCsv(
+            rows.map((row) => ({
+              ...row,
+              Translation: `translated: ${row.English}`,
+            }))
+          ),
+          languageCode
+        )
+      ).unsafeUnwrap();
+
+      const strings = loadTranslatedStringsForElectionPackage(
+        store,
+        loadElection(store)
+      ).unsafeUnwrap();
+
+      expect(strings.electionStrings[LanguageCode.ENGLISH]).toMatchObject({
+        candidateName: { 'candidate-1': 'Ada Lovelace' },
+        contestTitle: { mayor: 'Mayor' },
+        partyName: { 'party-1': 'Federalist' },
+        precinctName: { 'precinct-1': 'Precinct 1' },
+      });
+      expect(strings.electionStrings[languageCode]).toMatchObject({
+        contestTitle: { mayor: 'translated: Mayor' },
+        partyName: { 'party-1': 'translated: Federalist' },
+        precinctName: { 'precinct-1': 'translated: Precinct 1' },
+      });
+      expect(strings.electionStrings[languageCode]?.['candidateName']).toEqual(
+        expectedCandidateNames
+      );
+
+      const election = loadElection(store);
+      expect(strings).toEqual(
+        await translateAllElectionPackageStrings(
+          election,
+          {
+            translateText: (textArray) =>
+              Promise.resolve(textArray.map((text) => `translated: ${text}`)),
+          },
+          hmpbStringsCatalog,
+          [
+            { languages: [LanguageCode.ENGLISH] },
+            { languages: [languageCode] },
+          ],
+          { shouldTransliterateCandidateNames }
+        )
+      );
+    }
+  );
+
+  test('returns an error when a translation is missing', async () => {
+    const store = setupStore();
+    const usbDrive = setupUsbDrive();
+    const { rows } = await exportCsv(store, usbDrive);
+    (
+      await importCsv(
+        store,
+        writeCsv(
+          rows
+            .filter((row) => row.ID !== 'number0')
+            .map((row) => ({ ...row, Translation: `es: ${row.English}` }))
+        )
+      )
+    ).unsafeUnwrap();
+
+    expect(
+      loadTranslatedStringsForElectionPackage(store, loadElection(store))
+    ).toEqual(err({ error: 'missingTranslation', languageCode: SPANISH }));
+    expect(
+      loadTranslatedStringsForBallot(
+        store,
+        loadElection(store),
+        SPANISH
+      ).unsafeUnwrap()[SPANISH]
+    ).toMatchObject({
+      electionTitle: 'es: General Election',
+      hmpbOfficialBallot: 'es: Official Ballot',
+    });
+  });
+
+  test.each(['electionTitle', 'hmpbOfficialBallot'])(
+    'returns an error for the ballot strings too when the %s translation is missing',
+    async (missingId) => {
+      const store = setupStore();
+      const usbDrive = setupUsbDrive();
+      const { rows } = await exportCsv(store, usbDrive);
+      (
+        await importCsv(
+          store,
+          writeCsv(
+            rows
+              .filter((row) => row.ID !== missingId)
+              .map((row) => ({ ...row, Translation: `es: ${row.English}` }))
+          )
+        )
+      ).unsafeUnwrap();
+
+      const missingTranslation = err({
+        error: 'missingTranslation',
+        languageCode: SPANISH,
+      });
+      expect(
+        loadTranslatedStringsForElectionPackage(store, loadElection(store))
+      ).toEqual(missingTranslation);
+      expect(
+        loadTranslatedStringsForBallot(store, loadElection(store), SPANISH)
+      ).toEqual(missingTranslation);
+    }
+  );
 });

@@ -6,6 +6,7 @@ import {
   BallotType,
   type Contest,
   type ElectionId,
+  LanguageCode,
   type PrecinctId,
 } from '@votingworks/types';
 import { useMemo, useState, type ReactNode, type UIEvent } from 'react';
@@ -342,6 +343,19 @@ export function BallotViewer({
                           err.contest,
                           ballotTemplateId
                         )}
+                      </span>
+                    </ErrorMessage>
+                  );
+                case 'missingTranslation':
+                  return (
+                    <ErrorMessage>
+                      <span>
+                        Missing translations for{' '}
+                        {format.languageDisplayName({
+                          languageCode: err.languageCode,
+                          displayLanguageCode: LanguageCode.ENGLISH,
+                        })}
+                        .
                       </span>
                     </ErrorMessage>
                   );

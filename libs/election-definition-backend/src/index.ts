@@ -1,6 +1,8 @@
 export type {
+  BallotPreviewError,
   ElectionDefinitionMethods,
   ElectionInput,
+  MissingTranslationError,
 } from './election_definition_methods.ts';
 export * from './ballot_templates.ts';
 export * from './contests.ts';
