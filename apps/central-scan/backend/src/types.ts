@@ -7,7 +7,13 @@ export interface MachineConfig {
 }
 export type BatchPauseReason =
   | { type: 'tray-empty' }
-  | { type: 'review'; sheetId: Id; uncountedSheetCount: number }
+  | {
+      type: 'review';
+      sheetId: Id;
+      uncountedSheetCount: number;
+      doubleFed: boolean;
+    }
+  | { type: 'double-feed' }
   | { type: 'manual' };
 
 export type BatchErrorReason =
@@ -23,7 +29,13 @@ export type BatchScannerMachineStatus =
       sheetId: Id;
       uncountedSheetCount: number;
     }
-  | { state: 'paused'; batchId: Id; pauseReason: BatchPauseReason }
+  | {
+      state: 'paused';
+      batchId: Id;
+      pauseReason: BatchPauseReason;
+      /** Whether resuming failed because the scanner is showing an error. */
+      isScannerErrorActive?: boolean;
+    }
   | { state: 'error'; batchId: Id; errorReason: BatchErrorReason };
 
 export type ScanStatus = BatchScannerMachineStatus & {
@@ -104,6 +116,12 @@ export type NetworkConnectionInfo =
 export interface NetworkStatus {
   isEnabled: boolean;
   connection: NetworkConnectionInfo;
+}
+
+export interface DoubleFeedEjectionStatus {
+  /** Whether the attached kind of scanner can send double-fed sheets to a separate tray. */
+  isSupported: boolean;
+  isEnabled: boolean;
 }
 
 export interface ImprintingStatus {

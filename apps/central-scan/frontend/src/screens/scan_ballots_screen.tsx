@@ -9,7 +9,9 @@ import { format } from '@votingworks/utils';
 import { throwIllegalValue } from '@votingworks/basics';
 import { NavigationScreen } from '../navigation_screen.tsx';
 import { BatchSummaryStats } from '../components/batch_summary_stats.tsx';
+import { EjectedDoubleFeedsNotice } from '../components/ejected_double_feeds_notice.tsx';
 import { UncountedSheetsNotice } from '../components/uncounted_sheets_notice.tsx';
+import { DoubleFeedStopNotice } from '../components/double_feed_stop_notice.tsx';
 import { DiscardedBatchesNotice } from '../components/discarded_batches_notice.tsx';
 import {
   discardBatch,
@@ -194,6 +196,8 @@ function scannerErrorSubtitle(
   switch (code) {
     case 'jammed':
       return `The scanner jammed. Open the scanner and remove any ballots inside. Then clear any error on the scanner’s screen, discard this batch, and rescan the ballots.`;
+    case 'double_feed':
+      return `The scanner fed more than one sheet at once. Remove any ballots inside the scanner and separate any sheets stuck together. If the scanner shows an error, clear it. Then discard this batch and rescan the ballots.`;
     case 'cover_open':
       return `The scanner cover is open. Remove any ballots inside and close the cover. Then clear any error on the scanner’s screen, discard this batch, and rescan the ballots.`;
     case 'staple_detected':
@@ -259,6 +263,9 @@ export function ScanBallotsScreen({
       ? undefined
       : status.batches.find((b) => b.id === status.batchId);
   const sheetCount = batch?.count ?? 0;
+  const ejectedDoubleFeedsNotice = batch?.ejectedDoubleFeedCount ? (
+    <EjectedDoubleFeedsNotice count={batch.ejectedDoubleFeedCount} />
+  ) : undefined;
 
   const stats = (
     <div style={{ marginTop: 'auto' }}>
@@ -347,6 +354,7 @@ export function ScanBallotsScreen({
                     }
                     batch={batch}
                   />
+                  {ejectedDoubleFeedsNotice}
                   <Button
                     fill="tinted"
                     color="neutral"
@@ -370,6 +378,7 @@ export function ScanBallotsScreen({
             > = {
               'tray-empty': 'Input tray empty',
               review: 'A ballot required review',
+              'double-feed': 'The scanner fed more than one sheet at once',
               manual: undefined,
             };
             return (
@@ -403,12 +412,24 @@ export function ScanBallotsScreen({
                       batch={batch}
                     />
                   )}
+                  {status.isScannerErrorActive && (
+                    <Callout color="danger" icon="Danger">
+                      The scanner is showing an error. Clear it on the scanner’s
+                      screen, then continue scanning.
+                    </Callout>
+                  )}
                   {status.pauseReason.type === 'review' &&
                     status.pauseReason.uncountedSheetCount > 0 && (
                       <UncountedSheetsNotice
                         count={status.pauseReason.uncountedSheetCount}
                       />
                     )}
+                  {(status.pauseReason.type === 'double-feed' ||
+                    (status.pauseReason.type === 'review' &&
+                      status.pauseReason.doubleFed)) && (
+                    <DoubleFeedStopNotice />
+                  )}
+                  {ejectedDoubleFeedsNotice}
                   <ButtonStack>
                     {status.pauseReason.type === 'tray-empty' && (
                       <Button
@@ -464,6 +485,7 @@ export function ScanBallotsScreen({
                     subtitle={errorSubtitle(status.errorReason)}
                     batch={batch}
                   />
+                  {ejectedDoubleFeedsNotice}
                   <Button
                     fill="tinted"
                     onPress={() => setIsConfirmingDiscard(true)}

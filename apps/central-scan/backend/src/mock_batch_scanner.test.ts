@@ -20,6 +20,7 @@ test('initial status checks pass as expected', async () => {
   const scanner = createScanner();
   expect(scanner.isAttached()).toEqual(true);
   expect(await scanner.isImprinterDetected()).toEqual(false);
+  expect(scanner.canEjectDoubleFeeds()).toEqual(false);
   expect(scanner.getStatus()).toEqual({ sheetCount: 0, errorQueued: false });
 });
 

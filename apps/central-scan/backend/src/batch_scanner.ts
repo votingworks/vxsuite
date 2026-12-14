@@ -8,6 +8,8 @@ import type {
 export interface BatchScanner {
   isAttached(): boolean;
   isImprinterDetected(): Promise<boolean>;
+  /** Whether the scanner can send double-fed sheets to a separate tray and keep scanning. */
+  canEjectDoubleFeeds(): boolean;
   startBatch(options?: ScanOptions): BatchControl;
 }
 
@@ -18,23 +20,34 @@ export interface ScanOptions {
   pageSize?: HmpbBallotPaperSize;
   /** Prefix for the audit ID to imprint on the ballot, an undefined value means no imprinting. */
   imprintIdPrefix?: string;
+  /** Send double-fed sheets to a separate tray and keep scanning, for scanners that can. */
+  ejectDoubleFeeds?: boolean;
+  /** Called for each double-fed sheet sent to the separate tray. */
+  onDoubleFeedEjected?: () => void;
 }
 
 export interface BatchControl {
   /** Resolves to the next sheet, `undefined` once the tray is empty, or an error the scanner reported. */
   scanSheet(): Promise<Result<ScannedSheetInfo | undefined, BatchScannerError>>;
   /**
-   * Stops feeding sheets and resolves to how many sheets the scanner fed that `scanSheet` will no
-   * longer return, or an error if the scanner won't stop. Only scanners that feed ahead of
-   * `scanSheet` implement it.
+   * Stops feeding sheets, or resolves to an error if the scanner won't stop. Only scanners that
+   * feed ahead of `scanSheet` implement it.
    */
-  stopFeeding?(): Promise<Result<number, BatchScannerError>>;
+  stopFeeding?(): Promise<Result<StoppedFeed, BatchScannerError>>;
   /** Stops the batch and resolves once the scanner has stopped; also called after `scanSheet` fails. */
   endBatch(): Promise<void>;
 }
 
+export interface StoppedFeed {
+  /** How many sheets the scanner fed that `scanSheet` will no longer return. */
+  readonly uncountedSheetCount: number;
+  /** Whether the scanner stopped on a double-fed sheet, which the batch doesn't count. */
+  readonly doubleFed: boolean;
+}
+
 export type BatchScannerErrorCode =
   | 'jammed'
+  | 'double_feed'
   | 'cover_open'
   | 'staple_detected'
   | 'stopped_on_scanner'

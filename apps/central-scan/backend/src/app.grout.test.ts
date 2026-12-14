@@ -829,9 +829,13 @@ test('only election managers can change settings', async () => {
       await expect(
         apiClient.setIsImprintingEnabled({ isImprintingEnabled: false })
       ).rejects.toThrow('Only election managers can change settings');
+      await expect(
+        apiClient.setIsDoubleFeedEjectionEnabled({ isEnabled: false })
+      ).rejects.toThrow('Only election managers can change settings');
     });
     expect(await apiClient.getTestMode()).toEqual(true);
     expect(await apiClient.getPollingPlaceId()).toEqual(null);
     expect(store.getIsImprintingEnabled()).toEqual(true);
+    expect(store.getIsDoubleFeedEjectionEnabled()).toEqual(true);
   });
 });

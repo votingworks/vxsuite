@@ -483,7 +483,7 @@ test('rejectSheet after invalid ballot', async () => {
       })
       // Invalid BMD ballot
       .sheet({ frontPath: bmdFixture.sheet[1], backPath: bmdFixture.sheet[1] })
-      .stopFeedingLeaves(2)
+      .stopFeedingLeaves(2, true)
       .end();
 
     await apiClient.scanBatch();
@@ -516,9 +516,29 @@ test('rejectSheet after invalid ballot', async () => {
     await apiClient.rejectSheet();
     expect(await apiClient.getStatus()).toMatchObject({
       state: 'paused',
-      pauseReason: { type: 'review', sheetId, uncountedSheetCount: 2 },
+      pauseReason: {
+        type: 'review',
+        sheetId,
+        uncountedSheetCount: 2,
+        doubleFed: true,
+      },
     });
     expect(incrementLifetimeSheetCount).toHaveBeenCalledOnce();
+    scanner
+      .withNextScannerSession()
+      .error({ code: 'error_active', message: 'scanner shows an error' })
+      .end();
+    await apiClient.resumeBatch();
+    expect(await apiClient.getStatus()).toMatchObject({
+      state: 'paused',
+      pauseReason: {
+        type: 'review',
+        sheetId,
+        uncountedSheetCount: 0,
+        doubleFed: true,
+      },
+      isScannerErrorActive: true,
+    });
     scanner
       .withNextScannerSession()
       .sheet({ frontPath: bmdFixture.sheet[0], backPath: bmdFixture.sheet[1] })
@@ -909,6 +929,75 @@ test('reports whether the scanner is attached', async () => {
       state: 'idle',
       isScannerAttached: true,
     });
+  });
+});
+
+test('setIsDoubleFeedEjectionEnabled', async () => {
+  const electionDefinition =
+    electionFamousNames2021Fixtures.readElectionDefinition();
+  await withApp(async ({ auth, apiClient, scanner, workspace, logger }) => {
+    mockElectionManagerAuth(auth, electionDefinition);
+    await configureStore(workspace.store, {
+      electionDefinition,
+      jurisdiction,
+      electionPackageHash: 'test-election-package-hash',
+      systemSettings: DEFAULT_SYSTEM_SETTINGS,
+    });
+    await apiClient.setPollingPlaceId({ id: '23-polling-place' });
+
+    expect(await apiClient.getDoubleFeedEjectionStatus()).toEqual({
+      isSupported: false,
+      isEnabled: true,
+    });
+    vi.spyOn(scanner, 'canEjectDoubleFeeds').mockReturnValue(true);
+    expect(await apiClient.getDoubleFeedEjectionStatus()).toEqual({
+      isSupported: true,
+      isEnabled: true,
+    });
+
+    await apiClient.setIsDoubleFeedEjectionEnabled({ isEnabled: false });
+    expect(await apiClient.getDoubleFeedEjectionStatus()).toEqual({
+      isSupported: true,
+      isEnabled: false,
+    });
+    expect(logger.logAsCurrentRole).toHaveBeenCalledWith(
+      LogEventId.DoubleFeedEjectionToggled,
+      {
+        disposition: 'success',
+        message:
+          'User disabled sending double-fed sheets to the rear output tray.',
+      }
+    );
+
+    await apiClient.setIsDoubleFeedEjectionEnabled({ isEnabled: true });
+    expect(logger.logAsCurrentRole).toHaveBeenCalledWith(
+      LogEventId.DoubleFeedEjectionToggled,
+      {
+        disposition: 'success',
+        message:
+          'User enabled sending double-fed sheets to the rear output tray.',
+      }
+    );
+
+    const imprinterCheck = deferred<boolean>();
+    vi.spyOn(scanner, 'isImprinterDetected').mockReturnValueOnce(
+      imprinterCheck.promise
+    );
+    scanner.withNextScannerSession().end();
+    const starting = apiClient.scanBatch();
+    await waitForStatus(apiClient, { state: 'scanning' });
+    await expect(
+      apiClient.setIsDoubleFeedEjectionEnabled({ isEnabled: false })
+    ).rejects.toThrow(
+      'Attempting to change double feed ejection while a batch is in progress'
+    );
+    expect(await apiClient.getDoubleFeedEjectionStatus()).toEqual({
+      isSupported: true,
+      isEnabled: true,
+    });
+
+    imprinterCheck.resolve(false);
+    await starting;
   });
 });
 

@@ -21,7 +21,7 @@ import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { createWorkspace, type Workspace } from './util/workspace.ts';
 import { makeMockScanner, type MockScanner } from '../test/util/mocks.ts';
-import type { BatchScanner } from './batch_scanner.ts';
+import type { BatchScanner, ScanOptions } from './batch_scanner.ts';
 import {
   type BatchScannerStateMachine,
   cleanLogData,
@@ -253,6 +253,25 @@ test('imprint prefix is unique across pauses within a batch', async () => {
   ]);
 });
 
+test('tells the scanner whether to eject double feeds and counts those it ejects', async () => {
+  const scanner = makeMockScanner();
+  const { machine, workspace } = await setup(scanner);
+  await configureElection(workspace);
+  const startBatch = vi.spyOn(scanner, 'startBatch');
+
+  scanner.withNextScannerSession().end();
+  await machine.startBatch();
+  await waitForStatus(machine, {
+    state: 'paused',
+    pauseReason: { type: 'tray-empty' },
+  });
+  const [batch] = workspace.store.getBatches();
+  const [[options]] = startBatch.mock.calls as [[ScanOptions]];
+  expect(options.ejectDoubleFeeds).toEqual(true);
+  options.onDoubleFeedEjected!();
+  expect(workspace.store.getBatch(batch!.id).ejectedDoubleFeedCount).toEqual(1);
+});
+
 test('does not imprint when imprinting is disabled, even when an imprinter is attached', async () => {
   const scanner = makeMockScanner();
   const { machine, workspace, logger } = await setup(scanner);
@@ -396,6 +415,55 @@ test('error in scanning', async () => {
   await machine.saveBatch();
   expect(machine.status()).toEqual({ state: 'idle' });
   expect(finishBatchSpy).toHaveBeenCalledWith(expect.any(String));
+});
+
+test('pauses for a double feed and stays paused until the scanner error is cleared', async () => {
+  const scanner = makeMockScanner();
+  const { machine, workspace, logger } = await setup(scanner);
+  await configureElection(workspace);
+
+  scanner
+    .withNextScannerSession()
+    .error({ code: 'double_feed', message: 'double-fed sheet 3' })
+    .end();
+  await machine.startBatch();
+  const [batch] = workspace.store.getBatches();
+  await waitForStatus(machine, {
+    state: 'paused',
+    batchId: batch!.id,
+    pauseReason: { type: 'double-feed' },
+  });
+  expect(logger.log).toHaveBeenCalledWith(
+    LogEventId.ScannerEvent,
+    'system',
+    expect.objectContaining({
+      message: 'Scanner reported an error: double_feed (double-fed sheet 3)',
+      disposition: 'failure',
+    })
+  );
+
+  scanner
+    .withNextScannerSession()
+    .error({ code: 'error_active', message: 'scanner shows an error' })
+    .end();
+  await machine.resumeBatch();
+  await waitForStatus(machine, {
+    state: 'paused',
+    pauseReason: { type: 'double-feed' },
+    isScannerErrorActive: true,
+  });
+
+  scanner.withNextScannerSession().end();
+  await machine.resumeBatch();
+  await waitForStatus(machine, {
+    state: 'paused',
+    pauseReason: { type: 'tray-empty' },
+  });
+  expect(machine.status()).not.toHaveProperty('isScannerErrorActive');
+  await machine.saveBatch();
+  expect(workspace.store.getBatches()).toEqual([
+    expect.objectContaining({ id: batch!.id, endedAt: expect.any(String) }),
+  ]);
 });
 
 test('unexpected failure in scanning', async () => {

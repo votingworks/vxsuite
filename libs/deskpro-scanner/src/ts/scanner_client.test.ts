@@ -62,6 +62,7 @@ const AN_IMAGE_HEADER: ImageHeader = {
   fileFormat: 2,
   compression: 0,
   doubleFeed: 0,
+  output: 1,
   blankPage: 0,
   integrity: 0,
   counters: [1, 2, 3, 4],

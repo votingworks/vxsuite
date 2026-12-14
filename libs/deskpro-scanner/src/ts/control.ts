@@ -24,6 +24,12 @@ export const ScannerState = {
   Scanning: 4,
 } as const;
 
+/** `ImageHeader.output` values, per `ImageProperties_t.output`. */
+export const OutputTray = {
+  Rear: 0,
+  First: 1,
+} as const;
+
 /** `ImageHeader.scanSide` values. */
 export const ScanSide = {
   Front: 0,

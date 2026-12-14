@@ -36,6 +36,7 @@ import type {
   BatchScannerError,
   ScannedSheetFiles,
   ScannedSheetInfo,
+  StoppedFeed,
 } from './batch_scanner.ts';
 import type { Workspace } from './util/workspace.ts';
 import {
@@ -74,6 +75,9 @@ interface Context {
   batchContext?: BatchContext;
   scannedSheet?: ScannedSheetInfo;
   pauseReason?: BatchPauseReason;
+  /** Why the batch was paused before it last resumed. */
+  resumedFrom?: BatchPauseReason;
+  isScannerErrorActive?: boolean;
   error?: Error;
   errorReason?: BatchErrorReason;
 }
@@ -93,7 +97,9 @@ type ErrorEvent = DoneInvokeEvent<Error>;
 type ScannerResultDoneEvent = DoneInvokeEvent<
   Result<unknown, BatchScannerError>
 >;
-type StopFeedingDoneEvent = DoneInvokeEvent<Result<number, BatchScannerError>>;
+type StopFeedingDoneEvent = DoneInvokeEvent<
+  Result<StoppedFeed, BatchScannerError>
+>;
 
 const assignError = assign(
   (_context: Context, event: ErrorEvent): Partial<Context> => ({
@@ -106,6 +112,14 @@ const catchError = { target: '#error', actions: assignError } as const;
 
 function isDisconnected(event: ScannerResultDoneEvent): boolean {
   return event.data.isErr() && event.data.err().code === 'disconnected';
+}
+
+function isDoubleFeed(event: ScannerResultDoneEvent): boolean {
+  return event.data.isErr() && event.data.err().code === 'double_feed';
+}
+
+function isErrorActive(event: ScannerResultDoneEvent): boolean {
+  return event.data.isErr() && event.data.err().code === 'error_active';
 }
 
 export interface BatchScannerStateMachine {
@@ -164,6 +178,8 @@ function buildMachine({
         // we tell it to start a batch, so we add a chunk index to ensure unique
         // imprint IDs within our logical batch.
         imprintIdPrefix: shouldImprint ? `${batchId}_${chunkIndex}` : undefined,
+        ejectDoubleFeeds: store.getIsDoubleFeedEjectionEnabled(),
+        onDoubleFeedEjected: () => store.recordEjectedDoubleFeed(batchId),
       }),
       rawImageDirectory,
       chunkIndex,
@@ -359,6 +375,8 @@ function buildMachine({
     batchContext: undefined,
     scannedSheet: undefined,
     pauseReason: undefined,
+    resumedFrom: undefined,
+    isScannerErrorActive: undefined,
   });
 
   const clearError = assign<Context, Event>({
@@ -463,6 +481,35 @@ function buildMachine({
               ],
             },
             {
+              cond: (context, event: ScannerResultDoneEvent) =>
+                isErrorActive(event) &&
+                assertDefined(context.batchContext).chunkIndex > 0,
+              target: 'paused',
+              actions: [
+                logScannerError,
+                assign({
+                  pauseReason: (context) => {
+                    const resumedFrom = assertDefined(context.resumedFrom);
+                    return resumedFrom.type === 'review'
+                      ? { ...resumedFrom, uncountedSheetCount: 0 }
+                      : resumedFrom;
+                  },
+                  isScannerErrorActive: (_context) => true,
+                }),
+              ],
+            },
+            {
+              cond: (_context, event: ScannerResultDoneEvent) =>
+                isDoubleFeed(event),
+              target: 'paused',
+              actions: [
+                logScannerError,
+                assign({
+                  pauseReason: (_context) => ({ type: 'double-feed' }),
+                }),
+              ],
+            },
+            {
               cond: (_context, event: DoneEvent<BatchControl['scanSheet']>) =>
                 event.data.isErr(),
               target: 'error',
@@ -539,6 +586,7 @@ function buildMachine({
                   type: 'review',
                   sheetId: event.data.sheetId,
                   uncountedSheetCount: 0,
+                  doubleFed: false,
                 }),
               }),
             },
@@ -549,10 +597,13 @@ function buildMachine({
 
       stoppingForReview: {
         invoke: {
-          src: async (context): Promise<Result<number, BatchScannerError>> =>
+          src: async (
+            context
+          ): Promise<Result<StoppedFeed, BatchScannerError>> =>
             (await assertDefined(
               context.batchContext
-            ).control.stopFeeding?.()) ?? ok(0),
+            ).control.stopFeeding?.()) ??
+            ok({ uncountedSheetCount: 0, doubleFed: false }),
           onDone: [
             {
               cond: (_context, event: StopFeedingDoneEvent) =>
@@ -567,7 +618,7 @@ function buildMachine({
                   assert(context.pauseReason?.type === 'review');
                   return {
                     ...context.pauseReason,
-                    uncountedSheetCount: event.data.unsafeUnwrap(),
+                    ...event.data.unsafeUnwrap(),
                   };
                 },
               }),
@@ -609,8 +660,10 @@ function buildMachine({
               onDone: {
                 target: '#scanningSheet',
                 actions: assign(
-                  (_context, event: DoneEvent<typeof resumeBatch>) => ({
+                  (context, event: DoneEvent<typeof resumeBatch>) => ({
                     pauseReason: undefined,
+                    resumedFrom: context.pauseReason,
+                    isScannerErrorActive: undefined,
                     batchContext: event.data,
                   })
                 ),
@@ -776,7 +829,8 @@ export function createBatchScannerStateMachine({
   return {
     status(): BatchScannerMachineStatus {
       const { state } = machineService;
-      const { batchId, pauseReason, errorReason } = state.context;
+      const { batchId, pauseReason, isScannerErrorActive, errorReason } =
+        state.context;
       // We use state.matches as recommended by the XState docs. This allows
       // us to add new substates to a state without breaking these checks.
       if (state.matches('idle')) {
@@ -807,6 +861,7 @@ export function createBatchScannerStateMachine({
           state: 'paused',
           batchId: assertDefined(batchId),
           pauseReason: assertDefined(pauseReason),
+          ...(isScannerErrorActive ? { isScannerErrorActive } : {}),
         };
       }
       if (state.matches('error')) {

@@ -755,6 +755,12 @@ eventType = "user-action"
 documentationMessage = "User has enabled or disabled imprinting on scanned ballots"
 restrictInDocumentationToApps = ["vx-central-scan"]
 
+[Events.DoubleFeedEjectionToggled]
+eventId = "double-feed-ejection-toggled"
+eventType = "user-action"
+documentationMessage = "User has enabled or disabled sending double-fed sheets to the scanner's rear output tray"
+restrictInDocumentationToApps = ["vx-central-scan"]
+
 [Events.CentralScanNetworkStatus]
 eventId = "central-scan-network-status"
 eventType = "application-status"

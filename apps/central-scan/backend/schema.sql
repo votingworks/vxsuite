@@ -6,6 +6,7 @@ create table election (
   id integer primary key check (id = 1),
   is_test_mode integer not null default true,
   is_imprinting_enabled integer not null default true,
+  is_double_feed_ejection_enabled integer not null default true,
   polling_place_id text,
   cvr_revision integer not null default 0,
   scanner_backed_up_cvr_revision integer,
@@ -32,7 +33,9 @@ create table batches (
   -- When the VxAdmin host this batch was sent to reported no longer holding
   -- its cast vote records (e.g. they were removed on the host). Null until
   -- then; cleared when the operator sends the batch again.
-  removed_from_admin_at text
+  removed_from_admin_at text,
+  -- Double-fed sheets the scanner sent to its rear output tray uncounted.
+  ejected_double_feed_count integer not null default 0
 ) strict;
 
 create index idx_batches_unsent_to_admin on batches (started_at)

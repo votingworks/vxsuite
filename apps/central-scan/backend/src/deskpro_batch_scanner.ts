@@ -10,6 +10,7 @@ import {
 import { isDeviceAttached } from '@votingworks/backend';
 import { type BaseLogger, LogEventId } from '@votingworks/logging';
 import {
+  type ImageHeader,
   isBackImprinterCartridgeDetected,
   parseScannerInfo,
   type ScannerClient,
@@ -17,6 +18,7 @@ import {
   type ScannerResult,
   VX_BACK_IMPRINT_PROFILE_PATH,
   VX_PROFILE_PATH,
+  withDoubleFeedEjection,
 } from '@votingworks/deskpro-scanner';
 import type {
   BatchControl,
@@ -192,6 +194,10 @@ export class DeskProBatchScanner implements BatchScanner {
     this.imprinterCheckIntervalMs = imprinterCheckIntervalMs;
   }
 
+  canEjectDoubleFeeds(): boolean {
+    return true;
+  }
+
   isAttached(): boolean {
     return isDeviceAttached(
       ({ deviceDescriptor }) =>
@@ -285,12 +291,33 @@ export class DeskProBatchScanner implements BatchScanner {
     return client.getScannerInfo();
   }
 
-  startBatch({ imprintIdPrefix }: ScanOptions = {}): BatchControl {
+  startBatch({
+    imprintIdPrefix,
+    ejectDoubleFeeds = false,
+    onDoubleFeedEjected,
+  }: ScanOptions = {}): BatchControl {
     let opening: Promise<Result<Session, BatchScannerError>> | undefined;
+    const onDoubleFeed = (
+      { seqId, output, endorserBackText }: ImageHeader,
+      ejected: boolean
+    ) => {
+      this.logger.log(LogEventId.ScannerEvent, 'system', {
+        message: ejected
+          ? `DeskPro sent double-fed sheet ${seqId} to the rear output tray; the batch will not count it.`
+          : `DeskPro reported double-fed sheet ${seqId}; the batch will not count it.`,
+        outputTray: output,
+        ...(endorserBackText ? { ballotAuditId: endorserBackText } : {}),
+      });
+      if (ejected) onDoubleFeedEjected?.();
+    };
 
     return {
       scanSheet: async () => {
-        opening ??= this.openSession(imprintIdPrefix)
+        opening ??= this.openSession({
+          imprintIdPrefix,
+          ejectDoubleFeeds,
+          onDoubleFeed,
+        })
           .then((opened) =>
             opened.isOk() ? this.startFeeding(opened.ok()) : opened
           )
@@ -321,8 +348,14 @@ export class DeskProBatchScanner implements BatchScanner {
         const stopped = await this.stopFeed(session);
         if (stopped.isErr()) {
           await killSession(session);
+          return err(stopped.err());
         }
-        return stopped;
+        const failure = session.feed.failedWith();
+        if (failure && failure.code !== 'double_feed') return err(failure);
+        return ok({
+          uncountedSheetCount: stopped.unsafeUnwrap(),
+          doubleFed: failure !== undefined,
+        });
       },
 
       // TODO: stop the feed at manual pauses too, so a resumed batch doesn't
@@ -357,21 +390,32 @@ export class DeskProBatchScanner implements BatchScanner {
     return stopped;
   }
 
-  private async openSession(
-    imprintIdPrefix?: string
-  ): Promise<Result<Session, BatchScannerError>> {
-    const profile = await readFile(
+  private async openSession({
+    imprintIdPrefix,
+    ejectDoubleFeeds,
+    onDoubleFeed,
+  }: {
+    imprintIdPrefix?: string;
+    ejectDoubleFeeds: boolean;
+    onDoubleFeed: (header: ImageHeader, ejected: boolean) => void;
+  }): Promise<Result<Session, BatchScannerError>> {
+    const shippedProfile = await readFile(
       imprintIdPrefix === undefined
         ? this.profilePath
         : this.backImprintProfilePath,
       'utf8'
     );
+    const profile = ejectDoubleFeeds
+      ? withDoubleFeedEjection(shippedProfile)
+      : shippedProfile;
     await this.imprinterProbe;
 
     for (let attempt = 1; ; attempt += 1) {
       const session = startSession(this.createClient(), {
         batchEndGraceMs: this.batchEndGraceMs,
         stopTimeoutMs: this.exitTimeoutMs,
+        ejectDoubleFeeds,
+        onDoubleFeed,
       });
       const setUpResult = await timeout(
         this.setupTimeoutMs,

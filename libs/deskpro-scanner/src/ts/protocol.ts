@@ -320,6 +320,8 @@ export interface ImageHeader {
   readonly fileFormat: number;
   readonly compression: number;
   readonly doubleFeed: number;
+  /** The tray the sheet went to; see `OutputTray`. */
+  readonly output: number;
   readonly blankPage: number;
   readonly integrity: number;
   readonly counters: readonly [number, number, number, number];
@@ -341,6 +343,7 @@ const ImageHeaderSchema: z.ZodType<ImageHeader> = z.object({
   fileFormat: I32,
   compression: I32,
   doubleFeed: I32,
+  output: I32,
   blankPage: I32,
   integrity: I32,
   counters: z.tuple([I64, I64, I64, I64]),

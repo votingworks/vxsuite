@@ -2,6 +2,7 @@ import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { userEvent } from '@testing-library/user-event';
 import { deferred } from '@votingworks/basics';
 import type { BatchPauseReason } from '@votingworks/central-scan-backend';
+import type { BatchInfo } from '@votingworks/types';
 import { screen, within } from '../../test/react_testing_library.tsx';
 import {
   ScanBallotsScreen,
@@ -189,6 +190,7 @@ test('paused after a ballot needed review: Continue or Discard', () => {
       type: 'review',
       sheetId: 's',
       uncountedSheetCount: 0,
+      doubleFed: false,
     }),
   });
   screen.getByText('Paused');
@@ -207,11 +209,60 @@ test('paused after a ballot needed review: says to move back the sheets fed afte
       type: 'review',
       sheetId: 's',
       uncountedSheetCount: 3,
+      doubleFed: false,
     }),
   });
   screen.getByText(
     'The 3 sheets scanned after the ballot that needed review were not counted. Move them from the top of the output tray to the input tray.'
   );
+  expect(screen.queryByText(/stuck together/)).not.toBeInTheDocument();
+});
+
+test('paused after a double feed: says to put back the stuck sheets', () => {
+  renderScreen({ status: pausedStatus({ type: 'double-feed' }) });
+  screen.getByText('Paused');
+  screen.getByText('The scanner fed more than one sheet at once');
+  screen.getByText(/The scanner stopped on sheets stuck together/);
+  expect(screen.queryByText(/showing an error/)).not.toBeInTheDocument();
+  expect(
+    screen.queryByRole('button', { name: 'Save Batch' })
+  ).not.toBeInTheDocument();
+  screen.getButton('Continue Scanning');
+  screen.getButton('Discard Batch');
+});
+
+test('paused after resuming into a scanner error: says to clear it', () => {
+  renderScreen({
+    status: mockStatus(
+      { batches: [openBatch] },
+      {
+        state: 'paused',
+        batchId: 'a',
+        pauseReason: { type: 'double-feed' },
+        isScannerErrorActive: true,
+      }
+    ),
+  });
+  screen.getByText(
+    'The scanner is showing an error. Clear it on the scanner’s screen, then continue scanning.'
+  );
+  screen.getByText(/The scanner stopped on sheets stuck together/);
+  screen.getButton('Continue Scanning');
+});
+
+test('paused after a ballot needed review and a double feed: says to put back both', () => {
+  renderScreen({
+    status: pausedStatus({
+      type: 'review',
+      sheetId: 's',
+      uncountedSheetCount: 1,
+      doubleFed: true,
+    }),
+  });
+  screen.getByText(
+    'The sheet scanned after the ballot that needed review was not counted. Move it from the top of the output tray to the input tray.'
+  );
+  screen.getByText(/The scanner stopped on sheets stuck together/);
 });
 
 test('paused with the scanner disconnected: Continue is disabled', () => {
@@ -300,6 +351,11 @@ test.each([
       'The scanner jammed. Open the scanner and remove any ballots inside. Then clear any error on the scanner’s screen, discard this batch, and rescan the ballots.',
   },
   {
+    code: 'double_feed',
+    subtitle:
+      'The scanner fed more than one sheet at once. Remove any ballots inside the scanner and separate any sheets stuck together. If the scanner shows an error, clear it. Then discard this batch and rescan the ballots.',
+  },
+  {
     code: 'cover_open',
     subtitle:
       'The scanner cover is open. Remove any ballots inside and close the cover. Then clear any error on the scanner’s screen, discard this batch, and rescan the ballots.',
@@ -358,4 +414,53 @@ test('error: Discard is the only action', async () => {
   await vi.waitFor(() =>
     expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument()
   );
+});
+
+test.each<[string, (batches: BatchInfo[]) => ScanBallotsScreenProps['status']]>(
+  [
+    [
+      'scanning',
+      (batches) => mockStatus({ batches }, { state: 'scanning', batchId: 'a' }),
+    ],
+    [
+      'paused',
+      (batches) =>
+        mockStatus(
+          { batches },
+          { state: 'paused', batchId: 'a', pauseReason: { type: 'tray-empty' } }
+        ),
+    ],
+    [
+      'error',
+      (batches) =>
+        mockStatus(
+          { batches },
+          { state: 'error', batchId: 'a', errorReason: { type: 'internal' } }
+        ),
+    ],
+  ]
+)('%s: says how many double-fed sheets went to the rear tray', (_, status) => {
+  renderScreen({
+    status: status([{ ...openBatch, ejectedDoubleFeedCount: 2 }]),
+  });
+  screen.getByText(
+    '2 double-fed sheets have been sent to the rear output tray during this batch and were not counted. Separate any sheets in the rear output tray and scan them again.'
+  );
+});
+
+test('says when one double-fed sheet went to the rear tray', () => {
+  renderScreen({
+    status: mockStatus(
+      { batches: [{ ...openBatch, ejectedDoubleFeedCount: 1 }] },
+      { state: 'scanning', batchId: 'a' }
+    ),
+  });
+  screen.getByText(
+    /^1 double-fed sheet has been sent .* and was not counted\./
+  );
+});
+
+test('says nothing about double feeds when none were ejected', () => {
+  renderScreen({ status: scanningStatus() });
+  expect(screen.queryByText(/double-fed/)).not.toBeInTheDocument();
 });

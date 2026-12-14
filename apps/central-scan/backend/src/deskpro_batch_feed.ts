@@ -12,9 +12,11 @@ import {
   ControlType,
   ScannerErrorCode,
   type DaemonEvent,
+  type ImageHeader,
   type ScannedImage,
   type ScannerClient,
   type ScannerError,
+  OutputTray,
   ScannerState,
   ScanSide,
 } from '@votingworks/deskpro-scanner';
@@ -46,6 +48,10 @@ export interface ScannerStepError {
 export interface DeskProBatchFeedOptions {
   readonly batchEndGraceMs: number;
   readonly stopTimeoutMs: number;
+  /** Whether a double-fed sheet sent to the rear output tray is skipped rather than failing the feed. */
+  readonly ejectDoubleFeeds: boolean;
+  /** Called once per double-fed sheet, whose images the feed drops. */
+  readonly onDoubleFeed: (header: ImageHeader, ejected: boolean) => void;
 }
 
 /**
@@ -79,8 +85,9 @@ function scanErrorCode(
     case ControlType.ScanErrorInterlock:
       return 'cover_open';
     case ControlType.ScanErrorPaperJam:
-    case ControlType.ScanErrorDoubleFeed:
       return 'jammed';
+    case ControlType.ScanErrorDoubleFeed:
+      return 'double_feed';
     default:
       return 'scan_failed';
   }
@@ -102,8 +109,14 @@ export class DeskProBatchFeed {
   private readonly client: ScannerClient;
   private readonly batchEndGraceMs: number;
   private readonly stopTimeoutMs: number;
+  private readonly ejectDoubleFeeds: boolean;
+  private readonly onDoubleFeed: (
+    header: ImageHeader,
+    ejected: boolean
+  ) => void;
   private readonly sheets = deferredQueue<SheetResult>();
   private readonly sides = new Map<number, SheetSides>();
+  private readonly doubleFedSheets = new Set<number>();
   private phase: Phase = 'idle';
   private sawScanning = false;
   private feederEmpty = false;
@@ -112,15 +125,23 @@ export class DeskProBatchFeed {
   private takenSheets = 0;
   private endTimer?: NodeJS.Timeout;
   private stopping?: Promise<Result<void, ScannerError>>;
+  private failure?: BatchScannerError;
   private readonly driverLog: string[] = [];
 
   constructor(
     client: ScannerClient,
-    { batchEndGraceMs, stopTimeoutMs }: DeskProBatchFeedOptions
+    {
+      batchEndGraceMs,
+      stopTimeoutMs,
+      ejectDoubleFeeds,
+      onDoubleFeed,
+    }: DeskProBatchFeedOptions
   ) {
     this.client = client;
     this.batchEndGraceMs = batchEndGraceMs;
     this.stopTimeoutMs = stopTimeoutMs;
+    this.ejectDoubleFeeds = ejectDoubleFeeds;
+    this.onDoubleFeed = onDoubleFeed;
     client.on('image', (image) => this.onImage(image));
     client.on('event', (event) => this.onEvent(event));
     client.on('close', (reason) =>
@@ -184,6 +205,11 @@ export class DeskProBatchFeed {
     return this.stopping;
   }
 
+  /** The error that failed the feed, if it failed. */
+  failedWith(): BatchScannerError | undefined {
+    return this.failure;
+  }
+
   /** The driver's latest log lines, oldest first. */
   driverLogTail(): readonly string[] {
     return this.driverLog;
@@ -213,9 +239,22 @@ export class DeskProBatchFeed {
       header.integrity,
       this.phase
     );
-    if (this.isSettled()) return;
-    // TODO: reject sheets whose header reports `doubleFeed` or a failed
-    // `integrity`, once we've seen what values good sheets report.
+    if (header.doubleFeed !== 0 && !this.doubleFedSheets.has(header.seqId)) {
+      this.doubleFedSheets.add(header.seqId);
+      this.sides.delete(header.seqId);
+      const ejected =
+        this.ejectDoubleFeeds && header.output === OutputTray.Rear;
+      this.onDoubleFeed(header, ejected);
+      if (!ejected) {
+        this.fail(
+          'double_feed',
+          `DeskPro reported double-fed sheet ${header.seqId}`
+        );
+      }
+    }
+    if (this.isSettled() || this.doubleFedSheets.has(header.seqId)) return;
+    // TODO: reject sheets whose header reports a failed `integrity`, once
+    // we've seen what values good sheets report.
     const image: EncodedImage = { encoded: data };
     const sides = this.sides.get(header.seqId) ?? {};
     sides.ballotAuditId ??= header.endorserBackText;
@@ -346,6 +385,7 @@ export class DeskProBatchFeed {
   private fail(code: BatchScannerErrorCode, message: string): void {
     if (this.isSettled()) return;
     const wasFeeding = this.phase === 'feeding' || this.phase === 'draining';
+    this.failure = { code, message };
     this.settle(
       this.phase === 'idle' ? 'done' : 'failed',
       err({ code, message })
