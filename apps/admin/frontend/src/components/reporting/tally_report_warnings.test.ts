@@ -31,6 +31,7 @@ test('getTallyReportWarningText', () => {
       tallyReportWarning: {
         type: 'privacy',
         subType: 'low-ballot-count',
+        minimumBallotCount: 10,
         isOnlyOneReport: true,
       },
       expected: {
@@ -42,11 +43,12 @@ test('getTallyReportWarningText', () => {
       tallyReportWarning: {
         type: 'privacy',
         subType: 'low-ballot-count',
+        minimumBallotCount: 20,
         isOnlyOneReport: false,
       },
       expected: {
         header: 'Potential Voter Privacy Risk',
-        body: 'A section of this tally report includes fewer than 10 ballots.',
+        body: 'A section of this tally report includes fewer than 20 ballots.',
       },
     },
     {

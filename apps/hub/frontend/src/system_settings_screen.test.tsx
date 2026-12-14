@@ -632,6 +632,45 @@ test('number of report copies can be cleared to remove the setting', async () =>
   expect(input).toHaveValue(null);
 });
 
+test('setting tally report minimum ballot count', async () => {
+  apiMock.getSystemSettings
+    .expectCallWith({ electionId })
+    .resolves(electionRecord.systemSettings);
+  renderScreen();
+  await screen.findByRole('heading', { name: 'System Settings' });
+  await screen.findByRole('button', { name: 'Edit' });
+
+  const input = screen.getByRole('spinbutton', {
+    name: 'Minimum Ballot Count for Tally Report Results',
+  });
+  expect(input).toBeDisabled();
+  expect(input).toHaveValue(null);
+  expect(input).toHaveAttribute('placeholder', '10');
+
+  await userEvent.click(screen.getByRole('button', { name: 'Edit' }));
+
+  fireEvent.change(input, { target: { value: '20' } });
+  expect(input).toHaveValue(20);
+  fireEvent.change(input, { target: { value: '' } });
+  expect(input).toHaveValue(null);
+  fireEvent.change(input, { target: { value: '21' } });
+
+  const updatedSystemSettings: SystemSettings = {
+    ...DEFAULT_SYSTEM_SETTINGS,
+    tallyReportMinimumBallotCount: 21,
+  };
+  apiMock.updateSystemSettings
+    .expectCallWith({ electionId, systemSettings: updatedSystemSettings })
+    .resolves();
+  apiMock.getSystemSettings
+    .expectCallWith({ electionId })
+    .resolves(updatedSystemSettings);
+  await userEvent.click(screen.getByRole('button', { name: 'Save' }));
+
+  await screen.findByRole('button', { name: 'Edit' });
+  expect(input).toHaveValue(21);
+});
+
 test('unchecking a required boolean setting saves false', async () => {
   const systemSettings: SystemSettings = {
     ...electionRecord.systemSettings,
@@ -718,7 +757,7 @@ test('all controls are disabled until clicking "Edit"', async () => {
   const allCheckboxes = document.body.querySelectorAll('[role=checkbox]');
   const allControls = [...allTextBoxes, ...allCheckboxes];
 
-  expect(allControls).toHaveLength(52);
+  expect(allControls).toHaveLength(54);
 
   for (const control of allControls) {
     expect(control).toBeDisabled();
@@ -951,6 +990,14 @@ test.each<{
     isCheckboxExpected: true,
     expectedSavedSystemSettings: {
       includeSignatureLinesOnVxAdminReports: true,
+    },
+  },
+  {
+    userFeatures: {},
+    checkboxLabel: 'Redact Tally Reports Below Minimum Ballot Count',
+    isCheckboxExpected: true,
+    expectedSavedSystemSettings: {
+      redactTallyReportsBelowMinimumBallotCount: true,
     },
   },
   {

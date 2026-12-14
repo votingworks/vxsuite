@@ -1,10 +1,6 @@
 import type { TallyReportWarning } from '@votingworks/admin-backend';
 import { throwIllegalValue } from '@votingworks/basics';
-import {
-  type Election,
-  Tabulation,
-  getContestsFromIds,
-} from '@votingworks/types';
+import { type Election, getContestsFromIds } from '@votingworks/types';
 
 function oxfordCommaJoin(items: string[]): string {
   if (items.length === 1) {
@@ -53,7 +49,7 @@ export function getTallyReportWarningText({
         case 'low-ballot-count':
           return {
             header: 'Potential Voter Privacy Risk',
-            body: `${targetReportLabel} includes fewer than ${Tabulation.TALLY_REPORT_PRIVACY_THRESHOLD} ballots.`,
+            body: `${targetReportLabel} includes fewer than ${tallyReportWarning.minimumBallotCount} ballots.`,
           };
         case 'contest-same-vote': {
           const contests = getContestsFromIds(

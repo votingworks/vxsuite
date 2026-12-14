@@ -1,8 +1,8 @@
 import type { PdfError } from '@votingworks/printing';
-import {
-  type Admin,
-  type ContestId,
-  type Election,
+import type {
+  Admin,
+  ContestId,
+  Election,
   Tabulation,
 } from '@votingworks/types';
 import {
@@ -39,6 +39,7 @@ type TallyReportPrivacyWarning =
   | {
       type: 'privacy';
       subType: 'low-ballot-count';
+      minimumBallotCount: number;
       isOnlyOneReport: boolean;
     }
   | {
@@ -56,10 +57,14 @@ export type TallyReportWarning =
   | TallyReportPrivacyWarning
   | { type: PdfError };
 
-function isLowBallotCountPrivacyRisk(ballotCount: number): boolean {
-  return (
-    ballotCount > 0 && ballotCount < Tabulation.TALLY_REPORT_PRIVACY_THRESHOLD
-  );
+function isLowBallotCountPrivacyRisk({
+  ballotCount,
+  minimumBallotCount,
+}: {
+  ballotCount: number;
+  minimumBallotCount: number;
+}): boolean {
+  return ballotCount > 0 && ballotCount < minimumBallotCount;
 }
 
 /**
@@ -125,9 +130,11 @@ function getAllSameVoteContestIds({
 export function getTallyReportWarning({
   allTallyReports,
   election,
+  minimumBallotCount,
 }: {
   allTallyReports: Tabulation.GroupList<Admin.TallyReportResults>;
   election: Election;
+  minimumBallotCount: number;
 }): TallyReportWarning | undefined {
   if (allTallyReports.length === 0) {
     return {
@@ -167,10 +174,11 @@ export function getTallyReportWarning({
   // Check for the privacy risk of reports with low ballot counts
   for (const cardCounts of allCardCounts) {
     const ballotCount = getBallotCount(cardCounts);
-    if (isLowBallotCountPrivacyRisk(ballotCount)) {
+    if (isLowBallotCountPrivacyRisk({ ballotCount, minimumBallotCount })) {
       return {
         type: 'privacy',
         subType: 'low-ballot-count',
+        minimumBallotCount,
         isOnlyOneReport,
       };
     }
