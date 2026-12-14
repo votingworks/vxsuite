@@ -412,6 +412,12 @@ export function ScanBallotsScreen({
                       batch={batch}
                     />
                   )}
+                  {status.isScannerErrorActive && (
+                    <Callout color="danger" icon="Danger">
+                      The scanner is showing an error. Clear it on the scanner’s
+                      screen, then continue scanning.
+                    </Callout>
+                  )}
                   {status.pauseReason.type === 'review' &&
                     status.pauseReason.uncountedSheetCount > 0 && (
                       <UncountedSheetsNotice

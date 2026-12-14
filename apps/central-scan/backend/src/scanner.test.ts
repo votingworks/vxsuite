@@ -417,7 +417,7 @@ test('error in scanning', async () => {
   expect(finishBatchSpy).toHaveBeenCalledWith(expect.any(String));
 });
 
-test('pauses for a double feed and can resume the batch', async () => {
+test('pauses for a double feed and stays paused until the scanner error is cleared', async () => {
   const scanner = makeMockScanner();
   const { machine, workspace, logger } = await setup(scanner);
   await configureElection(workspace);
@@ -442,12 +442,24 @@ test('pauses for a double feed and can resume the batch', async () => {
     })
   );
 
+  scanner
+    .withNextScannerSession()
+    .error({ code: 'error_active', message: 'scanner shows an error' })
+    .end();
+  await machine.resumeBatch();
+  await waitForStatus(machine, {
+    state: 'paused',
+    pauseReason: { type: 'double-feed' },
+    isScannerErrorActive: true,
+  });
+
   scanner.withNextScannerSession().end();
   await machine.resumeBatch();
   await waitForStatus(machine, {
     state: 'paused',
     pauseReason: { type: 'tray-empty' },
   });
+  expect(machine.status()).not.toHaveProperty('isScannerErrorActive');
   await machine.saveBatch();
   expect(workspace.store.getBatches()).toEqual([
     expect.objectContaining({ id: batch!.id, endedAt: expect.any(String) }),

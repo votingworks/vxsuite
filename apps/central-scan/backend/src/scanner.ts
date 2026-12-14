@@ -75,6 +75,9 @@ interface Context {
   batchContext?: BatchContext;
   scannedSheet?: ScannedSheetInfo;
   pauseReason?: BatchPauseReason;
+  /** Why the batch was paused before it last resumed. */
+  resumedFrom?: BatchPauseReason;
+  isScannerErrorActive?: boolean;
   error?: Error;
   errorReason?: BatchErrorReason;
 }
@@ -113,6 +116,10 @@ function isDisconnected(event: ScannerResultDoneEvent): boolean {
 
 function isDoubleFeed(event: ScannerResultDoneEvent): boolean {
   return event.data.isErr() && event.data.err().code === 'double_feed';
+}
+
+function isErrorActive(event: ScannerResultDoneEvent): boolean {
+  return event.data.isErr() && event.data.err().code === 'error_active';
 }
 
 export interface BatchScannerStateMachine {
@@ -368,6 +375,8 @@ function buildMachine({
     batchContext: undefined,
     scannedSheet: undefined,
     pauseReason: undefined,
+    resumedFrom: undefined,
+    isScannerErrorActive: undefined,
   });
 
   const clearError = assign<Context, Event>({
@@ -469,6 +478,19 @@ function buildMachine({
               actions: [
                 logScannerError,
                 assign({ pauseReason: (_context) => ({ type: 'manual' }) }),
+              ],
+            },
+            {
+              cond: (context, event: ScannerResultDoneEvent) =>
+                isErrorActive(event) &&
+                assertDefined(context.batchContext).chunkIndex > 0,
+              target: 'paused',
+              actions: [
+                logScannerError,
+                assign({
+                  pauseReason: (context) => assertDefined(context.resumedFrom),
+                  isScannerErrorActive: (_context) => true,
+                }),
               ],
             },
             {
@@ -633,8 +655,10 @@ function buildMachine({
               onDone: {
                 target: '#scanningSheet',
                 actions: assign(
-                  (_context, event: DoneEvent<typeof resumeBatch>) => ({
+                  (context, event: DoneEvent<typeof resumeBatch>) => ({
                     pauseReason: undefined,
+                    resumedFrom: context.pauseReason,
+                    isScannerErrorActive: undefined,
                     batchContext: event.data,
                   })
                 ),
@@ -800,7 +824,8 @@ export function createBatchScannerStateMachine({
   return {
     status(): BatchScannerMachineStatus {
       const { state } = machineService;
-      const { batchId, pauseReason, errorReason } = state.context;
+      const { batchId, pauseReason, isScannerErrorActive, errorReason } =
+        state.context;
       // We use state.matches as recommended by the XState docs. This allows
       // us to add new substates to a state without breaking these checks.
       if (state.matches('idle')) {
@@ -831,6 +856,7 @@ export function createBatchScannerStateMachine({
           state: 'paused',
           batchId: assertDefined(batchId),
           pauseReason: assertDefined(pauseReason),
+          ...(isScannerErrorActive ? { isScannerErrorActive } : {}),
         };
       }
       if (state.matches('error')) {

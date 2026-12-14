@@ -223,11 +223,31 @@ test('paused after a double feed: says to put back the stuck sheets', () => {
   screen.getByText('Paused');
   screen.getByText('The scanner fed more than one sheet at once');
   screen.getByText(/The scanner stopped on sheets stuck together/);
+  expect(screen.queryByText(/showing an error/)).not.toBeInTheDocument();
   expect(
     screen.queryByRole('button', { name: 'Save Batch' })
   ).not.toBeInTheDocument();
   screen.getButton('Continue Scanning');
   screen.getButton('Discard Batch');
+});
+
+test('paused after resuming into a scanner error: says to clear it', () => {
+  renderScreen({
+    status: mockStatus(
+      { batches: [openBatch] },
+      {
+        state: 'paused',
+        batchId: 'a',
+        pauseReason: { type: 'double-feed' },
+        isScannerErrorActive: true,
+      }
+    ),
+  });
+  screen.getByText(
+    'The scanner is showing an error. Clear it on the scanner’s screen, then continue scanning.'
+  );
+  screen.getByText(/The scanner stopped on sheets stuck together/);
+  screen.getButton('Continue Scanning');
 });
 
 test('paused after a ballot needed review and a double feed: says to put back both', () => {

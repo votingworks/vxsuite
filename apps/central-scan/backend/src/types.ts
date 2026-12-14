@@ -29,7 +29,13 @@ export type BatchScannerMachineStatus =
       sheetId: Id;
       uncountedSheetCount: number;
     }
-  | { state: 'paused'; batchId: Id; pauseReason: BatchPauseReason }
+  | {
+      state: 'paused';
+      batchId: Id;
+      pauseReason: BatchPauseReason;
+      /** Whether resuming failed because the scanner is showing an error. */
+      isScannerErrorActive?: boolean;
+    }
   | { state: 'error'; batchId: Id; errorReason: BatchErrorReason };
 
 export type ScanStatus = BatchScannerMachineStatus & {
