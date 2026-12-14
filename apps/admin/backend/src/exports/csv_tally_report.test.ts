@@ -4,9 +4,14 @@ import {
   makeTemporaryDirectory,
   readElectionGeneralDefinition,
 } from '@votingworks/fixtures';
-import { type BallotStyleGroupId, formatBallotHash } from '@votingworks/types';
+import {
+  type BallotStyle,
+  type BallotStyleGroupId,
+  formatBallotHash,
+} from '@votingworks/types';
 import { find } from '@votingworks/basics';
 import { buildManualResultsFixture } from '@votingworks/utils';
+import { createElectionDefinition } from '@votingworks/test-utils';
 import {
   type MockCastVoteRecordFile,
   addMockCvrFileToStore,
@@ -338,6 +343,57 @@ test('included contests are restricted by the overall export filter', async () =
   expect(rowExists('best-animal-mammal')).toBeTruthy();
   expect(rowExists('fishing')).toBeTruthy();
   expect(rowExists('best-animal-fish')).toBeFalsy();
+});
+
+test('only includes nonpartisan contests in nonpartisan closed primary ballot groups', async () => {
+  const baseElection = electionTwoPartyPrimaryFixtures.readElection();
+
+  const nonPartisanBallotStyle: BallotStyle = {
+    ...baseElection.ballotStyles[0]!,
+    id: '1-NP_en',
+    groupId: '1-NP',
+    languages: ['en'],
+    partyId: undefined,
+  };
+
+  const electionDefinition = createElectionDefinition({
+    ...baseElection,
+    ballotStyles: [...baseElection.ballotStyles, nonPartisanBallotStyle],
+    primaryType: 'closed',
+  });
+
+  const store = Store.memoryStore(makeTemporaryDirectory());
+  const importResult = await store.importElectionPackage({
+    packagePath: await writeTempElectionZip({ electionDefinition }),
+  });
+  const { electionId } = importResult.unsafeUnwrap();
+  store.setCurrentElectionId(electionId);
+
+  const iterable = generateTallyReportCsv({
+    store,
+    filter: {},
+    groupBy: { groupByBallotStyle: true },
+    filename: mockFileName(),
+  });
+  const fileContents = await iterableToString(iterable);
+  const { rows } = parseCsv(fileContents);
+
+  function findRowWith(contestId: string, ballotStyleGroupId: string) {
+    return rows.find(
+      (r) =>
+        r['Contest ID'] === contestId &&
+        r['Ballot Style ID'] === ballotStyleGroupId
+    );
+  }
+
+  const nonPartisanGroupId = nonPartisanBallotStyle.groupId;
+  const nonPartisanRow = findRowWith('fishing', nonPartisanGroupId);
+  expect(nonPartisanRow).toBeTruthy();
+  expect(nonPartisanRow!['Party']).toEqual('No Party');
+
+  // [TODO] Assert falsy instead, once report generation logic has been updated.
+  expect(findRowWith('best-animal-mammal', nonPartisanGroupId)).toBeTruthy();
+  expect(findRowWith('best-animal-fish', nonPartisanGroupId)).toBeTruthy();
 });
 
 test('does not include results groups when they are excluded by the filter', async () => {
