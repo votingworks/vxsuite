@@ -88,7 +88,16 @@ export class Exporter {
     }
 
     const safePath = getSafePathResult.ok();
-    await mkdir(dirname(safePath), { recursive: true });
+    const directory = dirname(safePath);
+
+    try {
+      await mkdir(directory, { recursive: true });
+    } catch (error) {
+      return err({
+        type: 'file-system-error',
+        message: `Unable to create directory for ${path}: ${describeMkdirError(error)}`,
+      });
+    }
 
     // Reject special files without opening or truncating the destination.
     try {
@@ -109,9 +118,15 @@ export class Exporter {
     }
 
     // Keep the temporary file on the same filesystem so rename is atomic.
-    const temporaryDirectory = await mkdtemp(
-      join(dirname(safePath), '.export-')
-    );
+    let temporaryDirectory: string;
+    try {
+      temporaryDirectory = await mkdtemp(join(directory, '.export-'));
+    } catch (error) {
+      return err({
+        type: 'file-system-error',
+        message: `Unable to create temporary directory for ${path}: ${(error as Error).message}`,
+      });
+    }
     const temporaryPath = join(temporaryDirectory, 'data');
     try {
       const openResult = await openRegularFileForWriting(temporaryPath);
@@ -152,7 +167,7 @@ export class Exporter {
         });
       }
     } finally {
-      await rm(temporaryDirectory, { recursive: true, force: true });
+      await removeIgnoringErrors(temporaryDirectory);
     }
     return ok([safePath]);
   }
@@ -270,6 +285,18 @@ export class Exporter {
       throw error;
     }
   }
+}
+
+async function removeIgnoringErrors(path: string): Promise<void> {
+  await rm(path, { recursive: true, force: true }).catch(() => undefined);
+}
+
+// `mkdir` with `recursive: true` fails with ENOENT on a read-only file system.
+function describeMkdirError(error: unknown): string {
+  const { code, message } = error as NodeJS.ErrnoException;
+  return code === 'ENOENT'
+    ? `${message} (the file system may be read-only)`
+    : message;
 }
 
 function checkFitOnUsbDrive(
