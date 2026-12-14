@@ -9,6 +9,7 @@ import { hasTextAcrossElements } from '@votingworks/test-utils';
 import { formatElectionHashes } from '@votingworks/types';
 import { render, screen, within } from '../../test/react_testing_library.tsx';
 import { AdminTallyReport } from './admin_tally_report.tsx';
+import { REDACTED_TALLY } from './contest_results_table.tsx';
 import { mockScannerBatches } from '../../test/fixtures.ts';
 import { CERTIFICATION_SIGNATURES_LABEL } from './certification_signatures.tsx';
 
@@ -265,3 +266,104 @@ test.each([
     );
   }
 );
+
+function buildRedactionResults(fishingBallots: number) {
+  return buildElectionResultsFixture({
+    election,
+    cardCounts: { bmd: [50], hmpb: [] },
+    contestResultsSummaries: {
+      fishing: {
+        type: 'yesno',
+        ballots: fishingBallots,
+        yesTally: fishingBallots,
+        noTally: 0,
+      },
+      'best-animal-fish': {
+        type: 'candidate',
+        ballots: 50,
+        officialOptionTallies: { seahorse: 30, salmon: 20 },
+      },
+    },
+    includeGenericWriteIn: false,
+  });
+}
+
+test.each([
+  { fishingBallots: 0, redactBelowBallotCount: 20, expectRedacted: false },
+  { fishingBallots: 1, redactBelowBallotCount: 20, expectRedacted: true },
+  { fishingBallots: 19, redactBelowBallotCount: 20, expectRedacted: true },
+  { fishingBallots: 20, redactBelowBallotCount: 20, expectRedacted: false },
+  {
+    fishingBallots: 5,
+    redactBelowBallotCount: undefined,
+    expectRedacted: false,
+  },
+])(
+  'redacts contest with $fishingBallots ballots and minimum $redactBelowBallotCount',
+  ({ fishingBallots, redactBelowBallotCount, expectRedacted }) => {
+    render(
+      <AdminTallyReport
+        title="Title"
+        isOfficial={false}
+        isTest={false}
+        electionDefinition={electionDefinition}
+        contests={election.contests}
+        scannedElectionResults={buildRedactionResults(fishingBallots)}
+        redactBelowBallotCount={redactBelowBallotCount}
+      />
+    );
+
+    within(screen.getByTestId('total-ballot-count')).getByText('50');
+    within(screen.getByTestId('results-table-best-animal-fish')).getByText(
+      hasTextAcrossElements('Seahorse30')
+    );
+    const fishing = screen.getByTestId('results-table-fishing');
+    if (expectRedacted) {
+      expect(screen.getByTestId('redacted-report-banner')).toHaveTextContent(
+        'Results RedactedContests with fewer than 20 ballots are redacted.'
+      );
+      within(fishing).getByText(hasTextAcrossElements(`YES${REDACTED_TALLY}`));
+      within(fishing).getByText(
+        new RegExp(`^${fishingBallots} ballots? cast /`)
+      );
+    } else {
+      expect(
+        screen.queryByTestId('redacted-report-banner')
+      ).not.toBeInTheDocument();
+      within(fishing).getByText(`${fishingBallots} ballots cast /`, {
+        exact: false,
+      });
+      expect(
+        within(fishing).queryByText(REDACTED_TALLY)
+      ).not.toBeInTheDocument();
+    }
+  }
+);
+
+test('counts manual ballots toward a contest redaction threshold', () => {
+  render(
+    <AdminTallyReport
+      title="Title"
+      isOfficial={false}
+      isTest={false}
+      electionDefinition={electionDefinition}
+      contests={election.contests}
+      scannedElectionResults={buildRedactionResults(15)}
+      manualElectionResults={buildManualResultsFixture({
+        election,
+        ballotCount: 5,
+        contestResultsSummaries: {
+          fishing: { type: 'yesno', ballots: 5, yesTally: 5, noTally: 0 },
+        },
+      })}
+      redactBelowBallotCount={20}
+    />
+  );
+
+  expect(
+    screen.queryByTestId('redacted-report-banner')
+  ).not.toBeInTheDocument();
+  within(screen.getByTestId('results-table-fishing')).getByText(
+    hasTextAcrossElements('Ballots Cast15520')
+  );
+});

@@ -225,4 +225,50 @@ export const FullElectionWriteInReport: Story = {
   args: fullElectionWriteInReportArgs,
 };
 
+const redactedReportArgs: AdminTallyReportProps = {
+  title: 'Precinct Tally Report for Precinct 1',
+  isOfficial: true,
+  isTest: false,
+  testId: 'tally-report',
+  electionDefinition: electionTwoPartyPrimaryDefinition,
+  electionPackageHash: '11111111111111111111',
+  contests,
+  scannedElectionResults: buildElectionResultsFixture({
+    election,
+    cardCounts: {
+      bmd: [3],
+      hmpb: [5],
+    },
+    includeGenericWriteIn: true,
+    contestResultsSummaries: {
+      fishing: {
+        type: 'yesno',
+        ballots: 8,
+        overvotes: 0,
+        undervotes: 1,
+        yesTally: 5,
+        noTally: 2,
+      },
+      'best-animal-fish': {
+        type: 'candidate',
+        ballots: 8,
+        overvotes: 0,
+        undervotes: 1,
+        officialOptionTallies: {
+          seahorse: 4,
+          salmon: 3,
+        },
+      },
+    },
+  }),
+  customFilter: undefined,
+  scannerBatches: undefined,
+  includeSignatureLines: false,
+  redactBelowBallotCount: 20,
+};
+
+export const RedactedReport: Story = {
+  args: redactedReportArgs,
+};
+
 export default meta;

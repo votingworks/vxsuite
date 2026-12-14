@@ -6,7 +6,11 @@ import {
   type Tabulation,
   type Contest,
 } from '@votingworks/types';
-import { format, getTallyReportCandidateRows } from '@votingworks/utils';
+import {
+  format,
+  getRedactedTallyReportCandidateRows,
+  getTallyReportCandidateRows,
+} from '@votingworks/utils';
 import {
   throwIllegalValue,
   assert,
@@ -96,33 +100,70 @@ const Muted = styled.span`
   color: #808080;
 `;
 
+export const REDACTED_TALLY = '–';
+
+function Tally({
+  tally,
+  redacted,
+  muteZero,
+}: {
+  tally: number;
+  redacted: boolean;
+  muteZero?: boolean;
+}): JSX.Element {
+  if (redacted) {
+    return <span>{REDACTED_TALLY}</span>;
+  }
+  if (muteZero && tally === 0) {
+    return <Muted>{format.count(tally)}</Muted>;
+  }
+  return <span>{format.count(tally)}</span>;
+}
+
+function countLabel({
+  count,
+  noun,
+  redacted,
+}: {
+  count: number;
+  noun: string;
+  redacted?: boolean;
+}): string {
+  if (redacted) {
+    return `${REDACTED_TALLY} ${pluralize(noun)}`;
+  }
+  return `${format.count(count)} ${pluralize(noun, count)}`;
+}
+
 function ContestOptionRow({
   testId,
   optionLabel,
   scannedTally,
   showManualTally,
   manualTally,
+  redacted,
 }: {
   testId: string;
   optionLabel: string;
   scannedTally: number;
   showManualTally: boolean;
   manualTally: number;
+  redacted: boolean;
 }): JSX.Element {
   if (showManualTally) {
     return (
       <tr data-testid={testId}>
         <th className="option-label">{optionLabel.replace('-', '‑')}</th>
-        <td>{format.count(scannedTally)}</td>
         <td>
-          {manualTally === 0 ? (
-            <Muted>{format.count(manualTally)}</Muted>
-          ) : (
-            format.count(manualTally)
-          )}
+          <Tally tally={scannedTally} redacted={redacted} />
         </td>
         <td>
-          <strong>{format.count(scannedTally + manualTally)}</strong>
+          <Tally tally={manualTally} redacted={redacted} muteZero />
+        </td>
+        <td>
+          <strong>
+            <Tally tally={scannedTally + manualTally} redacted={redacted} />
+          </strong>
         </td>
       </tr>
     );
@@ -131,7 +172,9 @@ function ContestOptionRow({
   return (
     <tr data-testid={testId}>
       <th colSpan={3}>{optionLabel}</th>
-      <td>{format.count(scannedTally)}</td>
+      <td>
+        <Tally tally={scannedTally} redacted={redacted} />
+      </td>
     </tr>
   );
 }
@@ -140,11 +183,13 @@ function ContestMetadataRow({
   label,
   scannedTally,
   manualTally,
+  redacted = false,
   isLast,
 }: {
   label: string;
   scannedTally: number;
   manualTally: number;
+  redacted?: boolean;
   isLast?: boolean;
 }): JSX.Element {
   return (
@@ -152,16 +197,16 @@ function ContestMetadataRow({
       <th>
         <em>{label}</em>
       </th>
-      <td>{format.count(scannedTally)}</td>
       <td>
-        {manualTally === 0 ? (
-          <Muted>{format.count(manualTally)}</Muted>
-        ) : (
-          format.count(manualTally)
-        )}
+        <Tally tally={scannedTally} redacted={redacted} />
       </td>
       <td>
-        <strong>{format.count(scannedTally + manualTally)}</strong>
+        <Tally tally={manualTally} redacted={redacted} muteZero />
+      </td>
+      <td>
+        <strong>
+          <Tally tally={scannedTally + manualTally} redacted={redacted} />
+        </strong>
       </td>
     </tr>
   );
@@ -173,6 +218,7 @@ interface Props {
   scannedContestResults: Tabulation.ContestResults;
   manualContestResults?: Tabulation.ContestResults;
   aggregateInsignificantWriteIns?: boolean;
+  redacted?: boolean;
 }
 
 // oxlint-disable-next-line vx/gts-no-return-type-only-generics
@@ -186,6 +232,7 @@ export function ContestResultsTable({
   scannedContestResults,
   manualContestResults,
   aggregateInsignificantWriteIns = true,
+  redacted = false,
 }: Props): JSX.Element {
   // When there are manual results, the metadata is included as table rows
   // rather than as an above table caption.
@@ -210,12 +257,14 @@ export function ContestResultsTable({
           key={`${contest.id}-overvotes`}
           scannedTally={scannedContestResults.overvotes}
           manualTally={manualContestResults.overvotes}
+          redacted={redacted}
         />,
         <ContestMetadataRow
           label="Undervotes"
           key={`${contest.id}-undervotes`}
           scannedTally={scannedContestResults.undervotes}
           manualTally={manualContestResults.undervotes}
+          redacted={redacted}
           isLast
         />,
       ]
@@ -229,12 +278,14 @@ export function ContestResultsTable({
       assertIsOptional<Tabulation.CandidateContestResults>(
         manualContestResults
       );
-      const candidateReportTallies = getTallyReportCandidateRows({
-        contest,
-        scannedContestResults,
-        manualContestResults,
-        aggregateInsignificantWriteIns,
-      });
+      const candidateReportTallies = redacted
+        ? getRedactedTallyReportCandidateRows(contest)
+        : getTallyReportCandidateRows({
+            contest,
+            scannedContestResults,
+            manualContestResults,
+            aggregateInsignificantWriteIns,
+          });
       for (const candidateReportTally of candidateReportTallies) {
         const key = `${contest.id}-${candidateReportTally.id}`;
         contestTableRows.push(
@@ -245,6 +296,7 @@ export function ContestResultsTable({
             scannedTally={candidateReportTally.scannedTally}
             manualTally={candidateReportTally.manualTally}
             showManualTally={hasManualResults}
+            redacted={redacted}
           />
         );
       }
@@ -264,6 +316,7 @@ export function ContestResultsTable({
             scannedTally={scannedContestResults.tallies[option.id] ?? 0}
             manualTally={manualContestResults?.tallies[option.id] ?? 0}
             showManualTally={hasManualResults}
+            redacted={redacted}
           />
         );
       }
@@ -287,6 +340,7 @@ export function ContestResultsTable({
             scannedTally={scannedContestResults.tallies[partyId]!}
             manualTally={manualContestResults?.tallies[partyId] ?? 0}
             showManualTally={hasManualResults}
+            redacted={redacted}
           />
         );
       }
@@ -312,26 +366,28 @@ export function ContestResultsTable({
       {!hasManualResults && (
         <MetadataLabel>
           <Font noWrap>
-            {`${format.count(scannedContestResults.ballots)} ${pluralize(
-              'ballots',
-              scannedContestResults.ballots
-            )}`}{' '}
+            {countLabel({
+              count: scannedContestResults.ballots,
+              noun: 'ballots',
+            })}{' '}
             cast /
           </Font>{' '}
           <Font noWrap>
             {' '}
-            {`${format.count(scannedContestResults.overvotes)} ${pluralize(
-              'overvotes',
-              scannedContestResults.overvotes
-            )}`}{' '}
+            {countLabel({
+              count: scannedContestResults.overvotes,
+              noun: 'overvotes',
+              redacted,
+            })}{' '}
             /
           </Font>{' '}
           <Font noWrap>
             {' '}
-            {`${format.count(scannedContestResults.undervotes)} ${pluralize(
-              'undervotes',
-              scannedContestResults.undervotes
-            )}`}
+            {countLabel({
+              count: scannedContestResults.undervotes,
+              noun: 'undervotes',
+              redacted,
+            })}
           </Font>
         </MetadataLabel>
       )}

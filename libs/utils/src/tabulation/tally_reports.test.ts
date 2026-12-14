@@ -4,7 +4,10 @@ import { find } from '@votingworks/basics';
 import { type CandidateContest, Tabulation } from '@votingworks/types';
 import { buildContestResultsFixture } from './tabulation.ts';
 import {
+  getRedactedTallyReportCandidateRows,
   getTallyReportCandidateRows,
+  isContestRedacted,
+  isLowBallotCount,
   shorthandTallyReportCandidateRow,
 } from './tally_reports.ts';
 
@@ -486,4 +489,63 @@ describe('getTallyReportRows - aggregating insignificant write-ins', () => {
       ['write-in', 'Write-In', 0, 0],
     ]);
   });
+});
+
+test('getRedactedTallyReportCandidateRows', () => {
+  expect(
+    getRedactedTallyReportCandidateRows(contest).map(
+      shorthandTallyReportCandidateRow
+    )
+  ).toEqual([
+    ['zebra', 'Zebra', 0, 0],
+    ['lion', 'Lion', 0, 0],
+    ['kangaroo', 'Kangaroo', 0, 0],
+    ['elephant', 'Elephant', 0, 0],
+    [Tabulation.GENERIC_WRITE_IN_ID, Tabulation.GENERIC_WRITE_IN_NAME, 0, 0],
+  ]);
+
+  const noWriteInContest = find(
+    election.contests,
+    (c) => c.id === 'best-animal-mammal'
+  ) as CandidateContest;
+  expect(
+    getRedactedTallyReportCandidateRows(noWriteInContest).map((row) => row.id)
+  ).toEqual(noWriteInContest.candidates.map((c) => c.id));
+});
+
+test.each([
+  { ballotCount: 0, minimumBallotCount: 10, expected: false },
+  { ballotCount: 1, minimumBallotCount: 10, expected: true },
+  { ballotCount: 9, minimumBallotCount: 10, expected: true },
+  { ballotCount: 10, minimumBallotCount: 10, expected: false },
+  { ballotCount: 5, minimumBallotCount: undefined, expected: false },
+])(
+  'isLowBallotCount($ballotCount, $minimumBallotCount)',
+  ({ ballotCount, minimumBallotCount, expected }) => {
+    expect(isLowBallotCount({ ballotCount, minimumBallotCount })).toEqual(
+      expected
+    );
+  }
+);
+
+test('isContestRedacted combines scanned and manual ballots', () => {
+  const scannedContestResults = buildContestResultsFixture({
+    contest,
+    contestResultsSummary: { type: 'candidate', ballots: 6 },
+  });
+  const manualContestResults = buildContestResultsFixture({
+    contest,
+    contestResultsSummary: { type: 'candidate', ballots: 4 },
+  });
+  expect(
+    isContestRedacted({ scannedContestResults, redactBelowBallotCount: 10 })
+  ).toEqual(true);
+  expect(
+    isContestRedacted({
+      scannedContestResults,
+      manualContestResults,
+      redactBelowBallotCount: 10,
+    })
+  ).toEqual(false);
+  expect(isContestRedacted({ scannedContestResults })).toEqual(false);
 });

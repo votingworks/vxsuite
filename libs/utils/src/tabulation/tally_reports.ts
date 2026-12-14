@@ -243,6 +243,61 @@ export function getTallyReportCandidateRows({
   return rows;
 }
 
+/**
+ * Whether a tally report section's ballot count is low enough to risk voter
+ * privacy: above zero but below the minimum. Never true without a minimum.
+ */
+export function isLowBallotCount({
+  ballotCount,
+  minimumBallotCount,
+}: {
+  ballotCount: number;
+  minimumBallotCount?: number;
+}): boolean {
+  return (
+    minimumBallotCount !== undefined &&
+    ballotCount > 0 &&
+    ballotCount < minimumBallotCount
+  );
+}
+
+/**
+ * Whether a contest's results should be redacted: its ballots cast, scanned
+ * and manual combined, are a low ballot count for the given minimum.
+ */
+export function isContestRedacted({
+  scannedContestResults,
+  manualContestResults,
+  redactBelowBallotCount,
+}: {
+  scannedContestResults: Tabulation.ContestResults;
+  manualContestResults?: Tabulation.ContestResults;
+  redactBelowBallotCount?: number;
+}): boolean {
+  return isLowBallotCount({
+    ballotCount:
+      scannedContestResults.ballots + (manualContestResults?.ballots ?? 0),
+    minimumBallotCount: redactBelowBallotCount,
+  });
+}
+
+/**
+ * Candidate rows for a redacted tally report: every official candidate plus a
+ * single generic write-in row, so the rows do not depend on the results.
+ */
+export function getRedactedTallyReportCandidateRows(
+  contest: CandidateContest
+): TallyReportCandidateRow[] {
+  const candidates = contest.allowWriteIns
+    ? [...contest.candidates, Tabulation.GENERIC_WRITE_IN_CANDIDATE]
+    : contest.candidates;
+  return candidates.map((candidate) => ({
+    ...candidate,
+    scannedTally: 0,
+    manualTally: 0,
+  }));
+}
+
 // for testing only
 export function shorthandTallyReportCandidateRow(
   row: TallyReportCandidateRow

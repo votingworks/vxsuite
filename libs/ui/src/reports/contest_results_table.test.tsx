@@ -8,7 +8,10 @@ import { hasTextAcrossElements } from '@votingworks/test-utils';
 import { assert, find } from '@votingworks/basics';
 import { render, screen, within } from '../../test/react_testing_library.tsx';
 
-import { ContestResultsTable } from './contest_results_table.tsx';
+import {
+  ContestResultsTable,
+  REDACTED_TALLY,
+} from './contest_results_table.tsx';
 
 const election = electionTwoPartyPrimaryFixtures.readElection();
 
@@ -103,6 +106,32 @@ test('candidate contest with manual results', () => {
   within(bestAnimalFish).getByText(hasTextAcrossElements('Salmon10212'));
 });
 
+test('redacted candidate contest with only scanned results', () => {
+  render(
+    <ContestResultsTable
+      election={election}
+      contest={candidateContest}
+      scannedContestResults={candidateContestScannedResults}
+      redacted
+    />
+  );
+  const bestAnimalFish = screen.getByTestId('results-table-best-animal-fish');
+  within(bestAnimalFish).getByText('Best Animal');
+  within(bestAnimalFish).getByText(/Vote for 1/);
+  within(bestAnimalFish).getByText('20 ballots cast /');
+  within(bestAnimalFish).getByText(`${REDACTED_TALLY} overvotes /`);
+  within(bestAnimalFish).getByText(`${REDACTED_TALLY} undervotes`);
+  within(bestAnimalFish).getByText(
+    hasTextAcrossElements(`Seahorse${REDACTED_TALLY}`)
+  );
+  within(bestAnimalFish).getByText(
+    hasTextAcrossElements(`Salmon${REDACTED_TALLY}`)
+  );
+  expect(within(bestAnimalFish).getByRole('table')).not.toHaveTextContent(
+    /[0-9]/
+  );
+});
+
 const yesNoContestScannedResults = buildContestResultsFixture({
   contest: yesNoContest,
   contestResultsSummary: {
@@ -160,6 +189,68 @@ test('yes/no contests with manual results', () => {
   within(fishing).getByText(hasTextAcrossElements('Undervotes101'));
   within(fishing).getByText(hasTextAcrossElements('YES41923'));
   within(fishing).getByText(hasTextAcrossElements('NO808'));
+});
+
+test('redacted candidate contest shows write-ins as a single generic row', () => {
+  render(
+    <ContestResultsTable
+      election={election}
+      contest={candidateWriteInContest}
+      scannedContestResults={buildContestResultsFixture({
+        contest: candidateWriteInContest,
+        contestResultsSummary: {
+          type: 'candidate',
+          ballots: 6,
+          officialOptionTallies: {
+            zebra: 2,
+          },
+          writeInOptionTallies: {
+            'write-in-1': {
+              name: 'Giraffe',
+              tally: 3,
+            },
+            'write-in-2': {
+              name: 'Gazelle',
+              tally: 1,
+            },
+          },
+        },
+      })}
+      redacted
+    />
+  );
+  const table = within(
+    screen.getByTestId('results-table-zoo-council-mammal')
+  ).getByRole('table');
+  expect(
+    within(table)
+      .getAllByRole('row')
+      .map((row) => row.textContent)
+  ).toEqual([
+    ...candidateWriteInContest.candidates.map(
+      (candidate) => `${candidate.name}${REDACTED_TALLY}`
+    ),
+    `Write-In${REDACTED_TALLY}`,
+  ]);
+});
+
+test('redacted yes/no contest with manual results', () => {
+  render(
+    <ContestResultsTable
+      election={election}
+      contest={yesNoContest}
+      scannedContestResults={yesNoContestScannedResults}
+      manualContestResults={yesNoContestManualResults}
+      redacted
+    />
+  );
+  const fishing = screen.getByTestId('results-table-fishing');
+  const redactedRow = REDACTED_TALLY.repeat(3);
+  within(fishing).getByText(hasTextAcrossElements('Ballots Cast302050'));
+  within(fishing).getByText(hasTextAcrossElements(`Overvotes${redactedRow}`));
+  within(fishing).getByText(hasTextAcrossElements(`Undervotes${redactedRow}`));
+  within(fishing).getByText(hasTextAcrossElements(`YES${redactedRow}`));
+  within(fishing).getByText(hasTextAcrossElements(`NO${redactedRow}`));
 });
 
 test('candidates contests show number of seats and/or write-in candidate if relevant', () => {

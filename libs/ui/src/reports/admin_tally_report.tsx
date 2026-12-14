@@ -5,6 +5,7 @@ import type {
   Tabulation,
 } from '@votingworks/types';
 import { assert, assertDefined } from '@votingworks/basics';
+import { isContestRedacted } from '@votingworks/utils';
 import { ThemeProvider } from 'styled-components';
 import {
   printedReportThemeFn,
@@ -23,6 +24,7 @@ import {
   ReportElectionInfo,
   TestModeReportBanner,
   ReportSubtitle,
+  RedactedReportBanner,
 } from './report_header.tsx';
 import { ReportGeneratedMetadata } from './report_generated_metadata.tsx';
 
@@ -44,6 +46,7 @@ export interface AdminTallyReportProps {
   scannerBatches?: LabeledScannerBatch[]; // Only needed when customFilter is present
   includeSignatureLines?: boolean;
   aggregateInsignificantWriteIns?: boolean;
+  redactBelowBallotCount?: number;
 }
 
 export function AdminTallyReport({
@@ -64,12 +67,33 @@ export function AdminTallyReport({
   scannerBatches,
   includeSignatureLines,
   aggregateInsignificantWriteIns,
+  redactBelowBallotCount,
 }: AdminTallyReportProps): JSX.Element {
   const { election } = electionDefinition;
   const cardCounts = cardCountsOverride ?? {
     ...scannedElectionResults.cardCounts,
     manual: manualElectionResults?.ballotCount,
   };
+  const contestResults = contests.map((contest) => {
+    const scannedContestResults =
+      scannedElectionResults.contestResults[contest.id];
+    assert(
+      scannedContestResults,
+      `missing scanned results for contest ${contest.id}`
+    );
+    const manualContestResults =
+      manualElectionResults?.contestResults[contest.id];
+    return {
+      contest,
+      scannedContestResults,
+      manualContestResults,
+      isRedacted: isContestRedacted({
+        scannedContestResults,
+        manualContestResults,
+        redactBelowBallotCount,
+      }),
+    };
+  });
   const reportTitle = prefixedTitle({
     isOfficial,
     isForLogicAndAccuracyTesting,
@@ -99,18 +123,20 @@ export function AdminTallyReport({
           />
           {includeSignatureLines && <CertificationSignatures />}
         </ReportHeader>
+        {contestResults.some(({ isRedacted }) => isRedacted) && (
+          <RedactedReportBanner
+            minimumBallotCount={assertDefined(redactBelowBallotCount)}
+          />
+        )}
         <TallyReportColumns>
           <TallyReportCardCounts cardCounts={cardCounts} />
-          {contests.map((contest) => {
-            const scannedContestResults =
-              scannedElectionResults.contestResults[contest.id];
-            assert(
+          {contestResults.map(
+            ({
+              contest,
               scannedContestResults,
-              `missing scanned results for contest ${contest.id}`
-            );
-            const manualContestResults =
-              manualElectionResults?.contestResults[contest.id];
-            return (
+              manualContestResults,
+              isRedacted,
+            }) => (
               <ContestResultsTable
                 key={contest.id}
                 election={election}
@@ -118,9 +144,10 @@ export function AdminTallyReport({
                 scannedContestResults={scannedContestResults}
                 manualContestResults={manualContestResults}
                 aggregateInsignificantWriteIns={aggregateInsignificantWriteIns}
+                redacted={isRedacted}
               />
-            );
-          })}
+            )
+          )}
         </TallyReportColumns>
       </PrintedReport>
     </ThemeProvider>
