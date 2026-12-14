@@ -15,9 +15,10 @@ import { TestLanguageCode } from '@votingworks/test-utils';
 import { expect, test } from 'vitest';
 import { assertDefined } from '@votingworks/basics';
 import {
-  addPollingPlacesForExport,
+  addDefaultPollingPlaces,
   formatElectionForExport,
 } from './election_export.ts';
+import { stateFeatureConfigs } from '../state_features.ts';
 
 const election = readElectionGeneral();
 
@@ -69,15 +70,15 @@ test('formatElectionForExport', () => {
   );
 });
 
-test('addPollingPlacesForExport - non-editing state generates election_day places plus a central scanning absentee place', () => {
+test('addDefaultPollingPlaces - non-editing state generates election_day places plus a central scanning absentee place', () => {
   const electionInput: Election = {
     ...election,
     pollingPlaces: [],
   };
 
-  const result = addPollingPlacesForExport(
+  const result = addDefaultPollingPlaces(
     electionInput,
-    { stateCode: 'MS' },
+    stateFeatureConfigs.MS,
     DEFAULT_SYSTEM_SETTINGS
   );
   const { pollingPlaces } = result;
@@ -111,15 +112,15 @@ test('addPollingPlacesForExport - non-editing state generates election_day place
   );
 });
 
-test('addPollingPlacesForExport - generates an early voting polling place when early voting is enabled', () => {
+test('addDefaultPollingPlaces - generates an early voting polling place when early voting is enabled', () => {
   const electionInput: Election = {
     ...election,
     pollingPlaces: [],
   };
 
-  const result = addPollingPlacesForExport(
+  const result = addDefaultPollingPlaces(
     electionInput,
-    { stateCode: 'MS' },
+    stateFeatureConfigs.MS,
     {
       ...DEFAULT_SYSTEM_SETTINGS,
       enableEarlyVoting: true,
@@ -145,15 +146,15 @@ test('addPollingPlacesForExport - generates an early voting polling place when e
   ]);
 });
 
-test('addPollingPlacesForExport - state that allows empty absentee polling places gets no Central Scanning place', () => {
+test('addDefaultPollingPlaces - state that allows empty absentee polling places gets no Central Scanning place', () => {
   const electionInput: Election = {
     ...election,
     pollingPlaces: [],
   };
 
-  const result = addPollingPlacesForExport(
+  const result = addDefaultPollingPlaces(
     electionInput,
-    { stateCode: 'NH' },
+    stateFeatureConfigs.NH,
     DEFAULT_SYSTEM_SETTINGS
   );
   const pollingPlaces = result.pollingPlaces ?? [];
@@ -164,7 +165,7 @@ test('addPollingPlacesForExport - state that allows empty absentee polling place
   );
 });
 
-test('addPollingPlacesForExport - editing state keeps user-created absentee places untouched', () => {
+test('addDefaultPollingPlaces - editing state keeps user-created absentee places untouched', () => {
   const pollingPlaces: PollingPlace[] = [
     {
       id: 'user-absentee',
@@ -175,9 +176,9 @@ test('addPollingPlacesForExport - editing state keeps user-created absentee plac
   ];
   const electionInput: Election = { ...election, pollingPlaces };
 
-  const result = addPollingPlacesForExport(
+  const result = addDefaultPollingPlaces(
     electionInput,
-    { stateCode: 'MI' },
+    stateFeatureConfigs.MI,
     DEFAULT_SYSTEM_SETTINGS
   );
 
@@ -186,7 +187,7 @@ test('addPollingPlacesForExport - editing state keeps user-created absentee plac
   expect(result.pollingPlaces).toEqual(pollingPlaces);
 });
 
-test('addPollingPlacesForExport - editing state does not generate a Central Scanning place when no absentee place exists', () => {
+test('addDefaultPollingPlaces - editing state does not generate a Central Scanning place when no absentee place exists', () => {
   const pollingPlaces: PollingPlace[] = [
     {
       id: 'election-day-1',
@@ -197,9 +198,9 @@ test('addPollingPlacesForExport - editing state does not generate a Central Scan
   ];
   const electionInput: Election = { ...election, pollingPlaces };
 
-  const result = addPollingPlacesForExport(
+  const result = addDefaultPollingPlaces(
     electionInput,
-    { stateCode: 'MI' },
+    stateFeatureConfigs.MI,
     DEFAULT_SYSTEM_SETTINGS
   );
 

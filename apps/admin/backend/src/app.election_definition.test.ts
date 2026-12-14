@@ -96,6 +96,7 @@ vi.mock(
       renderElectionPackageAndBallots: vi.fn(
         actual.renderElectionPackageAndBallots
       ),
+      stateDefaultSystemSettings: vi.fn(actual.stateDefaultSystemSettings),
     };
   }
 );
@@ -123,6 +124,7 @@ afterEach(() => {
   featureFlagMock.resetFeatureFlags();
   vi.mocked(getStateFeaturesConfig).mockReset();
   vi.mocked(renderElectionPackageAndBallots).mockReset();
+  vi.mocked(stateDefaultSystemSettings).mockReset();
   vi.mocked(generateBallotStyles).mockReset();
   vi.unstubAllEnvs();
   vi.useRealTimers();
@@ -1123,6 +1125,21 @@ test('rejects invalid ballot layout settings and unknown elections', async () =>
   });
 });
 
+test('getBallotPreviewPdf passes the transliteration setting to the ballot proof', async () => {
+  vi.mocked(stateDefaultSystemSettings).mockReturnValue({
+    ...DEFAULT_SYSTEM_SETTINGS,
+    shouldTransliterateCandidateNames: true,
+  });
+  const { electionDefinitionApiClient: api, auth } = buildTestEnvironment();
+  mockSystemAdministratorAuth(auth);
+  const spec = await createElectionWithBallotStyle(api, { contests: [mayor] });
+
+  (await api.getBallotPreviewPdf(spec)).unsafeUnwrap();
+  expect(vi.mocked(renderBallotPreview)).toHaveBeenLastCalledWith(
+    expect.objectContaining({ shouldTransliterateCandidateNames: true })
+  );
+});
+
 test('getBallotPreviewPdf renders a ballot proof and logs it', async () => {
   const {
     electionDefinitionApiClient: api,
@@ -2045,7 +2062,6 @@ test('finalize locks the election definition, builds its election package and co
       },
     }),
     expect.objectContaining({
-      stateCode: 'DEMO',
       ballotTemplateId: 'VxDefaultBallot',
       ballotLanguageConfigs: [{ languages: [LanguageCode.ENGLISH] }],
       shouldExportSampleBallots: false,
@@ -2384,6 +2400,51 @@ test('election package includes a generated straight party contest when the stat
     vi.mocked(renderElectionPackageAndBallots).mock.lastCall![1].election
       .contests[0]
   ).toEqual(expectedContest);
+});
+
+test('translations include the default polling places when the state does not support editing them', async () => {
+  vi.mocked(getStateFeaturesConfig).mockReturnValue({
+    ...stateFeatureConfigs.DEMO,
+    EDIT_POLLING_PLACES: false,
+  });
+  const { electionDefinitionApiClient: api, auth } = buildTestEnvironment();
+  mockSystemAdministratorAuth(auth);
+  const electionId = await createFinalizableElection(api, {
+    withAbsenteePollingPlace: false,
+  });
+  (
+    await api.updateElectionInfo({
+      ...(await api.getElectionInfo({ electionId })),
+      languageCodes: [LanguageCode.ENGLISH, LanguageCode.SPANISH],
+    })
+  ).unsafeUnwrap();
+
+  const translations = await api.getTranslations({
+    electionId,
+    languageCode: LanguageCode.SPANISH,
+  });
+  expect(
+    translations.filter(({ key }) => key.startsWith('pollingPlaceName:'))
+  ).toEqual([
+    {
+      key: 'pollingPlaceName:precinct-1-polling-place',
+      context: 'Polling Place Name',
+      englishText: 'Precinct 1',
+      translatedText: undefined,
+    },
+    {
+      key: `pollingPlaceName:${electionId}-central-scanning`,
+      context: 'Polling Place Name',
+      englishText: 'Central Scanning',
+      translatedText: undefined,
+    },
+    {
+      key: `pollingPlaceName:${electionId}-early-voting`,
+      context: 'Polling Place Name',
+      englishText: 'Early Voting',
+      translatedText: undefined,
+    },
+  ]);
 });
 
 test('finalize rejects straight party voting when no district covers every precinct', async () => {
@@ -3495,7 +3556,7 @@ describe('ElectionDefinitionStore.getElection() sets primaryType', () => {
     });
     updateRes.unsafeUnwrap();
 
-    return assertDefined(store.getElection(electionId));
+    return assertDefined(store.getElection(electionId)).election;
   }
 
   test('general election: sets to undefined', async () => {

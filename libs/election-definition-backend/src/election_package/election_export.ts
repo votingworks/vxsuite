@@ -11,7 +11,7 @@ import {
   type UiStringsPackage,
 } from '@votingworks/types';
 import { createHash } from 'node:crypto';
-import { getStateFeaturesConfig, type StateCode } from '../state_features.ts';
+import type { StateFeaturesConfig } from '../state_features.ts';
 
 function allPrecinctsWhole(election: Election): PollingPlace['precincts'] {
   return Object.fromEntries(
@@ -23,13 +23,11 @@ function allPrecinctsWhole(election: Election): PollingPlace['precincts'] {
  * Auto-generates polling places for states that don't require the ability to custom define them
  * and for whom we accordingly hide the polling place editor.
  */
-export function addPollingPlacesForExport(
+export function addDefaultPollingPlaces(
   election: Election,
-  jurisdiction: { stateCode: StateCode },
+  stateFeatures: StateFeaturesConfig,
   systemSettings: SystemSettings
 ): Election {
-  const stateFeatures = getStateFeaturesConfig(jurisdiction);
-
   if (stateFeatures.EDIT_POLLING_PLACES) {
     return election;
   }

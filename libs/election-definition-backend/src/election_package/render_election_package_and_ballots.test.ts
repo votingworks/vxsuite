@@ -70,7 +70,6 @@ let context: ElectionPackageAndBallotsContext;
 function baseInput(): ElectionPackageAndBallotsInput {
   return {
     election,
-    stateCode: 'DEMO',
     ballotLanguageConfigs: [{ languages: [LanguageCode.ENGLISH] }],
     ballotTemplateId: 'VxDefaultBallot',
     getCandidateOrderings: (bs) => bs.orderedCandidatesByContest,
