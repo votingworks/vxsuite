@@ -488,7 +488,12 @@ function buildMachine({
               actions: [
                 logScannerError,
                 assign({
-                  pauseReason: (context) => assertDefined(context.resumedFrom),
+                  pauseReason: (context) => {
+                    const resumedFrom = assertDefined(context.resumedFrom);
+                    return resumedFrom.type === 'review'
+                      ? { ...resumedFrom, uncountedSheetCount: 0 }
+                      : resumedFrom;
+                  },
                   isScannerErrorActive: (_context) => true,
                 }),
               ],

@@ -526,6 +526,21 @@ test('rejectSheet after invalid ballot', async () => {
     expect(incrementLifetimeSheetCount).toHaveBeenCalledOnce();
     scanner
       .withNextScannerSession()
+      .error({ code: 'error_active', message: 'scanner shows an error' })
+      .end();
+    await apiClient.resumeBatch();
+    expect(await apiClient.getStatus()).toMatchObject({
+      state: 'paused',
+      pauseReason: {
+        type: 'review',
+        sheetId,
+        uncountedSheetCount: 0,
+        doubleFed: true,
+      },
+      isScannerErrorActive: true,
+    });
+    scanner
+      .withNextScannerSession()
       .sheet({ frontPath: bmdFixture.sheet[0], backPath: bmdFixture.sheet[1] })
       .end();
     await apiClient.resumeBatch();
