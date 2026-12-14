@@ -6,7 +6,7 @@ import {
 } from '@votingworks/fixtures';
 import {
   readElectionPackageFromBuffer,
-  getAllStringsForElectionPackage,
+  translateAllElectionPackageStrings,
 } from '@votingworks/backend';
 import { makeMockGoogleCloudTranslationClient } from '@votingworks/backend/test-utils';
 import { assert } from '@votingworks/basics';
@@ -71,17 +71,18 @@ describe('fixtures are up to date - run `pnpm generate-election-packages` if thi
         priorElectionPackage: electionPackage,
       });
 
-      const [newAppStrings, newHmpbStrings, newElectionStrings] =
-        await getAllStringsForElectionPackage(
-          baseElection,
-          translator,
-          hmpbStringsCatalog,
-          getBallotLanguageConfigs(
-            isMultiLanguage
-              ? Object.values(LanguageCode)
-              : [LanguageCode.ENGLISH]
-          )
-        );
+      const {
+        appStrings: newAppStrings,
+        hmpbStrings: newHmpbStrings,
+        electionStrings: newElectionStrings,
+      } = await translateAllElectionPackageStrings(
+        baseElection,
+        translator,
+        hmpbStringsCatalog,
+        getBallotLanguageConfigs(
+          isMultiLanguage ? Object.values(LanguageCode) : [LanguageCode.ENGLISH]
+        )
+      );
       const newCombinedStrings = mergeUiStrings(
         newAppStrings,
         newHmpbStrings,

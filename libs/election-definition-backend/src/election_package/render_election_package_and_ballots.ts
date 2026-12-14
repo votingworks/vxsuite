@@ -40,9 +40,9 @@ import {
 } from '@votingworks/hmpb';
 import {
   generateAudioIdsAndClips,
-  getAllStringsForElectionPackage,
   HashingPassthrough,
   type SpeechSynthesizer,
+  translateAllElectionPackageStrings,
   type Translator,
 } from '@votingworks/backend';
 import { find, iter, range, throwIllegalValue } from '@votingworks/basics';
@@ -176,8 +176,8 @@ async function generate(
     name: ElectionPackageFileName.METADATA,
   });
 
-  const [appStrings, hmpbStrings, electionStrings] =
-    await getAllStringsForElectionPackage(
+  const { appStrings, hmpbStrings, electionStrings } =
+    await translateAllElectionPackageStrings(
       election,
       translator,
       hmpbStringsCatalog,

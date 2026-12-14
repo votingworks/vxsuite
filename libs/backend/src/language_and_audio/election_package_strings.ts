@@ -9,16 +9,25 @@ import { translateElectionAndHmpbStrings } from './ballot_strings.ts';
 import type { ElectionStringTranslationOptions } from './election_strings.ts';
 
 /**
+ * Bundle of the three translated string packages included in the election package.
+ */
+export interface ElectionPackageStrings {
+  appStrings: UiStringsPackage;
+  hmpbStrings: UiStringsPackage;
+  electionStrings: UiStringsPackage;
+}
+
+/**
  * Helper function to generate all necessary strings used in an election package.
  * Returns three packages of strings: app strings, HMPB strings, and election strings.
  */
-export async function getAllStringsForElectionPackage(
+export async function translateAllElectionPackageStrings(
   election: Election,
   translator: Translator,
   hmpbStringsCatalog: Record<string, string>,
   ballotLanguageConfigs: BallotLanguageConfigs,
   options: ElectionStringTranslationOptions = {}
-): Promise<[UiStringsPackage, UiStringsPackage, UiStringsPackage]> {
+): Promise<ElectionPackageStrings> {
   const { hmpbStrings, electionStrings } =
     await translateElectionAndHmpbStrings(
       translator,
@@ -34,5 +43,5 @@ export async function getAllStringsForElectionPackage(
     ballotLanguageConfigs
   );
 
-  return [appStrings, hmpbStrings, electionStrings];
+  return { appStrings, hmpbStrings, electionStrings };
 }

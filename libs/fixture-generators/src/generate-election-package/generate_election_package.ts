@@ -1,6 +1,6 @@
 import * as tmp from 'tmp';
 import {
-  getAllStringsForElectionPackage,
+  translateAllElectionPackageStrings,
   type ParsedElectionPackage,
 } from '@votingworks/backend';
 import {
@@ -58,8 +58,8 @@ export async function generateElectionPackage(
     priorElectionPackage,
   });
 
-  const [appStrings, hmpbStrings, electionStrings] =
-    await getAllStringsForElectionPackage(
+  const { appStrings, hmpbStrings, electionStrings } =
+    await translateAllElectionPackageStrings(
       election,
       translator,
       hmpbStringsCatalog,
