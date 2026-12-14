@@ -1125,26 +1125,12 @@ test('rejects invalid ballot layout settings and unknown elections', async () =>
   });
 });
 
-test('getBallotPreviewPdf passes the transliteration setting to the ballot proof', async () => {
-  vi.mocked(stateDefaultSystemSettings).mockReturnValue({
-    ...DEFAULT_SYSTEM_SETTINGS,
-    shouldTransliterateCandidateNames: true,
-  });
-  const { electionDefinitionApiClient: api, auth } = buildTestEnvironment();
-  mockSystemAdministratorAuth(auth);
-  const spec = await createElectionWithBallotStyle(api, { contests: [mayor] });
-
-  (await api.getBallotPreviewPdf(spec)).unsafeUnwrap();
-  expect(vi.mocked(renderBallotPreview)).toHaveBeenLastCalledWith(
-    expect.objectContaining({ shouldTransliterateCandidateNames: true })
-  );
-});
-
 test('getBallotPreviewPdf renders a ballot proof and logs it', async () => {
   const {
     electionDefinitionApiClient: api,
     auth,
     logger,
+    workspace,
   } = buildTestEnvironment();
   mockSystemAdministratorAuth(auth);
   const spec = await createElectionWithBallotStyle(api, {
@@ -1163,7 +1149,6 @@ test('getBallotPreviewPdf renders a ballot proof and logs it', async () => {
     expect.objectContaining({
       ballotTemplateId: 'VxDefaultBallot',
       compact: false,
-      ballotLanguageConfigs: [{ languages: [LanguageCode.ENGLISH] }],
     })
   );
   const { getCandidateOrderings } =
@@ -1214,12 +1199,48 @@ test('getBallotPreviewPdf renders a ballot proof and logs it', async () => {
       languageCodes: [LanguageCode.ENGLISH, LanguageCode.SPANISH],
     })
   ).unsafeUnwrap();
-  await suppressingConsoleOutput(async () => {
-    await expect(
-      api.getBallotPreviewPdf({ ...spec, ballotStyleId: '1_es-US' })
-    ).rejects.toThrow(
-      'Ballot proofs can only be rendered for English-only elections, not es-US'
-    );
+  expect(
+    await api.getBallotPreviewPdf({ ...spec, ballotStyleId: '1_es-US' })
+  ).toEqual(
+    err({ error: 'missingTranslation', languageCode: LanguageCode.SPANISH })
+  );
+  expect(logger.logAsCurrentRole).toHaveBeenLastCalledWith(
+    LogEventId.ElectionDefinitionBallotProofViewed,
+    {
+      message: `Error rendering official precinct ballot proof for ballot style 1_es-US and precinct precinct-1 in election definition ${electionId}: missingTranslation`,
+      disposition: 'failure',
+    }
+  );
+  expect((await api.getBallotPreviewPdf(spec)).unsafeUnwrap().fileName).toEqual(
+    'PROOF-official-precinct-ballot-Precinct_1-1_en.pdf'
+  );
+
+  workspace.store.electionDefinition.updateTranslations(
+    electionId,
+    LanguageCode.SPANISH,
+    (
+      await api.getTranslations({
+        electionId,
+        languageCode: LanguageCode.SPANISH,
+      })
+    ).map((string) => ({
+      ...string,
+      translatedText: `es: ${string.englishText}`,
+    }))
+  );
+  expect(
+    (
+      await api.getBallotPreviewPdf({ ...spec, ballotStyleId: '1_es-US' })
+    ).unsafeUnwrap().fileName
+  ).toEqual('PROOF-official-precinct-ballot-Precinct_1-1_es-US.pdf');
+  expect(
+    vi.mocked(renderBallotPreview).mock.lastCall![0].ballotStrings[
+      LanguageCode.SPANISH
+    ]
+  ).toMatchObject({
+    contestTitle: { mayor: 'es: Mayor' },
+    precinctName: { 'precinct-1': 'es: Precinct 1' },
+    hmpbOfficialBallot: 'es: Official Ballot',
   });
 }, 60_000);
 
@@ -2063,7 +2084,6 @@ test('finalize locks the election definition, builds its election package and co
     }),
     expect.objectContaining({
       ballotTemplateId: 'VxDefaultBallot',
-      ballotLanguageConfigs: [{ languages: [LanguageCode.ENGLISH] }],
       shouldExportSampleBallots: false,
       shouldExportTestBallots: true,
     })
@@ -2446,6 +2466,56 @@ test('translations include the default polling places when the state does not su
     },
   ]);
 });
+test('election package uses the saved translations', async () => {
+  const {
+    electionDefinitionApiClient: api,
+    auth,
+    workspace,
+  } = buildTestEnvironment();
+  mockSystemAdministratorAuth(auth);
+  const electionId = await createFinalizableElection(api);
+  const electionInfo = await api.getElectionInfo({ electionId });
+  (
+    await api.updateElectionInfo({
+      ...electionInfo,
+      title: 'General Election',
+      languageCodes: [LanguageCode.ENGLISH, LanguageCode.SPANISH],
+    })
+  ).unsafeUnwrap();
+  const strings = await api.getTranslations({
+    electionId,
+    languageCode: LanguageCode.SPANISH,
+  });
+  workspace.store.electionDefinition.updateTranslations(
+    electionId,
+    LanguageCode.SPANISH,
+    strings.map((string) => ({
+      ...string,
+      translatedText:
+        string.key === 'electionTitle'
+          ? 'Elección General'
+          : `es: ${string.englishText}`,
+    }))
+  );
+
+  await api.finalizeElection({ electionId });
+  const electionPackage = await waitForElectionPackage(api, electionId);
+  assert(electionPackage?.status === 'succeeded');
+
+  const { electionPackage: parsedPackage } = (
+    await readElectionPackageFromFile(
+      assertDefined(
+        workspace.store.getElectionPackageFilePath(
+          assertDefined(workspace.store.getCurrentElectionId())
+        )
+      )
+    )
+  ).unsafeUnwrap();
+  expect(parsedPackage.uiStrings?.[LanguageCode.SPANISH]).toMatchObject({
+    electionTitle: 'Elección General',
+    contestTitle: { mayor: 'es: Mayor' },
+  });
+}, 60_000);
 
 test('finalize rejects straight party voting when no district covers every precinct', async () => {
   vi.mocked(getStateFeaturesConfig).mockReturnValue({

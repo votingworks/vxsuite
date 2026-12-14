@@ -10,7 +10,7 @@ import { type BaseLogger, LogEventId, Logger } from '@votingworks/logging';
 import { type ElectionId, LATEST_SOFTWARE_VERSION } from '@votingworks/types';
 import { configureFromElectionPackageFile } from '../configure_from_election_package.ts';
 import type { Store } from '../store.ts';
-import { createEnglishOnlyTranslator } from './english_only_translator.ts';
+import { loadTranslatedStringsForElectionPackage } from './translations.ts';
 import { getMachineState } from './state.ts';
 
 const RENDERER_POOL_SIZE = 4;
@@ -53,9 +53,6 @@ export async function buildElectionPackage({
   let scratchPath: string | undefined;
   try {
     const { features } = assertDefined(getMachineState());
-    const electionInfo = assertDefined(
-      store.electionDefinition.getElectionInfo()
-    );
     const { election, candidateOrderings } = assertDefined(
       store.electionDefinition.getElection(electionId)
     );
@@ -67,9 +64,12 @@ export async function buildElectionPackage({
     scratchPath = await mkdtemp(
       join(store.getElectionDefinitionScratchPath(), 'build-')
     );
+    const translatedStrings = loadTranslatedStringsForElectionPackage(
+      store.electionDefinition,
+      election
+    ).unsafeUnwrap();
     const output = await renderElectionPackageAndBallots(
       {
-        translator: createEnglishOnlyTranslator(),
         createRendererPool: () =>
           createPlaywrightRendererPool(RENDERER_POOL_SIZE),
         fileStorageClient: new LocalFileStorageClient(
@@ -86,9 +86,7 @@ export async function buildElectionPackage({
       },
       {
         election,
-        ballotLanguageConfigs: electionInfo.languageCodes.map(
-          (languageCode) => ({ languages: [languageCode] })
-        ),
+        translatedStrings,
         ballotTemplateId:
           store.electionDefinition.getBallotTemplateId(electionId),
         getCandidateOrderings: (ballotStyle) =>

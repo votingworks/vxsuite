@@ -3,7 +3,10 @@ import {
   type ElectionId,
   ElectionStringKey,
   hasSplits,
+  LanguageCode,
+  mergeUiStrings,
   type NonEnglishLanguageCode,
+  type UiStringsPackage,
 } from '@votingworks/types';
 import type { UsbDrive } from '@votingworks/usb-drive';
 import type { FileNotOnUsbDriveError } from '@votingworks/utils';
@@ -20,9 +23,13 @@ import { CsvError, parse as parseCsv } from 'csv-parse/sync';
 import { stringify as stringifyCsv } from 'csv-stringify/sync';
 import {
   extractElectionStrings,
+  type ElectionPackageStrings,
   type ExportDataResult,
+  getElectionStringConfig,
+  setUiString,
   shouldTranslateElectionString,
 } from '@votingworks/backend';
+import type { MissingTranslationError } from '@votingworks/election-definition-backend';
 import { hmpbStringsCatalog } from '@votingworks/hmpb';
 import { appStringsCatalog, sanitizeRichText } from '@votingworks/ui';
 import { buildExporter } from '../util/exporter.ts';
@@ -37,6 +44,16 @@ export interface TranslatedString {
   context: string;
   englishText: string;
   translatedText?: string;
+}
+
+/**
+ * Translated strings grouped into election strings, HMPB strings, and app
+ * strings.
+ */
+interface TranslatedStrings {
+  readonly electionStrings: TranslatedString[];
+  readonly hmpbStrings: TranslatedString[];
+  readonly appStrings: TranslatedString[];
 }
 
 const REQUIRED_COLUMNS = ['id', 'english', 'translation'] as const;
@@ -186,62 +203,72 @@ function isRichText(key: string): boolean {
  */
 export function loadStringsAndTranslations(
   store: ElectionDefinitionStore,
-  electionId: ElectionId,
+  election: Election,
   languageCode: NonEnglishLanguageCode
-): TranslatedString[] {
-  const { election } = assertDefined(store.getElection(electionId));
+): TranslatedStrings {
   assert(
     assertDefined(store.getElectionInfo()).languageCodes.includes(languageCode),
     'Language not configured for election definition'
   );
-  const { shouldTransliterateCandidateNames } =
-    store.getSystemSettings(electionId);
+  const { shouldTransliterateCandidateNames } = store.getSystemSettings(
+    election.id
+  );
   const savedTranslations = new Map(
     store
       .getTranslations(election.id, languageCode)
       .map((translation) => [translation.key, translation])
   );
 
-  const allStrings = [
-    ...extractElectionStrings(election)
+  function loadSavedTranslation(
+    key: string,
+    englishText: string
+  ): string | undefined {
+    const savedTranslation = savedTranslations.get(key);
+    // If the English source text has changed since the translation was saved,
+    // omit the outdated translation.
+    return savedTranslation?.englishText === englishText
+      ? savedTranslation.translatedText
+      : undefined;
+  }
+
+  const groups: TranslatedStrings = {
+    electionStrings: extractElectionStrings(election)
       .filter((electionString) =>
         shouldTranslateElectionString(electionString, languageCode, {
           shouldTransliterateCandidateNames,
         })
       )
-      .map(({ stringKey, stringInEnglish }) => ({
-        key: serializeStringKey(stringKey),
-        context: electionStringContext(election, stringKey),
-        englishText: stringInEnglish,
-      })),
-    ...Object.entries(hmpbStringsCatalog).map(([key, englishText]) => ({
-      key,
-      context: HMPB_STRING_CONTEXT,
-      englishText,
-    })),
-    ...Object.entries(appStringsCatalog).map(([key, englishText]) => ({
+      .map(({ stringKey, stringInEnglish }) => {
+        const key = serializeStringKey(stringKey);
+        return {
+          key,
+          context: electionStringContext(election, stringKey),
+          englishText: stringInEnglish,
+          translatedText: loadSavedTranslation(key, stringInEnglish),
+        };
+      }),
+
+    hmpbStrings: Object.entries(hmpbStringsCatalog).map(
+      ([key, englishText]) => ({
+        key,
+        context: HMPB_STRING_CONTEXT,
+        englishText,
+        translatedText: loadSavedTranslation(key, englishText),
+      })
+    ),
+
+    appStrings: Object.entries(appStringsCatalog).map(([key, englishText]) => ({
       key,
       context: APP_STRING_CONTEXT,
       englishText,
+      translatedText: loadSavedTranslation(key, englishText),
     })),
-  ];
-  assert(
-    new Set(allStrings.map((string) => string.key)).size === allStrings.length,
-    'Duplicate string keys'
-  );
-
-  return allStrings.map((string) => {
-    const savedTranslation = savedTranslations.get(string.key);
-    return {
-      ...string,
-      // If the English source text has changed since the translation was saved,
-      // omit the outdated translation.
-      translatedText:
-        savedTranslation?.englishText === string.englishText
-          ? savedTranslation.translatedText
-          : undefined,
-    };
-  });
+  };
+  const allKeys = Object.values(groups)
+    .flat()
+    .map((string) => string.key);
+  assert(new Set(allKeys).size === allKeys.length, 'Duplicate string keys');
+  return groups;
 }
 
 /**
@@ -280,10 +307,11 @@ export async function importTranslations(
     return err({ type: 'MissingColumns', columns: missingColumns });
   }
 
+  const { election } = assertDefined(store.getElection(electionId));
   const translationsByKey = new Map(
-    loadStringsAndTranslations(store, electionId, languageCode).map(
-      (translation) => [translation.key, translation]
-    )
+    Object.values(loadStringsAndTranslations(store, election, languageCode))
+      .flat()
+      .map((translation) => [translation.key, translation])
   );
 
   const warnings: TranslationsImportWarning[] = [];
@@ -331,20 +359,180 @@ export async function exportTranslations(
   languageCode: NonEnglishLanguageCode,
   filename: string
 ): Promise<ExportDataResult> {
-  const translationRows = loadStringsAndTranslations(
-    store,
-    electionId,
-    languageCode
-  ).map((translation) => ({
-    ID: translation.key,
-    Context: translation.context,
-    English: translation.englishText,
-    Translation: translation.translatedText,
-  }));
+  const { election } = assertDefined(store.getElection(electionId));
+  const translationRows = Object.values(
+    loadStringsAndTranslations(store, election, languageCode)
+  )
+    .flat()
+    .map((translation) => ({
+      ID: translation.key,
+      Context: translation.context,
+      English: translation.englishText,
+      Translation: translation.translatedText,
+    }));
   const csvContents = stringifyCsv(translationRows, {
     header: true,
     bom: true,
   });
   const exporter = buildExporter(usbDrive);
   return exporter.exportDataToUsbDrive('', filename, csvContents);
+}
+
+function buildElectionStrings(
+  election: Election,
+  translatedStringsByLanguage: Map<NonEnglishLanguageCode, TranslatedStrings>
+): Result<UiStringsPackage, MissingTranslationError> {
+  const allElectionStrings = extractElectionStrings(election);
+  const electionStrings: UiStringsPackage = {};
+
+  for (const electionString of allElectionStrings) {
+    const { stringKey, stringInEnglish } = electionString;
+    const config = getElectionStringConfig(electionString);
+    if (config.translatable && config.customTranslationMethod) {
+      for (const languageCode of [
+        LanguageCode.ENGLISH,
+        ...translatedStringsByLanguage.keys(),
+      ]) {
+        setUiString(
+          electionStrings,
+          languageCode,
+          stringKey,
+          config.customTranslationMethod({
+            stringKey,
+            stringInEnglish,
+            election,
+            languageCode,
+          })
+        );
+      }
+    } else {
+      setUiString(
+        electionStrings,
+        LanguageCode.ENGLISH,
+        stringKey,
+        stringInEnglish
+      );
+    }
+  }
+
+  for (const [languageCode, translatedStrings] of translatedStringsByLanguage) {
+    const translatedStringsByKey = new Map(
+      translatedStrings.electionStrings.map((string) => [string.key, string])
+    );
+    for (const { stringKey } of allElectionStrings) {
+      const string = translatedStringsByKey.get(serializeStringKey(stringKey));
+      // Skip strings that aren't supposed to be translated in this language
+      if (!string) continue;
+      // Error on strings that are supposed to be translated but are missing translation
+      if (!string.translatedText) {
+        return err({ error: 'missingTranslation', languageCode });
+      }
+      setUiString(
+        electionStrings,
+        languageCode,
+        stringKey,
+        string.translatedText
+      );
+    }
+  }
+  return ok(electionStrings);
+}
+
+function buildHmpbStrings(
+  translatedStringsByLanguage: Map<NonEnglishLanguageCode, TranslatedStrings>
+): Result<UiStringsPackage, MissingTranslationError> {
+  const hmpbStrings: UiStringsPackage = {};
+  for (const [key, englishText] of Object.entries(hmpbStringsCatalog)) {
+    setUiString(hmpbStrings, LanguageCode.ENGLISH, key, englishText);
+  }
+  for (const [languageCode, translatedStrings] of translatedStringsByLanguage) {
+    for (const { key, translatedText } of translatedStrings.hmpbStrings) {
+      if (!translatedText) {
+        return err({ error: 'missingTranslation', languageCode });
+      }
+      setUiString(hmpbStrings, languageCode, key, translatedText);
+    }
+  }
+  return ok(hmpbStrings);
+}
+
+function buildAppStrings(
+  translatedStringsByLanguage: Map<NonEnglishLanguageCode, TranslatedStrings>
+): Result<UiStringsPackage, MissingTranslationError> {
+  const appStrings: UiStringsPackage = {};
+  for (const [key, englishText] of Object.entries(appStringsCatalog)) {
+    setUiString(appStrings, LanguageCode.ENGLISH, key, englishText);
+  }
+  for (const [languageCode, translatedStrings] of translatedStringsByLanguage) {
+    for (const { key, translatedText } of translatedStrings.appStrings) {
+      if (!translatedText) {
+        return err({ error: 'missingTranslation', languageCode });
+      }
+      setUiString(appStrings, languageCode, key, translatedText);
+    }
+  }
+  return ok(appStrings);
+}
+
+/**
+ * Loads the stored translations for all strings shown on a ballot (useful for
+ * rendering ballot previews). Errors if any translations are missing.
+ */
+export function loadTranslatedStringsForBallot(
+  store: ElectionDefinitionStore,
+  election: Election,
+  languageCode: LanguageCode
+): Result<UiStringsPackage, MissingTranslationError> {
+  const translatedStringsByLanguage = new Map<
+    NonEnglishLanguageCode,
+    TranslatedStrings
+  >();
+  if (languageCode !== LanguageCode.ENGLISH) {
+    translatedStringsByLanguage.set(
+      languageCode,
+      loadStringsAndTranslations(store, election, languageCode)
+    );
+  }
+  const electionStrings = buildElectionStrings(
+    election,
+    translatedStringsByLanguage
+  );
+  if (electionStrings.isErr()) return electionStrings;
+  const hmpbStrings = buildHmpbStrings(translatedStringsByLanguage);
+  if (hmpbStrings.isErr()) return hmpbStrings;
+  return ok(mergeUiStrings(electionStrings.ok(), hmpbStrings.ok()));
+}
+
+/**
+ * Loads the stored translations for all strings exported in an election
+ * package. Errors if any translations are missing.
+ */
+export function loadTranslatedStringsForElectionPackage(
+  store: ElectionDefinitionStore,
+  election: Election
+): Result<ElectionPackageStrings, MissingTranslationError> {
+  const translatedStringsByLanguage = new Map(
+    assertDefined(store.getElectionInfo())
+      .languageCodes.filter(
+        (languageCode) => languageCode !== LanguageCode.ENGLISH
+      )
+      .map((languageCode) => [
+        languageCode,
+        loadStringsAndTranslations(store, election, languageCode),
+      ])
+  );
+  const electionStrings = buildElectionStrings(
+    election,
+    translatedStringsByLanguage
+  );
+  if (electionStrings.isErr()) return electionStrings;
+  const hmpbStrings = buildHmpbStrings(translatedStringsByLanguage);
+  if (hmpbStrings.isErr()) return hmpbStrings;
+  const appStrings = buildAppStrings(translatedStringsByLanguage);
+  if (appStrings.isErr()) return appStrings;
+  return ok({
+    appStrings: appStrings.ok(),
+    hmpbStrings: hmpbStrings.ok(),
+    electionStrings: electionStrings.ok(),
+  });
 }
