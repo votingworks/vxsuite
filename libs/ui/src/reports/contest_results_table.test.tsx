@@ -118,7 +118,7 @@ test('redacted candidate contest with only scanned results', () => {
   const bestAnimalFish = screen.getByTestId('results-table-best-animal-fish');
   within(bestAnimalFish).getByText('Best Animal');
   within(bestAnimalFish).getByText(/Vote for 1/);
-  within(bestAnimalFish).getByText(`${REDACTED_TALLY} ballots cast /`);
+  within(bestAnimalFish).getByText('20 ballots cast /');
   within(bestAnimalFish).getByText(`${REDACTED_TALLY} overvotes /`);
   within(bestAnimalFish).getByText(`${REDACTED_TALLY} undervotes`);
   within(bestAnimalFish).getByText(
@@ -246,14 +246,11 @@ test('redacted yes/no contest with manual results', () => {
   );
   const fishing = screen.getByTestId('results-table-fishing');
   const redactedRow = REDACTED_TALLY.repeat(3);
-  within(fishing).getByText(
-    hasTextAcrossElements(`Ballots Cast${redactedRow}`)
-  );
+  within(fishing).getByText(hasTextAcrossElements('Ballots Cast302050'));
   within(fishing).getByText(hasTextAcrossElements(`Overvotes${redactedRow}`));
   within(fishing).getByText(hasTextAcrossElements(`Undervotes${redactedRow}`));
   within(fishing).getByText(hasTextAcrossElements(`YES${redactedRow}`));
   within(fishing).getByText(hasTextAcrossElements(`NO${redactedRow}`));
-  expect(within(fishing).getByRole('table')).not.toHaveTextContent(/[0-9]/);
 });
 
 test('candidates contests show number of seats and/or write-in candidate if relevant', () => {

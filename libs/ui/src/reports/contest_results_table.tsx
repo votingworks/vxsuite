@@ -127,7 +127,7 @@ function countLabel({
 }: {
   count: number;
   noun: string;
-  redacted: boolean;
+  redacted?: boolean;
 }): string {
   if (redacted) {
     return `${REDACTED_TALLY} ${pluralize(noun)}`;
@@ -183,13 +183,13 @@ function ContestMetadataRow({
   label,
   scannedTally,
   manualTally,
-  redacted,
+  redacted = false,
   isLast,
 }: {
   label: string;
   scannedTally: number;
   manualTally: number;
-  redacted: boolean;
+  redacted?: boolean;
   isLast?: boolean;
 }): JSX.Element {
   return (
@@ -251,7 +251,6 @@ export function ContestResultsTable({
           key={`${contest.id}-ballots-cast`}
           scannedTally={scannedContestResults.ballots}
           manualTally={manualContestResults.ballots}
-          redacted={redacted}
         />,
         <ContestMetadataRow
           label="Overvotes"
@@ -370,7 +369,6 @@ export function ContestResultsTable({
             {countLabel({
               count: scannedContestResults.ballots,
               noun: 'ballots',
-              redacted,
             })}{' '}
             cast /
           </Font>{' '}

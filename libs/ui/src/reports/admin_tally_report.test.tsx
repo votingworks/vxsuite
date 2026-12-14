@@ -323,6 +323,9 @@ test.each([
         'Results RedactedContests with fewer than 20 ballots are redacted.'
       );
       within(fishing).getByText(hasTextAcrossElements(`YES${REDACTED_TALLY}`));
+      within(fishing).getByText(
+        new RegExp(`^${fishingBallots} ballots? cast /`)
+      );
     } else {
       expect(
         screen.queryByTestId('redacted-report-banner')
