@@ -16,6 +16,7 @@ import {
   type ScannedImage,
   type ScannerClient,
   type ScannerError,
+  OutputTray,
   ScannerState,
   ScanSide,
 } from '@votingworks/deskpro-scanner';
@@ -47,10 +48,10 @@ export interface ScannerStepError {
 export interface DeskProBatchFeedOptions {
   readonly batchEndGraceMs: number;
   readonly stopTimeoutMs: number;
-  /** Whether a double-fed sheet is skipped rather than failing the feed. */
+  /** Whether a double-fed sheet sent to the rear output tray is skipped rather than failing the feed. */
   readonly ejectDoubleFeeds: boolean;
   /** Called once per double-fed sheet, whose images the feed drops. */
-  readonly onDoubleFeed: (header: ImageHeader) => void;
+  readonly onDoubleFeed: (header: ImageHeader, ejected: boolean) => void;
 }
 
 /**
@@ -109,7 +110,10 @@ export class DeskProBatchFeed {
   private readonly batchEndGraceMs: number;
   private readonly stopTimeoutMs: number;
   private readonly ejectDoubleFeeds: boolean;
-  private readonly onDoubleFeed: (header: ImageHeader) => void;
+  private readonly onDoubleFeed: (
+    header: ImageHeader,
+    ejected: boolean
+  ) => void;
   private readonly sheets = deferredQueue<SheetResult>();
   private readonly sides = new Map<number, SheetSides>();
   private readonly doubleFedSheets = new Set<number>();
@@ -238,8 +242,10 @@ export class DeskProBatchFeed {
     if (header.doubleFeed !== 0 && !this.doubleFedSheets.has(header.seqId)) {
       this.doubleFedSheets.add(header.seqId);
       this.sides.delete(header.seqId);
-      this.onDoubleFeed(header);
-      if (!this.ejectDoubleFeeds) {
+      const ejected =
+        this.ejectDoubleFeeds && header.output === OutputTray.Rear;
+      this.onDoubleFeed(header, ejected);
+      if (!ejected) {
         this.fail(
           'double_feed',
           `DeskPro reported double-fed sheet ${header.seqId}`

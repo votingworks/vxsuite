@@ -303,7 +303,7 @@ test.each([
   {
     code: 'double_feed',
     subtitle:
-      'The scanner fed more than one sheet at once. Remove any ballots inside the scanner and separate any sheets stuck together. Then clear the error on the scanner’s screen, discard this batch, and rescan the ballots.',
+      'The scanner fed more than one sheet at once. Remove any ballots inside the scanner and separate any sheets stuck together. If the scanner shows an error, clear it. Then discard this batch and rescan the ballots.',
   },
   {
     code: 'cover_open',

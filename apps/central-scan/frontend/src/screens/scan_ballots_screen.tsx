@@ -196,7 +196,7 @@ function scannerErrorSubtitle(
     case 'jammed':
       return `The scanner jammed. Open the scanner and remove any ballots inside. Then clear any error on the scanner’s screen, discard this batch, and rescan the ballots.`;
     case 'double_feed':
-      return `The scanner fed more than one sheet at once. Remove any ballots inside the scanner and separate any sheets stuck together. Then clear the error on the scanner’s screen, discard this batch, and rescan the ballots.`;
+      return `The scanner fed more than one sheet at once. Remove any ballots inside the scanner and separate any sheets stuck together. If the scanner shows an error, clear it. Then discard this batch and rescan the ballots.`;
     case 'cover_open':
       return `The scanner cover is open. Remove any ballots inside and close the cover. Then clear any error on the scanner’s screen, discard this batch, and rescan the ballots.`;
     case 'staple_detected':

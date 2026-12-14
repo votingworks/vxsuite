@@ -18,6 +18,7 @@ import {
   type MockScannerDaemon,
   ScannerClient,
   ScannerState,
+  OutputTray,
   ScanSide,
   VX_BACK_IMPRINT_PROFILE_PATH,
   VX_PROFILE_PATH,
@@ -77,11 +78,17 @@ function imageHeader(
     fileFormat: 4,
     compression: 0,
     doubleFeed: 0,
+    output: OutputTray.First,
     blankPage: 0,
     integrity: 0,
     counters: [0, 0, 0, 0],
     endorserBackText,
   };
+}
+
+interface DoubleFedSheetOptions {
+  endorserBackText?: string;
+  output?: number;
 }
 
 function control(controlType: number, numData = 0, strData = ''): DaemonEvent {
@@ -197,17 +204,21 @@ class ScriptedDaemon {
   sendDoubleFedSide(
     seqId: number,
     scanSide: number,
-    endorserBackText?: string
+    { endorserBackText, output = OutputTray.Rear }: DoubleFedSheetOptions = {}
   ): void {
     this.mock.sendImage(
-      { ...imageHeader(seqId, scanSide, endorserBackText), doubleFeed: 1 },
+      {
+        ...imageHeader(seqId, scanSide, endorserBackText),
+        doubleFeed: 1,
+        output,
+      },
       Buffer.from(`double feed ${seqId}`)
     );
   }
 
-  sendDoubleFedSheet(seqId: number, endorserBackText?: string): void {
-    this.sendDoubleFedSide(seqId, ScanSide.Front, endorserBackText);
-    this.sendDoubleFedSide(seqId, ScanSide.Back, endorserBackText);
+  sendDoubleFedSheet(seqId: number, options?: DoubleFedSheetOptions): void {
+    this.sendDoubleFedSide(seqId, ScanSide.Front, options);
+    this.sendDoubleFedSide(seqId, ScanSide.Back, options);
   }
 
   sendSheet(seqId: number): void {
@@ -1377,13 +1388,14 @@ test('sends double-fed sheets to the rear output tray and keeps feeding without 
   daemon.sendSheet(1);
   expect(await firstSheet).toEqual(sheetImages(1));
 
-  daemon.sendDoubleFedSheet(2, 'X_0002');
+  daemon.sendDoubleFedSheet(2, { endorserBackText: 'X_0002' });
   daemon.sendSheet(3);
   expect(await batch.scanSheet()).toEqual(sheetImages(3));
   expect(onDoubleFeedEjected).toHaveBeenCalledTimes(1);
   expect(logger.log).toHaveBeenCalledWith(LogEventId.ScannerEvent, 'system', {
     message:
-      'DeskPro reported double-fed sheet 2; the batch will not count it.',
+      'DeskPro sent double-fed sheet 2 to the rear output tray; the batch will not count it.',
+    outputTray: OutputTray.Rear,
     ballotAuditId: 'X_0002',
   });
 
@@ -1412,7 +1424,24 @@ test('does not count a double-fed sheet the scanner stops for', async () => {
   expect(logger.log).toHaveBeenCalledWith(LogEventId.ScannerEvent, 'system', {
     message:
       'DeskPro reported double-fed sheet 1; the batch will not count it.',
+    outputTray: OutputTray.Rear,
   });
+
+  await expectEndAfterStopping(batch, daemon);
+});
+
+test('fails the batch when a double-fed sheet goes to the front output tray', async () => {
+  const onDoubleFeedEjected = vi.fn();
+  const { batch, daemon, firstSheet } = await startFeeding(
+    {},
+    { ejectDoubleFeeds: true, onDoubleFeedEjected }
+  );
+
+  daemon.sendDoubleFedSheet(1, { output: OutputTray.First });
+  expect(await firstSheet).toEqual(
+    err({ code: 'double_feed', message: 'DeskPro reported double-fed sheet 1' })
+  );
+  expect(onDoubleFeedEjected).not.toHaveBeenCalled();
 
   await expectEndAfterStopping(batch, daemon);
 });

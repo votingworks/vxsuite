@@ -297,12 +297,18 @@ export class DeskProBatchScanner implements BatchScanner {
     onDoubleFeedEjected,
   }: ScanOptions = {}): BatchControl {
     let opening: Promise<Result<Session, BatchScannerError>> | undefined;
-    const onDoubleFeed = ({ seqId, endorserBackText }: ImageHeader) => {
+    const onDoubleFeed = (
+      { seqId, output, endorserBackText }: ImageHeader,
+      ejected: boolean
+    ) => {
       this.logger.log(LogEventId.ScannerEvent, 'system', {
-        message: `DeskPro reported double-fed sheet ${seqId}; the batch will not count it.`,
+        message: ejected
+          ? `DeskPro sent double-fed sheet ${seqId} to the rear output tray; the batch will not count it.`
+          : `DeskPro reported double-fed sheet ${seqId}; the batch will not count it.`,
+        outputTray: output,
         ...(endorserBackText ? { ballotAuditId: endorserBackText } : {}),
       });
-      if (ejectDoubleFeeds) onDoubleFeedEjected?.();
+      if (ejected) onDoubleFeedEjected?.();
     };
 
     return {
@@ -387,7 +393,7 @@ export class DeskProBatchScanner implements BatchScanner {
   }: {
     imprintIdPrefix?: string;
     ejectDoubleFeeds: boolean;
-    onDoubleFeed: (header: ImageHeader) => void;
+    onDoubleFeed: (header: ImageHeader, ejected: boolean) => void;
   }): Promise<Result<Session, BatchScannerError>> {
     const shippedProfile = await readFile(
       imprintIdPrefix === undefined

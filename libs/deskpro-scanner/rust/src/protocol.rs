@@ -246,6 +246,8 @@ pub struct ImageHeader {
     pub file_format: i32,
     pub compression: i32,
     pub double_feed: i32,
+    /// `ImageProperties_t.output`; 0 is the rear output tray.
+    pub output: i32,
     pub blank_page: i32,
     pub integrity: i32,
     pub counters: [i64; 4],
@@ -594,6 +596,7 @@ mod tests {
             file_format: 2,
             compression: 0,
             double_feed: 0,
+            output: 1,
             blank_page: 0,
             integrity: 0,
             counters: [1, 2, 3, 4],

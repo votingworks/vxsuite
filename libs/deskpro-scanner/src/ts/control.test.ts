@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { expect, test } from 'vitest';
-import { ControlType, ScannerState, ScanSide } from './control.ts';
+import { ControlType, OutputTray, ScannerState, ScanSide } from './control.ts';
 import { PACKAGE_ROOT } from './package_root.ts';
 
 function rustSource(file: string): string {
@@ -19,6 +19,8 @@ test.each<[string, number]>([
   ['CTYPE_SCANERROR_DOUBLEFEED: u32', ControlType.ScanErrorDoubleFeed],
   ['INO_IP_SCANSIDE_FRONT: i32', ScanSide.Front],
   ['INO_IP_SCANSIDE_BACK: i32', ScanSide.Back],
+  ['INO_IP_OUTPUT_REAR: i32', OutputTray.Rear],
+  ['INO_IP_OUTPUT_FIRST: i32', OutputTray.First],
 ])('%s matches the vendor header', (declaration, value) => {
   expect(rustSource('ffi.rs')).toContain(
     `pub const ${declaration} = ${value};`
