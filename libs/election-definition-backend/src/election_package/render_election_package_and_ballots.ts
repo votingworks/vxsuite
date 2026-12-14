@@ -5,7 +5,6 @@ import { Readable } from 'node:stream';
 import { createHash } from 'node:crypto';
 import { pipeline } from 'node:stream/promises';
 import {
-  type BallotLanguageConfigs,
   BallotType,
   type BaseBallotProps,
   type Election,
@@ -32,18 +31,16 @@ import {
   createBallotPropsForTemplate,
   type ElectionSerializationOptions,
   getBallotPdfFileName,
-  hmpbStringsCatalog,
   randomScratchFilePath,
   renderAllBallotPdfsAndCreateElectionDefinition,
   type RendererPool,
   type ScratchDir,
 } from '@votingworks/hmpb';
 import {
+  type ElectionPackageStrings,
   generateAudioIdsAndClips,
   HashingPassthrough,
   type SpeechSynthesizer,
-  translateAllElectionPackageStrings,
-  type Translator,
 } from '@votingworks/backend';
 import { find, iter, range, throwIllegalValue } from '@votingworks/basics';
 import {
@@ -64,7 +61,7 @@ export type EmitProgressFunction = (
 
 export interface ElectionPackageAndBallotsInput {
   election: Election;
-  ballotLanguageConfigs: BallotLanguageConfigs;
+  translatedStrings: ElectionPackageStrings;
   ballotTemplateId: BallotTemplateId;
   getCandidateOrderings: GetCandidateOrderingsFn;
   compact: boolean;
@@ -83,7 +80,6 @@ export interface ElectionPackageAndBallotsInput {
 }
 
 export interface ElectionPackageAndBallotsContext {
-  translator: Translator;
   createRendererPool: () => Promise<RendererPool>;
   fileStorageClient: FileStorageClient;
   outputDirectory: string;
@@ -150,10 +146,10 @@ async function generate(
   input: ElectionPackageAndBallotsInput,
   rendererPool: RendererPool
 ): Promise<ElectionPackageAndBallotsOutput> {
-  const { translator, emitProgress, scratchDir } = ctx;
+  const { emitProgress, scratchDir } = ctx;
   const {
     election,
-    ballotLanguageConfigs,
+    translatedStrings: { appStrings, hmpbStrings, electionStrings },
     ballotTemplateId,
     compact,
     electionSerializationFormat,
@@ -175,18 +171,6 @@ async function generate(
   electionPackageZip.addEntry(JSON.stringify(metadata, null, 2), {
     name: ElectionPackageFileName.METADATA,
   });
-
-  const { appStrings, hmpbStrings, electionStrings } =
-    await translateAllElectionPackageStrings(
-      election,
-      translator,
-      hmpbStringsCatalog,
-      ballotLanguageConfigs,
-      {
-        shouldTransliterateCandidateNames:
-          systemSettings.shouldTransliterateCandidateNames,
-      }
-    );
 
   electionPackageZip.addEntry(JSON.stringify(appStrings, null, 2), {
     name: ElectionPackageFileName.APP_STRINGS,

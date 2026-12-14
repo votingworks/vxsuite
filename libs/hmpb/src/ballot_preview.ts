@@ -6,9 +6,7 @@ import {
   type Result,
   throwIllegalValue,
 } from '@votingworks/basics';
-import { type Translator, translateBallotStrings } from '@votingworks/backend';
 import {
-  type BallotLanguageConfigs,
   type BallotMode,
   type BallotStyleId,
   BallotType,
@@ -17,6 +15,7 @@ import {
   type GetCandidateOrderingsFn,
   getPrecinctById,
   hasSplits,
+  type UiStringsPackage,
 } from '@votingworks/types';
 import { ballotStyleHasPrecinctOrSplit } from '@votingworks/utils';
 import {
@@ -27,7 +26,6 @@ import {
   type NhStateBallotProps,
   type NhStateBallotVariant,
 } from './ballot_templates/index.ts';
-import { hmpbStringsCatalog } from './hmpb_strings.tsx';
 import type { BallotLayoutError } from './render_common.tsx';
 import {
   allBaseBallotProps,
@@ -144,32 +142,21 @@ export interface BallotPreviewPdf {
 
 export async function renderBallotPreview({
   election,
-  ballotLanguageConfigs,
+  ballotStrings,
   ballotTemplateId,
   getCandidateOrderings,
   compact,
-  shouldTransliterateCandidateNames,
-  translator,
   createRenderer,
   spec,
 }: {
   election: Election;
-  ballotLanguageConfigs: BallotLanguageConfigs;
+  ballotStrings: UiStringsPackage;
   ballotTemplateId: BallotTemplateId;
   getCandidateOrderings: GetCandidateOrderingsFn;
   compact: boolean;
-  shouldTransliterateCandidateNames?: boolean;
-  translator: Translator;
   createRenderer: () => Promise<SingletonRenderer>;
   spec: BallotPreviewSpec;
 }): Promise<Result<BallotPreviewPdf, BallotLayoutError>> {
-  const ballotStrings = await translateBallotStrings(
-    translator,
-    election,
-    hmpbStringsCatalog,
-    ballotLanguageConfigs,
-    { shouldTransliterateCandidateNames }
-  );
   const electionWithBallotStrings: Election = {
     ...election,
     ballotStrings,

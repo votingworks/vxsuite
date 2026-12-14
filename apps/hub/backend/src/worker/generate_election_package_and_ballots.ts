@@ -5,8 +5,10 @@ import {
   ElectionSerializationFormatSchema,
   type SoftwareVersion,
 } from '@votingworks/types';
+import { translateAllElectionPackageStrings } from '@votingworks/backend';
 import {
   createPlaywrightRendererPool,
+  hmpbStringsCatalog,
   type ScratchDir,
 } from '@votingworks/hmpb';
 import { assertDefined, extractErrorMessage } from '@votingworks/basics';
@@ -185,6 +187,22 @@ export async function generateElectionPackageAndBallots(
   const { compact } = await store.getBallotLayoutSettings(electionId);
   const jurisdiction = await store.getJurisdiction(jurisdictionId);
 
+  const election = addDefaultPollingPlaces(
+    electionRecord.election,
+    getStateFeaturesConfig(jurisdiction),
+    systemSettings
+  );
+  const translatedStrings = await translateAllElectionPackageStrings(
+    election,
+    translator,
+    hmpbStringsCatalog,
+    ballotLanguageConfigs,
+    {
+      shouldTransliterateCandidateNames:
+        systemSettings.shouldTransliterateCandidateNames,
+    }
+  );
+
   const {
     electionDefinition,
     electionPackagePath,
@@ -193,7 +211,6 @@ export async function generateElectionPackageAndBallots(
     testBallotsPath,
   } = await renderElectionPackageAndBallots(
     {
-      translator,
       createRendererPool: () => createPlaywrightRendererPool(),
       fileStorageClient: ctx.fileStorageClient,
       outputDirectory: jurisdictionId,
@@ -201,12 +218,8 @@ export async function generateElectionPackageAndBallots(
       emitProgress,
     },
     {
-      election: addDefaultPollingPlaces(
-        electionRecord.election,
-        getStateFeaturesConfig(jurisdiction),
-        systemSettings
-      ),
-      ballotLanguageConfigs,
+      election,
+      translatedStrings,
       ballotTemplateId,
       getCandidateOrderings: (bs) => candidateOrderings.get(bs),
       compact,
