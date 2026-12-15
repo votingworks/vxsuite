@@ -25,10 +25,11 @@ import {
   pollingPlaceFromElection,
   type PollsSuspensionTransitionType,
   type StandardPollsTransitionType,
+  type Tabulation,
 } from '@votingworks/types';
 import type { Store } from '../store.ts';
 import { getMachineConfig } from '../machine_config.ts';
-import { getScannerResultsMemoized } from '../util/results.ts';
+import { getScannerResults } from '../util/results.ts';
 import { rootDebug } from '../util/debug.ts';
 import { ADJUSTED_MARGIN_DIMENSIONS } from './constants.ts';
 
@@ -74,11 +75,12 @@ function getReportSections(store: Store): ReportSection[] {
   );
 }
 
-async function buildReportSectionDocument(
+function buildReportSectionDocument(
   store: Store,
   reportSection: ReportSection,
-  reportPrintedTime: number
-): Promise<JSX.Element> {
+  reportPrintedTime: number,
+  scannerResultsByParty: Tabulation.GroupList<Tabulation.ElectionResults>
+): JSX.Element {
   const { electionDefinition, electionPackageHash } = assertDefined(
     store.getElectionRecord()
   );
@@ -117,7 +119,6 @@ async function buildReportSectionDocument(
   }
   debug(`polls transition is ${pollsTransition.type}, generating tally report`);
 
-  const scannerResultsByParty = await getScannerResultsMemoized({ store });
   const scannerResultsCombined = combineElectionResults({
     election: electionDefinition.election,
     allElectionResults: scannerResultsByParty,
@@ -162,19 +163,24 @@ export async function printReport({
   printer: FujitsuThermalPrinterInterface;
 }): Promise<PrintResult> {
   const reportPrintedTime = Date.now();
+  const reportSections = getReportSections(store);
+  const scannerResultsByParty = reportSections.some(
+    (reportSection) => reportSection.type === 'tally'
+  )
+    ? await getScannerResults({ store })
+    : [];
   const sectionPdfs = (
     await renderToPdf(
-      await Promise.all(
-        getReportSections(store).map(async (reportSection) => ({
-          document: await buildReportSectionDocument(
-            store,
-            reportSection,
-            reportPrintedTime
-          ),
-          paperDimensions: PAPER_DIMENSIONS.LetterRoll,
-          marginDimensions: ADJUSTED_MARGIN_DIMENSIONS,
-        }))
-      )
+      reportSections.map((reportSection) => ({
+        document: buildReportSectionDocument(
+          store,
+          reportSection,
+          reportPrintedTime,
+          scannerResultsByParty
+        ),
+        paperDimensions: PAPER_DIMENSIONS.LetterRoll,
+        marginDimensions: ADJUSTED_MARGIN_DIMENSIONS,
+      }))
     )
   ).unsafeUnwrap();
   const data = (await concatenatePdfs(sectionPdfs)).unsafeUnwrap();
