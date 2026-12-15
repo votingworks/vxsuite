@@ -1,10 +1,10 @@
 import { LogEventId } from '@votingworks/logging';
 
+import { execFile } from '@votingworks/backend';
 import {
-  execFile,
   runCardReadTask,
   runUsbDriveWriteTask,
-} from '@votingworks/backend';
+} from '@votingworks/backend/hwta';
 import { PORT } from '../globals.ts';
 import { buildApp } from './app.ts';
 import { runPrintAndScanTask } from './background.ts';

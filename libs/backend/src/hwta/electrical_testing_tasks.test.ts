@@ -4,7 +4,7 @@ import type { Card } from '@votingworks/auth';
 import { mockBaseLogger } from '@votingworks/logging';
 import { createMockUsbDrive } from '@votingworks/usb-drive/mocks';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
-import { CardReaderErrorTracker } from './device_error_trackers.ts';
+import { CardReaderErrorTracker } from '../device_error_trackers.ts';
 import {
   ELECTRICAL_TESTING_USB_DRIVE_FILE_NAME,
   runCardReadTask,

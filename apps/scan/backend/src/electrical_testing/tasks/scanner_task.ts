@@ -2,7 +2,7 @@ import {
   findTimingMarkGrid,
   saveSheetImages,
 } from '@votingworks/ballot-interpreter';
-import { runPeriodicTask } from '@votingworks/backend';
+import { runPeriodicTask } from '@votingworks/backend/hwta';
 import { extractErrorMessage, throwIllegalValue } from '@votingworks/basics';
 import { LogEventId } from '@votingworks/logging';
 import type { ScannerEvent } from '@votingworks/pdi-scanner';

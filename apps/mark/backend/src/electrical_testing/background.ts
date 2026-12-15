@@ -2,7 +2,7 @@ import React from 'react';
 import {
   electricalTestingErrorMessage,
   runPeriodicTask,
-} from '@votingworks/backend';
+} from '@votingworks/backend/hwta';
 import { extractErrorMessage } from '@votingworks/basics';
 import { renderToPdf } from '@votingworks/printing';
 import type { ServerContext } from './context.ts';

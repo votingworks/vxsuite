@@ -1,10 +1,10 @@
 import { LogEventId, type Logger } from '@votingworks/logging';
 
+import { startCpuMetricsLogging } from '@votingworks/backend';
 import {
   runCardReadTask,
   runUsbDriveWriteTask,
-  startCpuMetricsLogging,
-} from '@votingworks/backend';
+} from '@votingworks/backend/hwta';
 import { PORT } from '../globals.ts';
 import { buildApp } from './app.ts';
 import { runPrinterTask } from './tasks/printer_task.ts';

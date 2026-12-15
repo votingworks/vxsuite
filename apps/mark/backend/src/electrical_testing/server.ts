@@ -6,7 +6,7 @@ import {
   runPeriodicTask,
   runUsbDriveWriteTask,
   TaskController,
-} from '@votingworks/backend';
+} from '@votingworks/backend/hwta';
 import { cleanupCachedBrowser } from '@votingworks/printing';
 import { PORT } from '../globals.ts';
 import { buildApp } from './app.ts';

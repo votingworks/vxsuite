@@ -4,7 +4,7 @@ import type { Card } from '@votingworks/auth';
 import { extractErrorMessage } from '@votingworks/basics';
 import type { BaseLogger } from '@votingworks/logging';
 import type { UsbDrive } from '@votingworks/usb-drive';
-import type { CardReaderErrorTracker } from './device_error_trackers.ts';
+import type { CardReaderErrorTracker } from '../device_error_trackers.ts';
 import { runPeriodicTask } from './periodic_task.ts';
 import type { TaskController } from './task_controller.ts';
 

@@ -1,5 +1,6 @@
 /* oxlint-disable no-empty-pattern */
-import { CardReaderErrorTracker, TaskController } from '@votingworks/backend';
+import { CardReaderErrorTracker } from '@votingworks/backend';
+import { TaskController } from '@votingworks/backend/hwta';
 import type { DateTime } from 'luxon';
 import { type Mocked, test, vi } from 'vitest';
 import type { Card } from '@votingworks/auth';

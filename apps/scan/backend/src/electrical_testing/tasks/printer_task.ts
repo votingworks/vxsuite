@@ -1,7 +1,7 @@
 import {
   electricalTestingErrorMessage,
   runPeriodicTask,
-} from '@votingworks/backend';
+} from '@votingworks/backend/hwta';
 import { PAGE_DOTS_WIDTH } from '@votingworks/fujitsu-thermal-printer';
 import type { RgbaImageData } from '@votingworks/types';
 import { createCanvas } from 'canvas';

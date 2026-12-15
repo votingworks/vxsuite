@@ -18,8 +18,8 @@ import {
   CardReaderErrorTracker,
   handleUncaughtExceptions,
   loadEnvVarsFromDotenvFiles,
-  TaskController,
 } from '@votingworks/backend';
+import { TaskController } from '@votingworks/backend/hwta';
 import { getFujitsuThermalPrinter } from '@votingworks/fujitsu-thermal-printer';
 import { getMockAudioPlayer } from './audio/audio.ts';
 import * as server from './server.ts';
