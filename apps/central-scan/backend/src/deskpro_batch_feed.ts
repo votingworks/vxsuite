@@ -190,7 +190,8 @@ export class DeskProBatchFeed {
     }
     if (this.phase === 'idle') {
       this.phase = 'feeding';
-    } else {
+      this.watchForScannerPause();
+    } else if (this.isSettled()) {
       this.phase = 'failed';
       void this.stopScanner();
     }

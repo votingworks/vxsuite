@@ -1238,6 +1238,32 @@ test('stops a scanner that starts feeding after the feed has already failed', as
   await expectEndWithoutStopping(batch, daemon);
 });
 
+test('ends normally when the batch ends before the scanner acknowledges starting it', async () => {
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+  onTestFinished(() => {
+    vi.useRealTimers();
+  });
+  const { scanner, daemons } = setUpScanner({ batchEndGraceMs: 1_000 });
+  const batch = scanner.startBatch();
+  const firstSheet = batch.scanSheet();
+  const daemon = await daemons.next();
+  await daemon.expectOpenSession();
+  await daemon.expectCommand({ kind: 'getStatus' });
+  daemon.respondFeederStatus(true);
+  await daemon.expectCommand({ kind: 'scanStart' });
+  daemon.sendEvent(control(ControlType.Status, ScannerState.Scanning));
+  daemon.sendBatchEnd();
+  daemon.respondOk();
+  daemon.sendSheet(1);
+  expect(await firstSheet).toEqual(sheetImages(1));
+
+  const end = batch.scanSheet();
+  await vi.advanceTimersByTimeAsync(1_000);
+  expect(await end).toEqual(NO_MORE_SHEETS);
+
+  await expectEndWithoutStopping(batch, daemon);
+});
+
 test('ignores the end of the batch and later images once the feed has failed', async () => {
   const { batch, daemon, firstSheet } = await startFeeding();
   daemon.sendSheet(1);
