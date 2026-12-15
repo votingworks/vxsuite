@@ -425,20 +425,30 @@ test('shows error if saving ballot audit ID secret key fails', async () => {
 
 interface BallotCastingPeriodTestConfig {
   pollsState: PollsState;
+  ballotsCounted: number;
   buttonDisabled: boolean;
 }
 
 const ballotCastingPeriodButtonDisabledTestCases: BallotCastingPeriodTestConfig[] =
   [
-    { pollsState: 'polls_closed_initial', buttonDisabled: false },
-    { pollsState: 'polls_paused', buttonDisabled: false },
-    { pollsState: 'polls_open', buttonDisabled: true },
-    { pollsState: 'polls_closed_final', buttonDisabled: true },
+    {
+      pollsState: 'polls_closed_initial',
+      ballotsCounted: 0,
+      buttonDisabled: false,
+    },
+    { pollsState: 'polls_paused', ballotsCounted: 0, buttonDisabled: false },
+    { pollsState: 'polls_paused', ballotsCounted: 1, buttonDisabled: true },
+    { pollsState: 'polls_open', ballotsCounted: 0, buttonDisabled: true },
+    {
+      pollsState: 'polls_closed_final',
+      ballotsCounted: 0,
+      buttonDisabled: true,
+    },
   ];
 
 test.each(ballotCastingPeriodButtonDisabledTestCases)(
-  '"Ballot Casting Mode" toggle: when pollsState=$pollsState -> disabled=$buttonDisabled',
-  async ({ pollsState, buttonDisabled }) => {
+  '"Ballot Casting Mode" toggle: when pollsState=$pollsState, ballotsCounted=$ballotsCounted -> disabled=$buttonDisabled',
+  async ({ pollsState, ballotsCounted, buttonDisabled }) => {
     apiMock.mockApiClient.getPollsInfo.reset();
     apiMock.expectGetPollsInfo(pollsState);
     apiMock.expectGetConfig({
@@ -448,7 +458,7 @@ test.each(ballotCastingPeriodButtonDisabledTestCases)(
         enableEarlyVoting: true,
       },
     });
-    renderScreen({ scannerStatus: { ...statusNoPaper, ballotsCounted: 0 } });
+    renderScreen({ scannerStatus: { ...statusNoPaper, ballotsCounted } });
     await screen.findByRole('heading', { name: 'Election Manager Menu' });
 
     await userEvent.click(screen.getByRole('tab', { name: 'Configuration' }));
