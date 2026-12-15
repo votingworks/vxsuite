@@ -20,6 +20,7 @@ export interface AdminTallyReportByPartyProps {
   scannerBatches?: LabeledScannerBatch[];
   includeSignatureLines?: boolean;
   aggregateInsignificantWriteIns?: boolean;
+  redactBelowBallotCount?: number;
 }
 
 /**
@@ -47,6 +48,7 @@ export function AdminTallyReportByParty({
   scannerBatches,
   includeSignatureLines,
   aggregateInsignificantWriteIns,
+  redactBelowBallotCount,
 }: AdminTallyReportByPartyProps): JSX.Element {
   const contests = tallyReportResults.contestIds.map((contestId) =>
     CachedElectionLookups.getContestById(electionDefinition, contestId)
@@ -71,6 +73,7 @@ export function AdminTallyReportByParty({
         scannerBatches={scannerBatches}
         includeSignatureLines={includeSignatureLines}
         aggregateInsignificantWriteIns={aggregateInsignificantWriteIns}
+        redactBelowBallotCount={redactBelowBallotCount}
       />
     );
   }
@@ -116,6 +119,7 @@ export function AdminTallyReportByParty({
         scannerBatches={scannerBatches}
         includeSignatureLines={includeSignatureLines}
         aggregateInsignificantWriteIns={aggregateInsignificantWriteIns}
+        redactBelowBallotCount={redactBelowBallotCount}
       />
     );
   }
@@ -143,6 +147,7 @@ export function AdminTallyReportByParty({
         scannerBatches={scannerBatches}
         includeSignatureLines={includeSignatureLines}
         aggregateInsignificantWriteIns={aggregateInsignificantWriteIns}
+        redactBelowBallotCount={redactBelowBallotCount}
       />
     );
   }

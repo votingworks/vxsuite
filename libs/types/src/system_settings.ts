@@ -494,3 +494,27 @@ export const DEFAULT_SYSTEM_SETTINGS: SystemSettings = {
   maxCumulativeStreakWidth: DEFAULT_MAX_CUMULATIVE_STREAK_WIDTH,
   retryStreakWidthThreshold: DEFAULT_RETRY_STREAK_WIDTH_THRESHOLD,
 };
+
+/**
+ * Returns the tally report minimum ballot count, falling back to the default.
+ */
+export function getTallyReportMinimumBallotCount(
+  systemSettings: SystemSettings
+): number {
+  return (
+    systemSettings.tallyReportMinimumBallotCount ??
+    DEFAULT_TALLY_REPORT_MINIMUM_BALLOT_COUNT
+  );
+}
+
+/**
+ * Returns the ballot count below which tally report contests are redacted, or
+ * `undefined` if tally reports are not redacted.
+ */
+export function getRedactBelowBallotCount(
+  systemSettings: SystemSettings
+): number | undefined {
+  return systemSettings.redactTallyReportsBelowMinimumBallotCount
+    ? getTallyReportMinimumBallotCount(systemSettings)
+    : undefined;
+}

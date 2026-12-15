@@ -3,7 +3,10 @@ import {
   electionFamousNames2021Fixtures,
   readElectionTwoPartyPrimaryDefinition,
 } from '@votingworks/fixtures';
-import { buildSimpleMockTallyReportResults } from '@votingworks/utils';
+import {
+  buildElectionResultsFixture,
+  buildSimpleMockTallyReportResults,
+} from '@votingworks/utils';
 import { hasTextAcrossElements } from '@votingworks/test-utils';
 import {
   formatBallotHash,
@@ -246,4 +249,84 @@ test('primary election, party report, test deck', () => {
 
   // there should only be the two pages
   expect(screen.getAllByTestId(/tally-report/)).toHaveLength(2);
+});
+
+test('general election, redacts report below minimum ballot count', () => {
+  const electionDefinition =
+    electionFamousNames2021Fixtures.readElectionDefinition();
+  const { election } = electionDefinition;
+  render(
+    <AdminTallyReportByParty
+      electionDefinition={electionDefinition}
+      isOfficial
+      isTest={false}
+      testId="tally-report"
+      generatedAtTime={new Date('2020-01-01')}
+      tallyReportResults={buildSimpleMockTallyReportResults({
+        election,
+        scannedBallotCount: 5,
+      })}
+      redactBelowBallotCount={10}
+    />
+  );
+
+  expect(screen.getByTestId('redacted-report-banner')).toHaveTextContent(
+    'fewer than 10 ballots'
+  );
+  expect(screen.getByTestId('total-ballot-count')).toHaveTextContent('5');
+});
+
+test('primary election, redacts low ballot count contests in each section', () => {
+  const electionDefinition = electionTwoPartyPrimaryDefinition;
+  const { election } = electionDefinition;
+  render(
+    <AdminTallyReportByParty
+      electionDefinition={electionDefinition}
+      isOfficial
+      isTest={false}
+      testId="tally-report"
+      generatedAtTime={new Date('2020-01-01')}
+      tallyReportResults={{
+        hasPartySplits: true,
+        contestIds: ['best-animal-mammal', 'best-animal-fish', 'fishing'],
+        cardCountsByParty: {
+          '0': { bmd: [25], hmpb: [] },
+          '1': { bmd: [6], hmpb: [] },
+        },
+        scannedResults: buildElectionResultsFixture({
+          election,
+          cardCounts: { bmd: [31], hmpb: [] },
+          contestResultsSummaries: {
+            'best-animal-mammal': {
+              type: 'candidate',
+              ballots: 25,
+              officialOptionTallies: { horse: 25 },
+            },
+            'best-animal-fish': {
+              type: 'candidate',
+              ballots: 6,
+              officialOptionTallies: { seahorse: 6 },
+            },
+            fishing: { type: 'yesno', ballots: 31, yesTally: 31, noTally: 0 },
+          },
+          includeGenericWriteIn: false,
+        }),
+      }}
+      redactBelowBallotCount={20}
+    />
+  );
+
+  expect(
+    within(screen.getByTestId('tally-report-0')).queryByTestId(
+      'redacted-report-banner'
+    )
+  ).not.toBeInTheDocument();
+  within(screen.getByTestId('tally-report-1')).getByTestId(
+    'redacted-report-banner'
+  );
+  expect(
+    within(screen.getByTestId('tally-report-nonpartisan')).queryByTestId(
+      'redacted-report-banner'
+    )
+  ).not.toBeInTheDocument();
 });

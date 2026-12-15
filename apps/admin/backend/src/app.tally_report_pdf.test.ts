@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
+import type React from 'react';
 import {
   electionGridLayoutNewHampshireTestBallotFixtures,
   electionCombinedBallotPrimaryFixtures,
@@ -449,6 +450,62 @@ test('tally report low ballot count warning uses system setting', async () => {
   });
 });
 
+test.each([
+  { redactLowBallotCounts: undefined, expectedRedactBelowBallotCount: 10_000 },
+  { redactLowBallotCounts: false, expectedRedactBelowBallotCount: undefined },
+])(
+  'tally report redaction with redactLowBallotCounts $redactLowBallotCounts',
+  async ({ redactLowBallotCounts, expectedRedactBelowBallotCount }) => {
+    const electionDefinition =
+      electionTwoPartyPrimaryFixtures.readElectionDefinition();
+    const { castVoteRecordExport } = electionTwoPartyPrimaryFixtures;
+
+    const { apiClient, auth } = buildTestEnvironment();
+    await configureMachine(apiClient, auth, electionDefinition, {
+      systemSettings: {
+        ...DEFAULT_SYSTEM_SETTINGS,
+        tallyReportMinimumBallotCount: 10_000,
+        redactTallyReportsBelowMinimumBallotCount: true,
+      },
+    });
+    mockElectionManagerAuth(auth, electionDefinition.election);
+
+    (
+      await apiClient.addCastVoteRecordFile({
+        path: castVoteRecordExport.asDirectoryPath(),
+      })
+    ).assertOk('load file failed');
+
+    vi.mocked(renderToPdf).mockClear();
+    const { warning } = await apiClient.getTallyReportPreview({
+      filter: {},
+      groupBy: {},
+      redactLowBallotCounts,
+    });
+    expect(warning).toEqual(
+      expectedRedactBelowBallotCount === undefined
+        ? {
+            type: 'privacy',
+            subType: 'low-ballot-count',
+            minimumBallotCount: 10_000,
+            isOnlyOneReport: false,
+          }
+        : undefined
+    );
+
+    const [{ document }] = vi.mocked(renderToPdf).mock.calls[0]! as [
+      { document: React.ReactElement<{ children: React.ReactElement[] }> },
+    ];
+    expect(
+      document.props.children.map(
+        (report) =>
+          (report.props as { redactBelowBallotCount?: number })
+            .redactBelowBallotCount
+      )
+    ).toEqual([expectedRedactBelowBallotCount]);
+  }
+);
+
 test('tally report logging', async () => {
   const electionDefinition =
     electionTwoPartyPrimaryFixtures.readElectionDefinition();
@@ -637,5 +694,51 @@ test('tally report PDF - combined ballot primary', async () => {
       groupBy: {},
     },
     identifier: 'combined-ballot-primary-tally-report',
+  });
+});
+
+test('tally report logging notes skipped redaction', async () => {
+  const electionDefinition =
+    electionTwoPartyPrimaryFixtures.readElectionDefinition();
+
+  const { apiClient, auth, logger, mockPrinterHandler, usbPlatform } =
+    buildTestEnvironment();
+  await configureMachine(apiClient, auth, electionDefinition, {
+    systemSettings: {
+      ...DEFAULT_SYSTEM_SETTINGS,
+      tallyReportMinimumBallotCount: 20,
+      redactTallyReportsBelowMinimumBallotCount: true,
+    },
+  });
+  mockElectionManagerAuth(auth, electionDefinition.election);
+  mockPrinterHandler.connectPrinter(HP_4001_PRINTER_CONFIG);
+  await attachUsbDrive(apiClient, usbPlatform);
+
+  const reportSpec: TallyReportSpec = {
+    filter: {},
+    groupBy: {},
+    redactLowBallotCounts: false,
+  };
+  const note = ' Results below the minimum ballot count were not redacted.';
+
+  await apiClient.printTallyReport(reportSpec);
+  expect(logger.log).lastCalledWith(
+    LogEventId.ElectionReportPrinted,
+    'election_manager',
+    {
+      message: `User printed a tally report.${note}`,
+      disposition: 'success',
+    }
+  );
+
+  const filename = mockFileName('pdf');
+  (await apiClient.exportTallyReportPdf({ ...reportSpec, filename })).assertOk(
+    'export failed'
+  );
+  const usbRelativeFilePath = generateReportPath(electionDefinition, filename);
+  expect(logger.log).lastCalledWith(LogEventId.FileSaved, 'election_manager', {
+    disposition: 'success',
+    message: `Saved tally report PDF file to ${usbRelativeFilePath} on the USB drive.${note}`,
+    path: usbRelativeFilePath,
   });
 });

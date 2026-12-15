@@ -1,6 +1,7 @@
 import {
   type Admin,
-  DEFAULT_TALLY_REPORT_MINIMUM_BALLOT_COUNT,
+  getRedactBelowBallotCount,
+  getTallyReportMinimumBallotCount,
   type Tabulation,
 } from '@votingworks/types';
 import React from 'react';
@@ -25,12 +26,14 @@ import { buildExporter } from '../util/exporter.ts';
 export interface TallyReportSpec {
   filter: Admin.FrontendReportingFilter;
   groupBy: Tabulation.GroupBy;
+  redactLowBallotCounts?: boolean;
 }
 
 function buildTallyReport({
   store,
   allTallyReportResults,
   filter,
+  redactLowBallotCounts = true,
 }: TallyReportSpec & {
   store: Store;
   allTallyReportResults: Tabulation.GroupList<Admin.TallyReportResults>;
@@ -43,10 +46,14 @@ function buildTallyReport({
     electionRecord;
   const isTest = store.getCurrentCvrFileModeForElection(electionId) === 'test';
   const scannerBatches = store.getScannerBatches(electionId);
+  const systemSettings = store.getSystemSettings(electionId);
   const {
     areWriteInCandidatesQualified,
     includeSignatureLinesOnVxAdminReports,
-  } = store.getSystemSettings(electionId);
+  } = systemSettings;
+  const redactBelowBallotCount = redactLowBallotCounts
+    ? getRedactBelowBallotCount(systemSettings)
+    : undefined;
 
   const allReports: JSX.Element[] = [];
 
@@ -90,6 +97,7 @@ function buildTallyReport({
         includeSignatureLines: includeSignatureLinesOnVxAdminReports,
         generatedAtTime: new Date(),
         aggregateInsignificantWriteIns: !areWriteInCandidatesQualified,
+        redactBelowBallotCount,
       })
     );
   }
@@ -128,14 +136,14 @@ export async function generateTallyReportPreview({
     const {
       electionDefinition: { election },
     } = electionRecord;
-    const { tallyReportMinimumBallotCount } =
-      reportProps.store.getSystemSettings(electionId);
+    const systemSettings = reportProps.store.getSystemSettings(electionId);
     const warning = getTallyReportWarning({
       allTallyReports: reportProps.allTallyReportResults,
       election,
-      minimumBallotCount:
-        tallyReportMinimumBallotCount ??
-        DEFAULT_TALLY_REPORT_MINIMUM_BALLOT_COUNT,
+      minimumBallotCount: getTallyReportMinimumBallotCount(systemSettings),
+      redactLowBallotCounts:
+        systemSettings.redactTallyReportsBelowMinimumBallotCount &&
+        (reportProps.redactLowBallotCounts ?? true),
     });
     if (warning?.type === 'no-reports-match-filter') {
       return { warning };
@@ -176,7 +184,11 @@ export async function printTallyReport({
     const data = (await renderToPdf({ document: report })).unsafeUnwrap();
     await printer.print({ data });
     await logger.logAsCurrentRole(LogEventId.ElectionReportPrinted, {
-      message: `User printed a tally report.`,
+      message: `User printed a tally report.${
+        reportProps.redactLowBallotCounts === false
+          ? ' Results below the minimum ballot count were not redacted.'
+          : ''
+      }`,
       disposition: 'success',
     });
   } catch (error) {
@@ -226,7 +238,11 @@ export async function exportTallyReportPdf({
     disposition: exportFileResult.isOk() ? 'success' : 'failure',
     message: `${
       exportFileResult.isOk() ? 'Saved' : 'Failed to save'
-    } tally report PDF file to ${reportPath} on the USB drive.`,
+    } tally report PDF file to ${reportPath} on the USB drive.${
+      reportProps.redactLowBallotCounts === false
+        ? ' Results below the minimum ballot count were not redacted.'
+        : ''
+    }`,
     path: reportPath,
   });
 

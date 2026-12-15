@@ -1,4 +1,5 @@
-import { P } from '@votingworks/ui';
+import pluralize from 'pluralize';
+import { CheckboxButton, P } from '@votingworks/ui';
 import { useContext, useState } from 'react';
 import { assert } from '@votingworks/basics';
 import {
@@ -6,7 +7,12 @@ import {
   isFilterEmpty,
   isGroupByEmpty,
 } from '@votingworks/utils';
-import type { Admin, Tabulation } from '@votingworks/types';
+import {
+  type Admin,
+  getTallyReportMinimumBallotCount,
+  type Tabulation,
+} from '@votingworks/types';
+import { getSystemSettings } from '../../api.ts';
 import { AppContext } from '../../contexts/app_context.ts';
 import { NavigationScreen } from '../../components/navigation_screen.tsx';
 import {
@@ -36,6 +42,9 @@ export function TallyReportBuilder(): JSX.Element {
 
   const [filter, setFilter] = useState<Admin.FrontendReportingFilter>({});
   const [groupBy, setGroupBy] = useState<Tabulation.GroupBy>({});
+  const [redactLowBallotCounts, setRedactLowBallotCounts] = useState(true);
+  const systemSettingsQuery = getSystemSettings.useQuery();
+  const systemSettings = systemSettingsQuery.data;
 
   function updateFilter(newFilter: Admin.FrontendReportingFilter) {
     setFilter(canonicalizeFilter(newFilter));
@@ -85,12 +94,27 @@ export function TallyReportBuilder(): JSX.Element {
               ]} // omits party
             />
           </div>
+          {systemSettings?.redactTallyReportsBelowMinimumBallotCount && (
+            <div style={{ marginTop: '1.5rem' }}>
+              <ControlLabel>Options</ControlLabel>
+              <CheckboxButton
+                label={`Redact results with fewer than ${pluralize(
+                  'ballot',
+                  getTallyReportMinimumBallotCount(systemSettings),
+                  true
+                )}`}
+                isChecked={redactLowBallotCounts}
+                onChange={setRedactLowBallotCounts}
+              />
+            </div>
+          )}
         </ReportBuilderControls>
         <TallyReportViewer
           filter={filter}
           groupBy={groupBy}
           disabled={!hasMadeSelections}
           autoGenerateReport={false}
+          redactLowBallotCounts={redactLowBallotCounts}
         />
       </ReportScreenContainer>
     </NavigationScreen>

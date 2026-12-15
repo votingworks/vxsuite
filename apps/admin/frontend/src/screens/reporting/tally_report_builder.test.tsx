@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { readElectionTwoPartyPrimaryDefinition } from '@votingworks/fixtures';
+import { DEFAULT_SYSTEM_SETTINGS } from '@votingworks/types';
 import { userEvent } from '@testing-library/user-event';
 import {
   type ApiMock,
@@ -40,6 +41,7 @@ test('happy path', async () => {
 
   expect(screen.getButton('Generate Report')).toBeDisabled();
   expect(screen.getButton('Print Report')).toBeDisabled();
+  expect(screen.queryByText('Options')).not.toBeInTheDocument();
 
   // Add Filter
   await userEvent.click(screen.getByText('Add Filter'));
@@ -126,4 +128,80 @@ test('grouping by polling place', async () => {
   });
   await userEvent.click(screen.getButton('Generate Report'));
   await screen.findByText('Tally Report by Polling Place Mock Preview');
+});
+
+test('redaction option', async () => {
+  const electionDefinition = electionTwoPartyPrimaryDefinition;
+
+  apiMock.expectGetCastVoteRecordFileMode('official');
+  apiMock.expectGetScannerBatches([]);
+  apiMock.expectGetSystemSettings({
+    ...DEFAULT_SYSTEM_SETTINGS,
+    tallyReportMinimumBallotCount: 20,
+    redactTallyReportsBelowMinimumBallotCount: true,
+  });
+  renderInAppContext(<TallyReportBuilder />, {
+    electionDefinition,
+    apiMock,
+  });
+
+  await screen.findByText('Options');
+  const redactCheckbox = screen.getByRole('checkbox', {
+    name: 'Redact results with fewer than 20 ballots',
+  });
+  expect(redactCheckbox).toBeChecked();
+
+  await userEvent.click(screen.getByRole('checkbox', { name: 'Precinct' }));
+  const groupBy = canonicalizeGroupBy({ groupByPrecinct: true });
+
+  apiMock.expectGetTallyReportPreview({
+    reportSpec: { filter: {}, groupBy },
+    pdfContent: 'Redacted Mock Preview',
+  });
+  await userEvent.click(screen.getButton('Generate Report'));
+  await screen.findByText('Redacted Mock Preview');
+
+  await userEvent.click(redactCheckbox);
+  expect(redactCheckbox).not.toBeChecked();
+  apiMock.expectGetTallyReportPreview({
+    reportSpec: { filter: {}, groupBy, redactLowBallotCounts: false },
+    pdfContent: 'Unredacted Mock Preview',
+  });
+  await userEvent.click(screen.getButton('Generate Report'));
+  await screen.findByText('Unredacted Mock Preview');
+});
+
+test('redaction option uses default minimum ballot count', async () => {
+  apiMock.expectGetCastVoteRecordFileMode('official');
+  apiMock.expectGetScannerBatches([]);
+  apiMock.expectGetSystemSettings({
+    ...DEFAULT_SYSTEM_SETTINGS,
+    redactTallyReportsBelowMinimumBallotCount: true,
+  });
+  renderInAppContext(<TallyReportBuilder />, {
+    electionDefinition: electionTwoPartyPrimaryDefinition,
+    apiMock,
+  });
+
+  await screen.findByRole('checkbox', {
+    name: 'Redact results with fewer than 10 ballots',
+  });
+});
+
+test('redaction option with a minimum of one ballot', async () => {
+  apiMock.expectGetCastVoteRecordFileMode('official');
+  apiMock.expectGetScannerBatches([]);
+  apiMock.expectGetSystemSettings({
+    ...DEFAULT_SYSTEM_SETTINGS,
+    tallyReportMinimumBallotCount: 1,
+    redactTallyReportsBelowMinimumBallotCount: true,
+  });
+  renderInAppContext(<TallyReportBuilder />, {
+    electionDefinition: electionTwoPartyPrimaryDefinition,
+    apiMock,
+  });
+
+  await screen.findByRole('checkbox', {
+    name: 'Redact results with fewer than 1 ballot',
+  });
 });
