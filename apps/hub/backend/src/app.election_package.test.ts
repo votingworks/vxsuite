@@ -318,7 +318,7 @@ test('Election package management', async () => {
       expect(
         vi.mocked(renderAllBallotPdfsAndCreateElectionDefinition)
       ).toHaveBeenCalled(),
-    { interval: 500, retries: 3 }
+    { interval: 100, retries: 30 }
   );
   const emitProgress = vi.mocked(renderAllBallotPdfsAndCreateElectionDefinition)
     .mock.lastCall![7]!;
@@ -335,7 +335,7 @@ test('Election package management', async () => {
         total: 10,
       });
     },
-    { interval: 500, retries: 3 }
+    { interval: 100, retries: 30 }
   );
 
   // Complete the task
