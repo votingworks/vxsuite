@@ -55,35 +55,32 @@ test('creates a mock scanner when the mock scanner flag is enabled', () => {
 });
 
 function fakeScanner({
-  isAttached,
   isImprinterDetected,
   canEjectDoubleFeeds,
 }: {
-  isAttached: boolean;
   isImprinterDetected: boolean;
   canEjectDoubleFeeds: boolean;
 }) {
+  const state: { attached: boolean } = { attached: false };
   const control: BatchControl = {
     scanSheet: vi.fn(),
     endBatch: vi.fn(),
   };
   const scanner = {
-    isAttached: vi.fn(() => isAttached),
+    isAttached: vi.fn(() => state.attached),
     isImprinterDetected: vi.fn(() => Promise.resolve(isImprinterDetected)),
     canEjectDoubleFeeds: vi.fn(() => canEjectDoubleFeeds),
     startBatch: vi.fn(() => control),
   } satisfies BatchScanner;
-  return { scanner, control };
+  return { scanner, control, state };
 }
 
-test('uses the DeskPro while it is attached', async () => {
+function setUp() {
   const deskPro = fakeScanner({
-    isAttached: true,
     isImprinterDetected: true,
     canEjectDoubleFeeds: true,
   });
   const fujitsu = fakeScanner({
-    isAttached: true,
     isImprinterDetected: false,
     canEjectDoubleFeeds: false,
   });
@@ -91,6 +88,13 @@ test('uses the DeskPro while it is attached', async () => {
     deskPro: deskPro.scanner,
     fujitsu: fujitsu.scanner,
   });
+  return { deskPro, fujitsu, scanner };
+}
+
+test('uses the DeskPro while it is attached', async () => {
+  const { deskPro, fujitsu, scanner } = setUp();
+  deskPro.state.attached = true;
+  fujitsu.state.attached = true;
 
   expect(scanner.isAttached()).toEqual(true);
   expect(await scanner.isImprinterDetected()).toEqual(true);
@@ -103,21 +107,9 @@ test('uses the DeskPro while it is attached', async () => {
   expect(fujitsu.scanner.startBatch).not.toHaveBeenCalled();
 });
 
-test('uses the Fujitsu when no DeskPro is attached', async () => {
-  const deskPro = fakeScanner({
-    isAttached: false,
-    isImprinterDetected: true,
-    canEjectDoubleFeeds: true,
-  });
-  const fujitsu = fakeScanner({
-    isAttached: true,
-    isImprinterDetected: false,
-    canEjectDoubleFeeds: false,
-  });
-  const scanner = new AttachedBatchScanner({
-    deskPro: deskPro.scanner,
-    fujitsu: fujitsu.scanner,
-  });
+test('uses the Fujitsu while it is attached and the DeskPro is not', async () => {
+  const { deskPro, fujitsu, scanner } = setUp();
+  fujitsu.state.attached = true;
 
   expect(scanner.isAttached()).toEqual(true);
   expect(await scanner.isImprinterDetected()).toEqual(false);
@@ -127,18 +119,24 @@ test('uses the Fujitsu when no DeskPro is attached', async () => {
   expect(deskPro.scanner.startBatch).not.toHaveBeenCalled();
 });
 
-test('is not attached when neither scanner is', () => {
-  const scanner = new AttachedBatchScanner({
-    deskPro: fakeScanner({
-      isAttached: false,
-      isImprinterDetected: false,
-      canEjectDoubleFeeds: true,
-    }).scanner,
-    fujitsu: fakeScanner({
-      isAttached: false,
-      isImprinterDetected: false,
-      canEjectDoubleFeeds: false,
-    }).scanner,
-  });
+test('uses the Fujitsu when neither scanner has been attached', () => {
+  const { fujitsu, scanner } = setUp();
+
   expect(scanner.isAttached()).toEqual(false);
+  expect(scanner.startBatch()).toEqual(fujitsu.control);
+});
+
+test('keeps using the DeskPro after it goes off USB', () => {
+  const { deskPro, fujitsu, scanner } = setUp();
+  deskPro.state.attached = true;
+  expect(scanner.isAttached()).toEqual(true);
+
+  deskPro.state.attached = false;
+  expect(scanner.isAttached()).toEqual(false);
+  expect(scanner.canEjectDoubleFeeds()).toEqual(true);
+  expect(scanner.startBatch()).toEqual(deskPro.control);
+  expect(fujitsu.scanner.startBatch).not.toHaveBeenCalled();
+
+  fujitsu.state.attached = true;
+  expect(scanner.startBatch()).toEqual(fujitsu.control);
 });

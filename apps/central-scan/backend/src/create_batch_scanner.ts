@@ -21,10 +21,14 @@ export interface CreatedBatchScanner {
   readonly mockBatchScanner?: MockBatchScanner;
 }
 
-/** Delegates to the DeskPro while one is attached, and to the Fujitsu otherwise. */
+/**
+ * Delegates to whichever scanner is attached. While neither is, it keeps using the last one that
+ * was, so that scanner can report its own disconnection.
+ */
 export class AttachedBatchScanner implements BatchScanner {
   private readonly deskPro: BatchScanner;
   private readonly fujitsu: BatchScanner;
+  private lastAttached: BatchScanner;
 
   constructor({
     deskPro,
@@ -35,10 +39,16 @@ export class AttachedBatchScanner implements BatchScanner {
   }) {
     this.deskPro = deskPro;
     this.fujitsu = fujitsu;
+    this.lastAttached = fujitsu;
   }
 
   private current(): BatchScanner {
-    return this.deskPro.isAttached() ? this.deskPro : this.fujitsu;
+    if (this.deskPro.isAttached()) {
+      this.lastAttached = this.deskPro;
+    } else if (this.fujitsu.isAttached()) {
+      this.lastAttached = this.fujitsu;
+    }
+    return this.lastAttached;
   }
 
   isAttached(): boolean {
