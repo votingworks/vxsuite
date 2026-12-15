@@ -1,6 +1,7 @@
 import { EventEmitter } from 'node:events';
 import type { BarcodeReader } from './types.ts';
 
+/** A {@link BarcodeReader} driven by tests and dev tools. */
 export class MockBarcodeClient
   extends EventEmitter<{
     error: [Error];

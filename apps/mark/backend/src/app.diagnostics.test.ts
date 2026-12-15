@@ -29,9 +29,9 @@ import {
   mockSessionExpiresAt,
 } from '@votingworks/test-utils';
 import { assertDefined } from '@votingworks/basics';
+import type { MockBarcodeClient } from '@votingworks/barcode-reader';
 import { createApp } from '../test/app_helpers.ts';
 import type { Api } from './app.ts';
-import type { MockBarcodeClient } from './barcodes/mock_client.ts';
 
 const mockFeatureFlagger = getFeatureFlagMock();
 

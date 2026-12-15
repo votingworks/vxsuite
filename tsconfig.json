@@ -62,6 +62,7 @@
     "libs/ballot-interpreter/benchmarks",
     "libs/ballot-interpreter/src",
     "libs/ballot-interpreter/test",
+    "libs/barcode-reader/src",
     "libs/basics/src",
     "libs/bmd-ballot-fixtures/src",
     "libs/bmd-ballot-fixtures/test",

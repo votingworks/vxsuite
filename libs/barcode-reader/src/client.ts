@@ -6,6 +6,7 @@ import util from 'node:util';
 import { sleep, throwIllegalValue } from '@votingworks/basics';
 import type { BarcodeReader, WorkerMessage } from './types.ts';
 
+/** Reads a USB HID POS barcode reader through a monitor worker thread. */
 export class BarcodeClient
   extends EventEmitter<{
     error: [Error];

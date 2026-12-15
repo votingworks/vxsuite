@@ -15,11 +15,10 @@ import {
   isFeatureFlagEnabled,
   isIntegrationTest,
 } from '@votingworks/utils';
+import { BarcodeClient, MockBarcodeClient } from '@votingworks/barcode-reader';
 import { buildApp, buildApi, type Context } from './app.ts';
 import type { Workspace } from './util/workspace.ts';
 import { getDefaultAuth, getUserRole } from './util/auth.ts';
-import { BarcodeClient } from './barcodes/index.ts';
-import { MockBarcodeClient } from './barcodes/mock_client.ts';
 import {
   getMockPatInputConnected,
   setMockPatInputConnected,

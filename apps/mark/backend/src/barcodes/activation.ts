@@ -15,7 +15,7 @@ import {
   pollingPlaceFromElection,
 } from '@votingworks/types';
 
-import type { BarcodeReader } from './types.ts';
+import type { BarcodeReader } from '@votingworks/barcode-reader';
 import {
   type BallotStyleQrCode,
   parseBallotStyleQrCode,

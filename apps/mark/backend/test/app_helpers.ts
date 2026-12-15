@@ -35,11 +35,11 @@ import {
 } from '@votingworks/printing';
 import { ok } from '@votingworks/basics';
 import { listenForTest } from '@votingworks/grout-test-utils';
+import { MockBarcodeClient } from '@votingworks/barcode-reader';
 import { type Api, buildApp } from '../src/app.ts';
 import { createWorkspace, type Workspace } from '../src/util/workspace.ts';
 import { getUserRole } from '../src/util/auth.ts';
 import type { AudioPlayer } from '../src/audio/player.ts';
-import { MockBarcodeClient } from '../src/barcodes/mock_client.ts';
 
 interface MockAppContents {
   apiClient: grout.Client<Api>;

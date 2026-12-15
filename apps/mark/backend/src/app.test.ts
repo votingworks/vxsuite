@@ -65,6 +65,7 @@ import {
   type MemoryPrinterHandler,
 } from '@votingworks/printing';
 import { configureStoreForTest } from '@votingworks/backend/vitest-utils';
+import type { MockBarcodeClient } from '@votingworks/barcode-reader';
 import { createApp } from '../test/app_helpers.ts';
 import type { Api } from './app.ts';
 import type { ElectionState, PrintCalibration } from './index.ts';
@@ -74,7 +75,6 @@ import {
 } from './util/accessible_controller.ts';
 import type { Workspace } from './util/workspace.ts';
 import { getMockAudioPlayer } from './audio/player.ts';
-import type { MockBarcodeClient } from './barcodes/mock_client.ts';
 import { encodeBallotStyleQrCode } from '../test/barcode_helpers.ts';
 
 const electionGeneralDefinition =

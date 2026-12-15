@@ -14,7 +14,6 @@ export default defineConfig({
         'src/util/accessible_controller.ts',
         'src/util/mock_accessible_controller.ts',
         'src/util/mock_pat_input.ts',
-        'src/barcodes/mock_client.ts',
         'src/electrical_testing/**',
       ],
     },

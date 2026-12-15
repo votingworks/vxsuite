@@ -61,6 +61,7 @@ import {
   getTallyReportResults,
 } from '@votingworks/test-decks';
 import { AdminTallyReportByParty } from '@votingworks/ui';
+import type * as barcodes from '@votingworks/barcode-reader';
 import { getMachineConfig } from './machine_config.ts';
 import type { Workspace } from './util/workspace.ts';
 import type {
@@ -75,7 +76,6 @@ import {
 } from './util/accessible_controller.ts';
 import { constructAuthMachineState } from './util/auth.ts';
 import type { Store } from './store.ts';
-import type * as barcodes from './barcodes/index.ts';
 import { setUpBarcodeActivation } from './barcodes/activation.ts';
 import {
   type BarcodeActivationMode,

@@ -19,13 +19,12 @@ import {
   BooleanEnvironmentVariableName,
   isFeatureFlagEnabled,
 } from '@votingworks/utils';
+import { BarcodeClient, MockBarcodeClient } from '@votingworks/barcode-reader';
 import * as server from './server.ts';
 import { getMarkWorkspace, PORT } from './globals.ts';
 import { createWorkspace, type Workspace } from './util/workspace.ts';
 import { startElectricalTestingServer } from './electrical_testing/server.ts';
 import { getDefaultAuth, getUserRole } from './util/auth.ts';
-import { BarcodeClient } from './barcodes/index.ts';
-import { MockBarcodeClient } from './barcodes/mock_client.ts';
 import { newAudioPlayer } from './audio/player.ts';
 
 export type { Api } from './app.ts';

@@ -8,8 +8,8 @@ import type { TaskController } from '@votingworks/backend/hwta';
 import type { Logger } from '@votingworks/logging';
 import type { UsbDrive } from '@votingworks/usb-drive';
 import type { Printer } from '@votingworks/printing';
+import type * as barcodes from '@votingworks/barcode-reader';
 import type { Workspace } from '../util/workspace.ts';
-import type * as barcodes from '../barcodes/index.ts';
 import type { AudioPlayer } from '../audio/player.ts';
 
 export interface ServerContext {

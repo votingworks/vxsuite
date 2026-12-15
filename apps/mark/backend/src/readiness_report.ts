@@ -9,12 +9,12 @@ import {
   getMachineId,
 } from '@votingworks/backend';
 import { type Printer, renderToPdf } from '@votingworks/printing';
+import type * as barcodes from '@votingworks/barcode-reader';
 import type { Workspace } from './util/workspace.ts';
 import {
   isAccessibleControllerAttached,
   isPatInputAttached,
 } from './util/accessible_controller.ts';
-import type * as barcodes from './barcodes/index.ts';
 
 /**
  * Saves the VxMark hardware readiness report to the USB drive.

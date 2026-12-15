@@ -25,6 +25,7 @@
     "libs/backend": "test-libs-backend",
     "libs/ballot-encoder": "test-libs-ballot-encoder",
     "libs/ballot-interpreter": "test-libs-ballot-interpreter",
+    "libs/barcode-reader": "test-libs-barcode-reader",
     "libs/basics": "test-libs-basics",
     "libs/bmd-ballot-fixtures": "test-libs-bmd-ballot-fixtures",
     "libs/cdf-schema-builder": "test-libs-cdf-schema-builder",
