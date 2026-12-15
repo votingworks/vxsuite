@@ -1,0 +1,89 @@
+import { afterEach, beforeEach, expect, test, vi } from 'vitest';
+import { LogEventId, mockBaseLogger } from '@votingworks/logging';
+import { runPeriodicTask } from './periodic_task.ts';
+import { TaskController } from './task_controller.ts';
+
+const INTERVAL_MS = 1000;
+
+beforeEach(() => {
+  vi.useFakeTimers({ shouldAdvanceTime: true });
+});
+
+afterEach(() => {
+  vi.useRealTimers();
+});
+
+function run(task: TaskController<void, string>, step: () => void) {
+  const logger = mockBaseLogger({ fn: vi.fn });
+  const onError = vi.fn();
+  const promise = runPeriodicTask({
+    name: 'Test loop',
+    task,
+    intervalMs: INTERVAL_MS,
+    logger,
+    step,
+    onError,
+  });
+  return { logger, onError, promise };
+}
+
+test('runs the step every interval while running', async () => {
+  const task = TaskController.started<string>();
+  const step = vi.fn();
+  const { promise } = run(task, step);
+
+  await vi.waitFor(() => expect(step).toHaveBeenCalledTimes(1));
+  await vi.advanceTimersByTimeAsync(INTERVAL_MS);
+  await vi.waitFor(() => expect(step).toHaveBeenCalledTimes(2));
+
+  task.stop('done');
+  await promise;
+});
+
+test('does not run the step while paused', async () => {
+  const task = TaskController.started<string>();
+  task.pause();
+  const step = vi.fn();
+  const { promise } = run(task, step);
+
+  await vi.advanceTimersByTimeAsync(INTERVAL_MS * 3);
+  expect(step).not.toHaveBeenCalled();
+
+  task.resume();
+  await vi.waitFor(() => expect(step).toHaveBeenCalledTimes(1));
+
+  task.stop('done');
+  await promise;
+});
+
+test('passes step errors to `onError` and keeps running', async () => {
+  const task = TaskController.started<string>();
+  const error = new Error('step failed');
+  const step = vi.fn().mockRejectedValueOnce(error);
+  const { onError, promise } = run(task, step);
+
+  await vi.waitFor(() => expect(onError).toHaveBeenCalledWith(error));
+  await vi.advanceTimersByTimeAsync(INTERVAL_MS);
+  await vi.waitFor(() => expect(step).toHaveBeenCalledTimes(2));
+  expect(onError).toHaveBeenCalledTimes(1);
+
+  task.stop('done');
+  await promise;
+});
+
+test('exits and logs when stopped while paused', async () => {
+  const task = TaskController.started<string>();
+  const step = vi.fn();
+  const { logger, promise } = run(task, step);
+  await vi.waitFor(() => expect(step).toHaveBeenCalledTimes(1));
+
+  task.pause();
+  task.stop('shutting down');
+  await promise;
+
+  expect(logger.log).toHaveBeenCalledWith(
+    LogEventId.BackgroundTaskCancelled,
+    'system',
+    { message: 'Test loop stopping. Reason: shutting down' }
+  );
+});

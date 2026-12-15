@@ -31,6 +31,15 @@ describe('TaskController', () => {
     await stopPromise;
   });
 
+  test('resolves `waitUntilIsRunning` promises when a paused task is stopped', async () => {
+    const task = TaskController.started();
+    task.pause();
+    const runningPromise = task.waitUntilIsRunning();
+    task.stop();
+    await runningPromise;
+    expect(task.isStopped()).toEqual(true);
+  });
+
   test('state transitions', () => {
     // Initial state
     const task = new TaskController();

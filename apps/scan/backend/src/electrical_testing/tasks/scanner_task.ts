@@ -2,20 +2,14 @@ import {
   findTimingMarkGrid,
   saveSheetImages,
 } from '@votingworks/ballot-interpreter';
-import {
-  extractErrorMessage,
-  sleep,
-  throwIllegalValue,
-} from '@votingworks/basics';
-import { PAGE_DOTS_WIDTH } from '@votingworks/fujitsu-thermal-printer';
+import { runPeriodicTask } from '@votingworks/backend';
+import { extractErrorMessage, throwIllegalValue } from '@votingworks/basics';
 import { LogEventId } from '@votingworks/logging';
 import type { ScannerEvent } from '@votingworks/pdi-scanner';
-import { mapSheet, type RgbaImageData, type SheetOf } from '@votingworks/types';
-import { createCanvas } from 'canvas';
+import { mapSheet, type SheetOf } from '@votingworks/types';
 import { DateTime } from 'luxon';
 import { mkdir, unlink } from 'node:fs/promises';
 import { join } from 'node:path';
-import { inspect } from 'node:util';
 import {
   BooleanEnvironmentVariableName,
   isFeatureFlagEnabled,
@@ -26,49 +20,18 @@ import {
   writeScanPageAnalyses,
 } from '../analysis/scan.ts';
 import type { ScanningMode, ServerContext } from '../context.ts';
-import { resultToString } from '../utils.ts';
 
 export const LOOP_INTERVAL_MS = 100;
-export const PRINT_INTERVAL_SECONDS = 5 * 60;
 export const DELAY_AFTER_ACCEPT_MS = 2_500;
 export const DELAY_AFTER_SCANNER_ERROR_MS = 5_000;
 
-function createPrinterTestImage(): RgbaImageData {
-  const canvas = createCanvas(PAGE_DOTS_WIDTH, 50);
-  const ctx = canvas.getContext('2d');
-
-  ctx.fillStyle = '#fff';
-  ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-  ctx.fillStyle = '#000';
-  ctx.font = '20px Arial';
-  ctx.fillText('Testing printer', 25, 25);
-
-  return ctx.getImageData(0, 0, canvas.width, canvas.height) as RgbaImageData;
-}
-
-export async function runPrintAndScanTask({
+export async function runScannerTask({
   usbDrive,
-  printerTask,
   scannerTask,
   logger,
-  printer,
   scannerClient,
   workspace,
 }: ServerContext): Promise<void> {
-  void printerTask.waitUntilIsStopped().then((reason = 'unknown') => {
-    logger.log(LogEventId.BackgroundTaskCancelled, 'system', {
-      message: `Printer loop stopping. Reason: ${reason}`,
-    });
-  });
-
-  void scannerTask.waitUntilIsStopped().then((reason = 'unknown') => {
-    logger.log(LogEventId.BackgroundTaskCancelled, 'system', {
-      message: `Scanner loop stopping. Reason: ${reason}`,
-    });
-  });
-
-  const printerTestImage = createPrinterTestImage();
   let lastScanTime: DateTime | undefined;
   let lastScannerErrorTime: DateTime | undefined;
   let lastMode: ScanningMode | undefined;
@@ -212,60 +175,12 @@ export async function runPrintAndScanTask({
     }
   }
 
-  while (true) {
-    // Exit the loop if both tasks are stopped.
-    if (printerTask.isStopped() && scannerTask.isStopped()) {
-      break;
-    }
-
-    // Wait for at least one task to be running.
-    await Promise.race([
-      printerTask.waitUntilIsRunning(),
-      scannerTask.waitUntilIsRunning(),
-    ]);
-
-    if (printerTask.isRunning()) {
-      try {
-        // NOTE: `getStatus` has the side-effect of connecting to the printer,
-        // so we must call it before calling `print`.
-        const printerStatus = await printer.getStatus();
-        const { lastPrintedAt } = printerTask.getState();
-
-        if (printerStatus.state !== 'idle') {
-          workspace.store.setElectricalTestingStatusMessage(
-            'printer',
-            `Printer is in an unexpected state: ${inspect(printerStatus)}`
-          );
-        } else if (
-          !lastPrintedAt ||
-          DateTime.now().diff(lastPrintedAt).as('seconds') >
-            PRINT_INTERVAL_SECONDS
-        ) {
-          workspace.store.setElectricalTestingStatusMessage(
-            'printer',
-            'Printing…'
-          );
-
-          const result = await printer.printImageData(printerTestImage);
-
-          if (result.isOk()) {
-            printerTask.setState({ lastPrintedAt: DateTime.now() });
-          }
-
-          workspace.store.setElectricalTestingStatusMessage(
-            'printer',
-            resultToString(result)
-          );
-        }
-      } catch (error) {
-        workspace.store.setElectricalTestingStatusMessage(
-          'printer',
-          `Error while printing: ${extractErrorMessage(error)}`
-        );
-      }
-    }
-
-    if (scannerTask.isRunning()) {
+  await runPeriodicTask({
+    name: 'Scanner loop',
+    task: scannerTask,
+    intervalMs: LOOP_INTERVAL_MS,
+    logger,
+    async step() {
       const { mode } = scannerTask.getState();
 
       if (mode !== lastMode) {
@@ -391,21 +306,17 @@ export async function runPrintAndScanTask({
 
         lastScanTime = undefined;
       }
-    }
-
-    // Wait for the next interval or until both loops are stopped.
-    await Promise.race([
-      sleep(LOOP_INTERVAL_MS),
-      Promise.all([
-        printerTask.waitUntilIsStopped(),
-        scannerTask.waitUntilIsStopped(),
-      ]),
-    ]);
-  }
+    },
+    onError: (error) =>
+      workspace.store.setElectricalTestingStatusMessage(
+        'scanner',
+        `Scanner loop error: ${extractErrorMessage(error)}`
+      ),
+  });
 
   workspace.store.setElectricalTestingStatusMessage(
     'scanner',
-    'Print and scan loop stopping'
+    'Scanner loop stopping'
   );
 
   if (scannerClient.isConnected()) {

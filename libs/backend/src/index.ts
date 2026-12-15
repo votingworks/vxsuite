@@ -18,6 +18,8 @@ export * from './lifetime_sheet_count.ts';
 export * from './system_call/index.ts';
 export * from './globals.ts';
 export * from './task_controller.ts';
+export * from './periodic_task.ts';
+export * from './electrical_testing_tasks.ts';
 export * from './ui_strings/index.ts';
 export * from './language_and_audio/index.ts';
 
