@@ -104,7 +104,7 @@ export class ScanningSession {
     function computeStat(values: readonly number[]): Stat {
       const mean =
         values.reduce((sum, value) => sum + value, 0) / values.length;
-      const sorted = [...values].sort();
+      const sorted = [...values].sort((a, b) => a - b);
       const median =
         sorted.length % 2 === 0
           ? // oxlint-disable-next-line @typescript-eslint/no-non-null-assertion
