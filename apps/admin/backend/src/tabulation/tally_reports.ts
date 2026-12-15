@@ -2,6 +2,7 @@ import {
   type Admin,
   type Election,
   type Id,
+  type PartyId,
   Tabulation,
 } from '@votingworks/types';
 import { assert, assertDefined } from '@votingworks/basics';
@@ -160,28 +161,22 @@ export async function tabulateTallyReportResults(params: {
         : undefined;
 
       // maintain split for card counts
-      const cardCountsByParty: Admin.CardCountsByParty = reportsByParty.reduce(
-        (ccByParty, partyTallyReportResults) => {
-          assert(partyTallyReportResults.partyId !== undefined);
-          // In combined ballot primaries, CVRs have a partyId inferred from votes, and it
-          // may be NO_PARTY_ID if there were no partisan contest votes. These
-          // nonpartisan-voted CVRs are excluded from cardCountsByParty.
-          if (Tabulation.isNoPartyId(partyTallyReportResults.partyId)) {
-            return ccByParty;
-          }
-          return {
-            ...ccByParty,
-            [partyTallyReportResults.partyId]:
-              partyTallyReportResults.cardCounts,
-          };
-        },
-        {}
-      );
+      const partisanCardCounts: Record<PartyId, Tabulation.CardCounts> = {};
+      for (const { cardCounts, partyId } of reportsByParty) {
+        assert(partyId !== undefined);
+
+        // `Tabulation.NO_PARTY_ID` is used for nonpartisan closed primary
+        // ballots and for inferred nonpartisan combined primary ballots.
+        if (Tabulation.isNoPartyId(partyId)) continue;
+
+        partisanCardCounts[partyId] = cardCounts;
+      }
+
       return {
         hasPartySplits: true,
         scannedResults: combinedScannedResults,
         manualResults: combinedManualResults,
-        cardCountsByParty,
+        cardCountsByParty: partisanCardCounts,
       };
     }
   );

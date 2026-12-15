@@ -18,6 +18,7 @@ import {
   type CandidateContest,
   Tabulation,
   DEFAULT_SYSTEM_SETTINGS,
+  type BallotStyle,
   type BallotStyleGroupId,
   type Id,
   type Election,
@@ -53,6 +54,7 @@ import { join } from 'node:path';
 import { createHash } from 'node:crypto';
 import {
   asStoredElectionDefinition,
+  createElectionDefinition,
   createElectionDefinitionCdf,
   createUnnormalizedElectionDefinition,
   toSplitFileElection,
@@ -1356,11 +1358,10 @@ test('manual results - early_voting is a valid votingMethod', async () => {
   ]);
 });
 
-function expectArrayMatch<T>(a: T[], b: T[]) {
-  expect(a).toHaveLength(b.length);
-  for (const item of a) {
-    expect(b).toContainEqual(item);
-  }
+function expectArrayMatch<T>(actual: T[], expected: T[]) {
+  expect(actual).toHaveLength(expected.length);
+  for (const item of expected) expect(actual).toContainEqual(item);
+  for (const item of actual) expect(expected).toContainEqual(item);
 }
 
 describe('getTabulationGroups', () => {
@@ -1579,6 +1580,366 @@ describe('getTabulationGroups', () => {
         filter: { pollingPlaceIds: ['precinct-c2-polling-place'] },
       })
     ).toEqual([{ precinctId: 'precinct-c2' }]);
+  });
+});
+
+describe('party grouping for closed primaries with nonpartisan ballots', () => {
+  const MAMMAL_PARTY_ID = '0';
+  const FISH_PARTY_ID = '1';
+
+  const MAMMAL_GROUP_ID = '1M';
+  const FISH_GROUP_ID = '2F';
+  const NP_GROUP_ID = '1-NP';
+
+  const MAMMAL_CONTEST_ID = 'zoo-council-mammal';
+  const NP_CONTEST_ID = 'nonpartisan-council';
+
+  function newClosedPrimary(): Election {
+    const baseElection = electionTwoPartyPrimaryFixtures.readElection();
+    const zooCouncil = find(
+      baseElection.contests,
+      (c): c is CandidateContest => c.id === MAMMAL_CONTEST_ID
+    );
+
+    const nonPartisanContest: CandidateContest = {
+      ...zooCouncil,
+      id: NP_CONTEST_ID,
+      title: 'Nonpartisan Council',
+      partyId: undefined,
+      candidates: zooCouncil.candidates.map((c) => ({
+        ...c,
+        id: `np-${c.id}`,
+      })),
+    };
+
+    const nonPartisanBallotStyle: BallotStyle = {
+      ...assertDefined(baseElection.ballotStyles[0]),
+      id: '1-NP',
+      groupId: NP_GROUP_ID,
+      partyId: undefined,
+    };
+
+    return {
+      ...baseElection,
+      ballotStyles: [...baseElection.ballotStyles, nonPartisanBallotStyle],
+      contests: [...baseElection.contests, nonPartisanContest],
+      primaryType: 'closed',
+    };
+  }
+
+  function mockCvr(
+    ballotStyleGroupId: string,
+    votes: Tabulation.Votes,
+    multiplier: number
+  ): MockCastVoteRecordFile[number] {
+    return {
+      ballotStyleGroupId,
+      batchId: 'batch-1',
+      card: { type: 'bmd' },
+      multiplier,
+      precinctId: 'precinct-1',
+      scannerId: 'scanner-1',
+      votes,
+      votingMethod: 'precinct',
+    };
+  }
+
+  async function setUp(election: Election): Promise<{
+    store: Store;
+    electionId: Id;
+    election: Election;
+  }> {
+    const store = Store.memoryStore(makeTemporaryDirectory());
+
+    const electionDefinition = createElectionDefinition(election);
+    const importResult = await store.importElectionPackage({
+      packagePath: await writeTempElectionZip({
+        electionDefinition,
+        systemSettings,
+      }),
+    });
+
+    const { electionId } = importResult.unsafeUnwrap();
+    store.setCurrentElectionId(electionId);
+
+    return { store, electionId, election: electionDefinition.election };
+  }
+
+  function addNonPartisanCvrs(p: { electionId: string; store: Store }) {
+    addMockCvrFileToStore({
+      electionId: p.electionId,
+      store: p.store,
+      mockCastVoteRecordFile: [
+        mockCvr(MAMMAL_GROUP_ID, { [NP_CONTEST_ID]: ['write-in-0'] }, 2),
+        mockCvr(NP_GROUP_ID, { [NP_CONTEST_ID]: ['write-in-0'] }, 3),
+      ],
+      pollingPlaceId: 'polling-place-1',
+    });
+  }
+
+  function partyIdsByBallotStyle(
+    items: Iterable<{
+      ballotStyleGroupId?: string;
+      partyId?: string | Tabulation.NoPartyId;
+    }>
+  ) {
+    const result: Record<string, Array<string | Tabulation.NoPartyId>> = {};
+
+    for (const { ballotStyleGroupId, partyId } of items) {
+      const key = assertDefined(ballotStyleGroupId);
+      result[key] ??= [];
+      result[key].push(assertDefined(partyId));
+    }
+
+    return result;
+  }
+
+  test('getTabulationGroups() uses NO_PARTY_ID when not excluded by filters', async () => {
+    const { store, election, electionId } = await setUp(newClosedPrimary());
+    addNonPartisanCvrs({ electionId, store });
+
+    function getGroups(partial: {
+      groupBy?: Tabulation.GroupBy;
+      filter?: Tabulation.Filter;
+    }) {
+      return store.getTabulationGroups({ election, electionId, ...partial });
+    }
+
+    expectArrayMatch(
+      getGroups({
+        groupBy: { groupByParty: true },
+      }),
+      [
+        { partyId: MAMMAL_PARTY_ID },
+        { partyId: FISH_PARTY_ID },
+        { partyId: Tabulation.NO_PARTY_ID },
+      ]
+    );
+
+    expectArrayMatch(
+      getGroups({
+        groupBy: { groupByParty: true, groupByBallotStyle: true },
+      }),
+      [
+        { partyId: MAMMAL_PARTY_ID, ballotStyleGroupId: MAMMAL_GROUP_ID },
+        { partyId: FISH_PARTY_ID, ballotStyleGroupId: FISH_GROUP_ID },
+        { partyId: Tabulation.NO_PARTY_ID, ballotStyleGroupId: NP_GROUP_ID },
+      ]
+    );
+
+    expectArrayMatch(
+      getGroups({
+        filter: { partyIds: [MAMMAL_PARTY_ID] },
+        groupBy: { groupByParty: true },
+      }),
+      [{ partyId: MAMMAL_PARTY_ID }]
+    );
+  });
+
+  test('getCastVoteRecords() uses NO_PARTY_ID if not excluded by filters', async () => {
+    const { store, election, electionId } = await setUp(newClosedPrimary());
+    addNonPartisanCvrs({ electionId, store });
+
+    function getCvrs(partial: { filter: Tabulation.Filter }) {
+      return store.getCastVoteRecords({
+        election,
+        electionId,
+        excludeWithheldBallots: false,
+        ...partial,
+      });
+    }
+
+    const nonFilteredCvrs = getCvrs({ filter: {} });
+    expect(partyIdsByBallotStyle(nonFilteredCvrs)).toEqual({
+      [MAMMAL_GROUP_ID]: [MAMMAL_PARTY_ID, MAMMAL_PARTY_ID],
+      [NP_GROUP_ID]: [
+        Tabulation.NO_PARTY_ID,
+        Tabulation.NO_PARTY_ID,
+        Tabulation.NO_PARTY_ID,
+      ],
+    });
+
+    const filteredCvrs = getCvrs({ filter: { partyIds: [MAMMAL_PARTY_ID] } });
+    expect(partyIdsByBallotStyle(filteredCvrs)).toEqual({
+      [MAMMAL_GROUP_ID]: [MAMMAL_PARTY_ID, MAMMAL_PARTY_ID],
+    });
+  });
+
+  test('getCardTallies() uses NO_PARTY_ID when not excluded by filters', async () => {
+    const { store, election, electionId } = await setUp(newClosedPrimary());
+    addNonPartisanCvrs({ electionId, store });
+
+    function getTallies(partial: {
+      filter?: Admin.ReportingFilter;
+      groupBy?: Tabulation.GroupBy;
+    }) {
+      return store.getCardTallies({ election, electionId, ...partial });
+    }
+
+    const nonFilteredTallies = getTallies({
+      groupBy: { groupByParty: true, groupByBallotStyle: true },
+    });
+    expectArrayMatch(
+      [...nonFilteredTallies],
+      [
+        expect.objectContaining({
+          ballotStyleGroupId: MAMMAL_GROUP_ID,
+          partyId: MAMMAL_PARTY_ID,
+          tally: 2,
+        }),
+        expect.objectContaining({
+          ballotStyleGroupId: NP_GROUP_ID,
+          partyId: Tabulation.NO_PARTY_ID,
+          tally: 3,
+        }),
+      ]
+    );
+
+    const filteredTallies = getTallies({
+      filter: { partyIds: [MAMMAL_PARTY_ID] },
+      groupBy: { groupByParty: true, groupByBallotStyle: true },
+    });
+    expectArrayMatch(
+      [...filteredTallies],
+      [
+        expect.objectContaining({
+          ballotStyleGroupId: MAMMAL_GROUP_ID,
+          partyId: MAMMAL_PARTY_ID,
+          tally: 2,
+        }),
+      ]
+    );
+  });
+
+  test('getWriteInsForTallies() uses NO_PARTY_ID when not excluded by filters', async () => {
+    const { store, election, electionId } = await setUp(newClosedPrimary());
+    addNonPartisanCvrs({ electionId, store });
+
+    function getTallies(partial: {
+      filter?: Admin.ReportingFilter;
+      groupBy?: Tabulation.GroupBy;
+    }) {
+      return store.getWriteInsForTallies({
+        election,
+        electionId,
+        excludeWithheldBallots: false,
+        ...partial,
+      });
+    }
+
+    const nonFilteredWriteIns = getTallies({
+      groupBy: { groupByParty: true, groupByBallotStyle: true },
+    });
+    expect(partyIdsByBallotStyle(nonFilteredWriteIns)).toEqual({
+      [MAMMAL_GROUP_ID]: [MAMMAL_PARTY_ID, MAMMAL_PARTY_ID],
+      [NP_GROUP_ID]: [
+        Tabulation.NO_PARTY_ID,
+        Tabulation.NO_PARTY_ID,
+        Tabulation.NO_PARTY_ID,
+      ],
+    });
+
+    const filteredWriteIns = getTallies({
+      filter: { partyIds: [MAMMAL_PARTY_ID] },
+      groupBy: { groupByParty: true, groupByBallotStyle: true },
+    });
+    expect(partyIdsByBallotStyle(filteredWriteIns)).toEqual({
+      [MAMMAL_GROUP_ID]: [MAMMAL_PARTY_ID, MAMMAL_PARTY_ID],
+    });
+  });
+
+  describe('omits NO_PARTY_ID group when there are no nonpartisan ballot styles', () => {
+    async function setUpWithPartisanOnlyBallots() {
+      const baseElection = electionTwoPartyPrimaryFixtures.readElection();
+      const ctx = await setUp(baseElection);
+
+      addMockCvrFileToStore({
+        electionId: ctx.electionId,
+        store: ctx.store,
+        mockCastVoteRecordFile: [
+          mockCvr(MAMMAL_GROUP_ID, { [MAMMAL_CONTEST_ID]: ['write-in-0'] }, 2),
+          mockCvr(FISH_GROUP_ID, { [MAMMAL_CONTEST_ID]: ['write-in-0'] }, 1),
+        ],
+        pollingPlaceId: 'polling-place-1',
+      });
+
+      return ctx;
+    }
+
+    test('for getTabulationGroups()', async () => {
+      const ctx = await setUpWithPartisanOnlyBallots();
+      const { election, electionId, store } = ctx;
+
+      const tabulationGroups = store.getTabulationGroups({
+        electionId,
+        election,
+        groupBy: { groupByParty: true, groupByBallotStyle: true },
+      });
+      expectArrayMatch(tabulationGroups, [
+        { partyId: MAMMAL_PARTY_ID, ballotStyleGroupId: MAMMAL_GROUP_ID },
+        { partyId: FISH_PARTY_ID, ballotStyleGroupId: FISH_GROUP_ID },
+      ]);
+    });
+
+    test('for getCastVoteRecords()', async () => {
+      const ctx = await setUpWithPartisanOnlyBallots();
+      const { election, electionId, store } = ctx;
+
+      const ballotParties = partyIdsByBallotStyle(
+        store.getCastVoteRecords({
+          electionId,
+          election,
+          filter: {},
+          excludeWithheldBallots: false,
+        })
+      );
+      expect(ballotParties).toEqual({
+        [MAMMAL_GROUP_ID]: [MAMMAL_PARTY_ID, MAMMAL_PARTY_ID],
+        [FISH_GROUP_ID]: [FISH_PARTY_ID],
+      });
+    });
+
+    test('for getCardTallies()', async () => {
+      const ctx = await setUpWithPartisanOnlyBallots();
+      const { election, electionId, store } = ctx;
+
+      const cardTallies = store.getCardTallies({
+        electionId,
+        election,
+        groupBy: { groupByParty: true, groupByBallotStyle: true },
+      });
+      expectArrayMatch(
+        [...cardTallies],
+        [
+          expect.objectContaining({
+            ballotStyleGroupId: MAMMAL_GROUP_ID,
+            partyId: MAMMAL_PARTY_ID,
+            tally: 2,
+          }),
+          expect.objectContaining({
+            ballotStyleGroupId: FISH_GROUP_ID,
+            partyId: FISH_PARTY_ID,
+            tally: 1,
+          }),
+        ]
+      );
+    });
+
+    test('for getWriteInsForTallies()', async () => {
+      const ctx = await setUpWithPartisanOnlyBallots();
+      const { election, electionId, store } = ctx;
+
+      const writeIns = store.getWriteInsForTallies({
+        electionId,
+        election,
+        groupBy: { groupByParty: true, groupByBallotStyle: true },
+        excludeWithheldBallots: false,
+      });
+      expect(partyIdsByBallotStyle(writeIns)).toEqual({
+        [MAMMAL_GROUP_ID]: [MAMMAL_PARTY_ID, MAMMAL_PARTY_ID],
+        [FISH_GROUP_ID]: [FISH_PARTY_ID],
+      });
+    });
   });
 });
 
