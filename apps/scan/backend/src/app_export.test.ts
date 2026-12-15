@@ -166,7 +166,7 @@ test('polls closing with no ballots scanned exports an empty batch', async () =>
   });
 });
 
-test('polls closing with no ballots scanned exports nothing when continuous export is disabled', async () => {
+test('closing polls while continuous export is paused exports nothing', async () => {
   await withApp(async ({ apiClient, mockAuth, mockUsbDrive }) => {
     await configureApp(apiClient, mockAuth, mockUsbDrive, {
       testMode: true,
