@@ -197,6 +197,7 @@ export async function runPrintAndScanTask({
 
   while (!paperHandlerTask.isStopped()) {
     await paperHandlerTask.waitUntilIsRunning();
+    if (paperHandlerTask.isStopped()) break;
     if (
       DateTime.now().diff(audioOutputStart).as('seconds') > audioOutputDuration
     ) {

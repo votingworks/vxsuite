@@ -68,3 +68,27 @@ test.electrical(
     await loopPromise;
   }
 );
+
+test.electrical(
+  'reports errors thrown while printing',
+  async ({ electricalAppContext, mainAppContext }) => {
+    vi.spyOn(electricalAppContext.printer, 'getStatus').mockRejectedValue(
+      new Error('printer disconnected')
+    );
+    const loopPromise = runPrinterTask(electricalAppContext);
+
+    await vi.waitFor(() =>
+      expect(
+        mainAppContext.workspace.store.getElectricalTestingStatusMessages()
+      ).toContainEqual(
+        expect.objectContaining({
+          component: 'printer',
+          statusMessage: 'Error while printing: printer disconnected',
+        })
+      )
+    );
+
+    electricalAppContext.printerTask.stop();
+    await loopPromise;
+  }
+);

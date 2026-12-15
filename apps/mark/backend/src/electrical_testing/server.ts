@@ -1,4 +1,3 @@
-import { extractErrorMessage } from '@votingworks/basics';
 import { LogEventId } from '@votingworks/logging';
 
 import {
@@ -55,12 +54,7 @@ export function startElectricalTestingServer(context: ServerContext): void {
       barcodeReaderErrorTracker.update({
         connected: isBarcodeDeviceConnected(),
       }),
-    onError: (error) =>
-      logger.log(LogEventId.UnknownError, 'system', {
-        disposition: 'failure',
-        message: 'Barcode reader check failed',
-        error: extractErrorMessage(error),
-      }),
+    onError: () => barcodeReaderErrorTracker.update({ connected: false }),
   });
 
   const app = buildApp(context);

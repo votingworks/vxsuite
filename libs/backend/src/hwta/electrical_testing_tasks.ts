@@ -44,7 +44,10 @@ export function runCardReadTask<State, Product>({
         cardStatus.status === 'ready' ? 'Success' : cardStatus.status
       );
     },
-    onError: (error) => setStatusMessage(electricalTestingErrorMessage(error)),
+    onError(error) {
+      cardReaderErrorTracker.update({ status: 'no_card_reader' });
+      setStatusMessage(electricalTestingErrorMessage(error));
+    },
   });
 }
 

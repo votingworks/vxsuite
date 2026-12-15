@@ -1,4 +1,4 @@
-import { sleep } from '@votingworks/basics';
+import { extractErrorMessage, sleep } from '@votingworks/basics';
 import { type BaseLogger, LogEventId } from '@votingworks/logging';
 import type { TaskController } from './task_controller.ts';
 
@@ -12,7 +12,10 @@ export interface PeriodicTaskOptions<State, Product> {
   readonly onError: (error: unknown) => void;
 }
 
-/** Runs `step` every `intervalMs` while `task` is running, until it is stopped. */
+/**
+ * Runs `step` every `intervalMs` while `task` is running, until it is stopped.
+ * Step errors are logged and passed to `onError`.
+ */
 export async function runPeriodicTask<State, Product>({
   name,
   task,
@@ -28,10 +31,15 @@ export async function runPeriodicTask<State, Product>({
   while (true) {
     await task.waitUntilIsRunning();
     if (task.isStopped()) break;
+    if (!task.isRunning()) continue;
 
     try {
       await step();
     } catch (error) {
+      logger.log(LogEventId.BackgroundTaskFailure, 'system', {
+        disposition: 'failure',
+        message: `${name} failed: ${extractErrorMessage(error)}`,
+      });
       onError(error);
     }
 

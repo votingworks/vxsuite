@@ -2,6 +2,7 @@ import {
   electricalTestingErrorMessage,
   runPeriodicTask,
 } from '@votingworks/backend/hwta';
+import { extractErrorMessage } from '@votingworks/basics';
 import { PAGE_DOTS_WIDTH } from '@votingworks/fujitsu-thermal-printer';
 import type { RgbaImageData } from '@votingworks/types';
 import { createCanvas } from 'canvas';
@@ -73,8 +74,6 @@ export function runPrinterTask({
       }
     },
     onError: (error) =>
-      setStatusMessage(
-        `Error while printing: ${electricalTestingErrorMessage(error)}`
-      ),
+      setStatusMessage(`Error while printing: ${extractErrorMessage(error)}`),
   });
 }

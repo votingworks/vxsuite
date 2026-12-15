@@ -86,6 +86,9 @@ export function runPrinterTestTask({
       }
       setStatusMessage(result.message);
     },
-    onError: (error) => setStatusMessage(electricalTestingErrorMessage(error)),
+    onError(error) {
+      externalPrinterErrorTracker.update({ connected: false });
+      setStatusMessage(electricalTestingErrorMessage(error));
+    },
   });
 }
