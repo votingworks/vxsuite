@@ -28,6 +28,7 @@ import {
   type EventObject,
   interpret,
   type InterpreterFrom,
+  type TransitionsConfig,
 } from 'xstate';
 import { waitFor } from 'xstate/lib/waitFor.js';
 import type {
@@ -420,14 +421,6 @@ function buildMachine({
     return { type: 'manual' };
   }
 
-  const recordManualPause = assign<Context, { type: 'PAUSE_BATCH' }>({
-    pauseReason: manualPauseReason,
-  });
-
-  const recordScannerPause = assign<Context, { type: 'SCANNER_PAUSED' }>({
-    pauseReason: manualPauseReason,
-  });
-
   function isManuallyPaused(context: Context): boolean {
     return context.pauseReason?.type === 'manual';
   }
@@ -472,6 +465,31 @@ function buildMachine({
     store.deleteSheet(assertDefined(context.reviewSheets[0]).sheetId);
   }
 
+  function withoutReviewedSheet(context: Context): ReviewSheet[] {
+    return context.reviewSheets.slice(1);
+  }
+
+  const recordBatchContext = assign<Context, DoneEvent<typeof startBatch>>({
+    batchContext: (_context, event) => event.data,
+  });
+
+  const pauseFeeding: TransitionsConfig<Context, Event> = {
+    PAUSE_BATCH: {
+      cond: (context) => !isReviewPending(context),
+      actions: [
+        assign({ pauseReason: (_context) => manualPauseReason() }),
+        finishFeeding,
+      ],
+    },
+    SCANNER_PAUSED: {
+      cond: (context) => !isReviewPending(context),
+      actions: [
+        assign({ pauseReason: (_context) => manualPauseReason() }),
+        finishFeeding,
+      ],
+    },
+  };
+
   return createMachine<Context, Event>({
     id: 'batch_scanner',
     strict: true,
@@ -502,25 +520,16 @@ function buildMachine({
             {
               cond: isManuallyPaused,
               target: 'paused',
-              actions: assign(
-                (_context, event: DoneEvent<typeof startBatch>) => ({
-                  batchContext: event.data,
-                })
-              ),
+              actions: recordBatchContext,
             },
-            {
-              target: 'scanningSheet',
-              actions: assign(
-                (_context, event: DoneEvent<typeof startBatch>) => ({
-                  batchContext: event.data,
-                })
-              ),
-            },
+            { target: 'scanningSheet', actions: recordBatchContext },
           ],
           onError: catchError,
         },
         on: {
-          PAUSE_BATCH: { actions: recordManualPause },
+          PAUSE_BATCH: {
+            actions: assign({ pauseReason: (_context) => manualPauseReason() }),
+          },
         },
       },
 
@@ -532,16 +541,7 @@ function buildMachine({
           }),
           finishFeeding,
         ],
-        on: {
-          PAUSE_BATCH: {
-            cond: (context) => !isReviewPending(context),
-            actions: [recordManualPause, finishFeeding],
-          },
-          SCANNER_PAUSED: {
-            cond: (context) => !isReviewPending(context),
-            actions: [recordScannerPause, finishFeeding],
-          },
-        },
+        on: pauseFeeding,
         invoke: {
           src: (context) =>
             assertDefined(context.batchContext).control.scanSheet(),
@@ -641,16 +641,7 @@ function buildMachine({
       },
 
       interpretingSheet: {
-        on: {
-          PAUSE_BATCH: {
-            cond: (context) => !isReviewPending(context),
-            actions: [recordManualPause, finishFeeding],
-          },
-          SCANNER_PAUSED: {
-            cond: (context) => !isReviewPending(context),
-            actions: [recordScannerPause, finishFeeding],
-          },
-        },
+        on: pauseFeeding,
         invoke: {
           src: (context) =>
             interpretAndSaveSheet(
@@ -745,17 +736,13 @@ function buildMachine({
           ACCEPT_SHEET: {
             actions: [
               incrementLifetimeSheetCountAction,
-              assign({
-                reviewSheets: (context) => context.reviewSheets.slice(1),
-              }),
+              assign({ reviewSheets: withoutReviewedSheet }),
             ],
           },
           REJECT_SHEET: {
             actions: [
               deleteReviewedSheet,
-              assign({
-                reviewSheets: (context) => context.reviewSheets.slice(1),
-              }),
+              assign({ reviewSheets: withoutReviewedSheet }),
             ],
           },
         },
