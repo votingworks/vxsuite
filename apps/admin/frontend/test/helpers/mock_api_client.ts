@@ -7,6 +7,7 @@ import type {
   BallotCountReportWarning,
   CastVoteRecordFileMetadata,
   CastVoteRecordFileRecord,
+  CvrCountByPollingPlace,
   CvrFileMode,
   MachineConfig,
   MachineRecord,
@@ -422,6 +423,16 @@ export function createApiMock(
 
     expectGetCastVoteRecordFiles(fileRecords: CastVoteRecordFileRecord[]) {
       apiClient.getCastVoteRecordFiles.expectCallWith().resolves(fileRecords);
+    },
+
+    expectGetCvrCountsByPollingPlace(counts: CvrCountByPollingPlace[] = []) {
+      apiClient.getCvrCountsByPollingPlace.expectCallWith().resolves(counts);
+    },
+
+    expectGetNumCvrsOnlyInCvrFile(fileId: Id, numCvrs: number) {
+      apiClient.getNumCvrsOnlyInCvrFile
+        .expectCallWith({ fileId })
+        .resolves(numCvrs);
     },
 
     expectGetWriteInCandidates(

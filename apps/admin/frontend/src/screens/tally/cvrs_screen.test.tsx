@@ -2,6 +2,7 @@ import { describe, expect, test } from 'vitest';
 import { readElectionGeneralDefinition } from '@votingworks/fixtures';
 import type {
   CastVoteRecordFileRecord,
+  CvrCountByPollingPlace,
   CvrFileMode,
 } from '@votingworks/admin-backend';
 
@@ -80,7 +81,8 @@ test.each<{
     const api = createApiMock();
 
     api.expectGetCastVoteRecordFileMode('unlocked');
-    api.expectGetCastVoteRecordFiles(
+    expectCvrFiles(
+      api,
       files.map((file, i) => mockCvrFile({ id: `file${i}`, ...file }))
     );
 
@@ -105,21 +107,18 @@ test.each<{
 test('counts CVRs loaded from more than one file once', async () => {
   const api = createApiMock();
 
-  const laterExport = mockCvrFile({
-    id: 'later-export',
-    numCvrsImported: 53,
-    numCvrsNotInEarlierImports: 3,
-    numCvrsOnlyInThisImport: 3,
-  });
+  const laterExport = mockCvrFile({ id: 'later-export', numCvrsImported: 53 });
   const earlierExport = mockCvrFile({
     id: 'earlier-export',
     numCvrsImported: 50,
-    numCvrsNotInEarlierImports: 50,
-    numCvrsOnlyInThisImport: 0,
   });
 
   api.expectGetCastVoteRecordFileMode('test');
-  api.expectGetCastVoteRecordFiles([laterExport, earlierExport]);
+  expectCvrFiles(
+    api,
+    [laterExport, earlierExport],
+    [{ pollingPlaceId: place1!.id, cvrCount: 53 }]
+  );
 
   renderInAppContext(<CvrsScreen />, {
     apiMock: api,
@@ -143,16 +142,18 @@ test('counts CVRs loaded from more than one file once', async () => {
   const [removeLaterExport, removeEarlierExport] =
     screen.getAllButtons(/Remove CVR File/);
 
+  api.expectGetNumCvrsOnlyInCvrFile(earlierExport.id, 0);
   await userEvent.click(removeEarlierExport!);
   const earlierExportModal = within(await screen.findByRole('alertdialog'));
-  earlierExportModal.getByText(
+  await earlierExportModal.findByText(
     'No CVRs will be deleted and tallies will not change. All 50 CVRs in this file were also loaded from another file.'
   );
   await userEvent.click(earlierExportModal.getButton('Cancel'));
 
+  api.expectGetNumCvrsOnlyInCvrFile(laterExport.id, 3);
   await userEvent.click(removeLaterExport!);
   const laterExportModal = within(await screen.findByRole('alertdialog'));
-  laterExportModal.getByText(
+  await laterExportModal.findByText(
     '3 of the 53 CVRs loaded from this file will be permanently deleted and their tallies will be removed from reports. The other 50 CVRs were also loaded from another file and will be kept.'
   );
 });
@@ -161,7 +162,7 @@ test('location name search box filters location list', async () => {
   const api = createApiMock();
 
   api.expectGetCastVoteRecordFileMode('unlocked');
-  api.expectGetCastVoteRecordFiles([]);
+  expectCvrFiles(api, []);
 
   renderInAppContext(<CvrsScreen />, {
     apiMock: api,
@@ -190,7 +191,7 @@ test('location filter buttons filter location list', async () => {
   const loadedPlace = place1!;
 
   api.expectGetCastVoteRecordFileMode('unlocked');
-  api.expectGetCastVoteRecordFiles([
+  expectCvrFiles(api, [
     mockCvrFile({
       numCvrsImported: 15,
       pollingPlaceIds: [loadedPlace.id],
@@ -232,7 +233,7 @@ test('search input and filter buttons are both used for filtering', async () => 
   const loadedPlace = place1!;
 
   api.expectGetCastVoteRecordFileMode('unlocked');
-  api.expectGetCastVoteRecordFiles([
+  expectCvrFiles(api, [
     mockCvrFile({
       numCvrsImported: 15,
       pollingPlaceIds: [loadedPlace.id],
@@ -264,7 +265,7 @@ test('load button opens import panel', async () => {
   const api = createApiMock();
 
   api.expectGetCastVoteRecordFileMode('unlocked');
-  api.expectGetCastVoteRecordFiles([]);
+  expectCvrFiles(api, []);
 
   renderInAppContext(<CvrsScreen />, {
     apiMock: api,
@@ -289,7 +290,7 @@ test('delete button opens confirmation modal', async () => {
   const api = createApiMock();
 
   api.expectGetCastVoteRecordFileMode('unlocked');
-  api.expectGetCastVoteRecordFiles([
+  expectCvrFiles(api, [
     mockCvrFile({
       numCvrsImported: 15,
       pollingPlaceIds: [place1!.id],
@@ -320,7 +321,7 @@ describe('cvr modes', () => {
   async function renderWithMode(mode: CvrFileMode) {
     const api = createApiMock();
     api.expectGetCastVoteRecordFileMode(mode);
-    api.expectGetCastVoteRecordFiles([]);
+    expectCvrFiles(api, []);
 
     renderInAppContext(<CvrsScreen />, {
       apiMock: api,
@@ -365,7 +366,7 @@ describe('single-import deletion', () => {
     });
 
     api.expectGetCastVoteRecordFileMode('test');
-    api.expectGetCastVoteRecordFiles([file1, file2]);
+    expectCvrFiles(api, [file1, file2]);
 
     renderInAppContext(<CvrsScreen />, {
       apiMock: api,
@@ -379,15 +380,16 @@ describe('single-import deletion', () => {
     const deleteButtons = screen.getAllButtons(/Remove CVR File/);
     expect(deleteButtons).toHaveLength(2);
 
+    api.expectGetNumCvrsOnlyInCvrFile(file2.id, file2.numCvrsImported);
     await userEvent.click(deleteButtons[1]!);
     const modal = within(await screen.findByRole('alertdialog'));
-    modal.getByText(
+    await modal.findByText(
       new RegExp(`${file2.numCvrsImported} CVRs.+will be permanently deleted`)
     );
 
     api.apiClient.deleteCvrFile.expectCallWith({ fileId: file2.id }).resolves();
     api.expectGetCastVoteRecordFileMode('test');
-    api.expectGetCastVoteRecordFiles([file1]);
+    expectCvrFiles(api, [file1]);
 
     await userEvent.click(modal.getButton('Remove'));
     await waitFor(() => api.assertComplete());
@@ -400,7 +402,7 @@ describe('single-import deletion', () => {
     const api = createApiMock();
 
     api.expectGetCastVoteRecordFileMode('test');
-    api.expectGetCastVoteRecordFiles([
+    expectCvrFiles(api, [
       mockCvrFile({
         id: 'file1',
         numCvrsImported: 15,
@@ -418,6 +420,7 @@ describe('single-import deletion', () => {
     await waitFor(() => api.assertComplete());
 
     await userEvent.click(screen.getButton(new RegExp(place1!.name)));
+    api.expectGetNumCvrsOnlyInCvrFile('file1', 15);
     await userEvent.click(screen.getButton(/Remove CVR File/));
 
     const modal = within(await screen.findByRole('alertdialog'));
@@ -433,7 +436,7 @@ describe('single-import deletion', () => {
     const api = createApiMock();
 
     api.expectGetCastVoteRecordFileMode('test');
-    api.expectGetCastVoteRecordFiles([
+    expectCvrFiles(api, [
       mockCvrFile({
         id: 'file1',
         numCvrsImported: 15,
@@ -458,7 +461,6 @@ function mockCvrFile(
   file: Partial<CastVoteRecordFileRecord>
 ): CastVoteRecordFileRecord {
   const exportTimestamp = new Date().toISOString();
-  const numCvrsImported = file.numCvrsImported ?? 1;
 
   return {
     exportTimestamp,
@@ -468,12 +470,22 @@ function mockCvrFile(
     createdAt: exportTimestamp,
     electionId: election.id,
     filename: exportTimestamp,
-    numCvrsImported,
-    numCvrsNotInEarlierImports: numCvrsImported,
-    numCvrsOnlyInThisImport: numCvrsImported,
+    numCvrsImported: 1,
     precinctIds: [precinct1!.id],
     sha256Hash: 'hash',
     source: 'usb',
     ...file,
   };
+}
+
+function expectCvrFiles(
+  api: ReturnType<typeof createApiMock>,
+  files: CastVoteRecordFileRecord[],
+  cvrCounts: CvrCountByPollingPlace[] = files.map((file) => ({
+    pollingPlaceId: file.pollingPlaceIds[0]!,
+    cvrCount: file.numCvrsImported,
+  }))
+): void {
+  api.expectGetCastVoteRecordFiles(files);
+  api.expectGetCvrCountsByPollingPlace(cvrCounts);
 }

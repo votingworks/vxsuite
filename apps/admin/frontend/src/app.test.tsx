@@ -339,6 +339,7 @@ test('unconfiguring clears all cached data', async () => {
 
   // Go to the manual tallies screen
   apiMock.expectGetCastVoteRecordFiles([]);
+  apiMock.expectGetCvrCountsByPollingPlace();
   apiMock.expectGetCastVoteRecordFileMode('unlocked');
   apiMock.expectGetManualResultsMetadata(mockManualResultsMetadata);
   await userEvent.click(screen.getButton('Tally'));
@@ -377,6 +378,7 @@ test('unconfiguring clears all cached data', async () => {
   // the manual tally data to match the current election. This test ensures
   // that we clear cached data on unconfigure, not just invalidate it.
   apiMock.expectGetCastVoteRecordFiles([]);
+  apiMock.expectGetCvrCountsByPollingPlace();
   apiMock.expectGetCastVoteRecordFileMode('unlocked');
   apiMock.expectGetManualResultsMetadata([
     {
@@ -404,6 +406,7 @@ test('clearing results', async () => {
       pollingPlaceIds: [anyPollingPlace(electionDefinition.election).id],
     },
   ]);
+  apiMock.expectGetCvrCountsByPollingPlace();
   apiMock.expectGetCastVoteRecordFileMode('test');
 
   renderApp();
@@ -417,6 +420,7 @@ test('clearing results', async () => {
   apiMock.expectDeleteAllManualResults();
   apiMock.expectClearCastVoteRecordFiles();
   apiMock.expectGetCastVoteRecordFiles([]);
+  apiMock.expectGetCvrCountsByPollingPlace();
   apiMock.expectGetCastVoteRecordFileMode('unlocked');
   apiMock.expectGetCurrentElectionMetadata({ electionDefinition });
   await userEvent.click(screen.getButton('Remove All Tallies'));
@@ -460,6 +464,7 @@ test('election manager UI has expected nav', async () => {
   apiMock.expectGetCastVoteRecordFileMode('unlocked');
   apiMock.expectGetManualResultsMetadata([]);
   apiMock.expectGetCastVoteRecordFiles([]);
+  apiMock.expectGetCvrCountsByPollingPlace();
   apiMock.expectGetTotalBallotCount(100);
   renderApp();
   await apiMock.authenticateAsElectionManager(eitherNeitherElectionDefinition);

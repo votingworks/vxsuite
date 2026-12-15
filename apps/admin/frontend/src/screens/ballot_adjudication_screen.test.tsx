@@ -979,8 +979,6 @@ test('confirmation modal back returns and accept anyway resolves and navigates t
       filename: 'test.jsonl',
       exportTimestamp: new Date().toISOString(),
       numCvrsImported: 1,
-      numCvrsNotInEarlierImports: 1,
-      numCvrsOnlyInThisImport: 1,
       pollingPlaceIds: ['precinct-1-polling-place'],
       precinctIds: ['precinct-1'],
       source: 'usb',

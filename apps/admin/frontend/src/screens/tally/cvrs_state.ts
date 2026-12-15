@@ -1,6 +1,9 @@
 import React from 'react';
 
-import type { CastVoteRecordFileRecord } from '@votingworks/admin-backend';
+import type {
+  CastVoteRecordFileRecord,
+  CvrCountByPollingPlace,
+} from '@votingworks/admin-backend';
 import type { Id, PollingPlace } from '@votingworks/types';
 import { assertDefined } from '@votingworks/basics';
 
@@ -31,13 +34,14 @@ export function useCvrsState(): CvrsState | null {
   const locations = election.pollingPlaces;
 
   const files = api.getCastVoteRecordFiles.useQuery().data;
+  const cvrCounts = api.getCvrCountsByPollingPlace.useQuery().data;
   const mode = api.getCastVoteRecordFileMode.useQuery().data;
 
   return React.useMemo((): CvrsState | null => {
-    if (!files || !mode) return null;
+    if (!files || !cvrCounts || !mode) return null;
 
     const testMode = mode === 'test';
-    const locationCvrs = buildLocationCvrMap(locations, files);
+    const locationCvrs = buildLocationCvrMap(locations, files, cvrCounts);
 
     let totalCvrs = 0;
     let locationsLoaded = 0;
@@ -57,12 +61,13 @@ export function useCvrsState(): CvrsState | null {
       testMode,
       totalCvrs,
     };
-  }, [files, isOfficialResults, locations, mode]);
+  }, [cvrCounts, files, isOfficialResults, locations, mode]);
 }
 
 function buildLocationCvrMap(
   places: readonly PollingPlace[],
-  files: CastVoteRecordFileRecord[]
+  files: CastVoteRecordFileRecord[],
+  cvrCounts: CvrCountByPollingPlace[]
 ): Map<Id, LocationCvrs> {
   const map = new Map(
     places.map<[Id, LocationCvrs]>((p) => [
@@ -88,9 +93,17 @@ function buildLocationCvrMap(
       'invalid polling place ID in CVR export'
     );
 
-    meta.cvrCount += file.numCvrsNotInEarlierImports;
     meta.files.push(file);
     for (const id of file.scannerIds) meta.scannerIds.add(id);
+  }
+
+  for (const { pollingPlaceId, cvrCount } of cvrCounts) {
+    const meta = assertDefined(
+      map.get(pollingPlaceId),
+      'invalid polling place ID in scanner batch'
+    );
+
+    meta.cvrCount += cvrCount;
   }
 
   return map;

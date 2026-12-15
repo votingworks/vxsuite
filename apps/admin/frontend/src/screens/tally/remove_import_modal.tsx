@@ -14,9 +14,7 @@ function countCvrs(n: number): string {
   return `${format.count(n)} ${n === 1 ? 'CVR' : 'CVRs'}`;
 }
 
-function removalSummary(cvrImport: CvrImport): string {
-  const nCvrs = cvrImport.numCvrsImported;
-  const nCvrsToDelete = cvrImport.numCvrsOnlyInThisImport;
+function removalSummary(nCvrs: number, nCvrsToDelete: number): string {
   const nCvrsToKeep = nCvrs - nCvrsToDelete;
 
   if (nCvrsToKeep === 0) {
@@ -47,11 +45,18 @@ function removalSummary(cvrImport: CvrImport): string {
   ].join(' ');
 }
 
-export function RemoveImportModal(props: RemoveImportModalProps): JSX.Element {
+export function RemoveImportModal(
+  props: RemoveImportModalProps
+): JSX.Element | null {
   const { cvrImport, close } = props;
 
+  const nCvrsToDeleteQuery = api.getNumCvrsOnlyInCvrFile.useQuery({
+    fileId: cvrImport.id,
+  });
   const mutation = api.deleteCvrFile.useMutation();
   const deleting = mutation.status === 'loading';
+
+  if (!nCvrsToDeleteQuery.isSuccess) return null;
 
   function remove() {
     mutation.mutate({ fileId: cvrImport.id }, { onSuccess: close });
@@ -84,7 +89,9 @@ export function RemoveImportModal(props: RemoveImportModalProps): JSX.Element {
       title="Remove CVR File"
       content={
         <React.Fragment>
-          <P>{removalSummary(cvrImport)}</P>
+          <P>
+            {removalSummary(cvrImport.numCvrsImported, nCvrsToDeleteQuery.data)}
+          </P>
           <P>
             <Font weight="bold">Exported:</Font> {exportDate}
           </P>

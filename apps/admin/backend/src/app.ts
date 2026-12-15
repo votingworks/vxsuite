@@ -80,6 +80,7 @@ import { isBallotsZipFileName } from '@votingworks/election-definition-backend';
 import { AvahiService } from '@votingworks/networking';
 import type {
   CastVoteRecordFileRecord,
+  CvrCountByPollingPlace,
   CvrFileImportInfo,
   CvrFileMode,
   ElectionRecord,
@@ -818,6 +819,16 @@ function buildApi({
 
     getCastVoteRecordFiles(): CastVoteRecordFileRecord[] {
       return store.getCvrFiles(loadCurrentElectionIdOrThrow(workspace));
+    },
+
+    getCvrCountsByPollingPlace(): CvrCountByPollingPlace[] {
+      return store.getCvrCountsByPollingPlace(
+        loadCurrentElectionIdOrThrow(workspace)
+      );
+    },
+
+    getNumCvrsOnlyInCvrFile(input: { fileId: Id }): number {
+      return store.getNumCvrsOnlyInCvrFile(input.fileId);
     },
 
     async addCastVoteRecordFile(input: {

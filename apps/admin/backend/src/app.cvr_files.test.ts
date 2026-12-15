@@ -444,13 +444,14 @@ test('handles file with previously added entries by adding only the new entries'
     })
   ).assertOk('expected to load cast vote record report successfully');
   expect(await apiClient.getCastVoteRecordFiles()).toEqual([
-    expect.objectContaining({
-      id: initialImportInfo.id,
-      numCvrsImported: 10,
-      numCvrsNotInEarlierImports: 10,
-      numCvrsOnlyInThisImport: 10,
-    }),
+    expect.objectContaining({ id: initialImportInfo.id, numCvrsImported: 10 }),
   ]);
+  expect(await apiClient.getCvrCountsByPollingPlace()).toEqual([
+    { pollingPlaceId: expect.any(String), cvrCount: 10 },
+  ]);
+  expect(
+    await apiClient.getNumCvrsOnlyInCvrFile({ fileId: initialImportInfo.id })
+  ).toEqual(10);
   expect(await apiClient.getTotalBallotCount()).toEqual(10);
 
   // create file that is duplicate but with new entries
@@ -470,35 +471,36 @@ test('handles file with previously added entries by adding only the new entries'
     fileMode: 'test',
     fileName: basename(laterReportDirectoryPath),
   });
-  const filesAfterBothImports = await apiClient.getCastVoteRecordFiles();
-  expect(filesAfterBothImports).toHaveLength(2);
-  expect(filesAfterBothImports).toEqual(
+  expect(await apiClient.getCastVoteRecordFiles()).toEqual(
     expect.arrayContaining([
       expect.objectContaining({
         id: initialImportInfo.id,
         numCvrsImported: 10,
-        numCvrsNotInEarlierImports: 10,
-        numCvrsOnlyInThisImport: 0,
       }),
-      expect.objectContaining({
-        id: cvrImportInfo.id,
-        numCvrsImported: 20,
-        numCvrsNotInEarlierImports: 10,
-        numCvrsOnlyInThisImport: 10,
-      }),
+      expect.objectContaining({ id: cvrImportInfo.id, numCvrsImported: 20 }),
     ])
   );
+  expect(await apiClient.getCvrCountsByPollingPlace()).toEqual([
+    { pollingPlaceId: expect.any(String), cvrCount: 20 },
+  ]);
+  expect(
+    await apiClient.getNumCvrsOnlyInCvrFile({ fileId: initialImportInfo.id })
+  ).toEqual(0);
+  expect(
+    await apiClient.getNumCvrsOnlyInCvrFile({ fileId: cvrImportInfo.id })
+  ).toEqual(10);
   expect(await apiClient.getTotalBallotCount()).toEqual(20);
 
   await apiClient.deleteCvrFile({ fileId: initialImportInfo.id });
   expect(await apiClient.getCastVoteRecordFiles()).toEqual([
-    expect.objectContaining({
-      id: cvrImportInfo.id,
-      numCvrsImported: 20,
-      numCvrsNotInEarlierImports: 20,
-      numCvrsOnlyInThisImport: 20,
-    }),
+    expect.objectContaining({ id: cvrImportInfo.id, numCvrsImported: 20 }),
   ]);
+  expect(await apiClient.getCvrCountsByPollingPlace()).toEqual([
+    { pollingPlaceId: expect.any(String), cvrCount: 20 },
+  ]);
+  expect(
+    await apiClient.getNumCvrsOnlyInCvrFile({ fileId: cvrImportInfo.id })
+  ).toEqual(20);
   expect(await apiClient.getTotalBallotCount()).toEqual(20);
 });
 

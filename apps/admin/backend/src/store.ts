@@ -108,6 +108,7 @@ import type { BaseLogger } from '@votingworks/logging';
 import {
   type CastVoteRecordFileRecord,
   CastVoteRecordFileRecordSchema,
+  type CvrCountByPollingPlace,
   type CvrFileMode,
   type ElectionRecord,
   type ManualResultsIdentifier,
@@ -2307,6 +2308,48 @@ export class Store implements BaseStore {
     return [parseRow(frontRow), parseRow(backRow)];
   }
 
+  getCvrCountsByPollingPlace(electionId: Id): CvrCountByPollingPlace[] {
+    return this.client.all(
+      `
+        select
+          scanner_batches.polling_place_id as pollingPlaceId,
+          sum(batch_cvr_counts.cvrCount) as cvrCount
+        from (
+          select batch_id, count(*) as cvrCount
+          from cvrs
+          where election_id = ?
+          group by batch_id
+        ) batch_cvr_counts
+        join scanner_batches on
+          scanner_batches.election_id = ?
+          and scanner_batches.id = batch_cvr_counts.batch_id
+        group by scanner_batches.polling_place_id
+      `,
+      electionId,
+      electionId
+    ) as CvrCountByPollingPlace[];
+  }
+
+  getNumCvrsOnlyInCvrFile(fileId: Id): number {
+    const row = this.client.one(
+      `
+        select count(*) as numCvrs
+        from cvr_file_entries
+        where
+          cvr_file_id = ?
+          and not exists (
+            select 1 from cvr_file_entries other
+            where
+              other.cvr_id = cvr_file_entries.cvr_id
+              and other.cvr_file_id != ?
+          )
+      `,
+      fileId,
+      fileId
+    ) as { numCvrs: number };
+    return row.numCvrs;
+  }
+
   getCvrFiles(electionId: Id): CastVoteRecordFileRecord[] {
     debug('querying database for cvr file list');
     const results = this.client.all(
@@ -2316,22 +2359,6 @@ export class Store implements BaseStore {
         filename,
         export_timestamp as exportTimestamp,
         count(cvr_file_entries.cvr_id) as numCvrsImported,
-        count(cvr_file_entries.cvr_id) filter (
-          where not hasSharedCvrs or not exists (
-            select 1 from cvr_file_entries earlier
-            where
-              earlier.cvr_id = cvr_file_entries.cvr_id
-              and earlier.rowid < cvr_file_entries.rowid
-          )
-        ) as numCvrsNotInEarlierImports,
-        count(cvr_file_entries.cvr_id) filter (
-          where not hasSharedCvrs or not exists (
-            select 1 from cvr_file_entries other
-            where
-              other.cvr_id = cvr_file_entries.cvr_id
-              and other.rowid != cvr_file_entries.rowid
-          )
-        ) as numCvrsOnlyInThisImport,
         polling_place_ids as pollingPlaceIds,
         precinct_ids as precinctIds,
         scanner_ids as scannerIds,
@@ -2339,13 +2366,6 @@ export class Store implements BaseStore {
         source,
         datetime(cvr_files.created_at, 'localtime') as createdAt
       from cvr_files
-      cross join (
-        select exists (
-          select 1 from cvr_file_entries
-          group by cvr_id
-          having count(*) > 1
-        ) as hasSharedCvrs
-      )
       left join cvr_file_entries on cvr_file_entries.cvr_file_id = cvr_files.id
       where cvr_files.election_id = ?
       group by cvr_files.id
@@ -2357,8 +2377,6 @@ export class Store implements BaseStore {
       filename: string;
       exportTimestamp: string;
       numCvrsImported: number;
-      numCvrsNotInEarlierImports: number;
-      numCvrsOnlyInThisImport: number;
       pollingPlaceIds: string;
       precinctIds: string;
       scannerIds: string;
@@ -2380,8 +2398,6 @@ export class Store implements BaseStore {
             result.exportTimestamp
           ),
           numCvrsImported: result.numCvrsImported,
-          numCvrsNotInEarlierImports: result.numCvrsNotInEarlierImports,
-          numCvrsOnlyInThisImport: result.numCvrsOnlyInThisImport,
           pollingPlaceIds: safeParseJson(result.pollingPlaceIds).unsafeUnwrap(),
           precinctIds: safeParseJson(result.precinctIds).unsafeUnwrap(),
           scannerIds: safeParseJson(result.scannerIds).unsafeUnwrap(),

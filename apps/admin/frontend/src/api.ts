@@ -429,6 +429,33 @@ export const getCastVoteRecordFiles = {
   },
 } as const;
 
+export const getCvrCountsByPollingPlace = {
+  queryKey(): QueryKey {
+    return ['getCvrCountsByPollingPlace'];
+  },
+  useQuery() {
+    const apiClient = useApiClient();
+    return useQuery(this.queryKey(), () =>
+      apiClient.getCvrCountsByPollingPlace()
+    );
+  },
+} as const;
+
+type GetNumCvrsOnlyInCvrFileInput = QueryInput<'getNumCvrsOnlyInCvrFile'>;
+export const getNumCvrsOnlyInCvrFile = {
+  queryKey(input: GetNumCvrsOnlyInCvrFileInput): QueryKey {
+    return ['getNumCvrsOnlyInCvrFile', input];
+  },
+  useQuery(input: GetNumCvrsOnlyInCvrFileInput) {
+    const apiClient = useApiClient();
+    return useQuery(
+      this.queryKey(input),
+      () => apiClient.getNumCvrsOnlyInCvrFile(input),
+      { cacheTime: 0, staleTime: 0, refetchOnWindowFocus: false }
+    );
+  },
+} as const;
+
 export const getCastVoteRecordFileMode = {
   queryKey(): QueryKey {
     return ['getCastVoteRecordFileMode'];
@@ -810,6 +837,7 @@ function invalidateCastVoteRecordQueries(
     // cast vote record endpoints
     queryClient.invalidateQueries(getCastVoteRecordFileMode.queryKey()),
     queryClient.invalidateQueries(getCastVoteRecordFiles.queryKey()),
+    queryClient.invalidateQueries(getCvrCountsByPollingPlace.queryKey()),
 
     // scanner batches are generated from cast vote records
     queryClient.invalidateQueries(getScannerBatches.queryKey()),

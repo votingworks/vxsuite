@@ -40,6 +40,7 @@ const nLocations = electionDefinition.election.pollingPlaces.length;
 test('refreshes CVR data when the server-side data version changes', async () => {
   apiMock.expectGetCastVoteRecordFileMode('unlocked');
   apiMock.expectGetCastVoteRecordFiles([]);
+  apiMock.expectGetCvrCountsByPollingPlace();
   // The refresher is mounted by the election manager routes, not the screen
   renderInAppContext(<AppRoutes />, {
     electionDefinition,
@@ -61,6 +62,7 @@ test('refreshes CVR data when the server-side data version changes', async () =>
       ],
     },
   ]);
+  apiMock.expectGetCvrCountsByPollingPlace();
   apiMock.setCastVoteRecordsDataVersion(1);
   await vi.advanceTimersByTimeAsync(1000);
 
@@ -71,6 +73,7 @@ test('refreshes CVR data when the server-side data version changes', async () =>
 test('has tabs for CVRs and Manual Tallies', async () => {
   apiMock.expectGetCastVoteRecordFileMode('unlocked');
   apiMock.expectGetCastVoteRecordFiles([]);
+  apiMock.expectGetCvrCountsByPollingPlace();
   renderInAppContext(<TallyScreen />, {
     electionDefinition,
     apiMock,
@@ -102,6 +105,7 @@ test('has tabs for CVRs and Manual Tallies', async () => {
 test('hides Manual Tallies tab for combined ballot primary elections', async () => {
   apiMock.expectGetCastVoteRecordFileMode('unlocked');
   apiMock.expectGetCastVoteRecordFiles([]);
+  apiMock.expectGetCvrCountsByPollingPlace();
   renderInAppContext(<TallyScreen />, {
     electionDefinition: readElectionCombinedBallotPrimaryDefinition(),
     apiMock,
@@ -117,6 +121,7 @@ test('hides Manual Tallies tab for combined ballot primary elections', async () 
 test('redirects /tally/manual to CVRs tab for combined ballot primary elections', async () => {
   apiMock.expectGetCastVoteRecordFileMode('unlocked');
   apiMock.expectGetCastVoteRecordFiles([]);
+  apiMock.expectGetCvrCountsByPollingPlace();
   renderInAppContext(<TallyScreen />, {
     electionDefinition: readElectionCombinedBallotPrimaryDefinition(),
     apiMock,
