@@ -7,6 +7,7 @@ export class TestStore {
   private readonly schemaName: string;
   private readonly db: Db;
   private readonly store: Store;
+  private tablesToReset?: string[];
 
   private readonly logger: BaseLogger;
 
@@ -24,10 +25,25 @@ export class TestStore {
     return this.store;
   }
 
+  /** Migrates the schema on first call and empties every table after that. */
   async init(): Promise<void> {
     await this.db.withClient(async (client) => {
+      if (this.tablesToReset) {
+        await client.query(
+          `truncate ${this.tablesToReset.join(', ')} restart identity cascade;`
+        );
+        return;
+      }
+
       await client.query(`drop schema if exists ${this.schemaName} cascade;`);
       await client.runMigrations({ noLock: true, schemaName: this.schemaName });
+      const result = await client.query(
+        `select tablename from pg_tables where schemaname = $1 and tablename != 'pgmigrations'`,
+        this.schemaName
+      );
+      this.tablesToReset = result.rows.map(
+        (row: { tablename: string }) => `${this.schemaName}.${row.tablename}`
+      );
     });
   }
 
