@@ -22,17 +22,8 @@ import {
   iter,
   throwIllegalValue,
 } from '@votingworks/basics';
-import { createRequire } from 'node:module';
 import { getMachineId } from '@votingworks/backend';
 import type { Store } from '../store.ts';
-
-// `memoize-one` is CJS (`module.exports = fn`), but its types declare a
-// `export default`. Under node16 that mismatch makes neither a default nor a
-// namespace import resolve to the callable, so load it via require (which yields
-// the raw `module.exports`) and type it from the default export.
-const memoizeOne = createRequire(import.meta.url)(
-  'memoize-one'
-) as typeof import('memoize-one').default;
 
 export function isHmpbPage(
   interpretation: PageInterpretation
@@ -177,22 +168,11 @@ export async function getScannerResults({
   );
 }
 
-const getScannerResultsMemoizedByBallotCount = memoizeOne(
-  (store: Store, _ballotCount: number) => getScannerResults({ store })
-);
-
-export function getScannerResultsMemoized({
-  store,
-}: {
-  store: Store;
-}): Promise<ScannerResultsByParty> {
-  return getScannerResultsMemoizedByBallotCount(
-    store,
-    store.getBallotsCounted()
-  );
-}
-
-async function getScannerResultsByPrecinct({
+/**
+ * Returns per-precinct election results. For primary elections, results within
+ * each precinct are combined across parties.
+ */
+export async function getScannerResultsByPrecinct({
   store,
 }: {
   store: Store;
@@ -218,24 +198,4 @@ async function getScannerResultsByPrecinct({
   }
 
   return resultsByPrecinct;
-}
-
-const getScannerResultsByPrecinctMemoizedByBallotCount = memoizeOne(
-  (store: Store, _ballotCount: number) => getScannerResultsByPrecinct({ store })
-);
-
-/**
- * Returns per-precinct election results, memoized by ballot count.
- * For primary elections, results within each precinct are combined
- * across parties.
- */
-export function getScannerResultsByPrecinctMemoized({
-  store,
-}: {
-  store: Store;
-}): Promise<Record<PrecinctId, Tabulation.ElectionResults>> {
-  return getScannerResultsByPrecinctMemoizedByBallotCount(
-    store,
-    store.getBallotsCounted()
-  );
 }

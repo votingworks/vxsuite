@@ -72,7 +72,7 @@ import {
 } from './util/diagnostics.ts';
 import { saveReadinessReport } from './printing/readiness_report.ts';
 import type { AudioPlayer, SoundName } from './audio/audio.ts';
-import { getScannerResultsByPrecinctMemoized } from './util/results.ts';
+import { getScannerResultsByPrecinct } from './util/results.ts';
 import { createStatusUpdates, type StatusUpdate } from './status_updates.ts';
 
 export const BALLOT_AUDIT_ID_FILE_NAME = 'ballot-audit-id-secret-key.txt';
@@ -660,7 +660,7 @@ export function buildApi({
       const lastPollsTransition = store.getLastPollsTransition();
       assert(lastPollsTransition !== null);
 
-      const resultsByPrecinct = await getScannerResultsByPrecinctMemoized({
+      const resultsByPrecinct = await getScannerResultsByPrecinct({
         store,
       });
 

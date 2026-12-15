@@ -2348,9 +2348,6 @@ importers:
       luxon:
         specifier: ^3.0.0
         version: 3.3.0
-      memoize-one:
-        specifier: ^6.0.0
-        version: 6.0.0
       tmp:
         specifier: ^0.2.6
         version: 0.2.7
