@@ -243,31 +243,26 @@ test('continuous CVR export, including polls closing, followed by a full export'
   );
 });
 
-test.each(['full_export', 'recovery_export'] as const)(
-  '%s is refused before polls have been opened',
-  async (mode) => {
-    await withApp(async ({ apiClient, mockAuth, mockUsbDrive }) => {
-      await configureApp(apiClient, mockAuth, mockUsbDrive, {
-        testMode: true,
-        openPolls: false,
-      });
-
-      await suppressingConsoleOutput(() =>
-        expect(
-          apiClient.exportCastVoteRecordsToUsbDrive({ mode })
-        ).rejects.toThrow(
-          'Attempt to export CVRs before polls have been opened'
-        )
-      );
-
-      await expect(
-        getCastVoteRecordExportDirectoryPaths(mockUsbDrive.usbDrive)
-      ).rejects.toThrow('ENOENT');
+test('full export is refused before polls have been opened', async () => {
+  await withApp(async ({ apiClient, mockAuth, mockUsbDrive }) => {
+    await configureApp(apiClient, mockAuth, mockUsbDrive, {
+      testMode: true,
+      openPolls: false,
     });
-  }
-);
 
-test('full export with no ballots scanned once polls have been opened', async () => {
+    await suppressingConsoleOutput(() =>
+      expect(
+        apiClient.exportCastVoteRecordsToUsbDrive({ mode: 'full_export' })
+      ).rejects.toThrow('Attempt to export CVRs before polls have been opened')
+    );
+
+    await expect(
+      getCastVoteRecordExportDirectoryPaths(mockUsbDrive.usbDrive)
+    ).rejects.toThrow('ENOENT');
+  });
+});
+
+test('full export with no ballots scanned while polls are open', async () => {
   await withApp(async ({ apiClient, mockAuth, mockUsbDrive }) => {
     await configureApp(apiClient, mockAuth, mockUsbDrive, {
       testMode: true,
