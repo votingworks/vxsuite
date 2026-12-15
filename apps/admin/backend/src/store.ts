@@ -2313,7 +2313,7 @@ export class Store implements BaseStore {
         export_timestamp as exportTimestamp,
         count(cvr_file_entries.cvr_id) as numCvrsImported,
         count(cvr_file_entries.cvr_id) filter (
-          where not exists (
+          where not hasSharedCvrs or not exists (
             select 1 from cvr_file_entries earlier
             where
               earlier.cvr_id = cvr_file_entries.cvr_id
@@ -2321,7 +2321,7 @@ export class Store implements BaseStore {
           )
         ) as numCvrsNotInEarlierImports,
         count(cvr_file_entries.cvr_id) filter (
-          where not exists (
+          where not hasSharedCvrs or not exists (
             select 1 from cvr_file_entries other
             where
               other.cvr_id = cvr_file_entries.cvr_id
@@ -2335,6 +2335,13 @@ export class Store implements BaseStore {
         source,
         datetime(cvr_files.created_at, 'localtime') as createdAt
       from cvr_files
+      cross join (
+        select exists (
+          select 1 from cvr_file_entries
+          group by cvr_id
+          having count(*) > 1
+        ) as hasSharedCvrs
+      )
       left join cvr_file_entries on cvr_file_entries.cvr_file_id = cvr_files.id
       where cvr_files.election_id = ?
       group by cvr_files.id
