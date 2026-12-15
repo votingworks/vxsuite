@@ -159,7 +159,11 @@ exports[`Default system settings for NH - If a change is intentional, update sna
 
 exports[`Default system settings for SLI - If a change is intentional, update snapshot 1`] = `
 {
-  "adminAdjudicationReasons": [],
+  "adminAdjudicationReasons": [
+    "Overvote",
+    "BlankBallot",
+    "MarginalMark",
+  ],
   "auth": {
     "arePollWorkerCardPinsEnabled": false,
     "inactiveSessionTimeLimitMinutes": 30,
@@ -168,15 +172,22 @@ exports[`Default system settings for SLI - If a change is intentional, update sn
     "startingCardLockoutDurationSeconds": 15,
   },
   "bmdPrintMode": "bubble_ballot",
-  "centralScanAdjudicationReasons": [],
+  "centralScanAdjudicationReasons": [
+    "UnmarkedWriteIn",
+  ],
   "disallowCastingOvervotes": false,
+  "enableEarlyVoting": true,
   "markThresholds": {
-    "definite": 0.07,
+    "definite": 0.1,
     "marginal": 0.05,
     "writeInInkAreaMm2": 4,
   },
   "maxCumulativeStreakWidth": 5,
-  "precinctScanAdjudicationReasons": [],
+  "precinctScanAdjudicationReasons": [
+    "Overvote",
+    "BlankBallot",
+    "UnmarkedWriteIn",
+  ],
   "retryStreakWidthThreshold": 1,
 }
 `;

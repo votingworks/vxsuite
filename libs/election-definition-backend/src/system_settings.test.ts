@@ -2,10 +2,7 @@ import { expect, test } from 'vitest';
 import type { SystemSettings } from '@votingworks/types';
 
 import { StateCodes } from './state_features.ts';
-import {
-  SLI_DEFAULT_SYSTEM_SETTINGS,
-  stateDefaultSystemSettings,
-} from './system_settings.ts';
+import { stateDefaultSystemSettings } from './system_settings.ts';
 
 const quickResultsReportingUrl = 'http://localhost:3000/report';
 
@@ -37,8 +34,8 @@ test('stateDefaultSystemSettings omits quick results reporting without a URL', (
   }
 });
 
-test('stateDefaultSystemSettings uses the test lab defaults for SLI', () => {
+test('stateDefaultSystemSettings ignores the quick results reporting URL for SLI', () => {
   expect(
     stateDefaultSystemSettings('SLI', { quickResultsReportingUrl })
-  ).toEqual(SLI_DEFAULT_SYSTEM_SETTINGS);
+  ).not.toHaveProperty('quickResultsReportingUrl');
 });

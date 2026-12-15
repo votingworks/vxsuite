@@ -99,7 +99,7 @@ export const nonVxOrganizationUser: OrganizationUser = {
 export const sliJurisdiction: Jurisdiction = {
   id: 'sli-jurisdiction-id',
   name: 'SLI',
-  stateCode: 'DEMO',
+  stateCode: 'SLI',
   softwareVersion: LATEST_SOFTWARE_VERSION,
   organization: sliOrganization,
 };
