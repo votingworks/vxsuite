@@ -101,6 +101,7 @@ import {
 import { z } from 'zod/v4';
 import type { TranslatedString } from './translations.ts';
 import { getMachineState } from './state.ts';
+import type { AudioClip } from './audio.ts';
 
 /** Progress of building an election package. */
 export interface ElectionPackageProgress {
@@ -2238,6 +2239,79 @@ export class ElectionDefinitionStore {
           translation.key,
           translation.englishText,
           translation.translatedText ?? null
+        );
+      }
+    });
+  }
+
+  getAudioClipTexts(
+    electionId: ElectionId,
+    languageCode: LanguageCode
+  ): Array<Omit<AudioClip, 'audioData'>> {
+    return this.client.all(
+      `
+      select key, text
+      from design_audio_clips
+      where election_id = ? and language_code = ?
+      `,
+      electionId,
+      languageCode
+    ) as Array<Omit<AudioClip, 'audioData'>>;
+  }
+
+  /**
+   * Loads the saved audio clips for the given language code. Note that these
+   * clips may be outdated if the text content has changed since they were
+   * saved. To ensure outdated clips are not used, use
+   * `audio.loadStringsAndAudio` to get a listing of strings with current audio
+   * clips.
+   */
+  getAudioClipData(
+    electionId: ElectionId,
+    languageCode: LanguageCode
+  ): Array<Omit<AudioClip, 'text'>> {
+    return this.client.all(
+      `
+      select key, audio_data as "audioData"
+      from design_audio_clips
+      where election_id = ? and language_code = ?
+      `,
+      electionId,
+      languageCode
+    ) as Array<Omit<AudioClip, 'text'>>;
+  }
+
+  updateAudioClips(
+    electionId: ElectionId,
+    languageCode: LanguageCode,
+    clips: AudioClip[]
+  ): void {
+    this.client.transaction(() => {
+      // We always expect the entire current set of audio clips to be provided,
+      // so it's simplest to delete all existing audio clips and re-insert them.
+      // This also has the bonus side-effect of cleaning up any audio clips for
+      // strings that are no longer in the election.
+      this.client.run(
+        `delete from design_audio_clips where election_id = ? and language_code = ?`,
+        electionId,
+        languageCode
+      );
+      for (const clip of clips) {
+        this.client.run(
+          `
+          insert into design_audio_clips (
+            election_id,
+            language_code,
+            key,
+            text,
+            audio_data
+          ) values (?, ?, ?, ?, ?)
+          `,
+          electionId,
+          languageCode,
+          clip.key,
+          clip.text,
+          clip.audioData
         );
       }
     });

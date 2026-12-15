@@ -620,6 +620,15 @@ create table design_translations (
   primary key (election_id, language_code, key)
 ) strict;
 
+create table design_audio_clips (
+  election_id text not null references design_elections(id) on delete cascade,
+  language_code text not null,
+  key text not null,
+  text text not null,
+  audio_data blob not null,
+  primary key (election_id, language_code, key)
+) strict;
+
 create table design_election_packages (
   election_id text primary key,
   status text not null default 'building'
