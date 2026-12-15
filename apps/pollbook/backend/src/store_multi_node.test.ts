@@ -1,5 +1,4 @@
-import { test, expect, vi } from 'vitest';
-import { sleep } from '@votingworks/basics';
+import { afterEach, beforeEach, test, expect, vi } from 'vitest';
 import { makeTemporaryDirectory } from '@votingworks/fixtures';
 import { mockBaseLogger } from '@votingworks/logging';
 import type {
@@ -18,6 +17,14 @@ import {
 import { HybridLogicalClock } from './hybrid_logical_clock.ts';
 import { LocalStore } from './local_store.ts';
 import { PeerStore } from './peer_store.ts';
+
+beforeEach(() => {
+  vi.useFakeTimers({ toFake: ['Date'] });
+});
+
+afterEach(() => {
+  vi.useRealTimers();
+});
 
 function setupFileStores(machineId: string): [LocalStore, PeerStore] {
   const workspacePath = makeTemporaryDirectory();
@@ -110,7 +117,7 @@ test('stores will not sync when not configured properly', () => {
 // - PollbookB comes back online and resyncs with PollbookA
 // - PollbookA refinds and resyncs with PollbookB
 // Desired State: PollbookA and B both see Bob, Charlie and Sue as checked in with the check in for Sue coming from PollbookA
-test('offline undo with later real time check in', async () => {
+test('offline undo with later real time check in', () => {
   // Set up two pollbook nodes
   const [localA, peerA] = setupFileStores('pollbook-a');
   const [localB, peerB] = setupFileStores('pollbook-b');
@@ -173,8 +180,8 @@ test('offline undo with later real time check in', async () => {
   });
   localB.recordUndoVoterCheckIn({ voterId: 'sue', reason: '' });
 
-  // Wait a bit to ensure physical timestamps will be different
-  await sleep(10);
+  // Advance the clock so physical timestamps differ
+  vi.advanceTimersByTime(10);
 
   // Sue checks in on PollbookA
   localA.recordVoterCheckIn({
@@ -315,7 +322,7 @@ test('bad system time nodes should be able to undo', () => {
 
 // This test is particularly complex because Pollbook B last synced with Pollbook A AFTER the event occurred on Pollbook C that it now needs from Pollbook A.
 
-test("getting a offline machines events when I've synced with the online machine more recently", async () => {
+test("getting a offline machines events when I've synced with the online machine more recently", () => {
   // Set up three pollbook nodes
   const [localA, peerA] = setupFileStores('pollbook-a');
   const [localB, peerB] = setupFileStores('pollbook-b');
@@ -386,8 +393,8 @@ test("getting a offline machines events when I've synced with the online machine
   }
 
   // PollbookC goes offline
-  // Wait a bit to ensure physical timestamps will be different
-  await sleep(10);
+  // Advance the clock so physical timestamps differ
+  vi.advanceTimersByTime(10);
 
   // Sue checks in on PollbookC while offline
   localC.recordVoterCheckIn({
@@ -396,8 +403,8 @@ test("getting a offline machines events when I've synced with the online machine
     ballotParty: 'DEM',
   });
 
-  // Wait a bit to ensure physical timestamps will be different
-  await sleep(10);
+  // Advance the clock so physical timestamps differ
+  vi.advanceTimersByTime(10);
 
   // PollbookA and PollbookB check in more voters and sync events
   localA.recordVoterCheckIn({
@@ -477,7 +484,7 @@ test("getting a offline machines events when I've synced with the online machine
   }
 });
 
-test('last write wins on double check ins', async () => {
+test('last write wins on double check ins', () => {
   const [localA, peerA] = setupFileStores('pollbook-a');
   const [localB, peerB] = setupFileStores('pollbook-b');
 
@@ -527,7 +534,7 @@ test('last write wins on double check ins', async () => {
   ]);
 
   // allow real time to pass
-  await sleep(10);
+  vi.advanceTimersByTime(10);
 
   localB.recordVoterCheckIn({
     voterId: 'bob',
@@ -1349,7 +1356,7 @@ test('register, check in, then change name/address, sync', () => {
 });
 
 // Simultaneous name/address changes on different machines, then sync and verify last write wins
-test('simultaneous name/address changes, last write wins', async () => {
+test('simultaneous name/address changes, last write wins', () => {
   const [localA, peerA] = setupFileStores('pollbook-a');
   const [localB, peerB] = setupFileStores('pollbook-b');
   const testElectionDefinition = getTestElectionDefinition();
@@ -1377,7 +1384,7 @@ test('simultaneous name/address changes, last write wins', async () => {
     suffix: '',
   });
   // Name change on B (should win after sync)
-  await sleep(10);
+  vi.advanceTimersByTime(10);
   localB.changeVoterName('sim', {
     firstName: 'Simon',
     middleName: '',
@@ -1399,7 +1406,7 @@ test('simultaneous name/address changes, last write wins', async () => {
     precinct: 'precinct-0',
   });
   // Address change on B (should win after sync)
-  await sleep(10);
+  vi.advanceTimersByTime(10);
   localB.changeVoterAddress('sim', {
     streetNumber: '15',
     streetSuffix: '',
@@ -1425,7 +1432,7 @@ test('simultaneous name/address changes, last write wins', async () => {
   }
 });
 
-test('check in event on an offline machine BEFORE the mark inactive', async () => {
+test('check in event on an offline machine BEFORE the mark inactive', () => {
   const [localA, peerA] = setupFileStores('pollbook-a');
   const [localB, peerB] = setupFileStores('pollbook-b');
   const testElectionDefinition = getTestElectionDefinition();
@@ -1452,7 +1459,7 @@ test('check in event on an offline machine BEFORE the mark inactive', async () =
     ballotParty: 'DEM',
   });
   // Wait a bit to ensure the last event is before the next event.
-  await sleep(10);
+  vi.advanceTimersByTime(10);
   // Mark inactive on A
   localA.markVoterInactive('mia');
   // Bring B online and sync
@@ -1466,7 +1473,7 @@ test('check in event on an offline machine BEFORE the mark inactive', async () =
   }
 });
 
-test('check in event on an offline machine AFTER the mark inactive', async () => {
+test('check in event on an offline machine AFTER the mark inactive', () => {
   const [localA, peerA] = setupFileStores('pollbook-a');
   const [localB, peerB] = setupFileStores('pollbook-b');
   const testElectionDefinition = getTestElectionDefinition();
@@ -1489,7 +1496,7 @@ test('check in event on an offline machine AFTER the mark inactive', async () =>
   // Mark inactive on A
   localA.markVoterInactive('nia');
   // Wait a bit of time.
-  await sleep(10);
+  vi.advanceTimersByTime(10);
   // Check in on B while offline
   localB.recordVoterCheckIn({
     voterId: 'nia',
@@ -1507,7 +1514,7 @@ test('check in event on an offline machine AFTER the mark inactive', async () =>
   }
 });
 
-test('name/address change AFTER mark inactive on another machine get processed', async () => {
+test('name/address change AFTER mark inactive on another machine get processed', () => {
   const streets = [
     createValidStreetInfo('INACTIVE', 'all', 0, 100, '', '', 'precinct-0'),
   ];
@@ -1536,7 +1543,7 @@ test('name/address change AFTER mark inactive on another machine get processed',
   localA.markVoterInactive('kai');
 
   // Wait a bit of time.
-  await sleep(10);
+  vi.advanceTimersByTime(10);
   // Name/address change on B after mark inactive
   localB.changeVoterName('kai', {
     firstName: 'Kaiser',
@@ -1607,7 +1614,7 @@ test('can check in after mark inactive event is synced', () => {
 });
 
 // Multi-node anomaly detection tests
-test('check-in on different machines for same voter creates anomaly after sync', async () => {
+test('check-in on different machines for same voter creates anomaly after sync', () => {
   const [localA, peerA] = setupFileStores('pollbook-a');
   const [localB, peerB] = setupFileStores('pollbook-b');
 
@@ -1636,7 +1643,7 @@ test('check-in on different machines for same voter creates anomaly after sync',
     createVoterCheckInEvent(1, 'pollbook-a', 'voter-1', clockA.tick())
   );
 
-  await sleep(10);
+  vi.advanceTimersByTime(10);
 
   // Check-in on machine B (before sync)
   peerB.saveEvent(
@@ -1709,7 +1716,7 @@ test('syncing check-in to machine with existing check-in creates anomaly on rece
   expect(anomalies).toHaveLength(1);
 });
 
-test('anomaly records correct timestamps from different machines', async () => {
+test('anomaly records correct timestamps from different machines', () => {
   const [localA, peerA] = setupFileStores('pollbook-a');
   const [localB, peerB] = setupFileStores('pollbook-b');
 
@@ -1737,7 +1744,7 @@ test('anomaly records correct timestamps from different machines', async () => {
     createVoterCheckInEvent(1, 'pollbook-a', 'voter-1', clockA.tick())
   );
 
-  await sleep(50);
+  vi.advanceTimersByTime(50);
 
   peerB.saveEvent(
     createVoterCheckInEvent(1, 'pollbook-b', 'voter-1', clockB.tick())
@@ -1759,7 +1766,7 @@ test('anomaly records correct timestamps from different machines', async () => {
 });
 
 // Test for InvalidRegistrationCheckIn anomaly: check-in occurs before invalidation is synced
-test('InvalidRegistrationCheckIn anomaly - check in before invalidation sync', async () => {
+test('InvalidRegistrationCheckIn anomaly - check in before invalidation sync', () => {
   const [localA, peerA] = setupFileStores('pollbook-a');
   const [localB, peerB] = setupFileStores('pollbook-b');
   const testElectionDefinition = getTestElectionDefinition();
@@ -1808,7 +1815,7 @@ test('InvalidRegistrationCheckIn anomaly - check in before invalidation sync', a
   localA.invalidateRegistration(voter.voterId);
 
   // Wait to ensure different timestamp
-  await sleep(10);
+  vi.advanceTimersByTime(10);
 
   // Check in on B while offline (before invalidation is synced)
   localB.recordVoterCheckIn({
@@ -1838,7 +1845,7 @@ test('InvalidRegistrationCheckIn anomaly - check in before invalidation sync', a
 });
 
 // Test for InvalidRegistrationCheckIn anomaly: invalidation occurs after check-in
-test('InvalidRegistrationCheckIn anomaly - invalidation after check in', async () => {
+test('InvalidRegistrationCheckIn anomaly - invalidation after check in', () => {
   const [localA, peerA] = setupFileStores('pollbook-a');
   const [localB, peerB] = setupFileStores('pollbook-b');
   const testElectionDefinition = getTestElectionDefinition();
@@ -1891,7 +1898,7 @@ test('InvalidRegistrationCheckIn anomaly - invalidation after check in', async (
   });
 
   // Wait to ensure different timestamp
-  await sleep(10);
+  vi.advanceTimersByTime(10);
 
   // Invalidate the registration on A while offline (after check-in happened)
   localA.invalidateRegistration(voter.voterId);
