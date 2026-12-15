@@ -36,48 +36,6 @@ const tests: Record<ElectionStringKey, () => void> = {
     });
   },
 
-  [ElectionStringKey.BALLOT_STYLE_ID]() {
-    const uiStrings = extractCdfUiStrings({
-      ...testCdfBallotDefinition,
-      Election: [
-        {
-          ...ORIGINAL_ELECTION,
-          BallotStyle: [
-            {
-              ...assertDefined(ORIGINAL_ELECTION.BallotStyle[0]),
-              ExternalIdentifier: [
-                {
-                  '@type': 'BallotDefinition.ExternalIdentifier',
-                  Type: BallotDefinition.IdentifierType.StateLevel,
-                  Value: 'ballot_style_1',
-                },
-              ],
-            },
-            {
-              ...assertDefined(ORIGINAL_ELECTION.BallotStyle[1]),
-              ExternalIdentifier: [
-                {
-                  '@type': 'BallotDefinition.ExternalIdentifier',
-                  Type: BallotDefinition.IdentifierType.StateLevel,
-                  Value: 'ballot_style_2',
-                },
-              ],
-            },
-          ],
-        },
-      ],
-    });
-
-    expect(uiStrings).toEqual({
-      en: expect.objectContaining({
-        [ElectionStringKey.BALLOT_STYLE_ID]: {
-          ballot_style_1: 'ballot_style_1',
-          ballot_style_2: 'ballot_style_2',
-        },
-      }),
-    });
-  },
-
   [ElectionStringKey.CANDIDATE_DESIGNATION]() {
     const originalCandidates = assertDefined(ORIGINAL_ELECTION.Candidate);
 

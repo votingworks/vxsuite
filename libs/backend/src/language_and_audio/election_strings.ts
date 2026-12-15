@@ -64,9 +64,6 @@ const electionStringConfigs: Record<ElectionStringKey, ElectionStringConfig> = {
         displayLanguageCode: languageCode,
       }),
   },
-  [ElectionStringKey.BALLOT_STYLE_ID]: {
-    translatable: false,
-  },
   [ElectionStringKey.CANDIDATE_DESIGNATION]: {
     translatable: true,
   },
@@ -141,12 +138,6 @@ const electionStringExtractorFns: Record<
         languageCode,
         displayLanguageCode: DEFAULT_LANGUAGE_CODE,
       }),
-    }));
-  },
-  [ElectionStringKey.BALLOT_STYLE_ID](election) {
-    return election.ballotStyles.map((ballotStyle) => ({
-      stringKey: [ElectionStringKey.BALLOT_STYLE_ID, ballotStyle.id],
-      stringInEnglish: ballotStyle.groupId,
     }));
   },
   [ElectionStringKey.CANDIDATE_DESIGNATION](election) {

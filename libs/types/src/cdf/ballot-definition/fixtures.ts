@@ -474,12 +474,6 @@ export const testVxfElection: Election = {
   ballotStrings: {
     en: {
       ballotLanguage: { en: 'English' },
-      ballotStyleId: {
-        '1_en': '1_en',
-        '2_en': '2_en',
-        '3_en': '3_en',
-        '3_es-US': '3_es-US',
-      },
       candidateDesignation: {
         'candidate-1': 'Member of City Council',
       },

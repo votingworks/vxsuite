@@ -228,7 +228,6 @@ test('ttsStringDefaults - accounts for all relevant strings', async () => {
 
     // Currently not exposed for TTS editing:
     ballotLanguage: [],
-    ballotStyleId: [],
     // Not authored in VxHub yet:
     candidateDesignation: [],
     electionDate: [],
