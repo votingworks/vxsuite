@@ -1097,6 +1097,25 @@ test('waits briefly for trailing images once the batch looks finished', async ()
   await expectEndWithoutStopping(batch, daemon);
 });
 
+test('logs an image that arrives after the feed has ended', async () => {
+  const logger = mockBaseLogger({ fn: vi.fn });
+  const { batch, daemon, firstSheet } = await startFeeding({ logger });
+  daemon.sendBatchEnd();
+  expect(await firstSheet).toEqual(NO_MORE_SHEETS);
+
+  daemon.sendSide(1, ScanSide.Front, 'X_0001');
+  await vi.waitFor(() => {
+    expect(logger.log).toHaveBeenCalledWith(LogEventId.ScannerEvent, 'system', {
+      message:
+        'DeskPro sent an image of sheet 1 after the feed ended; the batch will not count it.',
+      disposition: 'failure',
+      ballotAuditId: 'X_0001',
+    });
+  }, WAIT_OPTIONS);
+
+  await expectEndWithoutStopping(batch, daemon);
+});
+
 test('ignores events that do not bear on the batch', async () => {
   const { batch, daemon, firstSheet } = await startFeeding();
 

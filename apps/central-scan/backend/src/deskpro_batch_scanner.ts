@@ -323,6 +323,13 @@ export class DeskProBatchScanner implements BatchScanner {
       });
       if (ejected) onDoubleFeedEjected?.();
     };
+    const onLateImage = ({ seqId, endorserBackText }: ImageHeader) => {
+      this.logger.log(LogEventId.ScannerEvent, 'system', {
+        message: `DeskPro sent an image of sheet ${seqId} after the feed ended; the batch will not count it.`,
+        disposition: 'failure',
+        ...(endorserBackText ? { ballotAuditId: endorserBackText } : {}),
+      });
+    };
     const onScannerPaused = (disarmed: Result<void, ScannerError>) => {
       this.logger.log(LogEventId.ScannerEvent, 'system', {
         message: disarmed.isOk()
@@ -348,6 +355,7 @@ export class DeskProBatchScanner implements BatchScanner {
           imprintIdPrefix,
           ejectDoubleFeeds,
           onDoubleFeed,
+          onLateImage,
           onPausedOnScanner: onScannerPaused,
         })
           .then((opened) =>
@@ -432,12 +440,13 @@ export class DeskProBatchScanner implements BatchScanner {
     imprintIdPrefix,
     ejectDoubleFeeds,
     onDoubleFeed,
+    onLateImage,
     onPausedOnScanner,
   }: {
     imprintIdPrefix?: string;
   } & Pick<
     DeskProBatchFeedOptions,
-    'ejectDoubleFeeds' | 'onDoubleFeed' | 'onPausedOnScanner'
+    'ejectDoubleFeeds' | 'onDoubleFeed' | 'onLateImage' | 'onPausedOnScanner'
   >): Promise<Result<Session, BatchScannerError>> {
     const shippedProfile = await readFile(
       imprintIdPrefix === undefined
@@ -457,6 +466,7 @@ export class DeskProBatchScanner implements BatchScanner {
         stopTimeoutMs: this.exitTimeoutMs,
         ejectDoubleFeeds,
         onDoubleFeed,
+        onLateImage,
         onPausedOnScanner,
       });
       const setUpResult = await timeout(

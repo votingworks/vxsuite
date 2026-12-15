@@ -60,6 +60,8 @@ export interface DeskProBatchFeedOptions {
   readonly ejectDoubleFeeds: boolean;
   /** Called once per double-fed sheet, whose images the feed drops. */
   readonly onDoubleFeed: (header: ImageHeader, ejected: boolean) => void;
+  /** Called for each image that arrives after the feed has ended, which the feed drops. */
+  readonly onLateImage: (header: ImageHeader) => void;
   /**
    * Called once if the scanner pauses mid-feed (e.g. its pause button), after the feed has asked it
    * to ignore its resume button, with the result of that request.
@@ -128,6 +130,7 @@ export class DeskProBatchFeed {
     header: ImageHeader,
     ejected: boolean
   ) => void;
+  private readonly onLateImage: (header: ImageHeader) => void;
   private readonly onPausedOnScanner: (
     disarmed: Result<void, ScannerError>
   ) => void;
@@ -157,6 +160,7 @@ export class DeskProBatchFeed {
       stopTimeoutMs,
       ejectDoubleFeeds,
       onDoubleFeed,
+      onLateImage,
       onPausedOnScanner,
     }: DeskProBatchFeedOptions
   ) {
@@ -166,6 +170,7 @@ export class DeskProBatchFeed {
     this.stopTimeoutMs = stopTimeoutMs;
     this.ejectDoubleFeeds = ejectDoubleFeeds;
     this.onDoubleFeed = onDoubleFeed;
+    this.onLateImage = onLateImage;
     this.onPausedOnScanner = onPausedOnScanner;
     client.on('image', (image) => this.onImage(image));
     client.on('event', (event) => this.onEvent(event));
@@ -297,7 +302,11 @@ export class DeskProBatchFeed {
         );
       }
     }
-    if (this.isSettled() || this.doubleFedSheets.has(header.seqId)) return;
+    if (this.doubleFedSheets.has(header.seqId)) return;
+    if (this.isSettled()) {
+      if (this.phase === 'done') this.onLateImage(header);
+      return;
+    }
     // TODO: reject sheets whose header reports a failed `integrity`, once
     // we've seen what values good sheets report.
     const image: EncodedImage = { encoded: data };
