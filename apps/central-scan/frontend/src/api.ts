@@ -127,9 +127,9 @@ export const getDiscardedBatches = {
   },
 } as const;
 
-// Polling to catch changes to the imprinter attachment status. Need not be
-// super frequent since this will rarely change.
-const IMPRINTING_STATUS_POLLING_INTERVAL_MS = 2000;
+// Polling to catch changes to which scanner and imprinter are attached. Need not
+// be super frequent since these will rarely change.
+const SCANNER_CAPABILITY_POLLING_INTERVAL_MS = 2000;
 
 export const getImprintingStatus = {
   queryKey(): QueryKey {
@@ -140,7 +140,7 @@ export const getImprintingStatus = {
     return usePollingQuery(
       this.queryKey(),
       () => apiClient.getImprintingStatus(),
-      IMPRINTING_STATUS_POLLING_INTERVAL_MS
+      SCANNER_CAPABILITY_POLLING_INTERVAL_MS
     );
   },
 } as const;
@@ -151,8 +151,10 @@ export const getDoubleFeedEjectionStatus = {
   },
   useQuery() {
     const apiClient = useApiClient();
-    return useQuery(this.queryKey(), () =>
-      apiClient.getDoubleFeedEjectionStatus()
+    return usePollingQuery(
+      this.queryKey(),
+      () => apiClient.getDoubleFeedEjectionStatus(),
+      SCANNER_CAPABILITY_POLLING_INTERVAL_MS
     );
   },
 } as const;

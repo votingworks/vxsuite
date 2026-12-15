@@ -55,8 +55,11 @@ export class AttachedBatchScanner implements BatchScanner {
     return this.current().isAttached();
   }
 
-  isImprinterDetected(): Promise<boolean> {
-    return this.current().isImprinterDetected();
+  /** Asks again if the selected scanner changes while asking, so `startBatch` uses the scanner that answered. */
+  async isImprinterDetected(): Promise<boolean> {
+    const scanner = this.current();
+    const detected = await scanner.isImprinterDetected();
+    return this.current() === scanner ? detected : this.isImprinterDetected();
   }
 
   canEjectDoubleFeeds(): boolean {

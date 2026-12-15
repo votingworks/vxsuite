@@ -140,3 +140,17 @@ test('keeps using the DeskPro after it goes off USB', () => {
   fujitsu.state.attached = true;
   expect(scanner.startBatch()).toEqual(fujitsu.control);
 });
+
+test('asks the DeskPro about its imprinter if it is attached while the Fujitsu is asked', async () => {
+  const { deskPro, fujitsu, scanner } = setUp();
+  fujitsu.state.attached = true;
+  fujitsu.scanner.isImprinterDetected.mockImplementationOnce(() => {
+    deskPro.state.attached = true;
+    return Promise.resolve(false);
+  });
+
+  expect(await scanner.isImprinterDetected()).toEqual(true);
+  expect(fujitsu.scanner.isImprinterDetected).toHaveBeenCalledOnce();
+  expect(deskPro.scanner.isImprinterDetected).toHaveBeenCalledOnce();
+  expect(scanner.startBatch()).toEqual(deskPro.control);
+});
