@@ -1296,6 +1296,18 @@ eventType = "user-action"
 documentationMessage = "A user loaded a translations file for the election definition being designed, or failed to. Success or failure indicated by disposition."
 restrictInDocumentationToApps = ["vx-admin"]
 
+[Events.AudioFilesSaved]
+eventId = "audio-files-saved"
+eventType = "user-action"
+documentationMessage = "A user saved audio files for the election definition being designed, or failed to. Success or failure indicated by disposition."
+restrictInDocumentationToApps = ["vx-admin"]
+
+[Events.AudioFilesLoaded]
+eventId = "audio-files-loaded"
+eventType = "user-action"
+documentationMessage = "A user loaded audio files for the election definition being designed, or failed to. Success or failure indicated by disposition."
+restrictInDocumentationToApps = ["vx-admin"]
+
 [Events.ElectionDefinitionContestCreated]
 eventId = "election-definition-contest-created"
 eventType = "user-action"
