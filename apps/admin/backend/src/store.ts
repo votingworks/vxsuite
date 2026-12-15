@@ -70,6 +70,7 @@ import {
   ElectionPackageFileName,
   BallotCandidateOrderingsSchema,
   BallotPositionsSchema,
+  getPrimaryElectionType,
 } from '@votingworks/types';
 import {
   mkdirSync,
@@ -184,6 +185,18 @@ function assertFilterDoesNotContainNoPartyId(
   partyIds: NonNullable<Tabulation.Filter['partyIds']>
 ): asserts partyIds is PartyId[] {
   assert(!partyIds.some(Tabulation.isNoPartyId));
+}
+
+function getTabulationPartyGroupId(p: {
+  election: Election;
+  // oxlint-disable-next-line vx/gts-use-optionals
+  partyId: PartyId | null | undefined;
+}): PartyId | Tabulation.NoPartyId | undefined {
+  if (p.partyId) return p.partyId;
+
+  return getPrimaryElectionType(p.election) === 'closed'
+    ? Tabulation.NO_PARTY_ID
+    : undefined;
 }
 
 function constructElectionPackageFilePath(
@@ -1426,15 +1439,20 @@ export class Store implements BaseStore {
 
     const groups = (
       this.client.all(query, ...params) as Array<
-        Partial<Tabulation.GroupSpecifier> & {
+        Partial<Omit<Tabulation.GroupSpecifier, 'partyId'>> & {
           universalGroup: number;
           precinctSortIndex?: number;
+          partyId?: string | null;
         }
       >
     ).map(
       // oxlint-disable-next-line @typescript-eslint/no-unused-vars
-      ({ universalGroup, precinctSortIndex, ...groupSpecifier }) =>
-        groupSpecifier
+      ({ universalGroup, precinctSortIndex, partyId, ...groupSpecifier }) => ({
+        ...groupSpecifier,
+        partyId: groupBy.groupByParty
+          ? getTabulationPartyGroupId({ election, partyId })
+          : undefined,
+      })
     );
 
     // In combined ballot primary elections, ballot styles in the db don't have party IDs.
@@ -2557,7 +2575,7 @@ export class Store implements BaseStore {
       });
       const partyId = isCombinedBallotPrimary(election)
         ? inferPartyFromVotes(election, votes)
-        : (row.partyId ?? undefined);
+        : getTabulationPartyGroupId({ election, partyId: row.partyId });
       yield {
         ballotStyleGroupId: row.ballotStyleGroupId,
         partyId,
@@ -2698,8 +2716,9 @@ export class Store implements BaseStore {
         ballotStyleGroupId: groupBy.groupByBallotStyle
           ? row.ballotStyleGroupId
           : undefined,
-        // @coverage-exclude: edge case coverage needed for bad party grouping in general election
-        partyId: groupBy.groupByParty ? (row.partyId ?? undefined) : undefined,
+        partyId: groupBy.groupByParty
+          ? getTabulationPartyGroupId({ election, partyId: row.partyId })
+          : undefined,
         batchId: groupBy.groupByBatch ? row.batchId : undefined,
         batchDate: groupBy.groupByBatchDate ? row.batchDate : undefined,
         pollingPlaceId: groupBy.groupByPollingPlace
@@ -3616,7 +3635,7 @@ export class Store implements BaseStore {
         partyId: groupBy.groupByParty
           ? isCombinedBallotPrimary(election)
             ? inferPartyFromVotes(election, votes)
-            : assertDefined(row.partyId)
+            : getTabulationPartyGroupId({ election, partyId: row.partyId })
           : undefined,
         batchId: groupBy.groupByBatch ? row.batchId : undefined,
         scannerId: groupBy.groupByScanner ? row.scannerId : undefined,
