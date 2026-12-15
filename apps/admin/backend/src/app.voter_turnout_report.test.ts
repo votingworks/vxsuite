@@ -8,13 +8,15 @@ import {
   getFeatureFlagMock,
 } from '@votingworks/utils';
 import { HP_4001_PRINTER_CONFIG, renderToPdf } from '@votingworks/printing';
-import { err } from '@votingworks/basics';
+import { assertDefined, err } from '@votingworks/basics';
 import { LogEventId } from '@votingworks/logging';
 import {
   DEFAULT_SYSTEM_SETTINGS,
   ElectionPackageFileName,
   LATEST_METADATA,
+  type ElectionDefinitionWithData,
   type ElectionRegisteredVoterCounts,
+  type ElectionRegisteredVoterCountsByParty,
   fromTotalRegisteredVoterCounts,
 } from '@votingworks/types';
 import { zipFile } from '@votingworks/test-utils';
@@ -72,6 +74,29 @@ afterEach(() => {
   featureFlagMock.resetFeatureFlags();
 });
 
+async function configureWithRegisteredVoterCountsByParty(
+  apiClient: ReturnType<typeof buildTestEnvironment>['apiClient'],
+  electionDefinition: ElectionDefinitionWithData,
+  registeredVoterCountsByParty: ElectionRegisteredVoterCountsByParty
+): Promise<void> {
+  const electionPackageBuffer = await zipFile({
+    [ElectionPackageFileName.ELECTION]: electionDefinition.electionData,
+    [ElectionPackageFileName.METADATA]: JSON.stringify(LATEST_METADATA),
+    [ElectionPackageFileName.SYSTEM_SETTINGS]: JSON.stringify(
+      DEFAULT_SYSTEM_SETTINGS
+    ),
+    [ElectionPackageFileName.APP_STRINGS]: JSON.stringify({}),
+    [ElectionPackageFileName.REGISTERED_VOTER_COUNTS_BY_PARTY]: JSON.stringify(
+      registeredVoterCountsByParty
+    ),
+  });
+  (
+    await apiClient.configure({
+      electionFilePath: saveTmpFile(electionPackageBuffer),
+    })
+  ).unsafeUnwrap();
+}
+
 test('configure persists registered voter counts from election package', async () => {
   const electionDefinition =
     electionTwoPartyPrimaryFixtures.readElectionDefinition();
@@ -101,6 +126,34 @@ test('configure persists registered voter counts from election package', async (
   expect(workspace.store.getRegisteredVoterCounts(electionId)).toEqual(
     fromTotalRegisteredVoterCounts(registeredVoterCounts)
   );
+});
+
+test('configure persists registered voter counts by party from election package', async () => {
+  const electionDefinition =
+    electionPrimaryPrecinctSplitsFixtures.readElectionDefinition();
+  const { apiClient, auth, workspace } = buildTestEnvironment();
+  mockSystemAdministratorAuth(auth);
+
+  const registeredVoterCountsByParty: ElectionRegisteredVoterCountsByParty = {
+    'precinct-c1-w2': { total: 30, byParty: { 0: 10, 1: 15 }, nonpartisan: 5 },
+    'precinct-c2': {
+      splits: {
+        'precinct-c2-split-1': { total: 20, byParty: { 0: 20, 1: 0 } },
+        'precinct-c2-split-2': { total: 7 },
+      },
+    },
+  };
+  await configureWithRegisteredVoterCountsByParty(
+    apiClient,
+    electionDefinition,
+    registeredVoterCountsByParty
+  );
+
+  expect(
+    workspace.store.getRegisteredVoterCounts(
+      assertDefined(workspace.store.getCurrentElectionId())
+    )
+  ).toEqual(registeredVoterCountsByParty);
 });
 
 test('configure without registered voter counts stores nothing', async () => {
