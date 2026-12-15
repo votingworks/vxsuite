@@ -117,7 +117,6 @@ test('poll worker can adjudicate a sheet that needs review', async () => {
         sheetsAboveCount: 0,
         reviewSheetCount: 1,
         isScanningRemainingSheets: false,
-        uncountedSheetCount: 0,
         isFromManualPause: false,
       }
     )
@@ -147,7 +146,6 @@ test('poll worker can adjudicate a sheet that needs review', async () => {
         batchId: 'batch-id',
         pauseReason: {
           type: 'review',
-          uncountedSheetCount: 0,
           isFromManualPause: false,
           doubleFed: false,
         },

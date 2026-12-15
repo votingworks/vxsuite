@@ -1,4 +1,4 @@
-import { assert, assertDefined, ok, type Result } from '@votingworks/basics';
+import { assert, assertDefined, type Result } from '@votingworks/basics';
 import {
   type AdjudicationReasonInfo,
   DEFAULT_MINIMUM_DETECTED_BALLOT_SCALE,
@@ -417,7 +417,7 @@ function buildMachine({
   ];
 
   function manualPauseReason(): BatchPauseReason {
-    return { type: 'manual', uncountedSheetCount: 0 };
+    return { type: 'manual' };
   }
 
   const recordManualPause = assign<Context, { type: 'PAUSE_BATCH' }>({
@@ -440,15 +440,10 @@ function buildMachine({
     return context.batchContext?.control.finishFeeding !== undefined;
   }
 
-  /**
-   * Starts finishing the feed at a manual pause or once a sheet needs review; `finishingFeed`
-   * awaits the result. A pause drops sheets that start feeding after it.
-   */
+  /** Starts finishing the feed at a manual pause or once a sheet needs review; `finishingFeed` awaits the result. */
   function finishFeeding(context: Context): void {
     if (isManuallyPaused(context) || isReviewPending(context)) {
-      void context.batchContext?.control.finishFeeding?.({
-        dropLaterSheets: isManuallyPaused(context),
-      });
+      void context.batchContext?.control.finishFeeding?.();
     }
   }
 
@@ -564,12 +559,7 @@ function buildMachine({
               target: 'paused',
               actions: [
                 logScannerError,
-                assign({
-                  pauseReason: (_context) => ({
-                    type: 'manual',
-                    uncountedSheetCount: 0,
-                  }),
-                }),
+                assign({ pauseReason: (_context) => manualPauseReason() }),
               ],
             },
             {
@@ -580,13 +570,7 @@ function buildMachine({
               actions: [
                 logScannerError,
                 assign({
-                  pauseReason: (context) => {
-                    const resumedFrom = assertDefined(context.resumedFrom);
-                    return resumedFrom.type === 'review' ||
-                      resumedFrom.type === 'manual'
-                      ? { ...resumedFrom, uncountedSheetCount: 0 }
-                      : resumedFrom;
-                  },
+                  pauseReason: (context) => assertDefined(context.resumedFrom),
                   isScannerErrorActive: (_context) => true,
                 }),
               ],
@@ -696,13 +680,12 @@ function buildMachine({
               actions: queueSheetForReview,
             },
             {
-              target: 'stoppingForReview',
+              target: 'sheetNeedsReview',
               actions: [
                 queueSheetForReview,
                 assign({
                   pauseReason: (context) => ({
                     type: 'review',
-                    uncountedSheetCount: 0,
                     isFromManualPause: isManuallyPaused(context),
                     doubleFed: false,
                   }),
@@ -719,9 +702,7 @@ function buildMachine({
           src: (context): Promise<Result<StoppedFeed, BatchScannerError>> => {
             const { control } = assertDefined(context.batchContext);
             assert(control.finishFeeding);
-            return control.finishFeeding({
-              dropLaterSheets: isManuallyPaused(context),
-            });
+            return control.finishFeeding();
           },
           onDone: [
             {
@@ -734,66 +715,20 @@ function buildMachine({
               cond: (context) => !isReviewPending(context),
               target: 'paused',
               actions: assign({
-                pauseReason: (_context, event: StopFeedingDoneEvent) => {
-                  const { uncountedSheetCount, doubleFed } =
-                    event.data.unsafeUnwrap();
-                  return doubleFed
+                pauseReason: (_context, event: StopFeedingDoneEvent) =>
+                  event.data.unsafeUnwrap().doubleFed
                     ? { type: 'double-feed' }
-                    : { type: 'manual', uncountedSheetCount };
-                },
+                    : manualPauseReason(),
               }),
-            },
-            {
-              target: 'sheetNeedsReview',
-              actions: assign((context, event: StopFeedingDoneEvent) => {
-                const { uncountedSheetCount, doubleFed } =
-                  event.data.unsafeUnwrap();
-                return {
-                  pauseReason: {
-                    type: 'review',
-                    uncountedSheetCount,
-                    isFromManualPause: isManuallyPaused(context),
-                    doubleFed,
-                  },
-                  reviewSheets: context.reviewSheets.map((sheet) => ({
-                    ...sheet,
-                    sheetsFedAfterCount:
-                      sheet.sheetsFedAfterCount + uncountedSheetCount,
-                  })),
-                };
-              }),
-            },
-          ],
-          onError: catchError,
-        },
-      },
-
-      stoppingForReview: {
-        invoke: {
-          src: async (
-            context
-          ): Promise<Result<StoppedFeed, BatchScannerError>> =>
-            (await assertDefined(
-              context.batchContext
-            ).control.stopFeeding?.()) ??
-            ok({ uncountedSheetCount: 0, doubleFed: false }),
-          onDone: [
-            {
-              cond: (_context, event: StopFeedingDoneEvent) =>
-                event.data.isErr(),
-              target: 'error',
-              actions: recordScannerError,
             },
             {
               target: 'sheetNeedsReview',
               actions: assign({
-                pauseReason: (context, event: StopFeedingDoneEvent) => {
-                  assert(context.pauseReason?.type === 'review');
-                  return {
-                    ...context.pauseReason,
-                    ...event.data.unsafeUnwrap(),
-                  };
-                },
+                pauseReason: (context, event: StopFeedingDoneEvent) => ({
+                  type: 'review',
+                  isFromManualPause: isManuallyPaused(context),
+                  doubleFed: event.data.unsafeUnwrap().doubleFed,
+                }),
               }),
             },
           ],
@@ -898,7 +833,6 @@ const SCANNING_STATES = [
   'discardingUnstartedBatch',
   'interpretingSheet',
   'finishingFeed',
-  'stoppingForReview',
 ] as const;
 
 /** Longer than a DeskPro's worst-case connect or stop, which can outlast `waitFor`'s 10 s default. */
@@ -1049,10 +983,6 @@ export function createBatchScannerStateMachine({
           sheetsAboveCount: reviewSheet.sheetsFedAfterCount,
           reviewSheetCount: reviewSheets.length,
           isScanningRemainingSheets: isScanning,
-          uncountedSheetCount:
-            pauseReason?.type === 'review'
-              ? pauseReason.uncountedSheetCount
-              : 0,
           isFromManualPause:
             pauseReason?.type === 'review' && pauseReason.isFromManualPause,
         };

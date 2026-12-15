@@ -742,7 +742,7 @@ test('pauses a resumed batch when the scanner is disconnected before it feeds', 
   await machine.resumeBatch();
   await waitForStatus(machine, {
     state: 'paused',
-    pauseReason: { type: 'manual', uncountedSheetCount: 0 },
+    pauseReason: { type: 'manual' },
   });
   expect(workspace.store.getBatches()).toEqual([
     expect.objectContaining({ id: batch!.id }),

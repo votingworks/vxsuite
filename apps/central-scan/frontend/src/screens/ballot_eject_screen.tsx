@@ -23,7 +23,6 @@ import {
 import React, { useContext } from 'react';
 import { AppContext } from '../contexts/app_context.ts';
 import { Header } from '../navigation_screen.tsx';
-import { UncountedSheetsNotice } from '../components/uncounted_sheets_notice.tsx';
 import {
   acceptSheet,
   getSheetForReview,
@@ -66,7 +65,6 @@ interface Props {
   sheetsAboveCount: number;
   reviewSheetCount: number;
   isScanningRemainingSheets: boolean;
-  uncountedSheetCount: number;
   isFromManualPause: boolean;
 }
 
@@ -83,7 +81,6 @@ export function BallotEjectScreen({
   sheetsAboveCount,
   reviewSheetCount,
   isScanningRemainingSheets,
-  uncountedSheetCount,
   isFromManualPause,
 }: Props): JSX.Element | null {
   const { electionDefinition } = useContext(AppContext);
@@ -356,9 +353,6 @@ export function BallotEjectScreen({
               <H6>Imprinted ID</H6>
               <P>{ballotAuditId}</P>
             </React.Fragment>
-          )}
-          {uncountedSheetCount > 0 && (
-            <UncountedSheetsNotice count={uncountedSheetCount} />
           )}
           {ejectInfo.allowBallotDuplication ? (
             <React.Fragment>

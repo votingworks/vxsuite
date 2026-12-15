@@ -10,7 +10,6 @@ import { throwIllegalValue } from '@votingworks/basics';
 import { NavigationScreen } from '../navigation_screen.tsx';
 import { BatchSummaryStats } from '../components/batch_summary_stats.tsx';
 import { EjectedDoubleFeedsNotice } from '../components/ejected_double_feeds_notice.tsx';
-import { UncountedSheetsNotice } from '../components/uncounted_sheets_notice.tsx';
 import { DoubleFeedStopNotice } from '../components/double_feed_stop_notice.tsx';
 import { DiscardedBatchesNotice } from '../components/discarded_batches_notice.tsx';
 import {
@@ -418,13 +417,6 @@ export function ScanBallotsScreen({
                       screen, then continue scanning.
                     </Callout>
                   )}
-                  {(status.pauseReason.type === 'review' ||
-                    status.pauseReason.type === 'manual') &&
-                    status.pauseReason.uncountedSheetCount > 0 && (
-                      <UncountedSheetsNotice
-                        count={status.pauseReason.uncountedSheetCount}
-                      />
-                    )}
                   {(status.pauseReason.type === 'double-feed' ||
                     (status.pauseReason.type === 'review' &&
                       status.pauseReason.doubleFed)) && (

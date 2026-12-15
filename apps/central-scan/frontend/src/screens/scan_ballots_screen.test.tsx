@@ -175,7 +175,7 @@ test('Save is disabled for empty batches', () => {
 
 test('paused manually: Continue or Discard', () => {
   renderScreen({
-    status: pausedStatus({ type: 'manual', uncountedSheetCount: 0 }),
+    status: pausedStatus({ type: 'manual' }),
   });
   screen.getByText('Paused');
   expect(screen.queryByText('Input tray empty')).not.toBeInTheDocument();
@@ -190,7 +190,6 @@ test('paused after a ballot needed review: Continue or Discard', () => {
   renderScreen({
     status: pausedStatus({
       type: 'review',
-      uncountedSheetCount: 0,
       isFromManualPause: false,
       doubleFed: false,
     }),
@@ -203,21 +202,6 @@ test('paused after a ballot needed review: Continue or Discard', () => {
   ).not.toBeInTheDocument();
   screen.getButton('Continue Scanning');
   screen.getButton('Discard Batch');
-});
-
-test('paused after a ballot needed review: says to move back the sheets fed after it', () => {
-  renderScreen({
-    status: pausedStatus({
-      type: 'review',
-      uncountedSheetCount: 3,
-      isFromManualPause: false,
-      doubleFed: false,
-    }),
-  });
-  screen.getByText(
-    'The 3 sheets scanned last were not counted. Move them from the top of the output tray to the input tray.'
-  );
-  expect(screen.queryByText(/stuck together/)).not.toBeInTheDocument();
 });
 
 test('paused after a double feed: says to put back the stuck sheets', () => {
@@ -252,39 +236,16 @@ test('paused after resuming into a scanner error: says to clear it', () => {
   screen.getButton('Continue Scanning');
 });
 
-test('paused after a ballot needed review and a double feed: says to put back both', () => {
+test('paused after a ballot needed review and a double feed: says to put back the stuck sheets', () => {
   renderScreen({
     status: pausedStatus({
       type: 'review',
-      uncountedSheetCount: 1,
       isFromManualPause: false,
       doubleFed: true,
     }),
   });
-  screen.getByText(
-    'The sheet scanned last was not counted. Move it from the top of the output tray to the input tray.'
-  );
   screen.getByText(/The scanner stopped on sheets stuck together/);
 });
-
-test.each([
-  [
-    1,
-    'The sheet scanned last was not counted. Move it from the top of the output tray to the input tray.',
-  ],
-  [
-    2,
-    'The 2 sheets scanned last were not counted. Move them from the top of the output tray to the input tray.',
-  ],
-])(
-  'paused manually: says to move back the %d sheets the batch could not count',
-  (uncountedSheetCount, notice) => {
-    renderScreen({
-      status: pausedStatus({ type: 'manual', uncountedSheetCount }),
-    });
-    screen.getByText(notice);
-  }
-);
 
 test('paused with the scanner disconnected: Continue is disabled', () => {
   renderScreen({ status: pausedStatus({ type: 'tray-empty' }, false) });
@@ -340,7 +301,7 @@ test('saving a batch mentions VxAdmin when networking is enabled', async () => {
 
 test('discarding a batch keeps the confirmation open until the discard completes', async () => {
   renderScreen({
-    status: pausedStatus({ type: 'manual', uncountedSheetCount: 0 }),
+    status: pausedStatus({ type: 'manual' }),
   });
 
   await userEvent.click(screen.getButton('Discard Batch'));
