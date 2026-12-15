@@ -18,6 +18,7 @@ import {
   DEFAULT_SYSTEM_SETTINGS,
   type PollingPlaceType,
   type PollsState,
+  type SystemSettings,
 } from '@votingworks/types';
 import {
   act,
@@ -469,6 +470,36 @@ test.each(ballotCastingPeriodButtonDisabledTestCases)(
     }
   }
 );
+
+test('switching ballot casting mode while voting is paused refreshes polls state', async () => {
+  apiMock.mockApiClient.getPollsInfo.reset();
+  apiMock.expectGetPollsInfo('polls_paused');
+  const systemSettings: SystemSettings = {
+    ...DEFAULT_SYSTEM_SETTINGS,
+    enableEarlyVoting: true,
+  };
+  apiMock.expectGetConfig({
+    ballotCastingMode: 'election_day',
+    systemSettings,
+  });
+  renderScreen({ scannerStatus: { ...statusNoPaper, ballotsCounted: 0 } });
+  await screen.findByRole('heading', { name: 'Election Manager Menu' });
+  await waitFor(apiMock.mockApiClient.assertComplete);
+  expectLocationPickerMode('confirmation_required');
+
+  apiMock.mockApiClient.setBallotCastingMode
+    .expectCallWith({ ballotCastingMode: 'early_voting' })
+    .resolves(ok());
+  apiMock.expectGetConfig({
+    ballotCastingMode: 'early_voting',
+    systemSettings,
+  });
+  apiMock.expectGetPollsInfo('polls_closed_initial');
+  await userEvent.click(screen.getByRole('option', { name: 'Early Voting' }));
+  await waitFor(apiMock.mockApiClient.assertComplete);
+
+  await waitFor(() => expectLocationPickerMode('default'));
+});
 
 test('switching mode when no ballots have been counted', async () => {
   apiMock.expectGetConfig({ isTestMode: true });

@@ -295,9 +295,13 @@ export const setBallotCastingMode = {
     const apiClient = useApiClient();
     const queryClient = useQueryClient();
     return useMutation(apiClient.setBallotCastingMode, {
-      // @coverage-defer
       async onSuccess() {
-        await queryClient.invalidateQueries(getConfig.queryKey());
+        await Promise.all([
+          queryClient.invalidateQueries(getConfig.queryKey()),
+
+          // Changing the mode resets polls to closed
+          queryClient.invalidateQueries(getPollsInfo.queryKey()),
+        ]);
       },
     });
   },
