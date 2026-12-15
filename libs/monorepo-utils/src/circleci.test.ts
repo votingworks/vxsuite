@@ -48,14 +48,36 @@ test('job selection maps package directories to their test jobs', () => {
   );
   expect(packageJobs['script']).toBeUndefined();
   expect(jobSelection.rustJob).toEqual('test-rust-crates');
-  expect(jobSelection.rootCargoPackages).toContain('@votingworks/fs');
-  expect(jobSelection.rootCargoPackages).not.toContain(
+  function affectedBy(path: string): string[] {
+    return Object.entries(jobSelection.externalInputs)
+      .filter(([pattern]) => new RegExp(pattern).test(path))
+      .flatMap(([, names]) => names);
+  }
+  expect(affectedBy('Cargo.lock')).toContain('@votingworks/fs');
+  expect(affectedBy('Cargo.lock')).not.toContain(
     '@votingworks/ballot-interpreter'
   );
+  expect(affectedBy('apps/mark-scan/daemon-utils/src/lib.rs')).toContain(
+    '@votingworks/mark-scan-pat-device-input'
+  );
+  expect(affectedBy('libs/logging/rust/src/lib.rs')).toContain(
+    '@votingworks/pollbook-barcode-scanner-daemon'
+  );
+  expect(affectedBy('clippy.toml')).toContain('@votingworks/logging-utils');
+  expect(affectedBy('.env.local')).toContain('@votingworks/admin-frontend');
+  expect(affectedBy('.envrc/x')).toEqual([]);
+  expect(affectedBy('libs/fs/rust/src/lib.rs')).toEqual([]);
   expect('libs/types-rs/src/election.rs').toMatch(
     new RegExp(jobSelection.rustPattern)
   );
-  expect('Cargo.lock').toMatch(new RegExp(jobSelection.rustPattern));
+  for (const path of [
+    'Cargo.lock',
+    'clippy.toml',
+    'rustfmt.toml',
+    '.cargo/config.toml',
+  ]) {
+    expect(path).toMatch(new RegExp(jobSelection.rustPattern));
+  }
   expect('libs/types/src/election.ts').not.toMatch(
     new RegExp(jobSelection.rustPattern)
   );
