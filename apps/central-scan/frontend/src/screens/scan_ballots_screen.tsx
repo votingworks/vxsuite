@@ -418,7 +418,8 @@ export function ScanBallotsScreen({
                       screen, then continue scanning.
                     </Callout>
                   )}
-                  {status.pauseReason.type === 'review' &&
+                  {(status.pauseReason.type === 'review' ||
+                    status.pauseReason.type === 'manual') &&
                     status.pauseReason.uncountedSheetCount > 0 && (
                       <UncountedSheetsNotice
                         count={status.pauseReason.uncountedSheetCount}

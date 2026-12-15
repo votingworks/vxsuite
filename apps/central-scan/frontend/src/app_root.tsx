@@ -215,7 +215,11 @@ export function AppRoot({ logger }: AppRootProps): JSX.Element | null {
         <BallotEjectScreen
           isTestMode={isTestMode}
           sheetId={status.sheetId}
+          sheetsAboveCount={status.sheetsAboveCount}
+          reviewSheetCount={status.reviewSheetCount}
+          isScanningRemainingSheets={status.isScanningRemainingSheets}
           uncountedSheetCount={status.uncountedSheetCount}
+          isFromManualPause={status.isFromManualPause}
         />
       </AppContext.Provider>
     );

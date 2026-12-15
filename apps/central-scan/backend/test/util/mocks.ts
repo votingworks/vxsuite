@@ -26,6 +26,9 @@ class ScannerSessionPlan {
   private readonly steps: ScanSessionStep[] = [];
   private ended = false;
   private stopFeedingResult?: Result<StoppedFeed, BatchScannerError>;
+  private finishFeedingResult?: Result<StoppedFeed, BatchScannerError>;
+  private readonly finishFeedingOptions: Array<{ dropLaterSheets: boolean }> =
+    [];
 
   getStep(index: number): Optional<ScanSessionStep> {
     return this.steps[index];
@@ -92,6 +95,37 @@ class ScannerSessionPlan {
     return this.stopFeedingResult;
   }
 
+  /**
+   * Makes the session support `finishFeeding`, which leaves the remaining steps to scan and reports
+   * this many sheets fed but not returned.
+   */
+  finishFeedingLeaves(uncountedSheetCount: number, doubleFed = false): this {
+    this.finishFeedingResult = ok({ uncountedSheetCount, doubleFed });
+    return this;
+  }
+
+  /**
+   * Makes the session support `finishFeeding`, reporting that the scanner won't stop.
+   */
+  finishFeedingFails(error: BatchScannerError): this {
+    this.finishFeedingResult = err(error);
+    return this;
+  }
+
+  /** Records the options of a `finishFeeding` call. */
+  recordFinishFeeding(options: { dropLaterSheets: boolean }): void {
+    this.finishFeedingOptions.push(options);
+  }
+
+  /** The options of each `finishFeeding` call so far. */
+  get finishFeedingCalls(): ReadonlyArray<{ dropLaterSheets: boolean }> {
+    return this.finishFeedingOptions;
+  }
+
+  getFinishFeedingResult(): Optional<Result<StoppedFeed, BatchScannerError>> {
+    return this.finishFeedingResult;
+  }
+
   end(): void {
     this.ended = true;
   }
@@ -152,7 +186,16 @@ export function makeMockScanner(): MockScanner {
       }
 
       const stopFeedingResult = session.getStopFeedingResult();
+      const finishFeedingResult = session.getFinishFeedingResult();
       return {
+        ...(finishFeedingResult === undefined
+          ? {}
+          : {
+              finishFeeding: (options: { dropLaterSheets: boolean }) => {
+                session.recordFinishFeeding(options);
+                return Promise.resolve(finishFeedingResult);
+              },
+            }),
         ...(stopFeedingResult === undefined
           ? {}
           : {
