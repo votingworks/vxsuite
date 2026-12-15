@@ -14,7 +14,7 @@ import {
   getFeatureFlagMock,
   getGroupKey,
 } from '@votingworks/utils';
-import { assert, assertDefined } from '@votingworks/basics';
+import { assert, assertDefined, err } from '@votingworks/basics';
 import {
   AdjudicationReason,
   anyPollingPlace,
@@ -341,6 +341,61 @@ test('tabulateCastVoteRecords', async () => {
 
     expect(Object.values(groupedElectionResults)).toHaveLength(expected.length);
   }
+});
+
+test('tabulateElectionResults does not cache results tabulated inside a transaction', async () => {
+  const store = Store.memoryStore(makeTemporaryDirectory());
+  const electionDefinition =
+    electionTwoPartyPrimaryFixtures.readElectionDefinition();
+  const { electionId } = (
+    await store.importElectionPackage({
+      packagePath: await writeTempElectionZip({
+        electionDefinition,
+        systemSettings,
+      }),
+    })
+  ).unsafeUnwrap();
+  store.setCurrentElectionId(electionId);
+
+  function mockCastVoteRecordFile(multiplier: number): MockCastVoteRecordFile {
+    return [
+      {
+        ballotStyleGroupId: '1M',
+        batchId: 'batch-1',
+        scannerId: 'scanner-1',
+        precinctId: 'precinct-1',
+        votingMethod: 'precinct',
+        votes: { fishing: ['ban-fishing'] },
+        card: { type: 'bmd' },
+        multiplier,
+      },
+    ];
+  }
+
+  async function getBallotCount(): Promise<number | undefined> {
+    const results = await tabulateElectionResults({ electionId, store });
+    return results[GROUP_KEY]?.cardCounts.bmd[0];
+  }
+
+  const rolledBack = await store.withTransaction(async () => {
+    addMockCvrFileToStore({
+      electionId,
+      mockCastVoteRecordFile: mockCastVoteRecordFile(5),
+      pollingPlaceId: 'polling-place-1',
+      store,
+    });
+    expect(await getBallotCount()).toEqual(5);
+    return err('roll back');
+  });
+  expect(rolledBack).toEqual(err('roll back'));
+
+  addMockCvrFileToStore({
+    electionId,
+    mockCastVoteRecordFile: mockCastVoteRecordFile(3),
+    pollingPlaceId: 'polling-place-1',
+    store,
+  });
+  expect(await getBallotCount()).toEqual(3);
 });
 
 test('tabulateElectionResults - includes empty groups', async () => {
