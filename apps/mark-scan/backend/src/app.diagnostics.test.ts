@@ -18,7 +18,11 @@ import {
 import { getDiskSpaceSummaries } from '@votingworks/backend';
 import type { MockUsbDrive } from '@votingworks/usb-drive/mocks';
 import type { InsertedSmartCardAuthApi } from '@votingworks/auth';
-import type { MockPaperHandlerDriver } from '@votingworks/custom-paper-handler';
+import {
+  type MockPaperHandlerDriver,
+  loadAndParkPaper,
+  scanSheet,
+} from '@votingworks/custom-paper-handler';
 import { assertDefined, deferred, ok } from '@votingworks/basics';
 import { interpretSimplexBmdBallot } from '@votingworks/ballot-interpreter';
 import { readElection } from '@votingworks/fs';
@@ -41,10 +45,6 @@ import {
   DIAGNOSTIC_ELECTION_PATH,
   getDiagnosticMockBallotImage,
 } from './custom-paper-handler/diagnostic/index.ts';
-import {
-  loadAndParkPaper,
-  scanSheet,
-} from './custom-paper-handler/application_driver.ts';
 import { BLANK_PAGE_MOCK } from '../test/ballot_helpers.ts';
 
 vi.setConfig({ testTimeout: 60_000, hookTimeout: 15_000 });
@@ -95,7 +95,14 @@ vi.mock(
 
 vi.mock(import('./pat-input/connection_status_reader.ts'));
 vi.mock(import('./util/hardware.ts'));
-vi.mock(import('./custom-paper-handler/application_driver.ts'));
+vi.mock(import('@votingworks/custom-paper-handler'), async (importActual) => ({
+  ...(await importActual()),
+  loadAndParkPaper: vi.fn(),
+  printBallotChunks: vi.fn(),
+  resetAndReconnect: vi.fn(),
+  scanSheet: vi.fn(),
+  setDefaults: vi.fn(),
+}));
 vi.mock(import('@votingworks/ballot-interpreter'));
 
 let apiClient: grout.Client<Api>;

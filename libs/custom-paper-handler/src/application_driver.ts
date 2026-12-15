@@ -1,34 +1,29 @@
 import { assert, iter, sleep } from '@votingworks/basics';
 import makeDebug from 'debug';
 
-import {
-  type PaperHandlerDriverInterface,
-  VERTICAL_DOTS_IN_CHUNK,
-  getPaperHandlerDriver,
-  imageDataToPaperHandlerChunks,
-  isPaperAnywhere,
-  isMockPaperHandler,
-  type ScanDirection,
-} from '@votingworks/custom-paper-handler';
 import { pdfToImages } from '@votingworks/image-utils/pdf';
 import type { GrayImageData } from '@votingworks/types';
 import {
-  PRINT_DPI,
-  PAPER_HANDLER_RESET_DELAY_MS,
-  SCAN_DPI,
-} from './constants.ts';
+  type PaperHandlerDriverInterface,
+  type ScanDirection,
+  VERTICAL_DOTS_IN_CHUNK,
+  getPaperHandlerDriver,
+  isMockPaperHandler,
+  isPaperAnywhere,
+} from './driver/index.ts';
+import { imageDataToPaperHandlerChunks } from './printing.ts';
 
-const debug = makeDebug('mark-scan:custom-paper-handler:application-driver');
+const debug = makeDebug('custom-paper-handler:application-driver');
 
 /**
- * This file is the layer between libs/custom-paper-handler/driver and mark-scan state machine.
- * It abstracts application-specific logic but doesn't send low-level USB commands directly to
- * the paper handler. Functions that are more complicated than a single driver command
- * invocation belong here.
- * A good rule of thumb is: if only the paper handler driver and external VX libs are being called,
- * the function belongs here. If the state machine state is being read or updated, it belongs in
- * ./state_machine.ts
+ * Delay after issuing a reset command.
+ * The reset command resolves immediately but the hardware takes about 7
+ * seconds to become available again.
  */
+export const PAPER_HANDLER_RESET_DELAY_MS = 8_000;
+
+const SCAN_DPI = 72;
+const PRINT_DPI = 200;
 
 export async function setDefaults(
   driver: PaperHandlerDriverInterface

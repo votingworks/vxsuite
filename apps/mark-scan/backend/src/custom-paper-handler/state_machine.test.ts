@@ -13,6 +13,10 @@ import {
   MockPaperHandlerDriver,
   type MockPaperHandlerStatus,
   type PaperHandlerDriverInterface,
+  loadAndParkPaper,
+  printBallotChunks,
+  resetAndReconnect,
+  scanSheet,
 } from '@votingworks/custom-paper-handler';
 import {
   type BaseLogger,
@@ -76,12 +80,6 @@ import {
 import { getPaperInRearStatus } from './test_utils/index.ts';
 import type { SimpleServerStatus } from './index.ts';
 import {
-  loadAndParkPaper,
-  printBallotChunks,
-  resetAndReconnect,
-  scanSheet,
-} from './application_driver.ts';
-import {
   mockCardlessVoterAuth,
   mockElectionManagerAuth,
   mockLoggedOutAuth,
@@ -119,13 +117,12 @@ vi.mock(import('@votingworks/ballot-interpreter'), async (importActual) => ({
   ...(await importActual()),
   interpretSimplexBmdBallot: vi.fn(),
 }));
-vi.mock(import('./application_driver.ts'), async (importActual) => ({
+vi.mock(import('@votingworks/custom-paper-handler'), async (importActual) => ({
   ...(await importActual()),
   loadAndParkPaper: vi.fn(),
   printBallotChunks: vi.fn(),
   resetAndReconnect: vi.fn(),
   scanSheet: vi.fn(),
-  scanAndInterpretBallot: vi.fn(),
 }));
 vi.mock(
   import('../pat-input/connection_status_reader.ts'),
@@ -462,8 +459,8 @@ async function executeLoadPaper(
   // mock paper handler.
   vi.mocked(loadAndParkPaper).mockImplementation(
     (
-      await vi.importActual<typeof import('./application_driver.ts')>(
-        './application_driver.ts'
+      await vi.importActual<typeof import('@votingworks/custom-paper-handler')>(
+        '@votingworks/custom-paper-handler'
       )
     ).loadAndParkPaper
   );
@@ -1213,9 +1210,9 @@ describe('open cover detection', () => {
     // mock paper handler.
     vi.mocked(loadAndParkPaper).mockImplementation(
       (
-        await vi.importActual<typeof import('./application_driver.ts')>(
-          './application_driver'
-        )
+        await vi.importActual<
+          typeof import('@votingworks/custom-paper-handler')
+        >('@votingworks/custom-paper-handler')
       ).loadAndParkPaper
     );
 

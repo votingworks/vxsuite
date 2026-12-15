@@ -3,10 +3,6 @@ import {
   type PaperHandlerStatus,
 } from '@votingworks/custom-paper-handler';
 
-export function getDefaultPaperHandlerStatus(): PaperHandlerStatus {
-  return { ...DEFAULT_PAPER_HANDLER_STATUS };
-}
-
 // @coverage-defer
 export function getPaperParkedStatus(): PaperHandlerStatus {
   return { ...DEFAULT_PAPER_HANDLER_STATUS, parkSensor: true };

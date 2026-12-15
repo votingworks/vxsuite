@@ -3078,9 +3078,15 @@ importers:
       '@vitest/coverage-istanbul':
         specifier: 5.0.5
         version: 5.0.5(vitest@5.0.5)
+      '@votingworks/bmd-ballot-fixtures':
+        specifier: workspace:*
+        version: link:../bmd-ballot-fixtures
       '@votingworks/coverage-check':
         specifier: workspace:*
         version: link:../coverage-check
+      '@votingworks/fixtures':
+        specifier: workspace:*
+        version: link:../fixtures
       eslint-plugin-vx:
         specifier: workspace:*
         version: link:../eslint-plugin-vx

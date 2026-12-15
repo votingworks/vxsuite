@@ -1,16 +1,4 @@
 import { beforeEach, expect, test, vi } from 'vitest';
-import {
-  type MinimalWebUsbDevice,
-  PaperHandlerDriver,
-  imageDataToPaperHandlerChunks,
-  VERTICAL_DOTS_IN_CHUNK,
-  getPaperHandlerDriver,
-  type PaperHandlerStatus,
-  isPaperAnywhere,
-  MockPaperHandlerDriver,
-  isMockPaperHandler,
-  MaxPrintWidthDots,
-} from '@votingworks/custom-paper-handler';
 import { Buffer } from 'node:buffer';
 import { createGrayImageData } from '@votingworks/image-utils';
 import { readElectionGeneralDefinition } from '@votingworks/fixtures';
@@ -21,11 +9,24 @@ import {
   resetAndReconnect,
   scanSheet,
 } from './application_driver.ts';
-import { getDefaultPaperHandlerStatus } from './test_utils/index.ts';
+import {
+  DEFAULT_PAPER_HANDLER_STATUS,
+  type MinimalWebUsbDevice,
+  PaperHandlerDriver,
+  VERTICAL_DOTS_IN_CHUNK,
+  getPaperHandlerDriver,
+  type PaperHandlerStatus,
+  isPaperAnywhere,
+  MockPaperHandlerDriver,
+  isMockPaperHandler,
+  MaxPrintWidthDots,
+} from './driver/index.ts';
+import { imageDataToPaperHandlerChunks } from './printing.ts';
 
 const electionGeneralDefinition = readElectionGeneralDefinition();
 
-vi.mock(import('@votingworks/custom-paper-handler'));
+vi.mock(import('./driver/index.ts'));
+vi.mock(import('./printing.ts'));
 
 let driver: PaperHandlerDriver;
 let webDevice: MinimalWebUsbDevice;
@@ -94,9 +95,23 @@ test('printBallotChunks errors when too many pages of data', async () => {
   );
 });
 
+test('printBallotChunks puts the page into a mock driver', async () => {
+  const pdfData = await renderBmdBallotFixture({
+    electionDefinition: electionGeneralDefinition,
+    frontPageOnly: true,
+  });
+  const mockDriver = new MockPaperHandlerDriver();
+  vi.mocked(isMockPaperHandler).mockReturnValueOnce(true);
+
+  await printBallotChunks(mockDriver, pdfData);
+
+  expect(mockDriver.setMockPaperContents).toHaveBeenCalledTimes(1);
+  expect(imageDataToPaperHandlerChunks).not.toHaveBeenCalled();
+});
+
 test('scanSheet success', async () => {
   const status: PaperHandlerStatus = {
-    ...getDefaultPaperHandlerStatus(),
+    ...DEFAULT_PAPER_HANDLER_STATUS,
     parkSensor: true,
   };
   vi.mocked(driver.getPaperHandlerStatus).mockResolvedValue(status);

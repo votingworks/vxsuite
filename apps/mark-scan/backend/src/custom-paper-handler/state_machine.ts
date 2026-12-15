@@ -12,6 +12,11 @@ import {
   isPaperInInput,
   isPaperParked,
   isCoverOpen,
+  loadAndParkPaper,
+  printBallotChunks,
+  resetAndReconnect,
+  scanSheet,
+  setDefaults,
 } from '@votingworks/custom-paper-handler';
 import {
   assign as xassign,
@@ -64,13 +69,6 @@ import {
 import type { Workspace } from '../util/workspace.ts';
 import type { SimpleServerStatus } from './types.ts';
 import { MAX_BALLOT_BOX_CAPACITY } from './constants.ts';
-import {
-  scanSheet,
-  setDefaults,
-  resetAndReconnect,
-  loadAndParkPaper,
-  printBallotChunks,
-} from './application_driver.ts';
 import type { PatConnectionStatusReaderInterface } from '../pat-input/connection_status_reader.ts';
 import {
   ORIGIN_SWIFTY_PRODUCT_ID,

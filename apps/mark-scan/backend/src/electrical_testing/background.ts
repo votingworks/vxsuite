@@ -14,6 +14,9 @@ import {
   isPaperJammed,
   isPaperReadyToLoad,
   isPaperAnywhere,
+  printBallotChunks,
+  resetAndReconnect,
+  scanSheet,
 } from '@votingworks/custom-paper-handler';
 import { fromGrayScale, writeImageData } from '@votingworks/image-utils';
 import { LogEventId, Logger } from '@votingworks/logging';
@@ -23,11 +26,6 @@ import {
   getNodeEnv,
   setBuiltinAudioPort,
 } from '@votingworks/backend';
-import {
-  printBallotChunks,
-  resetAndReconnect,
-  scanSheet,
-} from '../custom-paper-handler/application_driver.ts';
 import type { ServerContext } from './context.ts';
 
 const PAPER_HANDLER_POLL_INTERVAL_MS = 250;
