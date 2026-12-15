@@ -114,7 +114,12 @@ export async function tabulateElectionResults({
   } = assertDefined(store.getElection(electionId));
 
   debug('tabulating CVRs, ignoring write-in adjudication results');
-  let groupedElectionResults = await tabulateCastVoteRecordsMemoized({
+  // Uncommitted data must not be cached: its data version is reused after a
+  // commit adds more rows or a rollback reverts the version.
+  const tabulate = store.isInTransaction()
+    ? tabulateCastVoteRecords
+    : tabulateCastVoteRecordsMemoized;
+  let groupedElectionResults = await tabulate({
     electionId,
     store,
     filter,

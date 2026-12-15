@@ -420,6 +420,10 @@ export class Store implements BaseStore {
     )} then 'notCounted' else 'counted' end`;
   }
 
+  isInTransaction(): boolean {
+    return this.client.isInTransaction();
+  }
+
   /**
    * Runs the given function in a transaction. If the function throws an error,
    * the transaction is rolled back. Otherwise, the transaction is committed.
