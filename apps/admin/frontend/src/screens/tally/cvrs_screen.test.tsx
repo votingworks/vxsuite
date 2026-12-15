@@ -24,35 +24,83 @@ const nLocations = election.pollingPlaces.length;
 const [place1, place2] = election.pollingPlaces;
 const [precinct1] = election.precincts;
 
-test('renders summary cards', async () => {
-  const api = createApiMock();
+test.each<{
+  description: string;
+  files: Array<Partial<CastVoteRecordFileRecord>>;
+  locationsLoaded: number;
+  scanners: number;
+  cvrs: number;
+}>([
+  {
+    description: 'no files',
+    files: [],
+    locationsLoaded: 0,
+    scanners: 0,
+    cvrs: 0,
+  },
+  {
+    description: 'one scanner at each of two locations',
+    files: [
+      {
+        numCvrsImported: 15,
+        pollingPlaceIds: [place1!.id],
+        scannerIds: ['001'],
+      },
+      {
+        numCvrsImported: 25,
+        pollingPlaceIds: [place2!.id],
+        scannerIds: ['002'],
+      },
+    ],
+    locationsLoaded: 2,
+    scanners: 2,
+    cvrs: 40,
+  },
+  {
+    description: 'two scanners at one location',
+    files: [
+      {
+        numCvrsImported: 15,
+        pollingPlaceIds: [place1!.id],
+        scannerIds: ['001'],
+      },
+      {
+        numCvrsImported: 25,
+        pollingPlaceIds: [place1!.id],
+        scannerIds: ['002'],
+      },
+    ],
+    locationsLoaded: 1,
+    scanners: 2,
+    cvrs: 40,
+  },
+])(
+  'renders summary cards: $description',
+  async ({ files, locationsLoaded, scanners, cvrs }) => {
+    const api = createApiMock();
 
-  api.expectGetCastVoteRecordFileMode('unlocked');
-  api.expectGetCastVoteRecordFiles([
-    mockCvrFile({
-      numCvrsImported: 15,
-      pollingPlaceIds: [place1!.id],
-      scannerIds: ['001'],
-    }),
-    mockCvrFile({
-      numCvrsImported: 25,
-      pollingPlaceIds: [place2!.id],
-      scannerIds: ['002'],
-    }),
-  ]);
+    api.expectGetCastVoteRecordFileMode('unlocked');
+    api.expectGetCastVoteRecordFiles(
+      files.map((file, i) => mockCvrFile({ id: `file${i}`, ...file }))
+    );
 
-  renderInAppContext(<CvrsScreen />, {
-    apiMock: api,
-    electionDefinition,
-  });
+    renderInAppContext(<CvrsScreen />, {
+      apiMock: api,
+      electionDefinition,
+    });
 
-  await waitFor(() => api.assertComplete());
+    await waitFor(() => api.assertComplete());
 
-  const n = nLocations;
-  screen.getByText(hasTextAcrossElements(['Locations', `2 / ${n}`].join('')));
-  screen.getByText(hasTextAcrossElements(['Scanners', '2'].join('')));
-  screen.getByText(hasTextAcrossElements(['CVRs', '40'].join('')));
-});
+    const n = nLocations;
+    screen.getByText(
+      hasTextAcrossElements(['Locations', `${locationsLoaded} / ${n}`].join(''))
+    );
+    screen.getByText(
+      hasTextAcrossElements(['Scanners', `${scanners}`].join(''))
+    );
+    screen.getByText(hasTextAcrossElements(['CVRs', `${cvrs}`].join('')));
+  }
+);
 
 test('location name search box filters location list', async () => {
   const api = createApiMock();
