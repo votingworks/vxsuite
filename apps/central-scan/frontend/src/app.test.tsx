@@ -185,7 +185,7 @@ test('shows the ballot eject screen while a sheet needs review', async () => {
   await screen.findByRole('heading', { name: 'Blank Ballot' });
 
   apiMock.expectRejectSheet();
-  await userEvent.click(screen.getButton('Confirm Ballot Removed'));
+  await userEvent.click(screen.getButton('Confirm Sheet Removed'));
   apiMock.setStatus(
     mockStatus(
       { batches: [mockBatch({ id: 'batch-id', endedAt: undefined })] },
@@ -200,7 +200,7 @@ test('shows the ballot eject screen while a sheet needs review', async () => {
       }
     )
   );
-  await screen.findByText('A ballot required review');
+  await screen.findByText('A sheet required review');
 });
 
 test('a batch pauses when the tray empties, continues, and is saved', async () => {
