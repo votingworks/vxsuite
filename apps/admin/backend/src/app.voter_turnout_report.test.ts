@@ -1,14 +1,18 @@
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import {
+  electionCombinedBallotPrimaryFixtures,
   electionTwoPartyPrimaryFixtures,
   electionPrimaryPrecinctSplitsFixtures,
+  readElectionGeneralDefinition,
 } from '@votingworks/fixtures';
 import {
   BooleanEnvironmentVariableName,
+  buildManualResultsFixture,
   getFeatureFlagMock,
 } from '@votingworks/utils';
 import { HP_4001_PRINTER_CONFIG, renderToPdf } from '@votingworks/printing';
 import { assertDefined, err } from '@votingworks/basics';
+import { pdfToText } from '@votingworks/backend';
 import { LogEventId } from '@votingworks/logging';
 import {
   DEFAULT_SYSTEM_SETTINGS,
@@ -18,6 +22,8 @@ import {
   type ElectionRegisteredVoterCounts,
   type ElectionRegisteredVoterCountsByParty,
   fromTotalRegisteredVoterCounts,
+  hasSplits,
+  type RegisteredVoterCount,
 } from '@votingworks/types';
 import { zipFile } from '@votingworks/test-utils';
 import {
@@ -95,6 +101,29 @@ async function configureWithRegisteredVoterCountsByParty(
       electionFilePath: saveTmpFile(electionPackageBuffer),
     })
   ).unsafeUnwrap();
+}
+
+function partyCountsForEveryPrecinct(
+  electionDefinition: ElectionDefinitionWithData
+): ElectionRegisteredVoterCountsByParty {
+  const { election } = electionDefinition;
+  const count: RegisteredVoterCount = {
+    total: 3,
+    byParty: { [assertDefined(election.parties[0]).id]: 2 },
+    nonpartisan: 1,
+  };
+  return Object.fromEntries(
+    election.precincts.map((precinct) => [
+      precinct.id,
+      hasSplits(precinct)
+        ? {
+            splits: Object.fromEntries(
+              precinct.splits.map((split) => [split.id, count])
+            ),
+          }
+        : count,
+    ])
+  );
 }
 
 test('configure persists registered voter counts from election package', async () => {
@@ -379,3 +408,91 @@ test.each([
     ).toEqual(expectedCount);
   }
 );
+
+test('voter turnout report breaks turnout out by party in a closed primary with counts by party', async () => {
+  const electionDefinition =
+    electionTwoPartyPrimaryFixtures.readElectionDefinition();
+  const { election } = electionDefinition;
+  const { apiClient, auth, mockPrinterHandler } = buildTestEnvironment();
+  mockSystemAdministratorAuth(auth);
+  await configureWithRegisteredVoterCountsByParty(
+    apiClient,
+    electionDefinition,
+    {
+      'precinct-1': { total: 16, byParty: { 0: 8, 1: 5 }, nonpartisan: 3 },
+      'precinct-2': { total: 10, byParty: { 0: 4, 1: 6 } },
+    }
+  );
+  mockElectionManagerAuth(auth, election);
+  await apiClient.setManualResults({
+    precinctId: 'precinct-1',
+    ballotStyleGroupId: '1M',
+    votingMethod: 'precinct',
+    manualResults: buildManualResultsFixture({
+      election,
+      ballotCount: 6,
+      contestResultsSummaries: {},
+    }),
+  });
+
+  mockPrinterHandler.connectPrinter(HP_4001_PRINTER_CONFIG);
+  await apiClient.printVoterTurnoutReport();
+  const text = await pdfToText(
+    assertDefined(mockPrinterHandler.getLastPrintPath())
+  );
+  expect(text).toContain('Mammal');
+  expect(text).toContain('Fish');
+  expect(text).toContain('Nonpartisan');
+  // Mammal in precinct 1: 6 / 8
+  expect(text).toContain('75.0%');
+  // Precinct 1: 6 / 16
+  expect(text).toContain('37.5%');
+});
+
+test.each([
+  {
+    description: 'in a general election',
+    electionDefinition: readElectionGeneralDefinition(),
+  },
+  {
+    description: 'in a combined ballot primary',
+    electionDefinition:
+      electionCombinedBallotPrimaryFixtures.readElectionDefinition(),
+  },
+])(
+  'voter turnout report has no party rows $description',
+  async ({ electionDefinition }) => {
+    const { apiClient, auth, mockPrinterHandler } = buildTestEnvironment();
+    mockSystemAdministratorAuth(auth);
+    await configureWithRegisteredVoterCountsByParty(
+      apiClient,
+      electionDefinition,
+      partyCountsForEveryPrecinct(electionDefinition)
+    );
+    mockElectionManagerAuth(auth, electionDefinition.election);
+
+    mockPrinterHandler.connectPrinter(HP_4001_PRINTER_CONFIG);
+    await apiClient.printVoterTurnoutReport();
+    const text = await pdfToText(
+      assertDefined(mockPrinterHandler.getLastPrintPath())
+    );
+    expect(text).not.toContain('Nonpartisan');
+  }
+);
+
+test('voter turnout report has no party rows without counts by party', async () => {
+  const electionDefinition =
+    electionTwoPartyPrimaryFixtures.readElectionDefinition();
+  const { apiClient, auth, mockPrinterHandler } = buildTestEnvironment();
+  await configureMachine(apiClient, auth, electionDefinition, {
+    registeredVoterCounts: { 'precinct-1': 500, 'precinct-2': 400 },
+  });
+  mockElectionManagerAuth(auth, electionDefinition.election);
+
+  mockPrinterHandler.connectPrinter(HP_4001_PRINTER_CONFIG);
+  await apiClient.printVoterTurnoutReport();
+  const text = await pdfToText(
+    assertDefined(mockPrinterHandler.getLastPrintPath())
+  );
+  expect(text).not.toContain('Mammal');
+});
