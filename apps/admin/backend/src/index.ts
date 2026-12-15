@@ -22,6 +22,11 @@ export type {
 } from './election_definition/store.ts';
 export type { ElectionImportError } from './election_definition/election_import.ts';
 export type {
+  AudioImportError,
+  AudioImportResult,
+  InvalidAudioEntry,
+} from './election_definition/audio.ts';
+export type {
   TranslatedString,
   TranslationsImportError,
   TranslationsImportResult,

@@ -102,6 +102,11 @@ import {
   describeElectionImportError,
   type ElectionImportError,
 } from './election_import.ts';
+import {
+  type AudioImportResult,
+  exportAudioFiles,
+  importAudioFiles,
+} from './audio.ts';
 import { getMachineState, isElectionDefinitionEnabled } from './state.ts';
 import type { ElectionDefinitionPackage } from './store.ts';
 import {
@@ -1094,6 +1099,68 @@ function createElectionDefinitionApiMethods({
           : {
               disposition: 'failure',
               message: `Error loading ${input.languageCode} translations file for election definition ${input.electionId}: ${result.err().type}`,
+            }
+      );
+      return result;
+    },
+
+    async saveAudioFiles(
+      input: ElectionInput & {
+        languageCode: LanguageCode;
+        filename: string;
+      }
+    ): Promise<ExportDataResult> {
+      loadInProgressElectionInfo(input);
+      const filename = sanitizeFilenameForUsbDrive(input.filename);
+      const result = await exportAudioFiles(
+        store.electionDefinition,
+        input.electionId,
+        usbDrive,
+        input.languageCode,
+        filename
+      );
+      await logger.logAsCurrentRole(
+        LogEventId.AudioFilesSaved,
+        result.isOk()
+          ? {
+              message: `Saved ${input.languageCode} audio files for election definition ${input.electionId}.`,
+              disposition: 'success',
+              path: filename,
+            }
+          : {
+              message: `Error saving ${input.languageCode} audio files for election definition ${input.electionId}: ${result.err().type}`,
+              disposition: 'failure',
+              path: filename,
+            }
+      );
+      return result;
+    },
+
+    async loadAudioFiles(
+      input: ElectionInput & {
+        languageCode: LanguageCode;
+        filePath: string;
+      }
+    ): Promise<AudioImportResult> {
+      loadEditableElectionInfo(input);
+      const result: AudioImportResult = isImportableFilePath(input.filePath)
+        ? await importAudioFiles(
+            store.electionDefinition,
+            input.electionId,
+            input.filePath,
+            input.languageCode
+          )
+        : err({ type: 'file-not-on-usb-drive' });
+      await logger.logAsCurrentRole(
+        LogEventId.AudioFilesLoaded,
+        result.isOk()
+          ? {
+              disposition: 'success',
+              message: `Loaded ${input.languageCode} audio files for election definition ${input.electionId}.`,
+            }
+          : {
+              disposition: 'failure',
+              message: `Error loading ${input.languageCode} audio files for election definition ${input.electionId}: ${result.err().type}`,
             }
       );
       return result;
