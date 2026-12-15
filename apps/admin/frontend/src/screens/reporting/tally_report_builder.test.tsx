@@ -187,3 +187,21 @@ test('redaction option uses default minimum ballot count', async () => {
     name: 'Redact results with fewer than 10 ballots',
   });
 });
+
+test('redaction option with a minimum of one ballot', async () => {
+  apiMock.expectGetCastVoteRecordFileMode('official');
+  apiMock.expectGetScannerBatches([]);
+  apiMock.expectGetSystemSettings({
+    ...DEFAULT_SYSTEM_SETTINGS,
+    tallyReportMinimumBallotCount: 1,
+    redactTallyReportsBelowMinimumBallotCount: true,
+  });
+  renderInAppContext(<TallyReportBuilder />, {
+    electionDefinition: electionTwoPartyPrimaryDefinition,
+    apiMock,
+  });
+
+  await screen.findByRole('checkbox', {
+    name: 'Redact results with fewer than 1 ballot',
+  });
+});

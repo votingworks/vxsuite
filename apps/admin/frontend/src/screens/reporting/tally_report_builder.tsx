@@ -1,3 +1,4 @@
+import pluralize from 'pluralize';
 import { CheckboxButton, P } from '@votingworks/ui';
 import { useContext, useState } from 'react';
 import { assert } from '@votingworks/basics';
@@ -97,9 +98,11 @@ export function TallyReportBuilder(): JSX.Element {
             <div style={{ marginTop: '1.5rem' }}>
               <ControlLabel>Report Options</ControlLabel>
               <CheckboxButton
-                label={`Redact results with fewer than ${getTallyReportMinimumBallotCount(
-                  systemSettings
-                )} ballots`}
+                label={`Redact results with fewer than ${pluralize(
+                  'ballot',
+                  getTallyReportMinimumBallotCount(systemSettings),
+                  true
+                )}`}
                 isChecked={redactLowBallotCounts}
                 onChange={setRedactLowBallotCounts}
               />
