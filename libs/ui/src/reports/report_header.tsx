@@ -91,18 +91,22 @@ export function TestModeReportBanner({
   );
 }
 
+const RedactedReportBannerContainer = styled(ReportBannerContainer)`
+  margin-top: 1em;
+`;
+
 export function RedactedReportBanner({
   minimumBallotCount,
 }: {
   minimumBallotCount: number;
 }): JSX.Element {
   return (
-    <ReportBannerContainer data-testid="redacted-report-banner">
+    <RedactedReportBannerContainer data-testid="redacted-report-banner">
       <h2>
         <Icons.Info /> Results Redacted
       </h2>
       Contests with fewer than {format.count(minimumBallotCount)} ballots are
       redacted.
-    </ReportBannerContainer>
+    </RedactedReportBannerContainer>
   );
 }
