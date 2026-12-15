@@ -294,7 +294,7 @@ test('pausing while the batch is starting pauses before scanning', async () => {
     scanner
       .withNextScannerSession()
       .sheet(scannedBallot)
-      .finishFeedingLeaves(0)
+      .finishFeedingSucceeds()
       .end();
 
     const starting = apiClient.scanBatch();
@@ -309,7 +309,7 @@ test('pausing while the batch is starting pauses before scanning', async () => {
     const status = await apiClient.getStatus();
     expect(status).toMatchObject({
       state: 'paused',
-      pauseReason: { type: 'manual', uncountedSheetCount: 0 },
+      pauseReason: { type: 'manual' },
     });
     expect(status.batches[0]!.count).toEqual(0);
   });
@@ -434,7 +434,7 @@ test('a manual pause counts the sheets the scanner already fed', async () => {
       })
       .sheet(scannedBallot)
       .sheet(scannedBallot)
-      .finishFeedingLeaves(1)
+      .finishFeedingSucceeds()
       .end();
 
     await apiClient.scanBatch();
@@ -443,7 +443,7 @@ test('a manual pause counts the sheets the scanner already fed', async () => {
     const status = await apiClient.getStatus();
     expect(status).toMatchObject({
       state: 'paused',
-      pauseReason: { type: 'manual', uncountedSheetCount: 1 },
+      pauseReason: { type: 'manual' },
     });
     expect(status.batches[0]!.count).toEqual(3);
   });
@@ -477,20 +477,18 @@ test('a pause on the scanner pauses the batch like a manual pause', async () => 
         nextSheetFed.resolve();
       })
       .sheet(scannedBallot)
-      .finishFeedingLeaves(0)
+      .finishFeedingSucceeds()
       .end();
 
     await apiClient.scanBatch();
     await vi.waitFor(async () => {
       expect(await apiClient.getStatus()).toMatchObject({
         state: 'paused',
-        pauseReason: { type: 'manual', uncountedSheetCount: 0 },
+        pauseReason: { type: 'manual' },
       });
     });
     expect((await apiClient.getStatus()).batches[0]!.count).toEqual(2);
-    expect(session.finishFeedingCalls).toContainEqual({
-      dropLaterSheets: true,
-    });
+    expect(session.finishFeedingCalls).toBeGreaterThan(0);
     expect(logger.log).toHaveBeenCalledWith(
       LogEventId.ScannerEvent,
       'system',
@@ -529,7 +527,7 @@ test('a pause on the scanner while the batch is already pausing changes nothing'
         });
       })
       .sheet(scannedBallot)
-      .finishFeedingLeaves(1)
+      .finishFeedingSucceeds()
       .end();
 
     await apiClient.scanBatch();
@@ -538,7 +536,7 @@ test('a pause on the scanner while the batch is already pausing changes nothing'
     session.pauseOnScanner();
     expect(await apiClient.getStatus()).toMatchObject({
       state: 'paused',
-      pauseReason: { type: 'manual', uncountedSheetCount: 1 },
+      pauseReason: { type: 'manual' },
     });
   });
 });
@@ -570,7 +568,7 @@ test('a manual pause reports a double feed the scanner stopped on while finishin
           pausing = apiClient.pauseBatch();
         });
       })
-      .finishFeedingLeaves(0, true)
+      .finishFeedingSucceeds(true)
       .end();
 
     await apiClient.scanBatch();
@@ -612,7 +610,7 @@ test('a manual pause queues for review a sheet the scanner fed before it', async
       // Invalid BMD ballot
       .sheet({ frontPath: bmdFixture.sheet[1], backPath: bmdFixture.sheet[1] })
       .sheet({ frontPath: bmdFixture.sheet[0], backPath: bmdFixture.sheet[1] })
-      .finishFeedingLeaves(1)
+      .finishFeedingSucceeds()
       .end();
     const session = scanner.withNextScannerSession();
 
@@ -622,16 +620,13 @@ test('a manual pause queues for review a sheet the scanner fed before it', async
     const status = await apiClient.getStatus();
     expect(status).toMatchObject({
       state: 'needsReview',
-      sheetsAboveCount: 2,
+      sheetsAboveCount: 1,
       reviewSheetCount: 1,
       isScanningRemainingSheets: false,
-      uncountedSheetCount: 1,
       isFromManualPause: true,
     });
     expect(status.batches[0]!.count).toEqual(3);
-    expect(session.finishFeedingCalls).toContainEqual({
-      dropLaterSheets: true,
-    });
+    expect(session.finishFeedingCalls).toBeGreaterThan(0);
   });
 });
 
@@ -695,7 +690,7 @@ test('a double feed after a sheet that needs review still stops for that review'
       // Invalid BMD ballot
       .sheet({ frontPath: bmdFixture.sheet[1], backPath: bmdFixture.sheet[1] })
       .error({ code: 'double_feed', message: 'double-fed sheet 2' })
-      .finishFeedingLeaves(1, true)
+      .finishFeedingSucceeds(true)
       .end();
 
     await apiClient.scanBatch();
@@ -703,7 +698,6 @@ test('a double feed after a sheet that needs review still stops for that review'
       state: 'needsReview',
       reviewSheetCount: 1,
       isScanningRemainingSheets: false,
-      uncountedSheetCount: 1,
     });
 
     await apiClient.rejectSheet();
@@ -711,7 +705,6 @@ test('a double feed after a sheet that needs review still stops for that review'
       state: 'paused',
       pauseReason: {
         type: 'review',
-        uncountedSheetCount: 1,
         isFromManualPause: false,
         doubleFed: true,
       },
@@ -798,13 +791,12 @@ test('rejectSheet after invalid ballot', async () => {
       })
       // Invalid BMD ballot
       .sheet({ frontPath: bmdFixture.sheet[1], backPath: bmdFixture.sheet[1] })
-      .stopFeedingLeaves(2, true)
+      .finishFeedingSucceeds(true)
       .end();
 
     await apiClient.scanBatch();
     const { sheetId } = await waitForStatus(apiClient, {
       state: 'needsReview',
-      uncountedSheetCount: 2,
     });
     expect(await apiClient.getSheetForReview({ sheetId })).toEqual({
       sheetInterpretation: {
@@ -833,7 +825,6 @@ test('rejectSheet after invalid ballot', async () => {
       state: 'paused',
       pauseReason: {
         type: 'review',
-        uncountedSheetCount: 2,
         isFromManualPause: false,
         doubleFed: true,
       },
@@ -848,7 +839,6 @@ test('rejectSheet after invalid ballot', async () => {
       state: 'paused',
       pauseReason: {
         type: 'review',
-        uncountedSheetCount: 0,
         isFromManualPause: false,
         doubleFed: true,
       },
@@ -917,7 +907,7 @@ test('review waits for the sheets the scanner already fed, queueing those that n
       .sheet(validSheet)
       .sheet(invalidSheet)
       .sheet(validSheet)
-      .finishFeedingLeaves(1)
+      .finishFeedingSucceeds()
       .end();
 
     await apiClient.scanBatch();
@@ -936,22 +926,19 @@ test('review waits for the sheets the scanner already fed, queueing those that n
     await waitForStatus(apiClient, {
       state: 'needsReview',
       sheetId: firstReview.sheetId,
-      sheetsAboveCount: 4,
+      sheetsAboveCount: 3,
       reviewSheetCount: 2,
       isScanningRemainingSheets: false,
-      uncountedSheetCount: 1,
       isFromManualPause: false,
     });
-    expect(session.finishFeedingCalls).toContainEqual({
-      dropLaterSheets: false,
-    });
+    expect(session.finishFeedingCalls).toBeGreaterThan(0);
     expect(incrementLifetimeSheetCount).toHaveBeenCalledTimes(3);
 
     await apiClient.rejectSheet();
     const secondReview = await apiClient.getStatus();
     expect(secondReview).toMatchObject({
       state: 'needsReview',
-      sheetsAboveCount: 2,
+      sheetsAboveCount: 1,
       reviewSheetCount: 1,
     });
     assert(secondReview.state === 'needsReview');
@@ -961,7 +948,7 @@ test('review waits for the sheets the scanner already fed, queueing those that n
     const status = await apiClient.getStatus();
     expect(status).toMatchObject({
       state: 'paused',
-      pauseReason: { type: 'review', uncountedSheetCount: 1 },
+      pauseReason: { type: 'review' },
     });
     expect(status.batches[0]!.count).toEqual(4);
     expect(incrementLifetimeSheetCount).toHaveBeenCalledTimes(4);
@@ -987,7 +974,7 @@ test('scanner error when the scanner will not stop for review', async () => {
       .withNextScannerSession()
       // Invalid BMD ballot
       .sheet({ frontPath: bmdFixture.sheet[1], backPath: bmdFixture.sheet[1] })
-      .stopFeedingFails({ code: 'scan_failed', message: 'would not stop' })
+      .finishFeedingFails({ code: 'scan_failed', message: 'would not stop' })
       .end();
 
     await apiClient.scanBatch();

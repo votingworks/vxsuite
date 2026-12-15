@@ -138,8 +138,6 @@ export class DeskProBatchFeed {
   private feederEmpty = false;
   private ready = false;
   private readonly pairedAuditIds: Array<string | undefined> = [];
-  private keptSeqIds?: Set<number>;
-  private readonly droppedSheets = new Map<number, string | undefined>();
   private takenSheets = 0;
   private endTimer?: NodeJS.Timeout;
   private scannerPauseTimer?: NodeJS.Timeout;
@@ -203,36 +201,24 @@ export class DeskProBatchFeed {
     return this.sheets.get();
   }
 
-  /**
-   * Stops the scanner and ends the feed, resolving to how many sheets the scanner fed that `next`
-   * hasn't returned, or an error if the scanner was feeding and wouldn't stop.
-   */
-  async stop(): Promise<Result<number, BatchScannerError>> {
+  /** Stops the scanner and ends the feed, or resolves to an error if the scanner was feeding and wouldn't stop. */
+  async stop(): Promise<Result<void, BatchScannerError>> {
     if (this.phase === 'idle' || this.phase === 'done') {
-      return ok(this.queuedSheetCount());
+      return ok();
     }
     const halted = await this.halt();
     this.finish();
-    return halted.isErr() ? halted : ok(this.queuedSheetCount());
+    return halted;
   }
 
   /**
-   * Stops the scanner but leaves the sheets it fed for `next` to return, resolving to how many fed
-   * sheets it won't return, or an error if the scanner was feeding and wouldn't stop. With
-   * `dropLaterSheets`, it won't return sheets that start arriving after this call either.
+   * Stops the scanner but leaves every sheet it fed for `next` to return, or resolves to an error
+   * if the scanner was feeding and wouldn't stop.
    */
-  async drain({
-    dropLaterSheets,
-  }: {
-    dropLaterSheets: boolean;
-  }): Promise<Result<number, BatchScannerError>> {
-    if (dropLaterSheets) {
-      this.keptSeqIds ??= new Set([...this.sides.keys()]);
-    }
+  async drain(): Promise<Result<void, BatchScannerError>> {
     const halted = await this.halt();
-    const uncountedSheetCount = this.droppedSheets.size + this.sides.size;
-    this.settle('done', ok(undefined));
-    return halted.isErr() ? halted : ok(uncountedSheetCount);
+    this.finish();
+    return halted;
   }
 
   private halt(): Promise<Result<void, BatchScannerError>> {
@@ -273,21 +259,6 @@ export class DeskProBatchFeed {
     return this.driverLog;
   }
 
-  private queuedSheetCount(): number {
-    return (
-      Math.max(0, this.pairedAuditIds.length - this.takenSheets) +
-      this.sides.size
-    );
-  }
-
-  /** The imprinted IDs of the sheets `drain` won't return. */
-  droppedAuditIds(): string[] {
-    return [
-      ...this.droppedSheets.values(),
-      ...iter(this.sides.values()).map((sides) => sides.ballotAuditId),
-    ].filter((id) => id !== undefined);
-  }
-
   /** The imprinted IDs of the sheets the scanner fed that `next` hasn't returned. */
   queuedAuditIds(): string[] {
     return [
@@ -319,13 +290,6 @@ export class DeskProBatchFeed {
       }
     }
     if (this.isSettled() || this.doubleFedSheets.has(header.seqId)) return;
-    if (this.keptSeqIds && !this.keptSeqIds.has(header.seqId)) {
-      this.droppedSheets.set(
-        header.seqId,
-        this.droppedSheets.get(header.seqId) ?? header.endorserBackText
-      );
-      return;
-    }
     // TODO: reject sheets whose header reports a failed `integrity`, once
     // we've seen what values good sheets report.
     const image: EncodedImage = { encoded: data };

@@ -26,10 +26,8 @@ type ScanSessionStep =
 class ScannerSessionPlan {
   private readonly steps: ScanSessionStep[] = [];
   private ended = false;
-  private stopFeedingResult?: Result<StoppedFeed, BatchScannerError>;
   private finishFeedingResult?: Result<StoppedFeed, BatchScannerError>;
-  private readonly finishFeedingOptions: Array<{ dropLaterSheets: boolean }> =
-    [];
+  private finishFeedingCallCount = 0;
   private scanOptions?: ScanOptions;
 
   getStep(index: number): Optional<ScanSessionStep> {
@@ -78,31 +76,10 @@ class ScannerSessionPlan {
   }
 
   /**
-   * Makes the session support `stopFeeding`, reporting this many sheets fed but not returned.
+   * Makes the session support `finishFeeding`, which leaves the remaining steps to scan.
    */
-  stopFeedingLeaves(uncountedSheetCount: number, doubleFed = false): this {
-    this.stopFeedingResult = ok({ uncountedSheetCount, doubleFed });
-    return this;
-  }
-
-  /**
-   * Makes the session support `stopFeeding`, reporting that the scanner won't stop.
-   */
-  stopFeedingFails(error: BatchScannerError): this {
-    this.stopFeedingResult = err(error);
-    return this;
-  }
-
-  getStopFeedingResult(): Optional<Result<StoppedFeed, BatchScannerError>> {
-    return this.stopFeedingResult;
-  }
-
-  /**
-   * Makes the session support `finishFeeding`, which leaves the remaining steps to scan and reports
-   * this many sheets fed but not returned.
-   */
-  finishFeedingLeaves(uncountedSheetCount: number, doubleFed = false): this {
-    this.finishFeedingResult = ok({ uncountedSheetCount, doubleFed });
+  finishFeedingSucceeds(doubleFed = false): this {
+    this.finishFeedingResult = ok({ doubleFed });
     return this;
   }
 
@@ -114,14 +91,14 @@ class ScannerSessionPlan {
     return this;
   }
 
-  /** Records the options of a `finishFeeding` call. */
-  recordFinishFeeding(options: { dropLaterSheets: boolean }): void {
-    this.finishFeedingOptions.push(options);
+  /** Records a `finishFeeding` call. */
+  recordFinishFeeding(): void {
+    this.finishFeedingCallCount += 1;
   }
 
-  /** The options of each `finishFeeding` call so far. */
-  get finishFeedingCalls(): ReadonlyArray<{ dropLaterSheets: boolean }> {
-    return this.finishFeedingOptions;
+  /** How many times `finishFeeding` has been called. */
+  get finishFeedingCalls(): number {
+    return this.finishFeedingCallCount;
   }
 
   getFinishFeedingResult(): Optional<Result<StoppedFeed, BatchScannerError>> {
@@ -198,25 +175,14 @@ export function makeMockScanner(): MockScanner {
       }
 
       session.recordScanOptions(scanOptions);
-      const stopFeedingResult = session.getStopFeedingResult();
       const finishFeedingResult = session.getFinishFeedingResult();
       return {
         ...(finishFeedingResult === undefined
           ? {}
           : {
-              finishFeeding: (options: { dropLaterSheets: boolean }) => {
-                session.recordFinishFeeding(options);
+              finishFeeding: () => {
+                session.recordFinishFeeding();
                 return Promise.resolve(finishFeedingResult);
-              },
-            }),
-        ...(stopFeedingResult === undefined
-          ? {}
-          : {
-              stopFeeding: (): Promise<
-                Result<StoppedFeed, BatchScannerError>
-              > => {
-                stepIndex = Infinity;
-                return Promise.resolve(stopFeedingResult);
               },
             }),
         scanSheet: async (): Promise<

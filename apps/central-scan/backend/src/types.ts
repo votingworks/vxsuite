@@ -9,12 +9,11 @@ export type BatchPauseReason =
   | { type: 'tray-empty' }
   | {
       type: 'review';
-      uncountedSheetCount: number;
       isFromManualPause: boolean;
       doubleFed: boolean;
     }
   | { type: 'double-feed' }
-  | { type: 'manual'; uncountedSheetCount: number };
+  | { type: 'manual' };
 
 export type BatchErrorReason =
   | { type: 'scanner'; code: Exclude<BatchScannerErrorCode, 'disconnected'> }
@@ -33,7 +32,6 @@ export type BatchScannerMachineStatus =
       reviewSheetCount: number;
       /** Whether the scanner is still returning sheets it fed, which may need review too. */
       isScanningRemainingSheets: boolean;
-      uncountedSheetCount: number;
       isFromManualPause: boolean;
     }
   | {

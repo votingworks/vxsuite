@@ -102,7 +102,6 @@ test('says the sheet is unreadable if it is', async () => {
       sheetsAboveCount={0}
       reviewSheetCount={1}
       isScanningRemainingSheets={false}
-      uncountedSheetCount={0}
       isFromManualPause={false}
     />,
     {
@@ -141,7 +140,6 @@ test('shows the imprinted ID when the sheet has one', async () => {
       sheetsAboveCount={0}
       reviewSheetCount={1}
       isScanningRemainingSheets={false}
-      uncountedSheetCount={0}
       isFromManualPause={false}
     />,
     { apiMock }
@@ -150,43 +148,6 @@ test('shows the imprinted ID when the sheet has one', async () => {
   await screen.findByText('Imprinted ID');
   screen.getByText('batch-1_0_0001');
 });
-
-test.each([
-  [
-    1,
-    'The sheet scanned last was not counted. Move it from the top of the output tray to the input tray.',
-  ],
-  [
-    4,
-    'The 4 sheets scanned last were not counted. Move them from the top of the output tray to the input tray.',
-  ],
-])(
-  'says how many sheets scanned last were not counted (%d)',
-  async (uncountedSheetCount, notice) => {
-    apiMock.expectGetSheetForReview(
-      SHEET_ID,
-      buildSheetForReview({
-        type: 'InvalidSheet',
-        reason: { type: 'unknown' },
-      })
-    );
-
-    renderInAppContext(
-      <BallotEjectScreen
-        isTestMode
-        sheetId={SHEET_ID}
-        sheetsAboveCount={0}
-        reviewSheetCount={1}
-        isScanningRemainingSheets={false}
-        uncountedSheetCount={uncountedSheetCount}
-        isFromManualPause={false}
-      />,
-      { apiMock }
-    );
-
-    await screen.findByText(notice);
-  }
-);
 
 test('says when the scanner fed the ballot after scanning was paused', async () => {
   apiMock.expectGetSheetForReview(
@@ -204,7 +165,6 @@ test('says when the scanner fed the ballot after scanning was paused', async () 
       sheetsAboveCount={0}
       reviewSheetCount={1}
       isScanningRemainingSheets={false}
-      uncountedSheetCount={0}
       isFromManualPause
     />,
     { apiMock }
@@ -238,7 +198,6 @@ test('says the ballot sheet is overvoted if it is', async () => {
       sheetsAboveCount={0}
       reviewSheetCount={1}
       isScanningRemainingSheets={false}
-      uncountedSheetCount={0}
       isFromManualPause={false}
     />,
     {
@@ -287,7 +246,6 @@ test('renders both ballot images with highlights on overvoted contests', async (
       sheetsAboveCount={0}
       reviewSheetCount={1}
       isScanningRemainingSheets={false}
-      uncountedSheetCount={0}
       isFromManualPause={false}
     />,
     {
@@ -343,7 +301,6 @@ test('says the ballot sheet is undervoted if it is', async () => {
       sheetsAboveCount={0}
       reviewSheetCount={1}
       isScanningRemainingSheets={false}
-      uncountedSheetCount={0}
       isFromManualPause={false}
     />,
     {
@@ -397,7 +354,6 @@ test('says the ballot sheet is blank if it is', async () => {
       sheetsAboveCount={0}
       reviewSheetCount={1}
       isScanningRemainingSheets={false}
-      uncountedSheetCount={0}
       isFromManualPause={false}
     />,
     {
@@ -455,7 +411,6 @@ test('says the ballot sheet has a marginal mark if it does', async () => {
       sheetsAboveCount={0}
       reviewSheetCount={1}
       isScanningRemainingSheets={false}
-      uncountedSheetCount={0}
       isFromManualPause={false}
     />,
     {
@@ -513,7 +468,6 @@ test('reports an undervote ahead of a marginal mark', async () => {
       sheetsAboveCount={0}
       reviewSheetCount={1}
       isScanningRemainingSheets={false}
-      uncountedSheetCount={0}
       isFromManualPause={false}
     />,
     {
@@ -544,7 +498,6 @@ test('says the ballot sheet has crossover voting if it does', async () => {
       sheetsAboveCount={0}
       reviewSheetCount={1}
       isScanningRemainingSheets={false}
-      uncountedSheetCount={0}
       isFromManualPause={false}
     />,
     {
@@ -583,7 +536,6 @@ test('calls out official ballot sheets in test mode', async () => {
       sheetsAboveCount={0}
       reviewSheetCount={1}
       isScanningRemainingSheets={false}
-      uncountedSheetCount={0}
       isFromManualPause={false}
     />,
     {
@@ -620,7 +572,6 @@ test('calls out test ballot sheets in live mode', async () => {
       sheetsAboveCount={0}
       reviewSheetCount={1}
       isScanningRemainingSheets={false}
-      uncountedSheetCount={0}
       isFromManualPause={false}
     />,
     { apiMock }
@@ -658,7 +609,6 @@ test('shows invalid election screen when appropriate', async () => {
       sheetsAboveCount={0}
       reviewSheetCount={1}
       isScanningRemainingSheets={false}
-      uncountedSheetCount={0}
       isFromManualPause={false}
     />,
     { apiMock }
@@ -707,7 +657,6 @@ test('does not allow tabulating the overvote if disallowCastingOvervotes is set'
       sheetsAboveCount={0}
       reviewSheetCount={1}
       isScanningRemainingSheets={false}
-      uncountedSheetCount={0}
       isFromManualPause={false}
     />,
     {
@@ -742,7 +691,6 @@ test('says the scanner needs cleaning if a streak is detected', async () => {
       sheetsAboveCount={0}
       reviewSheetCount={1}
       isScanningRemainingSheets={false}
-      uncountedSheetCount={0}
       isFromManualPause={false}
     />,
     {
@@ -779,7 +727,6 @@ test('falls through to "Unreadable" for an UnreadablePage with an unrecognized r
       sheetsAboveCount={0}
       reviewSheetCount={1}
       isScanningRemainingSheets={false}
-      uncountedSheetCount={0}
       isFromManualPause={false}
     />,
     {
@@ -815,7 +762,6 @@ test('ballot with invalid scale', async () => {
       sheetsAboveCount={0}
       reviewSheetCount={1}
       isScanningRemainingSheets={false}
-      uncountedSheetCount={0}
       isFromManualPause={false}
     />,
     {
@@ -850,7 +796,6 @@ test('ballot from a precinct not in the selected polling place', async () => {
       sheetsAboveCount={0}
       reviewSheetCount={1}
       isScanningRemainingSheets={false}
-      uncountedSheetCount={0}
       isFromManualPause={false}
     />,
     {
@@ -884,7 +829,6 @@ test('disables the buttons while a sheet action is in progress', async () => {
       sheetsAboveCount={0}
       reviewSheetCount={1}
       isScanningRemainingSheets={false}
-      uncountedSheetCount={0}
       isFromManualPause={false}
     />,
     {
@@ -933,7 +877,6 @@ function renderQueuedReview({
       sheetsAboveCount={sheetsAboveCount}
       reviewSheetCount={reviewSheetCount}
       isScanningRemainingSheets={isScanningRemainingSheets}
-      uncountedSheetCount={0}
       isFromManualPause={false}
     />
   );

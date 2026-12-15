@@ -1,12 +1,5 @@
 import { readFile } from 'node:fs/promises';
-import {
-  assert,
-  err,
-  ok,
-  type Result,
-  sleep,
-  timeout,
-} from '@votingworks/basics';
+import { err, ok, type Result, sleep, timeout } from '@votingworks/basics';
 import { isDeviceAttached } from '@votingworks/backend';
 import { type BaseLogger, LogEventId } from '@votingworks/logging';
 import {
@@ -144,7 +137,7 @@ async function endSession(
 /** Reports how a feed stopped, killing the session if the scanner wouldn't stop. */
 async function toStoppedFeed(
   session: Session,
-  stopped: Result<number, BatchScannerError>
+  stopped: Result<void, BatchScannerError>
 ): Promise<Result<StoppedFeed, BatchScannerError>> {
   if (stopped.isErr()) {
     await killSession(session);
@@ -152,10 +145,7 @@ async function toStoppedFeed(
   }
   const failure = session.feed.failedWith();
   if (failure && failure.code !== 'double_feed') return err(failure);
-  return ok({
-    uncountedSheetCount: stopped.ok(),
-    doubleFed: failure !== undefined,
-  });
+  return ok({ doubleFed: failure !== undefined });
 }
 
 /**
@@ -379,23 +369,14 @@ export class DeskProBatchScanner implements BatchScanner {
         return sheet;
       },
 
-      stopFeeding: async () => {
-        const opened = await opening;
-        assert(opened?.isOk());
-        const session = opened.ok();
-        return toStoppedFeed(session, await this.stopFeed(session));
-      },
-
-      finishFeeding: (options) => {
+      finishFeeding: () => {
         draining ??= (async () => {
           const opened = await opening;
           if (!opened?.isOk()) {
-            return ok({ uncountedSheetCount: 0, doubleFed: false });
+            return ok({ doubleFed: false });
           }
           const session = opened.ok();
-          const drained = await session.feed.drain(options);
-          this.logDroppedAuditIds(session.feed.droppedAuditIds());
-          return toStoppedFeed(session, drained);
+          return toStoppedFeed(session, await session.feed.drain());
         })();
         return draining;
       },
@@ -418,19 +399,16 @@ export class DeskProBatchScanner implements BatchScanner {
   /** Stops the feed, logging the IDs imprinted on sheets it drops, which get a new one when rescanned. */
   private async stopFeed(
     session: Session
-  ): Promise<Result<number, BatchScannerError>> {
+  ): Promise<Result<void, BatchScannerError>> {
     const stopped = await session.feed.stop();
-    this.logDroppedAuditIds(session.feed.queuedAuditIds());
-    return stopped;
-  }
-
-  private logDroppedAuditIds(droppedAuditIds: readonly string[]): void {
+    const droppedAuditIds = session.feed.queuedAuditIds();
     if (droppedAuditIds.length > 0) {
       this.logger.log(LogEventId.ScannerEvent, 'system', {
         message: `Dropped ${droppedAuditIds.length} imprinted sheet(s) the batch will not count; rescanning imprints a new ID.`,
         droppedAuditIds: droppedAuditIds.join(','),
       });
     }
+    return stopped;
   }
 
   private async openSession({
