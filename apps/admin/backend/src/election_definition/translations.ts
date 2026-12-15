@@ -386,7 +386,7 @@ function buildElectionStrings(
   for (const electionString of allElectionStrings) {
     const { stringKey, stringInEnglish } = electionString;
     const config = getElectionStringConfig(electionString);
-    if (config.translatable && config.customTranslationMethod) {
+    if (config.customTranslationMethod) {
       for (const languageCode of [
         LanguageCode.ENGLISH,
         ...translatedStringsByLanguage.keys(),

@@ -33,12 +33,7 @@ export interface ElectionStringTranslationOptions {
   shouldTransliterateCandidateNames?: boolean;
 }
 
-interface ElectionStringConfigNotTranslatable {
-  translatable: false;
-}
-
-interface ElectionStringConfigTranslatable {
-  translatable: true;
+interface ElectionStringConfig {
   shouldTranslateByLanguage?: (
     languageCode: NonEnglishLanguageCode,
     options: ElectionStringTranslationOptions
@@ -51,75 +46,40 @@ interface ElectionStringConfigTranslatable {
   }) => string;
 }
 
-type ElectionStringConfig =
-  | ElectionStringConfigNotTranslatable
-  | ElectionStringConfigTranslatable;
-
 const electionStringConfigs: Record<ElectionStringKey, ElectionStringConfig> = {
   [ElectionStringKey.BALLOT_LANGUAGE]: {
-    translatable: true,
     customTranslationMethod: ({ stringKey, languageCode }) =>
       format.languageDisplayName({
         languageCode: stringKey[1],
         displayLanguageCode: languageCode,
       }),
   },
-  [ElectionStringKey.CANDIDATE_DESIGNATION]: {
-    translatable: true,
-  },
+  [ElectionStringKey.CANDIDATE_DESIGNATION]: {},
   [ElectionStringKey.CANDIDATE_NAME]: {
-    translatable: true,
     shouldTranslateByLanguage: (languageCode, options) =>
       Boolean(options.shouldTransliterateCandidateNames) &&
       NEEDS_TRANSLITERATED_NAMES[languageCode],
   },
-  [ElectionStringKey.CONTEST_DESCRIPTION]: {
-    translatable: true,
-  },
-  [ElectionStringKey.CONTEST_OPTION_LABEL]: {
-    translatable: true,
-  },
-  [ElectionStringKey.CONTEST_TERM]: {
-    translatable: true,
-  },
-  [ElectionStringKey.CONTEST_TITLE]: {
-    translatable: true,
-  },
-  [ElectionStringKey.JURISDICTION_NAME]: {
-    translatable: true,
-  },
-  [ElectionStringKey.DISTRICT_NAME]: {
-    translatable: true,
-  },
+  [ElectionStringKey.CONTEST_DESCRIPTION]: {},
+  [ElectionStringKey.CONTEST_OPTION_LABEL]: {},
+  [ElectionStringKey.CONTEST_TERM]: {},
+  [ElectionStringKey.CONTEST_TITLE]: {},
+  [ElectionStringKey.JURISDICTION_NAME]: {},
+  [ElectionStringKey.DISTRICT_NAME]: {},
   [ElectionStringKey.ELECTION_DATE]: {
-    translatable: true,
     customTranslationMethod: ({ election, languageCode }) =>
       format.localeLongDate(
         election.date.toMidnightDatetimeWithSystemTimezone(),
         languageCode
       ),
   },
-  [ElectionStringKey.ELECTION_TITLE]: {
-    translatable: true,
-  },
-  [ElectionStringKey.PARTY_FULL_NAME]: {
-    translatable: true,
-  },
-  [ElectionStringKey.PARTY_NAME]: {
-    translatable: true,
-  },
-  [ElectionStringKey.POLLING_PLACE_NAME]: {
-    translatable: true,
-  },
-  [ElectionStringKey.PRECINCT_NAME]: {
-    translatable: true,
-  },
-  [ElectionStringKey.PRECINCT_SPLIT_NAME]: {
-    translatable: true,
-  },
-  [ElectionStringKey.STATE_NAME]: {
-    translatable: true,
-  },
+  [ElectionStringKey.ELECTION_TITLE]: {},
+  [ElectionStringKey.PARTY_FULL_NAME]: {},
+  [ElectionStringKey.PARTY_NAME]: {},
+  [ElectionStringKey.POLLING_PLACE_NAME]: {},
+  [ElectionStringKey.PRECINCT_NAME]: {},
+  [ElectionStringKey.PRECINCT_SPLIT_NAME]: {},
+  [ElectionStringKey.STATE_NAME]: {},
 };
 
 const electionStringExtractorFns: Record<
@@ -327,7 +287,6 @@ export function shouldTranslateElectionString(
 ): boolean {
   const config = getElectionStringConfig(electionString);
   return (
-    config.translatable &&
     !config.customTranslationMethod &&
     (languageCode === LanguageCode.ENGLISH ||
       (config.shouldTranslateByLanguage?.(languageCode, options) ?? true))
@@ -348,22 +307,6 @@ export async function extractAndTranslateElectionStrings(
   const untranslatedElectionStrings = extractElectionStrings(election);
 
   const electionStrings: UiStringsPackage = {};
-
-  // Election strings not to translate
-  const electionStringsNotToTranslate = untranslatedElectionStrings.filter(
-    (electionString) => {
-      const config = getElectionStringConfig(electionString);
-      return !config.translatable;
-    }
-  );
-  for (const electionString of electionStringsNotToTranslate) {
-    setUiString(
-      electionStrings,
-      LanguageCode.ENGLISH,
-      electionString.stringKey,
-      electionString.stringInEnglish
-    );
-  }
 
   // Election strings to translate (by language)
   for (const languageCode of languages) {
@@ -394,13 +337,13 @@ export async function extractAndTranslateElectionStrings(
   const electionStringsToCustomTranslate = untranslatedElectionStrings.filter(
     (electionString) => {
       const config = getElectionStringConfig(electionString);
-      return config.translatable && config.customTranslationMethod;
+      return config.customTranslationMethod;
     }
   );
   for (const electionString of electionStringsToCustomTranslate) {
     const { stringKey, stringInEnglish } = electionString;
     const config = getElectionStringConfig(electionString);
-    assert(config.translatable && config.customTranslationMethod);
+    assert(config.customTranslationMethod);
     for (const languageCode of languages) {
       const stringInLanguage = config.customTranslationMethod({
         stringKey,
