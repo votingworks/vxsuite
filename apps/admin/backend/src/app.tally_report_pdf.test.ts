@@ -490,7 +490,7 @@ test.each([
             minimumBallotCount: 10_000,
             isOnlyOneReport: false,
           }
-        : { type: 'redacted', minimumBallotCount: 10_000 }
+        : undefined
     );
 
     const [{ document }] = vi.mocked(renderToPdf).mock.calls[0]! as [

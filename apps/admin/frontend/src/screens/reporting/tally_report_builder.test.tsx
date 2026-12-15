@@ -156,14 +156,10 @@ test('redaction option', async () => {
 
   apiMock.expectGetTallyReportPreview({
     reportSpec: { filter: {}, groupBy },
-    warning: { type: 'redacted', minimumBallotCount: 20 },
     pdfContent: 'Redacted Mock Preview',
   });
   await userEvent.click(screen.getButton('Generate Report'));
   await screen.findByText('Redacted Mock Preview');
-  screen.getByText(
-    'Results for contests with fewer than 20 ballots are redacted.'
-  );
 
   await userEvent.click(redactCheckbox);
   expect(redactCheckbox).not.toBeChecked();

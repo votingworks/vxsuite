@@ -14,13 +14,6 @@ test('getTallyReportWarningText', () => {
     expected: TallyReportWarningText;
   }> = [
     {
-      tallyReportWarning: { type: 'redacted', minimumBallotCount: 20 },
-      expected: {
-        body: 'Results for contests with fewer than 20 ballots are redacted.',
-        isInformational: true,
-      },
-    },
-    {
       tallyReportWarning: { type: 'content-too-large' },
       expected: {
         body: 'This report is too large to be exported as a PDF. You may export the report as a CSV instead.',

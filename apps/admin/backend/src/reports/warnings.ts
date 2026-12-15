@@ -57,7 +57,6 @@ type TallyReportPrivacyWarning =
  */
 export type TallyReportWarning =
   | { type: 'no-reports-match-filter' }
-  | { type: 'redacted'; minimumBallotCount: number }
   | TallyReportPrivacyWarning
   | { type: PdfError };
 
@@ -110,14 +109,19 @@ function getAllSameVoteContestIds({
   const allSameVoteContestIds: ContestId[] = [];
 
   for (const contestResults of Object.values(electionResults.contestResults)) {
+    const { contestId } = contestResults;
     if (
       contestHasAllSameVote(contestResults) &&
-      !isLowBallotCount({
-        ballotCount: contestResults.ballots,
-        minimumBallotCount: redactBelowBallotCount,
+      !isContestRedacted({
+        scannedContestResults: assertDefined(
+          tallyReport.scannedResults.contestResults[contestId]
+        ),
+        manualContestResults:
+          tallyReport.manualResults?.contestResults[contestId],
+        redactBelowBallotCount,
       })
     ) {
-      allSameVoteContestIds.push(contestResults.contestId);
+      allSameVoteContestIds.push(contestId);
     }
   }
 
@@ -179,22 +183,8 @@ export function getTallyReportWarning({
     }
   }
 
-  if (
-    redactBelowBallotCount !== undefined &&
-    allTallyReports.some((tallyReport) =>
-      tallyReport.contestIds.some((contestId) =>
-        isContestRedacted({
-          scannedContestResults: assertDefined(
-            tallyReport.scannedResults.contestResults[contestId]
-          ),
-          manualContestResults:
-            tallyReport.manualResults?.contestResults[contestId],
-          redactBelowBallotCount,
-        })
-      )
-    )
-  ) {
-    return { type: 'redacted', minimumBallotCount: redactBelowBallotCount };
+  if (redactLowBallotCounts) {
+    return undefined;
   }
 
   // Check for the privacy risk of reports with low ballot counts

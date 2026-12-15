@@ -180,31 +180,6 @@ test('shows warning and prevents actions when PDF is too large', async () => {
   expect(screen.getButton('Export Report CSV')).toBeEnabled();
 });
 
-test('shows redaction notice', async () => {
-  const electionDefinition =
-    electionTwoPartyPrimaryFixtures.readElectionDefinition();
-  apiMock.expectGetTallyReportPreview({
-    reportSpec: MOCK_REPORT_SPEC,
-    warning: { type: 'redacted', minimumBallotCount: 20 },
-    pdfContent: 'Redacted Mock Preview',
-  });
-
-  renderInAppContext(
-    <TallyReportViewer
-      disabled={false}
-      autoGenerateReport
-      {...MOCK_REPORT_SPEC}
-    />,
-    { apiMock, electionDefinition }
-  );
-
-  await screen.findByText(
-    'Results for contests with fewer than 20 ballots are redacted.'
-  );
-  expect(screen.queryByText('Potential Voter Privacy Risk')).toBeNull();
-  expect(screen.getButton('Print Report')).toBeEnabled();
-});
-
 test('printing report', async () => {
   vi.useFakeTimers({
     shouldAdvanceTime: true,

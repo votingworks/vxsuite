@@ -23,7 +23,6 @@ interface TallyReportWarningProps {
 export interface TallyReportWarningText {
   header?: string;
   body: string;
-  isInformational?: boolean;
 }
 
 export function getTallyReportWarningText({
@@ -34,12 +33,6 @@ export function getTallyReportWarningText({
     case 'no-reports-match-filter':
       return {
         body: `The current report parameters do not match any ballots.`,
-      };
-
-    case 'redacted':
-      return {
-        body: `Results for contests with fewer than ${tallyReportWarning.minimumBallotCount} ballots are redacted.`,
-        isInformational: true,
       };
 
     case 'content-too-large':

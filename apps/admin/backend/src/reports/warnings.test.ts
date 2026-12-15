@@ -205,10 +205,18 @@ describe('getTallyReportWarning', () => {
             }
           : undefined
       );
+      expect(
+        getTallyReportWarning({
+          allTallyReports: [tallyReport],
+          election,
+          minimumBallotCount,
+          redactLowBallotCounts: true,
+        })
+      ).toBeUndefined();
     }
   );
 
-  test('redaction notice when any contest is redacted and no unredacted contest has all the same vote', () => {
+  test('same vote warning ignores redacted contests', () => {
     const election = electionTwoPartyPrimary;
     const tallyReport: Admin.TallyReportResults = {
       hasPartySplits: true,
@@ -306,7 +314,7 @@ describe('getTallyReportWarning', () => {
         minimumBallotCount: 10,
         redactLowBallotCounts: true,
       })
-    ).toEqual<TallyReportWarning>({ type: 'redacted', minimumBallotCount: 10 });
+    ).toBeUndefined();
     expect(
       getTallyReportWarning({
         allTallyReports: [unanimousRedactedTallyReport],

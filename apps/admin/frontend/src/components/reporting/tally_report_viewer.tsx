@@ -148,8 +148,8 @@ export function TallyReportViewer({
             });
             return (
               <Callout
-                color={text.isInformational ? 'neutral' : 'warning'}
-                icon={text.isInformational ? 'Info' : 'Warning'}
+                color="warning"
+                icon="Warning"
                 style={{ marginTop: '1rem' }}
               >
                 <div>
