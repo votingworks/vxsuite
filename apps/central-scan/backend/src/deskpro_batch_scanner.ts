@@ -29,6 +29,7 @@ import type {
 } from './batch_scanner.ts';
 import {
   DEFAULT_BATCH_END_GRACE_MS,
+  DEFAULT_SCANNER_PAUSE_GRACE_MS,
   DeskProBatchFeed,
   type DeskProBatchFeedOptions,
   type ScannerStepError,
@@ -60,6 +61,7 @@ export interface DeskProBatchScannerOptions {
   readonly setupTimeoutMs?: number;
   readonly exitTimeoutMs?: number;
   readonly batchEndGraceMs?: number;
+  readonly scannerPauseGraceMs?: number;
   /** How long a check for the imprinter cartridge stays current. */
   readonly imprinterCheckIntervalMs?: number;
 }
@@ -170,6 +172,7 @@ export class DeskProBatchScanner implements BatchScanner {
   private readonly setupTimeoutMs: number;
   private readonly exitTimeoutMs: number;
   private readonly batchEndGraceMs: number;
+  private readonly scannerPauseGraceMs: number;
   private readonly imprinterCheckIntervalMs: number;
   private liveConnections = 0;
   private imprinterCheck?: ImprinterCheck;
@@ -185,6 +188,7 @@ export class DeskProBatchScanner implements BatchScanner {
     setupTimeoutMs = DEFAULT_SETUP_TIMEOUT_MS,
     exitTimeoutMs = DEFAULT_EXIT_TIMEOUT_MS,
     batchEndGraceMs = DEFAULT_BATCH_END_GRACE_MS,
+    scannerPauseGraceMs = DEFAULT_SCANNER_PAUSE_GRACE_MS,
     imprinterCheckIntervalMs = DEFAULT_IMPRINTER_CHECK_INTERVAL_MS,
   }: DeskProBatchScannerOptions) {
     this.createClient = () => {
@@ -209,6 +213,7 @@ export class DeskProBatchScanner implements BatchScanner {
     this.setupTimeoutMs = setupTimeoutMs;
     this.exitTimeoutMs = exitTimeoutMs;
     this.batchEndGraceMs = batchEndGraceMs;
+    this.scannerPauseGraceMs = scannerPauseGraceMs;
     this.imprinterCheckIntervalMs = imprinterCheckIntervalMs;
   }
 
@@ -313,6 +318,7 @@ export class DeskProBatchScanner implements BatchScanner {
     imprintIdPrefix,
     ejectDoubleFeeds = false,
     onDoubleFeedEjected,
+    onPausedOnScanner,
   }: ScanOptions = {}): BatchControl {
     let opening: Promise<Result<Session, BatchScannerError>> | undefined;
     const onDoubleFeed = (
@@ -328,6 +334,15 @@ export class DeskProBatchScanner implements BatchScanner {
       });
       if (ejected) onDoubleFeedEjected?.();
     };
+    const onScannerPaused = (disarmed: Result<void, ScannerError>) => {
+      this.logger.log(LogEventId.ScannerEvent, 'system', {
+        message: disarmed.isOk()
+          ? 'DeskPro was paused on the scanner; its resume button is disabled until the batch resumes.'
+          : `DeskPro was paused on the scanner, but disabling its resume button failed: ${disarmed.err().message}`,
+        ...(disarmed.isOk() ? {} : { disposition: 'failure' }),
+      });
+      onPausedOnScanner?.();
+    };
     let draining: Promise<Result<StoppedFeed, BatchScannerError>> | undefined;
 
     return {
@@ -339,6 +354,7 @@ export class DeskProBatchScanner implements BatchScanner {
           imprintIdPrefix,
           ejectDoubleFeeds,
           onDoubleFeed,
+          onPausedOnScanner: onScannerPaused,
         })
           .then((opened) =>
             opened.isOk() ? this.startFeeding(opened.ok()) : opened
@@ -421,11 +437,13 @@ export class DeskProBatchScanner implements BatchScanner {
     imprintIdPrefix,
     ejectDoubleFeeds,
     onDoubleFeed,
+    onPausedOnScanner,
   }: {
     imprintIdPrefix?: string;
-    ejectDoubleFeeds: boolean;
-    onDoubleFeed: (header: ImageHeader, ejected: boolean) => void;
-  }): Promise<Result<Session, BatchScannerError>> {
+  } & Pick<
+    DeskProBatchFeedOptions,
+    'ejectDoubleFeeds' | 'onDoubleFeed' | 'onPausedOnScanner'
+  >): Promise<Result<Session, BatchScannerError>> {
     const shippedProfile = await readFile(
       imprintIdPrefix === undefined
         ? this.profilePath
@@ -440,9 +458,11 @@ export class DeskProBatchScanner implements BatchScanner {
     for (let attempt = 1; ; attempt += 1) {
       const session = startSession(this.createClient(), {
         batchEndGraceMs: this.batchEndGraceMs,
+        scannerPauseGraceMs: this.scannerPauseGraceMs,
         stopTimeoutMs: this.exitTimeoutMs,
         ejectDoubleFeeds,
         onDoubleFeed,
+        onPausedOnScanner,
       });
       const setUpResult = await timeout(
         this.setupTimeoutMs,

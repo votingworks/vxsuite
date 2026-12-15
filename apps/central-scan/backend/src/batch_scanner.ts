@@ -24,6 +24,8 @@ export interface ScanOptions {
   ejectDoubleFeeds?: boolean;
   /** Called for each double-fed sheet sent to the separate tray. */
   onDoubleFeedEjected?: () => void;
+  /** Called if the operator pauses the batch on the scanner itself, for scanners that report it. */
+  onPausedOnScanner?: () => void;
 }
 
 export interface BatchControl {

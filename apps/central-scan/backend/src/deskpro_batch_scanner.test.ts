@@ -1894,6 +1894,132 @@ test('keeps the batch open if scanning resumes during the grace period', async (
   await expectEndWithoutStopping(batch, daemon);
 });
 
+function useFakeTimeouts(): void {
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+  onTestFinished(() => {
+    vi.useRealTimers();
+  });
+}
+
+test('treats the scanner going ready with paper in the feeder as a pause on the scanner', async () => {
+  useFakeTimeouts();
+  const logger = mockBaseLogger({ fn: vi.fn });
+  const onPausedOnScanner = vi.fn();
+  const { batch, daemon, firstSheet } = await startFeeding(
+    { logger, scannerPauseGraceMs: 1_000 },
+    { onPausedOnScanner }
+  );
+  daemon.sendSheet(1);
+  expect(await firstSheet).toEqual(sheetImages(1));
+
+  daemon.sendEvent(control(ControlType.Status, ScannerState.Ready));
+  await vi.advanceTimersByTimeAsync(500);
+  daemon.sendEvent(control(ControlType.Feeder, 1));
+  await vi.advanceTimersByTimeAsync(499);
+  daemon.expectNoMoreCommands();
+  await vi.advanceTimersByTimeAsync(1);
+  await daemon.expectCommand({ kind: 'setReady', ready: false });
+  daemon.respondOk();
+  await vi.waitFor(() => expect(onPausedOnScanner).toHaveBeenCalledOnce());
+  expect(logger.log).toHaveBeenCalledWith(LogEventId.ScannerEvent, 'system', {
+    message:
+      'DeskPro was paused on the scanner; its resume button is disabled until the batch resumes.',
+  });
+
+  daemon.sendEvent(control(ControlType.Status, ScannerState.NotReady));
+  daemon.sendEvent(control(ControlType.Status, ScannerState.Ready));
+  await vi.advanceTimersByTimeAsync(1_000);
+  expect(onPausedOnScanner).toHaveBeenCalledOnce();
+
+  const finished = batch.finishFeeding?.({ dropLaterSheets: true });
+  await daemon.expectCommand({ kind: 'scanStop' });
+  daemon.respondOk();
+  await vi.advanceTimersByTimeAsync(0);
+  expect(await finished).toEqual(
+    ok({ uncountedSheetCount: 0, doubleFed: false })
+  );
+  expect(await batch.scanSheet()).toEqual(NO_MORE_SHEETS);
+
+  await expectEndWithoutStopping(batch, daemon);
+});
+
+test('logs a pause on the scanner that it cannot disable the resume button for', async () => {
+  useFakeTimeouts();
+  const logger = mockBaseLogger({ fn: vi.fn });
+  const { batch, daemon } = await startFeeding({
+    logger,
+    scannerPauseGraceMs: 1_000,
+  });
+
+  daemon.sendEvent(control(ControlType.Status, ScannerState.Ready));
+  await vi.advanceTimersByTimeAsync(1_000);
+  await daemon.expectCommand({ kind: 'setReady', ready: false });
+  daemon.respondError('scannerErrorActive', 'scanner shows an error');
+  await vi.waitFor(() =>
+    expect(logger.log).toHaveBeenCalledWith(LogEventId.ScannerEvent, 'system', {
+      message:
+        'DeskPro was paused on the scanner, but disabling its resume button failed: scanner shows an error',
+      disposition: 'failure',
+    })
+  );
+
+  const ended = batch.endBatch();
+  await daemon.expectCommand({ kind: 'scanStop' });
+  daemon.respondOk();
+  await vi.advanceTimersByTimeAsync(0);
+  await daemon.expectExit();
+  await ended;
+  daemon.expectNoMoreCommands();
+});
+
+test('does not treat the scanner going ready as a pause if it then empties its feeder or scans on', async () => {
+  useFakeTimeouts();
+  const onPausedOnScanner = vi.fn();
+  const { batch, daemon, firstSheet } = await startFeeding(
+    { scannerPauseGraceMs: 1_000, batchEndGraceMs: 0 },
+    { onPausedOnScanner }
+  );
+
+  daemon.sendEvent(control(ControlType.Status, ScannerState.Ready));
+  await vi.advanceTimersByTimeAsync(500);
+  daemon.sendEvent(control(ControlType.Status, ScannerState.Scanning));
+  await vi.advanceTimersByTimeAsync(1_000);
+  daemon.sendSheet(1);
+  expect(await firstSheet).toEqual(sheetImages(1));
+
+  daemon.sendEvent(control(ControlType.Status, ScannerState.Ready));
+  await vi.advanceTimersByTimeAsync(500);
+  daemon.sendEvent(control(ControlType.Feeder, 0));
+  const end = batch.scanSheet();
+  await vi.advanceTimersByTimeAsync(1_000);
+  expect(await end).toEqual(NO_MORE_SHEETS);
+  expect(onPausedOnScanner).not.toHaveBeenCalled();
+
+  await expectEndWithoutStopping(batch, daemon);
+});
+
+test('does not treat the scanner going ready after being asked to stop as a pause on the scanner', async () => {
+  useFakeTimeouts();
+  const onPausedOnScanner = vi.fn();
+  const { batch, daemon } = await startFeeding(
+    { scannerPauseGraceMs: 1_000, batchEndGraceMs: 0 },
+    { onPausedOnScanner }
+  );
+
+  daemon.sendEvent(control(ControlType.Status, ScannerState.Ready));
+  const finished = batch.finishFeeding?.({ dropLaterSheets: true });
+  await daemon.expectCommand({ kind: 'scanStop' });
+  daemon.sendEvent(control(ControlType.Status, ScannerState.Ready));
+  daemon.respondOk();
+  await vi.advanceTimersByTimeAsync(1_000);
+  expect(await finished).toEqual(
+    ok({ uncountedSheetCount: 0, doubleFed: false })
+  );
+  expect(onPausedOnScanner).not.toHaveBeenCalled();
+
+  await expectEndWithoutStopping(batch, daemon);
+});
+
 test('kills the daemon when starting the scan does not answer', async () => {
   vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
   onTestFinished(() => {
