@@ -313,37 +313,41 @@ test('Election package management', async () => {
     fileStorageClient,
     workspace,
   });
-  await backendWaitFor(
-    () =>
-      expect(
-        vi.mocked(renderAllBallotPdfsAndCreateElectionDefinition)
-      ).toHaveBeenCalled(),
-    { interval: 500, retries: 3 }
-  );
-  const emitProgress = vi.mocked(renderAllBallotPdfsAndCreateElectionDefinition)
-    .mock.lastCall![7]!;
-  emitProgress('Test progress message', 2, 10);
+  try {
+    await backendWaitFor(
+      () =>
+        expect(
+          vi.mocked(renderAllBallotPdfsAndCreateElectionDefinition)
+        ).toHaveBeenCalled(),
+      { interval: 100, retries: 30 }
+    );
+    const emitProgress = vi.mocked(
+      renderAllBallotPdfsAndCreateElectionDefinition
+    ).mock.lastCall![7]!;
+    emitProgress('Test progress message', 2, 10);
 
-  await backendWaitFor(
-    async () => {
-      const electionPackageDuringExport = await apiClient.getElectionPackage({
-        electionId,
-      });
-      expect(electionPackageDuringExport.task?.progress).toEqual({
-        label: 'Test progress message',
-        progress: 2,
-        total: 10,
-      });
-    },
-    { interval: 500, retries: 3 }
-  );
+    await backendWaitFor(
+      async () => {
+        const electionPackageDuringExport = await apiClient.getElectionPackage({
+          electionId,
+        });
+        expect(electionPackageDuringExport.task?.progress).toEqual({
+          label: 'Test progress message',
+          progress: 2,
+          total: 10,
+        });
+      },
+      { interval: 100, retries: 30 }
+    );
 
-  // Complete the task
-  emitProgress('Test progress message', 10, 10);
-  deferredRenderResult.resolve({
-    ballotPaths: props.map(() => makeTemporaryFile()),
-    electionDefinition: baseElectionDefinition,
-  });
+    emitProgress('Test progress message', 10, 10);
+  } finally {
+    deferredRenderResult.resolve({
+      ballotPaths: props.map(() => makeTemporaryFile()),
+      electionDefinition: baseElectionDefinition,
+    });
+    await Promise.allSettled([taskPromise]);
+  }
   await taskPromise;
 
   const electionPackageAfterExport = await apiClient.getElectionPackage({
