@@ -1,6 +1,6 @@
-import { basename, join, resolve } from 'node:path';
+import { basename, join, relative, resolve } from 'node:path';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
-import { iter, type Optional } from '@votingworks/basics';
+import { assert, iter, type Optional } from '@votingworks/basics';
 import type { PnpmPackageInfo } from './types.ts';
 
 function jobIdForPackage(pkg: PnpmPackageInfo): string {
@@ -272,28 +272,73 @@ export interface JobSelection {
   /** Changed files matching this also run `rustJob`. */
   readonly rustPattern: string;
   /**
-   * Packages that build against the root Cargo workspace; a change to its
-   * `Cargo.toml` or `Cargo.lock` affects them and their dependents.
+   * Patterns for Turbo inputs outside their package's directory, mapped to the
+   * packages a matching change affects along with their dependents.
    */
-  readonly rootCargoPackages: readonly string[];
+  readonly externalInputs: { readonly [path: string]: readonly string[] };
   /** Requires every selected job. */
   readonly passedJob: string;
 }
 
-const ROOT_CARGO_LOCK_PATH = join(CIRCLECI_DIR, '../Cargo.lock');
+const REPO_ROOT = resolve(CIRCLECI_DIR, '..');
+const TURBO_ROOT_PREFIX = '$TURBO_ROOT$/';
 
-function hasRootCargoLockInput(pkg: PnpmPackageInfo): boolean {
+/** Converts a Turbo input glob (only `*` and `**` wildcards) to a regex. */
+function globToPattern(glob: string): string {
+  const pattern = glob
+    .split(/(\*\*|\*)/)
+    .map((part) => {
+      switch (part) {
+        case '**':
+          return '.*';
+        case '*':
+          return '[^/]*';
+        default:
+          assert(!/[?[{]/.test(part), `unsupported input glob: ${glob}`);
+          return part.replace(/[.+^$()|\\]/g, String.raw`\$&`);
+      }
+    })
+    .join('');
+  return `^${pattern}$`;
+}
+
+function externalTurboInputs(pkg: PnpmPackageInfo): string[] {
   const turboJsonPath = join(pkg.path, 'turbo.json');
   if (!existsSync(turboJsonPath)) {
-    return false;
+    return [];
   }
   const { tasks } = JSON.parse(readFileSync(turboJsonPath, 'utf-8')) as {
     tasks: Record<string, { inputs?: string[] }>;
   };
-  return Object.values(tasks).some((task) =>
-    task.inputs?.some(
-      (input) => resolve(pkg.path, input) === ROOT_CARGO_LOCK_PATH
+  return iter(Object.values(tasks))
+    .flatMap((task) => task.inputs ?? [])
+    .filter(
+      (input) => input.startsWith(TURBO_ROOT_PREFIX) || /^[^$!]/.test(input)
     )
+    .map((input) => {
+      const absolute = input.startsWith(TURBO_ROOT_PREFIX)
+        ? join(REPO_ROOT, input.slice(TURBO_ROOT_PREFIX.length))
+        : resolve(pkg.path, input);
+      return relative(REPO_ROOT, absolute);
+    })
+    .filter((path) => !`${path}/`.startsWith(`${pkg.relativePath}/`))
+    .map(globToPattern)
+    .toArray();
+}
+
+function externalInputsByPattern(
+  pnpmPackages: ReadonlyMap<string, PnpmPackageInfo>
+): Record<string, string[]> {
+  const byPattern: Record<string, string[]> = {};
+  for (const pkg of pnpmPackages.values()) {
+    for (const pattern of new Set(externalTurboInputs(pkg))) {
+      (byPattern[pattern] ??= []).push(pkg.name);
+    }
+  }
+  return Object.fromEntries(
+    Object.entries(byPattern)
+      .sort(([a], [b]) => a.localeCompare(b))
+      .map(([pattern, names]) => [pattern, names.toSorted()])
   );
 }
 
@@ -313,11 +358,8 @@ function generateJobSelection(
       'oxlint.config.mts',
     ],
     rustJob: RUST_CRATES_JOB_ID,
-    rustPattern: String.raw`(\.rs|(^|/)Cargo\.(toml|lock)|(^|/)rust-toolchain(\.toml)?)$`,
-    rootCargoPackages: iter(pnpmPackages.values())
-      .filter(hasRootCargoLockInput)
-      .map((pkg) => pkg.name)
-      .toArray(),
+    rustPattern: String.raw`(\.rs|(^|/)Cargo\.(toml|lock)|(^|/)rust-toolchain(\.toml)?|^(clippy|rustfmt|\.cargo/config)\.toml)$`,
+    externalInputs: externalInputsByPattern(pnpmPackages),
     passedJob: CI_PASSED_JOB_ID,
   };
 }

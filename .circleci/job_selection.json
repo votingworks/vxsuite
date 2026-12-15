@@ -73,14 +73,59 @@
     "oxlint.config.mts"
   ],
   "rustJob": "test-rust-crates",
-  "rustPattern": "(\\.rs|(^|/)Cargo\\.(toml|lock)|(^|/)rust-toolchain(\\.toml)?)$",
-  "rootCargoPackages": [
-    "@votingworks/mark-scan-accessible-controller",
-    "@votingworks/mark-scan-fai-100-controller",
-    "@votingworks/mark-scan-pat-device-input",
-    "@votingworks/pollbook-barcode-scanner-daemon",
-    "@votingworks/fs",
-    "@votingworks/logging-utils"
-  ],
+  "rustPattern": "(\\.rs|(^|/)Cargo\\.(toml|lock)|(^|/)rust-toolchain(\\.toml)?|^(clippy|rustfmt|\\.cargo/config)\\.toml)$",
+  "externalInputs": {
+    "^\\.env[^/]*$": [
+      "@votingworks/admin-frontend",
+      "@votingworks/central-scan-frontend",
+      "@votingworks/hub-frontend",
+      "@votingworks/mark-frontend",
+      "@votingworks/mark-scan-frontend",
+      "@votingworks/pollbook-frontend",
+      "@votingworks/print-frontend",
+      "@votingworks/scan-frontend"
+    ],
+    "^apps/mark-scan/daemon-utils/.*$": [
+      "@votingworks/mark-scan-accessible-controller",
+      "@votingworks/mark-scan-fai-100-controller",
+      "@votingworks/mark-scan-pat-device-input"
+    ],
+    "^Cargo\\.lock$": [
+      "@votingworks/fs",
+      "@votingworks/logging-utils",
+      "@votingworks/mark-scan-accessible-controller",
+      "@votingworks/mark-scan-fai-100-controller",
+      "@votingworks/mark-scan-pat-device-input",
+      "@votingworks/pollbook-barcode-scanner-daemon"
+    ],
+    "^Cargo\\.toml$": [
+      "@votingworks/fs",
+      "@votingworks/logging-utils",
+      "@votingworks/mark-scan-accessible-controller",
+      "@votingworks/mark-scan-fai-100-controller",
+      "@votingworks/mark-scan-pat-device-input",
+      "@votingworks/pollbook-barcode-scanner-daemon"
+    ],
+    "^clippy\\.toml$": [
+      "@votingworks/logging-utils"
+    ],
+    "^eslint\\.config\\.mjs$": [
+      "@votingworks/coverage-check",
+      "@votingworks/logging-utils"
+    ],
+    "^libs/eslint-plugin-vx/src/.*$": [
+      "@votingworks/coverage-check"
+    ],
+    "^libs/logging/rust/.*$": [
+      "@votingworks/mark-scan-accessible-controller",
+      "@votingworks/mark-scan-fai-100-controller",
+      "@votingworks/mark-scan-pat-device-input",
+      "@votingworks/pollbook-barcode-scanner-daemon"
+    ],
+    "^oxlint\\.config\\.mts$": [
+      "@votingworks/coverage-check",
+      "@votingworks/logging-utils"
+    ]
+  },
   "passedJob": "ci-passed"
 }
