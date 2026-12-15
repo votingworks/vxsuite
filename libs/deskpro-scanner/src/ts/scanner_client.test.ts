@@ -1,15 +1,21 @@
 import { afterEach, expect, test, vi } from 'vitest';
 import { Buffer } from 'node:buffer';
-import { sleep } from '@votingworks/basics';
-import { chmodSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import {
+  chmodSync,
+  existsSync,
+  mkdtempSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 import { createMockDaemon, type MockScannerDaemon } from './mock_scanner.ts';
 import {
   DAEMON_KILL_GRACE_MS,
   DEFAULT_DAEMON_PATH,
   ScannerClient,
   spawnDaemon,
+  type Transport,
 } from './scanner_client.ts';
 import {
   ERROR_CODES,
@@ -452,8 +458,9 @@ test('spawning a daemon that is not there fails instead of hanging', async () =>
 });
 
 test('a daemon that fails to spawn before `start` is reported, not thrown', async () => {
-  client = new ScannerClient(spawnDaemon('/nonexistent/deskproctl'));
-  await sleep(100);
+  const transport = spawnDaemon('/nonexistent/deskproctl');
+  await daemonClosed(transport);
+  client = new ScannerClient(transport);
   expect((await client.start()).unsafeUnwrapErr()).toEqual({
     code: 'daemonExited',
     message: expect.stringContaining('ENOENT'),
@@ -476,23 +483,42 @@ async function withStubDaemon(
   }
 }
 
-test('a daemon that stops reading stdin is stopped instead of crashing the host', async () => {
-  await withStubDaemon('exec 0<&-\nsleep 10', async (daemonPath) => {
-    client = new ScannerClient(spawnDaemon(daemonPath));
-    const hello = client.start();
-    await sleep(100);
-    expect((await client.getStatus()).unsafeUnwrapErr()).toEqual({
-      code: 'daemonExited',
-      message: 'deskproctl exited with code null, signal SIGTERM',
-    });
-    expect((await hello).unsafeUnwrapErr().code).toEqual('daemonExited');
+function daemonClosed(transport: Transport): Promise<string> {
+  return new Promise((resolve) => {
+    transport.onClose(resolve);
   });
+}
+
+/** Stub script line that signals {@link stubReady}. */
+const SIGNAL_READY = 'touch "$(dirname "$0")/ready"';
+
+async function stubReady(daemonPath: string): Promise<void> {
+  await vi.waitFor(() => {
+    expect(existsSync(join(dirname(daemonPath), 'ready'))).toEqual(true);
+  });
+}
+
+test('a daemon that stops reading stdin is stopped instead of crashing the host', async () => {
+  await withStubDaemon(
+    `exec 0<&-\n${SIGNAL_READY}\nsleep 10`,
+    async (daemonPath) => {
+      client = new ScannerClient(spawnDaemon(daemonPath));
+      const hello = client.start();
+      await stubReady(daemonPath);
+      expect((await client.getStatus()).unsafeUnwrapErr()).toEqual({
+        code: 'daemonExited',
+        message: 'deskproctl exited with code null, signal SIGTERM',
+      });
+      expect((await hello).unsafeUnwrapErr().code).toEqual('daemonExited');
+    }
+  );
 });
 
 test('a daemon that exits before `start` is reported instead of hanging', async () => {
   await withStubDaemon('exit 1', async (daemonPath) => {
-    client = new ScannerClient(spawnDaemon(daemonPath));
-    await sleep(100);
+    const transport = spawnDaemon(daemonPath);
+    await daemonClosed(transport);
+    client = new ScannerClient(transport);
     expect((await client.start()).unsafeUnwrapErr()).toEqual({
       code: 'daemonExited',
       message: 'deskproctl exited with code 1, signal null',
@@ -501,33 +527,34 @@ test('a daemon that exits before `start` is reported instead of hanging', async 
 });
 
 test('a daemon that ignores SIGTERM is killed after the grace period', async () => {
-  await withStubDaemon("trap '' TERM\nexec sleep 30", async (daemonPath) => {
-    const transport = spawnDaemon(daemonPath);
-    const exited = new Promise<string>((resolve) => {
-      transport.onClose(resolve);
-    });
-    await sleep(100);
-    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
-    try {
+  await withStubDaemon(
+    `trap '' TERM\n${SIGNAL_READY}\nexec sleep 30`,
+    async (daemonPath) => {
+      const transport = spawnDaemon(daemonPath);
+      const exited = daemonClosed(transport);
+      await stubReady(daemonPath);
+      vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+      try {
+        transport.close();
+        vi.advanceTimersByTime(DAEMON_KILL_GRACE_MS);
+      } finally {
+        vi.useRealTimers();
+      }
+      expect(await exited).toEqual(
+        'deskproctl exited with code null, signal SIGKILL'
+      );
       transport.close();
-      vi.advanceTimersByTime(DAEMON_KILL_GRACE_MS);
-    } finally {
-      vi.useRealTimers();
     }
-    expect(await exited).toEqual(
-      'deskproctl exited with code null, signal SIGKILL'
-    );
-    transport.close();
-  });
+  );
 });
 
 test('a daemon that stops reading stdin and ignores SIGTERM is killed after the grace period', async () => {
   await withStubDaemon(
-    "trap '' TERM\nexec 0<&-\nexec sleep 30",
+    `trap '' TERM\nexec 0<&-\n${SIGNAL_READY}\nexec sleep 30`,
     async (daemonPath) => {
       client = new ScannerClient(spawnDaemon(daemonPath));
       const hello = client.start();
-      await sleep(100);
+      await stubReady(daemonPath);
       vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
       try {
         const status = client.getStatus();
