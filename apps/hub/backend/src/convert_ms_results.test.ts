@@ -203,3 +203,17 @@ test('errors on mismatched contests', () => {
     err('report-contests-mismatch')
   );
 });
+
+test('throws on redacted results', () => {
+  const rows = generateAllPrecinctsTallyReportRows(generalElection).map(
+    (row, index) => (index === 0 ? { ...row, totalVotes: 'REDACTED' } : row)
+  );
+  const redactedReport =
+    generateAllPrecinctsTallyReportMetadataRow(generalElectionDefinition) +
+    stringifyAllPrecinctsTallyReportRows(rows);
+  expect(() =>
+    convertMsResults(generalElectionDefinition, redactedReport)
+  ).toThrow(
+    'This report has redacted results and cannot be converted. Turn off redaction of low ballot counts in the election system settings and export the report again.'
+  );
+});
