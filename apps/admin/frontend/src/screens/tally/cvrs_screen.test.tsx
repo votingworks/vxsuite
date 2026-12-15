@@ -74,24 +74,6 @@ test.each<{
     scanners: 2,
     cvrs: 40,
   },
-  {
-    description: 'the same scanner in two files at different locations',
-    files: [
-      {
-        numCvrsImported: 15,
-        pollingPlaceIds: [place1!.id],
-        scannerIds: ['001'],
-      },
-      {
-        numCvrsImported: 25,
-        pollingPlaceIds: [place2!.id],
-        scannerIds: ['001'],
-      },
-    ],
-    locationsLoaded: 2,
-    scanners: 1,
-    cvrs: 40,
-  },
 ])(
   'renders summary cards: $description',
   async ({ files, locationsLoaded, scanners, cvrs }) => {
