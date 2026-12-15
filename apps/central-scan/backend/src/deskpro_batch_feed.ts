@@ -1,4 +1,5 @@
 import {
+  deferred,
   deferredQueue,
   err,
   iter,
@@ -131,6 +132,7 @@ export class DeskProBatchFeed {
     disarmed: Result<void, ScannerError>
   ) => void;
   private readonly sheets = deferredQueue<SheetResult>();
+  private readonly ended = deferred<void>();
   private readonly sides = new Map<number, SheetSides>();
   private readonly doubleFedSheets = new Set<number>();
   private phase: Phase = 'idle';
@@ -204,7 +206,7 @@ export class DeskProBatchFeed {
   /** Stops the scanner and ends the feed, or resolves to an error if the scanner was feeding and wouldn't stop. */
   async stop(): Promise<Result<void, BatchScannerError>> {
     if (this.phase === 'idle' || this.phase === 'done') {
-      return ok();
+      return this.halting ?? ok();
     }
     const halted = await this.halt();
     this.finish();
@@ -247,6 +249,11 @@ export class DeskProBatchFeed {
   private stopScanner(): Promise<Result<void, ScannerError>> {
     this.stopping ??= this.client.scanStop();
     return this.stopping;
+  }
+
+  /** Resolves once the feed has ended, successfully or not. */
+  whenEnded(): Promise<void> {
+    return this.ended.promise;
   }
 
   /** The error that failed the feed, if it failed. */
@@ -466,6 +473,9 @@ export class DeskProBatchFeed {
     this.phase = phase;
     clearTimeout(this.endTimer);
     clearTimeout(this.scannerPauseTimer);
-    if (!wasSettled) this.sheets.resolveAll(result);
+    if (!wasSettled) {
+      this.sheets.resolveAll(result);
+      this.ended.resolve();
+    }
   }
 }
