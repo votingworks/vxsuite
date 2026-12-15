@@ -135,7 +135,7 @@ describe('getTallyReportWarning', () => {
         hasPartySplits: true,
         contestIds: [],
         cardCountsByParty: {
-          '0': getEmptyCardCounts(),
+          '0': { bmd: [20], hmpb: [] },
           '1': getEmptyCardCounts(),
         },
         scannedResults: buildElectionResultsFixture({
@@ -330,6 +330,51 @@ describe('getTallyReportWarning', () => {
     });
   });
 
+  test('low ballot count warning for primary report with no partisan counts', () => {
+    const election = electionTwoPartyPrimary;
+    const scannedCounts = 3;
+    const manualCounts = 1;
+    const tallyReport: Admin.TallyReportResults = {
+      cardCountsByParty: Object.fromEntries(
+        election.parties.map((party) => [party.id, getEmptyCardCounts()])
+      ),
+      contestIds: [],
+      hasPartySplits: true,
+      manualResults: buildManualResultsFixture({
+        ballotCount: manualCounts,
+        contestResultsSummaries: {},
+        election,
+      }),
+      scannedResults: buildElectionResultsFixture({
+        cardCounts: { bmd: [scannedCounts], hmpb: [] },
+        contestResultsSummaries: {},
+        election,
+        includeGenericWriteIn: false,
+      }),
+    };
+
+    expect(
+      getTallyReportWarning({
+        allTallyReports: [tallyReport],
+        election,
+        minimumBallotCount: 10,
+      })
+    ).toEqual<TallyReportWarning>({
+      isOnlyOneReport: true,
+      minimumBallotCount: 10,
+      subType: 'low-ballot-count',
+      type: 'privacy',
+    });
+
+    expect(
+      getTallyReportWarning({
+        allTallyReports: [tallyReport],
+        election,
+        minimumBallotCount: scannedCounts + manualCounts,
+      })
+    ).toBeUndefined();
+  });
+
   test('includes manual results   assessing all-same-vote privacy risk', () => {
     const election = electionTwoPartyPrimary;
 
@@ -355,7 +400,7 @@ describe('getTallyReportWarning', () => {
       hasPartySplits: true,
       contestIds: [],
       cardCountsByParty: {
-        '0': getEmptyCardCounts(),
+        '0': { bmd: [25], hmpb: [] },
         '1': getEmptyCardCounts(),
       },
       scannedResults,
@@ -365,7 +410,7 @@ describe('getTallyReportWarning', () => {
       hasPartySplits: true,
       contestIds: [],
       cardCountsByParty: {
-        '0': getEmptyCardCounts(),
+        '0': { bmd: [25], hmpb: [], manual: 10 },
         '1': getEmptyCardCounts(),
       },
       scannedResults,
