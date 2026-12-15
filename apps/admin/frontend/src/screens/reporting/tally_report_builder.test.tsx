@@ -41,7 +41,7 @@ test('happy path', async () => {
 
   expect(screen.getButton('Generate Report')).toBeDisabled();
   expect(screen.getButton('Print Report')).toBeDisabled();
-  expect(screen.queryByText('Report Options')).not.toBeInTheDocument();
+  expect(screen.queryByText('Options')).not.toBeInTheDocument();
 
   // Add Filter
   await userEvent.click(screen.getByText('Add Filter'));
@@ -145,7 +145,7 @@ test('redaction option', async () => {
     apiMock,
   });
 
-  await screen.findByText('Report Options');
+  await screen.findByText('Options');
   const redactCheckbox = screen.getByRole('checkbox', {
     name: 'Redact results with fewer than 20 ballots',
   });

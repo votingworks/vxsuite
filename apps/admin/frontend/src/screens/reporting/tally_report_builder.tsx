@@ -96,7 +96,7 @@ export function TallyReportBuilder(): JSX.Element {
           </div>
           {systemSettings?.redactTallyReportsBelowMinimumBallotCount && (
             <div style={{ marginTop: '1.5rem' }}>
-              <ControlLabel>Report Options</ControlLabel>
+              <ControlLabel>Options</ControlLabel>
               <CheckboxButton
                 label={`Redact results with fewer than ${pluralize(
                   'ballot',
