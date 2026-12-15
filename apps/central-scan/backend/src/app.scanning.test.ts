@@ -449,6 +449,100 @@ test('a manual pause counts the sheets the scanner already fed', async () => {
   });
 });
 
+test('a pause on the scanner pauses the batch like a manual pause', async () => {
+  const electionDefinition =
+    electionFamousNames2021Fixtures.readElectionDefinition();
+  const bmdFixture = await generateBmdBallotFixture();
+  const scannedBallot: ScannedSheetInfo = {
+    frontPath: bmdFixture.sheet[0],
+    backPath: bmdFixture.sheet[1],
+  };
+  await withApp(async ({ auth, apiClient, scanner, workspace, logger }) => {
+    mockElectionManagerAuth(auth, electionDefinition);
+    await configureStore(workspace.store, {
+      electionDefinition,
+      jurisdiction,
+      electionPackageHash: 'test-election-package-hash',
+      systemSettings: DEFAULT_SYSTEM_SETTINGS,
+    });
+    await apiClient.setTestMode({ testMode: true });
+    await apiClient.setPollingPlaceId({ id: '23-polling-place' });
+
+    const session = scanner.withNextScannerSession();
+    const nextSheetFed = deferred<void>();
+    session
+      .sheet(scannedBallot)
+      .waitFor(nextSheetFed.promise, () => {
+        session.pauseOnScanner();
+        nextSheetFed.resolve();
+      })
+      .sheet(scannedBallot)
+      .finishFeedingLeaves(0)
+      .end();
+
+    await apiClient.scanBatch();
+    await vi.waitFor(async () => {
+      expect(await apiClient.getStatus()).toMatchObject({
+        state: 'paused',
+        pauseReason: { type: 'manual', uncountedSheetCount: 0 },
+      });
+    });
+    expect((await apiClient.getStatus()).batches[0]!.count).toEqual(2);
+    expect(session.finishFeedingCalls).toContainEqual({
+      dropLaterSheets: true,
+    });
+    expect(logger.log).toHaveBeenCalledWith(
+      LogEventId.ScannerEvent,
+      'system',
+      expect.objectContaining({ message: 'Event: SCANNER_PAUSED' }),
+      expect.anything()
+    );
+  });
+});
+
+test('a pause on the scanner while the batch is already pausing changes nothing', async () => {
+  const electionDefinition =
+    electionFamousNames2021Fixtures.readElectionDefinition();
+  const bmdFixture = await generateBmdBallotFixture();
+  const scannedBallot: ScannedSheetInfo = {
+    frontPath: bmdFixture.sheet[0],
+    backPath: bmdFixture.sheet[1],
+  };
+  await withApp(async ({ auth, apiClient, scanner, workspace }) => {
+    mockElectionManagerAuth(auth, electionDefinition);
+    await configureStore(workspace.store, {
+      electionDefinition,
+      jurisdiction,
+      electionPackageHash: 'test-election-package-hash',
+      systemSettings: DEFAULT_SYSTEM_SETTINGS,
+    });
+    await apiClient.setTestMode({ testMode: true });
+    await apiClient.setPollingPlaceId({ id: '23-polling-place' });
+
+    let pausing: Promise<void> | undefined;
+    const session = scanner.withNextScannerSession();
+    session
+      .sheet(scannedBallot, () => {
+        setImmediate(() => {
+          pausing = apiClient.pauseBatch();
+          session.pauseOnScanner();
+        });
+      })
+      .sheet(scannedBallot)
+      .finishFeedingLeaves(1)
+      .end();
+
+    await apiClient.scanBatch();
+    await vi.waitFor(() => expect(pausing).toBeDefined());
+    await assertDefined(pausing);
+    session.pauseOnScanner();
+    expect(await apiClient.getStatus()).toMatchObject({
+      state: 'paused',
+      pauseReason: { type: 'manual', uncountedSheetCount: 1 },
+    });
+  });
+});
+
 test('a manual pause reports a double feed the scanner stopped on while finishing', async () => {
   const electionDefinition =
     electionFamousNames2021Fixtures.readElectionDefinition();

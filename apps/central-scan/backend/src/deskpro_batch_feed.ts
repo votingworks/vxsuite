@@ -37,6 +37,12 @@ export const DRIVER_LOG_TAIL_LINES = 200;
 /** How long to wait for trailing images once the scanner reports the batch is over. */
 export const DEFAULT_BATCH_END_GRACE_MS = 1_000;
 
+/**
+ * How long the scanner must stay ready with paper in the feeder before the feed treats it as
+ * paused on the scanner; at the end of a stack it reports the feeder empty seconds before ready.
+ */
+export const DEFAULT_SCANNER_PAUSE_GRACE_MS = 1_000;
+
 type SheetResult = Result<ScannedSheetInfo | undefined, BatchScannerError>;
 
 /** A scanner command that failed, and which step of the session sent it. */
@@ -47,11 +53,17 @@ export interface ScannerStepError {
 
 export interface DeskProBatchFeedOptions {
   readonly batchEndGraceMs: number;
+  readonly scannerPauseGraceMs: number;
   readonly stopTimeoutMs: number;
   /** Whether a double-fed sheet sent to the rear output tray is skipped rather than failing the feed. */
   readonly ejectDoubleFeeds: boolean;
   /** Called once per double-fed sheet, whose images the feed drops. */
   readonly onDoubleFeed: (header: ImageHeader, ejected: boolean) => void;
+  /**
+   * Called once if the scanner pauses mid-feed (e.g. its pause button), after the feed has asked it
+   * to ignore its resume button, with the result of that request.
+   */
+  readonly onPausedOnScanner: (disarmed: Result<void, ScannerError>) => void;
 }
 
 /**
@@ -108,11 +120,15 @@ function isScanError(controlType: number): boolean {
 export class DeskProBatchFeed {
   private readonly client: ScannerClient;
   private readonly batchEndGraceMs: number;
+  private readonly scannerPauseGraceMs: number;
   private readonly stopTimeoutMs: number;
   private readonly ejectDoubleFeeds: boolean;
   private readonly onDoubleFeed: (
     header: ImageHeader,
     ejected: boolean
+  ) => void;
+  private readonly onPausedOnScanner: (
+    disarmed: Result<void, ScannerError>
   ) => void;
   private readonly sheets = deferredQueue<SheetResult>();
   private readonly sides = new Map<number, SheetSides>();
@@ -126,6 +142,8 @@ export class DeskProBatchFeed {
   private readonly droppedSheets = new Map<number, string | undefined>();
   private takenSheets = 0;
   private endTimer?: NodeJS.Timeout;
+  private scannerPauseTimer?: NodeJS.Timeout;
+  private pausedOnScanner = false;
   private halting?: Promise<Result<void, BatchScannerError>>;
   private stopping?: Promise<Result<void, ScannerError>>;
   private failure?: BatchScannerError;
@@ -135,16 +153,20 @@ export class DeskProBatchFeed {
     client: ScannerClient,
     {
       batchEndGraceMs,
+      scannerPauseGraceMs,
       stopTimeoutMs,
       ejectDoubleFeeds,
       onDoubleFeed,
+      onPausedOnScanner,
     }: DeskProBatchFeedOptions
   ) {
     this.client = client;
     this.batchEndGraceMs = batchEndGraceMs;
+    this.scannerPauseGraceMs = scannerPauseGraceMs;
     this.stopTimeoutMs = stopTimeoutMs;
     this.ejectDoubleFeeds = ejectDoubleFeeds;
     this.onDoubleFeed = onDoubleFeed;
+    this.onPausedOnScanner = onPausedOnScanner;
     client.on('image', (image) => this.onImage(image));
     client.on('event', (event) => this.onEvent(event));
     client.on('close', (reason) =>
@@ -214,6 +236,7 @@ export class DeskProBatchFeed {
   }
 
   private halt(): Promise<Result<void, BatchScannerError>> {
+    clearTimeout(this.scannerPauseTimer);
     this.halting ??= this.haltScanner();
     return this.halting;
   }
@@ -400,6 +423,7 @@ export class DeskProBatchFeed {
         return;
     }
     if (this.isSettled()) return;
+    this.watchForScannerPause();
     if (this.sawScanning && this.feederEmpty && this.ready) {
       if (this.phase !== 'draining') {
         this.phase = 'draining';
@@ -411,6 +435,36 @@ export class DeskProBatchFeed {
       this.phase = 'feeding';
       clearTimeout(this.endTimer);
     }
+  }
+
+  /** Whether the scanner is ready with paper left in the feeder though nothing asked it to stop. */
+  private looksPausedOnScanner(): boolean {
+    return (
+      this.phase === 'feeding' &&
+      this.sawScanning &&
+      this.ready &&
+      !this.feederEmpty &&
+      !this.pausedOnScanner &&
+      this.halting === undefined &&
+      this.stopping === undefined
+    );
+  }
+
+  private watchForScannerPause(): void {
+    if (!this.looksPausedOnScanner()) {
+      clearTimeout(this.scannerPauseTimer);
+      this.scannerPauseTimer = undefined;
+    } else if (this.scannerPauseTimer === undefined) {
+      this.scannerPauseTimer = setTimeout(
+        () => void this.disarmPausedScanner(),
+        this.scannerPauseGraceMs
+      );
+    }
+  }
+
+  private async disarmPausedScanner(): Promise<void> {
+    this.pausedOnScanner = true;
+    this.onPausedOnScanner(await this.client.setReady(false));
   }
 
   private isSettled(): boolean {
@@ -447,6 +501,7 @@ export class DeskProBatchFeed {
     const wasSettled = this.isSettled();
     this.phase = phase;
     clearTimeout(this.endTimer);
+    clearTimeout(this.scannerPauseTimer);
     if (!wasSettled) this.sheets.resolveAll(result);
   }
 }

@@ -93,6 +93,7 @@ interface Context {
 type Event =
   | { type: 'START_BATCH' }
   | { type: 'PAUSE_BATCH' }
+  | { type: 'SCANNER_PAUSED' }
   | { type: 'RESUME_BATCH' }
   | { type: 'SAVE_BATCH' }
   | { type: 'DISCARD_BATCH' }
@@ -149,10 +150,12 @@ function buildMachine({
   scanner,
   workspace,
   logger,
+  onPausedOnScanner,
 }: {
   scanner: BatchScanner;
   workspace: Workspace;
   logger: Logger;
+  onPausedOnScanner: () => void;
 }) {
   const { store } = workspace;
 
@@ -188,6 +191,7 @@ function buildMachine({
         imprintIdPrefix: shouldImprint ? `${batchId}_${chunkIndex}` : undefined,
         ejectDoubleFeeds: store.getIsDoubleFeedEjectionEnabled(),
         onDoubleFeedEjected: () => store.recordEjectedDoubleFeed(batchId),
+        onPausedOnScanner,
       }),
       rawImageDirectory,
       chunkIndex,
@@ -412,8 +416,16 @@ function buildMachine({
     logScannerError,
   ];
 
+  function manualPauseReason(): BatchPauseReason {
+    return { type: 'manual', uncountedSheetCount: 0 };
+  }
+
   const recordManualPause = assign<Context, { type: 'PAUSE_BATCH' }>({
-    pauseReason: (_context) => ({ type: 'manual', uncountedSheetCount: 0 }),
+    pauseReason: manualPauseReason,
+  });
+
+  const recordScannerPause = assign<Context, { type: 'SCANNER_PAUSED' }>({
+    pauseReason: manualPauseReason,
   });
 
   function isManuallyPaused(context: Context): boolean {
@@ -472,6 +484,9 @@ function buildMachine({
 
     context: { reviewSheets: [] },
 
+    // A pause on the scanner changes nothing once a pause or review is already finishing the feed.
+    on: { SCANNER_PAUSED: {} },
+
     initial: 'idle',
     states: {
       idle: {
@@ -526,6 +541,10 @@ function buildMachine({
           PAUSE_BATCH: {
             cond: (context) => !isReviewPending(context),
             actions: [recordManualPause, finishFeeding],
+          },
+          SCANNER_PAUSED: {
+            cond: (context) => !isReviewPending(context),
+            actions: [recordScannerPause, finishFeeding],
           },
         },
         invoke: {
@@ -642,6 +661,10 @@ function buildMachine({
           PAUSE_BATCH: {
             cond: (context) => !isReviewPending(context),
             actions: [recordManualPause, finishFeeding],
+          },
+          SCANNER_PAUSED: {
+            cond: (context) => !isReviewPending(context),
+            actions: [recordScannerPause, finishFeeding],
           },
         },
         invoke: {
@@ -990,7 +1013,12 @@ export function createBatchScannerStateMachine({
   logger: Logger;
 }): BatchScannerStateMachine {
   const machineService = interpret(
-    buildMachine({ scanner, workspace, logger })
+    buildMachine({
+      scanner,
+      workspace,
+      logger,
+      onPausedOnScanner: () => machineService.send('SCANNER_PAUSED'),
+    })
   ).start();
   setupLogging(machineService, logger);
 
