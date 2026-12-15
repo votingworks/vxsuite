@@ -276,3 +276,82 @@ test.electrical(
     await loopPromise;
   }
 );
+
+test.electrical(
+  'scanner task disconnects while paused and reconnects on resume',
+  async ({ electricalAppContext, mockSimpleScannerClient }) => {
+    const loopPromise = runScannerTask(electricalAppContext);
+    await vi.waitFor(() => {
+      expect(mockSimpleScannerClient.connect).toHaveBeenCalledTimes(1);
+    });
+    mockSimpleScannerClient.isConnected.mockReturnValue(true);
+
+    electricalAppContext.scannerTask.pause();
+    await vi.waitFor(() => {
+      expect(mockSimpleScannerClient.disconnect).toHaveBeenCalledTimes(1);
+    });
+    mockSimpleScannerClient.isConnected.mockReturnValue(false);
+
+    electricalAppContext.scannerTask.resume();
+    await vi.waitFor(() => {
+      expect(mockSimpleScannerClient.connect).toHaveBeenCalledTimes(2);
+    });
+
+    electricalAppContext.scannerTask.stop();
+    await loopPromise;
+  }
+);
+
+test.electrical(
+  'scanner task resets scanning when the mode changes',
+  async ({ electricalAppContext, mockSimpleScannerClient }) => {
+    const loopPromise = runScannerTask(electricalAppContext);
+    await vi.waitFor(() => {
+      expect(mockSimpleScannerClient.enableScanning).toHaveBeenCalledTimes(1);
+    });
+
+    const { session } = electricalAppContext.scannerTask.getState();
+    electricalAppContext.scannerTask.setState({ mode: 'disabled', session });
+    await vi.waitFor(() => {
+      expect(mockSimpleScannerClient.disableScanning).toHaveBeenCalledTimes(1);
+    });
+    expect(mockSimpleScannerClient.connect).toHaveBeenCalledTimes(2);
+    expect(mockSimpleScannerClient.enableScanning).toHaveBeenCalledTimes(1);
+
+    electricalAppContext.scannerTask.stop();
+    await loopPromise;
+  }
+);
+
+test.electrical(
+  'scanner task records a rescan that completes before the eject resolves',
+  async ({ electricalAppContext, mockSimpleScannerClient }) => {
+    const loopPromise = runScannerTask(electricalAppContext);
+    await vi.waitFor(() => {
+      expect(mockSimpleScannerClient.connect).toHaveBeenCalled();
+    });
+    const [onScannerEvent] = mockSimpleScannerClient.connect.mock.calls[0]!;
+
+    mockSimpleScannerClient.ejectAndRescanPaperIfPresent.mockImplementation(
+      () => {
+        onScannerEvent({ event: 'scanComplete', images: mockScanImages() });
+        return Promise.resolve(true);
+      }
+    );
+
+    onScannerEvent({ event: 'scanComplete', images: mockScanImages() });
+    await vi.waitFor(() => {
+      const { session } = electricalAppContext.scannerTask.getState();
+      expect(session.toJSON().sheets).toHaveLength(1);
+    });
+
+    await vi.advanceTimersByTimeAsync(DELAY_AFTER_ACCEPT_MS);
+    await vi.waitFor(() => {
+      const { session } = electricalAppContext.scannerTask.getState();
+      expect(session.toJSON().sheets.length).toBeGreaterThanOrEqual(2);
+    });
+
+    electricalAppContext.scannerTask.stop();
+    await loopPromise;
+  }
+);
