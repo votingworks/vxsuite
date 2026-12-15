@@ -371,9 +371,20 @@ export function buildApi({
       ballotCastingMode: BallotCastingMode;
     }): Promise<Result<void, Error>> {
       const pollsState = store.getPollsState();
-      // @coverage-defer
-      if (pollsState === 'polls_open' || pollsState === 'polls_closed_final') {
-        const message = `Couldn't set ballot casting mode because polls are in state: ${pollsState}`;
+      const blockedReason = (() => {
+        if (
+          pollsState === 'polls_open' ||
+          pollsState === 'polls_closed_final'
+        ) {
+          return `polls are in state: ${pollsState}`;
+        }
+        if (store.getBallotsCounted() > 0) {
+          return 'ballots have been counted';
+        }
+        return undefined;
+      })();
+      if (blockedReason) {
+        const message = `Couldn't set ballot casting mode because ${blockedReason}`;
         await logger.logAsCurrentRole(LogEventId.SetBallotCastingMode, {
           message,
           disposition: 'failure',

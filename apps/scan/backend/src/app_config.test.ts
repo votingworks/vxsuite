@@ -37,6 +37,7 @@ import {
 } from '@votingworks/types';
 import { configureApp } from '../test/helpers/shared_helpers.ts';
 import {
+  scanBallot,
   testWithApp,
   withApp,
   type AppContext,
@@ -305,6 +306,65 @@ test('switching ballot casting modes clears polling place selection', async () =
         disposition: 'success',
         message: 'Successfully set ballot casting mode to early_voting.',
       }
+    );
+  });
+});
+
+test('switching ballot casting modes is blocked while polls are open', async () => {
+  await withApp(async (ctx) => {
+    const { apiClient, mockUsbDrive, mockAuth, logger } = ctx;
+    await configureApp(apiClient, mockAuth, mockUsbDrive);
+    const { pollingPlaceId } = await apiClient.getConfig();
+
+    const message =
+      "Couldn't set ballot casting mode because polls are in state: polls_open";
+    expect(
+      await apiClient.setBallotCastingMode({
+        ballotCastingMode: 'early_voting',
+      })
+    ).toEqual(err(new Error(message)));
+
+    expect(await apiClient.getConfig()).toMatchObject({
+      ballotCastingMode: 'election_day',
+      pollingPlaceId,
+    });
+    expect(logger.logAsCurrentRole).toHaveBeenLastCalledWith(
+      LogEventId.SetBallotCastingMode,
+      { disposition: 'failure', message }
+    );
+  });
+});
+
+test('switching ballot casting modes is blocked once ballots are counted', async () => {
+  await withApp(async (ctx) => {
+    const { apiClient, mockUsbDrive, mockAuth, mockScanner, clock, logger } =
+      ctx;
+    const { store } = ctx.workspace;
+    await configureApp(apiClient, mockAuth, mockUsbDrive, { testMode: true });
+    const { pollingPlaceId } = await apiClient.getConfig();
+
+    await scanBallot(mockScanner, clock, apiClient, store, 0);
+    await apiClient.pauseVoting();
+
+    const message =
+      "Couldn't set ballot casting mode because ballots have been counted";
+    expect(
+      await apiClient.setBallotCastingMode({
+        ballotCastingMode: 'early_voting',
+      })
+    ).toEqual(err(new Error(message)));
+
+    expect(store.getBallotsCounted()).toEqual(1);
+    expect(await apiClient.getPollsInfo()).toMatchObject({
+      pollsState: 'polls_paused',
+    });
+    expect(await apiClient.getConfig()).toMatchObject({
+      ballotCastingMode: 'election_day',
+      pollingPlaceId,
+    });
+    expect(logger.logAsCurrentRole).toHaveBeenLastCalledWith(
+      LogEventId.SetBallotCastingMode,
+      { disposition: 'failure', message }
     );
   });
 });

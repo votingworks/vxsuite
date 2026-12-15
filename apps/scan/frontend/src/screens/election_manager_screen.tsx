@@ -186,6 +186,7 @@ export function ElectionManagerScreen({
       disabled={
         setBallotCastingModeMutation.isLoading ||
         disableConfiguration ||
+        scannerStatus.ballotsCounted > 0 ||
         (pollsState !== 'polls_closed_initial' && pollsState !== 'polls_paused')
       }
       label="Ballot Casting Mode:"
