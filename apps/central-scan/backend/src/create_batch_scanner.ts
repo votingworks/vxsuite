@@ -6,7 +6,11 @@ import {
   BooleanEnvironmentVariableName,
   isFeatureFlagEnabled,
 } from '@votingworks/utils';
-import type { BatchScanner } from './batch_scanner.ts';
+import type {
+  BatchControl,
+  BatchScanner,
+  ScanOptions,
+} from './batch_scanner.ts';
 import { DeskProBatchScanner } from './deskpro_batch_scanner.ts';
 import { FujitsuScanner, ScannerMode } from './fujitsu_scanner.ts';
 import { MockBatchScanner } from './mock_batch_scanner.ts';
@@ -17,7 +21,44 @@ export interface CreatedBatchScanner {
   readonly mockBatchScanner?: MockBatchScanner;
 }
 
-/** Creates the batch scanner selected by the environment's feature flags. */
+/** Delegates to the DeskPro while one is attached, and to the Fujitsu otherwise. */
+export class AttachedBatchScanner implements BatchScanner {
+  private readonly deskPro: BatchScanner;
+  private readonly fujitsu: BatchScanner;
+
+  constructor({
+    deskPro,
+    fujitsu,
+  }: {
+    deskPro: BatchScanner;
+    fujitsu: BatchScanner;
+  }) {
+    this.deskPro = deskPro;
+    this.fujitsu = fujitsu;
+  }
+
+  private current(): BatchScanner {
+    return this.deskPro.isAttached() ? this.deskPro : this.fujitsu;
+  }
+
+  isAttached(): boolean {
+    return this.current().isAttached();
+  }
+
+  isImprinterDetected(): Promise<boolean> {
+    return this.current().isImprinterDetected();
+  }
+
+  canEjectDoubleFeeds(): boolean {
+    return this.current().canEjectDoubleFeeds();
+  }
+
+  startBatch(options?: ScanOptions): BatchControl {
+    return this.current().startBatch(options);
+  }
+}
+
+/** Creates the mock scanner if its feature flag is on, or else one for whichever real scanner is attached. */
 export function createBatchScanner({
   logger,
 }: {
@@ -34,18 +75,13 @@ export function createBatchScanner({
     return { scanner: mockBatchScanner, mockBatchScanner };
   }
 
-  if (
-    isFeatureFlagEnabled(
-      BooleanEnvironmentVariableName.USE_DESKPRO_CENTRAL_SCANNER
-    )
-  ) {
-    return {
-      scanner: new DeskProBatchScanner({
+  return {
+    scanner: new AttachedBatchScanner({
+      deskPro: new DeskProBatchScanner({
         createClient: () => new ScannerClient(),
         logger,
       }),
-    };
-  }
-
-  return { scanner: new FujitsuScanner({ mode: ScannerMode.Gray, logger }) };
+      fujitsu: new FujitsuScanner({ mode: ScannerMode.Gray, logger }),
+    }),
+  };
 }
