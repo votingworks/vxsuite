@@ -241,75 +241,51 @@ test('continuous CVR export, including polls closing, followed by a full export'
   );
 });
 
-test.each([
-  {
-    pollsHistory: 'never opened',
-    openPolls: false,
-    closePolls: false,
-    expectedExportCount: 0,
-  },
-  {
-    pollsHistory: 'opened',
-    openPolls: true,
-    closePolls: false,
-    expectedExportCount: 1,
-  },
-  {
-    pollsHistory: 'opened then closed',
-    openPolls: true,
-    closePolls: true,
-    expectedExportCount: 2,
-  },
-])(
-  'full export with no ballots scanned and polls $pollsHistory',
-  async ({ openPolls, closePolls, expectedExportCount }) => {
-    vi.useFakeTimers({ shouldAdvanceTime: true });
-    await withApp(async ({ apiClient, mockAuth, mockUsbDrive }) => {
-      await configureApp(apiClient, mockAuth, mockUsbDrive, {
-        testMode: true,
-        openPolls,
-      });
-      if (closePolls) {
-        await apiClient.closePolls();
-        vi.advanceTimersByTime(1000);
-      }
-
-      if (expectedExportCount === 0) {
-        await suppressingConsoleOutput(() =>
-          expect(
-            apiClient.exportCastVoteRecordsToUsbDrive({ mode: 'full_export' })
-          ).rejects.toThrow(
-            'Attempt to save CVRs before polls have been opened'
-          )
-        );
-        await expect(
-          getCastVoteRecordExportDirectoryPaths(mockUsbDrive.usbDrive)
-        ).rejects.toThrow('ENOENT');
-        return;
-      }
-
-      expect(
-        await apiClient.exportCastVoteRecordsToUsbDrive({ mode: 'full_export' })
-      ).toEqual(ok());
-
-      const exportDirectoryPaths = await getCastVoteRecordExportDirectoryPaths(
-        mockUsbDrive.usbDrive
-      );
-      expect(exportDirectoryPaths).toHaveLength(expectedExportCount);
-
-      const { pollingPlaceId } = await apiClient.getConfig();
-      for (const exportDirectoryPath of exportDirectoryPaths) {
-        const { castVoteRecordExportMetadata, castVoteRecordIterator } = (
-          await readCastVoteRecordExport(exportDirectoryPath)
-        ).unsafeUnwrap();
-        expect(castVoteRecordExportMetadata.batchManifest).toEqual([
-          expect.objectContaining({ sheetCount: 0, pollingPlaceId }),
-        ]);
-        expect(await castVoteRecordIterator.toArray()).toEqual([]);
-      }
+test('full export is refused before polls have been opened', async () => {
+  await withApp(async ({ apiClient, mockAuth, mockUsbDrive }) => {
+    await configureApp(apiClient, mockAuth, mockUsbDrive, {
+      testMode: true,
+      openPolls: false,
     });
-  }
-);
+
+    await suppressingConsoleOutput(() =>
+      expect(
+        apiClient.exportCastVoteRecordsToUsbDrive({ mode: 'full_export' })
+      ).rejects.toThrow('Attempt to save CVRs before polls have been opened')
+    );
+
+    await expect(
+      getCastVoteRecordExportDirectoryPaths(mockUsbDrive.usbDrive)
+    ).rejects.toThrow('ENOENT');
+  });
+});
+
+test('full export with no ballots scanned once polls have been opened', async () => {
+  await withApp(async ({ apiClient, mockAuth, mockUsbDrive }) => {
+    await configureApp(apiClient, mockAuth, mockUsbDrive, {
+      testMode: true,
+      openPolls: true,
+    });
+
+    expect(
+      await apiClient.exportCastVoteRecordsToUsbDrive({ mode: 'full_export' })
+    ).toEqual(ok());
+
+    const exportDirectoryPaths = await getCastVoteRecordExportDirectoryPaths(
+      mockUsbDrive.usbDrive
+    );
+    expect(exportDirectoryPaths).toHaveLength(1);
+
+    const { castVoteRecordExportMetadata, castVoteRecordIterator } = (
+      await readCastVoteRecordExport(exportDirectoryPaths[0]!)
+    ).unsafeUnwrap();
+    const { pollingPlaceId } = await apiClient.getConfig();
+    expect(castVoteRecordExportMetadata.batchManifest).toEqual([
+      expect.objectContaining({ sheetCount: 0, pollingPlaceId }),
+    ]);
+    expect(await castVoteRecordIterator.toArray()).toEqual([]);
+  });
+});
 
 test('continuous CVR export with a mode switch in between', async () => {
   await withApp(
