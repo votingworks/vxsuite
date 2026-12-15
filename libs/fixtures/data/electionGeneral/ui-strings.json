@@ -1,15 +1,5 @@
 {
   "en": {
-    "ballotStyleId": {
-      "1_zh-Hans": "1_zh-Hans",
-      "1_zh-Hant": "1_zh-Hant",
-      "1_en": "1_en",
-      "1_es-US": "1_es-US",
-      "2_zh-Hans": "2_zh-Hans",
-      "2_zh-Hant": "2_zh-Hant",
-      "2_en": "2_en",
-      "2_es-US": "2_es-US"
-    },
     "candidateName": {
       "barchi-hallaren": "Joseph Barchi and Joseph Hallaren",
       "cramer-vuocolo": "Adam Cramer and Greg Vuocolo",
