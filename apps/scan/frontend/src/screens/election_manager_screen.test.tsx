@@ -355,6 +355,31 @@ test('when continuous export is paused, shows a button to resume continuous expo
   await screen.findByRole('button', { name: 'Pause Continuous CVR Export' });
 });
 
+test.each<{ pollsState: PollsState; buttonDisabled: boolean }>([
+  { pollsState: 'polls_closed_initial', buttonDisabled: true },
+  { pollsState: 'polls_open', buttonDisabled: false },
+  { pollsState: 'polls_paused', buttonDisabled: false },
+  { pollsState: 'polls_closed_final', buttonDisabled: false },
+])(
+  '"Save CVRs" button: when pollsState=$pollsState -> disabled=$buttonDisabled',
+  async ({ pollsState, buttonDisabled }) => {
+    apiMock.mockApiClient.getPollsInfo.reset();
+    apiMock.expectGetPollsInfo(pollsState);
+    apiMock.expectGetConfig();
+    renderScreen();
+    await screen.findByRole('heading', { name: 'Election Manager Menu' });
+
+    await userEvent.click(screen.getByRole('tab', { name: 'CVRs and Logs' }));
+
+    const saveCvrsButton = screen.getButton('Save CVRs');
+    if (buttonDisabled) {
+      expect(saveCvrsButton).toBeDisabled();
+    } else {
+      expect(saveCvrsButton).toBeEnabled();
+    }
+  }
+);
+
 test('when ballot audit IDs not enabled, doesnt show button to save secret key', async () => {
   apiMock.expectGetConfig();
   renderScreen();

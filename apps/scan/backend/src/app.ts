@@ -418,6 +418,11 @@ export function buildApi({
     async exportCastVoteRecordsToUsbDrive(input: {
       mode: 'full_export' | 'recovery_export';
     }): Promise<ExportCastVoteRecordsToUsbDriveResult> {
+      assert(
+        input.mode !== 'full_export' ||
+          store.getPollsState() !== 'polls_closed_initial',
+        'Attempt to save CVRs before polls have been opened'
+      );
       return exportCastVoteRecordsToUsbDrive({
         mode: input.mode,
         workspace,
