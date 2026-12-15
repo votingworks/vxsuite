@@ -280,7 +280,7 @@ export default defineConfig({
           {
             patterns: [
               {
-                regex: '(^|/)(test_utils|render_with_themes)\\.js$',
+                regex: '(^|/)(test_utils|render_with_themes)\\.tsx?$',
                 message: 'Test helpers belong in `@votingworks/ui/test-utils`.',
               },
             ],
