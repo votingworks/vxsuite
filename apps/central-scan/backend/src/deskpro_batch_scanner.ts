@@ -134,13 +134,12 @@ async function endSession(
   }
 }
 
-/** Reports how a feed stopped, killing the session if the scanner wouldn't stop. */
-async function toStoppedFeed(
+/** Reports how a feed stopped. */
+function toStoppedFeed(
   session: Session,
   stopped: Result<void, BatchScannerError>
-): Promise<Result<StoppedFeed, BatchScannerError>> {
+): Result<StoppedFeed, BatchScannerError> {
   if (stopped.isErr()) {
-    await killSession(session);
     return err(stopped.err());
   }
   const failure = session.feed.failedWith();
@@ -334,6 +333,11 @@ export class DeskProBatchScanner implements BatchScanner {
       onPausedOnScanner?.();
     };
     let draining: Promise<Result<StoppedFeed, BatchScannerError>> | undefined;
+    let closing: Promise<void> | undefined;
+    const closeSession = (session: Session): Promise<void> => {
+      closing ??= this.closeSession(session);
+      return closing;
+    };
 
     return {
       scanSheet: async () => {
@@ -349,6 +353,13 @@ export class DeskProBatchScanner implements BatchScanner {
           .then((opened) =>
             opened.isOk() ? this.startFeeding(opened.ok()) : opened
           )
+          .then((opened) => {
+            if (opened.isOk()) {
+              const session = opened.ok();
+              void session.feed.whenEnded().then(() => closeSession(session));
+            }
+            return opened;
+          })
           .then((opened) =>
             opened.isErr() && !this.isAttached()
               ? err({ ...opened.err(), code: 'disconnected' })
@@ -376,7 +387,9 @@ export class DeskProBatchScanner implements BatchScanner {
             return ok({ doubleFed: false });
           }
           const session = opened.ok();
-          return toStoppedFeed(session, await session.feed.drain());
+          const drained = await session.feed.drain();
+          await closeSession(session);
+          return toStoppedFeed(session, drained);
         })();
         return draining;
       },
@@ -385,30 +398,34 @@ export class DeskProBatchScanner implements BatchScanner {
         const opened = await opening;
         if (opened?.isOk()) {
           const session = opened.ok();
-          const stopped = await this.stopFeed(session);
-          if (stopped.isErr()) {
-            await killSession(session);
-          } else {
-            await endSession(session, this.exitTimeoutMs);
-          }
+          await closeSession(session);
+          this.logDroppedAuditIds(session.feed.queuedAuditIds());
         }
       },
     };
   }
 
-  /** Stops the feed, logging the IDs imprinted on sheets it drops, which get a new one when rescanned. */
-  private async stopFeed(
-    session: Session
-  ): Promise<Result<void, BatchScannerError>> {
+  /**
+   * Stops the scanner and ends the session, so neither the scanner's Start button nor its resume
+   * button can feed sheets the batch won't see; kills the session if the scanner won't stop.
+   */
+  private async closeSession(session: Session): Promise<void> {
     const stopped = await session.feed.stop();
-    const droppedAuditIds = session.feed.queuedAuditIds();
+    if (stopped.isErr()) {
+      await killSession(session);
+    } else {
+      await endSession(session, this.exitTimeoutMs);
+    }
+  }
+
+  /** Logs the IDs imprinted on sheets the batch drops, which get a new one when rescanned. */
+  private logDroppedAuditIds(droppedAuditIds: readonly string[]): void {
     if (droppedAuditIds.length > 0) {
       this.logger.log(LogEventId.ScannerEvent, 'system', {
         message: `Dropped ${droppedAuditIds.length} imprinted sheet(s) the batch will not count; rescanning imprints a new ID.`,
         droppedAuditIds: droppedAuditIds.join(','),
       });
     }
-    return stopped;
   }
 
   private async openSession({
