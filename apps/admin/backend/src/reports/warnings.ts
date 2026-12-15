@@ -155,7 +155,20 @@ export function getTallyReportWarning({
   // We want to separate the ballot counts out for each.
   const allCardCounts = allTallyReports.flatMap((tallyReport) => {
     if (tallyReport.hasPartySplits) {
-      return Object.values(tallyReport.cardCountsByParty);
+      const partisanCounts = Object.values(tallyReport.cardCountsByParty);
+      if (partisanCounts.some((cc) => getBallotCount(cc) > 0)) {
+        return partisanCounts;
+      }
+
+      // Since there are no partisan counts, we use card count totals as a proxy
+      // for nonpartisan counts, which have a `Tabulation.NO_PARTY_ID` party ID
+      // and don't appear in `cardCountsByParty`.
+      return [
+        {
+          ...tallyReport.scannedResults.cardCounts,
+          manual: tallyReport.manualResults?.ballotCount,
+        },
+      ];
     }
 
     return [tallyReport.cardCounts];
