@@ -140,47 +140,49 @@ test('continuous CVR export, including polls closing', async () => {
   );
 });
 
-test.each([
-  { isContinuousExportEnabled: true, expectedExportCount: 1 },
-  { isContinuousExportEnabled: false, expectedExportCount: 0 },
-])(
-  'polls closing with no ballots scanned and continuous export enabled: $isContinuousExportEnabled',
-  async ({ isContinuousExportEnabled, expectedExportCount }) => {
-    await withApp(async ({ apiClient, mockAuth, mockUsbDrive }) => {
-      await configureApp(apiClient, mockAuth, mockUsbDrive, {
-        testMode: true,
-        openPolls: true,
-      });
-      await apiClient.setIsContinuousExportEnabled({
-        isContinuousExportEnabled,
-      });
-
-      await apiClient.closePolls();
-
-      if (expectedExportCount === 0) {
-        await expect(
-          getCastVoteRecordExportDirectoryPaths(mockUsbDrive.usbDrive)
-        ).rejects.toThrow('ENOENT');
-        return;
-      }
-
-      const exportDirectoryPaths = await getCastVoteRecordExportDirectoryPaths(
-        mockUsbDrive.usbDrive
-      );
-      expect(exportDirectoryPaths).toHaveLength(expectedExportCount);
-
-      const { castVoteRecordExportMetadata, castVoteRecordIterator } = (
-        await readCastVoteRecordExport(exportDirectoryPaths[0]!)
-      ).unsafeUnwrap();
-      expect(castVoteRecordExportMetadata.arePollsClosed).toEqual(true);
-      const { pollingPlaceId } = await apiClient.getConfig();
-      expect(castVoteRecordExportMetadata.batchManifest).toEqual([
-        expect.objectContaining({ sheetCount: 0, pollingPlaceId }),
-      ]);
-      expect(await castVoteRecordIterator.toArray()).toEqual([]);
+test('polls closing with no ballots scanned exports an empty batch', async () => {
+  await withApp(async ({ apiClient, mockAuth, mockUsbDrive }) => {
+    await configureApp(apiClient, mockAuth, mockUsbDrive, {
+      testMode: true,
+      openPolls: true,
     });
-  }
-);
+
+    await apiClient.closePolls();
+
+    const exportDirectoryPaths = await getCastVoteRecordExportDirectoryPaths(
+      mockUsbDrive.usbDrive
+    );
+    expect(exportDirectoryPaths).toHaveLength(1);
+
+    const { castVoteRecordExportMetadata, castVoteRecordIterator } = (
+      await readCastVoteRecordExport(exportDirectoryPaths[0]!)
+    ).unsafeUnwrap();
+    expect(castVoteRecordExportMetadata.arePollsClosed).toEqual(true);
+    const { pollingPlaceId } = await apiClient.getConfig();
+    expect(castVoteRecordExportMetadata.batchManifest).toEqual([
+      expect.objectContaining({ sheetCount: 0, pollingPlaceId }),
+    ]);
+    expect(await castVoteRecordIterator.toArray()).toEqual([]);
+  });
+});
+
+test('polls closing with no ballots scanned exports nothing when continuous export is disabled', async () => {
+  await withApp(async ({ apiClient, mockAuth, mockUsbDrive }) => {
+    await configureApp(apiClient, mockAuth, mockUsbDrive, {
+      testMode: true,
+      openPolls: true,
+    });
+    await apiClient.setIsContinuousExportEnabled({
+      isContinuousExportEnabled: false,
+    });
+
+    await apiClient.closePolls();
+
+    await expect(
+      getCastVoteRecordExportDirectoryPaths(mockUsbDrive.usbDrive)
+    ).rejects.toThrow('ENOENT');
+  });
+});
 
 test('continuous CVR export, including polls closing, followed by a full export', async () => {
   vi.useFakeTimers({ shouldAdvanceTime: true });
