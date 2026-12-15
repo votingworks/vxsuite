@@ -255,7 +255,7 @@ describe('getTallyReportWarning', () => {
         allTallyReports: [tallyReport],
         election,
         minimumBallotCount: 10,
-        redactBelowBallotCount: 10,
+        redactLowBallotCounts: true,
       })
     ).toEqual<TallyReportWarning>({
       type: 'privacy',
@@ -304,15 +304,15 @@ describe('getTallyReportWarning', () => {
         allTallyReports: [unanimousRedactedTallyReport],
         election,
         minimumBallotCount: 10,
-        redactBelowBallotCount: 10,
+        redactLowBallotCounts: true,
       })
     ).toEqual<TallyReportWarning>({ type: 'redacted', minimumBallotCount: 10 });
     expect(
       getTallyReportWarning({
         allTallyReports: [unanimousRedactedTallyReport],
         election,
-        minimumBallotCount: 10,
-        redactBelowBallotCount: 9,
+        minimumBallotCount: 9,
+        redactLowBallotCounts: true,
       })
     ).toEqual<TallyReportWarning>({
       type: 'privacy',

@@ -133,12 +133,12 @@ export function getTallyReportWarning({
   allTallyReports,
   election,
   minimumBallotCount,
-  redactBelowBallotCount,
+  redactLowBallotCounts,
 }: {
   allTallyReports: Tabulation.GroupList<Admin.TallyReportResults>;
   election: Election;
   minimumBallotCount: number;
-  redactBelowBallotCount?: number;
+  redactLowBallotCounts?: boolean;
 }): TallyReportWarning | undefined {
   if (allTallyReports.length === 0) {
     return {
@@ -157,6 +157,9 @@ export function getTallyReportWarning({
     return [tallyReport.cardCounts];
   });
   const isOnlyOneReport = allCardCounts.length === 1;
+  const redactBelowBallotCount = redactLowBallotCounts
+    ? minimumBallotCount
+    : undefined;
 
   // Check for the privacy risk of contests with all the same vote
   for (const tallyReport of allTallyReports) {

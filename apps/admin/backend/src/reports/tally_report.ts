@@ -141,9 +141,9 @@ export async function generateTallyReportPreview({
       allTallyReports: reportProps.allTallyReportResults,
       election,
       minimumBallotCount: getTallyReportMinimumBallotCount(systemSettings),
-      redactBelowBallotCount: reportProps.skipRedaction
-        ? undefined
-        : getRedactBelowBallotCount(systemSettings),
+      redactLowBallotCounts:
+        systemSettings.redactTallyReportsBelowMinimumBallotCount &&
+        !reportProps.skipRedaction,
     });
     if (warning?.type === 'no-reports-match-filter') {
       return { warning };
