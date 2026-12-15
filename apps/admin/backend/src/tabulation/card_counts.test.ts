@@ -103,13 +103,15 @@ test('tabulateScannedCardCounts - grouping', async () => {
       batchId: 'batch-3-1',
       scannerId: 'scanner-3',
       precinctId: 'precinct-2',
-      pollingPlaceId: 'polling-place-2',
+      pollingPlaceId: 'precinct-2-polling-place',
       votingMethod: 'precinct',
       votes: { fishing: ['ban-fishing'] },
       card: { type: 'bmd' },
       multiplier: 34,
     },
   ];
+  // the election's other polling place, precinct-1-polling-place, has no
+  // ballots, and polling-place-1 is not one of the election's polling places
   addMockCvrFileToStore({
     electionId,
     mockCastVoteRecordFile,
@@ -118,6 +120,7 @@ test('tabulateScannedCardCounts - grouping', async () => {
   });
 
   const testCases: Array<{
+    filter?: Tabulation.Filter;
     groupBy?: Tabulation.GroupBy;
     expected: Array<[groupKey: Tabulation.GroupKey, tally: number]>;
   }> = [
@@ -161,8 +164,9 @@ test('tabulateScannedCardCounts - grouping', async () => {
     {
       groupBy: { groupByPollingPlace: true },
       expected: [
+        ['{"pollingPlaceId":"precinct-1-polling-place"}', 0],
+        ['{"pollingPlaceId":"precinct-2-polling-place"}', 34],
         ['{"pollingPlaceId":"polling-place-1"}', 49],
-        ['{"pollingPlaceId":"polling-place-2"}', 34],
       ],
     },
     {
@@ -180,13 +184,91 @@ test('tabulateScannedCardCounts - grouping', async () => {
         ['{"votingMethod":"absentee"}', 15],
       ],
     },
+    // polling places are paired with the precincts they cover
+    {
+      groupBy: { groupByPollingPlace: true, groupByPrecinct: true },
+      expected: [
+        [
+          '{"pollingPlaceId":"precinct-1-polling-place","precinctId":"precinct-1"}',
+          0,
+        ],
+        [
+          '{"pollingPlaceId":"precinct-2-polling-place","precinctId":"precinct-2"}',
+          34,
+        ],
+        ['{"pollingPlaceId":"polling-place-1","precinctId":"precinct-1"}', 28],
+        ['{"pollingPlaceId":"polling-place-1","precinctId":"precinct-2"}', 21],
+      ],
+    },
+    // ...and with the voting method of their type
+    {
+      groupBy: { groupByPollingPlace: true, groupByVotingMethod: true },
+      expected: [
+        [
+          '{"pollingPlaceId":"precinct-1-polling-place","votingMethod":"precinct"}',
+          0,
+        ],
+        [
+          '{"pollingPlaceId":"precinct-2-polling-place","votingMethod":"precinct"}',
+          34,
+        ],
+        ['{"pollingPlaceId":"polling-place-1","votingMethod":"precinct"}', 34],
+        ['{"pollingPlaceId":"polling-place-1","votingMethod":"absentee"}', 15],
+      ],
+    },
+    // polling places without ballots are left out once a batch attribute is
+    // involved
+    {
+      groupBy: { groupByPollingPlace: true, groupByBatch: true },
+      expected: [
+        ['{"batchId":"batch-1-1","pollingPlaceId":"polling-place-1"}', 11],
+        ['{"batchId":"batch-1-2","pollingPlaceId":"polling-place-1"}', 17],
+        ['{"batchId":"batch-2-1","pollingPlaceId":"polling-place-1"}', 9],
+        ['{"batchId":"batch-2-2","pollingPlaceId":"polling-place-1"}', 12],
+        [
+          '{"batchId":"batch-3-1","pollingPlaceId":"precinct-2-polling-place"}',
+          34,
+        ],
+      ],
+    },
+    {
+      groupBy: { groupByPollingPlace: true, groupByScanner: true },
+      expected: [
+        ['{"pollingPlaceId":"polling-place-1","scannerId":"scanner-1"}', 28],
+        ['{"pollingPlaceId":"polling-place-1","scannerId":"scanner-2"}', 21],
+        [
+          '{"pollingPlaceId":"precinct-2-polling-place","scannerId":"scanner-3"}',
+          34,
+        ],
+      ],
+    },
+    {
+      filter: { scannerIds: ['scanner-3'] },
+      groupBy: { groupByPollingPlace: true },
+      expected: [['{"pollingPlaceId":"precinct-2-polling-place"}', 34]],
+    },
+    // filters narrow the polling places
+    {
+      filter: { pollingPlaceIds: ['precinct-1-polling-place'] },
+      groupBy: { groupByPollingPlace: true },
+      expected: [['{"pollingPlaceId":"precinct-1-polling-place"}', 0]],
+    },
+    {
+      filter: { precinctIds: ['precinct-1'] },
+      groupBy: { groupByPollingPlace: true },
+      expected: [
+        ['{"pollingPlaceId":"precinct-1-polling-place"}', 0],
+        ['{"pollingPlaceId":"polling-place-1"}', 28],
+      ],
+    },
   ];
 
-  for (const { groupBy, expected } of testCases) {
+  for (const { filter, groupBy, expected } of testCases) {
     const groupedCardCounts = tabulateScannedCardCounts({
       electionId,
       election,
       store,
+      filter,
       groupBy,
     });
 

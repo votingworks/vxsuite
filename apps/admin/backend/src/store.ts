@@ -62,6 +62,7 @@ import {
   type UserRole,
   isCombinedBallotPrimary,
   type PartyId,
+  pollingPlacePrecinctIds,
   type BallotCandidateOrderings,
   type CandidateOrderings,
   unsafeParseJson,
@@ -88,6 +89,8 @@ import {
   generateElectionBasedSubfolderName,
   getBallotStyleGroup,
   getGroupedBallotStyles,
+  getGroupKey,
+  getGroupSpecifierFromGroupKey,
   getOfficialCandidateNameLookup,
   inferPartyFromVotes,
   partisanContests,
@@ -146,7 +149,11 @@ import { ElectionDefinitionStore } from './election_definition/store.ts';
 import { buildAdjudicatedContestOption } from './adjudication.ts';
 import { deriveCvrContestTag } from './util/cast_vote_records.ts';
 import { rootDebug } from './util/debug.ts';
-import { getFilterPrecinctIds } from './util/filters.ts';
+import {
+  getExpectedPollingPlaces,
+  getFilterPrecinctIds,
+  getPollingPlaceVotingMethod,
+} from './util/filters.ts';
 import { STALE_MACHINE_THRESHOLD_MS } from './globals.ts';
 import type { ElectionMetadata } from './backup/backup_manifest.ts';
 
@@ -1329,6 +1336,59 @@ export class Store implements BaseStore {
   }
 
   /**
+   * The expected groups of a tabulation grouped by polling place: each polling
+   * place with the groups of the precincts it covers and the voting method of
+   * its type. Other combinations appear only once they have ballots.
+   */
+  private getPollingPlaceTabulationGroups({
+    electionId,
+    election,
+    groupBy,
+    filter,
+  }: {
+    electionId: Id;
+    election: Election;
+    groupBy: Tabulation.GroupBy;
+    filter: Tabulation.Filter;
+  }): Tabulation.GroupSpecifier[] {
+    const precinctVotingMethodGroups = this.getTabulationGroups({
+      electionId,
+      election,
+      groupBy: {
+        ...groupBy,
+        groupByPollingPlace: false,
+        groupByPrecinct: true,
+        groupByVotingMethod: true,
+      },
+      filter,
+    });
+    const isEarlyVotingEnabled = this.isEarlyVotingEnabled(electionId);
+
+    return getExpectedPollingPlaces(election, filter).flatMap(
+      (pollingPlace) => {
+        const precinctIds = pollingPlacePrecinctIds(pollingPlace);
+        const votingMethod = getPollingPlaceVotingMethod(
+          pollingPlace,
+          isEarlyVotingEnabled
+        );
+        const groupKeys = unique(
+          precinctVotingMethodGroups
+            .filter(
+              (group) =>
+                precinctIds.has(assertDefined(group.precinctId)) &&
+                group.votingMethod === votingMethod
+            )
+            .map((group) => getGroupKey(group, groupBy))
+        );
+        return groupKeys.map((groupKey) => ({
+          ...getGroupSpecifierFromGroupKey(groupKey),
+          pollingPlaceId: pollingPlace.id,
+        }));
+      }
+    );
+  }
+
+  /**
    * Given the group by and filter of a tabulation operation, this method returns
    * what the expected groups would be. Ignores batch and scanner components which
    * are not currently supported. A polling place filter restricts the groups to
@@ -1345,6 +1405,15 @@ export class Store implements BaseStore {
     groupBy?: Tabulation.GroupBy;
     filter?: Tabulation.Filter;
   }): Tabulation.GroupSpecifier[] {
+    if (groupBy.groupByPollingPlace) {
+      return this.getPollingPlaceTabulationGroups({
+        electionId,
+        election,
+        groupBy,
+        filter,
+      });
+    }
+
     const whereParts = ['ballot_styles.election_id = ?'];
     const params: Bindable[] = [electionId];
     if (filter.ballotStyleGroupIds) {

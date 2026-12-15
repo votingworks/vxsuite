@@ -24,9 +24,8 @@ export function combineGroupSpecifierAndFilter(
 }
 
 /**
- * Currently, if results are split by a batch attribute (batch, scanner, batch
- * date, or polling place) then they are opportunistic, only including non-zero
- * splits.
+ * Results split by a batch attribute (batch, scanner, or batch date) are
+ * opportunistic, only including non-zero splits.
  */
 export function groupBySupportsZeroSplits(
   groupBy: Tabulation.GroupBy
@@ -34,8 +33,7 @@ export function groupBySupportsZeroSplits(
   if (
     groupBy.groupByBatch ||
     groupBy.groupByScanner ||
-    groupBy.groupByBatchDate ||
-    groupBy.groupByPollingPlace
+    groupBy.groupByBatchDate
   ) {
     return false;
   }

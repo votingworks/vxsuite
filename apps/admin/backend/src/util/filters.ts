@@ -1,6 +1,8 @@
+import { iter, throwIllegalValue } from '@votingworks/basics';
 import {
   type Admin,
   type Election,
+  type PollingPlace,
   pollingPlaceFromElection,
   pollingPlacePrecinctIds,
   type PrecinctId,
@@ -82,6 +84,46 @@ export function getFilterPrecinctIds(
     ]),
     precinctIds
   );
+}
+
+/**
+ * The polling places that results grouped by polling place include even when
+ * no ballots were scanned there. A batch belongs to a single polling place, so
+ * a batch or scanner filter leaves none expected.
+ */
+export function getExpectedPollingPlaces(
+  election: Election,
+  filter: Tabulation.Filter
+): PollingPlace[] {
+  const { batchIds, pollingPlaceIds, scannerIds } = filter;
+  if (batchIds || scannerIds) return [];
+
+  return iter(election.pollingPlaces)
+    .filter(
+      (pollingPlace) =>
+        !pollingPlaceIds || pollingPlaceIds.includes(pollingPlace.id)
+    )
+    .toArray();
+}
+
+/**
+ * The voting method that the ballots a polling place is set up for are
+ * tabulated under.
+ */
+export function getPollingPlaceVotingMethod(
+  pollingPlace: PollingPlace,
+  isEarlyVotingEnabled: boolean
+): Tabulation.VotingMethod {
+  switch (pollingPlace.type) {
+    case 'absentee':
+      return 'absentee';
+    case 'early_voting':
+      return isEarlyVotingEnabled ? 'early_voting' : 'precinct';
+    case 'election_day':
+      return 'precinct';
+    default:
+      throwIllegalValue(pollingPlace.type);
+  }
 }
 
 /**

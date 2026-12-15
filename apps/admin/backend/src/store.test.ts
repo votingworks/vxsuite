@@ -1580,6 +1580,210 @@ describe('getTabulationGroups', () => {
       })
     ).toEqual([{ precinctId: 'precinct-c2' }]);
   });
+
+  // The fixture has one election day polling place per precinct. These add an
+  // absentee polling place covering every precinct and an early voting polling
+  // place covering Precinct 3 and one split of Precinct 4.
+  const centralScanning: PollingPlace = {
+    id: 'central-scanning',
+    name: 'Central Scanning',
+    type: 'absentee',
+    precincts: {
+      'precinct-c1-w1-1': { type: 'whole' },
+      'precinct-c1-w1-2': { type: 'whole' },
+      'precinct-c1-w2': { type: 'whole' },
+      'precinct-c2': { type: 'whole' },
+    },
+  };
+  const earlyVoting: PollingPlace = {
+    id: 'early-voting',
+    name: 'Early Voting',
+    type: 'early_voting',
+    precincts: {
+      'precinct-c1-w2': { type: 'whole' },
+      'precinct-c2': { type: 'partial', splitIds: ['precinct-c2-split-1'] },
+    },
+  };
+  function electionWithAllPollingPlaceTypes(): Election {
+    return {
+      ...election,
+      pollingPlaces: [...election.pollingPlaces, centralScanning, earlyVoting],
+    };
+  }
+
+  test('by polling place', () => {
+    expect(
+      store.getTabulationGroups({
+        electionId,
+        election: electionWithAllPollingPlaceTypes(),
+        groupBy: { groupByPollingPlace: true },
+      })
+    ).toEqual([
+      { pollingPlaceId: 'precinct-c1-w1-1-polling-place' },
+      { pollingPlaceId: 'precinct-c1-w1-2-polling-place' },
+      { pollingPlaceId: 'precinct-c1-w2-polling-place' },
+      { pollingPlaceId: 'precinct-c2-polling-place' },
+      { pollingPlaceId: 'central-scanning' },
+      { pollingPlaceId: 'early-voting' },
+    ]);
+  });
+
+  test('by polling place and precinct', () => {
+    expect(
+      store.getTabulationGroups({
+        electionId,
+        election: electionWithAllPollingPlaceTypes(),
+        groupBy: { groupByPollingPlace: true, groupByPrecinct: true },
+      })
+    ).toEqual(
+      typedAs<Array<[pollingPlaceId: Id, precinctId: Id]>>([
+        ['precinct-c1-w1-1-polling-place', 'precinct-c1-w1-1'],
+        ['precinct-c1-w1-2-polling-place', 'precinct-c1-w1-2'],
+        ['precinct-c1-w2-polling-place', 'precinct-c1-w2'],
+        ['precinct-c2-polling-place', 'precinct-c2'],
+        ['central-scanning', 'precinct-c1-w1-1'],
+        ['central-scanning', 'precinct-c1-w1-2'],
+        ['central-scanning', 'precinct-c1-w2'],
+        ['central-scanning', 'precinct-c2'],
+        ['early-voting', 'precinct-c1-w2'],
+        ['early-voting', 'precinct-c2'],
+      ]).map(([pollingPlaceId, precinctId]) => ({ pollingPlaceId, precinctId }))
+    );
+  });
+
+  test('by polling place and voting method', () => {
+    expect(
+      store.getTabulationGroups({
+        electionId,
+        election: electionWithAllPollingPlaceTypes(),
+        groupBy: { groupByPollingPlace: true, groupByVotingMethod: true },
+      })
+    ).toEqual(
+      typedAs<Array<[pollingPlaceId: Id, Tabulation.VotingMethod]>>([
+        ['precinct-c1-w1-1-polling-place', 'precinct'],
+        ['precinct-c1-w1-2-polling-place', 'precinct'],
+        ['precinct-c1-w2-polling-place', 'precinct'],
+        ['precinct-c2-polling-place', 'precinct'],
+        ['central-scanning', 'absentee'],
+        ['early-voting', 'early_voting'],
+      ]).map(([pollingPlaceId, votingMethod]) => ({
+        pollingPlaceId,
+        votingMethod,
+      }))
+    );
+  });
+
+  test('by polling place and voting method without early voting', async () => {
+    const electionIdWithoutEarlyVoting = (
+      await store.importElectionPackage({
+        packagePath: await writeTempElectionZip({
+          electionDefinition:
+            electionPrimaryPrecinctSplitsFixtures.readElectionDefinition(),
+          systemSettings: { ...systemSettings, enableEarlyVoting: false },
+        }),
+      })
+    ).unsafeUnwrap().electionId;
+
+    expect(
+      store.getTabulationGroups({
+        electionId: electionIdWithoutEarlyVoting,
+        election: { ...election, pollingPlaces: [earlyVoting] },
+        groupBy: { groupByPollingPlace: true, groupByVotingMethod: true },
+      })
+    ).toEqual([{ pollingPlaceId: 'early-voting', votingMethod: 'precinct' }]);
+  });
+
+  // a polling place covering only some splits of a precinct still gets all of
+  // the precinct's ballot styles
+  test('by polling place and ballot style + filter on polling place', () => {
+    expectArrayMatch(
+      store.getTabulationGroups({
+        electionId,
+        election: electionWithAllPollingPlaceTypes(),
+        groupBy: { groupByPollingPlace: true, groupByBallotStyle: true },
+        filter: { pollingPlaceIds: ['early-voting'] },
+      }),
+      ['2-Ma', '2-F', '3-Ma', '3-F', '4-Ma', '4-F'].map(
+        (ballotStyleGroupId) => ({
+          pollingPlaceId: 'early-voting',
+          ballotStyleGroupId,
+        })
+      )
+    );
+  });
+
+  test('by polling place + filters', () => {
+    const testCases: Array<{
+      filter: Tabulation.Filter;
+      expectedPollingPlaceIds: Id[];
+    }> = [
+      {
+        filter: {
+          pollingPlaceIds: ['precinct-c1-w2-polling-place', 'early-voting'],
+        },
+        expectedPollingPlaceIds: [
+          'precinct-c1-w2-polling-place',
+          'early-voting',
+        ],
+      },
+      {
+        filter: { precinctIds: ['precinct-c1-w2'] },
+        expectedPollingPlaceIds: [
+          'precinct-c1-w2-polling-place',
+          'central-scanning',
+          'early-voting',
+        ],
+      },
+      {
+        filter: { ballotStyleGroupIds: ['1-Ma'] as BallotStyleGroupId[] },
+        expectedPollingPlaceIds: [
+          'precinct-c1-w1-1-polling-place',
+          'precinct-c1-w1-2-polling-place',
+          'central-scanning',
+        ],
+      },
+      {
+        filter: { votingMethods: ['absentee'] },
+        expectedPollingPlaceIds: ['central-scanning'],
+      },
+      {
+        filter: {
+          pollingPlaceIds: ['early-voting'],
+          precinctIds: ['precinct-c1-w1-1'],
+        },
+        expectedPollingPlaceIds: [],
+      },
+      // a batch or a scanner belongs to a single polling place, so the other
+      // polling places are not expected
+      { filter: { batchIds: ['batch-1'] }, expectedPollingPlaceIds: [] },
+      { filter: { scannerIds: ['scanner-1'] }, expectedPollingPlaceIds: [] },
+    ];
+
+    for (const { filter, expectedPollingPlaceIds } of testCases) {
+      expect(
+        store.getTabulationGroups({
+          electionId,
+          election: electionWithAllPollingPlaceTypes(),
+          groupBy: { groupByPollingPlace: true },
+          filter,
+        })
+      ).toEqual(
+        expectedPollingPlaceIds.map((pollingPlaceId) => ({ pollingPlaceId }))
+      );
+    }
+  });
+
+  test('by polling place when the election has no polling places', () => {
+    for (const pollingPlaces of [[], undefined]) {
+      expect(
+        store.getTabulationGroups({
+          electionId,
+          election: { ...election, pollingPlaces } as unknown as Election,
+          groupBy: { groupByPollingPlace: true },
+        })
+      ).toEqual([]);
+    }
+  });
 });
 
 describe('getFilteredContests', () => {

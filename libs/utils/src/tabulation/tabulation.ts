@@ -427,9 +427,9 @@ export async function tabulateCastVoteRecords({
     return groupedElectionResults;
   }
 
-  // If a list of group specifiers is passed, it means we know all the groups we
-  // could possibly see and can initialize the groups with empty election results.
-  // Doing so before tabulation allows us to control insertion order.
+  // Groups passed as expected are included even when no cast vote records fall
+  // into them. Initializing them before tabulation controls insertion order;
+  // any other group is added after them.
   for (const groupSpecifier of expectedGroups ?? []) {
     const groupKey = getGroupKey(groupSpecifier, groupBy);
     groupedElectionResults[groupKey] = getEmptyElectionResults(election);
@@ -441,10 +441,7 @@ export async function tabulateCastVoteRecords({
     const groupSpecifier = getCastVoteRecordGroupSpecifier(cvr, groupBy);
     const groupKey = getGroupKey(groupSpecifier, groupBy);
     const existingElectionResult = groupedElectionResults[groupKey];
-    if (expectedGroups) {
-      assert(existingElectionResult);
-      addCastVoteRecordToElectionResult(existingElectionResult, cvr, election);
-    } else if (existingElectionResult) {
+    if (existingElectionResult) {
       addCastVoteRecordToElectionResult(existingElectionResult, cvr, election);
     } else {
       const electionResult: Tabulation.ElectionResults =

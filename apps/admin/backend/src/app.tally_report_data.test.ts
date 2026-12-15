@@ -1415,20 +1415,42 @@ test('primary, filtered and grouped by polling place', async () => {
     'water-1-fishing',
   ]);
 
-  // grouping scopes each polling place's report the same way
+  // grouping scopes each polling place's report the same way, and includes
+  // the polling places that have no ballots
   const groupedReports = await getTallyReportResults(workspace.store, {
     filter: {},
     groupBy: { groupByPollingPlace: true },
   });
   expect(
-    groupedReports.map(({ pollingPlaceId, contestIds }) => [
+    groupedReports.map((groupedReport) => {
+      assert(groupedReport.hasPartySplits);
+      return [
+        groupedReport.pollingPlaceId,
+        groupedReport.cardCountsByParty['0']?.bmd,
+        groupedReport.contestIds.includes('congressional-1-mammal'),
+        groupedReport.contestIds.includes('congressional-2-mammal'),
+      ];
+    })
+  ).toEqual([
+    ['precinct-c1-w1-1-polling-place', [9], true, false],
+    ['precinct-c1-w1-2-polling-place', [], true, false],
+    ['precinct-c1-w2-polling-place', [], true, false],
+    ['precinct-c2-polling-place', [4], false, true],
+  ]);
+
+  // once a batch attribute is involved, they are left out
+  const groupedReportsByBatch = await getTallyReportResults(workspace.store, {
+    filter: {},
+    groupBy: { groupByPollingPlace: true, groupByBatch: true },
+  });
+  expect(
+    groupedReportsByBatch.map(({ pollingPlaceId, batchId }) => [
       pollingPlaceId,
-      contestIds.includes('congressional-1-mammal'),
-      contestIds.includes('congressional-2-mammal'),
+      batchId,
     ])
   ).toEqual([
-    ['precinct-c1-w1-1-polling-place', true, false],
-    ['precinct-c2-polling-place', false, true],
+    ['precinct-c1-w1-1-polling-place', 'precinct-1-batch'],
+    ['precinct-c2-polling-place', 'precinct-4-batch'],
   ]);
 });
 

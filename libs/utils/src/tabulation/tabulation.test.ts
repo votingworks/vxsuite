@@ -1328,13 +1328,12 @@ describe('tabulateCastVoteRecords', () => {
   });
 
   test('with expected groups', async () => {
+    const precinctCvr = cvrs.find(
+      (cvr) =>
+        cvr.precinctId === 'precinct-1' && cvr.votingMethod === 'precinct'
+    )!;
     const resultsByMethodAndPrecinct = await tabulateCastVoteRecords({
-      cvrs: [
-        cvrs.find(
-          (cvr) =>
-            cvr.precinctId === 'precinct-1' && cvr.votingMethod === 'precinct'
-        )!,
-      ],
+      cvrs: [precinctCvr, { ...precinctCvr, votingMethod: 'early_voting' }],
       election,
       groupBy: {
         groupByVotingMethod: true,
@@ -1360,19 +1359,21 @@ describe('tabulateCastVoteRecords', () => {
       ],
     });
 
-    // should have 2 x 2 = 4 even result groups based on expected groups even though there's no CVRs
+    // should have 2 x 2 = 4 even result groups based on expected groups even though there's no CVRs,
+    // plus the group of the CVR that falls outside the expected groups
     expect(
       Object.values(resultsByMethodAndPrecinct).map((results) =>
         getBallotCount(results.cardCounts)
       )
-    ).toEqual([0, 0, 1, 0]);
+    ).toEqual([0, 0, 1, 0, 1]);
 
-    // keys should be ordered as the groups were passed in
+    // keys should be ordered as the groups were passed in, followed by any others
     expect(Object.keys(resultsByMethodAndPrecinct)).toEqual([
       '{"precinctId":"precinct-1","votingMethod":"absentee"}',
       '{"precinctId":"precinct-2","votingMethod":"absentee"}',
       '{"precinctId":"precinct-1","votingMethod":"precinct"}',
       '{"precinctId":"precinct-2","votingMethod":"precinct"}',
+      '{"precinctId":"precinct-1","votingMethod":"early_voting"}',
     ]);
   });
 });

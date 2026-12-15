@@ -126,6 +126,56 @@ test('card counts', async () => {
       manual: 0,
     },
   ]);
+
+  // every polling place is included, though all ballots were scanned at one
+  expect(
+    getCardCounts(workspace.store, {
+      filter: {},
+      groupBy: { groupByPollingPlace: true },
+    })
+  ).toEqual([
+    {
+      pollingPlaceId: 'precinct-1-polling-place',
+      bmd: [112],
+      hmpb: [],
+      manual: 0,
+    },
+    {
+      pollingPlaceId: 'precinct-2-polling-place',
+      bmd: [],
+      hmpb: [],
+      manual: 0,
+    },
+    {
+      pollingPlaceId: Tabulation.MANUAL_POLLING_PLACE_ID,
+      bmd: [],
+      hmpb: [],
+      manual: 10,
+    },
+  ]);
+
+  // ...unless a batch attribute is involved
+  expect(
+    getCardCounts(workspace.store, {
+      filter: {},
+      groupBy: { groupByPollingPlace: true, groupByScanner: true },
+    })
+  ).toEqual([
+    {
+      pollingPlaceId: 'precinct-1-polling-place',
+      scannerId: expect.any(String),
+      bmd: [112],
+      hmpb: [],
+      manual: 0,
+    },
+    {
+      pollingPlaceId: Tabulation.MANUAL_POLLING_PLACE_ID,
+      scannerId: Tabulation.MANUAL_SCANNER_ID,
+      bmd: [],
+      hmpb: [],
+      manual: 10,
+    },
+  ]);
 });
 
 test('combined ballot primary: card counts with party inferred from votes', async () => {

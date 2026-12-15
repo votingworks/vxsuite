@@ -102,10 +102,31 @@ test('groupBySupportsZeroSplits', () => {
   expect(groupBySupportsZeroSplits({ groupByScanner: true })).toEqual(false);
   expect(groupBySupportsZeroSplits({ groupByBatchDate: true })).toEqual(false);
   expect(groupBySupportsZeroSplits({ groupByPollingPlace: true })).toEqual(
-    false
+    true
   );
   expect(
+    groupBySupportsZeroSplits({
+      groupByPollingPlace: true,
+      groupByPrecinct: true,
+    })
+  ).toEqual(true);
+  expect(
     groupBySupportsZeroSplits({ groupByBatch: true, groupByBallotStyle: true })
+  ).toEqual(false);
+  expect(
+    groupBySupportsZeroSplits({ groupByBatch: true, groupByPollingPlace: true })
+  ).toEqual(false);
+  expect(
+    groupBySupportsZeroSplits({
+      groupByScanner: true,
+      groupByPollingPlace: true,
+    })
+  ).toEqual(false);
+  expect(
+    groupBySupportsZeroSplits({
+      groupByBatchDate: true,
+      groupByPollingPlace: true,
+    })
   ).toEqual(false);
 });
 

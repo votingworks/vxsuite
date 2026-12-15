@@ -860,6 +860,7 @@ test('separate rows for manual data when grouping by an incompatible dimension',
       ])
   ).toEqual([
     ['Precinct 1', 'precinct-1-polling-place', '0', '1', '1'],
+    ['Precinct 2', 'precinct-2-polling-place', '0', '0', '0'],
     ['Manual Tallies', 'NO_POLLING_PLACE__MANUAL', '1', '0', '1'],
   ]);
 });
