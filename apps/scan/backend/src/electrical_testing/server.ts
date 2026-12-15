@@ -1,69 +1,43 @@
-import { extractErrorMessage } from '@votingworks/basics';
 import { LogEventId, type Logger } from '@votingworks/logging';
 
 import { startCpuMetricsLogging } from '@votingworks/backend';
+import {
+  runCardReadTask,
+  runUsbDriveWriteTask,
+} from '@votingworks/backend/hwta';
 import { PORT } from '../globals.ts';
 import { buildApp } from './app.ts';
-import { runPrintAndScanTask } from './tasks/print_and_scan_task.ts';
+import { runPrinterTask } from './tasks/printer_task.ts';
+import { runScannerTask } from './tasks/scanner_task.ts';
 import type { ServerContext } from './context.ts';
-import { runCardReadAndUsbDriveWriteTask } from './tasks/card_read_and_usb_drive_write_task.ts';
 import { type AudioPlayer, newAudioPlayer } from '../audio/audio.ts';
+
+const CARD_READ_AND_USB_DRIVE_WRITE_INTERVAL_MS = 5_000;
 
 export async function startElectricalTestingServer(
   context: ServerContext
 ): Promise<void> {
-  const { workspace, logger } = context;
-  const cardReadAndUsbDriveWriteLoopPromise =
-    runCardReadAndUsbDriveWriteTask(context);
-  const printAndScanLoopPromise = runPrintAndScanTask(context);
+  const { card, cardReaderErrorTracker, logger, usbDrive, workspace } = context;
 
-  logger.log(LogEventId.BackgroundTaskStarted, 'system', {
-    disposition: 'success',
-    message: 'Starting card read loop',
+  void runCardReadTask({
+    card,
+    cardReaderErrorTracker,
+    logger,
+    task: context.cardTask,
+    intervalMs: CARD_READ_AND_USB_DRIVE_WRITE_INTERVAL_MS,
+    setStatusMessage: (message) =>
+      workspace.store.setElectricalTestingStatusMessage('card', message),
   });
-
-  logger.log(LogEventId.BackgroundTaskStarted, 'system', {
-    disposition: 'success',
-    message: 'Starting print and scan loop',
+  void runUsbDriveWriteTask({
+    usbDrive,
+    logger,
+    task: context.usbDriveTask,
+    intervalMs: CARD_READ_AND_USB_DRIVE_WRITE_INTERVAL_MS,
+    setStatusMessage: (message) =>
+      workspace.store.setElectricalTestingStatusMessage('usbDrive', message),
   });
-
-  cardReadAndUsbDriveWriteLoopPromise
-    .then(() => {
-      logger.log(LogEventId.BackgroundTaskCompleted, 'system', {
-        disposition: 'success',
-        message: 'Card read and USB drive write loop completed',
-      });
-    })
-    .catch((error) => {
-      logger.log(LogEventId.BackgroundTaskFailure, 'system', {
-        disposition: 'failure',
-        message: 'Card read and USB drive write loop failed',
-        error,
-      });
-    });
-
-  printAndScanLoopPromise
-    .then(() => {
-      logger.log(LogEventId.BackgroundTaskCompleted, 'system', {
-        disposition: 'success',
-        message: 'Print and scan loop completed',
-      });
-      workspace.store.setElectricalTestingStatusMessage(
-        'scanner',
-        'Print and scan loop completed'
-      );
-    })
-    .catch((error) => {
-      logger.log(LogEventId.BackgroundTaskFailure, 'system', {
-        disposition: 'failure',
-        message: 'Print and scan loop failed',
-        error,
-      });
-      workspace.store.setElectricalTestingStatusMessage(
-        'scanner',
-        `Print and scan loop failed: ${extractErrorMessage(error)}`
-      );
-    });
+  void runPrinterTask(context);
+  void runScannerTask(context);
 
   const audioPlayer = await configureAudio(logger).catch((error) => {
     logger.log(LogEventId.UnknownError, 'system', {

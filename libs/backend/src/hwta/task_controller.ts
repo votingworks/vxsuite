@@ -52,6 +52,7 @@ export class TaskController<State = void, Product = void> {
   stop(product?: Product): boolean {
     if (this.status !== 'stopped') {
       this.setStatus('stopped');
+      this.onRunning.resolve();
       this.onStop.resolve(product);
       return true;
     }
@@ -149,7 +150,7 @@ export class TaskController<State = void, Product = void> {
   }
 
   /**
-   * Resolves when the task begins running again.
+   * Resolves when the task begins running again, or when it is stopped.
    */
   async waitUntilIsRunning(): Promise<void> {
     await this.onRunning.promise;

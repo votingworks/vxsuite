@@ -1,8 +1,6 @@
 import type { Card } from '@votingworks/auth';
-import type {
-  CardReaderErrorTracker,
-  TaskController,
-} from '@votingworks/backend';
+import type { CardReaderErrorTracker } from '@votingworks/backend';
+import type { TaskController } from '@votingworks/backend/hwta';
 import type { Logger } from '@votingworks/logging';
 import type { UsbDrive } from '@votingworks/usb-drive';
 import type { Workspace } from '../util/workspace.ts';

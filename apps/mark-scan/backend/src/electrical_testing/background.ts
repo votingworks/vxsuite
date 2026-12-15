@@ -2,10 +2,8 @@ import { promises as fs } from 'node:fs';
 import { join } from 'node:path';
 
 import {
-  assert,
   assertDefined,
   err,
-  extractErrorMessage,
   ok,
   type Result,
   sleep,
@@ -32,85 +30,10 @@ import {
 } from '../custom-paper-handler/application_driver.ts';
 import type { ServerContext } from './context.ts';
 
-const CARD_READ_AND_USB_DRIVE_WRITE_INTERVAL_SECONDS = 5;
 const PAPER_HANDLER_POLL_INTERVAL_MS = 250;
 const PAPER_LOAD_LOG_INTERVAL_MS = 5000;
 const HEADPHONE_OUTPUT_DURATION_SECONDS = 50;
 const SPEAKER_OUTPUT_DURATION_SECONDS = 10;
-export const USB_DRIVE_FILE_NAME = 'electrical-testing.txt';
-
-function resultToString(result: Result<unknown, unknown>): string {
-  return result.isOk()
-    ? 'Success'
-    : `Error: ${extractErrorMessage(result.err())}`;
-}
-
-export async function runCardReadAndUsbDriveWriteTask({
-  card,
-  cardReaderErrorTracker,
-  usbDrive,
-  cardTask,
-  usbDriveTask,
-  logger,
-  workspace,
-}: ServerContext): Promise<void> {
-  void cardTask.waitUntilIsStopped().then((reason) => {
-    const message = `Card read loop stopping. Reason: ${reason}`;
-    logger.log(LogEventId.BackgroundTaskCancelled, 'system', {
-      message,
-    });
-    workspace.store.setElectricalTestingStatusMessage('card', message);
-  });
-
-  while (true) {
-    // Exit the loop if both tasks are stopped.
-    if (cardTask.isStopped() && usbDriveTask.isStopped()) {
-      break;
-    }
-
-    // Wait for at least one task to be running.
-    await Promise.race([
-      cardTask.waitUntilIsRunning(),
-      usbDriveTask.waitUntilIsRunning(),
-    ]);
-
-    if (cardTask.isRunning()) {
-      const cardStatus = await card.getCardStatus();
-      cardReaderErrorTracker.update(cardStatus);
-      workspace.store.setElectricalTestingStatusMessage(
-        'card',
-        cardStatus.status === 'ready' ? 'Success' : cardStatus.status
-      );
-    }
-
-    if (usbDriveTask.isRunning()) {
-      let usbDriveWriteResult: Result<void, unknown> = ok();
-      try {
-        const usbDriveStatus = await usbDrive.status();
-        assert(usbDriveStatus.status === 'mounted', 'USB drive not mounted');
-        await fs.appendFile(
-          join(usbDriveStatus.mountpoint, USB_DRIVE_FILE_NAME),
-          `${new Date().toISOString()}\n`
-        );
-      } catch (error) {
-        usbDriveWriteResult = err(error);
-      }
-      workspace.store.setElectricalTestingStatusMessage(
-        'usbDrive',
-        resultToString(usbDriveWriteResult)
-      );
-    }
-
-    // Wait for the next interval or until both loops are stopped.
-    await Promise.race([
-      sleep(CARD_READ_AND_USB_DRIVE_WRITE_INTERVAL_SECONDS * 1000),
-      Promise.all([
-        cardTask.waitUntilIsStopped(),
-        usbDriveTask.waitUntilIsStopped(),
-      ]),
-    ]);
-  }
-}
 
 export async function runPrintAndScanTask({
   paperHandlerTask,
@@ -274,6 +197,7 @@ export async function runPrintAndScanTask({
 
   while (!paperHandlerTask.isStopped()) {
     await paperHandlerTask.waitUntilIsRunning();
+    if (paperHandlerTask.isStopped()) break;
     if (
       DateTime.now().diff(audioOutputStart).as('seconds') > audioOutputDuration
     ) {

@@ -3,8 +3,8 @@ import {
   CardReaderErrorTracker,
   handleUncaughtExceptions,
   loadEnvVarsFromDotenvFiles,
-  TaskController,
 } from '@votingworks/backend';
+import { TaskController } from '@votingworks/backend/hwta';
 import {
   BaseLogger,
   LogEventId,

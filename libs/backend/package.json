@@ -10,6 +10,10 @@
       "types": "./src/index.ts",
       "default": "./src/index.ts"
     },
+    "./hwta": {
+      "types": "./src/hwta/index.ts",
+      "default": "./src/hwta/index.ts"
+    },
     "./test-utils": {
       "types": "./src/test_utils.ts",
       "default": "./src/test_utils.ts"

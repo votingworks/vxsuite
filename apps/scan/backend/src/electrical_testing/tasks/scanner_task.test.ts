@@ -9,8 +9,8 @@ import { test } from '../../../test/helpers/test.ts';
 import {
   DELAY_AFTER_ACCEPT_MS,
   DELAY_AFTER_SCANNER_ERROR_MS,
-  runPrintAndScanTask,
-} from './print_and_scan_task.ts';
+  runScannerTask,
+} from './scanner_task.ts';
 
 const mockFeatureFlagger = getFeatureFlagMock();
 
@@ -39,13 +39,12 @@ afterEach(() => {
 });
 
 test.electrical(
-  'printAndScanLoop does not connect to the scanner when aborted',
+  'scanner task does not connect to the scanner when aborted',
   async ({ electricalAppContext, mockSimpleScannerClient }) => {
     // don't enter the main loop
-    electricalAppContext.printerTask.stop();
     electricalAppContext.scannerTask.stop();
 
-    await runPrintAndScanTask(electricalAppContext);
+    await runScannerTask(electricalAppContext);
 
     expect(mockSimpleScannerClient.connect).not.toHaveBeenCalled();
     expect(
@@ -56,12 +55,12 @@ test.electrical(
 );
 
 test.electrical(
-  'printAndScanLoop ejects paper to re-scan after a scan completes',
+  'scanner task ejects paper to re-scan after a scan completes',
   async ({ mainAppContext, electricalAppContext, mockSimpleScannerClient }) => {
     mainAppContext.mockUsbDrive.insertUsbDrive({});
     mainAppContext.mockUsbDrive.usbDrive.status.reset();
 
-    const loopPromise = runPrintAndScanTask(electricalAppContext);
+    const loopPromise = runScannerTask(electricalAppContext);
     await vi.waitFor(() => {
       expect(mockSimpleScannerClient.connect).toHaveBeenCalled();
     });
@@ -82,7 +81,6 @@ test.electrical(
     });
 
     // Exit the loop.
-    electricalAppContext.printerTask.stop();
     electricalAppContext.scannerTask.stop();
 
     await loopPromise;
@@ -90,12 +88,12 @@ test.electrical(
 );
 
 test.electrical(
-  'printAndScanLoop reconnects after a scanner error',
+  'scanner task reconnects after a scanner error',
   async ({ electricalAppContext, mockSimpleScannerClient }) => {
     vi.useFakeTimers({
       shouldAdvanceTime: true,
     });
-    const loopPromise = runPrintAndScanTask(electricalAppContext);
+    const loopPromise = runScannerTask(electricalAppContext);
     await vi.waitFor(() => {
       expect(mockSimpleScannerClient.connect).toHaveBeenCalled();
     });
@@ -118,7 +116,6 @@ test.electrical(
     });
 
     // Exit the loop.
-    electricalAppContext.printerTask.stop();
     electricalAppContext.scannerTask.stop();
 
     await loopPromise;
@@ -126,13 +123,13 @@ test.electrical(
 );
 
 test.electrical(
-  'printAndScanLoop sets status message after successful eject',
+  'scanner task sets status message after successful eject',
   async ({ electricalAppContext, mockSimpleScannerClient }) => {
     mockSimpleScannerClient.ejectAndRescanPaperIfPresent.mockResolvedValue(
       true
     );
 
-    const loopPromise = runPrintAndScanTask(electricalAppContext);
+    const loopPromise = runScannerTask(electricalAppContext);
     await vi.waitFor(() => {
       expect(mockSimpleScannerClient.connect).toHaveBeenCalled();
     });
@@ -154,16 +151,15 @@ test.electrical(
     // isFrontSensorCovered should not be called when eject succeeds.
     expect(mockSimpleScannerClient.isFrontSensorCovered).not.toHaveBeenCalled();
 
-    electricalAppContext.printerTask.stop();
     electricalAppContext.scannerTask.stop();
     await loopPromise;
   }
 );
 
 test.electrical(
-  'printAndScanLoop handles analysis failure gracefully',
+  'scanner task handles analysis failure gracefully',
   async ({ electricalAppContext, mockSimpleScannerClient }) => {
-    const loopPromise = runPrintAndScanTask(electricalAppContext);
+    const loopPromise = runScannerTask(electricalAppContext);
     await vi.waitFor(() => {
       expect(mockSimpleScannerClient.connect).toHaveBeenCalled();
     });
@@ -191,21 +187,20 @@ test.electrical(
       expect(sessionData.stats).toBeUndefined();
     });
 
-    electricalAppContext.printerTask.stop();
     electricalAppContext.scannerTask.stop();
     await loopPromise;
   }
 );
 
 test.electrical(
-  'printAndScanLoop resets scanning when paper is at front sensor only',
+  'scanner task resets scanning when paper is at front sensor only',
   async ({ electricalAppContext, mockSimpleScannerClient }) => {
     mockSimpleScannerClient.ejectAndRescanPaperIfPresent.mockResolvedValue(
       false
     );
     mockSimpleScannerClient.isFrontSensorCovered.mockResolvedValue(true);
 
-    const loopPromise = runPrintAndScanTask(electricalAppContext);
+    const loopPromise = runScannerTask(electricalAppContext);
     await vi.waitFor(() => {
       expect(mockSimpleScannerClient.connect).toHaveBeenCalled();
     });
@@ -227,16 +222,15 @@ test.electrical(
       expect(mockSimpleScannerClient.connect).toHaveBeenCalledTimes(2);
     });
 
-    electricalAppContext.printerTask.stop();
     electricalAppContext.scannerTask.stop();
     await loopPromise;
   }
 );
 
 test.electrical(
-  'printAndScanLoop handles eject error gracefully',
+  'scanner task handles eject error gracefully',
   async ({ electricalAppContext, mockSimpleScannerClient }) => {
-    const loopPromise = runPrintAndScanTask(electricalAppContext);
+    const loopPromise = runScannerTask(electricalAppContext);
     await vi.waitFor(() => {
       expect(mockSimpleScannerClient.connect).toHaveBeenCalled();
     });
@@ -278,7 +272,6 @@ test.electrical(
       expect(mockSimpleScannerClient.connect).toHaveBeenCalledTimes(2);
     });
 
-    electricalAppContext.printerTask.stop();
     electricalAppContext.scannerTask.stop();
     await loopPromise;
   }

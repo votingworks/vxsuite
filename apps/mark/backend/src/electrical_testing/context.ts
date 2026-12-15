@@ -3,8 +3,8 @@ import type {
   BarcodeReaderErrorTracker,
   CardReaderErrorTracker,
   ExternalPrinterErrorTracker,
-  TaskController,
 } from '@votingworks/backend';
+import type { TaskController } from '@votingworks/backend/hwta';
 import type { Logger } from '@votingworks/logging';
 import type { UsbDrive } from '@votingworks/usb-drive';
 import type { Printer } from '@votingworks/printing';

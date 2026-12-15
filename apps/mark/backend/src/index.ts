@@ -11,8 +11,8 @@ import {
   ExternalPrinterErrorTracker,
   handleUncaughtExceptions,
   loadEnvVarsFromDotenvFiles,
-  TaskController,
 } from '@votingworks/backend';
+import { TaskController } from '@votingworks/backend/hwta';
 import { detectUsbDriveFromEnv } from '@votingworks/usb-drive';
 import { detectPrinter } from '@votingworks/printing';
 import {
