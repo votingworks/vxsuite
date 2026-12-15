@@ -31,7 +31,7 @@ export interface TallyReportViewerProps {
   groupBy: Tabulation.GroupBy;
   disabled: boolean;
   autoGenerateReport: boolean;
-  skipRedaction?: boolean;
+  redactLowBallotCounts?: boolean;
 }
 
 export function TallyReportViewer({
@@ -39,7 +39,7 @@ export function TallyReportViewer({
   groupBy,
   disabled,
   autoGenerateReport,
-  skipRedaction,
+  redactLowBallotCounts = true,
 }: TallyReportViewerProps): JSX.Element {
   const { electionDefinition, auth } = useContext(AppContext);
   assert(electionDefinition);
@@ -56,8 +56,10 @@ export function TallyReportViewer({
   const reportSpec: {
     filter: Admin.FrontendReportingFilter;
     groupBy: Tabulation.GroupBy;
-    skipRedaction?: boolean;
-  } = skipRedaction ? { filter, groupBy, skipRedaction } : { filter, groupBy };
+    redactLowBallotCounts?: boolean;
+  } = redactLowBallotCounts
+    ? { filter, groupBy }
+    : { filter, groupBy, redactLowBallotCounts };
 
   const previewQuery = getTallyReportPreview.useQuery(reportSpec, {
     enabled: !disabled && autoGenerateReport,

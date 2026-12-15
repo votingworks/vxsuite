@@ -164,7 +164,7 @@ test('redaction option', async () => {
   await userEvent.click(redactCheckbox);
   expect(redactCheckbox).not.toBeChecked();
   apiMock.expectGetTallyReportPreview({
-    reportSpec: { filter: {}, groupBy, skipRedaction: true },
+    reportSpec: { filter: {}, groupBy, redactLowBallotCounts: false },
     pdfContent: 'Unredacted Mock Preview',
   });
   await userEvent.click(screen.getButton('Generate Report'));

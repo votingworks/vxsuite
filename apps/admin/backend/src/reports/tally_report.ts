@@ -26,14 +26,14 @@ import { buildExporter } from '../util/exporter.ts';
 export interface TallyReportSpec {
   filter: Admin.FrontendReportingFilter;
   groupBy: Tabulation.GroupBy;
-  skipRedaction?: boolean;
+  redactLowBallotCounts?: boolean;
 }
 
 function buildTallyReport({
   store,
   allTallyReportResults,
   filter,
-  skipRedaction,
+  redactLowBallotCounts = true,
 }: TallyReportSpec & {
   store: Store;
   allTallyReportResults: Tabulation.GroupList<Admin.TallyReportResults>;
@@ -51,9 +51,9 @@ function buildTallyReport({
     areWriteInCandidatesQualified,
     includeSignatureLinesOnVxAdminReports,
   } = systemSettings;
-  const redactBelowBallotCount = skipRedaction
-    ? undefined
-    : getRedactBelowBallotCount(systemSettings);
+  const redactBelowBallotCount = redactLowBallotCounts
+    ? getRedactBelowBallotCount(systemSettings)
+    : undefined;
 
   const allReports: JSX.Element[] = [];
 
@@ -143,7 +143,7 @@ export async function generateTallyReportPreview({
       minimumBallotCount: getTallyReportMinimumBallotCount(systemSettings),
       redactLowBallotCounts:
         systemSettings.redactTallyReportsBelowMinimumBallotCount &&
-        !reportProps.skipRedaction,
+        (reportProps.redactLowBallotCounts ?? true),
     });
     if (warning?.type === 'no-reports-match-filter') {
       return { warning };
@@ -185,7 +185,7 @@ export async function printTallyReport({
     await printer.print({ data });
     await logger.logAsCurrentRole(LogEventId.ElectionReportPrinted, {
       message: `User printed a tally report.${
-        reportProps.skipRedaction
+        reportProps.redactLowBallotCounts === false
           ? ' Results below the minimum ballot count were not redacted.'
           : ''
       }`,
@@ -239,7 +239,7 @@ export async function exportTallyReportPdf({
     message: `${
       exportFileResult.isOk() ? 'Saved' : 'Failed to save'
     } tally report PDF file to ${reportPath} on the USB drive.${
-      reportProps.skipRedaction
+      reportProps.redactLowBallotCounts === false
         ? ' Results below the minimum ballot count were not redacted.'
         : ''
     }`,

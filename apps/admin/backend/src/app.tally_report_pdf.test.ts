@@ -451,11 +451,11 @@ test('tally report low ballot count warning uses system setting', async () => {
 });
 
 test.each([
-  { skipRedaction: undefined, expectedRedactBelowBallotCount: 10_000 },
-  { skipRedaction: true, expectedRedactBelowBallotCount: undefined },
+  { redactLowBallotCounts: undefined, expectedRedactBelowBallotCount: 10_000 },
+  { redactLowBallotCounts: false, expectedRedactBelowBallotCount: undefined },
 ])(
-  'tally report redaction with skipRedaction $skipRedaction',
-  async ({ skipRedaction, expectedRedactBelowBallotCount }) => {
+  'tally report redaction with redactLowBallotCounts $redactLowBallotCounts',
+  async ({ redactLowBallotCounts, expectedRedactBelowBallotCount }) => {
     const electionDefinition =
       electionTwoPartyPrimaryFixtures.readElectionDefinition();
     const { castVoteRecordExport } = electionTwoPartyPrimaryFixtures;
@@ -480,7 +480,7 @@ test.each([
     const { warning } = await apiClient.getTallyReportPreview({
       filter: {},
       groupBy: {},
-      skipRedaction,
+      redactLowBallotCounts,
     });
     expect(warning).toEqual(
       expectedRedactBelowBallotCount === undefined
@@ -717,7 +717,7 @@ test('tally report logging notes skipped redaction', async () => {
   const reportSpec: TallyReportSpec = {
     filter: {},
     groupBy: {},
-    skipRedaction: true,
+    redactLowBallotCounts: false,
   };
   const note = ' Results below the minimum ballot count were not redacted.';
 

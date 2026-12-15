@@ -114,7 +114,7 @@ export function TallyReportBuilder(): JSX.Element {
           groupBy={groupBy}
           disabled={!hasMadeSelections}
           autoGenerateReport={false}
-          skipRedaction={!redactLowBallotCounts}
+          redactLowBallotCounts={redactLowBallotCounts}
         />
       </ReportScreenContainer>
     </NavigationScreen>
