@@ -1,11 +1,7 @@
-/* oxlint-disable vx/no-expect-to-be */
 import { vi, expect, test } from 'vitest';
 import { randomUUID as uuid } from 'node:crypto';
 import { mockBaseLogger } from '@votingworks/logging';
-import {
-  electionGridLayoutNewHampshireTestBallotFixtures,
-  readElectionCombinedBallotPrimaryDefinition,
-} from '@votingworks/fixtures';
+import { readElectionCombinedBallotPrimaryDefinition } from '@votingworks/fixtures';
 import {
   type BallotMetadata,
   BallotType,
@@ -23,84 +19,10 @@ import {
   configureStore,
   makeHmpbSheet,
 } from '../../test/helpers/shared_helpers.ts';
-import { getScannerResultsMemoized, isBmdPage, isHmpbPage } from './results.ts';
+import { getScannerResults, isBmdPage, isHmpbPage } from './results.ts';
 
 const jurisdiction = TEST_JURISDICTION;
 const electionPackageHash = 'test-election-package-hash';
-
-test('getScannerResultsMemoized correctly memoizes results based on ballot count', async () => {
-  const nhFixtures = electionGridLayoutNewHampshireTestBallotFixtures;
-  const electionDefinition = nhFixtures.readElectionDefinition();
-  const { ballotHash } = electionDefinition;
-
-  const testMetadata: BallotMetadata = {
-    ballotStyleId: 'card-number-3',
-    ballotType: BallotType.Precinct,
-    ballotHash,
-    isTestMode: false,
-    precinctId: 'town-id-00701-precinct-id-default',
-  };
-
-  const store = Store.memoryStore(mockBaseLogger({ fn: vi.fn }));
-  await configureStore(store, {
-    electionDefinition,
-    jurisdiction,
-    electionPackageHash,
-  });
-
-  const zeroResultsA = await getScannerResultsMemoized({ store });
-  expect(store.getBallotsCounted()).toEqual(0);
-  expect(zeroResultsA).toHaveLength(1);
-  expect(zeroResultsA[0]!.cardCounts.hmpb[0]).toBeUndefined();
-
-  const zeroResultsB = await getScannerResultsMemoized({ store });
-  expect(zeroResultsB).toBe(zeroResultsA); // should be exact same object due to memoization
-
-  // Add a ballot to the store
-  store.setPollingPlaceId('place-1');
-  const batchId1 = store.addBatch();
-  store.recordSheet({
-    sheetId: uuid(),
-    batchId: batchId1,
-    pages: makeHmpbSheet({ metadata: testMetadata }),
-    isAccepted: true,
-  });
-  store.finishBatch({ batchId: batchId1 });
-
-  expect(store.getBallotsCounted()).toEqual(1);
-
-  // Call getScannerResultsMemoized again - should return new results due to changed ballot count
-  const oneResultsA = await getScannerResultsMemoized({ store });
-  expect(oneResultsA).not.toBe(zeroResultsA); // Should be a different object reference
-  expect(oneResultsA).toHaveLength(1); // Should have one group of results
-  expect(oneResultsA[0]!.cardCounts.hmpb[0]).toEqual(1);
-
-  const oneResultsB = await getScannerResultsMemoized({
-    store,
-  });
-  expect(oneResultsB).toBe(oneResultsA); // should be exact same object due to memoization
-
-  const batchId2 = store.addBatch();
-  store.recordSheet({
-    sheetId: uuid(),
-    batchId: batchId2,
-    pages: makeHmpbSheet({ metadata: testMetadata }),
-    isAccepted: true,
-  });
-  store.finishBatch({ batchId: batchId2 });
-
-  expect(store.getBallotsCounted()).toEqual(2);
-
-  const twoResultsA = await getScannerResultsMemoized({ store });
-  expect(twoResultsA).not.toBe(oneResultsA);
-  expect(twoResultsA).toHaveLength(1);
-  expect(twoResultsA[0]!.cardCounts.hmpb[0]).toEqual(2);
-
-  const twoResultsB = await getScannerResultsMemoized({
-    store,
-  });
-  expect(twoResultsB).toBe(twoResultsA); // should be exact same object due to memoization
-});
 
 const HMPB_PAGE: PageInterpretation = {
   type: 'InterpretedHmpbPage',
@@ -194,7 +116,7 @@ test('getScannerResults groups by inferred party for a combined ballot primary',
     [nonpartisanContest.id]: [nonpartisanContest.options[0].id],
   });
 
-  const results = await getScannerResultsMemoized({ store });
+  const results = await getScannerResults({ store });
 
   function findGroup(partyId: PartyId | Tabulation.NoPartyId) {
     return results.find((r) => deepEqual(r.partyId, partyId));

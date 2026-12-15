@@ -190,7 +190,6 @@ export function ElectionManagerScreen({
       }
       label="Ballot Casting Mode:"
       hideLabel
-      // @coverage-defer
       onChange={(newBallotCastingMode) => {
         setBallotCastingModeMutation.mutate({
           ballotCastingMode: newBallotCastingMode,

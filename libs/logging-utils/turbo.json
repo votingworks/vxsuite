@@ -20,6 +20,7 @@
         "$TURBO_DEFAULT$",
         "../../Cargo.toml",
         "../../Cargo.lock",
+        "$TURBO_ROOT$/clippy.toml",
         "$TURBO_ROOT$/oxlint.config.mts",
         "$TURBO_ROOT$/eslint.config.mjs"
       ]

@@ -42,8 +42,16 @@ else
       TURBO_SCM_BASE="${base}" TURBO_SCM_HEAD="${commit}" turbo ls --affected --output=json |
         jq -c '[.packages.items[].path]'
     )"
-    if grep -qE '^Cargo\.(toml|lock)$' <<<"${changed}"; then
-      mapfile -t filters < <(jq -r '.rootCargoPackages[] | "--filter=...\(.)"' "${selection}")
+    mapfile -t filters < <(
+      jq -r --arg changed "${changed}" '
+        ($changed | split("\n")) as $files
+        | .externalInputs | to_entries[]
+        | .key as $pattern
+        | select(any($files[]; test($pattern)))
+        | .value[] | "--filter=...\(.)"
+      ' "${selection}" | sort -u
+    )
+    if [[ ${#filters[@]} -gt 0 ]]; then
       affected="$(
         turbo ls "${filters[@]}" --output=json |
           jq -c --argjson affected "${affected}" '$affected + [.packages.items[].path] | unique'

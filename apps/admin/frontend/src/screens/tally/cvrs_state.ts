@@ -41,12 +41,11 @@ export function useCvrsState(): CvrsState | null {
 
     let totalCvrs = 0;
     let locationsLoaded = 0;
-    let scannersLoaded = 0;
     for (const meta of locationCvrs.values()) {
       totalCvrs += meta.cvrCount;
       if (meta.files.length > 0) locationsLoaded += 1;
-      if (meta.scannerIds.size > 0) scannersLoaded += 1;
     }
+    const scannersLoaded = new Set(files.flatMap((f) => f.scannerIds)).size;
 
     return {
       files,
