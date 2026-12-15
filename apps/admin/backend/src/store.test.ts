@@ -45,7 +45,9 @@ import {
   DateWithoutTime,
   err,
   find,
+  iter,
   ok,
+  range,
   typedAs,
   type Result,
 } from '@votingworks/basics';
@@ -70,6 +72,7 @@ import {
 } from '../test/mock_cvr_file.ts';
 import { Store } from './store.ts';
 import type {
+  CastVoteRecordFileRecord,
   ElectionRecord,
   ManualResultsVotingMethod,
   ScannerBatch,
@@ -2247,6 +2250,158 @@ test('getBallotAdjudicationData uses DB candidate orderings', async () => {
   ]);
 });
 
+test.each<{
+  description: string;
+  ballotIdsByImport: Array<string[]>;
+  expectedCounts: Array<
+    Pick<
+      CastVoteRecordFileRecord,
+      | 'numCvrsImported'
+      | 'numCvrsNotInEarlierImports'
+      | 'numCvrsOnlyInThisImport'
+    >
+  >;
+}>([
+  {
+    description: 'imports with no CVRs in common',
+    ballotIdsByImport: [['a', 'b'], ['c']],
+    expectedCounts: [
+      {
+        numCvrsImported: 2,
+        numCvrsNotInEarlierImports: 2,
+        numCvrsOnlyInThisImport: 2,
+      },
+      {
+        numCvrsImported: 1,
+        numCvrsNotInEarlierImports: 1,
+        numCvrsOnlyInThisImport: 1,
+      },
+    ],
+  },
+  {
+    description: 'a later export of 53 that repeats an earlier export of 50',
+    ballotIdsByImport: [
+      range(0, 50).map((n) => `ballot-${n}`),
+      range(0, 53).map((n) => `ballot-${n}`),
+    ],
+    expectedCounts: [
+      {
+        numCvrsImported: 50,
+        numCvrsNotInEarlierImports: 50,
+        numCvrsOnlyInThisImport: 0,
+      },
+      {
+        numCvrsImported: 53,
+        numCvrsNotInEarlierImports: 3,
+        numCvrsOnlyInThisImport: 3,
+      },
+    ],
+  },
+  {
+    description: 'an earlier export imported after the later one',
+    ballotIdsByImport: [
+      ['a', 'b', 'c'],
+      ['a', 'b'],
+    ],
+    expectedCounts: [
+      {
+        numCvrsImported: 3,
+        numCvrsNotInEarlierImports: 3,
+        numCvrsOnlyInThisImport: 1,
+      },
+      {
+        numCvrsImported: 2,
+        numCvrsNotInEarlierImports: 0,
+        numCvrsOnlyInThisImport: 0,
+      },
+    ],
+  },
+  {
+    description: 'three imports with CVRs in common',
+    ballotIdsByImport: [['a'], ['a', 'b'], ['b', 'c']],
+    expectedCounts: [
+      {
+        numCvrsImported: 1,
+        numCvrsNotInEarlierImports: 1,
+        numCvrsOnlyInThisImport: 0,
+      },
+      {
+        numCvrsImported: 2,
+        numCvrsNotInEarlierImports: 1,
+        numCvrsOnlyInThisImport: 0,
+      },
+      {
+        numCvrsImported: 2,
+        numCvrsNotInEarlierImports: 1,
+        numCvrsOnlyInThisImport: 1,
+      },
+    ],
+  },
+  {
+    description: 'an import with no CVRs',
+    ballotIdsByImport: [[], ['a']],
+    expectedCounts: [
+      {
+        numCvrsImported: 0,
+        numCvrsNotInEarlierImports: 0,
+        numCvrsOnlyInThisImport: 0,
+      },
+      {
+        numCvrsImported: 1,
+        numCvrsNotInEarlierImports: 1,
+        numCvrsOnlyInThisImport: 1,
+      },
+    ],
+  },
+])(
+  'getCvrFiles counts CVRs shared between imports - $description',
+  async ({ ballotIdsByImport, expectedCounts }) => {
+    const electionDefinition =
+      electionTwoPartyPrimaryFixtures.readElectionDefinition();
+    const { election } = electionDefinition;
+    const ballotStyleGroup = assertDefined(
+      getGroupedBallotStyles(election.ballotStyles)[0]
+    );
+    const precinct = assertDefined(election.precincts[0]);
+
+    const store = Store.memoryStore(makeTemporaryDirectory());
+    const importResult = await store.importElectionPackage({
+      packagePath: await writeTempElectionZip({
+        electionDefinition,
+        systemSettings,
+      }),
+    });
+    const { electionId } = importResult.unsafeUnwrap();
+
+    for (const [importIndex, ballotIds] of ballotIdsByImport.entries()) {
+      addMockCvrFileToStore({
+        electionId,
+        exportedTimestamp: new Date(2021, 0, 1 + importIndex),
+        mockCastVoteRecordFile: ballotIds.map((ballotId) => ({
+          ballotId,
+          ballotStyleGroupId: ballotStyleGroup.id,
+          batchId: 'batch-1',
+          scannerId: 'scanner-1',
+          precinctId: precinct.id,
+          votingMethod: 'precinct',
+          votes: {},
+          card: { type: 'bmd' },
+        })),
+        pollingPlaceId: 'polling-place-1',
+        store,
+      });
+    }
+
+    const filesInImportOrder = [...store.getCvrFiles(electionId)].reverse();
+    expect(filesInImportOrder).toMatchObject(expectedCounts);
+    expect(
+      iter(filesInImportOrder)
+        .map((file) => file.numCvrsNotInEarlierImports)
+        .sum()
+    ).toEqual(store.getCastVoteRecordCount(electionId));
+  }
+);
+
 describe('deleteCvrFile', () => {
   const fixtures = electionTwoPartyPrimaryFixtures;
   const electionDef = fixtures.readElectionDefinition();
@@ -2379,6 +2534,7 @@ describe('deleteCvrFile', () => {
 
     const [file2, file1] = files; // Results ordered most recent first.
     assert(!!file1 && !!file2);
+    expect(file1.numCvrsOnlyInThisImport).toEqual(1);
 
     expectCvr(store, { electionId, cvrId: cvrId1a });
     expectCvr(store, { electionId, cvrId: cvrId1b });

@@ -14,6 +14,8 @@ export const mockCastVoteRecordFileRecord: CastVoteRecordFileRecord = {
   filename: '',
   exportTimestamp: '',
   numCvrsImported: 0,
+  numCvrsNotInEarlierImports: 0,
+  numCvrsOnlyInThisImport: 0,
   pollingPlaceIds: [],
   precinctIds: [],
   scannerIds: [],

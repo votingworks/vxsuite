@@ -54,6 +54,61 @@ test('renders summary cards', async () => {
   screen.getByText(hasTextAcrossElements(['CVRs', '40'].join('')));
 });
 
+test('counts CVRs loaded from more than one file once', async () => {
+  const api = createApiMock();
+
+  const laterExport = mockCvrFile({
+    id: 'later-export',
+    numCvrsImported: 53,
+    numCvrsNotInEarlierImports: 3,
+    numCvrsOnlyInThisImport: 3,
+  });
+  const earlierExport = mockCvrFile({
+    id: 'earlier-export',
+    numCvrsImported: 50,
+    numCvrsNotInEarlierImports: 50,
+    numCvrsOnlyInThisImport: 0,
+  });
+
+  api.expectGetCastVoteRecordFileMode('test');
+  api.expectGetCastVoteRecordFiles([laterExport, earlierExport]);
+
+  renderInAppContext(<CvrsScreen />, {
+    apiMock: api,
+    electionDefinition,
+    isOfficialResults: false,
+  });
+
+  await waitFor(() => api.assertComplete());
+
+  screen.getByText(hasTextAcrossElements(['CVRs', '53'].join('')));
+
+  const locationButton = screen.getButton(new RegExp(place1!.name));
+  expect(locationButton).toHaveTextContent(/2 files from Scanner 001.*53$/);
+
+  await userEvent.click(locationButton);
+  expect(screen.getAllByRole('listitem').map((li) => li.textContent)).toEqual([
+    expect.stringMatching(/Scanner 00153$/),
+    expect.stringMatching(/Scanner 00150$/),
+  ]);
+
+  const [removeLaterExport, removeEarlierExport] =
+    screen.getAllButtons(/Remove CVR File/);
+
+  await userEvent.click(removeEarlierExport!);
+  const earlierExportModal = within(await screen.findByRole('alertdialog'));
+  earlierExportModal.getByText(
+    'No CVRs will be deleted and tallies will not change. All 50 CVRs in this file were also loaded from another file.'
+  );
+  await userEvent.click(earlierExportModal.getButton('Cancel'));
+
+  await userEvent.click(removeLaterExport!);
+  const laterExportModal = within(await screen.findByRole('alertdialog'));
+  laterExportModal.getByText(
+    '3 of the 53 CVRs loaded from this file will be permanently deleted and their tallies will be removed from reports. The other 50 CVRs were also loaded from another file and will be kept.'
+  );
+});
+
 test('location name search box filters location list', async () => {
   const api = createApiMock();
 
@@ -355,6 +410,7 @@ function mockCvrFile(
   file: Partial<CastVoteRecordFileRecord>
 ): CastVoteRecordFileRecord {
   const exportTimestamp = new Date().toISOString();
+  const numCvrsImported = file.numCvrsImported ?? 1;
 
   return {
     exportTimestamp,
@@ -364,7 +420,9 @@ function mockCvrFile(
     createdAt: exportTimestamp,
     electionId: election.id,
     filename: exportTimestamp,
-    numCvrsImported: 1,
+    numCvrsImported,
+    numCvrsNotInEarlierImports: numCvrsImported,
+    numCvrsOnlyInThisImport: numCvrsImported,
     precinctIds: [precinct1!.id],
     sha256Hash: 'hash',
     source: 'usb',

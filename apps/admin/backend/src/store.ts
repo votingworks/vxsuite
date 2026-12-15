@@ -2312,6 +2312,22 @@ export class Store implements BaseStore {
         filename,
         export_timestamp as exportTimestamp,
         count(cvr_file_entries.cvr_id) as numCvrsImported,
+        count(cvr_file_entries.cvr_id) filter (
+          where not exists (
+            select 1 from cvr_file_entries earlier
+            where
+              earlier.cvr_id = cvr_file_entries.cvr_id
+              and earlier.rowid < cvr_file_entries.rowid
+          )
+        ) as numCvrsNotInEarlierImports,
+        count(cvr_file_entries.cvr_id) filter (
+          where not exists (
+            select 1 from cvr_file_entries other
+            where
+              other.cvr_id = cvr_file_entries.cvr_id
+              and other.rowid != cvr_file_entries.rowid
+          )
+        ) as numCvrsOnlyInThisImport,
         polling_place_ids as pollingPlaceIds,
         precinct_ids as precinctIds,
         scanner_ids as scannerIds,
@@ -2330,6 +2346,8 @@ export class Store implements BaseStore {
       filename: string;
       exportTimestamp: string;
       numCvrsImported: number;
+      numCvrsNotInEarlierImports: number;
+      numCvrsOnlyInThisImport: number;
       pollingPlaceIds: string;
       precinctIds: string;
       scannerIds: string;
@@ -2351,6 +2369,8 @@ export class Store implements BaseStore {
             result.exportTimestamp
           ),
           numCvrsImported: result.numCvrsImported,
+          numCvrsNotInEarlierImports: result.numCvrsNotInEarlierImports,
+          numCvrsOnlyInThisImport: result.numCvrsOnlyInThisImport,
           pollingPlaceIds: safeParseJson(result.pollingPlaceIds).unsafeUnwrap(),
           precinctIds: safeParseJson(result.precinctIds).unsafeUnwrap(),
           scannerIds: safeParseJson(result.scannerIds).unsafeUnwrap(),

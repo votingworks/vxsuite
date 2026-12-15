@@ -89,7 +89,7 @@ function buildLocationCvrMap(
       'invalid polling place ID in CVR export'
     );
 
-    meta.cvrCount += file.numCvrsImported;
+    meta.cvrCount += file.numCvrsNotInEarlierImports;
     meta.files.push(file);
     for (const id of file.scannerIds) meta.scannerIds.add(id);
   }

@@ -164,6 +164,8 @@ export interface CastVoteRecordFileRecord {
   readonly filename: string;
   readonly exportTimestamp: Iso8601Timestamp;
   readonly numCvrsImported: number;
+  readonly numCvrsNotInEarlierImports: number;
+  readonly numCvrsOnlyInThisImport: number;
   readonly pollingPlaceIds: string[];
   readonly precinctIds: string[];
   readonly scannerIds: string[];
@@ -184,6 +186,8 @@ export const CastVoteRecordFileRecordSchema: z.ZodSchema<CastVoteRecordFileRecor
     filename: z.string().nonempty(),
     exportTimestamp: Iso8601TimestampSchema,
     numCvrsImported: z.number(),
+    numCvrsNotInEarlierImports: z.number(),
+    numCvrsOnlyInThisImport: z.number(),
     pollingPlaceIds: z.array(z.string()),
     precinctIds: z.array(z.string()),
     scannerIds: z.array(z.string()),

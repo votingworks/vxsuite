@@ -18,7 +18,10 @@ test('shows CVR import details', () => {
   renderInAppContext(
     <RemoveImportModal
       close={vi.fn()}
-      cvrImport={mockCvrImport({ numCvrsImported: 4112 })}
+      cvrImport={mockCvrImport({
+        numCvrsImported: 4112,
+        numCvrsOnlyInThisImport: 4112,
+      })}
     />,
     { apiMock: api }
   );
@@ -31,19 +34,70 @@ test('shows CVR import details', () => {
   screen.getByText('SCAN-001');
 });
 
-test('handles single CVR case', () => {
-  const api = createApiMock();
+test.each<{
+  description: string;
+  numCvrsImported: number;
+  numCvrsOnlyInThisImport: number;
+  expectedSummary: string;
+}>([
+  {
+    description: 'no CVRs shared with another file',
+    numCvrsImported: 4112,
+    numCvrsOnlyInThisImport: 4112,
+    expectedSummary:
+      'The 4,112 CVRs loaded from this file will be permanently deleted and their tallies will be removed from reports.',
+  },
+  {
+    description: 'single CVR',
+    numCvrsImported: 1,
+    numCvrsOnlyInThisImport: 1,
+    expectedSummary:
+      'The 1 CVR loaded from this file will be permanently deleted and their tallies will be removed from reports.',
+  },
+  {
+    description: 'some CVRs shared with another file',
+    numCvrsImported: 1053,
+    numCvrsOnlyInThisImport: 3,
+    expectedSummary:
+      '3 of the 1,053 CVRs loaded from this file will be permanently deleted and their tallies will be removed from reports. The other 1,050 CVRs were also loaded from another file and will be kept.',
+  },
+  {
+    description: 'all but one CVR shared with another file',
+    numCvrsImported: 2,
+    numCvrsOnlyInThisImport: 1,
+    expectedSummary:
+      '1 of the 2 CVRs loaded from this file will be permanently deleted and their tallies will be removed from reports. The other CVR was also loaded from another file and will be kept.',
+  },
+  {
+    description: 'all CVRs shared with another file',
+    numCvrsImported: 1050,
+    numCvrsOnlyInThisImport: 0,
+    expectedSummary:
+      'No CVRs will be deleted and tallies will not change. All 1,050 CVRs in this file were also loaded from another file.',
+  },
+  {
+    description: 'single CVR shared with another file',
+    numCvrsImported: 1,
+    numCvrsOnlyInThisImport: 0,
+    expectedSummary:
+      'No CVRs will be deleted and tallies will not change. The CVR in this file was also loaded from another file.',
+  },
+])(
+  'says which CVRs will be deleted - $description',
+  ({ numCvrsImported, numCvrsOnlyInThisImport, expectedSummary }) => {
+    const api = createApiMock();
 
-  renderInAppContext(
-    <RemoveImportModal
-      close={vi.fn()}
-      cvrImport={mockCvrImport({ numCvrsImported: 1 })}
-    />,
-    { apiMock: api }
-  );
+    renderInAppContext(
+      <RemoveImportModal
+        close={vi.fn()}
+        cvrImport={mockCvrImport({ numCvrsImported, numCvrsOnlyInThisImport })}
+      />,
+      { apiMock: api }
+    );
 
-  screen.getByText(/The 1 CVR.+will be permanently deleted/);
-});
+    screen.getByText(expectedSummary);
+  }
+);
 
 test('loading state', async () => {
   const api = createApiMock();
@@ -78,6 +132,8 @@ function mockCvrImport(partial: Partial<CvrImport>): CvrImport {
     filename: 'import1.json',
     id: fileId,
     numCvrsImported: 1,
+    numCvrsNotInEarlierImports: 1,
+    numCvrsOnlyInThisImport: 1,
     source: 'usb',
     pollingPlaceIds: ['place1'],
     precinctIds: ['precinct1'],

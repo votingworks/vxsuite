@@ -10,6 +10,43 @@ export interface RemoveImportModalProps {
   cvrImport: CvrImport;
 }
 
+function countCvrs(n: number): string {
+  return `${format.count(n)} ${n === 1 ? 'CVR' : 'CVRs'}`;
+}
+
+function removalSummary(cvrImport: CvrImport): string {
+  const nCvrs = cvrImport.numCvrsImported;
+  const nCvrsToDelete = cvrImport.numCvrsOnlyInThisImport;
+  const nCvrsToKeep = nCvrs - nCvrsToDelete;
+
+  if (nCvrsToKeep === 0) {
+    return [
+      `The ${countCvrs(nCvrs)} loaded from this file will be permanently`,
+      'deleted and their tallies will be removed from reports.',
+    ].join(' ');
+  }
+
+  if (nCvrsToDelete === 0) {
+    return [
+      'No CVRs will be deleted and tallies will not change.',
+      nCvrs === 1
+        ? 'The CVR in this file was'
+        : `All ${countCvrs(nCvrs)} in this file were`,
+      'also loaded from another file.',
+    ].join(' ');
+  }
+
+  return [
+    `${format.count(nCvrsToDelete)} of the ${countCvrs(nCvrs)} loaded from`,
+    'this file will be permanently deleted and their tallies will be removed',
+    'from reports.',
+    nCvrsToKeep === 1
+      ? 'The other CVR was'
+      : `The other ${countCvrs(nCvrsToKeep)} were`,
+    'also loaded from another file and will be kept.',
+  ].join(' ');
+}
+
 export function RemoveImportModal(props: RemoveImportModalProps): JSX.Element {
   const { cvrImport, close } = props;
 
@@ -37,7 +74,6 @@ export function RemoveImportModal(props: RemoveImportModalProps): JSX.Element {
     </Button>
   );
 
-  const nCvrs = cvrImport.numCvrsImported;
   const scannerIds = cvrImport.scannerIds.join(', ');
   const exportDate = format.localeShortDateAndTime(
     new Date(cvrImport.exportTimestamp)
@@ -48,11 +84,7 @@ export function RemoveImportModal(props: RemoveImportModalProps): JSX.Element {
       title="Remove CVR File"
       content={
         <React.Fragment>
-          <P>
-            The {format.count(nCvrs)} {nCvrs === 1 ? 'CVR' : 'CVRs'} loaded from
-            this file will be permanently deleted and their tallies will be
-            removed from reports.
-          </P>
+          <P>{removalSummary(cvrImport)}</P>
           <P>
             <Font weight="bold">Exported:</Font> {exportDate}
           </P>
