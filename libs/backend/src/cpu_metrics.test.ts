@@ -1,9 +1,8 @@
 import { beforeEach, expect, test, vi } from 'vitest';
 import type { Buffer } from 'node:buffer';
 import * as mockFs from 'node:fs/promises';
-import { mockLogger } from '@votingworks/logging';
-import { backendWaitFor } from '@votingworks/test-utils';
-import { type MaybePromise, type Optional, sleep } from '@votingworks/basics';
+import { type Logger, mockLogger } from '@votingworks/logging';
+import type { MaybePromise, Optional } from '@votingworks/basics';
 import { getTopCpuProcesses, startCpuMetricsLogging } from './cpu_metrics.ts';
 import { execFile } from './exec.ts';
 
@@ -261,6 +260,25 @@ function enableProcfsMock({
   });
 }
 
+/** Logs on startup and after one interval, then checks that `stop` ends logging. */
+async function logTwiceThenStop(logger: Logger): Promise<void> {
+  const interval = 1000;
+  vi.useFakeTimers({
+    toFake: ['setInterval', 'clearInterval', 'clearTimeout'],
+  });
+  try {
+    const metricsLogging = startCpuMetricsLogging(logger, { interval });
+    await vi.advanceTimersByTimeAsync(interval);
+    expect(logger.log).toHaveBeenCalledTimes(2);
+
+    metricsLogging.stop();
+    await vi.advanceTimersByTimeAsync(interval * 10);
+    expect(logger.log).toHaveBeenCalledTimes(2);
+  } finally {
+    vi.useRealTimers();
+  }
+}
+
 test('startCpuMetricsLogging happy path', async () => {
   const logger = mockLogger({ fn: vi.fn });
 
@@ -274,25 +292,7 @@ test('startCpuMetricsLogging happy path', async () => {
       : undefined
   );
 
-  const metricsLogInterval = 1; // 1ms
-  const metricsLogging = startCpuMetricsLogging(logger, {
-    interval: metricsLogInterval,
-  });
-  let logCount = 0;
-
-  await backendWaitFor(
-    () => {
-      // Verify `log` is called more than once.
-      logCount = vi.mocked(logger.log).mock.calls.length;
-      expect(logCount).toBeGreaterThanOrEqual(2);
-    },
-    { interval: metricsLogInterval * 10 }
-  );
-
-  // Verify that stopping metrics logging actually works.
-  metricsLogging.stop();
-  await sleep(metricsLogInterval * 10);
-  expect(vi.mocked(logger.log).mock.calls).toHaveLength(logCount);
+  await logTwiceThenStop(logger);
 
   // Check that the log contains data from the expected commands and files.
   expect(logger.log).toHaveBeenCalledWith('diagnostic-complete', 'system', {
@@ -319,25 +319,7 @@ test('startCpuMetricsLogging no procfs', async () => {
   enableSensorsMock();
   enablePsMock();
 
-  const metricsLogInterval = 1; // 1ms
-  const metricsLogging = startCpuMetricsLogging(logger, {
-    interval: metricsLogInterval,
-  });
-  let logCount = 0;
-
-  await backendWaitFor(
-    () => {
-      // Verify `log` is called more than once.
-      logCount = vi.mocked(logger.log).mock.calls.length;
-      expect(logCount).toBeGreaterThanOrEqual(2);
-    },
-    { interval: metricsLogInterval * 10 }
-  );
-
-  // Verify that stopping metrics logging actually works.
-  metricsLogging.stop();
-  await sleep(metricsLogInterval * 10);
-  expect(vi.mocked(logger.log).mock.calls).toHaveLength(logCount);
+  await logTwiceThenStop(logger);
 
   // Check that the error is logged.
   expect(logger.log).toHaveBeenCalledWith('unknown-error', 'system', {
@@ -360,25 +342,7 @@ test('startCpuMetricsLogging bogus procfs', async () => {
   enableSensorsMock();
   enablePsMock();
 
-  const metricsLogInterval = 1; // 1ms
-  const metricsLogging = startCpuMetricsLogging(logger, {
-    interval: metricsLogInterval,
-  });
-  let logCount = 0;
-
-  await backendWaitFor(
-    () => {
-      // Verify `log` is called more than once.
-      logCount = vi.mocked(logger.log).mock.calls.length;
-      expect(logCount).toBeGreaterThanOrEqual(2);
-    },
-    { interval: metricsLogInterval * 10 }
-  );
-
-  // Verify that stopping metrics logging actually works.
-  metricsLogging.stop();
-  await sleep(metricsLogInterval * 10);
-  expect(vi.mocked(logger.log).mock.calls).toHaveLength(logCount);
+  await logTwiceThenStop(logger);
 
   // Check that the bogus data is ignored.
   expect(logger.log).toHaveBeenCalledWith(
@@ -398,25 +362,7 @@ test('startCpuMetricsLogging no sensors', async () => {
   enablePsMock();
   enableProcfsMock();
 
-  const metricsLogInterval = 1; // 1ms
-  const metricsLogging = startCpuMetricsLogging(logger, {
-    interval: metricsLogInterval,
-  });
-  let logCount = 0;
-
-  await backendWaitFor(
-    () => {
-      // Verify `log` is called more than once.
-      logCount = vi.mocked(logger.log).mock.calls.length;
-      expect(logCount).toBeGreaterThanOrEqual(2);
-    },
-    { interval: metricsLogInterval * 10 }
-  );
-
-  // Verify that stopping metrics logging actually works.
-  metricsLogging.stop();
-  await sleep(metricsLogInterval * 10);
-  expect(vi.mocked(logger.log).mock.calls).toHaveLength(logCount);
+  await logTwiceThenStop(logger);
 
   // Check that the log does not have any CPU temperature information.
   expect(logger.log).toHaveBeenCalledWith(
@@ -438,25 +384,7 @@ test('startCpuMetricsLogging `sensors` data is bogus', async () => {
   enablePsMock();
   enableProcfsMock();
 
-  const metricsLogInterval = 1; // 1ms
-  const metricsLogging = startCpuMetricsLogging(logger, {
-    interval: metricsLogInterval,
-  });
-  let logCount = 0;
-
-  await backendWaitFor(
-    () => {
-      // Verify `log` is called more than once.
-      logCount = vi.mocked(logger.log).mock.calls.length;
-      expect(logCount).toBeGreaterThanOrEqual(2);
-    },
-    { interval: metricsLogInterval * 10 }
-  );
-
-  // Verify that stopping metrics logging actually works.
-  metricsLogging.stop();
-  await sleep(metricsLogInterval * 10);
-  expect(vi.mocked(logger.log).mock.calls).toHaveLength(logCount);
+  await logTwiceThenStop(logger);
 
   // Check that the log does not have any CPU temperature information.
   expect(logger.log).toHaveBeenCalledWith(
@@ -477,25 +405,7 @@ test('startCpuMetricsLogging no ps', async () => {
   enableSensorsMock();
   enableProcfsMock();
 
-  const metricsLogInterval = 1; // 1ms
-  const metricsLogging = startCpuMetricsLogging(logger, {
-    interval: metricsLogInterval,
-  });
-  let logCount = 0;
-
-  await backendWaitFor(
-    () => {
-      // Verify `log` is called more than once.
-      logCount = vi.mocked(logger.log).mock.calls.length;
-      expect(logCount).toBeGreaterThanOrEqual(2);
-    },
-    { interval: metricsLogInterval * 10 }
-  );
-
-  // Verify that stopping metrics logging actually works.
-  metricsLogging.stop();
-  await sleep(metricsLogInterval * 10);
-  expect(vi.mocked(logger.log).mock.calls).toHaveLength(logCount);
+  await logTwiceThenStop(logger);
 
   // Check that the log contains data from the expected commands and files.
   expect(logger.log).toHaveBeenCalledWith(
@@ -524,25 +434,7 @@ test('startCpuMetricsLogging VX_TEMPERATURE_FILE_PATH valid', async () => {
   enablePsMock();
   enableProcfsMock();
 
-  const metricsLogInterval = 1; // 1ms
-  const metricsLogging = startCpuMetricsLogging(logger, {
-    interval: metricsLogInterval,
-  });
-  let logCount = 0;
-
-  await backendWaitFor(
-    () => {
-      // Verify `log` is called more than once.
-      logCount = vi.mocked(logger.log).mock.calls.length;
-      expect(logCount).toBeGreaterThanOrEqual(2);
-    },
-    { interval: metricsLogInterval * 10 }
-  );
-
-  // Verify that stopping metrics logging actually works.
-  metricsLogging.stop();
-  await sleep(metricsLogInterval * 10);
-  expect(vi.mocked(logger.log).mock.calls).toHaveLength(logCount);
+  await logTwiceThenStop(logger);
 
   // Check that the log contains data from the expected commands and files.
   expect(logger.log).toHaveBeenCalledWith('diagnostic-complete', 'system', {
@@ -575,25 +467,7 @@ test('startCpuMetricsLogging bogus temperatures', async () => {
   enablePsMock();
   enableProcfsMock();
 
-  const metricsLogInterval = 1; // 1ms
-  const metricsLogging = startCpuMetricsLogging(logger, {
-    interval: metricsLogInterval,
-  });
-  let logCount = 0;
-
-  await backendWaitFor(
-    () => {
-      // Verify `log` is called more than once.
-      logCount = vi.mocked(logger.log).mock.calls.length;
-      expect(logCount).toBeGreaterThanOrEqual(2);
-    },
-    { interval: metricsLogInterval * 10 }
-  );
-
-  // Verify that stopping metrics logging actually works.
-  metricsLogging.stop();
-  await sleep(metricsLogInterval * 10);
-  expect(vi.mocked(logger.log).mock.calls).toHaveLength(logCount);
+  await logTwiceThenStop(logger);
 
   // Check that the log contains data from the expected commands and files.
   expect(logger.log).toHaveBeenCalledWith(
@@ -622,25 +496,7 @@ test('startCpuMetricsLogging VX_TEMPERATURE_FILE_PATH invalid', async () => {
   enablePsMock();
   enableProcfsMock();
 
-  const metricsLogInterval = 1; // 1ms
-  const metricsLogging = startCpuMetricsLogging(logger, {
-    interval: metricsLogInterval,
-  });
-  let logCount = 0;
-
-  await backendWaitFor(
-    () => {
-      // Verify `log` is called more than once.
-      logCount = vi.mocked(logger.log).mock.calls.length;
-      expect(logCount).toBeGreaterThanOrEqual(2);
-    },
-    { interval: metricsLogInterval * 10 }
-  );
-
-  // Verify that stopping metrics logging actually works.
-  metricsLogging.stop();
-  await sleep(metricsLogInterval * 10);
-  expect(vi.mocked(logger.log).mock.calls).toHaveLength(logCount);
+  await logTwiceThenStop(logger);
 
   // Check that we fall back to invoking `sensors`.
   expect(logger.log).toHaveBeenCalledWith('diagnostic-complete', 'system', {
