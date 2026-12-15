@@ -142,7 +142,11 @@ test('shows the ballot eject screen while a sheet needs review', async () => {
         state: 'needsReview',
         batchId: 'batch-id',
         sheetId: 'sheet-id',
+        sheetsAboveCount: 0,
+        reviewSheetCount: 1,
+        isScanningRemainingSheets: false,
         uncountedSheetCount: 0,
+        isFromManualPause: false,
       }
     )
   );
@@ -165,7 +169,11 @@ test('shows the ballot eject screen while a sheet needs review', async () => {
         state: 'needsReview',
         batchId: 'batch-id',
         sheetId: 'sheet-id-2',
+        sheetsAboveCount: 0,
+        reviewSheetCount: 1,
+        isScanningRemainingSheets: false,
         uncountedSheetCount: 0,
+        isFromManualPause: false,
       }
     )
   );
@@ -188,8 +196,8 @@ test('shows the ballot eject screen while a sheet needs review', async () => {
         batchId: 'batch-id',
         pauseReason: {
           type: 'review',
-          sheetId: 'sheet-id-2',
           uncountedSheetCount: 0,
+          isFromManualPause: false,
           doubleFed: false,
         },
       }

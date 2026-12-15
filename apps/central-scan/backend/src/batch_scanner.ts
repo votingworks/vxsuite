@@ -34,6 +34,15 @@ export interface BatchControl {
    * feed ahead of `scanSheet` implement it.
    */
   stopFeeding?(): Promise<Result<StoppedFeed, BatchScannerError>>;
+  /**
+   * Stops feeding sheets but lets `scanSheet` return the ones already fed, or resolves to an error
+   * if the scanner won't stop. With `dropLaterSheets`, `scanSheet` won't return sheets that start
+   * feeding after the call either. Only scanners that feed ahead of `scanSheet` implement it; later
+   * calls share the first call's result.
+   */
+  finishFeeding?(options: {
+    dropLaterSheets: boolean;
+  }): Promise<Result<StoppedFeed, BatchScannerError>>;
   /** Stops the batch and resolves once the scanner has stopped; also called after `scanSheet` fails. */
   endBatch(): Promise<void>;
 }

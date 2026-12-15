@@ -95,6 +95,8 @@ function control(controlType: number, numData = 0, strData = ''): DaemonEvent {
   return { kind: 'control', controlType, numData, strData };
 }
 
+const KEEP_LATER_SHEETS = { dropLaterSheets: false } as const;
+
 function sheetImages(seqId: number) {
   return ok({
     images: [
@@ -1312,6 +1314,225 @@ test('stopping the feed once the scanner has finished only counts the sheets not
   );
 
   await expectEndWithoutStopping(batch, daemon);
+});
+
+test('finishing the feed stops the scanner but returns the sheets it already fed', async () => {
+  const { batch, daemon, firstSheet } = await startFeeding({
+    batchEndGraceMs: 0,
+  });
+  daemon.sendSheet(1);
+  expect(await firstSheet).toEqual(sheetImages(1));
+  daemon.sendSheet(2);
+
+  const finished = batch.finishFeeding?.(KEEP_LATER_SHEETS);
+  await daemon.expectCommand({ kind: 'scanStop' });
+  daemon.sendSheet(3);
+  daemon.respondOk();
+  expect(await finished).toEqual(
+    ok({ uncountedSheetCount: 0, doubleFed: false })
+  );
+  expect(batch.finishFeeding?.(KEEP_LATER_SHEETS)).toEqual(finished);
+
+  expect(await batch.scanSheet()).toEqual(sheetImages(2));
+  expect(await batch.scanSheet()).toEqual(sheetImages(3));
+  expect(await batch.scanSheet()).toEqual(NO_MORE_SHEETS);
+
+  await expectEndWithoutStopping(batch, daemon);
+});
+
+test('finishing the feed counts sheets the scanner sent only one side of', async () => {
+  const { batch, daemon, firstSheet } = await startFeeding({
+    batchEndGraceMs: 0,
+  });
+  daemon.sendSheet(1);
+  expect(await firstSheet).toEqual(sheetImages(1));
+
+  const finished = batch.finishFeeding?.(KEEP_LATER_SHEETS);
+  await daemon.expectCommand({ kind: 'scanStop' });
+  daemon.sendSide(2, ScanSide.Front);
+  daemon.respondOk();
+  expect(await finished).toEqual(
+    ok({ uncountedSheetCount: 1, doubleFed: false })
+  );
+  expect(await batch.scanSheet()).toEqual(NO_MORE_SHEETS);
+
+  await expectEndWithoutStopping(batch, daemon);
+});
+
+test('stopping a finished feed drops the sheets not yet returned', async () => {
+  const { batch, daemon, firstSheet } = await startFeeding({
+    batchEndGraceMs: 0,
+  });
+  daemon.sendSheet(1);
+  expect(await firstSheet).toEqual(sheetImages(1));
+  daemon.sendSheet(2);
+  daemon.sendSheet(3);
+
+  const finished = batch.finishFeeding?.(KEEP_LATER_SHEETS);
+  await daemon.expectCommand({ kind: 'scanStop' });
+  daemon.respondOk();
+  expect(await finished).toEqual(
+    ok({ uncountedSheetCount: 0, doubleFed: false })
+  );
+  expect(await batch.scanSheet()).toEqual(sheetImages(2));
+  expect(await batch.stopFeeding?.()).toEqual(
+    ok({ uncountedSheetCount: 1, doubleFed: false })
+  );
+
+  await expectEndWithoutStopping(batch, daemon);
+});
+
+test('finishing the feed once the scanner has finished still returns the sheets it fed', async () => {
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+  onTestFinished(() => {
+    vi.useRealTimers();
+  });
+  const { batch, daemon, firstSheet } = await startFeeding({
+    batchEndGraceMs: 1_000,
+  });
+  daemon.sendSheet(1);
+  daemon.sendSheet(2);
+  daemon.sendBatchEnd();
+  expect(await firstSheet).toEqual(sheetImages(1));
+  await vi.advanceTimersByTimeAsync(1_000);
+
+  expect(await batch.finishFeeding?.(KEEP_LATER_SHEETS)).toEqual(
+    ok({ uncountedSheetCount: 0, doubleFed: false })
+  );
+  expect(await batch.scanSheet()).toEqual(sheetImages(2));
+  expect(await batch.scanSheet()).toEqual(NO_MORE_SHEETS);
+
+  await expectEndWithoutStopping(batch, daemon);
+});
+
+test('kills the daemon when the scanner refuses to finish feeding', async () => {
+  const { batch, daemon, firstSheet } = await startFeeding();
+  daemon.sendSheet(1);
+  expect(await firstSheet).toEqual(sheetImages(1));
+
+  const finished = batch.finishFeeding?.(KEEP_LATER_SHEETS);
+  await daemon.expectCommand({ kind: 'scanStop' });
+  daemon.respondError('other', 'stop failed');
+  expect(await finished).toEqual(
+    err({
+      code: 'scan_failed',
+      message: 'DeskPro did not stop feeding when asked',
+    })
+  );
+  expect(await batch.scanSheet()).toEqual(NO_MORE_SHEETS);
+
+  await batch.endBatch();
+  daemon.expectNoMoreCommands();
+});
+
+test('finishing the feed at a pause drops the sheets that start feeding after it', async () => {
+  const logger = mockBaseLogger({ fn: vi.fn });
+  const { batch, daemon, firstSheet } = await startFeeding({
+    batchEndGraceMs: 0,
+    logger,
+  });
+  daemon.sendSheet(1);
+  expect(await firstSheet).toEqual(sheetImages(1));
+  daemon.sendSide(2, ScanSide.Front);
+
+  const finished = batch.finishFeeding?.({ dropLaterSheets: true });
+  await daemon.expectCommand({ kind: 'scanStop' });
+  daemon.sendSide(2, ScanSide.Back);
+  daemon.sendSide(3, ScanSide.Front, 'batch-1_0_0003');
+  daemon.sendSide(3, ScanSide.Back, 'batch-1_0_0003');
+  daemon.sendSide(4, ScanSide.Front, 'batch-1_0_0004');
+  daemon.respondOk();
+  expect(await finished).toEqual(
+    ok({ uncountedSheetCount: 2, doubleFed: false })
+  );
+  expect(logger.log).toHaveBeenCalledWith(LogEventId.ScannerEvent, 'system', {
+    message:
+      'Dropped 2 imprinted sheet(s) the batch will not count; rescanning imprints a new ID.',
+    droppedAuditIds: 'batch-1_0_0003,batch-1_0_0004',
+  });
+
+  expect(await batch.scanSheet()).toEqual(sheetImages(2));
+  expect(await batch.scanSheet()).toEqual(NO_MORE_SHEETS);
+
+  await expectEndWithoutStopping(batch, daemon);
+});
+
+test('finishing the feed at a pause still counts an ejected double-fed sheet', async () => {
+  const onDoubleFeedEjected = vi.fn();
+  const { batch, daemon, firstSheet } = await startFeeding(
+    { batchEndGraceMs: 0 },
+    { ejectDoubleFeeds: true, onDoubleFeedEjected }
+  );
+  daemon.sendSheet(1);
+  expect(await firstSheet).toEqual(sheetImages(1));
+
+  const finished = batch.finishFeeding?.({ dropLaterSheets: true });
+  await daemon.expectCommand({ kind: 'scanStop' });
+  daemon.sendDoubleFedSheet(2);
+  daemon.respondOk();
+  expect(await finished).toEqual(
+    ok({ uncountedSheetCount: 0, doubleFed: false })
+  );
+  expect(onDoubleFeedEjected).toHaveBeenCalledTimes(1);
+  expect(await batch.scanSheet()).toEqual(NO_MORE_SHEETS);
+
+  await expectEndWithoutStopping(batch, daemon);
+});
+
+test('finishing the feed reports a double feed the scanner stopped for', async () => {
+  const { batch, daemon, firstSheet } = await startFeeding({
+    batchEndGraceMs: 0,
+  });
+  daemon.sendSheet(1);
+  expect(await firstSheet).toEqual(sheetImages(1));
+  daemon.sendSheet(2);
+  daemon.sendDoubleFedSheet(3);
+  expect(await batch.scanSheet()).toEqual(sheetImages(2));
+  expect(await batch.scanSheet()).toEqual(
+    err({ code: 'double_feed', message: 'DeskPro reported double-fed sheet 3' })
+  );
+
+  const finished = batch.finishFeeding?.(KEEP_LATER_SHEETS);
+  await daemon.expectCommand({ kind: 'scanStop' });
+  daemon.respondOk();
+  expect(await finished).toEqual(
+    ok({ uncountedSheetCount: 0, doubleFed: true })
+  );
+
+  await expectEndWithoutStopping(batch, daemon);
+});
+
+test('finishing the feed before it starts ends the batch without a session', async () => {
+  const { scanner, daemons } = setUpScanner();
+  const batch = scanner.startBatch();
+
+  expect(await batch.finishFeeding?.(KEEP_LATER_SHEETS)).toEqual(
+    ok({ uncountedSheetCount: 0, doubleFed: false })
+  );
+  expect(await batch.scanSheet()).toEqual(NO_MORE_SHEETS);
+  await batch.endBatch();
+  expect(daemons.count()).toEqual(0);
+});
+
+test('finishing the feed after the session failed to open leaves the error to the scan', async () => {
+  const { scanner, daemons } = setUpScanner({ connectAttempts: 1 });
+  const batch = scanner.startBatch();
+  const sheet = batch.scanSheet();
+  const daemon = await daemons.next();
+  await daemon.expectConnect();
+  daemon.respondError('scannerInUse', 'Scanner already connected');
+  await daemon.expectExit();
+
+  expect(await sheet).toEqual(
+    err({
+      code: 'scan_failed',
+      message: 'DeskPro connect failed: Scanner already connected',
+    })
+  );
+  expect(await batch.finishFeeding?.(KEEP_LATER_SHEETS)).toEqual(
+    ok({ uncountedSheetCount: 0, doubleFed: false })
+  );
+  await batch.endBatch();
 });
 
 test.each<[string, number, string, BatchScannerError['code']]>([

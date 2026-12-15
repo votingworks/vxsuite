@@ -254,8 +254,10 @@ export const getSheetForReview = {
 
   useQuery(sheetId: Id) {
     const apiClient = useApiClient();
-    return useQuery(this.queryKey(sheetId), () =>
-      apiClient.getSheetForReview({ sheetId })
+    return useQuery(
+      this.queryKey(sheetId),
+      () => apiClient.getSheetForReview({ sheetId }),
+      { keepPreviousData: true }
     );
   },
 } as const;

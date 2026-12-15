@@ -6,6 +6,7 @@ import {
   mapSheet,
 } from '@votingworks/types';
 import { assert, throwIllegalValue } from '@votingworks/basics';
+import { format } from '@votingworks/utils';
 import {
   BallotImage,
   type BallotImageHighlight,
@@ -37,6 +38,10 @@ const AdjudicationHeader = styled(Header)`
   border: none;
 `;
 
+const ReviewQueueStatus = styled.span`
+  font-weight: ${(p) => p.theme.sizes.fontWeight.semiBold};
+`;
+
 const AdjudicationExplanation = styled.div`
   padding: 1rem;
   flex: 1;
@@ -58,7 +63,11 @@ const BallotImagesContainer = styled.div`
 interface Props {
   isTestMode: boolean;
   sheetId: Id;
+  sheetsAboveCount: number;
+  reviewSheetCount: number;
+  isScanningRemainingSheets: boolean;
   uncountedSheetCount: number;
+  isFromManualPause: boolean;
 }
 
 interface EjectInformation {
@@ -71,7 +80,11 @@ interface EjectInformation {
 export function BallotEjectScreen({
   isTestMode,
   sheetId,
+  sheetsAboveCount,
+  reviewSheetCount,
+  isScanningRemainingSheets,
   uncountedSheetCount,
+  isFromManualPause,
 }: Props): JSX.Element | null {
   const { electionDefinition } = useContext(AppContext);
   assert(electionDefinition);
@@ -80,8 +93,11 @@ export function BallotEjectScreen({
   const getSheetForReviewQuery = getSheetForReview.useQuery(sheetId);
   const acceptSheetMutation = acceptSheet.useMutation();
   const rejectSheetMutation = rejectSheet.useMutation();
-  const isSheetActionInProgress =
-    acceptSheetMutation.isLoading || rejectSheetMutation.isLoading;
+  const isSheetActionDisabled =
+    acceptSheetMutation.isLoading ||
+    rejectSheetMutation.isLoading ||
+    getSheetForReviewQuery.isPreviousData ||
+    isScanningRemainingSheets;
 
   if (!getSheetForReviewQuery.isSuccess || !systemSettingsQuery.isSuccess) {
     return null;
@@ -96,8 +112,8 @@ export function BallotEjectScreen({
     body: (
       <React.Fragment>
         <P>
-          The last scanned ballot was not tabulated because there was a problem
-          reading the ballot.
+          This ballot was not tabulated because there was a problem reading the
+          ballot.
         </P>
         <P>
           Remove the ballot and reload it into the scanner to try again. If the
@@ -122,8 +138,8 @@ export function BallotEjectScreen({
             body: (
               <React.Fragment>
                 <P>
-                  The last scanned ballot was not tabulated because the scanner
-                  needs to be cleaned.
+                  This ballot was not tabulated because the scanner needs to be
+                  cleaned.
                 </P>
                 <P>Clean the scanner before continuing to scan ballots.</P>
               </React.Fragment>
@@ -136,7 +152,7 @@ export function BallotEjectScreen({
             header: 'Invalid Scale',
             body: (
               <React.Fragment>
-                <P>The last scanned ballot was printed at an invalid scale.</P>
+                <P>This ballot was printed at an invalid scale.</P>
                 <P>Ballots must be printed full-scale.</P>
               </React.Fragment>
             ),
@@ -150,8 +166,8 @@ export function BallotEjectScreen({
                 body: (
                   <React.Fragment>
                     <P>
-                      The last scanned ballot was not tabulated because it is an
-                      official ballot but the scanner is in test ballot mode.
+                      This ballot was not tabulated because it is an official
+                      ballot but the scanner is in test ballot mode.
                     </P>
                     <P>Remove the ballot before continuing.</P>
                   </React.Fragment>
@@ -163,8 +179,8 @@ export function BallotEjectScreen({
                 body: (
                   <React.Fragment>
                     <P>
-                      The last scanned ballot was not tabulated because it is a
-                      test ballot but the scanner is in official ballot mode.
+                      This ballot was not tabulated because it is a test ballot
+                      but the scanner is in official ballot mode.
                     </P>
                     <P>Remove the ballot before continuing.</P>
                   </React.Fragment>
@@ -178,8 +194,8 @@ export function BallotEjectScreen({
             body: (
               <React.Fragment>
                 <P>
-                  The last scanned ballot was not tabulated because it does not
-                  match the election this scanner is configured for.
+                  This ballot was not tabulated because it does not match the
+                  election this scanner is configured for.
                 </P>
                 <H6>Ballot Election ID</H6>
                 <P>{formatBallotHash(reason.actualBallotHash)}</P>
@@ -198,8 +214,8 @@ export function BallotEjectScreen({
             body: (
               <React.Fragment>
                 <P>
-                  The last scanned ballot was not tabulated because the scanner
-                  is configured for a polling place that does not include the
+                  This ballot was not tabulated because the scanner is
+                  configured for a polling place that does not include the
                   ballot&apos;s precinct.
                 </P>
                 <P>Remove the ballot before continuing.</P>
@@ -225,9 +241,9 @@ export function BallotEjectScreen({
         header: 'Crossover Voting',
         body: (
           <P>
-            The last scanned ballot was not tabulated because votes were
-            detected in contests for more than one party. If tabulated, those
-            votes will not be counted.
+            This ballot was not tabulated because votes were detected in
+            contests for more than one party. If tabulated, those votes will not
+            be counted.
           </P>
         ),
         allowBallotDuplication: true,
@@ -238,10 +254,7 @@ export function BallotEjectScreen({
       return {
         header: 'Overvote',
         body: (
-          <P>
-            The last scanned ballot was not tabulated because an overvote was
-            detected.
-          </P>
+          <P>This ballot was not tabulated because an overvote was detected.</P>
         ),
         allowBallotDuplication: !disallowCastingOvervotes,
         highlightedContestIds: new Set(
@@ -256,10 +269,7 @@ export function BallotEjectScreen({
       return {
         header: 'Blank Ballot',
         body: (
-          <P>
-            The last scanned ballot was not tabulated because no marks were
-            detected.
-          </P>
+          <P>This ballot was not tabulated because no marks were detected.</P>
         ),
         allowBallotDuplication: true,
       };
@@ -270,8 +280,7 @@ export function BallotEjectScreen({
         header: 'Undervote',
         body: (
           <P>
-            The last scanned ballot was not tabulated because an undervote was
-            detected.
+            This ballot was not tabulated because an undervote was detected.
           </P>
         ),
         allowBallotDuplication: true,
@@ -288,8 +297,8 @@ export function BallotEjectScreen({
         header: 'Marginal Mark',
         body: (
           <P>
-            The last scanned ballot was not tabulated because a marginal mark
-            was detected. Marginal marks are not counted as votes.
+            This ballot was not tabulated because a marginal mark was detected.
+            Marginal marks are not counted as votes.
           </P>
         ),
         allowBallotDuplication: true,
@@ -311,11 +320,37 @@ export function BallotEjectScreen({
         <H1>
           <Icons.Warning /> Ballot Not Counted
         </H1>
+        <ReviewQueueStatus>
+          {isScanningRemainingSheets ? (
+            <React.Fragment>
+              <Icons.Loading /> Scanning remaining sheets…
+            </React.Fragment>
+          ) : (
+            reviewSheetCount > 1 &&
+            `${format.count(reviewSheetCount - 1)} more ${
+              reviewSheetCount === 2 ? 'ballot' : 'ballots'
+            } to review`
+          )}
+        </ReviewQueueStatus>
       </AdjudicationHeader>
       <Main flexRow>
         <AdjudicationExplanation>
           <H2>{ejectInfo.header}</H2>
+          {isFromManualPause && (
+            <P>
+              Scanning was paused, but the scanner had already fed this ballot.
+            </P>
+          )}
           {ejectInfo.body}
+          {sheetsAboveCount > 0 && (
+            <P>
+              {`The ballot is under the top ${
+                sheetsAboveCount === 1
+                  ? 'sheet'
+                  : `${format.count(sheetsAboveCount)} sheets`
+              } in the output tray.`}
+            </P>
+          )}
           {ballotAuditId && (
             <React.Fragment>
               <H6>Imprinted ID</H6>
@@ -335,7 +370,7 @@ export function BallotEjectScreen({
                 <Button
                   variant="primary"
                   onPress={() => rejectSheetMutation.mutate()}
-                  disabled={isSheetActionInProgress}
+                  disabled={isSheetActionDisabled}
                   style={{ width: '100%', marginTop: '0.5rem' }}
                 >
                   Confirm Ballot Removed
@@ -345,7 +380,7 @@ export function BallotEjectScreen({
                 <Button
                   variant="primary"
                   onPress={() => acceptSheetMutation.mutate()}
-                  disabled={isSheetActionInProgress}
+                  disabled={isSheetActionDisabled}
                   style={{ width: '100%' }}
                 >
                   Tabulate Ballot
@@ -356,7 +391,7 @@ export function BallotEjectScreen({
             <Button
               variant="primary"
               onPress={() => rejectSheetMutation.mutate()}
-              disabled={isSheetActionInProgress}
+              disabled={isSheetActionDisabled}
               style={{ marginTop: '0.5rem', width: '100%' }}
             >
               Confirm Ballot Removed

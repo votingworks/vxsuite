@@ -70,6 +70,12 @@ interface BatchContext {
   chunkIndex: number;
 }
 
+interface ReviewSheet {
+  sheetId: Id;
+  /** How many sheets the scanner fed after this one, so are above it in the output tray. */
+  sheetsFedAfterCount: number;
+}
+
 interface Context {
   batchId?: Id;
   batchContext?: BatchContext;
@@ -78,6 +84,8 @@ interface Context {
   /** Why the batch was paused before it last resumed. */
   resumedFrom?: BatchPauseReason;
   isScannerErrorActive?: boolean;
+  /** Sheets awaiting review, oldest first. */
+  reviewSheets: ReviewSheet[];
   error?: Error;
   errorReason?: BatchErrorReason;
 }
@@ -377,6 +385,7 @@ function buildMachine({
     pauseReason: undefined,
     resumedFrom: undefined,
     isScannerErrorActive: undefined,
+    reviewSheets: [],
   });
 
   const clearError = assign<Context, Event>({
@@ -403,12 +412,65 @@ function buildMachine({
     logScannerError,
   ];
 
+  const recordManualPause = assign<Context, { type: 'PAUSE_BATCH' }>({
+    pauseReason: (_context) => ({ type: 'manual', uncountedSheetCount: 0 }),
+  });
+
+  function isManuallyPaused(context: Context): boolean {
+    return context.pauseReason?.type === 'manual';
+  }
+
+  function isReviewPending(context: Context): boolean {
+    return context.reviewSheets.length > 0;
+  }
+
+  function canFinishFeeding(context: Context): boolean {
+    return context.batchContext?.control.finishFeeding !== undefined;
+  }
+
+  /**
+   * Starts finishing the feed at a manual pause or once a sheet needs review; `finishingFeed`
+   * awaits the result. A pause drops sheets that start feeding after it.
+   */
+  function finishFeeding(context: Context): void {
+    if (isManuallyPaused(context) || isReviewPending(context)) {
+      void context.batchContext?.control.finishFeeding?.({
+        dropLaterSheets: isManuallyPaused(context),
+      });
+    }
+  }
+
+  const countSheetFedAfterReviews = assign<
+    Context,
+    DoneEvent<BatchControl['scanSheet']>
+  >({
+    reviewSheets: (context) =>
+      context.reviewSheets.map((sheet) => ({
+        ...sheet,
+        sheetsFedAfterCount: sheet.sheetsFedAfterCount + 1,
+      })),
+  });
+
+  const queueSheetForReview = assign<
+    Context,
+    DoneEvent<typeof interpretAndSaveSheet>
+  >({
+    reviewSheets: (context, event) => [
+      ...context.reviewSheets,
+      { sheetId: event.data.sheetId, sheetsFedAfterCount: 0 },
+    ],
+  });
+
+  function deleteReviewedSheet(context: Context): void {
+    store.deleteSheet(assertDefined(context.reviewSheets[0]).sheetId);
+  }
+
   return createMachine<Context, Event>({
     id: 'batch_scanner',
     strict: true,
     predictableActionArguments: true,
 
-    context: {},
+    context: { reviewSheets: [] },
 
     initial: 'idle',
     states: {
@@ -426,38 +488,44 @@ function buildMachine({
       startingBatch: {
         invoke: {
           src: (context) => startBatch(assertDefined(context.batchId)),
-          onDone: {
-            target: 'scanningSheet',
-            actions: assign(
-              (_context, event: DoneEvent<typeof startBatch>) => ({
-                batchContext: event.data,
-              })
-            ),
-          },
+          onDone: [
+            {
+              cond: isManuallyPaused,
+              target: 'paused',
+              actions: assign(
+                (_context, event: DoneEvent<typeof startBatch>) => ({
+                  batchContext: event.data,
+                })
+              ),
+            },
+            {
+              target: 'scanningSheet',
+              actions: assign(
+                (_context, event: DoneEvent<typeof startBatch>) => ({
+                  batchContext: event.data,
+                })
+              ),
+            },
+          ],
           onError: catchError,
         },
         on: {
-          PAUSE_BATCH: {
-            actions: assign({
-              pauseReason: (_context) => ({ type: 'manual' }),
-            }),
-          },
+          PAUSE_BATCH: { actions: recordManualPause },
         },
       },
 
       scanningSheet: {
         id: 'scanningSheet',
-        entry: assign({
-          scannedSheet: undefined,
-        }),
+        entry: [
+          assign({
+            scannedSheet: undefined,
+          }),
+          finishFeeding,
+        ],
         on: {
-          // If we get a manual pause during scanning, record it but allow
-          // scanning to continue so we can be sure that the ballot that ran
-          // through the scanner already got counted.
           PAUSE_BATCH: {
-            actions: assign({
-              pauseReason: (_context) => ({ type: 'manual' }),
-            }),
+            cond: (context) => !isReviewPending(context),
+            actions: [recordManualPause, finishFeeding],
           },
         },
         invoke: {
@@ -477,7 +545,12 @@ function buildMachine({
               target: 'paused',
               actions: [
                 logScannerError,
-                assign({ pauseReason: (_context) => ({ type: 'manual' }) }),
+                assign({
+                  pauseReason: (_context) => ({
+                    type: 'manual',
+                    uncountedSheetCount: 0,
+                  }),
+                }),
               ],
             },
             {
@@ -490,13 +563,22 @@ function buildMachine({
                 assign({
                   pauseReason: (context) => {
                     const resumedFrom = assertDefined(context.resumedFrom);
-                    return resumedFrom.type === 'review'
+                    return resumedFrom.type === 'review' ||
+                      resumedFrom.type === 'manual'
                       ? { ...resumedFrom, uncountedSheetCount: 0 }
                       : resumedFrom;
                   },
                   isScannerErrorActive: (_context) => true,
                 }),
               ],
+            },
+            {
+              cond: (context, event: ScannerResultDoneEvent) =>
+                isDoubleFeed(event) &&
+                canFinishFeeding(context) &&
+                isReviewPending(context),
+              target: 'finishingFeed',
+              actions: logScannerError,
             },
             {
               cond: (_context, event: ScannerResultDoneEvent) =>
@@ -516,6 +598,13 @@ function buildMachine({
               actions: recordScannerError,
             },
             {
+              cond: (context, event: DoneEvent<BatchControl['scanSheet']>) =>
+                event.data.unsafeUnwrap() === undefined &&
+                canFinishFeeding(context) &&
+                (isManuallyPaused(context) || isReviewPending(context)),
+              target: 'finishingFeed',
+            },
+            {
               cond: (_context, event: DoneEvent<BatchControl['scanSheet']>) =>
                 event.data.unsafeUnwrap() === undefined,
               target: 'paused',
@@ -525,12 +614,15 @@ function buildMachine({
             },
             {
               target: 'interpretingSheet',
-              actions: assign({
-                scannedSheet: (
-                  _context,
-                  event: DoneEvent<BatchControl['scanSheet']>
-                ) => event.data.unsafeUnwrap(),
-              }),
+              actions: [
+                countSheetFedAfterReviews,
+                assign({
+                  scannedSheet: (
+                    _context,
+                    event: DoneEvent<BatchControl['scanSheet']>
+                  ) => event.data.unsafeUnwrap(),
+                }),
+              ],
             },
           ],
           onError: catchError,
@@ -548,9 +640,8 @@ function buildMachine({
       interpretingSheet: {
         on: {
           PAUSE_BATCH: {
-            actions: assign({
-              pauseReason: (_context) => ({ type: 'manual' }),
-            }),
+            cond: (context) => !isReviewPending(context),
+            actions: [recordManualPause, finishFeeding],
           },
         },
         invoke: {
@@ -560,11 +651,11 @@ function buildMachine({
               assertDefined(context.scannedSheet)
             ),
           onDone: [
-            // Handle any manual pauses that occurred during scanning/interpretation
             {
               cond: (context, event: DoneEvent<typeof interpretAndSaveSheet>) =>
                 event.data.interpretation.type === 'ValidSheet' &&
-                context.pauseReason?.type === 'manual',
+                isManuallyPaused(context) &&
+                !canFinishFeeding(context),
               target: 'paused',
               actions: incrementLifetimeSheetCountAction,
             },
@@ -577,17 +668,76 @@ function buildMachine({
               actions: incrementLifetimeSheetCountAction,
             },
             {
+              cond: canFinishFeeding,
+              target: 'scanningSheet',
+              actions: queueSheetForReview,
+            },
+            {
               target: 'stoppingForReview',
-              actions: assign({
-                pauseReason: (
-                  _context,
-                  event: DoneEvent<typeof interpretAndSaveSheet>
-                ) => ({
-                  type: 'review',
-                  sheetId: event.data.sheetId,
-                  uncountedSheetCount: 0,
-                  doubleFed: false,
+              actions: [
+                queueSheetForReview,
+                assign({
+                  pauseReason: (context) => ({
+                    type: 'review',
+                    uncountedSheetCount: 0,
+                    isFromManualPause: isManuallyPaused(context),
+                    doubleFed: false,
+                  }),
                 }),
+              ],
+            },
+          ],
+          onError: catchError,
+        },
+      },
+
+      finishingFeed: {
+        invoke: {
+          src: (context): Promise<Result<StoppedFeed, BatchScannerError>> => {
+            const { control } = assertDefined(context.batchContext);
+            assert(control.finishFeeding);
+            return control.finishFeeding({
+              dropLaterSheets: isManuallyPaused(context),
+            });
+          },
+          onDone: [
+            {
+              cond: (_context, event: StopFeedingDoneEvent) =>
+                event.data.isErr(),
+              target: 'error',
+              actions: recordScannerError,
+            },
+            {
+              cond: (context) => !isReviewPending(context),
+              target: 'paused',
+              actions: assign({
+                pauseReason: (_context, event: StopFeedingDoneEvent) => {
+                  const { uncountedSheetCount, doubleFed } =
+                    event.data.unsafeUnwrap();
+                  return doubleFed
+                    ? { type: 'double-feed' }
+                    : { type: 'manual', uncountedSheetCount };
+                },
+              }),
+            },
+            {
+              target: 'sheetNeedsReview',
+              actions: assign((context, event: StopFeedingDoneEvent) => {
+                const { uncountedSheetCount, doubleFed } =
+                  event.data.unsafeUnwrap();
+                return {
+                  pauseReason: {
+                    type: 'review',
+                    uncountedSheetCount,
+                    isFromManualPause: isManuallyPaused(context),
+                    doubleFed,
+                  },
+                  reviewSheets: context.reviewSheets.map((sheet) => ({
+                    ...sheet,
+                    sheetsFedAfterCount:
+                      sheet.sheetsFedAfterCount + uncountedSheetCount,
+                  })),
+                };
               }),
             },
           ],
@@ -629,17 +779,26 @@ function buildMachine({
       },
 
       sheetNeedsReview: {
+        always: {
+          cond: (context) => !isReviewPending(context),
+          target: 'paused',
+        },
         on: {
           ACCEPT_SHEET: {
-            target: 'paused',
-            actions: incrementLifetimeSheetCountAction,
+            actions: [
+              incrementLifetimeSheetCountAction,
+              assign({
+                reviewSheets: (context) => context.reviewSheets.slice(1),
+              }),
+            ],
           },
           REJECT_SHEET: {
-            target: 'paused',
-            actions: (context) => {
-              assert(context.pauseReason?.type === 'review');
-              store.deleteSheet(context.pauseReason.sheetId);
-            },
+            actions: [
+              deleteReviewedSheet,
+              assign({
+                reviewSheets: (context) => context.reviewSheets.slice(1),
+              }),
+            ],
           },
         },
       },
@@ -709,6 +868,15 @@ function buildMachine({
     },
   });
 }
+
+const SCANNING_STATES = [
+  'startingBatch',
+  'scanningSheet',
+  'discardingUnstartedBatch',
+  'interpretingSheet',
+  'finishingFeed',
+  'stoppingForReview',
+] as const;
 
 /** Longer than a DeskPro's worst-case connect or stop, which can outlast `waitFor`'s 10 s default. */
 const SCANNER_WAIT_OPTIONS = { timeout: 5 * 60_000 } as const;
@@ -829,32 +997,40 @@ export function createBatchScannerStateMachine({
   return {
     status(): BatchScannerMachineStatus {
       const { state } = machineService;
-      const { batchId, pauseReason, isScannerErrorActive, errorReason } =
-        state.context;
+      const {
+        batchId,
+        pauseReason,
+        isScannerErrorActive,
+        errorReason,
+        reviewSheets,
+      } = state.context;
       // We use state.matches as recommended by the XState docs. This allows
       // us to add new substates to a state without breaking these checks.
       if (state.matches('idle')) {
         return { state: 'idle' };
       }
-      if (
-        [
-          'startingBatch',
-          'scanningSheet',
-          'discardingUnstartedBatch',
-          'interpretingSheet',
-          'stoppingForReview',
-        ].some((scanningState) => state.matches(scanningState))
-      ) {
-        return { state: 'scanning', batchId: assertDefined(batchId) };
-      }
-      if (state.matches('sheetNeedsReview')) {
-        assert(pauseReason?.type === 'review');
+      const isScanning = SCANNING_STATES.some((scanningState) =>
+        state.matches(scanningState)
+      );
+      const [reviewSheet] = reviewSheets;
+      if (reviewSheet && (isScanning || state.matches('sheetNeedsReview'))) {
         return {
           state: 'needsReview',
           batchId: assertDefined(batchId),
-          sheetId: pauseReason.sheetId,
-          uncountedSheetCount: pauseReason.uncountedSheetCount,
+          sheetId: reviewSheet.sheetId,
+          sheetsAboveCount: reviewSheet.sheetsFedAfterCount,
+          reviewSheetCount: reviewSheets.length,
+          isScanningRemainingSheets: isScanning,
+          uncountedSheetCount:
+            pauseReason?.type === 'review'
+              ? pauseReason.uncountedSheetCount
+              : 0,
+          isFromManualPause:
+            pauseReason?.type === 'review' && pauseReason.isFromManualPause,
         };
+      }
+      if (isScanning) {
+        return { state: 'scanning', batchId: assertDefined(batchId) };
       }
       if (state.matches('paused')) {
         return {
@@ -889,11 +1065,8 @@ export function createBatchScannerStateMachine({
       await waitFor(
         machineService,
         (state) =>
-          !(
-            state.matches('startingBatch') ||
-            state.matches('scanningSheet') ||
-            state.matches('interpretingSheet') ||
-            state.matches('stoppingForReview')
+          !SCANNING_STATES.some((scanningState) =>
+            state.matches(scanningState)
           ),
         SCANNER_WAIT_OPTIONS
       );
@@ -930,22 +1103,14 @@ export function createBatchScannerStateMachine({
       );
     },
 
-    async acceptSheet() {
+    acceptSheet() {
       machineService.send('ACCEPT_SHEET');
-      await waitFor(
-        machineService,
-        (state) => !state.matches('sheetNeedsReview'),
-        SCANNER_WAIT_OPTIONS
-      );
+      return Promise.resolve();
     },
 
-    async rejectSheet() {
+    rejectSheet() {
       machineService.send('REJECT_SHEET');
-      await waitFor(
-        machineService,
-        (state) => !state.matches('sheetNeedsReview'),
-        SCANNER_WAIT_OPTIONS
-      );
+      return Promise.resolve();
     },
 
     stop() {

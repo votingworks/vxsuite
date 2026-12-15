@@ -25,6 +25,7 @@ import type {
   BatchScanner,
   BatchScannerError,
   ScanOptions,
+  StoppedFeed,
 } from './batch_scanner.ts';
 import {
   DEFAULT_BATCH_END_GRACE_MS,
@@ -136,6 +137,23 @@ async function endSession(
   if (exited.type === 'timeout' || exited.value.isErr()) {
     await killSession(session);
   }
+}
+
+/** Reports how a feed stopped, killing the session if the scanner wouldn't stop. */
+async function toStoppedFeed(
+  session: Session,
+  stopped: Result<number, BatchScannerError>
+): Promise<Result<StoppedFeed, BatchScannerError>> {
+  if (stopped.isErr()) {
+    await killSession(session);
+    return err(stopped.err());
+  }
+  const failure = session.feed.failedWith();
+  if (failure && failure.code !== 'double_feed') return err(failure);
+  return ok({
+    uncountedSheetCount: stopped.ok(),
+    doubleFed: failure !== undefined,
+  });
 }
 
 /**
@@ -310,9 +328,13 @@ export class DeskProBatchScanner implements BatchScanner {
       });
       if (ejected) onDoubleFeedEjected?.();
     };
+    let draining: Promise<Result<StoppedFeed, BatchScannerError>> | undefined;
 
     return {
       scanSheet: async () => {
+        if (!opening && draining) {
+          return ok(undefined);
+        }
         opening ??= this.openSession({
           imprintIdPrefix,
           ejectDoubleFeeds,
@@ -345,21 +367,23 @@ export class DeskProBatchScanner implements BatchScanner {
         const opened = await opening;
         assert(opened?.isOk());
         const session = opened.ok();
-        const stopped = await this.stopFeed(session);
-        if (stopped.isErr()) {
-          await killSession(session);
-          return err(stopped.err());
-        }
-        const failure = session.feed.failedWith();
-        if (failure && failure.code !== 'double_feed') return err(failure);
-        return ok({
-          uncountedSheetCount: stopped.unsafeUnwrap(),
-          doubleFed: failure !== undefined,
-        });
+        return toStoppedFeed(session, await this.stopFeed(session));
       },
 
-      // TODO: stop the feed at manual pauses too, so a resumed batch doesn't
-      // drop queued sheets.
+      finishFeeding: (options) => {
+        draining ??= (async () => {
+          const opened = await opening;
+          if (!opened?.isOk()) {
+            return ok({ uncountedSheetCount: 0, doubleFed: false });
+          }
+          const session = opened.ok();
+          const drained = await session.feed.drain(options);
+          this.logDroppedAuditIds(session.feed.droppedAuditIds());
+          return toStoppedFeed(session, drained);
+        })();
+        return draining;
+      },
+
       endBatch: async () => {
         const opened = await opening;
         if (opened?.isOk()) {
@@ -380,14 +404,17 @@ export class DeskProBatchScanner implements BatchScanner {
     session: Session
   ): Promise<Result<number, BatchScannerError>> {
     const stopped = await session.feed.stop();
-    const droppedAuditIds = session.feed.queuedAuditIds();
+    this.logDroppedAuditIds(session.feed.queuedAuditIds());
+    return stopped;
+  }
+
+  private logDroppedAuditIds(droppedAuditIds: readonly string[]): void {
     if (droppedAuditIds.length > 0) {
       this.logger.log(LogEventId.ScannerEvent, 'system', {
         message: `Dropped ${droppedAuditIds.length} imprinted sheet(s) the batch will not count; rescanning imprints a new ID.`,
         droppedAuditIds: droppedAuditIds.join(','),
       });
     }
-    return stopped;
   }
 
   private async openSession({
