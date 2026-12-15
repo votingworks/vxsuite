@@ -108,3 +108,44 @@ test('does not run the step when paused before the loop first runs', async () =>
   task.stop('done');
   await promise;
 });
+
+test('subscribes to the stop promise once, not once per iteration', async () => {
+  const task = TaskController.started<string>();
+  const waitUntilIsStopped = vi.spyOn(task, 'waitUntilIsStopped');
+  const step = vi.fn();
+  const { promise } = run(task, step);
+
+  for (let i = 0; i < 5; i += 1) {
+    await vi.advanceTimersByTimeAsync(INTERVAL_MS);
+  }
+  await vi.waitFor(() => expect(step.mock.calls.length).toBeGreaterThan(5));
+  expect(waitUntilIsStopped).toHaveBeenCalledTimes(1);
+
+  task.stop('done');
+  await promise;
+});
+
+test('stops promptly while sleeping between steps', async () => {
+  const task = TaskController.started<string>();
+  const step = vi.fn();
+  const { promise } = run(task, step);
+  await vi.waitFor(() => expect(step).toHaveBeenCalledTimes(1));
+
+  vi.useRealTimers();
+  const start = Date.now();
+  task.stop('done');
+  await promise;
+  expect(Date.now() - start).toBeLessThan(INTERVAL_MS);
+});
+
+test('exits without sleeping when the step stops the task', async () => {
+  const task = TaskController.started<string>();
+  const { promise } = run(task, () => {
+    task.stop('done');
+  });
+
+  vi.useRealTimers();
+  const start = Date.now();
+  await promise;
+  expect(Date.now() - start).toBeLessThan(INTERVAL_MS);
+});

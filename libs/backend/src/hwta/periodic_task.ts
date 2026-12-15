@@ -1,6 +1,20 @@
-import { extractErrorMessage, sleep } from '@votingworks/basics';
+import { extractErrorMessage } from '@votingworks/basics';
 import { type BaseLogger, LogEventId } from '@votingworks/logging';
 import type { TaskController } from './task_controller.ts';
+
+/** Resolves after `ms`, or as soon as `signal` aborts, leaving no listeners behind. */
+function sleepUntilAborted(ms: number, signal: AbortSignal): Promise<void> {
+  return new Promise((resolve) => {
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    function finish() {
+      clearTimeout(timer);
+      signal.removeEventListener('abort', finish);
+      resolve();
+    }
+    signal.addEventListener('abort', finish);
+    timer = setTimeout(finish, ms);
+  });
+}
 
 /** Options for {@link runPeriodicTask}. */
 export interface PeriodicTaskOptions<State, Product> {
@@ -28,6 +42,11 @@ export async function runPeriodicTask<State, Product>({
     message: `${name} starting`,
   });
 
+  // Subscribe to the stop promise once; racing each sleep against it would
+  // retain a reaction per iteration until the task stops.
+  const stopped = new AbortController();
+  void task.waitUntilIsStopped().then(() => stopped.abort());
+
   while (true) {
     await task.waitUntilIsRunning();
     if (task.isStopped()) break;
@@ -43,7 +62,8 @@ export async function runPeriodicTask<State, Product>({
       onError(error);
     }
 
-    await Promise.race([sleep(intervalMs), task.waitUntilIsStopped()]);
+    if (task.isStopped()) break;
+    await sleepUntilAborted(intervalMs, stopped.signal);
   }
 
   const reason = await task.waitUntilIsStopped();
