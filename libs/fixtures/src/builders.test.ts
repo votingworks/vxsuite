@@ -48,7 +48,7 @@ test('election allows reading the election', () => {
 test('election allows reading the election definition', () => {
   const election = builders.election('data/electionGeneral/election.json');
   expect(election.readElectionDefinition().ballotHash).toMatchInlineSnapshot(
-    `"e13505110fd0ca615ecfed093be99eb951fe0932ac0b974474cabbfdf8658dcb"`
+    `"9eef20ccfbe91dcf7bee77240519e6a5e62b5cb0964b6d9f9c61b2cdba3e1122"`
   );
 });
 
