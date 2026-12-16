@@ -35,8 +35,8 @@ const debugDriver = makeDebug('deskpro-scanner:driver');
 /** How many of the driver's latest log lines to keep for diagnosing a failure. */
 export const DRIVER_LOG_TAIL_LINES = 200;
 
-/** How long to wait for trailing images once the scanner reports the batch is over. */
-export const DEFAULT_BATCH_END_GRACE_MS = 1_000;
+/** How long to wait for images still in transit once the scanner has stopped or run out of paper. */
+export const DEFAULT_TRAILING_IMAGES_WAIT_MS = 1_000;
 
 /**
  * How long the scanner must stay ready with paper in the feeder before the feed treats it as
@@ -53,7 +53,7 @@ export interface ScannerStepError {
 }
 
 export interface DeskProBatchFeedOptions {
-  readonly batchEndGraceMs: number;
+  readonly trailingImagesWaitMs: number;
   readonly scannerPauseGraceMs: number;
   readonly stopTimeoutMs: number;
   /** Whether a double-fed sheet sent to the rear output tray is skipped rather than failing the feed. */
@@ -72,7 +72,7 @@ export interface DeskProBatchFeedOptions {
 /**
  * - `idle`: before the scanner has accepted `scanStart`
  * - `feeding`: scanning sheets
- * - `draining`: feeder empty and scanner ready, waiting out the grace period for trailing images
+ * - `draining`: feeder empty and scanner ready, waiting for trailing images
  * - `failed`: the feed has failed, but the scanner may still be moving
  * - `done`: the feed has ended and the scanner has stopped
  */
@@ -122,7 +122,7 @@ function isScanError(controlType: number): boolean {
  */
 export class DeskProBatchFeed {
   private readonly client: ScannerClient;
-  private readonly batchEndGraceMs: number;
+  private readonly trailingImagesWaitMs: number;
   private readonly scannerPauseGraceMs: number;
   private readonly stopTimeoutMs: number;
   private readonly ejectDoubleFeeds: boolean;
@@ -155,7 +155,7 @@ export class DeskProBatchFeed {
   constructor(
     client: ScannerClient,
     {
-      batchEndGraceMs,
+      trailingImagesWaitMs,
       scannerPauseGraceMs,
       stopTimeoutMs,
       ejectDoubleFeeds,
@@ -165,7 +165,7 @@ export class DeskProBatchFeed {
     }: DeskProBatchFeedOptions
   ) {
     this.client = client;
-    this.batchEndGraceMs = batchEndGraceMs;
+    this.trailingImagesWaitMs = trailingImagesWaitMs;
     this.scannerPauseGraceMs = scannerPauseGraceMs;
     this.stopTimeoutMs = stopTimeoutMs;
     this.ejectDoubleFeeds = ejectDoubleFeeds;
@@ -248,7 +248,7 @@ export class DeskProBatchFeed {
         message: 'DeskPro did not stop feeding when asked',
       });
     }
-    await sleep(this.batchEndGraceMs);
+    await sleep(this.trailingImagesWaitMs);
     return ok();
   }
 
@@ -409,8 +409,11 @@ export class DeskProBatchFeed {
       if (this.phase !== 'draining') {
         this.phase = 'draining';
         // TODO: wait for a signal that every image has arrived (e.g.
-        // `getStatus().imagesAvailable` reaching 0) instead of a fixed grace period.
-        this.endTimer = setTimeout(() => this.finish(), this.batchEndGraceMs);
+        // `getStatus().imagesAvailable` reaching 0) instead of a fixed wait.
+        this.endTimer = setTimeout(
+          () => this.finish(),
+          this.trailingImagesWaitMs
+        );
       }
     } else if (this.phase === 'draining') {
       this.phase = 'feeding';

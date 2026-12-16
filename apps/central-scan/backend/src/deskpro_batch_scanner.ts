@@ -21,7 +21,7 @@ import type {
   StoppedFeed,
 } from './batch_scanner.ts';
 import {
-  DEFAULT_BATCH_END_GRACE_MS,
+  DEFAULT_TRAILING_IMAGES_WAIT_MS,
   DEFAULT_SCANNER_PAUSE_GRACE_MS,
   DeskProBatchFeed,
   type DeskProBatchFeedOptions,
@@ -53,7 +53,7 @@ export interface DeskProBatchScannerOptions {
   readonly connectRetryDelayMs?: number;
   readonly setupTimeoutMs?: number;
   readonly exitTimeoutMs?: number;
-  readonly batchEndGraceMs?: number;
+  readonly trailingImagesWaitMs?: number;
   readonly scannerPauseGraceMs?: number;
   /** How long a check for the imprinter cartridge stays current. */
   readonly imprinterCheckIntervalMs?: number;
@@ -160,7 +160,7 @@ export class DeskProBatchScanner implements BatchScanner {
   private readonly connectRetryDelayMs: number;
   private readonly setupTimeoutMs: number;
   private readonly exitTimeoutMs: number;
-  private readonly batchEndGraceMs: number;
+  private readonly trailingImagesWaitMs: number;
   private readonly scannerPauseGraceMs: number;
   private readonly imprinterCheckIntervalMs: number;
   private liveConnections = 0;
@@ -176,7 +176,7 @@ export class DeskProBatchScanner implements BatchScanner {
     connectRetryDelayMs = DEFAULT_CONNECT_RETRY_DELAY_MS,
     setupTimeoutMs = DEFAULT_SETUP_TIMEOUT_MS,
     exitTimeoutMs = DEFAULT_EXIT_TIMEOUT_MS,
-    batchEndGraceMs = DEFAULT_BATCH_END_GRACE_MS,
+    trailingImagesWaitMs = DEFAULT_TRAILING_IMAGES_WAIT_MS,
     scannerPauseGraceMs = DEFAULT_SCANNER_PAUSE_GRACE_MS,
     imprinterCheckIntervalMs = DEFAULT_IMPRINTER_CHECK_INTERVAL_MS,
   }: DeskProBatchScannerOptions) {
@@ -201,7 +201,7 @@ export class DeskProBatchScanner implements BatchScanner {
     this.connectRetryDelayMs = connectRetryDelayMs;
     this.setupTimeoutMs = setupTimeoutMs;
     this.exitTimeoutMs = exitTimeoutMs;
-    this.batchEndGraceMs = batchEndGraceMs;
+    this.trailingImagesWaitMs = trailingImagesWaitMs;
     this.scannerPauseGraceMs = scannerPauseGraceMs;
     this.imprinterCheckIntervalMs = imprinterCheckIntervalMs;
   }
@@ -461,7 +461,7 @@ export class DeskProBatchScanner implements BatchScanner {
 
     for (let attempt = 1; ; attempt += 1) {
       const session = startSession(this.createClient(), {
-        batchEndGraceMs: this.batchEndGraceMs,
+        trailingImagesWaitMs: this.trailingImagesWaitMs,
         scannerPauseGraceMs: this.scannerPauseGraceMs,
         stopTimeoutMs: this.exitTimeoutMs,
         ejectDoubleFeeds,

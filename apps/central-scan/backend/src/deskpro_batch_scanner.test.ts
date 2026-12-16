@@ -283,7 +283,7 @@ function setUpScanner(options: Partial<DeskProBatchScannerOptions> = {}): {
     createClient: daemons.createClient,
     logger: mockBaseLogger({ fn: vi.fn }),
     connectRetryDelayMs: 0,
-    batchEndGraceMs: 0,
+    trailingImagesWaitMs: 0,
     ...options,
   });
   return { scanner, daemons };
@@ -1083,7 +1083,7 @@ test('waits briefly for trailing images once the batch looks finished', async ()
     vi.useRealTimers();
   });
   const { batch, daemon, firstSheet } = await startFeeding({
-    batchEndGraceMs: 1_000,
+    trailingImagesWaitMs: 1_000,
   });
 
   daemon.sendBatchEnd();
@@ -1172,7 +1172,7 @@ test('finishing the feed tolerates a refused stop once the feeder is empty', asy
     vi.useRealTimers();
   });
   const { batch, daemon, firstSheet } = await startFeeding({
-    batchEndGraceMs: 1_000,
+    trailingImagesWaitMs: 1_000,
   });
   daemon.sendSheet(1);
   daemon.sendBatchEnd();
@@ -1262,7 +1262,7 @@ test('ends normally when the batch ends before the scanner acknowledges starting
   onTestFinished(() => {
     vi.useRealTimers();
   });
-  const { scanner, daemons } = setUpScanner({ batchEndGraceMs: 1_000 });
+  const { scanner, daemons } = setUpScanner({ trailingImagesWaitMs: 1_000 });
   const batch = scanner.startBatch();
   const firstSheet = batch.scanSheet();
   const daemon = await daemons.next();
@@ -1302,7 +1302,7 @@ test('ignores the end of the batch and later images once the feed has failed', a
 
 test('finishing the feed stops the scanner but returns the sheets it already fed', async () => {
   const { batch, daemon, firstSheet } = await startFeeding({
-    batchEndGraceMs: 0,
+    trailingImagesWaitMs: 0,
   });
   daemon.sendSheet(1);
   expect(await firstSheet).toEqual(sheetImages(1));
@@ -1325,7 +1325,7 @@ test('finishing the feed stops the scanner but returns the sheets it already fed
 
 test('finishing the feed fails on a sheet the scanner sent only one side of', async () => {
   const { batch, daemon, firstSheet } = await startFeeding({
-    batchEndGraceMs: 0,
+    trailingImagesWaitMs: 0,
   });
   daemon.sendSheet(1);
   expect(await firstSheet).toEqual(sheetImages(1));
@@ -1348,7 +1348,7 @@ test('finishing the feed fails on a sheet the scanner sent only one side of', as
 
 test('ending a finished feed drops the sheets not yet returned', async () => {
   const { batch, daemon, firstSheet } = await startFeeding({
-    batchEndGraceMs: 0,
+    trailingImagesWaitMs: 0,
   });
   daemon.sendSheet(1);
   expect(await firstSheet).toEqual(sheetImages(1));
@@ -1371,7 +1371,7 @@ test('finishing the feed once the scanner has finished still returns the sheets 
     vi.useRealTimers();
   });
   const { batch, daemon, firstSheet } = await startFeeding({
-    batchEndGraceMs: 1_000,
+    trailingImagesWaitMs: 1_000,
   });
   daemon.sendSheet(1);
   daemon.sendSheet(2);
@@ -1409,7 +1409,7 @@ test('kills the daemon when the scanner refuses to finish feeding', async () => 
 
 test('finishing the feed returns sheets that start feeding after it', async () => {
   const { batch, daemon, firstSheet } = await startFeeding({
-    batchEndGraceMs: 0,
+    trailingImagesWaitMs: 0,
   });
   daemon.sendSheet(1);
   expect(await firstSheet).toEqual(sheetImages(1));
@@ -1433,7 +1433,7 @@ test('finishing the feed returns sheets that start feeding after it', async () =
 test('finishing the feed still counts an ejected double-fed sheet', async () => {
   const onDoubleFeedEjected = vi.fn();
   const { batch, daemon, firstSheet } = await startFeeding(
-    { batchEndGraceMs: 0 },
+    { trailingImagesWaitMs: 0 },
     { ejectDoubleFeeds: true, onDoubleFeedEjected }
   );
   daemon.sendSheet(1);
@@ -1453,7 +1453,7 @@ test('finishing the feed still counts an ejected double-fed sheet', async () => 
 
 test('finishing the feed reports a double feed the scanner stopped for', async () => {
   const { batch, daemon, firstSheet } = await startFeeding({
-    batchEndGraceMs: 0,
+    trailingImagesWaitMs: 0,
   });
   daemon.sendSheet(1);
   expect(await firstSheet).toEqual(sheetImages(1));
@@ -1702,7 +1702,7 @@ test('counts a double-fed sheet ejected after the feed has failed', async () => 
 test('finishing the feed skips an ejected double-fed sheet but returns the rest', async () => {
   const onDoubleFeedEjected = vi.fn();
   const { batch, daemon, firstSheet } = await startFeeding(
-    { batchEndGraceMs: 0 },
+    { trailingImagesWaitMs: 0 },
     { ejectDoubleFeeds: true, onDoubleFeedEjected }
   );
   daemon.sendSheet(1);
@@ -1826,7 +1826,7 @@ test('keeps the batch open if scanning resumes during the grace period', async (
     vi.useRealTimers();
   });
   const { batch, daemon, firstSheet } = await startFeeding({
-    batchEndGraceMs: 1_000,
+    trailingImagesWaitMs: 1_000,
   });
 
   daemon.sendBatchEnd();
@@ -1925,7 +1925,7 @@ test('does not treat the scanner going ready as a pause if it then empties its f
   useFakeTimeouts();
   const onPausedOnScanner = vi.fn();
   const { batch, daemon, firstSheet } = await startFeeding(
-    { scannerPauseGraceMs: 1_000, batchEndGraceMs: 0 },
+    { scannerPauseGraceMs: 1_000, trailingImagesWaitMs: 0 },
     { onPausedOnScanner }
   );
 
@@ -1951,7 +1951,7 @@ test('does not treat the scanner going ready after being asked to stop as a paus
   useFakeTimeouts();
   const onPausedOnScanner = vi.fn();
   const { batch, daemon } = await startFeeding(
-    { scannerPauseGraceMs: 1_000, batchEndGraceMs: 0 },
+    { scannerPauseGraceMs: 1_000, trailingImagesWaitMs: 0 },
     { onPausedOnScanner }
   );
 
