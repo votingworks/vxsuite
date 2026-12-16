@@ -31,6 +31,8 @@ export type BatchScannerMachineStatus =
       reviewSheetCount: number;
       /** Whether the scanner is still returning sheets it fed, which may need review too. */
       isScanningRemainingSheets: boolean;
+      /** Whether the scanner stopped on a double feed, which it holds in its output rollers. */
+      doubleFed: boolean;
     }
   | {
       state: 'paused';

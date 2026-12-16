@@ -218,6 +218,7 @@ export function AppRoot({ logger }: AppRootProps): JSX.Element | null {
           sheetsAboveCount={status.sheetsAboveCount}
           reviewSheetCount={status.reviewSheetCount}
           isScanningRemainingSheets={status.isScanningRemainingSheets}
+          doubleFed={status.doubleFed}
         />
       </AppContext.Provider>
     );

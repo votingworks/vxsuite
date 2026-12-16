@@ -117,6 +117,7 @@ test('poll worker can adjudicate a sheet that needs review', async () => {
         sheetsAboveCount: 0,
         reviewSheetCount: 1,
         isScanningRemainingSheets: false,
+        doubleFed: false,
       }
     )
   );

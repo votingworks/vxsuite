@@ -659,6 +659,7 @@ test('a double feed after a sheet that needs review still stops for that review'
       state: 'needsReview',
       reviewSheetCount: 1,
       isScanningRemainingSheets: false,
+      doubleFed: true,
     });
 
     await apiClient.rejectSheet();

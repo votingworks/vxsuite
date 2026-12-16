@@ -965,6 +965,7 @@ export function createBatchScannerStateMachine({
           sheetsAboveCount: reviewSheet.sheetsFedAfterCount,
           reviewSheetCount: reviewSheets.length,
           isScanningRemainingSheets: isScanning,
+          doubleFed: pauseReason?.type === 'review' && pauseReason.doubleFed,
         };
       }
       if (isScanning) {

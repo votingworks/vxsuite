@@ -102,6 +102,7 @@ test('says the sheet is unreadable if it is', async () => {
       sheetsAboveCount={0}
       reviewSheetCount={1}
       isScanningRemainingSheets={false}
+      doubleFed={false}
     />,
     {
       apiMock,
@@ -136,6 +137,7 @@ test('shows the imprinted ID when the sheet has one', async () => {
       sheetsAboveCount={0}
       reviewSheetCount={1}
       isScanningRemainingSheets={false}
+      doubleFed={false}
     />,
     { apiMock }
   );
@@ -167,6 +169,7 @@ test('says the ballot sheet is overvoted if it is', async () => {
       sheetsAboveCount={0}
       reviewSheetCount={1}
       isScanningRemainingSheets={false}
+      doubleFed={false}
     />,
     {
       apiMock,
@@ -214,6 +217,7 @@ test('renders both ballot images with highlights on overvoted contests', async (
       sheetsAboveCount={0}
       reviewSheetCount={1}
       isScanningRemainingSheets={false}
+      doubleFed={false}
     />,
     {
       apiMock,
@@ -268,6 +272,7 @@ test('says the ballot sheet is undervoted if it is', async () => {
       sheetsAboveCount={0}
       reviewSheetCount={1}
       isScanningRemainingSheets={false}
+      doubleFed={false}
     />,
     {
       apiMock,
@@ -320,6 +325,7 @@ test('says the ballot sheet is blank if it is', async () => {
       sheetsAboveCount={0}
       reviewSheetCount={1}
       isScanningRemainingSheets={false}
+      doubleFed={false}
     />,
     {
       apiMock,
@@ -376,6 +382,7 @@ test('says the ballot sheet has a marginal mark if it does', async () => {
       sheetsAboveCount={0}
       reviewSheetCount={1}
       isScanningRemainingSheets={false}
+      doubleFed={false}
     />,
     {
       apiMock,
@@ -432,6 +439,7 @@ test('reports an undervote ahead of a marginal mark', async () => {
       sheetsAboveCount={0}
       reviewSheetCount={1}
       isScanningRemainingSheets={false}
+      doubleFed={false}
     />,
     {
       apiMock,
@@ -461,6 +469,7 @@ test('says the ballot sheet has crossover voting if it does', async () => {
       sheetsAboveCount={0}
       reviewSheetCount={1}
       isScanningRemainingSheets={false}
+      doubleFed={false}
     />,
     {
       apiMock,
@@ -498,6 +507,7 @@ test('calls out official ballot sheets in test mode', async () => {
       sheetsAboveCount={0}
       reviewSheetCount={1}
       isScanningRemainingSheets={false}
+      doubleFed={false}
     />,
     {
       apiMock,
@@ -530,6 +540,7 @@ test('calls out test ballot sheets in live mode', async () => {
       sheetsAboveCount={0}
       reviewSheetCount={1}
       isScanningRemainingSheets={false}
+      doubleFed={false}
     />,
     { apiMock }
   );
@@ -565,6 +576,7 @@ test('shows invalid election screen when appropriate', async () => {
       sheetsAboveCount={0}
       reviewSheetCount={1}
       isScanningRemainingSheets={false}
+      doubleFed={false}
     />,
     { apiMock }
   );
@@ -613,6 +625,7 @@ test('does not allow tabulating the overvote if disallowCastingOvervotes is set'
       sheetsAboveCount={0}
       reviewSheetCount={1}
       isScanningRemainingSheets={false}
+      doubleFed={false}
     />,
     {
       apiMock,
@@ -646,6 +659,7 @@ test('says the scanner needs cleaning if a streak is detected', async () => {
       sheetsAboveCount={0}
       reviewSheetCount={1}
       isScanningRemainingSheets={false}
+      doubleFed={false}
     />,
     {
       apiMock,
@@ -678,6 +692,7 @@ test('falls through to "Unreadable" for an UnreadablePage with an unrecognized r
       sheetsAboveCount={0}
       reviewSheetCount={1}
       isScanningRemainingSheets={false}
+      doubleFed={false}
     />,
     {
       apiMock,
@@ -712,6 +727,7 @@ test('ballot with invalid scale', async () => {
       sheetsAboveCount={0}
       reviewSheetCount={1}
       isScanningRemainingSheets={false}
+      doubleFed={false}
     />,
     {
       apiMock,
@@ -746,6 +762,7 @@ test('ballot from a precinct not in the selected polling place', async () => {
       sheetsAboveCount={0}
       reviewSheetCount={1}
       isScanningRemainingSheets={false}
+      doubleFed={false}
     />,
     {
       apiMock,
@@ -778,6 +795,7 @@ test('disables the buttons while a sheet action is in progress', async () => {
       sheetsAboveCount={0}
       reviewSheetCount={1}
       isScanningRemainingSheets={false}
+      doubleFed={false}
     />,
     {
       apiMock,
@@ -812,11 +830,13 @@ function renderQueuedReview({
   sheetsAboveCount = 0,
   reviewSheetCount = 1,
   isScanningRemainingSheets = false,
+  doubleFed = false,
 }: {
   sheetId?: string;
   sheetsAboveCount?: number;
   reviewSheetCount?: number;
   isScanningRemainingSheets?: boolean;
+  doubleFed?: boolean;
 }): JSX.Element {
   return (
     <BallotEjectScreen
@@ -825,6 +845,7 @@ function renderQueuedReview({
       sheetsAboveCount={sheetsAboveCount}
       reviewSheetCount={reviewSheetCount}
       isScanningRemainingSheets={isScanningRemainingSheets}
+      doubleFed={doubleFed}
     />
   );
 }
@@ -854,6 +875,33 @@ test.each([
     expect(queryLocation(location)).toBeInTheDocument();
   }
 );
+
+test('says the scanner is holding the double-fed sheets in its output rollers', async () => {
+  apiMock.expectGetSheetForReview(SHEET_ID, BLANK_BALLOT_SHEET);
+  const { rerender } = renderInAppContext(
+    renderQueuedReview({
+      sheetsAboveCount: 2,
+      doubleFed: true,
+      isScanningRemainingSheets: true,
+    }),
+    { apiMock }
+  );
+  await screen.findByText('Blank Ballot');
+  expect(screen.queryByText(/output rollers/)).toBeNull();
+
+  rerender(
+    wrapInAppContext(
+      renderQueuedReview({ sheetsAboveCount: 2, doubleFed: true }),
+      {
+        apiMock,
+      }
+    )
+  );
+  screen.getByText(
+    'The scanner is holding double-fed sheets in its output rollers. Leave them there until review is done.'
+  );
+  expect(queryLocation('under the top 2 sheets')).toBeInTheDocument();
+});
 
 test('waits for the scanner to return the sheets it fed before allowing review', async () => {
   apiMock.expectGetSheetForReview(SHEET_ID, BLANK_BALLOT_SHEET);

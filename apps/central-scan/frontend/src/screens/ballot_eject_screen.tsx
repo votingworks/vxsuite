@@ -70,6 +70,7 @@ interface Props {
   sheetsAboveCount: number;
   reviewSheetCount: number;
   isScanningRemainingSheets: boolean;
+  doubleFed: boolean;
 }
 
 interface EjectInformation {
@@ -85,6 +86,7 @@ export function BallotEjectScreen({
   sheetsAboveCount,
   reviewSheetCount,
   isScanningRemainingSheets,
+  doubleFed,
 }: Props): JSX.Element | null {
   const { electionDefinition } = useContext(AppContext);
   assert(electionDefinition);
@@ -326,6 +328,12 @@ export function BallotEjectScreen({
                 in the output tray.
               </P>
             )}
+          {!isScanningRemainingSheets && doubleFed && (
+            <P>
+              The scanner is holding double-fed sheets in its output rollers.
+              Leave them there until review is done.
+            </P>
+          )}
           {ejectInfo.body}
           {ballotAuditId && (
             <React.Fragment>
