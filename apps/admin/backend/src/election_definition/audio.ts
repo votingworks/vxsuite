@@ -82,13 +82,12 @@ export type AudioImportError =
 export type InvalidAudioEntry =
   | {
       key: string;
-      reason:
-        | 'DuplicateKey'
-        | 'InvalidKey'
-        | 'TextMismatch'
-        | 'InvalidAudioFile';
+      reason: 'DuplicateKey' | 'InvalidKey' | 'TextMismatch';
     }
-  | { fileName: string; reason: 'UnmatchedAudioFile' };
+  | {
+      fileName: string;
+      reason: 'InvalidAudioFile' | 'UnmatchedAudioFile';
+    };
 
 /**
  * Result of importing audio files. Either the number loaded or an error.
@@ -97,7 +96,7 @@ export type AudioImportResult = Result<{ numLoaded: number }, AudioImportError>;
 
 const MANIFEST_FILE_NAME = 'manifest.csv';
 
-const REQUIRED_COLUMNS = ['id', 'text'] as const;
+const REQUIRED_COLUMNS = ['ID', 'Text'] as const;
 
 const AUDIO_ZIP_MAX_SIZE = 500_000_000; // 500 MB
 
@@ -283,7 +282,7 @@ export async function importAudioFiles(
   const [firstRow] = rows;
   if (!firstRow) return err({ type: 'ManifestEmpty' });
   const missingColumns = REQUIRED_COLUMNS.filter(
-    (column) => !(column in firstRow)
+    (column) => !(column.toLowerCase() in firstRow)
   );
   if (missingColumns.length > 0) {
     return err({ type: 'ManifestMissingColumns', columns: missingColumns });
@@ -319,12 +318,13 @@ export async function importAudioFiles(
       continue;
     }
 
-    const audioFile = entries.get(audioFileName(key));
+    const fileName = audioFileName(key);
+    const audioFile = entries.get(fileName);
     if (!audioFile) continue;
 
     const audioData = await readEntry(audioFile).catch(() => undefined);
     if (!audioData || !isMp3(audioData)) {
-      invalidEntries.push({ key, reason: 'InvalidAudioFile' });
+      invalidEntries.push({ fileName, reason: 'InvalidAudioFile' });
       continue;
     }
 

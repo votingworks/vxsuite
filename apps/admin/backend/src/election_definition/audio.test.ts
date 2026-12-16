@@ -749,13 +749,16 @@ describe('importAudioFiles', () => {
         type: 'InvalidEntries',
         entries: [
           { key: 'electionTitle', reason: 'TextMismatch' },
-          { key: 'stateName', reason: 'InvalidAudioFile' },
-          { key: 'districtName:district-1', reason: 'InvalidAudioFile' },
+          { fileName: 'stateName.mp3', reason: 'InvalidAudioFile' },
+          {
+            fileName: 'districtName.district-1.mp3',
+            reason: 'InvalidAudioFile',
+          },
           { key: 'contestTitle:no-such-contest', reason: 'InvalidKey' },
-          { key: 'jurisdictionName', reason: 'InvalidAudioFile' },
+          { fileName: 'jurisdictionName.mp3', reason: 'InvalidAudioFile' },
           { key: 'not a key', reason: 'InvalidKey' },
-          { key: 'number1', reason: 'InvalidAudioFile' },
-          { key: 'buttonOkay', reason: 'InvalidAudioFile' },
+          { fileName: 'number1.mp3', reason: 'InvalidAudioFile' },
+          { fileName: 'buttonOkay.mp3', reason: 'InvalidAudioFile' },
           { key: 'electionDate', reason: 'DuplicateKey' },
           {
             fileName: 'contestTitle.no-such-contest.mp3',
@@ -838,7 +841,7 @@ describe('importAudioFiles', () => {
     {
       name: 'a manifest missing columns',
       manifest: 'Context,File\nElection Title,a.mp3\n',
-      expected: { type: 'ManifestMissingColumns', columns: ['id', 'text'] },
+      expected: { type: 'ManifestMissingColumns', columns: ['ID', 'Text'] },
     },
   ];
 
@@ -911,7 +914,9 @@ describe('importAudioFiles', () => {
     ).toEqual(
       err({
         type: 'InvalidEntries',
-        entries: [{ key: 'electionTitle', reason: 'InvalidAudioFile' }],
+        entries: [
+          { fileName: 'electionTitle.mp3', reason: 'InvalidAudioFile' },
+        ],
       })
     );
     expect(store.getAudioClipTexts(ELECTION_ID, ENGLISH)).toEqual([]);
