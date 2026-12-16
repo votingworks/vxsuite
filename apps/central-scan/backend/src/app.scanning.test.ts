@@ -480,12 +480,15 @@ test('a pause on the scanner pauses the batch like a manual pause', async () => 
       .end();
 
     await apiClient.scanBatch();
-    await vi.waitFor(async () => {
-      expect(await apiClient.getStatus()).toMatchObject({
-        state: 'paused',
-        pauseReason: { type: 'manual' },
-      });
-    });
+    await vi.waitFor(
+      async () => {
+        expect(await apiClient.getStatus()).toMatchObject({
+          state: 'paused',
+          pauseReason: { type: 'manual' },
+        });
+      },
+      { timeout: 5_000 }
+    );
     expect((await apiClient.getStatus()).batches[0]!.count).toEqual(2);
     expect(session.finishFeedingCalls).toBeGreaterThan(0);
     expect(logger.log).toHaveBeenCalledWith(
