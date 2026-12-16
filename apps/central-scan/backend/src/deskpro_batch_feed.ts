@@ -44,6 +44,13 @@ export const DEFAULT_TRAILING_IMAGES_WAIT_MS = 1_000;
  */
 export const DEFAULT_SCANNER_PAUSE_GRACE_MS = 1_000;
 
+/**
+ * - `busy`: scanning, or not ready
+ * - `outOfPaper`: ready with the feeder empty, as at the end of a stack
+ * - `pausedWithPaper`: ready with paper still in the feeder
+ */
+type ScannerSituation = 'busy' | 'outOfPaper' | 'pausedWithPaper';
+
 type SheetResult = Result<ScannedSheetInfo | undefined, BatchScannerError>;
 
 /** A scanner command that failed, and which step of the session sent it. */
@@ -414,29 +421,44 @@ export class DeskProBatchFeed {
     }
     if (this.isSettled()) return;
     this.watchForScannerPause();
-    if (this.sawScanning && this.feederEmpty && this.ready) {
-      if (this.phase !== 'draining') {
-        this.phase = 'draining';
-        // TODO: wait for a signal that every image has arrived (e.g.
-        // `getStatus().imagesAvailable` reaching 0) instead of a fixed wait.
-        this.endTimer = setTimeout(
-          () => this.finish(),
-          this.trailingImagesWaitMs
-        );
-      }
-    } else if (this.phase === 'draining') {
-      this.phase = 'feeding';
-      clearTimeout(this.endTimer);
+    const situation = this.scannerSituation();
+    switch (situation) {
+      case 'outOfPaper':
+        this.startDraining();
+        break;
+      case 'pausedWithPaper':
+      case 'busy':
+        this.stopDraining();
+        break;
+      default:
+        throwIllegalValue(situation);
     }
   }
 
-  /** Whether the scanner is ready with paper left in the feeder though nothing asked it to stop. */
+  private scannerSituation(): ScannerSituation {
+    if (!this.sawScanning || !this.ready) return 'busy';
+    return this.feederEmpty ? 'outOfPaper' : 'pausedWithPaper';
+  }
+
+  private startDraining(): void {
+    if (this.phase === 'draining') return;
+    this.phase = 'draining';
+    // TODO: wait for a signal that every image has arrived (e.g.
+    // `getStatus().imagesAvailable` reaching 0) instead of a fixed wait.
+    this.endTimer = setTimeout(() => this.finish(), this.trailingImagesWaitMs);
+  }
+
+  private stopDraining(): void {
+    if (this.phase !== 'draining') return;
+    this.phase = 'feeding';
+    clearTimeout(this.endTimer);
+  }
+
+  /** Whether the scanner stopped with paper left in the feeder though nothing asked it to. */
   private looksPausedOnScanner(): boolean {
     return (
       this.phase === 'feeding' &&
-      this.sawScanning &&
-      this.ready &&
-      !this.feederEmpty &&
+      this.scannerSituation() === 'pausedWithPaper' &&
       !this.pausedOnScanner &&
       this.halting === undefined &&
       this.stopping === undefined
