@@ -193,12 +193,21 @@ export class DeskProBatchFeed {
     if (started.isErr()) {
       return err({ step: 'scanStart', error: started.err() });
     }
-    if (this.phase === 'idle') {
-      this.phase = 'feeding';
-      this.watchForScannerPause();
-    } else if (this.isSettled()) {
-      this.phase = 'failed';
-      void this.stopScanner();
+    switch (this.phase) {
+      case 'idle':
+        this.phase = 'feeding';
+        this.watchForScannerPause();
+        break;
+      case 'feeding':
+      case 'draining':
+        break;
+      case 'failed':
+      case 'done':
+        this.phase = 'failed';
+        void this.stopScanner();
+        break;
+      default:
+        throwIllegalValue(this.phase);
     }
     return ok();
   }

@@ -1283,6 +1283,56 @@ test('ends normally when the batch ends before the scanner acknowledges starting
   await expectEndWithoutStopping(batch, daemon);
 });
 
+test('keeps feeding when paper is added before the scanner acknowledges starting', async () => {
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+  onTestFinished(() => {
+    vi.useRealTimers();
+  });
+  const { scanner, daemons } = setUpScanner({ trailingImagesWaitMs: 1_000 });
+  const batch = scanner.startBatch();
+  const firstSheet = batch.scanSheet();
+  const daemon = await daemons.next();
+  await daemon.expectOpenSession();
+  await daemon.expectCommand({ kind: 'getStatus' });
+  daemon.respondFeederStatus(true);
+  await daemon.expectCommand({ kind: 'scanStart' });
+  daemon.sendEvent(control(ControlType.Status, ScannerState.Scanning));
+  daemon.sendBatchEnd();
+  daemon.sendEvent(control(ControlType.Feeder, 1));
+  daemon.respondOk();
+  await vi.advanceTimersByTimeAsync(1_000);
+  daemon.sendSheet(1);
+  expect(await firstSheet).toEqual(sheetImages(1));
+
+  const end = batch.scanSheet();
+  daemon.sendBatchEnd();
+  await vi.advanceTimersByTimeAsync(1_000);
+  expect(await end).toEqual(NO_MORE_SHEETS);
+
+  await expectEndWithoutStopping(batch, daemon);
+});
+
+test('fails when the scanner errors at the end of the batch before acknowledging starting it', async () => {
+  const { scanner, daemons } = setUpScanner();
+  const batch = scanner.startBatch();
+  const firstSheet = batch.scanSheet();
+  const daemon = await daemons.next();
+  await daemon.expectOpenSession();
+  await daemon.expectCommand({ kind: 'getStatus' });
+  daemon.respondFeederStatus(true);
+  await daemon.expectCommand({ kind: 'scanStart' });
+  daemon.sendEvent(control(ControlType.Status, ScannerState.Scanning));
+  daemon.sendBatchEnd();
+  daemon.sendEvent(control(ControlType.ScanErrorPaperJam, 0, '237'));
+  await daemon.expectCommand({ kind: 'scanStop' });
+  daemon.respondOk();
+  daemon.respondOk();
+  expect(await firstSheet).toEqual(JAMMED);
+  await daemon.expectExit();
+
+  await expectEndOfClosedSession(batch, daemon);
+});
+
 test('ignores the end of the batch and later images once the feed has failed', async () => {
   const { batch, daemon, firstSheet } = await startFeeding();
   daemon.sendSheet(1);
