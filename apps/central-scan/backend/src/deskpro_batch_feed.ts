@@ -80,10 +80,19 @@ export interface DeskProBatchFeedOptions {
  * - `idle`: before the scanner has accepted `scanStart`
  * - `feeding`: scanning sheets
  * - `draining`: feeder empty and scanner ready, waiting for trailing images
+ * - `pausedOnScanner`: the scanner paused itself with paper left, until the feed is stopped
+ * - `stopping`: asked to stop, waiting for the scanner and for trailing images
  * - `failed`: the feed has failed, but the scanner may still be moving
  * - `done`: the feed has ended and the scanner has stopped
  */
-type Phase = 'idle' | 'feeding' | 'draining' | 'failed' | 'done';
+type Phase =
+  | 'idle'
+  | 'feeding'
+  | 'draining'
+  | 'pausedOnScanner'
+  | 'stopping'
+  | 'failed'
+  | 'done';
 
 interface SheetSides {
   front?: EncodedImage;
@@ -153,9 +162,8 @@ export class DeskProBatchFeed {
   private takenSheets = 0;
   private endTimer?: NodeJS.Timeout;
   private scannerPauseTimer?: NodeJS.Timeout;
-  private pausedOnScanner = false;
   private halting?: Promise<Result<void, BatchScannerError>>;
-  private stopping?: Promise<Result<void, ScannerError>>;
+  private scanStopResult?: Promise<Result<void, ScannerError>>;
   private failure?: BatchScannerError;
   private readonly driverLog: string[] = [];
 
@@ -207,6 +215,8 @@ export class DeskProBatchFeed {
         break;
       case 'feeding':
       case 'draining':
+      case 'pausedOnScanner':
+      case 'stopping':
         break;
       case 'failed':
       case 'done':
@@ -255,7 +265,9 @@ export class DeskProBatchFeed {
     if (this.phase === 'idle' || this.phase === 'done') {
       return ok();
     }
-    const wasFeeding = this.phase === 'feeding';
+    const wasFeeding =
+      this.phase === 'feeding' || this.phase === 'pausedOnScanner';
+    if (this.phase !== 'failed') this.phase = 'stopping';
     const stopped = await timeout(this.stopTimeoutMs, this.stopScanner());
     if (wasFeeding && (stopped.type === 'timeout' || stopped.value.isErr())) {
       this.finish();
@@ -269,8 +281,8 @@ export class DeskProBatchFeed {
   }
 
   private stopScanner(): Promise<Result<void, ScannerError>> {
-    this.stopping ??= this.client.scanStop();
-    return this.stopping;
+    this.scanStopResult ??= this.client.scanStop();
+    return this.scanStopResult;
   }
 
   /** Resolves once the feed has ended, successfully or not. */
@@ -441,7 +453,7 @@ export class DeskProBatchFeed {
   }
 
   private startDraining(): void {
-    if (this.phase === 'draining') return;
+    if (this.phase !== 'idle' && this.phase !== 'feeding') return;
     this.phase = 'draining';
     // TODO: wait for a signal that every image has arrived (e.g.
     // `getStatus().imagesAvailable` reaching 0) instead of a fixed wait.
@@ -457,11 +469,7 @@ export class DeskProBatchFeed {
   /** Whether the scanner stopped with paper left in the feeder though nothing asked it to. */
   private looksPausedOnScanner(): boolean {
     return (
-      this.phase === 'feeding' &&
-      this.scannerSituation() === 'pausedWithPaper' &&
-      !this.pausedOnScanner &&
-      this.halting === undefined &&
-      this.stopping === undefined
+      this.phase === 'feeding' && this.scannerSituation() === 'pausedWithPaper'
     );
   }
 
@@ -478,7 +486,7 @@ export class DeskProBatchFeed {
   }
 
   private async disarmPausedScanner(): Promise<void> {
-    this.pausedOnScanner = true;
+    this.phase = 'pausedOnScanner';
     this.onPausedOnScanner(await this.client.setReady(false));
   }
 
@@ -503,7 +511,7 @@ export class DeskProBatchFeed {
   /** Fails the feed, stopping the scanner so it feeds no sheets the batch won't count. */
   private fail(code: BatchScannerErrorCode, message: string): void {
     if (this.isSettled()) return;
-    const wasFeeding = this.phase === 'feeding' || this.phase === 'draining';
+    const wasFeeding = this.phase !== 'idle';
     this.failure = { code, message };
     this.settle(
       this.phase === 'idle' ? 'done' : 'failed',
