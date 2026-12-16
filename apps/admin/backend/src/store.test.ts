@@ -1583,7 +1583,7 @@ describe('getTabulationGroups', () => {
   });
 });
 
-describe('party grouping for closed primaries with nonpartisan ballots', () => {
+describe('party grouping/filtering for closed primaries with nonpartisan ballots', () => {
   const MAMMAL_PARTY_ID = '0';
   const FISH_PARTY_ID = '1';
 
@@ -1694,6 +1694,8 @@ describe('party grouping for closed primaries with nonpartisan ballots', () => {
     return result;
   }
 
+  const { NO_PARTY_ID } = Tabulation;
+
   test('getTabulationGroups() uses NO_PARTY_ID when not excluded by filters', async () => {
     const { store, election, electionId } = await setUp(newClosedPrimary());
     addNonPartisanCvrs({ electionId, store });
@@ -1729,6 +1731,25 @@ describe('party grouping for closed primaries with nonpartisan ballots', () => {
 
     expectArrayMatch(
       getGroups({
+        filter: { partyIds: [MAMMAL_PARTY_ID, NO_PARTY_ID] },
+        groupBy: { groupByParty: true, groupByBallotStyle: true },
+      }),
+      [
+        { partyId: MAMMAL_PARTY_ID, ballotStyleGroupId: MAMMAL_GROUP_ID },
+        { partyId: NO_PARTY_ID, ballotStyleGroupId: NP_GROUP_ID },
+      ]
+    );
+
+    expectArrayMatch(
+      getGroups({
+        filter: { partyIds: [NO_PARTY_ID] },
+        groupBy: { groupByParty: true },
+      }),
+      [{ partyId: NO_PARTY_ID }]
+    );
+
+    expectArrayMatch(
+      getGroups({
         filter: { partyIds: [MAMMAL_PARTY_ID] },
         groupBy: { groupByParty: true },
       }),
@@ -1759,8 +1780,23 @@ describe('party grouping for closed primaries with nonpartisan ballots', () => {
       ],
     });
 
-    const filteredCvrs = getCvrs({ filter: { partyIds: [MAMMAL_PARTY_ID] } });
-    expect(partyIdsByBallotStyle(filteredCvrs)).toEqual({
+    const mammalAndNoPartyCvrs = getCvrs({
+      filter: { partyIds: [MAMMAL_PARTY_ID, NO_PARTY_ID] },
+    });
+    expect(partyIdsByBallotStyle(mammalAndNoPartyCvrs)).toEqual({
+      [MAMMAL_GROUP_ID]: [MAMMAL_PARTY_ID, MAMMAL_PARTY_ID],
+      [NP_GROUP_ID]: [NO_PARTY_ID, NO_PARTY_ID, NO_PARTY_ID],
+    });
+
+    const noPartyCvrs = getCvrs({
+      filter: { partyIds: [NO_PARTY_ID] },
+    });
+    expect(partyIdsByBallotStyle(noPartyCvrs)).toEqual({
+      [NP_GROUP_ID]: [NO_PARTY_ID, NO_PARTY_ID, NO_PARTY_ID],
+    });
+
+    const mammalCvrs = getCvrs({ filter: { partyIds: [MAMMAL_PARTY_ID] } });
+    expect(partyIdsByBallotStyle(mammalCvrs)).toEqual({
       [MAMMAL_GROUP_ID]: [MAMMAL_PARTY_ID, MAMMAL_PARTY_ID],
     });
   });
@@ -1795,12 +1831,27 @@ describe('party grouping for closed primaries with nonpartisan ballots', () => {
       ]
     );
 
-    const filteredTallies = getTallies({
+    const noPartyTallies = getTallies({
+      filter: { partyIds: [NO_PARTY_ID] },
+      groupBy: { groupByParty: true, groupByBallotStyle: true },
+    });
+    expectArrayMatch(
+      [...noPartyTallies],
+      [
+        expect.objectContaining({
+          ballotStyleGroupId: NP_GROUP_ID,
+          partyId: NO_PARTY_ID,
+          tally: 3,
+        }),
+      ]
+    );
+
+    const mammalTallies = getTallies({
       filter: { partyIds: [MAMMAL_PARTY_ID] },
       groupBy: { groupByParty: true, groupByBallotStyle: true },
     });
     expectArrayMatch(
-      [...filteredTallies],
+      [...mammalTallies],
       [
         expect.objectContaining({
           ballotStyleGroupId: MAMMAL_GROUP_ID,
@@ -1839,13 +1890,161 @@ describe('party grouping for closed primaries with nonpartisan ballots', () => {
       ],
     });
 
-    const filteredWriteIns = getTallies({
+    const noPartyWriteIns = getTallies({
+      filter: { partyIds: [NO_PARTY_ID] },
+      groupBy: { groupByParty: true, groupByBallotStyle: true },
+    });
+    expect(partyIdsByBallotStyle(noPartyWriteIns)).toEqual({
+      [NP_GROUP_ID]: [NO_PARTY_ID, NO_PARTY_ID, NO_PARTY_ID],
+    });
+
+    const mammalWriteIns = getTallies({
       filter: { partyIds: [MAMMAL_PARTY_ID] },
       groupBy: { groupByParty: true, groupByBallotStyle: true },
     });
-    expect(partyIdsByBallotStyle(filteredWriteIns)).toEqual({
+    expect(partyIdsByBallotStyle(mammalWriteIns)).toEqual({
       [MAMMAL_GROUP_ID]: [MAMMAL_PARTY_ID, MAMMAL_PARTY_ID],
     });
+  });
+
+  test('getManualResults() supports NO_PARTY_ID filter', async () => {
+    const { store, election, electionId } = await setUp(newClosedPrimary());
+
+    for (const [ballotStyleGroupId, ballotCount] of [
+      [MAMMAL_GROUP_ID, 5],
+      [FISH_GROUP_ID, 6],
+      [NP_GROUP_ID, 7],
+    ] as const) {
+      store.setManualResults({
+        electionId,
+        precinctId: 'precinct-1',
+        ballotStyleGroupId,
+        votingMethod: 'precinct',
+        manualResults: { ballotCount, contestResults: {} },
+      });
+    }
+
+    function getBallotCounts(filter: Tabulation.Filter) {
+      return store
+        .getManualResults({ election, electionId, filter })
+        .map((r) => [r.ballotStyleGroupId, r.manualResults.ballotCount]);
+    }
+
+    expectArrayMatch(getBallotCounts({ partyIds: [NO_PARTY_ID] }), [
+      [NP_GROUP_ID, 7],
+    ]);
+
+    expectArrayMatch(
+      getBallotCounts({ partyIds: [FISH_PARTY_ID, NO_PARTY_ID] }),
+      [
+        [FISH_GROUP_ID, 6],
+        [NP_GROUP_ID, 7],
+      ]
+    );
+
+    expectArrayMatch(getBallotCounts({ partyIds: [MAMMAL_PARTY_ID] }), [
+      [MAMMAL_GROUP_ID, 5],
+    ]);
+  });
+
+  test('getFilteredContests() supports NO_PARTY_ID filter', async () => {
+    const { store, election, electionId } = await setUp(newClosedPrimary());
+    const npBallotStyle = find(
+      election.ballotStyles,
+      (bs) => bs.groupId === NP_GROUP_ID
+    );
+    const mammalBallotStyle = find(
+      election.ballotStyles,
+      (bs) => bs.groupId === MAMMAL_GROUP_ID
+    );
+
+    const mammalAndNoPartyContests = store.getFilteredContests({
+      election,
+      electionId,
+      filter: { partyIds: [MAMMAL_PARTY_ID, NO_PARTY_ID] },
+    });
+    expectArrayMatch(mammalAndNoPartyContests, [
+      ...new Set(
+        [
+          ...getContests({ ballotStyle: mammalBallotStyle, election }),
+          ...getContests({ ballotStyle: npBallotStyle, election }),
+        ].map((c) => c.id)
+      ),
+    ]);
+
+    const noPartyContests = store.getFilteredContests({
+      election,
+      electionId,
+      filter: { partyIds: [NO_PARTY_ID] },
+    });
+    expectArrayMatch(
+      noPartyContests,
+      getContests({ ballotStyle: npBallotStyle, election }).map((c) => c.id)
+    );
+  });
+
+  describe('rejects NO_PARTY_ID filter for non-closed-primary elections', () => {
+    const noPartyFilter: Tabulation.Filter = {
+      partyIds: [Tabulation.NO_PARTY_ID],
+    };
+    const expectedError =
+      '"No Party" filter is only supported for closed primaries';
+
+    async function setUpGeneral() {
+      return setUp(electionFamousNames2021Fixtures.readElection());
+    }
+
+    test('for getTabulationGroups()', async () => {
+      const { store, election, electionId } = await setUpGeneral();
+      expect(() =>
+        store.getTabulationGroups({
+          election,
+          electionId,
+          filter: noPartyFilter,
+        })
+      ).toThrow(expectedError);
+    });
+
+    test('for getFilteredContests()', async () => {
+      const { store, election, electionId } = await setUpGeneral();
+      expect(() =>
+        store.getFilteredContests({
+          election,
+          electionId,
+          filter: noPartyFilter,
+        })
+      ).toThrow(expectedError);
+    });
+
+    test('for getCastVoteRecords()', async () => {
+      const { store, election, electionId } = await setUpGeneral();
+      expect(() => [
+        ...store.getCastVoteRecords({
+          election,
+          electionId,
+          excludeWithheldBallots: false,
+          filter: noPartyFilter,
+        }),
+      ]).toThrow(expectedError);
+    });
+
+    test('for getManualResults()', async () => {
+      const { store, election, electionId } = await setUpGeneral();
+      expect(() =>
+        store.getManualResults({ election, electionId, filter: noPartyFilter })
+      ).toThrow(expectedError);
+    });
+  });
+
+  test('getFilteredContests() includes all contests for general elections', async () => {
+    const { store, election, electionId } = await setUp(
+      electionFamousNames2021Fixtures.readElection()
+    );
+
+    expectArrayMatch(
+      store.getFilteredContests({ election, electionId }),
+      election.contests.map((c) => c.id)
+    );
   });
 
   describe('omits NO_PARTY_ID group when there are no nonpartisan ballot styles', () => {
