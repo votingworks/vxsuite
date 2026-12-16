@@ -880,10 +880,6 @@
   "ballotStrings": {
     "en": {
       "ballotLanguage": "English",
-      "ballotStyleId": {
-        "ballot-style-1": "ballot-style-1",
-        "ballot-style-2": "ballot-style-2"
-      },
       "candidateName": {
         "alice-jones": "Alice Jones",
         "bob-smith": "Bob Smith",

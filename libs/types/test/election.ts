@@ -107,9 +107,6 @@ export const electionData = `
        "pollingPlaceName": {
           "polling-place-1": "Polling Place"
        },
-       "ballotStyleId": {
-          "1": "1"
-       },
        "candidateName": {
           "C": "CANDIDATE"
        },
@@ -208,10 +205,6 @@ export const primaryElection: Election = {
     en: {
       ...assertDefined(election.ballotStrings['en']),
       electionTitle: 'Primary Election',
-      ballotStyleId: {
-        '1D': '1D',
-        '1R': '1R',
-      },
       candidateName: {
         CD: 'CANDIDATE',
         CR: 'CANDIDATE',
@@ -442,10 +435,6 @@ const electionTwoPartyPrimaryData = `
       },
       "pollingPlaceName": {
         "polling-place-1": "Polling Place"
-      },
-      "ballotStyleId": {
-        "1M": "1M",
-        "2F": "2F"
       },
       "candidateName": {
         "horse": "Horse",

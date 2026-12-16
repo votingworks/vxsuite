@@ -464,11 +464,6 @@
   "ballotStrings": {
     "en": {
       "ballotLanguage": "English",
-      "ballotStyleId": {
-        "1-Li_en": "1-Li",
-        "1-C_en": "1-C",
-        "1-F_en": "1-F"
-      },
       "candidateName": {
         "aaron-alligator": "Aaron Alligator",
         "peter-pigeon": "Peter Pigeon",

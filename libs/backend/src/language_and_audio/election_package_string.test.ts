@@ -79,7 +79,7 @@ describe('translateAllElectionPackageStrings', () => {
     ]);
     assert(electionStrings[LanguageCode.ENGLISH]);
     expect(Object.keys(electionStrings[LanguageCode.ENGLISH]!)).toHaveLength(
-      16
+      15
     );
   });
 });

@@ -162,9 +162,6 @@ function expectedEnglishBallotStrings(election: Election): UiStringsPackage {
     ...expectedStrings,
     [LanguageCode.ENGLISH]: {
       ...expectedStrings[LanguageCode.ENGLISH]!,
-      ballotStyleId: Object.fromEntries(
-        election.ballotStyles.map(({ id, groupId }) => [id, groupId])
-      ),
       districtName: Object.fromEntries(
         election.districts.map(({ id, name }) => [id, name])
       ),
@@ -761,11 +758,6 @@ test('Election package and ballots export', async () => {
           uiStrings
         );
       if (
-        Array.isArray(stringKey) &&
-        stringKey[0] === ElectionStringKey.BALLOT_STYLE_ID
-      ) {
-        expect(stringInLanguage).not.toBeDefined();
-      } else if (
         Array.isArray(stringKey) &&
         stringKey[0] === ElectionStringKey.CANDIDATE_NAME
       ) {

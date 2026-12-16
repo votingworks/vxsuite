@@ -1,5 +1,4 @@
 import {
-  type BallotStyle,
   type Candidate,
   type CandidateContest,
   type Contest,
@@ -36,17 +35,6 @@ export const electionStrings = {
         displayLanguageCode: DEFAULT_LANGUAGE_CODE,
       })}
     </UiString>
-  ),
-
-  [Key.BALLOT_STYLE_ID]: (ballotStyle: BallotStyle) => (
-    <InEnglish>
-      <UiString
-        uiStringKey={Key.BALLOT_STYLE_ID}
-        uiStringSubKey={ballotStyle.groupId}
-      >
-        {ballotStyle.groupId}
-      </UiString>
-    </InEnglish>
   ),
 
   [Key.CANDIDATE_DESIGNATION]: (candidate: Candidate) => (

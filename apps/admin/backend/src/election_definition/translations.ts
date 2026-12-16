@@ -107,7 +107,6 @@ const APP_STRING_CONTEXT = 'VxSuite Interface';
 
 const ELECTION_STRING_CONTEXTS: Record<ElectionStringKey, string> = {
   [ElectionStringKey.BALLOT_LANGUAGE]: 'Ballot Language',
-  [ElectionStringKey.BALLOT_STYLE_ID]: 'Ballot Style ID',
   [ElectionStringKey.CANDIDATE_DESIGNATION]: 'Candidate Designation',
   [ElectionStringKey.CANDIDATE_NAME]: 'Candidate Name',
   [ElectionStringKey.CONTEST_DESCRIPTION]: 'Contest Description',
@@ -164,7 +163,6 @@ function findParentName(
         )
       ).name;
     case ElectionStringKey.BALLOT_LANGUAGE:
-    case ElectionStringKey.BALLOT_STYLE_ID:
     case ElectionStringKey.CONTEST_TITLE:
     case ElectionStringKey.DISTRICT_NAME:
     case ElectionStringKey.ELECTION_DATE:
@@ -388,7 +386,7 @@ function buildElectionStrings(
   for (const electionString of allElectionStrings) {
     const { stringKey, stringInEnglish } = electionString;
     const config = getElectionStringConfig(electionString);
-    if (config.translatable && config.customTranslationMethod) {
+    if (config.customTranslationMethod) {
       for (const languageCode of [
         LanguageCode.ENGLISH,
         ...translatedStringsByLanguage.keys(),

@@ -110,21 +110,6 @@ function setInternationalizedUiStrings(params: {
 }
 
 /**
- * Sets the default English language string for the given ballot content text.
- * Used for content that will be spoken, but not translated, like ballot style.
- */
-function setStaticUiString(params: {
-  uiStrings: UiStringsPackage;
-  stringKey: StringKey;
-  value: string;
-}) {
-  const { stringKey, uiStrings, value } = params;
-
-  const valuePath = [DEFAULT_LANGUAGE_CODE, stringKey].flat();
-  setUiStringValue(uiStrings, valuePath, value);
-}
-
-/**
  * Returns all the language codes in use in a CDF election based on the election
  * title internationalized text.
  */
@@ -167,23 +152,6 @@ const extractorFns: Record<
             ),
           })
         ),
-      });
-    }
-  },
-
-  [ElectionStringKey.BALLOT_STYLE_ID](cdfElection, uiStrings) {
-    for (const ballotStyle of assertDefined(cdfElection.Election[0])
-      .BallotStyle) {
-      const ballotStyleId = assertDefined(
-        ballotStyle.ExternalIdentifier[0]
-      ).Value;
-
-      setStaticUiString({
-        stringKey: [ElectionStringKey.BALLOT_STYLE_ID, ballotStyleId],
-        uiStrings,
-        // TODO(kofi): Should we start populating the `Label` field to provide
-        // more user-friendly display values?
-        value: assertDefined(ballotStyle.ExternalIdentifier[0]).Value,
       });
     }
   },

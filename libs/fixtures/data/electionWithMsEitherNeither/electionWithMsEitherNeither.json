@@ -519,7 +519,6 @@
   "ballotStrings": {
     "en": {
       "ballotLanguage": "English",
-      "ballotStyleId": { "1M": "1M", "2F": "2F" },
       "candidateName": {
         "horse": "Horse",
         "otter": "Otter",

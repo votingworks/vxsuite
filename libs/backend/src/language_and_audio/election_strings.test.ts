@@ -218,10 +218,6 @@ test('shouldTranslateElectionString', () => {
     stringKey: [ElectionStringKey.CANDIDATE_NAME, 'horse'],
     stringInEnglish: 'Horse',
   };
-  const ballotStyleId: ElectionString = {
-    stringKey: [ElectionStringKey.BALLOT_STYLE_ID, '1-Ma_en'],
-    stringInEnglish: '1-Ma',
-  };
   const electionDate: ElectionString = {
     stringKey: ElectionStringKey.ELECTION_DATE,
     stringInEnglish: 'September 8, 2021',
@@ -233,9 +229,6 @@ test('shouldTranslateElectionString', () => {
 
   expect(shouldTranslateElectionString(contestTitle, SPANISH)).toEqual(true);
   expect(shouldTranslateElectionString(contestTitle, ENGLISH)).toEqual(true);
-
-  expect(shouldTranslateElectionString(ballotStyleId, SPANISH)).toEqual(false);
-  expect(shouldTranslateElectionString(ballotStyleId, ENGLISH)).toEqual(false);
 
   expect(shouldTranslateElectionString(electionDate, SPANISH)).toEqual(false);
   expect(shouldTranslateElectionString(electionDate, ENGLISH)).toEqual(false);

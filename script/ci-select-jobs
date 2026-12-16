@@ -27,7 +27,7 @@ elif ! base="$(git merge-base origin/main "${commit}")"; then
 else
   changed="$(git diff --name-only --no-renames "${base}" "${commit}")"
   run_all_files="$(
-    jq -r --arg changed "${changed}" '
+    jq -r --rawfile changed <(printf '%s' "${changed}") '
       .runAllPrefixes as $prefixes
       | $changed | split("\n")[]
       | select(. as $file | any($prefixes[]; . as $p | $file | startswith($p)))
@@ -43,7 +43,7 @@ else
         jq -c '[.packages.items[].path]'
     )"
     mapfile -t filters < <(
-      jq -r --arg changed "${changed}" '
+      jq -r --rawfile changed <(printf '%s' "${changed}") '
         ($changed | split("\n")) as $files
         | .externalInputs | to_entries[]
         | .key as $pattern
@@ -59,7 +59,7 @@ else
     fi
     echo "Affected packages: ${affected}" >&2
     jobs="$(
-      jq -r --argjson affected "${affected}" --arg changed "${changed}" '
+      jq -r --argjson affected "${affected}" --rawfile changed <(printf '%s' "${changed}") '
         .rustPattern as $rust
         | (.packageJobs[$affected[]] // empty),
           (if $changed | split("\n") | any(test($rust)) then .rustJob else empty end)

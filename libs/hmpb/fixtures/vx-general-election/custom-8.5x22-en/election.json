@@ -5,16 +5,6 @@
   },
   "ballotStrings": {
     "en": {
-      "ballotStyleId": {
-        "1_zh-Hans": "1",
-        "1_zh-Hant": "1",
-        "1_en": "1",
-        "1_es-US": "1",
-        "2_zh-Hans": "2",
-        "2_zh-Hant": "2",
-        "2_en": "2",
-        "2_es-US": "2"
-      },
       "candidateName": {
         "hildebrand-garritty": "Ashley Hildebrand-McDougall and James Garritty",
         "barchi-hallaren": "Joseph Barchi and Joseph Hallaren",

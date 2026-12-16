@@ -8,7 +8,6 @@ import type { Dictionary } from './generic.ts';
  */
 export const ElectionStringKey = {
   BALLOT_LANGUAGE: 'ballotLanguage',
-  BALLOT_STYLE_ID: 'ballotStyleId',
   CANDIDATE_DESIGNATION: 'candidateDesignation',
   CANDIDATE_NAME: 'candidateName',
   CONTEST_DESCRIPTION: 'contestDescription',
