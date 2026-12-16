@@ -36,19 +36,13 @@ test('getMachineState', () => {
   vi.stubEnv('VX_MACHINE_STATE', 'demo');
   expect(getMachineState()).toEqual({
     stateCode: 'DEMO',
-    features: {
-      ...stateFeatureConfigs.DEMO,
-      AUDIO_ENABLED: false,
-    },
+    features: stateFeatureConfigs.DEMO,
   });
 
   vi.stubEnv('VX_MACHINE_STATE', 'sli');
   expect(getMachineState()).toEqual({
     stateCode: 'SLI',
-    features: {
-      ...stateFeatureConfigs.DEMO,
-      AUDIO_ENABLED: false,
-    },
+    features: stateFeatureConfigs.DEMO,
   });
 
   vi.stubEnv('VX_MACHINE_STATE', 'MI');
