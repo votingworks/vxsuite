@@ -271,6 +271,375 @@ test('/files rejects file names that traverse out of the jurisdiction', async ()
   expect(await response.json()).toEqual({ message: 'invalid file name' });
 });
 
+describe('checkAuthorization', () => {
+  async function setUp() {
+    const context = await setupApp({
+      organizations,
+      jurisdictions,
+      users,
+    });
+    const { apiClient, auth0 } = context;
+
+    auth0.setLoggedInUser(supportUser);
+    const nonVxElectionId = (
+      await apiClient.createElection({
+        id: unsafeParse(ElectionIdSchema, 'non-vx-election'),
+        jurisdictionId: nonVxJurisdiction.id,
+      })
+    ).unsafeUnwrap();
+    const vxElectionId = (
+      await apiClient.createElection({
+        id: unsafeParse(ElectionIdSchema, 'vx-election'),
+        jurisdictionId: vxJurisdiction.id,
+      })
+    ).unsafeUnwrap();
+
+    return {
+      ...context,
+      nonVxElectionId,
+      vxElectionId,
+    };
+  }
+
+  test('rejects accessible electionId paired with inaccessible jurisdictionId', async () => {
+    const { apiClient, app, auth0, nonVxElectionId, vxElectionId } =
+      await setUp();
+    const { electionData } =
+      electionFamousNames2021Fixtures.readElectionDefinition();
+
+    auth0.setLoggedInUser(nonVxUser);
+
+    expect(
+      await app.request.post('/api/createElection').send({
+        id: 'cross-org-injected',
+        jurisdictionId: vxJurisdiction.id,
+        electionId: nonVxElectionId,
+      })
+    ).toEqual({ status: 400, body: { message: 'auth:forbidden' } });
+
+    expect(
+      await app.request.post('/api/createElection').send({
+        id: 'same-org-injected',
+        jurisdictionId: anotherNonVxJurisdiction.id,
+        electionId: nonVxElectionId,
+      })
+    ).toEqual({ status: 400, body: { message: 'auth:forbidden' } });
+
+    expect(
+      await app.request.post('/api/loadElection').send({
+        newId: 'loaded-injected',
+        jurisdictionId: vxJurisdiction.id,
+        electionId: nonVxElectionId,
+        upload: {
+          format: 'vxf',
+          electionFileContents: electionData,
+        },
+      })
+    ).toEqual({ status: 400, body: { message: 'auth:forbidden' } });
+
+    expect(
+      await app.request.post('/api/ttsEditsSet').send({
+        jurisdictionId: vxJurisdiction.id,
+        electionId: nonVxElectionId,
+        languageCode: LanguageCode.ENGLISH,
+        original: 'Test String',
+        data: {
+          exportSource: 'text',
+          phonetic: [],
+          text: 'Injected Edit',
+        },
+      })
+    ).toEqual({ status: 400, body: { message: 'auth:forbidden' } });
+
+    auth0.setLoggedInUser(nonVxOrganizationUser);
+    expect(
+      await app.request.post('/api/createElection').send({
+        id: 'org-user-injected',
+        jurisdictionId: vxJurisdiction.id,
+        electionId: nonVxElectionId,
+      })
+    ).toEqual({ status: 400, body: { message: 'auth:forbidden' } });
+
+    auth0.setLoggedInUser(supportUser);
+    expect((await apiClient.listElections()).map((e) => e.electionId)).toEqual([
+      vxElectionId,
+      nonVxElectionId,
+    ]);
+    expect(
+      await apiClient.ttsEditsGet({
+        jurisdictionId: vxJurisdiction.id,
+        languageCode: LanguageCode.ENGLISH,
+        original: 'Test String',
+      })
+    ).toBeNull();
+  });
+
+  test('rejects inaccessible electionId paired with accessible jurisdictionId', async () => {
+    const { apiClient, app, auth0, nonVxElectionId, vxElectionId } =
+      await setUp();
+
+    auth0.setLoggedInUser(nonVxUser);
+
+    expect(
+      await app.request.post('/api/deleteElection').send({
+        electionId: vxElectionId,
+        jurisdictionId: nonVxJurisdiction.id,
+      })
+    ).toEqual({ status: 400, body: { message: 'auth:forbidden' } });
+
+    expect(
+      await app.request.post('/api/getElectionInfo').send({
+        electionId: vxElectionId,
+        jurisdictionId: nonVxJurisdiction.id,
+      })
+    ).toEqual({ status: 400, body: { message: 'auth:forbidden' } });
+
+    expect(
+      await app.request.post('/api/createElection').send({
+        id: 'inaccessible-election-create',
+        jurisdictionId: nonVxJurisdiction.id,
+        electionId: vxElectionId,
+      })
+    ).toEqual({ status: 400, body: { message: 'auth:forbidden' } });
+
+    auth0.setLoggedInUser(supportUser);
+    expect((await apiClient.listElections()).map((e) => e.electionId)).toEqual([
+      vxElectionId,
+      nonVxElectionId,
+    ]);
+  });
+
+  test('allows requests when both electionId and jurisdictionId are accessible', async () => {
+    const { apiClient, app, auth0, nonVxElectionId } = await setUp();
+
+    auth0.setLoggedInUser(nonVxUser);
+
+    const createSameJurisdictionResponse = await app.request
+      .post('/api/createElection')
+      .send({
+        id: 'both-accessible-same',
+        jurisdictionId: nonVxJurisdiction.id,
+        electionId: nonVxElectionId,
+      });
+    expect(createSameJurisdictionResponse.status).toEqual(200);
+
+    // nonVxUser also has access to nhJurisdiction
+    const createOtherAccessibleJurisdictionResponse = await app.request
+      .post('/api/createElection')
+      .send({
+        id: 'both-accessible-other',
+        jurisdictionId: nhJurisdiction.id,
+        electionId: nonVxElectionId,
+      });
+    expect(createOtherAccessibleJurisdictionResponse.status).toEqual(200);
+
+    const getInfoResponse = await app.request
+      .post('/api/getElectionInfo')
+      .send({
+        electionId: nonVxElectionId,
+        jurisdictionId: nonVxJurisdiction.id,
+      });
+    expect(getInfoResponse.status).toEqual(200);
+
+    expect((await apiClient.listElections()).map((e) => e.electionId)).toEqual([
+      'both-accessible-other',
+      'both-accessible-same',
+      nonVxElectionId,
+    ]);
+  });
+
+  test('rejects non-string electionId values', async () => {
+    const { apiClient, app, auth0, nonVxElectionId, vxElectionId } =
+      await setUp();
+
+    auth0.setLoggedInUser(nonVxUser);
+
+    const nonStringJsonValues: unknown[] = [null, 1, true, {}, []];
+    for (const invalidElectionId of nonStringJsonValues) {
+      // Alone on an election-scoped method
+      expect(
+        await app.request.post('/api/getElectionInfo').send({
+          electionId: invalidElectionId,
+        })
+      ).toEqual({ status: 400, body: { message: 'auth:forbidden' } });
+
+      // Paired with an accessible jurisdictionId
+      expect(
+        await app.request.post('/api/createElection').send({
+          id: 'non-string-election-id',
+          jurisdictionId: nonVxJurisdiction.id,
+          electionId: invalidElectionId,
+        })
+      ).toEqual({ status: 400, body: { message: 'auth:forbidden' } });
+
+      // On a self-authorized method
+      expect(
+        await app.request.post('/api/listElections').send({
+          electionId: invalidElectionId,
+        })
+      ).toEqual({ status: 400, body: { message: 'auth:forbidden' } });
+    }
+
+    // Explicit `undefined` property preserved by Grout serialization
+    await expect(
+      apiClient.getElectionInfo({
+        electionId: undefined as unknown as ElectionId,
+      })
+    ).rejects.toThrow('auth:forbidden');
+
+    const createWithUndefinedElectionId: Parameters<
+      typeof apiClient.createElection
+    >[0] & { electionId: undefined } = {
+      id: 'undefined-election-id',
+      jurisdictionId: nonVxJurisdiction.id,
+      electionId: undefined,
+    };
+    await expect(
+      apiClient.createElection(createWithUndefinedElectionId)
+    ).rejects.toThrow('auth:forbidden');
+
+    await expect(
+      (
+        apiClient.listElections as unknown as (input: {
+          electionId: undefined;
+        }) => Promise<unknown>
+      )({ electionId: undefined })
+    ).rejects.toThrow('auth:forbidden');
+
+    auth0.setLoggedInUser(supportUser);
+    expect((await apiClient.listElections()).map((e) => e.electionId)).toEqual([
+      vxElectionId,
+      nonVxElectionId,
+    ]);
+  });
+
+  test('rejects non-string jurisdictionId values', async () => {
+    const { apiClient, app, auth0, nonVxElectionId, vxElectionId } =
+      await setUp();
+
+    auth0.setLoggedInUser(nonVxUser);
+
+    const nonStringJsonValues: unknown[] = [null, 1, true, {}, []];
+    for (const invalidJurisdictionId of nonStringJsonValues) {
+      // Alone on a jurisdiction-scoped method
+      expect(
+        await app.request.post('/api/createElection').send({
+          id: 'non-string-jurisdiction-id',
+          jurisdictionId: invalidJurisdictionId,
+        })
+      ).toEqual({ status: 400, body: { message: 'auth:forbidden' } });
+
+      // Paired with an accessible electionId
+      expect(
+        await app.request.post('/api/createElection').send({
+          id: 'non-string-jurisdiction-id-with-election',
+          jurisdictionId: invalidJurisdictionId,
+          electionId: nonVxElectionId,
+        })
+      ).toEqual({ status: 400, body: { message: 'auth:forbidden' } });
+
+      expect(
+        await app.request.post('/api/getElectionInfo').send({
+          electionId: nonVxElectionId,
+          jurisdictionId: invalidJurisdictionId,
+        })
+      ).toEqual({ status: 400, body: { message: 'auth:forbidden' } });
+
+      // On a self-authorized method
+      expect(
+        await app.request.post('/api/listJurisdictions').send({
+          jurisdictionId: invalidJurisdictionId,
+        })
+      ).toEqual({ status: 400, body: { message: 'auth:forbidden' } });
+    }
+
+    // Explicit `undefined` property preserved by Grout serialization
+    await expect(
+      apiClient.createElection({
+        id: 'undefined-jurisdiction-id',
+        jurisdictionId: undefined as unknown as string,
+      })
+    ).rejects.toThrow('auth:forbidden');
+
+    const getInfoWithUndefinedJurisdictionId: Parameters<
+      typeof apiClient.getElectionInfo
+    >[0] & { jurisdictionId: undefined } = {
+      electionId: nonVxElectionId,
+      jurisdictionId: undefined,
+    };
+    await expect(
+      apiClient.getElectionInfo(getInfoWithUndefinedJurisdictionId)
+    ).rejects.toThrow('auth:forbidden');
+
+    await expect(
+      (
+        apiClient.listJurisdictions as unknown as (input: {
+          jurisdictionId: undefined;
+        }) => Promise<unknown>
+      )({ jurisdictionId: undefined })
+    ).rejects.toThrow('auth:forbidden');
+
+    auth0.setLoggedInUser(supportUser);
+    expect((await apiClient.listElections()).map((e) => e.electionId)).toEqual([
+      vxElectionId,
+      nonVxElectionId,
+    ]);
+  });
+
+  test('rejects inaccessible scoping fields even on self-authorized methods', async () => {
+    const { app, auth0, vxElectionId } = await setUp();
+
+    auth0.setLoggedInUser(nonVxUser);
+
+    expect(
+      await app.request.post('/api/listElections').send({
+        electionId: vxElectionId,
+      })
+    ).toEqual({ status: 400, body: { message: 'auth:forbidden' } });
+
+    expect(
+      await app.request.post('/api/listJurisdictions').send({
+        jurisdictionId: vxJurisdiction.id,
+      })
+    ).toEqual({ status: 400, body: { message: 'auth:forbidden' } });
+  });
+
+  test('rejects missing scoping fields on methods requiring middleware authorization', async () => {
+    const { apiClient, app, auth0, nonVxElectionId, vxElectionId } =
+      await setUp();
+
+    auth0.setLoggedInUser(nonVxUser);
+
+    await suppressingConsoleOutput(async () => {
+      const missingElectionIdResponse = await app.request
+        .post('/api/getElectionInfo')
+        .send({});
+      expect(missingElectionIdResponse.status).toEqual(500);
+      expect(missingElectionIdResponse.body).toEqual({
+        message: expect.stringContaining(
+          'Auth info missing from input for API method `getElectionInfo`'
+        ),
+      });
+
+      const missingJurisdictionIdResponse = await app.request
+        .post('/api/createElection')
+        .send({ id: 'missing-jurisdiction' });
+      expect(missingJurisdictionIdResponse.status).toEqual(500);
+      expect(missingJurisdictionIdResponse.body).toEqual({
+        message: expect.stringContaining(
+          'Auth info missing from input for API method `createElection`'
+        ),
+      });
+    });
+
+    auth0.setLoggedInUser(supportUser);
+    expect((await apiClient.listElections()).map((e) => e.electionId)).toEqual([
+      vxElectionId,
+      nonVxElectionId,
+    ]);
+  });
+});
+
 test('create/list/delete elections', async () => {
   const { apiClient, auth0 } = await setupApp({
     organizations,
