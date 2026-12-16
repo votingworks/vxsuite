@@ -25,6 +25,7 @@ import {
   DEFAULT_SCANNER_PAUSE_GRACE_MS,
   DeskProBatchFeed,
   type DeskProBatchFeedOptions,
+  type DisarmError,
   type ScannerStepError,
 } from './deskpro_batch_feed.ts';
 
@@ -330,7 +331,7 @@ export class DeskProBatchScanner implements BatchScanner {
         ...(endorserBackText ? { ballotAuditId: endorserBackText } : {}),
       });
     };
-    const onScannerPaused = (disarmed: Result<void, ScannerError>) => {
+    const onScannerPaused = (disarmed: Result<void, DisarmError>) => {
       this.logger.log(LogEventId.ScannerEvent, 'system', {
         message: disarmed.isOk()
           ? 'DeskPro was paused on the scanner; its resume button is disabled until the batch resumes.'

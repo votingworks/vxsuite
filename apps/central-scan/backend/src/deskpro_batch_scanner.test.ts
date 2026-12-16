@@ -1995,6 +1995,36 @@ test('treats paper added after the end of the stack as a pause on the scanner', 
   await expectEndOfClosedSession(batch, daemon);
 });
 
+test('pauses the batch when the scanner does not answer disabling its resume button', async () => {
+  useFakeTimeouts();
+  const logger = mockBaseLogger({ fn: vi.fn });
+  const onPausedOnScanner = vi.fn();
+  const { batch, daemon } = await startFeeding(
+    { logger, scannerPauseGraceMs: 1_000, exitTimeoutMs: 2_000 },
+    { onPausedOnScanner }
+  );
+
+  daemon.sendEvent(control(ControlType.Status, ScannerState.Ready));
+  await vi.advanceTimersByTimeAsync(1_000);
+  await daemon.expectCommand({ kind: 'setReady', ready: false });
+  await vi.advanceTimersByTimeAsync(2_000);
+  expect(onPausedOnScanner).toHaveBeenCalledOnce();
+  expect(logger.log).toHaveBeenCalledWith(LogEventId.ScannerEvent, 'system', {
+    message:
+      'DeskPro was paused on the scanner, but disabling its resume button failed: DeskPro did not answer within 2000 ms',
+    disposition: 'failure',
+  });
+
+  const ended = batch.endBatch();
+  await daemon.expectCommand({ kind: 'scanStop' });
+  daemon.respondOk();
+  daemon.respondOk();
+  await vi.advanceTimersByTimeAsync(0);
+  await daemon.expectExit();
+  await ended;
+  daemon.expectNoMoreCommands();
+});
+
 test('logs a pause on the scanner that it cannot disable the resume button for', async () => {
   useFakeTimeouts();
   const logger = mockBaseLogger({ fn: vi.fn });

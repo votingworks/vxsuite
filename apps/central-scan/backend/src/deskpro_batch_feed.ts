@@ -53,6 +53,11 @@ type ScannerSituation = 'busy' | 'outOfPaper' | 'pausedWithPaper';
 
 type SheetResult = Result<ScannedSheetInfo | undefined, BatchScannerError>;
 
+/** Why the feed couldn't disable the scanner's resume button after it paused. */
+export interface DisarmError {
+  readonly message: string;
+}
+
 /** A scanner command that failed, and which step of the session sent it. */
 export interface ScannerStepError {
   readonly step: string;
@@ -73,7 +78,7 @@ export interface DeskProBatchFeedOptions {
    * Called once if the scanner pauses mid-feed (e.g. its pause button), after the feed has asked it
    * to ignore its resume button, with the result of that request.
    */
-  readonly onPausedOnScanner: (disarmed: Result<void, ScannerError>) => void;
+  readonly onPausedOnScanner: (disarmed: Result<void, DisarmError>) => void;
 }
 
 /**
@@ -148,7 +153,7 @@ export class DeskProBatchFeed {
   ) => void;
   private readonly onLateImage: (header: ImageHeader) => void;
   private readonly onPausedOnScanner: (
-    disarmed: Result<void, ScannerError>
+    disarmed: Result<void, DisarmError>
   ) => void;
   private readonly sheets = deferredQueue<SheetResult>();
   private readonly ended = deferred<void>();
@@ -490,7 +495,17 @@ export class DeskProBatchFeed {
 
   private async disarmPausedScanner(): Promise<void> {
     this.phase = 'pausedOnScanner';
-    this.onPausedOnScanner(await this.client.setReady(false));
+    const disarmed = await timeout(
+      this.stopTimeoutMs,
+      this.client.setReady(false)
+    );
+    this.onPausedOnScanner(
+      disarmed.type === 'timeout'
+        ? err({
+            message: `DeskPro did not answer within ${this.stopTimeoutMs} ms`,
+          })
+        : disarmed.value
+    );
   }
 
   private isSettled(): boolean {
