@@ -43,16 +43,18 @@ export class AttachedBatchScanner implements BatchScanner {
   }
 
   private current(): BatchScanner {
-    if (this.deskPro.isAttached()) {
-      this.lastAttached = this.deskPro;
-    } else if (this.fujitsu.isAttached()) {
-      this.lastAttached = this.fujitsu;
-    }
+    this.isAttached();
     return this.lastAttached;
   }
 
   isAttached(): boolean {
-    return this.current().isAttached();
+    for (const scanner of [this.deskPro, this.fujitsu]) {
+      if (scanner.isAttached()) {
+        this.lastAttached = scanner;
+        return true;
+      }
+    }
+    return false;
   }
 
   /** Asks again if the selected scanner changes while asking, so `startBatch` uses the scanner that answered. */
