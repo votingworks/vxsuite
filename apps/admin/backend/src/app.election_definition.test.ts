@@ -137,10 +137,7 @@ describe('election definition methods', () => {
       methods: electionDefinitionApiClient,
       createElection: () =>
         electionDefinitionApiClient.createInProgressElection(),
-      expectedStateFeatures: {
-        ...stateFeatureConfigs.DEMO,
-        AUDIO_ENABLED: false,
-      },
+      expectedStateFeatures: stateFeatureConfigs.DEMO,
     };
   });
 });
@@ -207,10 +204,7 @@ test('create, edit and discard an election definition', async () => {
   });
   expect(
     await electionDefinitionApiClient.getStateFeatures({ electionId })
-  ).toEqual({
-    ...stateFeatureConfigs.DEMO,
-    AUDIO_ENABLED: false,
-  });
+  ).toEqual(stateFeatureConfigs.DEMO);
 
   const electionInfoUpdate: ElectionInfoUpdate = {
     electionId,

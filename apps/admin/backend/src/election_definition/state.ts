@@ -32,10 +32,7 @@ export function getMachineState(): MachineState | undefined {
   }
   return {
     stateCode,
-    features: {
-      ...getStateFeaturesConfig({ stateCode }),
-      AUDIO_ENABLED: false,
-    },
+    features: getStateFeaturesConfig({ stateCode }),
   };
 }
 

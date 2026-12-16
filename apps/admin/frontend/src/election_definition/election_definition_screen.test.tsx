@@ -1098,6 +1098,41 @@ test('a Translations URL for an old election opens the Election screen', async (
   expect(history.location.pathname).toEqual(routerPaths.election);
 });
 
+test('the Audio nav item opens the Audio screen for the current election', async () => {
+  expectCurrentInProgressElection(generalElectionInfo);
+  expectElectionInfoQueries(generalElectionInfo, { AUDIO_ENABLED: true });
+  const history = renderScreen(routerPaths.electionDefinitionInfo(electionId));
+  await screen.findButton('Edit');
+
+  await userEvent.click(
+    within(screen.getByRole('navigation')).getButton('Audio')
+  );
+  await screen.findByRole('heading', { name: 'Audio' });
+  expect(history.location.pathname).toEqual(
+    routerPaths.audioForElection(electionId)
+  );
+  expect(getNavItems()).toEqual([
+    'Back',
+    'Definition',
+    'Audio',
+    'Proof Ballots',
+    'Finalize',
+  ]);
+  expect(getActiveNavItems()).toEqual(['Audio']);
+});
+
+test('an Audio URL for an old election opens the Election screen', async () => {
+  expectCurrentInProgressElection(generalElectionInfo);
+  apiMock.expectListPotentialElectionPackagesOnUsbDrive([]);
+  apiMock.electionDefinitionApiClient.getElectionPackageRenderingStatus
+    .expectOptionalRepeatedCallsWith({ electionId })
+    .resolves(null);
+  const history = renderScreen(routerPaths.audioForElection('old-election'));
+
+  await screen.findByRole('link', { name: /General Election/ });
+  expect(history.location.pathname).toEqual(routerPaths.election);
+});
+
 test('the Proof Ballots nav item opens ballot proofing for the current election', async () => {
   expectCurrentInProgressElection(generalElectionInfo);
   expectElectionInfoQueries(generalElectionInfo);
@@ -1128,6 +1163,7 @@ test('the Proof Ballots nav item opens ballot proofing for the current election'
 test.each([
   routerPaths.electionDefinition,
   routerPaths.translations,
+  routerPaths.audio,
   routerPaths.proofBallots,
   routerPaths.finalize,
 ])('%s without an election id opens the Election screen', async (path) => {
@@ -1702,7 +1738,7 @@ test('an election loaded from a USB drive shows only its read-only definition', 
   expectCurrentInProgressElection(generalElectionInfo);
   expectElectionInfoQueries(
     generalElectionInfo,
-    { BALLOT_LANGUAGE_CONFIG: true },
+    { BALLOT_LANGUAGE_CONFIG: true, AUDIO_ENABLED: true },
     { status: 'loaded' }
   );
   renderScreen(routerPaths.electionDefinitionInfo(electionId));
@@ -1712,6 +1748,7 @@ test('an election loaded from a USB drive shows only its read-only definition', 
 
 test.each([
   routerPaths.translationsForElection(electionId),
+  routerPaths.audioForElection(electionId),
   routerPaths.proofBallotsBallotStyles(electionId),
   routerPaths.finalizeForElection(electionId),
 ])(
