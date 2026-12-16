@@ -26,6 +26,8 @@ export const routerPaths = {
   translations: '/translations',
   translationsForElection: (electionId: ElectionId): string =>
     `/translations/${electionId}`,
+  audio: '/audio',
+  audioForElection: (electionId: ElectionId): string => `/audio/${electionId}`,
   proofBallots: '/proof-ballots',
   proofBallotsForElection: (electionId: ElectionId): string =>
     `/proof-ballots/${electionId}`,

@@ -52,6 +52,7 @@ import { ElectionDefinitionScreen } from '../election_definition/election_defini
 import { LastDefinitionTabProvider } from '../election_definition/last_definition_tab_context.tsx';
 import { ElectionPackageRenderingRefresher } from '../election_definition/election_package_rendering_refresher.tsx';
 import { FinalizeScreen } from '../election_definition/finalize_screen.tsx';
+import { AudioScreen } from '../election_definition/audio_screen.tsx';
 import { TranslationsScreen } from '../election_definition/translations_screen.tsx';
 import { ProofBallotsScreen } from '../election_definition/proof_ballots_screen.tsx';
 import { reportUnexpectedError } from '../logger.ts';
@@ -152,6 +153,7 @@ export function AppRoutes(): JSX.Element | null {
               path={[
                 routerPaths.electionDefinition,
                 routerPaths.translations,
+                routerPaths.audio,
                 routerPaths.proofBallots,
                 routerPaths.finalize,
               ]}
@@ -169,6 +171,9 @@ export function AppRoutes(): JSX.Element | null {
                   </Route>
                   <Route path={routerPaths.translations}>
                     <TranslationsScreen />
+                  </Route>
+                  <Route path={routerPaths.audio}>
+                    <AudioScreen />
                   </Route>
                   <Route path={routerPaths.proofBallots}>
                     <ProofBallotsScreen />

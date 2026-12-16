@@ -35,6 +35,14 @@ function getNavItems(
           },
         ]
       : []),
+    ...(features.AUDIO_ENABLED
+      ? [
+          {
+            label: 'Audio',
+            routerPath: routerPaths.audioForElection(electionId),
+          },
+        ]
+      : []),
     {
       label: 'Proof Ballots',
       routerPath: routerPaths.proofBallotsForElection(electionId),
