@@ -15,6 +15,7 @@ import {
   type Tabulation,
   convertElectionResultsReportingReportToVxManualResults,
   getContests,
+  getRedactBelowBallotCount,
   isCombinedBallotPrimary,
   type DippedSmartCardAuth,
   type CandidateOrderings,
@@ -1310,6 +1311,12 @@ function buildApi({
           filter: convertFrontendFilter(store, input.filter),
           groupBy: input.groupBy,
           filename: input.filename,
+          redactBelowBallotCount:
+            (input.redactLowBallotCounts ?? true)
+              ? getRedactBelowBallotCount(
+                  store.getSystemSettings(electionRecord.id)
+                )
+              : undefined,
         })
       );
 
@@ -1318,7 +1325,11 @@ function buildApi({
         disposition: exportFileResult.isOk() ? 'success' : 'failure',
         message: `${
           exportFileResult.isOk() ? 'Saved' : 'Failed to save'
-        } tally report CSV file to ${reportPath} on the USB drive.`,
+        } tally report CSV file to ${reportPath} on the USB drive.${
+          input.redactLowBallotCounts === false
+            ? ' Results below the minimum ballot count were not redacted.'
+            : ''
+        }`,
         path: reportPath,
       });
 

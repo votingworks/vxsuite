@@ -168,6 +168,13 @@ export function convertMsResults(
   allPrecinctsTallyReportRows = allPrecinctsTallyReportRows.filter(
     (row) => row.selectionId !== 'ballots-cast'
   );
+  if (
+    allPrecinctsTallyReportRows.some((row) => row.totalVotes === 'REDACTED')
+  ) {
+    throw new Error(
+      'This report has redacted results and cannot be converted. Turn off redaction of low ballot counts in the election system settings and export the report again.'
+    );
+  }
 
   function extractSemsId(id: string): string {
     const [electionId, semsId] = id.split(MS_ID_SEPARATOR);

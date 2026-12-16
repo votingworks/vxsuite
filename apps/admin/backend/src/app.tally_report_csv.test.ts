@@ -710,3 +710,63 @@ test('exports ballot styles grouped by language agnostic parent in multi-languag
   expect(ballotStyle4MaRows).toHaveLength(19);
   expect(ballotStyle4fRows).toHaveLength(18);
 });
+
+test.each([
+  { redactLowBallotCounts: undefined, expectedTotal: 'REDACTED' },
+  {
+    redactLowBallotCounts: false,
+    expectedTotal: expect.stringMatching(/^\d+$/),
+  },
+])(
+  'CSV export redaction honors redactLowBallotCounts: $redactLowBallotCounts',
+  async ({ redactLowBallotCounts, expectedTotal }) => {
+    const electionDefinition =
+      electionTwoPartyPrimaryFixtures.readElectionDefinition();
+    const { castVoteRecordExport } = electionTwoPartyPrimaryFixtures;
+
+    const { apiClient, auth, logger, usbPlatform } = buildTestEnvironment();
+    await configureMachine(apiClient, auth, electionDefinition, {
+      systemSettings: {
+        ...DEFAULT_SYSTEM_SETTINGS,
+        tallyReportMinimumBallotCount: 10_000,
+        redactTallyReportsBelowMinimumBallotCount: true,
+      },
+    });
+    mockElectionManagerAuth(auth, electionDefinition.election);
+    await attachUsbDrive(apiClient, usbPlatform);
+    (
+      await apiClient.addCastVoteRecordFile({
+        path: castVoteRecordExport.asDirectoryPath(),
+      })
+    ).assertOk('load file failed');
+
+    const exportResult = await apiClient.exportTallyReportCsv({
+      filename: mockFileName(),
+      filter: {},
+      groupBy: {},
+      redactLowBallotCounts,
+    });
+    const [filePath] = exportResult.unsafeUnwrap();
+    const { rows } = parseCsv(readFileSync(filePath!, 'utf-8').toString());
+    expect(rows.length).toBeGreaterThan(0);
+    for (const row of rows) {
+      expect(row['Total Votes']).toEqual(
+        row['Selection ID'] === 'ballots-cast'
+          ? expect.stringMatching(/^\d+$/)
+          : expectedTotal
+      );
+    }
+    expect(logger.log).lastCalledWith(
+      LogEventId.FileSaved,
+      'election_manager',
+      expect.objectContaining({
+        message:
+          redactLowBallotCounts === false
+            ? expect.stringContaining(
+                'Results below the minimum ballot count were not redacted.'
+              )
+            : expect.not.stringContaining('not redacted'),
+      })
+    );
+  }
+);

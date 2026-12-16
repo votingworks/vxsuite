@@ -1,5 +1,6 @@
 import { expect, test } from 'vitest';
 import {
+  electionCombinedBallotPrimaryFixtures,
   electionTwoPartyPrimaryFixtures,
   makeTemporaryDirectory,
   readElectionGeneralDefinition,
@@ -7,9 +8,10 @@ import {
 import {
   type BallotStyle,
   type BallotStyleGroupId,
+  type ContestId,
   formatBallotHash,
 } from '@votingworks/types';
-import { find } from '@votingworks/basics';
+import { find, range } from '@votingworks/basics';
 import { buildManualResultsFixture } from '@votingworks/utils';
 import { createElectionDefinition } from '@votingworks/test-utils';
 import {
@@ -979,5 +981,371 @@ test('filter reduced to no values exports a CSV with no rows', async () => {
     'Selection',
     'Selection ID',
     'Total Votes',
+  ]);
+});
+
+function getContestTotals(
+  rows: Array<{ [header: string]: string }>,
+  contestId: ContestId
+) {
+  return rows
+    .filter((r) => r['Contest ID'] === contestId)
+    .map((r) => r['Total Votes']);
+}
+
+test('redacts contests below the minimum ballot count', async () => {
+  const store = Store.memoryStore(makeTemporaryDirectory());
+  const electionDefinition =
+    electionTwoPartyPrimaryFixtures.readElectionDefinition();
+  const { election } = electionDefinition;
+  const importResult = await store.importElectionPackage({
+    packagePath: await writeTempElectionZip({ electionDefinition }),
+  });
+  const { electionId } = importResult.unsafeUnwrap();
+  store.setCurrentElectionId(electionId);
+
+  addMockCvrFileToStore({
+    electionId,
+    mockCastVoteRecordFile: [
+      {
+        ballotStyleGroupId: '1M',
+        batchId: 'batch-1',
+        scannerId: 'scanner-1',
+        precinctId: 'precinct-1',
+        votingMethod: 'precinct',
+        votes: {
+          'zoo-council-mammal': ['lion', 'kangaroo', 'elephant'],
+        },
+        card: { type: 'bmd' },
+        multiplier: 1,
+      },
+    ],
+    store,
+    pollingPlaceId: 'polling-place-1',
+  });
+  const writeInCandidate = store.addWriteInCandidate({
+    electionId,
+    contestId: 'zoo-council-mammal',
+    name: 'Giraffe',
+  });
+  store.setManualResults({
+    electionId,
+    precinctId: 'precinct-1',
+    ballotStyleGroupId: '1M',
+    votingMethod: 'absentee',
+    manualResults: buildManualResultsFixture({
+      election,
+      ballotCount: 4,
+      contestResultsSummaries: {
+        'zoo-council-mammal': {
+          type: 'candidate',
+          ballots: 4,
+          officialOptionTallies: { lion: 3 },
+          writeInOptionTallies: {
+            [writeInCandidate.id]: { name: writeInCandidate.name, tally: 1 },
+          },
+        },
+      },
+    }),
+  });
+
+  async function getZooCouncilRows(
+    precinct: string,
+    redactBelowBallotCount?: number
+  ) {
+    const fileContents = await iterableToString(
+      generateTallyReportCsv({
+        store,
+        groupBy: { groupByPrecinct: true },
+        filename: mockFileName(),
+        redactBelowBallotCount,
+      })
+    );
+    return parseCsv(fileContents)
+      .rows.filter(
+        (r) =>
+          r['Contest ID'] === 'zoo-council-mammal' && r['Precinct'] === precinct
+      )
+      .map((row) => [
+        row['Selection ID'],
+        row['Selection'],
+        row['Manual Votes'],
+        row['Scanned Votes'],
+        row['Total Votes'],
+      ]);
+  }
+
+  expect(await getZooCouncilRows('Precinct 1', 5)).toEqual([
+    ['zebra', 'Zebra', '0', '0', '0'],
+    ['lion', 'Lion', '3', '1', '4'],
+    ['kangaroo', 'Kangaroo', '0', '1', '1'],
+    ['elephant', 'Elephant', '0', '1', '1'],
+    [writeInCandidate.id, 'Giraffe (Write-In)', '1', '0', '1'],
+    ['overvotes', 'Overvotes', '0', '0', '0'],
+    ['undervotes', 'Undervotes', '0', '0', '0'],
+    ['ballots-cast', 'Ballots Cast', '4', '1', '5'],
+  ]);
+
+  const redacted = ['REDACTED', 'REDACTED', 'REDACTED'];
+  expect(await getZooCouncilRows('Precinct 1', 6)).toEqual([
+    ['zebra', 'Zebra', ...redacted],
+    ['lion', 'Lion', ...redacted],
+    ['kangaroo', 'Kangaroo', ...redacted],
+    ['elephant', 'Elephant', ...redacted],
+    ['write-in', 'Write-In', ...redacted],
+    ['overvotes', 'Overvotes', ...redacted],
+    ['undervotes', 'Undervotes', ...redacted],
+    ['ballots-cast', 'Ballots Cast', '4', '1', '5'],
+  ]);
+  expect(await getZooCouncilRows('Precinct 2', 6)).toEqual([
+    ['zebra', 'Zebra', '0', '0', '0'],
+    ['lion', 'Lion', '0', '0', '0'],
+    ['kangaroo', 'Kangaroo', '0', '0', '0'],
+    ['elephant', 'Elephant', '0', '0', '0'],
+    ['overvotes', 'Overvotes', '0', '0', '0'],
+    ['undervotes', 'Undervotes', '0', '0', '0'],
+    ['ballots-cast', 'Ballots Cast', '0', '0', '0'],
+  ]);
+});
+
+test('does not redact contests with no ballots', async () => {
+  const store = Store.memoryStore(makeTemporaryDirectory());
+  const electionDefinition = readElectionGeneralDefinition();
+  const importResult = await store.importElectionPackage({
+    packagePath: await writeTempElectionZip({ electionDefinition }),
+  });
+  const { electionId } = importResult.unsafeUnwrap();
+  store.setCurrentElectionId(electionId);
+
+  const fileContents = await iterableToString(
+    generateTallyReportCsv({
+      store,
+      filename: mockFileName(),
+      redactBelowBallotCount: 10,
+    })
+  );
+  const { rows } = parseCsv(fileContents);
+  expect(rows.length).toBeGreaterThan(0);
+  expect(rows.every((row) => row['Total Votes'] === '0')).toEqual(true);
+});
+
+test('redacts partisan and nonpartisan primary contests by their own ballot counts', async () => {
+  const store = Store.memoryStore(makeTemporaryDirectory());
+  const electionDefinition =
+    electionTwoPartyPrimaryFixtures.readElectionDefinition();
+  const importResult = await store.importElectionPackage({
+    packagePath: await writeTempElectionZip({ electionDefinition }),
+  });
+  const { electionId } = importResult.unsafeUnwrap();
+  store.setCurrentElectionId(electionId);
+
+  addMockCvrFileToStore({
+    electionId,
+    mockCastVoteRecordFile: [
+      {
+        ballotStyleGroupId: '1M',
+        batchId: 'batch-1',
+        scannerId: 'scanner-1',
+        precinctId: 'precinct-1',
+        votingMethod: 'precinct',
+        votes: { 'best-animal-mammal': ['horse'], fishing: ['ban-fishing'] },
+        card: { type: 'bmd' },
+        multiplier: 3,
+      },
+      {
+        ballotStyleGroupId: '2F',
+        batchId: 'batch-1',
+        scannerId: 'scanner-1',
+        precinctId: 'precinct-1',
+        votingMethod: 'precinct',
+        votes: { 'best-animal-fish': ['seahorse'], fishing: ['allow-fishing'] },
+        card: { type: 'bmd' },
+        multiplier: 15,
+      },
+    ],
+    store,
+    pollingPlaceId: 'polling-place-1',
+  });
+
+  const { rows } = parseCsv(
+    await iterableToString(
+      generateTallyReportCsv({
+        store,
+        filename: mockFileName(),
+        redactBelowBallotCount: 10,
+      })
+    )
+  );
+  expect(getContestTotals(rows, 'best-animal-mammal')).toEqual([
+    ...range(0, 5).map(() => 'REDACTED'),
+    '3',
+  ]);
+  expect(getContestTotals(rows, 'best-animal-fish')).toEqual([
+    '15',
+    '0',
+    '0',
+    '0',
+    '15',
+  ]);
+  expect(getContestTotals(rows, 'fishing')).toEqual([
+    '3',
+    '15',
+    '0',
+    '0',
+    '0',
+    '18',
+  ]);
+});
+
+test('redacts primary contests per precinct, including manual-only precincts', async () => {
+  const store = Store.memoryStore(makeTemporaryDirectory());
+  const electionDefinition =
+    electionTwoPartyPrimaryFixtures.readElectionDefinition();
+  const { election } = electionDefinition;
+  const importResult = await store.importElectionPackage({
+    packagePath: await writeTempElectionZip({ electionDefinition }),
+  });
+  const { electionId } = importResult.unsafeUnwrap();
+  store.setCurrentElectionId(electionId);
+
+  addMockCvrFileToStore({
+    electionId,
+    mockCastVoteRecordFile: [
+      {
+        ballotStyleGroupId: '1M',
+        batchId: 'batch-1',
+        scannerId: 'scanner-1',
+        precinctId: 'precinct-1',
+        votingMethod: 'precinct',
+        votes: { 'best-animal-mammal': ['horse'] },
+        card: { type: 'bmd' },
+        multiplier: 3,
+      },
+      {
+        ballotStyleGroupId: '2F',
+        batchId: 'batch-1',
+        scannerId: 'scanner-1',
+        precinctId: 'precinct-1',
+        votingMethod: 'precinct',
+        votes: { 'best-animal-fish': ['seahorse'] },
+        card: { type: 'bmd' },
+        multiplier: 15,
+      },
+    ],
+    store,
+    pollingPlaceId: 'polling-place-1',
+  });
+  store.setManualResults({
+    electionId,
+    precinctId: 'precinct-2',
+    ballotStyleGroupId: '2F',
+    votingMethod: 'absentee',
+    manualResults: buildManualResultsFixture({
+      election,
+      ballotCount: 4,
+      contestResultsSummaries: {
+        'best-animal-fish': {
+          type: 'candidate',
+          ballots: 4,
+          officialOptionTallies: { seahorse: 4 },
+        },
+        fishing: { type: 'yesno', ballots: 4, yesTally: 4, noTally: 0 },
+      },
+    }),
+  });
+
+  const { rows } = parseCsv(
+    await iterableToString(
+      generateTallyReportCsv({
+        store,
+        groupBy: { groupByPrecinct: true },
+        filename: mockFileName(),
+        redactBelowBallotCount: 10,
+      })
+    )
+  );
+  function getVoteCells(precinct: string, contestId: string) {
+    return rows
+      .filter(
+        (r) =>
+          r['Precinct'] === precinct &&
+          r['Contest ID'] === contestId &&
+          r['Selection ID'] !== 'ballots-cast'
+      )
+      .flatMap((r) => [
+        r['Manual Votes'],
+        r['Scanned Votes'],
+        r['Total Votes'],
+      ]);
+  }
+  function expectRedacted(precinct: string, contestId: string) {
+    expect(new Set(getVoteCells(precinct, contestId))).toEqual(
+      new Set(['REDACTED'])
+    );
+  }
+  function expectNotRedacted(precinct: string, contestId: string) {
+    const cells = getVoteCells(precinct, contestId);
+    expect(cells.length).toBeGreaterThan(0);
+    expect(cells).not.toContain('REDACTED');
+  }
+
+  expectRedacted('Precinct 1', 'best-animal-mammal');
+  expectNotRedacted('Precinct 1', 'best-animal-fish');
+  expectNotRedacted('Precinct 1', 'fishing');
+  expectNotRedacted('Precinct 2', 'best-animal-mammal');
+  expectRedacted('Precinct 2', 'best-animal-fish');
+  expectRedacted('Precinct 2', 'fishing');
+});
+
+test('redacts by contest ballot count in a combined ballot primary', async () => {
+  const store = Store.memoryStore(makeTemporaryDirectory());
+  const electionDefinition =
+    electionCombinedBallotPrimaryFixtures.readElectionDefinition();
+  const importResult = await store.importElectionPackage({
+    packagePath: await writeTempElectionZip({ electionDefinition }),
+  });
+  const { electionId } = importResult.unsafeUnwrap();
+  store.setCurrentElectionId(electionId);
+
+  addMockCvrFileToStore({
+    electionId,
+    mockCastVoteRecordFile: [
+      {
+        ballotStyleGroupId: 'ballot-style-1',
+        batchId: 'batch-1',
+        scannerId: 'scanner-1',
+        precinctId: 'precinct-1',
+        votingMethod: 'precinct',
+        votes: {
+          'governor-democratic': ['alice-jones'],
+          'circuit-court-judge': [],
+        },
+        card: { type: 'bmd' },
+        multiplier: 3,
+      },
+    ],
+    store,
+    pollingPlaceId: 'precinct-1-polling-place',
+  });
+
+  const { rows } = parseCsv(
+    await iterableToString(
+      generateTallyReportCsv({
+        store,
+        filename: mockFileName(),
+        redactBelowBallotCount: 10,
+      })
+    )
+  );
+  expect(getContestTotals(rows, 'governor-democratic')).toEqual([
+    ...range(0, 8).map(() => 'REDACTED'),
+    '3',
+  ]);
+  expect(getContestTotals(rows, 'governor-republican')).toEqual(
+    range(0, 6).map(() => '0')
+  );
+  expect(getContestTotals(rows, 'circuit-court-judge')).toEqual([
+    ...range(0, 6).map(() => 'REDACTED'),
+    '3',
   ]);
 });
