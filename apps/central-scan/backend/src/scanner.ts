@@ -706,10 +706,7 @@ function buildMachine({
               cond: (context) => !isReviewPending(context),
               target: 'paused',
               actions: assign({
-                pauseReason: (_context, event: StopFeedingDoneEvent) =>
-                  event.data.unsafeUnwrap().doubleFed
-                    ? { type: 'double-feed' }
-                    : manualPauseReason(),
+                pauseReason: (_context) => manualPauseReason(),
               }),
             },
             {
