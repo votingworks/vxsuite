@@ -889,28 +889,38 @@ test('waits for the scanner to return the sheets it fed before allowing review',
 test('keeps showing the reviewed ballot until the next one loads', async () => {
   apiMock.expectGetSheetForReview(SHEET_ID, BLANK_BALLOT_SHEET);
   const { rerender } = renderInAppContext(
-    renderQueuedReview({ reviewSheetCount: 2 }),
+    renderQueuedReview({ reviewSheetCount: 3, sheetsAboveCount: 1 }),
     { apiMock }
   );
   await screen.findByText('Blank Ballot');
+  screen.getByText('2 more sheets to review');
 
   const nextSheet = deferred<SheetForReview>();
   apiMock.apiClient.getSheetForReview
     .expectCallWith({ sheetId: 'next-sheet-id' })
     .returns(nextSheet.promise);
   rerender(
-    wrapInAppContext(renderQueuedReview({ sheetId: 'next-sheet-id' }), {
-      apiMock,
-    })
+    wrapInAppContext(
+      renderQueuedReview({
+        sheetId: 'next-sheet-id',
+        reviewSheetCount: 2,
+        sheetsAboveCount: 2,
+      }),
+      { apiMock }
+    )
   );
   await vi.waitFor(() => {
     expect(screen.getButton('Confirm Sheet Removed')).toBeDisabled();
   });
   screen.getByText('Blank Ballot');
+  expect(screen.queryByText('1 more sheet to review')).toBeNull();
+  expect(queryLocation('under the top 2 sheets')).toBeNull();
 
   nextSheet.resolve(
     buildSheetForReview({ type: 'InvalidSheet', reason: { type: 'unknown' } })
   );
   await screen.findByText('Unreadable');
   expect(screen.getButton('Confirm Sheet Removed')).toBeEnabled();
+  screen.getByText('1 more sheet to review');
+  expect(queryLocation('under the top 2 sheets')).toBeInTheDocument();
 });

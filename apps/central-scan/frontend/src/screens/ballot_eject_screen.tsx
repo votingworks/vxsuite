@@ -93,10 +93,11 @@ export function BallotEjectScreen({
   const getSheetForReviewQuery = getSheetForReview.useQuery(sheetId);
   const acceptSheetMutation = acceptSheet.useMutation();
   const rejectSheetMutation = rejectSheet.useMutation();
+  const isShowingReviewedSheet = getSheetForReviewQuery.isPreviousData;
   const isSheetActionDisabled =
     acceptSheetMutation.isLoading ||
     rejectSheetMutation.isLoading ||
-    getSheetForReviewQuery.isPreviousData ||
+    isShowingReviewedSheet ||
     isScanningRemainingSheets;
 
   if (!getSheetForReviewQuery.isSuccess || !systemSettingsQuery.isSuccess) {
@@ -297,6 +298,7 @@ export function BallotEjectScreen({
               <Icons.Loading /> Scanning remaining sheets…
             </React.Fragment>
           ) : (
+            !isShowingReviewedSheet &&
             reviewSheetCount > 1 &&
             `${format.count(reviewSheetCount - 1)} more ${
               reviewSheetCount === 2 ? 'sheet' : 'sheets'
@@ -308,20 +310,22 @@ export function BallotEjectScreen({
         <AdjudicationExplanation>
           <H2>{ejectInfo.header}</H2>
           {isScanningRemainingSheets && <P>Wait for the scanner to finish.</P>}
-          {!isScanningRemainingSheets && sheetsAboveCount > 0 && (
-            <P>
-              This sheet is{' '}
-              <Font weight="bold">
-                under the top{' '}
-                <NoWrap>
-                  {sheetsAboveCount === 1
-                    ? 'sheet'
-                    : `${format.count(sheetsAboveCount)} sheets`}
-                </NoWrap>
-              </Font>{' '}
-              in the output tray.
-            </P>
-          )}
+          {!isScanningRemainingSheets &&
+            !isShowingReviewedSheet &&
+            sheetsAboveCount > 0 && (
+              <P>
+                This sheet is{' '}
+                <Font weight="bold">
+                  under the top{' '}
+                  <NoWrap>
+                    {sheetsAboveCount === 1
+                      ? 'sheet'
+                      : `${format.count(sheetsAboveCount)} sheets`}
+                  </NoWrap>
+                </Font>{' '}
+                in the output tray.
+              </P>
+            )}
           {ejectInfo.body}
           {ballotAuditId && (
             <React.Fragment>
