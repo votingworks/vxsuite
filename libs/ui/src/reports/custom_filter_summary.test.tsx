@@ -1,9 +1,15 @@
-import { expect, test } from 'vitest';
+import { describe, expect, test } from 'vitest';
 import {
   electionFamousNames2021Fixtures,
   electionTwoPartyPrimaryFixtures,
 } from '@votingworks/fixtures';
-import type { BallotStyleGroupId } from '@votingworks/types';
+import type {
+  BallotStyle,
+  BallotStyleGroupId,
+  District,
+  Election,
+  Party,
+} from '@votingworks/types';
 import { render, screen } from '../../test/react_testing_library.tsx';
 import { CustomFilterSummary } from './custom_filter_summary.tsx';
 import { mockScannerBatches } from '../../test/fixtures.ts';
@@ -21,19 +27,6 @@ test('precinct filter', () => {
   );
   expect(screen.getByTestId('custom-filter-summary').textContent).toEqual(
     'Precinct: North Lincoln'
-  );
-});
-
-test('ballot style filter', () => {
-  render(
-    <CustomFilterSummary
-      electionDefinition={electionDefinition}
-      scannerBatches={mockScannerBatches}
-      filter={{ ballotStyleGroupIds: ['1-1'] as BallotStyleGroupId[] }}
-    />
-  );
-  expect(screen.getByTestId('custom-filter-summary').textContent).toEqual(
-    'Ballot Style: City of Lincoln'
   );
 });
 
@@ -190,3 +183,104 @@ test('complex filter', () => {
     ].join('')
   );
 });
+
+describe('ballot style filter', () => {
+  const districts: District[] = [
+    { id: 'd1', name: 'District 1' },
+    { id: 'd2', name: 'District 2' },
+    { id: 'd3', name: 'District 3' },
+  ];
+
+  const parties: Party[] = [
+    { id: 'p1', abbrev: '1', fullName: 'Party 1', name: 'P1' },
+    { id: 'p2', abbrev: '2', fullName: 'Party 2', name: 'P2' },
+    { id: 'p3', abbrev: '3', fullName: 'Party 3', name: 'P3' },
+  ];
+
+  test('general election', () => {
+    const election = mockElection({
+      ballotStyles: [
+        mockStyle({ districts: ['d1', 'd2'], groupId: '1' }),
+        mockStyle({ districts: ['d3'], groupId: '2' }),
+      ],
+      districts,
+      parties,
+      type: 'general',
+    });
+    expect(labelForFirstBallotStyle(election)).toEqual(
+      'Ballot Style: District 1, District 2'
+    );
+  });
+
+  test('combined primary', () => {
+    const election = mockElection({
+      ballotStyles: [
+        mockStyle({ districts: ['d1', 'd2'], groupId: '1' }),
+        mockStyle({ districts: ['d3'], groupId: '2', partyId: 'p1' }),
+      ],
+      districts,
+      parties,
+      primaryType: 'combined',
+      type: 'primary',
+    });
+    expect(labelForFirstBallotStyle(election)).toEqual(
+      'Ballot Style: District 1, District 2'
+    );
+  });
+
+  test('closed primary - partisan ballot', () => {
+    const election = mockElection({
+      ballotStyles: [
+        mockStyle({ districts: ['d1', 'd2'], groupId: '1', partyId: 'p1' }),
+        mockStyle({ districts: ['d3'], groupId: '2' }),
+      ],
+      districts,
+      parties,
+      type: 'primary',
+      primaryType: 'closed',
+    });
+    expect(labelForFirstBallotStyle(election)).toEqual(
+      'Ballot Style: District 1, District 2 - P1'
+    );
+  });
+
+  test('closed primary - nonpartisan ballot', () => {
+    const election = mockElection({
+      ballotStyles: [
+        mockStyle({ districts: ['d3'], groupId: '2' }),
+        mockStyle({ districts: ['d1', 'd2'], groupId: '1', partyId: 'p1' }),
+      ],
+      districts,
+      parties,
+      type: 'primary',
+      primaryType: 'closed',
+    });
+    expect(labelForFirstBallotStyle(election)).toEqual(
+      'Ballot Style: District 3 - Nonpartisan'
+    );
+  });
+
+  function labelForFirstBallotStyle(election: Election) {
+    render(
+      <CustomFilterSummary
+        electionDefinition={{ ballotHash: 'irrelevant', election }}
+        scannerBatches={mockScannerBatches}
+        filter={{ ballotStyleGroupIds: [election.ballotStyles[0]!.groupId] }}
+      />
+    );
+
+    return screen.getByTestId('custom-filter-summary').textContent;
+  }
+
+  function mockStyle(bs: {
+    districts: string[];
+    groupId: string;
+    partyId?: string;
+  }): BallotStyle {
+    return { ...bs, id: `${bs.groupId}_en`, languages: ['en'], precincts: [] };
+  }
+});
+
+function mockElection(partial: Partial<Election>) {
+  return partial as Election;
+}
