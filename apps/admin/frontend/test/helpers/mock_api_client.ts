@@ -429,8 +429,8 @@ export function createApiMock(
       apiClient.getCvrCountsByPollingPlace.expectCallWith().resolves(counts);
     },
 
-    expectGetNumCvrsOnlyInCvrFile(fileId: Id, numCvrs: number) {
-      apiClient.getNumCvrsOnlyInCvrFile
+    expectGetNumCvrsNotInOtherCvrFiles(fileId: Id, numCvrs: number) {
+      apiClient.getNumCvrsNotInOtherCvrFiles
         .expectCallWith({ fileId })
         .resolves(numCvrs);
     },

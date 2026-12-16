@@ -450,7 +450,9 @@ test('handles file with previously added entries by adding only the new entries'
     { pollingPlaceId: expect.any(String), cvrCount: 10 },
   ]);
   expect(
-    await apiClient.getNumCvrsOnlyInCvrFile({ fileId: initialImportInfo.id })
+    await apiClient.getNumCvrsNotInOtherCvrFiles({
+      fileId: initialImportInfo.id,
+    })
   ).toEqual(10);
   expect(await apiClient.getTotalBallotCount()).toEqual(10);
 
@@ -484,10 +486,12 @@ test('handles file with previously added entries by adding only the new entries'
     { pollingPlaceId: expect.any(String), cvrCount: 20 },
   ]);
   expect(
-    await apiClient.getNumCvrsOnlyInCvrFile({ fileId: initialImportInfo.id })
+    await apiClient.getNumCvrsNotInOtherCvrFiles({
+      fileId: initialImportInfo.id,
+    })
   ).toEqual(0);
   expect(
-    await apiClient.getNumCvrsOnlyInCvrFile({ fileId: cvrImportInfo.id })
+    await apiClient.getNumCvrsNotInOtherCvrFiles({ fileId: cvrImportInfo.id })
   ).toEqual(10);
   expect(await apiClient.getTotalBallotCount()).toEqual(20);
 
@@ -499,7 +503,7 @@ test('handles file with previously added entries by adding only the new entries'
     { pollingPlaceId: expect.any(String), cvrCount: 20 },
   ]);
   expect(
-    await apiClient.getNumCvrsOnlyInCvrFile({ fileId: cvrImportInfo.id })
+    await apiClient.getNumCvrsNotInOtherCvrFiles({ fileId: cvrImportInfo.id })
   ).toEqual(20);
   expect(await apiClient.getTotalBallotCount()).toEqual(20);
 });

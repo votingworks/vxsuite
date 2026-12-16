@@ -2330,7 +2330,7 @@ export class Store implements BaseStore {
     ) as CvrCountByPollingPlace[];
   }
 
-  getNumCvrsOnlyInCvrFile(fileId: Id): number {
+  getNumCvrsNotInOtherCvrFiles(fileId: Id): number {
     const row = this.client.one(
       `
         select count(*) as numCvrs

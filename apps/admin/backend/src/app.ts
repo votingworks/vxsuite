@@ -827,8 +827,8 @@ function buildApi({
       );
     },
 
-    getNumCvrsOnlyInCvrFile(input: { fileId: Id }): number {
-      return store.getNumCvrsOnlyInCvrFile(input.fileId);
+    getNumCvrsNotInOtherCvrFiles(input: { fileId: Id }): number {
+      return store.getNumCvrsNotInOtherCvrFiles(input.fileId);
     },
 
     async addCastVoteRecordFile(input: {

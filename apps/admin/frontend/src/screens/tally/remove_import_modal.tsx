@@ -10,17 +10,14 @@ export interface RemoveImportModalProps {
   cvrImport: CvrImport;
 }
 
-function countCvrs(n: number): string {
-  return `${format.count(n)} ${n === 1 ? 'CVR' : 'CVRs'}`;
-}
-
 function removalSummary(nCvrs: number, nCvrsToDelete: number): string {
   const nCvrsToKeep = nCvrs - nCvrsToDelete;
 
   if (nCvrsToKeep === 0) {
     return [
-      `The ${countCvrs(nCvrs)} loaded from this file will be permanently`,
-      'deleted and their tallies will be removed from reports.',
+      `The ${format.count(nCvrs)} ${nCvrs === 1 ? 'CVR' : 'CVRs'} loaded from`,
+      'this file will be permanently deleted and their tallies will be removed',
+      'from reports.',
     ].join(' ');
   }
 
@@ -29,18 +26,18 @@ function removalSummary(nCvrs: number, nCvrsToDelete: number): string {
       'No CVRs will be deleted and tallies will not change.',
       nCvrs === 1
         ? 'The CVR in this file was'
-        : `All ${countCvrs(nCvrs)} in this file were`,
+        : `All ${format.count(nCvrs)} CVRs in this file were`,
       'also loaded from another file.',
     ].join(' ');
   }
 
   return [
-    `${format.count(nCvrsToDelete)} of the ${countCvrs(nCvrs)} loaded from`,
+    `${format.count(nCvrsToDelete)} of the ${format.count(nCvrs)} CVRs loaded from`,
     'this file will be permanently deleted and their tallies will be removed',
     'from reports.',
     nCvrsToKeep === 1
       ? 'The other CVR was'
-      : `The other ${countCvrs(nCvrsToKeep)} were`,
+      : `The other ${format.count(nCvrsToKeep)} CVRs were`,
     'also loaded from another file and will be kept.',
   ].join(' ');
 }
@@ -50,7 +47,7 @@ export function RemoveImportModal(
 ): JSX.Element | null {
   const { cvrImport, close } = props;
 
-  const nCvrsToDeleteQuery = api.getNumCvrsOnlyInCvrFile.useQuery({
+  const nCvrsToDeleteQuery = api.getNumCvrsNotInOtherCvrFiles.useQuery({
     fileId: cvrImport.id,
   });
   const mutation = api.deleteCvrFile.useMutation();

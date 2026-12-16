@@ -441,16 +441,17 @@ export const getCvrCountsByPollingPlace = {
   },
 } as const;
 
-type GetNumCvrsOnlyInCvrFileInput = QueryInput<'getNumCvrsOnlyInCvrFile'>;
-export const getNumCvrsOnlyInCvrFile = {
-  queryKey(input: GetNumCvrsOnlyInCvrFileInput): QueryKey {
-    return ['getNumCvrsOnlyInCvrFile', input];
+type GetNumCvrsNotInOtherCvrFilesInput =
+  QueryInput<'getNumCvrsNotInOtherCvrFiles'>;
+export const getNumCvrsNotInOtherCvrFiles = {
+  queryKey(input: GetNumCvrsNotInOtherCvrFilesInput): QueryKey {
+    return ['getNumCvrsNotInOtherCvrFiles', input];
   },
-  useQuery(input: GetNumCvrsOnlyInCvrFileInput) {
+  useQuery(input: GetNumCvrsNotInOtherCvrFilesInput) {
     const apiClient = useApiClient();
     return useQuery(
       this.queryKey(input),
-      () => apiClient.getNumCvrsOnlyInCvrFile(input),
+      () => apiClient.getNumCvrsNotInOtherCvrFiles(input),
       { cacheTime: 0, staleTime: 0, refetchOnWindowFocus: false }
     );
   },

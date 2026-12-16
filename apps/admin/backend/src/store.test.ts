@@ -2254,13 +2254,13 @@ test.each<{
   description: string;
   imports: Array<{ pollingPlaceId: string; ballotIds: string[] }>;
   expectedCountsByPollingPlace: CvrCountByPollingPlace[];
-  expectedNumCvrsOnlyInEachImport: number[];
+  expectedNumCvrsNotInOtherImports: number[];
 }>([
   {
     description: 'no imports',
     imports: [],
     expectedCountsByPollingPlace: [],
-    expectedNumCvrsOnlyInEachImport: [],
+    expectedNumCvrsNotInOtherImports: [],
   },
   {
     description: 'imports from two polling places with no CVRs in common',
@@ -2272,7 +2272,7 @@ test.each<{
       { pollingPlaceId: 'polling-place-1', cvrCount: 2 },
       { pollingPlaceId: 'polling-place-2', cvrCount: 1 },
     ],
-    expectedNumCvrsOnlyInEachImport: [2, 1],
+    expectedNumCvrsNotInOtherImports: [2, 1],
   },
   {
     description: 'a later export of 53 that repeats an earlier export of 50',
@@ -2289,7 +2289,7 @@ test.each<{
     expectedCountsByPollingPlace: [
       { pollingPlaceId: 'polling-place-1', cvrCount: 53 },
     ],
-    expectedNumCvrsOnlyInEachImport: [0, 3],
+    expectedNumCvrsNotInOtherImports: [0, 3],
   },
   {
     description: 'an earlier export imported after the later one',
@@ -2300,7 +2300,7 @@ test.each<{
     expectedCountsByPollingPlace: [
       { pollingPlaceId: 'polling-place-1', cvrCount: 3 },
     ],
-    expectedNumCvrsOnlyInEachImport: [1, 0],
+    expectedNumCvrsNotInOtherImports: [1, 0],
   },
   {
     description: 'three imports with CVRs in common, alongside another place',
@@ -2314,7 +2314,7 @@ test.each<{
       { pollingPlaceId: 'polling-place-1', cvrCount: 3 },
       { pollingPlaceId: 'polling-place-2', cvrCount: 2 },
     ],
-    expectedNumCvrsOnlyInEachImport: [0, 0, 2, 1],
+    expectedNumCvrsNotInOtherImports: [0, 0, 2, 1],
   },
   {
     description: 'an import with no CVRs',
@@ -2325,14 +2325,14 @@ test.each<{
     expectedCountsByPollingPlace: [
       { pollingPlaceId: 'polling-place-1', cvrCount: 1 },
     ],
-    expectedNumCvrsOnlyInEachImport: [0, 1],
+    expectedNumCvrsNotInOtherImports: [0, 1],
   },
 ])(
   'CVR counts when imports share CVRs - $description',
   async ({
     imports,
     expectedCountsByPollingPlace,
-    expectedNumCvrsOnlyInEachImport,
+    expectedNumCvrsNotInOtherImports,
   }) => {
     const electionDefinition =
       electionTwoPartyPrimaryFixtures.readElectionDefinition();
@@ -2387,8 +2387,10 @@ test.each<{
 
     const filesInImportOrder = [...store.getCvrFiles(electionId)].reverse();
     expect(
-      filesInImportOrder.map((file) => store.getNumCvrsOnlyInCvrFile(file.id))
-    ).toEqual(expectedNumCvrsOnlyInEachImport);
+      filesInImportOrder.map((file) =>
+        store.getNumCvrsNotInOtherCvrFiles(file.id)
+      )
+    ).toEqual(expectedNumCvrsNotInOtherImports);
     expect(filesInImportOrder.map((file) => file.numCvrsImported)).toEqual(
       imports.map(({ ballotIds }) => ballotIds.length)
     );
@@ -2527,8 +2529,8 @@ describe('deleteCvrFile', () => {
 
     const [file2, file1] = files; // Results ordered most recent first.
     assert(!!file1 && !!file2);
-    expect(store.getNumCvrsOnlyInCvrFile(file1.id)).toEqual(1);
-    expect(store.getNumCvrsOnlyInCvrFile(file2.id)).toEqual(1);
+    expect(store.getNumCvrsNotInOtherCvrFiles(file1.id)).toEqual(1);
+    expect(store.getNumCvrsNotInOtherCvrFiles(file2.id)).toEqual(1);
 
     expectCvr(store, { electionId, cvrId: cvrId1a });
     expectCvr(store, { electionId, cvrId: cvrId1b });

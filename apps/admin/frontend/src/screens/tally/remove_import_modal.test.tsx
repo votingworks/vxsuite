@@ -14,7 +14,7 @@ const fileId = 'import1';
 
 test('shows CVR import details', async () => {
   const api = createApiMock();
-  api.expectGetNumCvrsOnlyInCvrFile(fileId, 4112);
+  api.expectGetNumCvrsNotInOtherCvrFiles(fileId, 4112);
 
   renderInAppContext(
     <RemoveImportModal
@@ -35,56 +35,56 @@ test('shows CVR import details', async () => {
 test.each<{
   description: string;
   numCvrsImported: number;
-  numCvrsOnlyInFile: number;
+  numCvrsNotInOtherFiles: number;
   expectedSummary: string;
 }>([
   {
     description: 'no CVRs shared with another file',
     numCvrsImported: 4112,
-    numCvrsOnlyInFile: 4112,
+    numCvrsNotInOtherFiles: 4112,
     expectedSummary:
       'The 4,112 CVRs loaded from this file will be permanently deleted and their tallies will be removed from reports.',
   },
   {
     description: 'single CVR',
     numCvrsImported: 1,
-    numCvrsOnlyInFile: 1,
+    numCvrsNotInOtherFiles: 1,
     expectedSummary:
       'The 1 CVR loaded from this file will be permanently deleted and their tallies will be removed from reports.',
   },
   {
     description: 'some CVRs shared with another file',
     numCvrsImported: 1053,
-    numCvrsOnlyInFile: 3,
+    numCvrsNotInOtherFiles: 3,
     expectedSummary:
       '3 of the 1,053 CVRs loaded from this file will be permanently deleted and their tallies will be removed from reports. The other 1,050 CVRs were also loaded from another file and will be kept.',
   },
   {
     description: 'all but one CVR shared with another file',
     numCvrsImported: 2,
-    numCvrsOnlyInFile: 1,
+    numCvrsNotInOtherFiles: 1,
     expectedSummary:
       '1 of the 2 CVRs loaded from this file will be permanently deleted and their tallies will be removed from reports. The other CVR was also loaded from another file and will be kept.',
   },
   {
     description: 'all CVRs shared with another file',
     numCvrsImported: 1050,
-    numCvrsOnlyInFile: 0,
+    numCvrsNotInOtherFiles: 0,
     expectedSummary:
       'No CVRs will be deleted and tallies will not change. All 1,050 CVRs in this file were also loaded from another file.',
   },
   {
     description: 'single CVR shared with another file',
     numCvrsImported: 1,
-    numCvrsOnlyInFile: 0,
+    numCvrsNotInOtherFiles: 0,
     expectedSummary:
       'No CVRs will be deleted and tallies will not change. The CVR in this file was also loaded from another file.',
   },
 ])(
   'says which CVRs will be deleted - $description',
-  async ({ numCvrsImported, numCvrsOnlyInFile, expectedSummary }) => {
+  async ({ numCvrsImported, numCvrsNotInOtherFiles, expectedSummary }) => {
     const api = createApiMock();
-    api.expectGetNumCvrsOnlyInCvrFile(fileId, numCvrsOnlyInFile);
+    api.expectGetNumCvrsNotInOtherCvrFiles(fileId, numCvrsNotInOtherFiles);
 
     renderInAppContext(
       <RemoveImportModal
@@ -102,7 +102,7 @@ test('loading state', async () => {
   const api = createApiMock();
 
   const { promise, resolve } = deferred<void>();
-  api.expectGetNumCvrsOnlyInCvrFile(fileId, 1);
+  api.expectGetNumCvrsNotInOtherCvrFiles(fileId, 1);
   api.apiClient.deleteCvrFile.expectCallWith({ fileId }).returns(promise);
 
   renderInAppContext(

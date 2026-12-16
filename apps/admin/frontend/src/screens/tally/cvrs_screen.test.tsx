@@ -142,7 +142,7 @@ test('counts CVRs loaded from more than one file once', async () => {
   const [removeLaterExport, removeEarlierExport] =
     screen.getAllButtons(/Remove CVR File/);
 
-  api.expectGetNumCvrsOnlyInCvrFile(earlierExport.id, 0);
+  api.expectGetNumCvrsNotInOtherCvrFiles(earlierExport.id, 0);
   await userEvent.click(removeEarlierExport!);
   const earlierExportModal = within(await screen.findByRole('alertdialog'));
   await earlierExportModal.findByText(
@@ -150,7 +150,7 @@ test('counts CVRs loaded from more than one file once', async () => {
   );
   await userEvent.click(earlierExportModal.getButton('Cancel'));
 
-  api.expectGetNumCvrsOnlyInCvrFile(laterExport.id, 3);
+  api.expectGetNumCvrsNotInOtherCvrFiles(laterExport.id, 3);
   await userEvent.click(removeLaterExport!);
   const laterExportModal = within(await screen.findByRole('alertdialog'));
   await laterExportModal.findByText(
@@ -380,7 +380,7 @@ describe('single-import deletion', () => {
     const deleteButtons = screen.getAllButtons(/Remove CVR File/);
     expect(deleteButtons).toHaveLength(2);
 
-    api.expectGetNumCvrsOnlyInCvrFile(file2.id, file2.numCvrsImported);
+    api.expectGetNumCvrsNotInOtherCvrFiles(file2.id, file2.numCvrsImported);
     await userEvent.click(deleteButtons[1]!);
     const modal = within(await screen.findByRole('alertdialog'));
     await modal.findByText(
@@ -420,7 +420,7 @@ describe('single-import deletion', () => {
     await waitFor(() => api.assertComplete());
 
     await userEvent.click(screen.getButton(new RegExp(place1!.name)));
-    api.expectGetNumCvrsOnlyInCvrFile('file1', 15);
+    api.expectGetNumCvrsNotInOtherCvrFiles('file1', 15);
     await userEvent.click(screen.getButton(/Remove CVR File/));
 
     const modal = within(await screen.findByRole('alertdialog'));
