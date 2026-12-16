@@ -218,7 +218,6 @@ export function AppRoot({ logger }: AppRootProps): JSX.Element | null {
           sheetsAboveCount={status.sheetsAboveCount}
           reviewSheetCount={status.reviewSheetCount}
           isScanningRemainingSheets={status.isScanningRemainingSheets}
-          isFromManualPause={status.isFromManualPause}
         />
       </AppContext.Provider>
     );

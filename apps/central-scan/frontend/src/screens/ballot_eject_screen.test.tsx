@@ -102,7 +102,6 @@ test('says the sheet is unreadable if it is', async () => {
       sheetsAboveCount={0}
       reviewSheetCount={1}
       isScanningRemainingSheets={false}
-      isFromManualPause={false}
     />,
     {
       apiMock,
@@ -111,17 +110,14 @@ test('says the sheet is unreadable if it is', async () => {
 
   await screen.findByText('Unreadable');
   screen.getByText(
-    'This ballot was not tabulated because there was a problem reading the ballot.'
-  );
-  screen.getByText(
-    'Remove the ballot and reload it into the scanner to try again. If the error persists, remove the ballot for manual adjudication.'
+    'Remove this sheet and rescan it to try again. If it is still unreadable, set it aside for duplication.'
   );
   expect(screen.getByRole('button').textContent).toEqual(
-    'Confirm Ballot Removed'
+    'Confirm Sheet Removed'
   );
 
   apiMock.expectRejectSheet();
-  await userEvent.click(screen.getByText('Confirm Ballot Removed'));
+  await userEvent.click(screen.getByText('Confirm Sheet Removed'));
 });
 
 test('shows the imprinted ID when the sheet has one', async () => {
@@ -140,39 +136,12 @@ test('shows the imprinted ID when the sheet has one', async () => {
       sheetsAboveCount={0}
       reviewSheetCount={1}
       isScanningRemainingSheets={false}
-      isFromManualPause={false}
     />,
     { apiMock }
   );
 
   await screen.findByText('Imprinted ID');
   screen.getByText('batch-1_0_0001');
-});
-
-test('says when the scanner fed the ballot after scanning was paused', async () => {
-  apiMock.expectGetSheetForReview(
-    SHEET_ID,
-    buildSheetForReview({
-      type: 'InvalidSheet',
-      reason: { type: 'unknown' },
-    })
-  );
-
-  renderInAppContext(
-    <BallotEjectScreen
-      isTestMode
-      sheetId={SHEET_ID}
-      sheetsAboveCount={0}
-      reviewSheetCount={1}
-      isScanningRemainingSheets={false}
-      isFromManualPause
-    />,
-    { apiMock }
-  );
-
-  await screen.findByText(
-    'Scanning was paused, but the scanner had already fed this ballot.'
-  );
 });
 
 test('says the ballot sheet is overvoted if it is', async () => {
@@ -198,7 +167,6 @@ test('says the ballot sheet is overvoted if it is', async () => {
       sheetsAboveCount={0}
       reviewSheetCount={1}
       isScanningRemainingSheets={false}
-      isFromManualPause={false}
     />,
     {
       apiMock,
@@ -207,17 +175,17 @@ test('says the ballot sheet is overvoted if it is', async () => {
 
   await screen.findByText('Overvote');
   screen.getByText(
-    'This ballot was not tabulated because an overvote was detected.'
+    'If tabulated, votes in overvoted contests will not be counted.'
   );
   screen.getByText(
-    'Remove the ballot for manual adjudication or choose to tabulate it anyway.'
+    'Remove this sheet for manual adjudication, or tabulate it as is.'
   );
 
   apiMock.expectRejectSheet();
-  await userEvent.click(screen.getByText('Confirm Ballot Removed'));
+  await userEvent.click(screen.getByText('Confirm Sheet Removed'));
 
   apiMock.expectAcceptSheet();
-  await userEvent.click(screen.getByText('Tabulate Ballot'));
+  await userEvent.click(screen.getByText('Tabulate Sheet'));
 });
 
 test('renders both ballot images with highlights on overvoted contests', async () => {
@@ -246,7 +214,6 @@ test('renders both ballot images with highlights on overvoted contests', async (
       sheetsAboveCount={0}
       reviewSheetCount={1}
       isScanningRemainingSheets={false}
-      isFromManualPause={false}
     />,
     {
       apiMock,
@@ -272,7 +239,7 @@ test('renders both ballot images with highlights on overvoted contests', async (
   expect(ballotImages[1]!.querySelector('div')).not.toBeInTheDocument();
 
   apiMock.expectRejectSheet();
-  await userEvent.click(screen.getByText('Confirm Ballot Removed'));
+  await userEvent.click(screen.getByText('Confirm Sheet Removed'));
 });
 
 test('says the ballot sheet is undervoted if it is', async () => {
@@ -301,7 +268,6 @@ test('says the ballot sheet is undervoted if it is', async () => {
       sheetsAboveCount={0}
       reviewSheetCount={1}
       isScanningRemainingSheets={false}
-      isFromManualPause={false}
     />,
     {
       apiMock,
@@ -310,10 +276,10 @@ test('says the ballot sheet is undervoted if it is', async () => {
 
   await screen.findByText('Undervote');
   screen.getByText(
-    'This ballot was not tabulated because an undervote was detected.'
+    'If tabulated, all votes marked in undervoted contests will be counted.'
   );
   screen.getByText(
-    'Remove the ballot for manual adjudication or choose to tabulate it anyway.'
+    'Remove this sheet for manual adjudication, or tabulate it as is.'
   );
 
   // Undervoted contest is highlighted on the front image
@@ -321,10 +287,10 @@ test('says the ballot sheet is undervoted if it is', async () => {
   expect(ballotImages[0]!.querySelectorAll('div')).toHaveLength(1);
 
   apiMock.expectRejectSheet();
-  await userEvent.click(screen.getByText('Confirm Ballot Removed'));
+  await userEvent.click(screen.getByText('Confirm Sheet Removed'));
 
   apiMock.expectAcceptSheet();
-  await userEvent.click(screen.getByText('Tabulate Ballot'));
+  await userEvent.click(screen.getByText('Tabulate Sheet'));
 });
 
 test('says the ballot sheet is blank if it is', async () => {
@@ -354,7 +320,6 @@ test('says the ballot sheet is blank if it is', async () => {
       sheetsAboveCount={0}
       reviewSheetCount={1}
       isScanningRemainingSheets={false}
-      isFromManualPause={false}
     />,
     {
       apiMock,
@@ -363,10 +328,10 @@ test('says the ballot sheet is blank if it is', async () => {
 
   await screen.findByText('Blank Ballot');
   screen.getByText(
-    'This ballot was not tabulated because no marks were detected.'
+    'No marks were detected. If tabulated, no votes will be counted from this sheet.'
   );
   screen.getByText(
-    'Remove the ballot for manual adjudication or choose to tabulate it anyway.'
+    'Remove this sheet for manual adjudication, or tabulate it as is.'
   );
 
   // No highlights on a blank ballot — even though the layout has the
@@ -375,10 +340,10 @@ test('says the ballot sheet is blank if it is', async () => {
   expect(ballotImages[0]!.querySelector('div')).not.toBeInTheDocument();
 
   apiMock.expectRejectSheet();
-  await userEvent.click(screen.getByText('Confirm Ballot Removed'));
+  await userEvent.click(screen.getByText('Confirm Sheet Removed'));
 
   apiMock.expectAcceptSheet();
-  await userEvent.click(screen.getByText('Tabulate Ballot'));
+  await userEvent.click(screen.getByText('Tabulate Sheet'));
 });
 
 test('says the ballot sheet has a marginal mark if it does', async () => {
@@ -411,7 +376,6 @@ test('says the ballot sheet has a marginal mark if it does', async () => {
       sheetsAboveCount={0}
       reviewSheetCount={1}
       isScanningRemainingSheets={false}
-      isFromManualPause={false}
     />,
     {
       apiMock,
@@ -420,10 +384,10 @@ test('says the ballot sheet has a marginal mark if it does', async () => {
 
   await screen.findByText('Marginal Mark');
   screen.getByText(
-    'This ballot was not tabulated because a marginal mark was detected. Marginal marks are not counted as votes.'
+    'If tabulated, marginal marks will not be counted as votes.'
   );
   screen.getByText(
-    'Remove the ballot for manual adjudication or choose to tabulate it anyway.'
+    'Remove this sheet for manual adjudication, or tabulate it as is.'
   );
 
   const ballotImages = screen.getAllByRole('img', { name: /ballot/i });
@@ -431,10 +395,10 @@ test('says the ballot sheet has a marginal mark if it does', async () => {
   expect(ballotImages[1]!.querySelectorAll('div')).toHaveLength(1);
 
   apiMock.expectRejectSheet();
-  await userEvent.click(screen.getByText('Confirm Ballot Removed'));
+  await userEvent.click(screen.getByText('Confirm Sheet Removed'));
 
   apiMock.expectAcceptSheet();
-  await userEvent.click(screen.getByText('Tabulate Ballot'));
+  await userEvent.click(screen.getByText('Tabulate Sheet'));
 });
 
 test('reports an undervote ahead of a marginal mark', async () => {
@@ -468,7 +432,6 @@ test('reports an undervote ahead of a marginal mark', async () => {
       sheetsAboveCount={0}
       reviewSheetCount={1}
       isScanningRemainingSheets={false}
-      isFromManualPause={false}
     />,
     {
       apiMock,
@@ -479,7 +442,7 @@ test('reports an undervote ahead of a marginal mark', async () => {
   expect(screen.queryByText('Marginal Mark')).not.toBeInTheDocument();
 
   apiMock.expectRejectSheet();
-  await userEvent.click(screen.getByText('Confirm Ballot Removed'));
+  await userEvent.click(screen.getByText('Confirm Sheet Removed'));
 });
 
 test('says the ballot sheet has crossover voting if it does', async () => {
@@ -498,7 +461,6 @@ test('says the ballot sheet has crossover voting if it does', async () => {
       sheetsAboveCount={0}
       reviewSheetCount={1}
       isScanningRemainingSheets={false}
-      isFromManualPause={false}
     />,
     {
       apiMock,
@@ -507,17 +469,17 @@ test('says the ballot sheet has crossover voting if it does', async () => {
 
   await screen.findByText('Crossover Voting');
   screen.getByText(
-    'This ballot was not tabulated because votes were detected in contests for more than one party. If tabulated, those votes will not be counted.'
+    'Votes were detected in contests for more than one party. If tabulated, those votes will not be counted.'
   );
   screen.getByText(
-    'Remove the ballot for manual adjudication or choose to tabulate it anyway.'
+    'Remove this sheet for manual adjudication, or tabulate it as is.'
   );
 
   apiMock.expectRejectSheet();
-  await userEvent.click(screen.getByText('Confirm Ballot Removed'));
+  await userEvent.click(screen.getByText('Confirm Sheet Removed'));
 
   apiMock.expectAcceptSheet();
-  await userEvent.click(screen.getByText('Tabulate Ballot'));
+  await userEvent.click(screen.getByText('Tabulate Sheet'));
 });
 
 test('calls out official ballot sheets in test mode', async () => {
@@ -536,7 +498,6 @@ test('calls out official ballot sheets in test mode', async () => {
       sheetsAboveCount={0}
       reviewSheetCount={1}
       isScanningRemainingSheets={false}
-      isFromManualPause={false}
     />,
     {
       apiMock,
@@ -544,16 +505,13 @@ test('calls out official ballot sheets in test mode', async () => {
   );
 
   await screen.findByText('Official Ballot');
-  screen.getByText(
-    'This ballot was not tabulated because it is an official ballot but the scanner is in test ballot mode.'
-  );
-  screen.getByText('Remove the ballot before continuing.');
+  screen.getByText('The scanner is in test ballot mode. Remove this sheet.');
   expect(screen.getByRole('button').textContent).toEqual(
-    'Confirm Ballot Removed'
+    'Confirm Sheet Removed'
   );
 
   apiMock.expectRejectSheet();
-  await userEvent.click(screen.getByText('Confirm Ballot Removed'));
+  await userEvent.click(screen.getByText('Confirm Sheet Removed'));
 });
 
 test('calls out test ballot sheets in live mode', async () => {
@@ -572,22 +530,20 @@ test('calls out test ballot sheets in live mode', async () => {
       sheetsAboveCount={0}
       reviewSheetCount={1}
       isScanningRemainingSheets={false}
-      isFromManualPause={false}
     />,
     { apiMock }
   );
 
   await screen.findByText('Test Ballot');
   screen.getByText(
-    'This ballot was not tabulated because it is a test ballot but the scanner is in official ballot mode.'
+    'The scanner is in official ballot mode. Remove this sheet.'
   );
-  screen.getByText('Remove the ballot before continuing.');
   expect(screen.getByRole('button').textContent).toEqual(
-    'Confirm Ballot Removed'
+    'Confirm Sheet Removed'
   );
 
   apiMock.expectRejectSheet();
-  await userEvent.click(screen.getByText('Confirm Ballot Removed'));
+  await userEvent.click(screen.getByText('Confirm Sheet Removed'));
 });
 
 test('shows invalid election screen when appropriate', async () => {
@@ -609,12 +565,12 @@ test('shows invalid election screen when appropriate', async () => {
       sheetsAboveCount={0}
       reviewSheetCount={1}
       isScanningRemainingSheets={false}
-      isFromManualPause={false}
     />,
     { apiMock }
   );
 
   await screen.findByText('Wrong Election');
+  screen.getByText('This sheet is from a different election. Remove it.');
   screen.getByText('Ballot Election ID');
   screen.getByText('this-is');
   screen.getByText('Scanner Election ID');
@@ -622,10 +578,10 @@ test('shows invalid election screen when appropriate', async () => {
     formatBallotHash(readElectionGeneralDefinition().ballotHash)
   );
 
-  expect(screen.queryAllByText('Tabulate Ballot').length).toEqual(0);
+  expect(screen.queryAllByText('Tabulate Sheet').length).toEqual(0);
 
   apiMock.expectRejectSheet();
-  await userEvent.click(screen.getByText('Confirm Ballot Removed'));
+  await userEvent.click(screen.getByText('Confirm Sheet Removed'));
 });
 
 test('does not allow tabulating the overvote if disallowCastingOvervotes is set', async () => {
@@ -657,7 +613,6 @@ test('does not allow tabulating the overvote if disallowCastingOvervotes is set'
       sheetsAboveCount={0}
       reviewSheetCount={1}
       isScanningRemainingSheets={false}
-      isFromManualPause={false}
     />,
     {
       apiMock,
@@ -666,13 +621,13 @@ test('does not allow tabulating the overvote if disallowCastingOvervotes is set'
 
   await screen.findByText('Overvote');
   screen.getByText(
-    'This ballot was not tabulated because an overvote was detected.'
+    'Overvotes cannot be tabulated in this election. Remove this sheet.'
   );
 
-  expect(screen.queryByText('Tabulate Ballot')).not.toBeInTheDocument();
+  expect(screen.queryByText('Tabulate Sheet')).not.toBeInTheDocument();
 
   apiMock.expectRejectSheet();
-  await userEvent.click(screen.getByText('Confirm Ballot Removed'));
+  await userEvent.click(screen.getByText('Confirm Sheet Removed'));
 });
 
 test('says the scanner needs cleaning if a streak is detected', async () => {
@@ -691,7 +646,6 @@ test('says the scanner needs cleaning if a streak is detected', async () => {
       sheetsAboveCount={0}
       reviewSheetCount={1}
       isScanningRemainingSheets={false}
-      isFromManualPause={false}
     />,
     {
       apiMock,
@@ -699,16 +653,13 @@ test('says the scanner needs cleaning if a streak is detected', async () => {
   );
 
   await screen.findByText('Streak Detected');
-  screen.getByText(
-    'This ballot was not tabulated because the scanner needs to be cleaned.'
-  );
-  screen.getByText('Clean the scanner before continuing to scan ballots.');
+  screen.getByText('Remove this sheet and clean the scanner, then rescan it.');
   expect(screen.getByRole('button').textContent).toEqual(
-    'Confirm Ballot Removed'
+    'Confirm Sheet Removed'
   );
 
   apiMock.expectRejectSheet();
-  await userEvent.click(screen.getByText('Confirm Ballot Removed'));
+  await userEvent.click(screen.getByText('Confirm Sheet Removed'));
 });
 
 test('falls through to "Unreadable" for an UnreadablePage with an unrecognized reason', async () => {
@@ -727,7 +678,6 @@ test('falls through to "Unreadable" for an UnreadablePage with an unrecognized r
       sheetsAboveCount={0}
       reviewSheetCount={1}
       isScanningRemainingSheets={false}
-      isFromManualPause={false}
     />,
     {
       apiMock,
@@ -736,14 +686,14 @@ test('falls through to "Unreadable" for an UnreadablePage with an unrecognized r
 
   await screen.findByText('Unreadable');
   screen.getByText(
-    'This ballot was not tabulated because there was a problem reading the ballot.'
+    'Remove this sheet and rescan it to try again. If it is still unreadable, set it aside for duplication.'
   );
   expect(screen.getByRole('button').textContent).toEqual(
-    'Confirm Ballot Removed'
+    'Confirm Sheet Removed'
   );
 
   apiMock.expectRejectSheet();
-  await userEvent.click(screen.getByText('Confirm Ballot Removed'));
+  await userEvent.click(screen.getByText('Confirm Sheet Removed'));
 });
 
 test('ballot with invalid scale', async () => {
@@ -762,7 +712,6 @@ test('ballot with invalid scale', async () => {
       sheetsAboveCount={0}
       reviewSheetCount={1}
       isScanningRemainingSheets={false}
-      isFromManualPause={false}
     />,
     {
       apiMock,
@@ -770,14 +719,15 @@ test('ballot with invalid scale', async () => {
   );
 
   await screen.findByText('Invalid Scale');
-  screen.getByText('This ballot was printed at an invalid scale.');
-  screen.getByText('Ballots must be printed full-scale.');
+  screen.getByText(
+    'This sheet was not printed at full scale. Remove it and set it aside for duplication.'
+  );
   expect(screen.getByRole('button').textContent).toEqual(
-    'Confirm Ballot Removed'
+    'Confirm Sheet Removed'
   );
 
   apiMock.expectRejectSheet();
-  await userEvent.click(screen.getByText('Confirm Ballot Removed'));
+  await userEvent.click(screen.getByText('Confirm Sheet Removed'));
 });
 
 test('ballot from a precinct not in the selected polling place', async () => {
@@ -796,7 +746,6 @@ test('ballot from a precinct not in the selected polling place', async () => {
       sheetsAboveCount={0}
       reviewSheetCount={1}
       isScanningRemainingSheets={false}
-      isFromManualPause={false}
     />,
     {
       apiMock,
@@ -805,12 +754,12 @@ test('ballot from a precinct not in the selected polling place', async () => {
 
   await screen.findByText('Wrong Precinct');
   screen.getByText(
-    "This ballot was not tabulated because the scanner is configured for a polling place that does not include the ballot's precinct."
+    "This sheet's precinct is not in this scanner's polling place. Remove it."
   );
-  expect(screen.queryAllByText('Tabulate Ballot').length).toEqual(0);
+  expect(screen.queryAllByText('Tabulate Sheet').length).toEqual(0);
 
   apiMock.expectRejectSheet();
-  await userEvent.click(screen.getByText('Confirm Ballot Removed'));
+  await userEvent.click(screen.getByText('Confirm Sheet Removed'));
 });
 
 test('disables the buttons while a sheet action is in progress', async () => {
@@ -829,7 +778,6 @@ test('disables the buttons while a sheet action is in progress', async () => {
       sheetsAboveCount={0}
       reviewSheetCount={1}
       isScanningRemainingSheets={false}
-      isFromManualPause={false}
     />,
     {
       apiMock,
@@ -837,8 +785,8 @@ test('disables the buttons while a sheet action is in progress', async () => {
   );
 
   await screen.findByText('Blank Ballot');
-  const rejectButton = screen.getButton('Confirm Ballot Removed');
-  const acceptButton = screen.getButton('Tabulate Ballot');
+  const rejectButton = screen.getButton('Confirm Sheet Removed');
+  const acceptButton = screen.getButton('Tabulate Sheet');
   expect(rejectButton).toBeEnabled();
   expect(acceptButton).toBeEnabled();
 
@@ -877,9 +825,12 @@ function renderQueuedReview({
       sheetsAboveCount={sheetsAboveCount}
       reviewSheetCount={reviewSheetCount}
       isScanningRemainingSheets={isScanningRemainingSheets}
-      isFromManualPause={false}
     />
   );
+}
+
+function queryLocation(location: string): HTMLElement | null {
+  return screen.queryByText((_, element) => element?.textContent === location);
 }
 
 const BLANK_BALLOT_SHEET = buildSheetForReview({
@@ -888,20 +839,10 @@ const BLANK_BALLOT_SHEET = buildSheetForReview({
 });
 
 test.each([
-  [
-    2,
-    1,
-    '1 more ballot to review',
-    'The ballot is under the top sheet in the output tray.',
-  ],
-  [
-    4,
-    3,
-    '3 more ballots to review',
-    'The ballot is under the top 3 sheets in the output tray.',
-  ],
+  [2, 1, '1 more sheet to review', 'under the top sheet'],
+  [4, 3, '3 more sheets to review', 'under the top 3 sheets'],
 ])(
-  'says how many ballots remain to review and where this one is (%d)',
+  'says how many sheets remain to review and where this one is (%d)',
   async (reviewSheetCount, sheetsAboveCount, remaining, location) => {
     apiMock.expectGetSheetForReview(SHEET_ID, BLANK_BALLOT_SHEET);
     renderInAppContext(
@@ -910,7 +851,7 @@ test.each([
     );
     await screen.findByText('Blank Ballot');
     screen.getByText(remaining);
-    screen.getByText(location);
+    expect(queryLocation(location)).toBeInTheDocument();
   }
 );
 
@@ -919,22 +860,30 @@ test('waits for the scanner to return the sheets it fed before allowing review',
   const { rerender } = renderInAppContext(
     renderQueuedReview({
       reviewSheetCount: 2,
+      sheetsAboveCount: 1,
       isScanningRemainingSheets: true,
     }),
     { apiMock }
   );
   await screen.findByText('Blank Ballot');
   screen.getByText('Scanning remaining sheets…');
-  expect(screen.queryByText('1 more ballot to review')).toBeNull();
-  expect(screen.getButton('Confirm Ballot Removed')).toBeDisabled();
-  expect(screen.getButton('Tabulate Ballot')).toBeDisabled();
+  screen.getByText('Wait for the scanner to finish.');
+  expect(queryLocation('under the top sheet')).toBeNull();
+  expect(screen.queryByText('1 more sheet to review')).toBeNull();
+  expect(screen.getButton('Confirm Sheet Removed')).toBeDisabled();
+  expect(screen.getButton('Tabulate Sheet')).toBeDisabled();
 
   rerender(
-    wrapInAppContext(renderQueuedReview({ reviewSheetCount: 2 }), { apiMock })
+    wrapInAppContext(
+      renderQueuedReview({ reviewSheetCount: 2, sheetsAboveCount: 1 }),
+      { apiMock }
+    )
   );
-  screen.getByText('1 more ballot to review');
+  screen.getByText('1 more sheet to review');
+  expect(queryLocation('under the top sheet')).toBeInTheDocument();
+  expect(screen.queryByText('Wait for the scanner to finish.')).toBeNull();
   expect(screen.queryByText('Scanning remaining sheets…')).toBeNull();
-  expect(screen.getButton('Confirm Ballot Removed')).toBeEnabled();
+  expect(screen.getButton('Confirm Sheet Removed')).toBeEnabled();
 });
 
 test('keeps showing the reviewed ballot until the next one loads', async () => {
@@ -955,7 +904,7 @@ test('keeps showing the reviewed ballot until the next one loads', async () => {
     })
   );
   await vi.waitFor(() => {
-    expect(screen.getButton('Confirm Ballot Removed')).toBeDisabled();
+    expect(screen.getButton('Confirm Sheet Removed')).toBeDisabled();
   });
   screen.getByText('Blank Ballot');
 
@@ -963,5 +912,5 @@ test('keeps showing the reviewed ballot until the next one loads', async () => {
     buildSheetForReview({ type: 'InvalidSheet', reason: { type: 'unknown' } })
   );
   await screen.findByText('Unreadable');
-  expect(screen.getButton('Confirm Ballot Removed')).toBeEnabled();
+  expect(screen.getButton('Confirm Sheet Removed')).toBeEnabled();
 });
