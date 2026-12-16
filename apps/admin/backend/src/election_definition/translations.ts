@@ -95,7 +95,11 @@ export type TranslationsImportResult = Result<
 
 const TRANSLATIONS_CSV_MAX_SIZE = 10_000_000; // 10 MB
 
-function serializeStringKey(key: string | [string, string]): string {
+/**
+ * Serializes a string key. Keys with subkeys are converted to the format
+ * <key>:<subkey>. Otherwise, the key is returned as-is.
+ */
+export function serializeStringKey(key: string | [string, string]): string {
   if (Array.isArray(key)) {
     return `${key[0]}:${key[1]}`;
   }
@@ -103,7 +107,11 @@ function serializeStringKey(key: string | [string, string]): string {
 }
 
 const HMPB_STRING_CONTEXT = 'Ballot';
-const APP_STRING_CONTEXT = 'VxSuite Interface';
+/**
+ * Basic context descriptor for app strings (we could probably improve this to
+ * be more specific for each string in the future).
+ */
+export const APP_STRING_CONTEXT = 'VxSuite Interface';
 
 const ELECTION_STRING_CONTEXTS: Record<ElectionStringKey, string> = {
   [ElectionStringKey.BALLOT_LANGUAGE]: 'Ballot Language',
@@ -179,7 +187,12 @@ function findParentName(
   }
 }
 
-function electionStringContext(
+/**
+ * Creates a context string to describe where the given election string is used.
+ * This is intended to help users who are creating translations/audio in
+ * understanding how the given text is used.
+ */
+export function electionStringContext(
   election: Election,
   stringKey: ElectionStringKey | [ElectionStringKey, string]
 ): string {

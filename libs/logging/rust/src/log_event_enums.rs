@@ -521,6 +521,10 @@ pub enum EventId {
     TranslationsFileSaved,
     #[serde(rename = "translations-file-loaded")]
     TranslationsFileLoaded,
+    #[serde(rename = "audio-files-saved")]
+    AudioFilesSaved,
+    #[serde(rename = "audio-files-loaded")]
+    AudioFilesLoaded,
     #[serde(rename = "election-definition-contest-created")]
     ElectionDefinitionContestCreated,
     #[serde(rename = "election-definition-contest-updated")]

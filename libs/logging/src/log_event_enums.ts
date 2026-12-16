@@ -279,6 +279,8 @@ export const LogEventId = {
   ElectionDefinitionPartiesUpdated: 'election-definition-parties-updated',
   TranslationsFileSaved: 'translations-file-saved',
   TranslationsFileLoaded: 'translations-file-loaded',
+  AudioFilesSaved: 'audio-files-saved',
+  AudioFilesLoaded: 'audio-files-loaded',
   ElectionDefinitionContestCreated: 'election-definition-contest-created',
   ElectionDefinitionContestUpdated: 'election-definition-contest-updated',
   ElectionDefinitionContestsReordered: 'election-definition-contests-reordered',
@@ -1806,6 +1808,22 @@ const TranslationsFileLoaded: LogDetails = {
   restrictInDocumentationToApps: [AppName.VxAdmin],
 };
 
+const AudioFilesSaved: LogDetails = {
+  eventId: LogEventId.AudioFilesSaved,
+  eventType: LogEventType.UserAction,
+  documentationMessage:
+    'A user saved audio files for the election definition being designed, or failed to. Success or failure indicated by disposition.',
+  restrictInDocumentationToApps: [AppName.VxAdmin],
+};
+
+const AudioFilesLoaded: LogDetails = {
+  eventId: LogEventId.AudioFilesLoaded,
+  eventType: LogEventType.UserAction,
+  documentationMessage:
+    'A user loaded audio files for the election definition being designed, or failed to. Success or failure indicated by disposition.',
+  restrictInDocumentationToApps: [AppName.VxAdmin],
+};
+
 const ElectionDefinitionContestCreated: LogDetails = {
   eventId: LogEventId.ElectionDefinitionContestCreated,
   eventType: LogEventType.UserAction,
@@ -2292,6 +2310,10 @@ export function getDetailsForEventId(eventId: LogEventId): LogDetails {
       return TranslationsFileSaved;
     case LogEventId.TranslationsFileLoaded:
       return TranslationsFileLoaded;
+    case LogEventId.AudioFilesSaved:
+      return AudioFilesSaved;
+    case LogEventId.AudioFilesLoaded:
+      return AudioFilesLoaded;
     case LogEventId.ElectionDefinitionContestCreated:
       return ElectionDefinitionContestCreated;
     case LogEventId.ElectionDefinitionContestUpdated:

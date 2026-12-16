@@ -822,6 +822,14 @@ IDs are logged with each log to identify the log being written.
 **Type:** [user-action](#user-action)
 **Description:** A user loaded a translations file for the election definition being designed, or failed to. Success or failure indicated by disposition.
 **Machines:** vx-admin
+### audio-files-saved
+**Type:** [user-action](#user-action)
+**Description:** A user saved audio files for the election definition being designed, or failed to. Success or failure indicated by disposition.
+**Machines:** vx-admin
+### audio-files-loaded
+**Type:** [user-action](#user-action)
+**Description:** A user loaded audio files for the election definition being designed, or failed to. Success or failure indicated by disposition.
+**Machines:** vx-admin
 ### election-definition-contest-created
 **Type:** [user-action](#user-action)
 **Description:** A user added a contest to the election definition being designed, or failed to. Success or failure indicated by disposition.
