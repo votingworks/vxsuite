@@ -432,7 +432,6 @@ export class DeskProBatchFeed {
         return;
     }
     if (this.isSettled()) return;
-    this.watchForScannerPause();
     const situation = this.scannerSituation();
     switch (situation) {
       case 'outOfPaper':
@@ -445,6 +444,7 @@ export class DeskProBatchFeed {
       default:
         throwIllegalValue(situation);
     }
+    this.watchForScannerPause();
   }
 
   private scannerSituation(): ScannerSituation {

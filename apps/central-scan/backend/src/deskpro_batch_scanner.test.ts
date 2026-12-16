@@ -1283,7 +1283,7 @@ test('ends normally when the batch ends before the scanner acknowledges starting
   await expectEndWithoutStopping(batch, daemon);
 });
 
-test('keeps feeding when paper is added before the scanner acknowledges starting', async () => {
+test('keeps feeding when the scanner resumes before acknowledging starting', async () => {
   vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
   onTestFinished(() => {
     vi.useRealTimers();
@@ -1298,7 +1298,7 @@ test('keeps feeding when paper is added before the scanner acknowledges starting
   await daemon.expectCommand({ kind: 'scanStart' });
   daemon.sendEvent(control(ControlType.Status, ScannerState.Scanning));
   daemon.sendBatchEnd();
-  daemon.sendEvent(control(ControlType.Feeder, 1));
+  daemon.sendEvent(control(ControlType.Status, ScannerState.Scanning));
   daemon.respondOk();
   await vi.advanceTimersByTimeAsync(1_000);
   daemon.sendSheet(1);
@@ -1935,6 +1935,35 @@ test('treats the scanner going ready with paper in the feeder as a pause on the 
   await daemon.expectCommand({ kind: 'scanStop' });
   daemon.respondOk();
   await vi.advanceTimersByTimeAsync(0);
+  await daemon.expectExit();
+  expect(await finished).toEqual(ok({ doubleFed: false }));
+  expect(await batch.scanSheet()).toEqual(NO_MORE_SHEETS);
+
+  await expectEndOfClosedSession(batch, daemon);
+});
+
+test('treats paper added after the end of the stack as a pause on the scanner', async () => {
+  useFakeTimeouts();
+  const onPausedOnScanner = vi.fn();
+  const { batch, daemon, firstSheet } = await startFeeding(
+    { trailingImagesWaitMs: 1_000, scannerPauseGraceMs: 1_000 },
+    { onPausedOnScanner }
+  );
+  daemon.sendSheet(1);
+  expect(await firstSheet).toEqual(sheetImages(1));
+
+  daemon.sendBatchEnd();
+  await vi.advanceTimersByTimeAsync(500);
+  daemon.sendEvent(control(ControlType.Feeder, 1));
+  await vi.advanceTimersByTimeAsync(1_000);
+  await daemon.expectCommand({ kind: 'setReady', ready: false });
+  daemon.respondOk();
+  await vi.waitFor(() => expect(onPausedOnScanner).toHaveBeenCalledOnce());
+
+  const finished = batch.finishFeeding?.();
+  await daemon.expectCommand({ kind: 'scanStop' });
+  daemon.respondOk();
+  await vi.advanceTimersByTimeAsync(1_000);
   await daemon.expectExit();
   expect(await finished).toEqual(ok({ doubleFed: false }));
   expect(await batch.scanSheet()).toEqual(NO_MORE_SHEETS);
