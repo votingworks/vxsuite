@@ -454,7 +454,7 @@ impl Contest {
     fn primary_party_id(&self) -> Option<&PartyId> {
         match self {
             Contest::Candidate(c) => c.party_id.as_ref(),
-            _ => None,
+            Contest::StraightParty(_) | Contest::YesNo(_) => None,
         }
     }
 }
@@ -800,7 +800,8 @@ mod tests {
 
         assert_eq!(
             contests.len(),
-            contests
+            election
+                .contests
                 .iter()
                 .filter(|c| ballot_style.districts.contains(c.district_id()))
                 .filter(|c| !is_partisan_contest(c))
