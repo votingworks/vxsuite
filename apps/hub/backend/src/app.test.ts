@@ -394,6 +394,29 @@ test('create/list/delete elections', async () => {
     await expect(
       apiClient.deleteElection({ electionId: importedElectionNewId })
     ).rejects.toThrow('auth:forbidden');
+
+    // An accessible electionId must not authorize an inaccessible jurisdictionId
+    const inputWithAccessibleElectionId: Parameters<
+      typeof apiClient.createElection
+    >[0] & { electionId: ElectionId } = {
+      id: 'id',
+      jurisdictionId: vxJurisdiction.id,
+      electionId: nonVxElectionId,
+    };
+    await expect(
+      apiClient.createElection(inputWithAccessibleElectionId)
+    ).rejects.toThrow('auth:forbidden');
+    await expect(
+      apiClient.getElectionInfo({
+        electionId: 1 as unknown as ElectionId,
+      })
+    ).rejects.toThrow('auth:forbidden');
+    await expect(
+      apiClient.createElection({
+        id: 'id',
+        jurisdictionId: 1 as unknown as string,
+      })
+    ).rejects.toThrow('auth:forbidden');
   });
   auth0.setLoggedInUser(nonVxOrganizationUser);
   await suppressingConsoleOutput(async () => {
