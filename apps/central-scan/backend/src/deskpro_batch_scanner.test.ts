@@ -1942,6 +1942,30 @@ test('treats the scanner going ready with paper in the feeder as a pause on the 
   await expectEndOfClosedSession(batch, daemon);
 });
 
+test('keeps images that arrive while stopping a feed that was already draining', async () => {
+  useFakeTimeouts();
+  const { batch, daemon, firstSheet } = await startFeeding({
+    trailingImagesWaitMs: 1_000,
+  });
+  daemon.sendSheet(1);
+  expect(await firstSheet).toEqual(sheetImages(1));
+
+  daemon.sendBatchEnd();
+  await vi.advanceTimersByTimeAsync(500);
+  const finished = batch.finishFeeding?.();
+  await daemon.expectCommand({ kind: 'scanStop' });
+  await vi.advanceTimersByTimeAsync(600);
+  daemon.sendSheet(2);
+  daemon.respondOk();
+  await vi.advanceTimersByTimeAsync(1_000);
+  await daemon.expectExit();
+  expect(await finished).toEqual(ok({ doubleFed: false }));
+  expect(await batch.scanSheet()).toEqual(sheetImages(2));
+  expect(await batch.scanSheet()).toEqual(NO_MORE_SHEETS);
+
+  await expectEndOfClosedSession(batch, daemon);
+});
+
 test('treats paper added after the end of the stack as a pause on the scanner', async () => {
   useFakeTimeouts();
   const onPausedOnScanner = vi.fn();

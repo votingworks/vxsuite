@@ -267,7 +267,10 @@ export class DeskProBatchFeed {
     }
     const wasFeeding =
       this.phase === 'feeding' || this.phase === 'pausedOnScanner';
-    if (this.phase !== 'failed') this.phase = 'stopping';
+    if (this.phase !== 'failed') {
+      this.phase = 'stopping';
+      clearTimeout(this.endTimer);
+    }
     const stopped = await timeout(this.stopTimeoutMs, this.stopScanner());
     if (wasFeeding && (stopped.type === 'timeout' || stopped.value.isErr())) {
       this.finish();
