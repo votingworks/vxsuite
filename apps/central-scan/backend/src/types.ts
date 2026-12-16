@@ -9,7 +9,6 @@ export type BatchPauseReason =
   | { type: 'tray-empty' }
   | {
       type: 'review';
-      isFromManualPause: boolean;
       doubleFed: boolean;
     }
   | { type: 'double-feed' }
@@ -32,7 +31,6 @@ export type BatchScannerMachineStatus =
       reviewSheetCount: number;
       /** Whether the scanner is still returning sheets it fed, which may need review too. */
       isScanningRemainingSheets: boolean;
-      isFromManualPause: boolean;
     }
   | {
       state: 'paused';

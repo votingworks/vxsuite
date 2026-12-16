@@ -190,7 +190,6 @@ test('paused after a ballot needed review: Continue or Discard', () => {
   renderScreen({
     status: pausedStatus({
       type: 'review',
-      isFromManualPause: false,
       doubleFed: false,
     }),
   });
@@ -240,7 +239,6 @@ test('paused after a ballot needed review and a double feed: says to put back th
   renderScreen({
     status: pausedStatus({
       type: 'review',
-      isFromManualPause: false,
       doubleFed: true,
     }),
   });

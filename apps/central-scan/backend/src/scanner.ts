@@ -675,9 +675,8 @@ function buildMachine({
               actions: [
                 queueSheetForReview,
                 assign({
-                  pauseReason: (context) => ({
+                  pauseReason: (_context) => ({
                     type: 'review',
-                    isFromManualPause: isManuallyPaused(context),
                     doubleFed: false,
                   }),
                 }),
@@ -712,9 +711,8 @@ function buildMachine({
             {
               target: 'sheetNeedsReview',
               actions: assign({
-                pauseReason: (context, event: StopFeedingDoneEvent) => ({
+                pauseReason: (_context, event: StopFeedingDoneEvent) => ({
                   type: 'review',
-                  isFromManualPause: isManuallyPaused(context),
                   doubleFed: event.data.unsafeUnwrap().doubleFed,
                 }),
               }),
@@ -967,8 +965,6 @@ export function createBatchScannerStateMachine({
           sheetsAboveCount: reviewSheet.sheetsFedAfterCount,
           reviewSheetCount: reviewSheets.length,
           isScanningRemainingSheets: isScanning,
-          isFromManualPause:
-            pauseReason?.type === 'review' && pauseReason.isFromManualPause,
         };
       }
       if (isScanning) {

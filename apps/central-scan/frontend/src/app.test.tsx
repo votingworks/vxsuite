@@ -145,7 +145,6 @@ test('shows the ballot eject screen while a sheet needs review', async () => {
         sheetsAboveCount: 0,
         reviewSheetCount: 1,
         isScanningRemainingSheets: false,
-        isFromManualPause: false,
       }
     )
   );
@@ -171,7 +170,6 @@ test('shows the ballot eject screen while a sheet needs review', async () => {
         sheetsAboveCount: 0,
         reviewSheetCount: 1,
         isScanningRemainingSheets: false,
-        isFromManualPause: false,
       }
     )
   );
@@ -194,7 +192,6 @@ test('shows the ballot eject screen while a sheet needs review', async () => {
         batchId: 'batch-id',
         pauseReason: {
           type: 'review',
-          isFromManualPause: false,
           doubleFed: false,
         },
       }

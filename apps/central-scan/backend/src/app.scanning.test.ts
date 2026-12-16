@@ -394,13 +394,12 @@ test('pausing while a sheet that needs review is being interpreted stops for rev
     await assertDefined(pausing);
     await waitForStatus(apiClient, {
       state: 'needsReview',
-      isFromManualPause: true,
     });
 
     await apiClient.acceptSheet();
     expect(await apiClient.getStatus()).toMatchObject({
       state: 'paused',
-      pauseReason: { type: 'review', isFromManualPause: true },
+      pauseReason: { type: 'review' },
     });
   });
 });
@@ -583,7 +582,6 @@ test('a manual pause queues for review a sheet the scanner fed before it', async
       sheetsAboveCount: 1,
       reviewSheetCount: 1,
       isScanningRemainingSheets: false,
-      isFromManualPause: true,
     });
     expect(status.batches[0]!.count).toEqual(3);
     expect(session.finishFeedingCalls).toBeGreaterThan(0);
@@ -665,7 +663,6 @@ test('a double feed after a sheet that needs review still stops for that review'
       state: 'paused',
       pauseReason: {
         type: 'review',
-        isFromManualPause: false,
         doubleFed: true,
       },
     });
@@ -785,7 +782,6 @@ test('rejectSheet after invalid ballot', async () => {
       state: 'paused',
       pauseReason: {
         type: 'review',
-        isFromManualPause: false,
         doubleFed: true,
       },
     });
@@ -799,7 +795,6 @@ test('rejectSheet after invalid ballot', async () => {
       state: 'paused',
       pauseReason: {
         type: 'review',
-        isFromManualPause: false,
         doubleFed: true,
       },
       isScannerErrorActive: true,
@@ -889,7 +884,6 @@ test('review waits for the sheets the scanner already fed, queueing those that n
       sheetsAboveCount: 3,
       reviewSheetCount: 2,
       isScanningRemainingSheets: false,
-      isFromManualPause: false,
     });
     expect(session.finishFeedingCalls).toBeGreaterThan(0);
     expect(incrementLifetimeSheetCount).toHaveBeenCalledTimes(3);
