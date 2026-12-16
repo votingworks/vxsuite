@@ -247,29 +247,34 @@ export function buildApi(ctx: AppContext) {
       },
 
       /**
-       * All methods should check authorization. This middleware checks
-       * authorization automatically for methods that have either `electionId`
-       * or `jurisdictionId` in their input. If a method doesn't have either of
-       * or has some other reason to handle authorization separately, it must be
-       * listed in `methodsThatHandleAuthThemselves` within this function.
+       * All methods should check authorization. This middleware checks access
+       * to every `electionId` and `jurisdictionId` present in a method's input.
+       * If a method has neither, or has some other reason to handle
+       * authorization separately, it must be listed in
+       * `methodsThatHandleAuthThemselves` within this function.
        */
       async function checkAuthorization({ methodName, input, context }) {
-        if (input) {
-          assert(context.user);
-          if ('electionId' in input && typeof input.electionId === 'string') {
-            await requireElectionAccess(context.user, input.electionId);
-            return;
+        const user = assertDefined(context.user);
+        let isAuthorizationChecked = false;
+        if (input && 'electionId' in input) {
+          if (typeof input.electionId !== 'string') {
+            throw new AuthError('auth:forbidden');
           }
-          if (
-            'jurisdictionId' in input &&
-            typeof input.jurisdictionId === 'string'
-          ) {
-            const jurisdiction = await store.getJurisdiction(
-              input.jurisdictionId
-            );
-            requireJurisdictionAccess(context.user, jurisdiction);
-            return;
+          await requireElectionAccess(user, input.electionId);
+          isAuthorizationChecked = true;
+        }
+        if (input && 'jurisdictionId' in input) {
+          if (typeof input.jurisdictionId !== 'string') {
+            throw new AuthError('auth:forbidden');
           }
+          const jurisdiction = await store.getJurisdiction(
+            input.jurisdictionId
+          );
+          requireJurisdictionAccess(user, jurisdiction);
+          isAuthorizationChecked = true;
+        }
+        if (isAuthorizationChecked) {
+          return;
         }
         const methodsThatHandleAuthThemselves = [
           'listJurisdictions',
