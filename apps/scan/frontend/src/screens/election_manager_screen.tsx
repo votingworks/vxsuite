@@ -215,7 +215,12 @@ export function ElectionManagerScreen({
 
   const dataExportButtons = (
     <React.Fragment>
-      <Button onPress={() => setIsExportingResults(true)}>Save CVRs</Button>{' '}
+      <Button
+        disabled={pollsState === 'polls_closed_initial'}
+        onPress={() => setIsExportingResults(true)}
+      >
+        Save CVRs
+      </Button>{' '}
       <Button
         onPress={() =>
           setIsContinuousExportEnabledMutation.mutate({
