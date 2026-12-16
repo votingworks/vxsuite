@@ -11,6 +11,13 @@ export interface RemoveImportModalProps {
 }
 
 function removalSummary(nCvrs: number, nCvrsToDelete: number): string {
+  if (nCvrs === 0) {
+    return [
+      'No CVRs will be deleted and tallies will not change.',
+      'This file has no CVRs.',
+    ].join(' ');
+  }
+
   const nCvrsToKeep = nCvrs - nCvrsToDelete;
 
   if (nCvrsToKeep === 0) {

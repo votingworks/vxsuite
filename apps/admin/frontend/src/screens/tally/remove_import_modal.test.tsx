@@ -39,6 +39,13 @@ test.each<{
   expectedSummary: string;
 }>([
   {
+    description: 'file with no CVRs',
+    numCvrsImported: 0,
+    numCvrsNotInOtherFiles: 0,
+    expectedSummary:
+      'No CVRs will be deleted and tallies will not change. This file has no CVRs.',
+  },
+  {
     description: 'no CVRs shared with another file',
     numCvrsImported: 4112,
     numCvrsNotInOtherFiles: 4112,
