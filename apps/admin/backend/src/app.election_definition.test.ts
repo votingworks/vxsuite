@@ -2169,6 +2169,55 @@ test('finalize locks the election definition, builds its election package and co
   expect(existsSync(filesPath)).toEqual(false);
 }, 60_000);
 
+test('editing registered voter counts after finalize leaves the finalized election definition unchanged', async () => {
+  const {
+    apiClient,
+    electionDefinitionApiClient: api,
+    auth,
+  } = buildTestEnvironment();
+  mockSystemAdministratorAuth(auth);
+  const electionId = await createFinalizableElection(api);
+  (
+    await api.updateParties({ electionId, newParties: [democrats] })
+  ).unsafeUnwrap();
+  const finalizedCount: RegisteredVoterCount = {
+    total: 100,
+    byParty: { [democrats.id]: 60 },
+    nonpartisan: 40,
+  };
+  (
+    await api.updateRegisteredVoterCounts({
+      electionId,
+      precincts: [
+        { precinctId: 'precinct-1', registeredVoterCounts: finalizedCount },
+      ],
+    })
+  ).unsafeUnwrap();
+  await api.finalizeElection({ electionId });
+  const electionPackage = await waitForElectionPackage(api, electionId);
+  assert(electionPackage?.status === 'succeeded');
+
+  const editedCount: RegisteredVoterCount = {
+    total: 90,
+    byParty: { [democrats.id]: 70 },
+    nonpartisan: 20,
+  };
+  (
+    await apiClient.updateRegisteredVoterCountsAfterConfiguration({
+      precincts: [
+        { precinctId: 'precinct-1', registeredVoterCounts: editedCount },
+      ],
+    })
+  ).unsafeUnwrap();
+
+  expect(await apiClient.getRegisteredVoterCounts()).toEqual({
+    'precinct-1': editedCount,
+  });
+  expect(await api.getRegisteredVoterCounts({ electionId })).toEqual({
+    'precinct-1': finalizedCount,
+  });
+}, 60_000);
+
 test('finalize rejects an election definition that is not ready', async () => {
   const { electionDefinitionApiClient: api, auth } = buildTestEnvironment();
   mockSystemAdministratorAuth(auth);
