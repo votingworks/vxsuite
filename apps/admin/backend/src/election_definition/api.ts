@@ -901,6 +901,8 @@ function createElectionDefinitionApiMethods({
           appName: 'VxAdmin',
           features: assertDefined(getMachineState()).features,
           electionType: electionInfo.type,
+          primaryType: electionInfo.primaryType,
+          parties: store.electionDefinition.listParties(input.electionId),
           ballotStyles: store.electionDefinition.listBallotStyles(
             input.electionId
           ),

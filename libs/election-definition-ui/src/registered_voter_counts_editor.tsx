@@ -1,10 +1,15 @@
 import React, { useState } from 'react';
 import { useHistory } from 'react-router-dom';
-import { assertDefined } from '@votingworks/basics';
+import { assertDefined, iter } from '@votingworks/basics';
 import { Button, Callout, Icons, styled } from '@votingworks/ui';
+import type {
+  ElectionInfo,
+  StateFeaturesConfig,
+} from '@votingworks/election-definition-backend';
 import {
   type ElectionId,
   type ElectionRegisteredVoterCountsByParty,
+  type Party,
   type Precinct,
   type PrecinctId,
   type PrecinctRegisteredVoterCountByPartyEntry,
@@ -13,6 +18,7 @@ import {
   listRegisteredVoterCounts,
   safeParseInt,
 } from '@votingworks/types';
+import { getRegisteredVoterCountParties } from '@votingworks/utils';
 
 import { useEditModeRoutes } from './edit_mode_routes.ts';
 import { useElectionDefinitionApi } from './election_definition_context.tsx';
@@ -23,6 +29,26 @@ import {
   FormFooter,
 } from './form_fixed.tsx';
 import { FixedViewport } from './layout.tsx';
+
+/**
+ * Whether registered voter counts are entered broken out by party instead of
+ * as totals.
+ */
+export function hasRegisteredVoterCountsByParty(
+  electionInfo: Pick<ElectionInfo, 'type'>,
+  features: StateFeaturesConfig
+): boolean {
+  return (
+    electionInfo.type === 'primary' &&
+    !features.DISABLE_REGISTERED_VOTER_COUNTS &&
+    Boolean(features.REGISTERED_VOTER_COUNTS_BY_PARTY)
+  );
+}
+
+const NONPARTISAN_COLUMN = 'nonpartisan';
+const TOTAL_COLUMN = 'total';
+
+type RowDraft = Record<string, number | undefined>;
 
 interface GridRow {
   readonly key: string;
@@ -87,34 +113,114 @@ function listGridRows(
   );
 }
 
+function toRowDraft(
+  breakOutByParty: boolean,
+  columns: readonly string[],
+  count?: RegisteredVoterCount
+): RowDraft {
+  if (!breakOutByParty) {
+    return { [TOTAL_COLUMN]: count?.total };
+  }
+  if (!count?.byParty) {
+    return {};
+  }
+  const { byParty, nonpartisan } = count;
+  return Object.fromEntries(
+    columns.map((column) => {
+      const value =
+        column === NONPARTISAN_COLUMN ? nonpartisan : byParty[column];
+      return [column, value];
+    })
+  );
+}
+
+function isRowEmpty(draft: RowDraft): boolean {
+  return Object.values(draft).every((value) => value === undefined);
+}
+
+function sumRow(draft: RowDraft): number {
+  return iter(Object.values(draft))
+    .map((value) => value ?? 0)
+    .sum();
+}
+
+function toRegisteredVoterCount(
+  breakOutByParty: boolean,
+  parties: readonly Party[],
+  withNonpartisan: boolean,
+  draft: RowDraft
+): RegisteredVoterCount | undefined {
+  if (isRowEmpty(draft)) {
+    return undefined;
+  }
+  if (!breakOutByParty) {
+    return { total: sumRow(draft) };
+  }
+  const byParty = Object.fromEntries(
+    parties.map((party) => [party.id, draft[party.id] ?? 0])
+  );
+  const total = sumRow(draft);
+  return withNonpartisan
+    ? { total, byParty, nonpartisan: draft[NONPARTISAN_COLUMN] ?? 0 }
+    : { total, byParty };
+}
+
 export interface RegisteredVoterCountsEditorProps {
   electionId: ElectionId;
   isLocked?: boolean;
 }
 
 /**
- * Grid for entering the total registered voter count of every precinct and
- * split, saved together when the user saves their edits.
+ * Grid for entering registered voter counts for every precinct and split,
+ * broken out by party where {@link hasRegisteredVoterCountsByParty} allows and
+ * as totals otherwise, saved together when the user saves their edits.
  */
 export function RegisteredVoterCountsEditor({
   electionId,
   isLocked,
 }: RegisteredVoterCountsEditorProps): JSX.Element | null {
   const api = useElectionDefinitionApi();
+  const getElectionInfoQuery = api.getElectionInfo.useQuery(electionId);
+  const getStateFeaturesQuery = api.getStateFeatures.useQuery(electionId);
+  const listPartiesQuery = api.listParties.useQuery(electionId);
+  const listBallotStylesQuery = api.listBallotStyles.useQuery(electionId);
   const listPrecinctsQuery = api.listPrecincts.useQuery(electionId);
   const getRegisteredVoterCountsQuery =
     api.getRegisteredVoterCounts.useQuery(electionId);
 
   if (
-    !(listPrecinctsQuery.isSuccess && getRegisteredVoterCountsQuery.isSuccess)
+    !(
+      getElectionInfoQuery.isSuccess &&
+      getStateFeaturesQuery.isSuccess &&
+      listPartiesQuery.isSuccess &&
+      listBallotStylesQuery.isSuccess &&
+      listPrecinctsQuery.isSuccess &&
+      getRegisteredVoterCountsQuery.isSuccess
+    )
   ) {
     return null;
   }
+
+  const electionInfo = getElectionInfoQuery.data;
+  const features = getStateFeaturesQuery.data;
+  const breakOutByParty = hasRegisteredVoterCountsByParty(
+    electionInfo,
+    features
+  );
+  const parties = getRegisteredVoterCountParties({
+    type: electionInfo.type,
+    primaryType: electionInfo.primaryType ?? undefined,
+    parties: listPartiesQuery.data,
+    ballotStyles: listBallotStylesQuery.data,
+  });
 
   return (
     <RegisteredVoterCountsGrid
       electionId={electionId}
       isLocked={Boolean(isLocked)}
+      breakOutByParty={breakOutByParty}
+      parties={parties}
+      withNonpartisan={Boolean(features.NONPARTISAN_REGISTERED_VOTER_COUNT)}
       precincts={listPrecinctsQuery.data}
       savedCounts={getRegisteredVoterCountsQuery.data}
     />
@@ -124,11 +230,17 @@ export function RegisteredVoterCountsEditor({
 function RegisteredVoterCountsGrid({
   electionId,
   isLocked,
+  breakOutByParty,
+  parties,
+  withNonpartisan,
   precincts,
   savedCounts,
 }: {
   electionId: ElectionId;
   isLocked: boolean;
+  breakOutByParty: boolean;
+  parties: readonly Party[];
+  withNonpartisan: boolean;
   precincts: readonly Precinct[];
   savedCounts: ElectionRegisteredVoterCountsByParty;
 }): JSX.Element {
@@ -138,13 +250,25 @@ function RegisteredVoterCountsGrid({
   const editing = editModeRoutes.isEditing;
   const updateRegisteredVoterCountsMutation =
     api.updateRegisteredVoterCounts.useMutation();
+  const columns = breakOutByParty
+    ? [
+        ...parties.map((party) => party.id),
+        ...(withNonpartisan ? [NONPARTISAN_COLUMN] : []),
+      ]
+    : [TOTAL_COLUMN];
+  const columnLabels: Record<string, string> = {
+    ...Object.fromEntries(parties.map((party) => [party.id, party.name])),
+    [NONPARTISAN_COLUMN]: 'Nonpartisan',
+    [TOTAL_COLUMN]: 'Total',
+  };
+  const gridColumnCount = columns.length + (breakOutByParty ? 2 : 1);
   const rows = listGridRows(precincts, savedCounts);
-  const [editedTotals, setEditedTotals] = useState<
-    Record<string, number | undefined>
-  >({});
+  const [editedDrafts, setEditedDrafts] = useState<Record<string, RowDraft>>(
+    {}
+  );
 
   function reset() {
-    setEditedTotals({});
+    setEditedDrafts({});
     updateRegisteredVoterCountsMutation.reset();
   }
 
@@ -158,11 +282,14 @@ function RegisteredVoterCountsGrid({
     );
   }
 
-  function isEdited(row: GridRow): boolean {
-    return row.key in editedTotals;
+  function draftFor(row: GridRow): RowDraft {
+    return (
+      editedDrafts[row.key] ??
+      toRowDraft(breakOutByParty, columns, row.savedCount)
+    );
   }
 
-  function setTotal(row: GridRow, inputValue: string) {
+  function setCell(row: GridRow, column: string, inputValue: string) {
     let value: number | undefined;
     if (inputValue !== '') {
       const parseResult = safeParseInt(inputValue);
@@ -172,15 +299,27 @@ function RegisteredVoterCountsGrid({
       }
       value = parseResult.ok();
     }
-    setEditedTotals({ ...editedTotals, [row.key]: value });
+    const draft = draftFor(row);
+    const baseDraft =
+      isRowEmpty(draft) && value !== undefined
+        ? Object.fromEntries(columns.map((c) => [c, 0]))
+        : draft;
+    setEditedDrafts({
+      ...editedDrafts,
+      [row.key]: { ...baseDraft, [column]: value },
+    });
   }
 
   function rowCount(row: GridRow): RegisteredVoterCount | undefined {
-    if (!isEdited(row)) {
-      return row.savedCount;
-    }
-    const total = editedTotals[row.key];
-    return total === undefined ? undefined : { total };
+    const editedDraft = editedDrafts[row.key];
+    return editedDraft
+      ? toRegisteredVoterCount(
+          breakOutByParty,
+          parties,
+          withNonpartisan,
+          editedDraft
+        )
+      : row.savedCount;
   }
 
   function precinctCounts(
@@ -203,7 +342,9 @@ function RegisteredVoterCountsGrid({
 
   function onSubmit() {
     const editedPrecinctIds = new Set<PrecinctId>(
-      rows.filter(isEdited).map((row) => row.precinct.id)
+      rows
+        .filter((row) => editedDrafts[row.key] !== undefined)
+        .map((row) => row.precinct.id)
     );
     updateRegisteredVoterCountsMutation.mutate(
       {
@@ -218,7 +359,7 @@ function RegisteredVoterCountsGrid({
       {
         onSuccess: (result) => {
           if (result.isOk()) {
-            setEditedTotals({});
+            setEditedDrafts({});
             setEditing(false);
           }
         },
@@ -250,7 +391,10 @@ function RegisteredVoterCountsGrid({
               <thead>
                 <tr>
                   <th>Precinct</th>
-                  <th>Total</th>
+                  {columns.map((column) => (
+                    <th key={column}>{columnLabels[column]}</th>
+                  ))}
+                  {breakOutByParty && <th>Total</th>}
                 </tr>
               </thead>
               <tbody>
@@ -258,38 +402,51 @@ function RegisteredVoterCountsGrid({
                   <React.Fragment key={precinct.id}>
                     {hasSplits(precinct) && (
                       <tr>
-                        <th colSpan={2} scope="rowgroup">
+                        <th colSpan={gridColumnCount} scope="rowgroup">
                           {precinct.name}
                         </th>
                       </tr>
                     )}
                     {rows
                       .filter((row) => row.precinct.id === precinct.id)
-                      .map((row) => (
-                        <tr key={row.key}>
-                          <th scope="row">
-                            {row.isSplit ? (
-                              <SplitName>
-                                <SplitIcon />
-                                {row.name}
-                              </SplitName>
-                            ) : (
-                              row.name
+                      .map((row) => {
+                        const draft = draftFor(row);
+                        const total = rowCount(row)?.total;
+                        return (
+                          <tr key={row.key}>
+                            <th scope="row">
+                              {row.isSplit ? (
+                                <SplitName>
+                                  <SplitIcon />
+                                  {row.name}
+                                </SplitName>
+                              ) : (
+                                row.name
+                              )}
+                            </th>
+                            {columns.map((column) => (
+                              <td key={column}>
+                                <input
+                                  aria-label={`${row.name} ${columnLabels[column]}`}
+                                  disabled={disabled}
+                                  type="number"
+                                  min={0}
+                                  step={1}
+                                  value={draft[column] ?? ''}
+                                  onChange={(e) =>
+                                    setCell(row, column, e.target.value)
+                                  }
+                                />
+                              </td>
+                            ))}
+                            {breakOutByParty && (
+                              <td data-testid={`${row.key}-total`}>
+                                {total?.toLocaleString()}
+                              </td>
                             )}
-                          </th>
-                          <td>
-                            <input
-                              aria-label={`${row.name} Total`}
-                              disabled={disabled}
-                              type="number"
-                              min={0}
-                              step={1}
-                              value={rowCount(row)?.total ?? ''}
-                              onChange={(e) => setTotal(row, e.target.value)}
-                            />
-                          </td>
-                        </tr>
-                      ))}
+                          </tr>
+                        );
+                      })}
                   </React.Fragment>
                 ))}
               </tbody>
