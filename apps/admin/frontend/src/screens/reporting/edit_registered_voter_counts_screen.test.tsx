@@ -104,6 +104,33 @@ test('saves edited counts and returns to the voter turnout report', async () => 
   );
 });
 
+test('does not save when a count is blank', async () => {
+  apiMock.expectGetRegisteredVoterCounts(countsByParty);
+  const history = renderScreen();
+
+  const input = await screen.findByRole('spinbutton', {
+    name: 'Precinct 1 Mammal',
+  });
+  await userEvent.clear(input);
+  expect(input).toBeInvalid();
+  await userEvent.click(screen.getButton('Save'));
+
+  expect(history.location.pathname).toEqual('/reports/voter-turnout/edit');
+});
+
+test('does not save when a row is empty', async () => {
+  apiMock.expectGetRegisteredVoterCounts({
+    'precinct-1': { total: 500 },
+  });
+  const history = renderScreen();
+
+  await screen.findByRole('spinbutton', { name: 'Precinct 1 Total' });
+  expect(getCell('Precinct 2', 'Total')).toBeInvalid();
+  await userEvent.click(screen.getButton('Save'));
+
+  expect(history.location.pathname).toEqual('/reports/voter-turnout/edit');
+});
+
 test('back returns to the voter turnout report without saving', async () => {
   apiMock.expectGetRegisteredVoterCounts(countsByParty);
   const history = renderScreen();

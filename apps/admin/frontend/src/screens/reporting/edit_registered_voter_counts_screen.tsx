@@ -59,6 +59,7 @@ export function EditRegisteredVoterCountsScreen(): JSX.Element | null {
           )}
           precincts={election.precincts}
           savedCounts={savedCounts}
+          requireAllCounts
           onSave={(precincts) =>
             updateRegisteredVoterCountsAfterConfigurationMutation.mutateAsync({
               precincts,

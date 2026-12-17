@@ -269,6 +269,7 @@ export interface RegisteredVoterCountsGridProps {
   readonly withNonpartisan: boolean;
   readonly precincts: readonly Precinct[];
   readonly savedCounts: ElectionRegisteredVoterCountsByParty;
+  readonly requireAllCounts?: boolean;
   readonly onSave: (
     precincts: PrecinctRegisteredVoterCounts[]
   ) => Promise<Result<void, RegisteredVoterCountsUpdateError>>;
@@ -287,6 +288,7 @@ export function RegisteredVoterCountsGrid({
   withNonpartisan,
   precincts,
   savedCounts,
+  requireAllCounts,
   onSave,
 }: RegisteredVoterCountsGridProps): JSX.Element {
   const [updating, setUpdating] = useState(false);
@@ -460,6 +462,7 @@ export function RegisteredVoterCountsGrid({
                                 <input
                                   aria-label={`${row.name} ${columnLabels[column]}`}
                                   disabled={disabled}
+                                  required={requireAllCounts}
                                   type="number"
                                   min={0}
                                   step={1}
