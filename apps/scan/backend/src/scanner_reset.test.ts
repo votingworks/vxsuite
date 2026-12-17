@@ -4,7 +4,7 @@ import {
   BooleanEnvironmentVariableName,
   getFeatureFlagMock,
 } from '@votingworks/utils';
-import { beforeEach, test, vi } from 'vitest';
+import { beforeEach, expect, test, vi } from 'vitest';
 import {
   ballotImages,
   withApp,
@@ -94,6 +94,66 @@ test('goes to unrecoverable_error if error recurs within cooldown', async () => 
       clock.increment(delays.DELAY_SCANNING_ENABLED_POLLING_INTERVAL);
       await waitForStatus(apiClient, { state: 'waiting_for_ballot' });
       simulateNonDisconnectError(mockScanner);
+      await waitForStatus(apiClient, { state: 'unrecoverable_error' });
+    }
+  );
+});
+
+test('waits for an in-progress scan to end before resetting', async () => {
+  await withApp(
+    async ({ apiClient, mockScanner, mockUsbDrive, mockAuth, clock }) => {
+      await configureApp(apiClient, mockAuth, mockUsbDrive);
+
+      clock.increment(delays.DELAY_SCANNING_ENABLED_POLLING_INTERVAL);
+      await waitForStatus(apiClient, { state: 'waiting_for_ballot' });
+
+      mockScanner.client.disconnect.mockResolvedValueOnce(
+        err({ response: 'error', code: 'scanInProgress' })
+      );
+      mockResetSuccess(mockScanner);
+      simulateNonDisconnectError(mockScanner);
+      await waitForStatus(apiClient, { state: 'resetting' });
+
+      clock.increment(delays.DELAY_RECONNECT);
+      await waitForStatus(apiClient, { state: 'waiting_for_ballot' });
+      expect(mockScanner.client.disconnect).toHaveBeenCalledTimes(2);
+    }
+  );
+});
+
+test('goes to unrecoverable_error if the scan never ends', async () => {
+  await withApp(
+    async ({ apiClient, mockScanner, mockUsbDrive, mockAuth, clock }) => {
+      await configureApp(apiClient, mockAuth, mockUsbDrive);
+
+      clock.increment(delays.DELAY_SCANNING_ENABLED_POLLING_INTERVAL);
+      await waitForStatus(apiClient, { state: 'waiting_for_ballot' });
+
+      mockScanner.client.disconnect.mockResolvedValue(
+        err({ response: 'error', code: 'scanInProgress' })
+      );
+      simulateNonDisconnectError(mockScanner);
+      await waitForStatus(apiClient, { state: 'resetting' });
+
+      clock.increment(delays.DELAY_SCANNING_TIMEOUT);
+      await waitForStatus(apiClient, { state: 'unrecoverable_error' });
+    }
+  );
+});
+
+test('goes to unrecoverable_error if reset disconnect fails', async () => {
+  await withApp(
+    async ({ apiClient, mockScanner, mockUsbDrive, mockAuth, clock }) => {
+      await configureApp(apiClient, mockAuth, mockUsbDrive);
+
+      clock.increment(delays.DELAY_SCANNING_ENABLED_POLLING_INTERVAL);
+      await waitForStatus(apiClient, { state: 'waiting_for_ballot' });
+
+      mockScanner.client.disconnect.mockResolvedValueOnce(
+        err({ code: 'other', message: 'still broken' })
+      );
+      simulateNonDisconnectError(mockScanner);
+
       await waitForStatus(apiClient, { state: 'unrecoverable_error' });
     }
   );

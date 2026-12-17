@@ -301,6 +301,15 @@ function anyFrontSensorCovered(status: ScannerStatus): boolean {
   );
 }
 
+function isScanInProgressError(error: unknown): boolean {
+  return (
+    typeof error === 'object' &&
+    error !== null &&
+    'code' in error &&
+    error.code === 'scanInProgress'
+  );
+}
+
 async function runScannerDiagnostic(scanImages: SheetOf<GrayImageData>) {
   const [frontPassed, backPassed] = await mapSheet(scanImages, (image) =>
     runBlankPaperDiagnosticFromImage(image)
@@ -1245,15 +1254,37 @@ function buildMachine({
           initial: 'disconnecting',
           states: {
             disconnecting: {
-              invoke: {
-                src: async () => {
-                  (await scannerClient.disconnect()).unsafeUnwrap();
+              initial: 'attempting',
+              // The scanner rejects commands mid-scan, so wait for the scan
+              // to end, but not forever.
+              after: {
+                DELAY_SCANNING_TIMEOUT: '#unrecoverableError',
+              },
+              states: {
+                attempting: {
+                  invoke: {
+                    src: async () => {
+                      (await scannerClient.disconnect()).unsafeUnwrap();
+                    },
+                    onDone: '#resettingReconnecting',
+                    onError: [
+                      {
+                        cond: (_, { data }) => isScanInProgressError(data),
+                        target: 'waitingForScanToEnd',
+                      },
+                      { target: '#unrecoverableError' },
+                    ],
+                  },
                 },
-                onDone: 'reconnecting',
-                onError: '#unrecoverableError',
+                waitingForScanToEnd: {
+                  after: {
+                    DELAY_RECONNECT: 'attempting',
+                  },
+                },
               },
             },
             reconnecting: {
+              id: 'resettingReconnecting',
               invoke: {
                 src: async () => (await scannerClient.connect()).unsafeUnwrap(),
                 onDone: {
