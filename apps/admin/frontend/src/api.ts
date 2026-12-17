@@ -26,7 +26,11 @@ import {
   listPrecinctsQueryKey,
 } from '@votingworks/election-definition-ui';
 import * as grout from '@votingworks/grout';
-import type { ElectionId, NonEnglishLanguageCode } from '@votingworks/types';
+import type {
+  ElectionId,
+  LanguageCode,
+  NonEnglishLanguageCode,
+} from '@votingworks/types';
 import type {
   UsbDriveStatus,
   UsbPartitionMountpoint,
@@ -1343,6 +1347,41 @@ export const getTranslations = {
   },
 } as const;
 
+export const getAudioStrings = {
+  queryKey(electionId: ElectionId, languageCode?: LanguageCode): QueryKey {
+    return languageCode
+      ? ['getAudioStrings', electionId, languageCode]
+      : ['getAudioStrings', electionId];
+  },
+  useQuery(electionId: ElectionId, languageCode: LanguageCode) {
+    const apiClient = useElectionDefinitionApiClient();
+    return useQuery(this.queryKey(electionId, languageCode), () =>
+      apiClient.getAudioStrings({ electionId, languageCode })
+    );
+  },
+} as const;
+
+export const getAudioClip = {
+  queryKey(
+    electionId: ElectionId,
+    languageCode?: LanguageCode,
+    key?: string
+  ): QueryKey {
+    if (!languageCode) return ['getAudioClip', electionId];
+    if (!key) return ['getAudioClip', electionId, languageCode];
+    return ['getAudioClip', electionId, languageCode, key];
+  },
+  useQuery(electionId: ElectionId, languageCode: LanguageCode, key: string) {
+    const apiClient = useElectionDefinitionApiClient();
+    return useQuery(
+      this.queryKey(electionId, languageCode, key),
+      async () =>
+        (await apiClient.getAudioClip({ electionId, languageCode, key })) ??
+        null
+    );
+  },
+} as const;
+
 async function invalidateElectionQueries(
   queryClient: QueryClient,
   electionId: ElectionId
@@ -1358,6 +1397,8 @@ async function invalidateElectionQueries(
     queryClient.invalidateQueries(listPollingPlacesQueryKey(electionId)),
     queryClient.invalidateQueries(listBallotStylesQueryKey(electionId)),
     queryClient.invalidateQueries(getTranslations.queryKey(electionId)),
+    queryClient.invalidateQueries(getAudioStrings.queryKey(electionId)),
+    queryClient.invalidateQueries(getAudioClip.queryKey(electionId)),
     queryClient.invalidateQueries(getFinalizeBlockerQueryKey(electionId)),
   ]);
 }
@@ -1501,7 +1542,19 @@ export const saveAudioFiles = {
 export const loadAudioFiles = {
   useMutation() {
     const apiClient = useElectionDefinitionApiClient();
-    return useMutation(apiClient.loadAudioFiles);
+    const queryClient = useQueryClient();
+    return useMutation(apiClient.loadAudioFiles, {
+      async onSuccess(_, { electionId, languageCode }) {
+        await Promise.all([
+          queryClient.invalidateQueries(
+            getAudioStrings.queryKey(electionId, languageCode)
+          ),
+          queryClient.invalidateQueries(
+            getAudioClip.queryKey(electionId, languageCode)
+          ),
+        ]);
+      },
+    });
   },
 } as const;
 
@@ -1511,9 +1564,17 @@ export const loadTranslationsFile = {
     const queryClient = useQueryClient();
     return useMutation(apiClient.loadTranslationsFile, {
       async onSuccess(_, { electionId, languageCode }) {
-        await queryClient.invalidateQueries(
-          getTranslations.queryKey(electionId, languageCode)
-        );
+        await Promise.all([
+          queryClient.invalidateQueries(
+            getTranslations.queryKey(electionId, languageCode)
+          ),
+          queryClient.invalidateQueries(
+            getAudioStrings.queryKey(electionId, languageCode)
+          ),
+          queryClient.invalidateQueries(
+            getAudioClip.queryKey(electionId, languageCode)
+          ),
+        ]);
       },
     });
   },

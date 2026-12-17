@@ -1207,6 +1207,9 @@ test('the Audio nav item opens the Audio screen for the current election', async
   const history = renderScreen(routerPaths.electionDefinitionInfo(electionId));
   await screen.findButton('Edit');
 
+  apiMock.electionDefinitionApiClient.getAudioStrings
+    .expectCallWith({ electionId, languageCode: LanguageCode.ENGLISH })
+    .resolves([]);
   apiMock.expectGetUsbDriveStatus('no_drive');
   await userEvent.click(
     within(screen.getByRole('navigation')).getButton('Audio')

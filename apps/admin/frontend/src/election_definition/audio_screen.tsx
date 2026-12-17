@@ -1,6 +1,7 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import type {
   AudioImportError,
+  AudioString,
   InvalidAudioEntry,
 } from '@votingworks/admin-backend';
 import {
@@ -11,7 +12,7 @@ import {
 } from '@votingworks/basics';
 import { Redirect, Route, Switch, useParams } from 'react-router-dom';
 import type { ElectionInfo } from '@votingworks/election-definition-backend';
-import { FixedViewport } from '@votingworks/election-definition-ui';
+import { EntityList, FixedViewport } from '@votingworks/election-definition-ui';
 import { type ElectionId, LanguageCode } from '@votingworks/types';
 import {
   Button,
@@ -36,6 +37,8 @@ import {
 } from '@votingworks/utils';
 import pluralize from 'pluralize';
 import {
+  getAudioClip,
+  getAudioStrings,
   getCurrentInProgressElection,
   getElectionPackageRenderingStatus,
   getUsbDriveStatus,
@@ -44,7 +47,23 @@ import {
 } from '../api.ts';
 import { SaveBackendFileModal } from '../components/save_backend_file_modal.tsx';
 import { routerPaths } from '../router_paths.ts';
+import { AudioClipPlayer } from './audio_clip_player.tsx';
 import { ElectionDefinitionNavigationScreen } from './election_definition_navigation_screen.tsx';
+import {
+  Container,
+  DetailHeading,
+  DetailPanel,
+  ItemLabel,
+  ItemText,
+  ListBox,
+  ListColumn,
+  plainText,
+  StatusLine,
+  StringKey,
+  StringSearch,
+  StringText,
+  TextCardLabel,
+} from './string_viewer.tsx';
 
 const TopRow = styled.div`
   align-items: center;
@@ -52,6 +71,13 @@ const TopRow = styled.div`
   gap: 1rem;
   justify-content: space-between;
   padding: 1rem;
+`;
+
+const PickerRow = styled.div`
+  align-items: center;
+  display: flex;
+  gap: 1rem;
+  min-width: 0;
 `;
 
 const Actions = styled.div`
@@ -345,6 +371,196 @@ function LoadAudioFilesButton({
   );
 }
 
+function AudioStatus({
+  electionId,
+  languageCode,
+}: {
+  electionId: ElectionId;
+  languageCode: LanguageCode;
+}): JSX.Element | null {
+  const getAudioStringsQuery = getAudioStrings.useQuery(
+    electionId,
+    languageCode
+  );
+  if (!getAudioStringsQuery.isSuccess) {
+    return null;
+  }
+  const strings = getAudioStringsQuery.data;
+  const numLoaded = strings.filter((string) => string.hasAudioClip).length;
+  if (numLoaded === 0) {
+    return (
+      <StatusLine>
+        <Icons.Circle color="neutral" />
+        <span>No audio loaded</span>
+      </StatusLine>
+    );
+  }
+  return (
+    <StatusLine>
+      {numLoaded < strings.length ? (
+        <Icons.Warning color="warning" />
+      ) : (
+        <Icons.Done color="success" />
+      )}
+      <span>
+        {format.count(numLoaded)}/{format.count(strings.length)} loaded
+      </span>
+    </StatusLine>
+  );
+}
+
+function StringAudioClipPlayer({
+  electionId,
+  languageCode,
+  stringKey,
+}: {
+  electionId: ElectionId;
+  languageCode: LanguageCode;
+  stringKey: string;
+}): JSX.Element {
+  const getAudioClipQuery = getAudioClip.useQuery(
+    electionId,
+    languageCode,
+    stringKey
+  );
+  return <AudioClipPlayer audioData={getAudioClipQuery.data ?? undefined} />;
+}
+
+interface SearchableAudioString {
+  string: AudioString;
+  plainText: string;
+  englishPlainText: string;
+}
+
+function matchesSearch(
+  searchableString: SearchableAudioString,
+  search: string
+): boolean {
+  const normalizedSearch = search.trim().toLowerCase();
+  const { string } = searchableString;
+  return (
+    string.key.toLowerCase().includes(normalizedSearch) ||
+    string.context.toLowerCase().includes(normalizedSearch) ||
+    searchableString.plainText.toLowerCase().includes(normalizedSearch) ||
+    searchableString.englishPlainText.toLowerCase().includes(normalizedSearch)
+  );
+}
+
+function AudioViewer({
+  electionId,
+  languageCode,
+}: {
+  electionId: ElectionId;
+  languageCode: LanguageCode;
+}): JSX.Element | null {
+  const getAudioStringsQuery = getAudioStrings.useQuery(
+    electionId,
+    languageCode
+  );
+  const [selectedKey, setSelectedKey] = useState<string>();
+  const [search, setSearch] = useState('');
+  const searchableStrings = useMemo(
+    () =>
+      (getAudioStringsQuery.data ?? []).map(
+        (string): SearchableAudioString => ({
+          string,
+          plainText: plainText(string.key, string.text ?? ''),
+          englishPlainText: plainText(string.key, string.englishText),
+        })
+      ),
+    [getAudioStringsQuery.data]
+  );
+
+  if (!getAudioStringsQuery.isSuccess) {
+    return null;
+  }
+  const strings = getAudioStringsQuery.data;
+  const filteredStrings = searchableStrings.filter((searchableString) =>
+    matchesSearch(searchableString, search)
+  );
+  const selectedString =
+    strings.find((string) => string.key === selectedKey) ?? strings[0];
+  const hasAnyAudio = strings.some((string) => string.hasAudioClip);
+
+  return (
+    <Container>
+      <ListColumn>
+        <StringSearch value={search} onChange={setSearch} />
+        <ListBox aria-label="Strings">
+          {filteredStrings.length === 0 && (
+            <div style={{ padding: '1rem' }}>No matches</div>
+          )}
+          <EntityList.Items>
+            {filteredStrings.map((searchableString) => (
+              <EntityList.Item
+                id={searchableString.string.key}
+                key={searchableString.string.key}
+                onSelect={setSelectedKey}
+                selected={searchableString.string.key === selectedString?.key}
+              >
+                <ItemText>
+                  <EntityList.Caption>
+                    {searchableString.string.context}
+                  </EntityList.Caption>
+                  <ItemLabel>{searchableString.englishPlainText}</ItemLabel>
+                </ItemText>
+                {(!searchableString.string.text ||
+                  (hasAnyAudio && !searchableString.string.hasAudioClip)) && (
+                  <Icons.Warning color="warning" />
+                )}
+              </EntityList.Item>
+            ))}
+          </EntityList.Items>
+        </ListBox>
+      </ListColumn>
+      {selectedString && (
+        <DetailPanel key={selectedString.key}>
+          <div>
+            <DetailHeading>{selectedString.context}</DetailHeading>
+            <StringKey>{selectedString.key}</StringKey>
+          </div>
+          {!selectedString.text && (
+            <Callout icon="Warning" color="warning">
+              Translation missing
+            </Callout>
+          )}
+          {selectedString.text &&
+            !selectedString.hasAudioClip &&
+            hasAnyAudio && (
+              <Callout icon="Warning" color="warning">
+                Audio missing
+              </Callout>
+            )}
+          <Card>
+            <TextCardLabel>Text</TextCardLabel>
+            {selectedString.text ? (
+              <StringText
+                stringKey={selectedString.key}
+                text={selectedString.text}
+                lang={languageCode}
+              />
+            ) : (
+              <span>-</span>
+            )}
+          </Card>
+          <Card>
+            <TextCardLabel>Audio</TextCardLabel>
+            {selectedString.hasAudioClip ? (
+              <StringAudioClipPlayer
+                electionId={electionId}
+                languageCode={languageCode}
+                stringKey={selectedString.key}
+              />
+            ) : (
+              <span>-</span>
+            )}
+          </Card>
+        </DetailPanel>
+      )}
+    </Container>
+  );
+}
+
 function LanguageAudio({
   electionId,
   languageCodes,
@@ -360,20 +576,26 @@ function LanguageAudio({
   return (
     <FixedViewport>
       <TopRow>
-        <SearchSelect
-          aria-label="Language"
-          style={{ width: '12rem', flexShrink: 0 }}
-          isSearchable={false}
-          options={languageCodes.map((code) => ({
-            value: code,
-            label: format.languageDisplayName({
-              languageCode: code,
-              displayLanguageCode: LanguageCode.ENGLISH,
-            }),
-          }))}
-          value={selectedLanguageCode}
-          onChange={(code) => setSelectedLanguageCode(assertDefined(code))}
-        />
+        <PickerRow>
+          <SearchSelect
+            aria-label="Language"
+            style={{ width: '12rem', flexShrink: 0 }}
+            isSearchable={false}
+            options={languageCodes.map((code) => ({
+              value: code,
+              label: format.languageDisplayName({
+                languageCode: code,
+                displayLanguageCode: LanguageCode.ENGLISH,
+              }),
+            }))}
+            value={selectedLanguageCode}
+            onChange={(code) => setSelectedLanguageCode(assertDefined(code))}
+          />
+          <AudioStatus
+            electionId={electionId}
+            languageCode={selectedLanguageCode}
+          />
+        </PickerRow>
         <Actions>
           <SaveAudioFilesButton
             electionId={electionId}
@@ -386,6 +608,11 @@ function LanguageAudio({
           />
         </Actions>
       </TopRow>
+      <AudioViewer
+        key={selectedLanguageCode}
+        electionId={electionId}
+        languageCode={selectedLanguageCode}
+      />
     </FixedViewport>
   );
 }
