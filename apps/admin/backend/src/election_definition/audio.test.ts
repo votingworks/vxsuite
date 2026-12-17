@@ -533,7 +533,7 @@ describe('importAudioFiles', () => {
     });
     expect(
       (await importAudioFiles(store, ELECTION_ID, filePath, ENGLISH)).ok()
-    ).toEqual({ numLoaded: 2 });
+    ).toEqual({ numLoaded: 2, numRemoved: 0 });
     const statuses = audioStatuses(store);
     expect(statuses.get('electionTitle')).toEqual(true);
     expect(statuses.get('districtName:district-1')).toEqual(true);
@@ -559,7 +559,7 @@ describe('importAudioFiles', () => {
     });
     expect(
       (await importAudioFiles(store, ELECTION_ID, filePath, SPANISH)).ok()
-    ).toEqual({ numLoaded: 1 });
+    ).toEqual({ numLoaded: 1, numRemoved: 0 });
     expect(audioStatuses(store, SPANISH).get('electionTitle')).toEqual(true);
     expect(audioStatuses(store, ENGLISH).get('electionTitle')).toEqual(false);
 
@@ -596,7 +596,7 @@ describe('importAudioFiles', () => {
     );
     expect(
       (await importAudioFiles(store, ELECTION_ID, filePath, ENGLISH)).ok()
-    ).toEqual({ numLoaded: 1 });
+    ).toEqual({ numLoaded: 1, numRemoved: 0 });
     expect(audioStatuses(store).get('electionTitle')).toEqual(true);
   });
 
@@ -625,7 +625,10 @@ describe('importAudioFiles', () => {
           ENGLISH
         )
       ).ok()
-    ).toEqual({ numLoaded: 1 });
+    ).toEqual({
+      numLoaded: 1,
+      numRemoved: 2,
+    });
 
     expect(store.getAudioClipTexts(ELECTION_ID, ENGLISH)).toEqual([
       { key: 'stateName', text: 'State of Hamilton' },
@@ -634,6 +637,37 @@ describe('importAudioFiles', () => {
     expect([...files.entries()]).toEqual([
       ['stateName.mp3', MP3_WITH_FRAME_SYNC],
     ]);
+  });
+
+  test('does not count a clip with outdated text as removed', async () => {
+    const store = setupStore();
+    (
+      await importAudioFiles(
+        store,
+        ELECTION_ID,
+        await writeZip([TITLE_ROW, STATE_ROW], {
+          'electionTitle.mp3': MP3_WITH_ID3_TAG,
+          'stateName.mp3': MP3_WITH_ID3_TAG,
+        }),
+        ENGLISH
+      )
+    ).unsafeUnwrap();
+    store.updateInProgressElectionInfo({
+      ...ELECTION_INFO,
+      title: 'Special Election',
+    });
+
+    expect(
+      (
+        await importAudioFiles(
+          store,
+          ELECTION_ID,
+          await writeZip([{ ...TITLE_ROW, Text: 'Special Election' }], {}),
+          ENGLISH
+        )
+      ).ok()
+    ).toEqual({ numLoaded: 0, numRemoved: 1 });
+    expect(store.getAudioClipTexts(ELECTION_ID, ENGLISH)).toEqual([]);
   });
 
   test('finds clips by the file name for the ID without a File column', async () => {
@@ -647,7 +681,7 @@ describe('importAudioFiles', () => {
     );
     expect(
       (await importAudioFiles(store, ELECTION_ID, filePath, ENGLISH)).ok()
-    ).toEqual({ numLoaded: 1 });
+    ).toEqual({ numLoaded: 1, numRemoved: 0 });
     expect(store.getAudioClipTexts(ELECTION_ID, ENGLISH)).toEqual([
       { key: 'electionTitle', text: 'General Election' },
     ]);
@@ -749,13 +783,16 @@ describe('importAudioFiles', () => {
         type: 'InvalidEntries',
         entries: [
           { key: 'electionTitle', reason: 'TextMismatch' },
-          { key: 'stateName', reason: 'InvalidAudioFile' },
-          { key: 'districtName:district-1', reason: 'InvalidAudioFile' },
+          { fileName: 'stateName.mp3', reason: 'InvalidAudioFile' },
+          {
+            fileName: 'districtName.district-1.mp3',
+            reason: 'InvalidAudioFile',
+          },
           { key: 'contestTitle:no-such-contest', reason: 'InvalidKey' },
-          { key: 'jurisdictionName', reason: 'InvalidAudioFile' },
+          { fileName: 'jurisdictionName.mp3', reason: 'InvalidAudioFile' },
           { key: 'not a key', reason: 'InvalidKey' },
-          { key: 'number1', reason: 'InvalidAudioFile' },
-          { key: 'buttonOkay', reason: 'InvalidAudioFile' },
+          { fileName: 'number1.mp3', reason: 'InvalidAudioFile' },
+          { fileName: 'buttonOkay.mp3', reason: 'InvalidAudioFile' },
           { key: 'electionDate', reason: 'DuplicateKey' },
           {
             fileName: 'contestTitle.no-such-contest.mp3',
@@ -838,7 +875,7 @@ describe('importAudioFiles', () => {
     {
       name: 'a manifest missing columns',
       manifest: 'Context,File\nElection Title,a.mp3\n',
-      expected: { type: 'ManifestMissingColumns', columns: ['id', 'text'] },
+      expected: { type: 'ManifestMissingColumns', columns: ['ID', 'Text'] },
     },
   ];
 
@@ -911,7 +948,9 @@ describe('importAudioFiles', () => {
     ).toEqual(
       err({
         type: 'InvalidEntries',
-        entries: [{ key: 'electionTitle', reason: 'InvalidAudioFile' }],
+        entries: [
+          { fileName: 'electionTitle.mp3', reason: 'InvalidAudioFile' },
+        ],
       })
     );
     expect(store.getAudioClipTexts(ELECTION_ID, ENGLISH)).toEqual([]);

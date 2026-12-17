@@ -114,7 +114,7 @@ test('saves and loads audio files', async () => {
       languageCode: ENGLISH,
       filePath: await writeZip(),
     })
-  ).toEqual(ok({ numLoaded: 1 }));
+  ).toEqual(ok({ numLoaded: 1, numRemoved: 0 }));
   expect(logger.logAsCurrentRole).toHaveBeenCalledWith(
     LogEventId.AudioFilesLoaded,
     {
@@ -201,5 +201,5 @@ test('loads audio files only from removable media in production', async () => {
       languageCode: ENGLISH,
       filePath,
     })
-  ).toEqual(ok({ numLoaded: 1 }));
+  ).toEqual(ok({ numLoaded: 1, numRemoved: 0 }));
 });
