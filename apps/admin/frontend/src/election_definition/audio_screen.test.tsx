@@ -219,12 +219,15 @@ test('loads audio files for the selected language', async () => {
   });
   expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument();
 
-  expectLoadAudioFiles(LanguageCode.SPANISH).resolves(ok({ numLoaded: 1234 }));
+  expectLoadAudioFiles(LanguageCode.SPANISH).resolves(
+    ok({ numLoaded: 1234, numRemoved: 0 })
+  );
   await userEvent.click(screen.getButton('Load Audio Files'));
 
   const modal = await screen.findByRole('alertdialog');
   within(modal).getByRole('heading', { name: 'Audio Files Loaded' });
   within(modal).getByText(hasTextAcrossElements('Loaded Audio Files1,234'));
+  expect(within(modal).queryByText(/Removed/)).not.toBeInTheDocument();
 
   await userEvent.click(within(modal).getButton('Close'));
   expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument();
@@ -233,7 +236,9 @@ test('loads audio files for the selected language', async () => {
 test('says so when a file has no audio files to load', async () => {
   renderScreen([LanguageCode.ENGLISH], mockUsbDriveStatus('mounted'));
 
-  expectLoadAudioFiles(LanguageCode.ENGLISH).resolves(ok({ numLoaded: 0 }));
+  expectLoadAudioFiles(LanguageCode.ENGLISH).resolves(
+    ok({ numLoaded: 0, numRemoved: 0 })
+  );
   await userEvent.click(await screen.findButton('Load Audio Files'));
 
   const modal = await screen.findByRole('alertdialog');
@@ -241,6 +246,34 @@ test('says so when a file has no audio files to load', async () => {
   expect(
     within(modal).queryByText('Loaded Audio Files')
   ).not.toBeInTheDocument();
+});
+
+test('says how many existing audio files a load removed', async () => {
+  renderScreen([LanguageCode.ENGLISH], mockUsbDriveStatus('mounted'));
+
+  expectLoadAudioFiles(LanguageCode.ENGLISH).resolves(
+    ok({ numLoaded: 2, numRemoved: 1234 })
+  );
+  await userEvent.click(await screen.findButton('Load Audio Files'));
+
+  const modal = await screen.findByRole('alertdialog');
+  within(modal).getByRole('heading', { name: 'Audio Files Loaded' });
+  within(modal).getByText(hasTextAcrossElements('Loaded Audio Files2'));
+  within(modal).getByText(
+    'Removed 1,234 existing audio files not included in this ZIP file.'
+  );
+  await userEvent.click(within(modal).getButton('Close'));
+
+  expectLoadAudioFiles(LanguageCode.ENGLISH).resolves(
+    ok({ numLoaded: 0, numRemoved: 1 })
+  );
+  await userEvent.click(screen.getButton('Load Audio Files'));
+
+  const emptyModal = await screen.findByRole('alertdialog');
+  within(emptyModal).getByRole('heading', { name: 'No Audio Files Loaded' });
+  within(emptyModal).getByText(
+    'Removed 1 existing audio file not included in this ZIP file.'
+  );
 });
 
 test('shows why audio files could not be loaded', async () => {
@@ -350,7 +383,7 @@ test('shows a loading modal while audio files are loading', async () => {
   within(loadingModal).getByText('Loading audio files');
   expect(within(loadingModal).queryByRole('button')).not.toBeInTheDocument();
 
-  loading.resolve(ok({ numLoaded: 1 }));
+  loading.resolve(ok({ numLoaded: 1, numRemoved: 0 }));
   await screen.findByRole('heading', { name: 'Audio Files Loaded' });
   expect(screen.queryByText('Loading audio files')).not.toBeInTheDocument();
 });
@@ -384,7 +417,9 @@ test('opens the file picker once a USB drive is inserted', async () => {
   await changeUsbDriveStatus('ejected');
   screen.getByRole('heading', { name: 'No USB Drive Detected' });
 
-  expectLoadAudioFiles(LanguageCode.ENGLISH).resolves(ok({ numLoaded: 3 }));
+  expectLoadAudioFiles(LanguageCode.ENGLISH).resolves(
+    ok({ numLoaded: 3, numRemoved: 0 })
+  );
   await changeUsbDriveStatus('mounted');
 
   await screen.findByText(hasTextAcrossElements('Loaded Audio Files3'));

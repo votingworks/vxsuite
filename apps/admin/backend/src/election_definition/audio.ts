@@ -92,7 +92,10 @@ export type InvalidAudioEntry =
 /**
  * Result of importing audio files. Either the number loaded or an error.
  */
-export type AudioImportResult = Result<{ numLoaded: number }, AudioImportError>;
+export type AudioImportResult = Result<
+  { numLoaded: number; numRemoved: number },
+  AudioImportError
+>;
 
 const MANIFEST_FILE_NAME = 'manifest.csv';
 
@@ -345,6 +348,12 @@ export async function importAudioFiles(
     return err({ type: 'InvalidEntries', entries: invalidEntries });
   }
 
+  const loadedKeys = new Set(clips.map((clip) => clip.key));
+  const numRemoved = [...audioStringsByKey.values()].filter(
+    (audioString) =>
+      audioString.hasAudioClip && !loadedKeys.has(audioString.key)
+  ).length;
+
   store.updateAudioClips(electionId, languageCode, clips);
-  return ok({ numLoaded: clips.length });
+  return ok({ numLoaded: clips.length, numRemoved });
 }

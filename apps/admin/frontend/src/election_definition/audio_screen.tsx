@@ -34,6 +34,7 @@ import {
   languageSort,
   SECTION_SEPARATOR,
 } from '@votingworks/utils';
+import pluralize from 'pluralize';
 import {
   getCurrentInProgressElection,
   getElectionPackageRenderingStatus,
@@ -120,13 +121,13 @@ const ScrollingModalContent = styled.div`
   ${cssThemedScrollbars}
 `;
 
-const InvalidEntryGroups = styled.div`
+const Callouts = styled.div`
   display: flex;
   flex-direction: column;
   gap: 0.5rem;
 `;
 
-const InvalidEntryIds = styled(Card)`
+const IdList = styled(Card)`
   background: ${(p) => p.theme.colors.containerLow};
   margin-top: 0.5rem;
   max-height: 5rem;
@@ -165,13 +166,13 @@ function InvalidEntries({
   entries: InvalidAudioEntry[];
 }): JSX.Element {
   return (
-    <InvalidEntryGroups>
+    <Callouts>
       {groupBy(entries, (entry) => entry.reason).map(
         ([reason, entriesWithReason]) => (
           <Callout key={reason} icon="Danger" color="danger">
             <div>
               <div>{invalidEntriesMessage(reason)}</div>
-              <InvalidEntryIds>
+              <IdList>
                 <code>
                   {unique(
                     entriesWithReason.map((entry) =>
@@ -179,12 +180,12 @@ function InvalidEntries({
                     )
                   ).join(', ')}
                 </code>
-              </InvalidEntryIds>
+              </IdList>
             </div>
           </Callout>
         )
       )}
-    </InvalidEntryGroups>
+    </Callouts>
   );
 }
 
@@ -315,15 +316,26 @@ function LoadAudioFilesButton({
               : 'Audio Files Loaded'
           }
           content={
-            result.ok().numLoaded > 0 && (
-              <Card>
-                <LabelledText label="Loaded Audio Files">
-                  <LoadedCount>
-                    {format.count(result.ok().numLoaded)}
-                  </LoadedCount>
-                </LabelledText>
-              </Card>
-            )
+            <ScrollingModalContent>
+              <Callouts>
+                {result.ok().numLoaded > 0 && (
+                  <Card>
+                    <LabelledText label="Loaded Audio Files">
+                      <LoadedCount>
+                        {format.count(result.ok().numLoaded)}
+                      </LoadedCount>
+                    </LabelledText>
+                  </Card>
+                )}
+                {result.ok().numRemoved > 0 && (
+                  <Callout icon="Warning" color="warning">
+                    Removed {format.count(result.ok().numRemoved)} existing
+                    audio {pluralize('file', result.ok().numRemoved)} not
+                    included in this ZIP file.
+                  </Callout>
+                )}
+              </Callouts>
+            </ScrollingModalContent>
           }
           actions={<Button onPress={closeResultModal}>Close</Button>}
           onOverlayClick={closeResultModal}
