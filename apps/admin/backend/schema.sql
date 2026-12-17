@@ -23,6 +23,7 @@ create table precinct_registered_voter_counts (
   election_id text not null,
   precinct_id text not null,
   count integer not null,
+  has_party_breakdown integer not null default 0,
   primary key (election_id, precinct_id),
   foreign key (election_id, precinct_id) references precincts(election_id, id)
     on delete cascade
@@ -33,10 +34,45 @@ create table precinct_split_registered_voter_counts (
   precinct_id text not null,
   split_id text not null,
   count integer not null,
+  has_party_breakdown integer not null default 0,
   primary key (election_id, precinct_id, split_id),
   foreign key (election_id, precinct_id) references precincts(election_id, id)
     on delete cascade
 ) strict;
+
+create table precinct_party_registered_voter_counts (
+  election_id text not null,
+  precinct_id text not null,
+  party_id text,
+  count integer not null,
+  foreign key (election_id, precinct_id) references precincts(election_id, id)
+    on delete cascade
+) strict;
+
+create unique index precinct_party_registered_voter_counts_unique_index
+  on precinct_party_registered_voter_counts (
+    election_id,
+    precinct_id,
+    ifnull(party_id, '')
+  );
+
+create table precinct_split_party_registered_voter_counts (
+  election_id text not null,
+  precinct_id text not null,
+  split_id text not null,
+  party_id text,
+  count integer not null,
+  foreign key (election_id, precinct_id) references precincts(election_id, id)
+    on delete cascade
+) strict;
+
+create unique index precinct_split_party_registered_voter_counts_unique_index
+  on precinct_split_party_registered_voter_counts (
+    election_id,
+    precinct_id,
+    split_id,
+    ifnull(party_id, '')
+  );
 
 create table ballot_styles (
   election_id text not null,

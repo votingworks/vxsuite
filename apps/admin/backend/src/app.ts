@@ -160,6 +160,7 @@ import {
 import {
   exportVoterTurnoutReportPdf,
   generateVoterTurnoutReportPreview,
+  getVoterTurnoutCardCounts,
   printVoterTurnoutReport,
   type VoterTurnoutReportPreview,
 } from './reports/voter_turnout_report.ts';
@@ -1538,10 +1539,7 @@ function buildApi({
     async getVoterTurnoutReportPreview(): Promise<VoterTurnoutReportPreview> {
       return generateVoterTurnoutReportPreview({
         store,
-        cardCountsList: getCardCounts(store, {
-          filter: {},
-          groupBy: { groupByPrecinct: true },
-        }),
+        cardCountsList: getVoterTurnoutCardCounts(store),
         logger,
       });
     },
@@ -1549,10 +1547,7 @@ function buildApi({
     async printVoterTurnoutReport(): Promise<void> {
       return printVoterTurnoutReport({
         store,
-        cardCountsList: getCardCounts(store, {
-          filter: {},
-          groupBy: { groupByPrecinct: true },
-        }),
+        cardCountsList: getVoterTurnoutCardCounts(store),
         logger,
         printer,
       });
@@ -1563,10 +1558,7 @@ function buildApi({
     }): Promise<ExportDataResult> {
       return exportVoterTurnoutReportPdf({
         store,
-        cardCountsList: getCardCounts(store, {
-          filter: {},
-          groupBy: { groupByPrecinct: true },
-        }),
+        cardCountsList: getVoterTurnoutCardCounts(store),
         usbDrive: usbDriveAdapter,
         logger,
         filename: input.filename,
