@@ -1,5 +1,6 @@
 import { Buffer } from 'node:buffer';
 import { readFileSync } from 'node:fs';
+import { text } from 'node:stream/consumers';
 import { describe, expect, test } from 'vitest';
 import { assertDefined, DateWithoutTime, err } from '@votingworks/basics';
 import type { ElectionInfoUpdate } from '@votingworks/election-definition-backend';
@@ -27,6 +28,7 @@ import {
   type AudioString,
   exportAudioFiles,
   importAudioFiles,
+  loadAudioForElectionPackage,
   loadStringsAndAudio,
 } from './audio.ts';
 import {
@@ -1022,5 +1024,52 @@ describe('importAudioFiles', () => {
       })
     );
     expect(store.getAudioClipsWithText(ELECTION_ID, ENGLISH)).toEqual([]);
+  });
+});
+
+describe('loadAudioForElectionPackage', () => {
+  test('lists the saved clips for every language, identified by string key', async () => {
+    const store = setupStore();
+    translateAllStrings(store);
+    for (const languageCode of [ENGLISH, SPANISH]) {
+      store.updateAudioClips(
+        ELECTION_ID,
+        languageCode,
+        loadStringsAndAudio(store, loadElection(store), languageCode).map(
+          ({ key, text: stringText }) => ({
+            key,
+            text: assertDefined(stringText),
+            audioData:
+              key === 'electionTitle' ? MP3_WITH_ID3_TAG : MP3_WITH_FRAME_SYNC,
+          })
+        )
+      );
+    }
+
+    const { uiStringAudioIds, uiStringAudioClips } =
+      loadAudioForElectionPackage(store, loadElection(store));
+    expect(uiStringAudioIds).toMatchObject({
+      en: {
+        districtName: { 'district-1': ['districtName:district-1'] },
+        electionTitle: ['electionTitle'],
+      },
+      'es-US': {
+        districtName: { 'district-1': ['districtName:district-1'] },
+        electionTitle: ['electionTitle'],
+      },
+    });
+    const clips = (await text(uiStringAudioClips)).split('\n');
+    expect(clips).toHaveLength(
+      loadStringsAndAudio(store, loadElection(store), ENGLISH).length * 2 + 1
+    );
+    expect(clips).toEqual(
+      expect.arrayContaining([
+        '{"dataBase64":"//uQAA==","id":"districtName:district-1","languageCode":"en"}',
+        '{"dataBase64":"SUQzIHRpdGxlIGNsaXA=","id":"electionTitle","languageCode":"en"}',
+        '{"dataBase64":"//uQAA==","id":"districtName:district-1","languageCode":"es-US"}',
+        '{"dataBase64":"SUQzIHRpdGxlIGNsaXA=","id":"electionTitle","languageCode":"es-US"}',
+        '',
+      ])
+    );
   });
 });

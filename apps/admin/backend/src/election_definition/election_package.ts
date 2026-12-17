@@ -10,6 +10,7 @@ import { type BaseLogger, LogEventId, Logger } from '@votingworks/logging';
 import { type ElectionId, LATEST_SOFTWARE_VERSION } from '@votingworks/types';
 import { configureFromElectionPackageFile } from '../configure_from_election_package.ts';
 import type { Store } from '../store.ts';
+import { loadAudioForElectionPackage } from './audio.ts';
 import { loadTranslatedStringsForElectionPackage } from './translations.ts';
 import { getMachineState } from './state.ts';
 
@@ -98,6 +99,9 @@ export async function buildElectionPackage({
           store.electionDefinition.getRegisteredVoterCounts(electionId),
         softwareVersion: LATEST_SOFTWARE_VERSION,
         electionSerializationFormat: 'vxf',
+        audio: features.AUDIO_ENABLED
+          ? loadAudioForElectionPackage(store.electionDefinition, election)
+          : undefined,
         shouldExportSampleBallots: !!features.EXPORT_SAMPLE_BALLOTS,
         shouldExportTestBallots: !!features.EXPORT_TEST_BALLOTS,
         shouldStoreElectionPackage: false,

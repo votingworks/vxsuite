@@ -1,9 +1,12 @@
 import type { Buffer } from 'node:buffer';
 import { basename } from 'node:path';
+import { Readable } from 'node:stream';
 import {
   type Election,
   type ElectionId,
   LanguageCode,
+  type UiStringAudioClip,
+  type UiStringAudioIdsPackage,
 } from '@votingworks/types';
 import type { UsbDrive } from '@votingworks/usb-drive';
 import {
@@ -28,12 +31,14 @@ import {
   type ExportDataResult,
   extractElectionStrings,
   getElectionStringConfig,
+  setUiStringAudioIds,
 } from '@votingworks/backend';
 import { appStringsCatalog } from '@votingworks/ui';
 import { buildExporter } from '../util/exporter.ts';
 import type { ElectionDefinitionStore } from './store.ts';
 import {
   APP_STRING_CONTEXT,
+  deserializeStringKey,
   electionStringContext,
   loadStringsAndTranslations,
   serializeStringKey,
@@ -387,4 +392,54 @@ export async function importAudioFiles(
 
   store.updateAudioClips(electionId, languageCode, clips);
   return ok({ numLoaded: clips.length, numRemoved });
+}
+
+/**
+ * Loads the stored audio clips for all strings exported in an election package.
+ * Errors if any audio clips are missing.
+ */
+export function loadAudioForElectionPackage(
+  store: ElectionDefinitionStore,
+  election: Election
+): {
+  uiStringAudioIds: UiStringAudioIdsPackage;
+  uiStringAudioClips: Readable;
+} {
+  const uiStringAudioIds: UiStringAudioIdsPackage = {};
+  const clips: Array<{ languageCode: LanguageCode; key: string }> = [];
+  const { languageCodes } = assertDefined(store.getElectionInfo());
+  for (const languageCode of languageCodes) {
+    for (const { key, hasAudioClip } of loadStringsAndAudio(
+      store,
+      election,
+      languageCode
+    )) {
+      assert(hasAudioClip, `Missing audio clip: ${languageCode} ${key}`);
+      setUiStringAudioIds(
+        uiStringAudioIds,
+        languageCode,
+        deserializeStringKey(key),
+        [key]
+      );
+      clips.push({ languageCode, key });
+    }
+  }
+
+  function* generateClips() {
+    for (const { languageCode, key } of clips) {
+      const clip: UiStringAudioClip = {
+        dataBase64: assertDefined(
+          store.getAudioClipData(election.id, languageCode, key)
+        ).toString('base64'),
+        id: key,
+        languageCode,
+      };
+      yield `${JSON.stringify(clip)}\n`;
+    }
+  }
+
+  return {
+    uiStringAudioIds,
+    uiStringAudioClips: Readable.from(generateClips()),
+  };
 }

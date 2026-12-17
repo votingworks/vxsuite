@@ -106,6 +106,15 @@ export function serializeStringKey(key: string | [string, string]): string {
   return key;
 }
 
+/**
+ * Deserializes a string key serialized with {@link serializeStringKey}.
+ */
+export function deserializeStringKey(key: string): string | [string, string] {
+  const [stringKey, subkey, ...rest] = key.split(':');
+  assert(stringKey !== undefined && rest.length === 0);
+  return subkey === undefined ? stringKey : [stringKey, subkey];
+}
+
 const HMPB_STRING_CONTEXT = 'Ballot';
 /**
  * Basic context descriptor for app strings (we could probably improve this to
