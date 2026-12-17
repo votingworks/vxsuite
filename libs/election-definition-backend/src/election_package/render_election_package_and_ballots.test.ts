@@ -1,10 +1,10 @@
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { readdir, readFile } from 'node:fs/promises';
 import { join } from 'node:path';
+import { Readable } from 'node:stream';
 import {
   translateAllElectionPackageStrings,
   readElectionPackageFromFile,
-  type SpeechSynthesizer,
   type Translator,
 } from '@votingworks/backend';
 import { assertDefined } from '@votingworks/basics';
@@ -115,12 +115,14 @@ afterEach(() => {
 });
 
 test('renders the election package and the official, sample and test ballot zips', async () => {
-  const speechSynthesizer: SpeechSynthesizer = {
-    synthesizeSpeech: vi.fn().mockResolvedValue('audio'),
-  };
+  const audioClips =
+    '{"dataBase64":"Y2xpcA==","id":"clip-1","languageCode":"en"}\n';
   const output = await renderElectionPackageAndBallots(context, {
     ...baseInput(),
-    audio: { speechSynthesizer, electionTtsEdits: [] },
+    audio: {
+      uiStringAudioIds: { en: { electionTitle: ['clip-1'] } },
+      uiStringAudioClips: Readable.from([audioClips]),
+    },
     shouldExportSampleBallots: true,
     shouldExportTestBallots: true,
   });
@@ -135,7 +137,6 @@ test('renders the election package and the official, sample and test ballot zips
     testBallotsPath: `output/test-ballots-${ballotHash}.zip`,
   });
   expect(context.emitProgress).toHaveBeenCalled();
-  expect(speechSynthesizer.synthesizeSpeech).toHaveBeenCalled();
   expect(normalizeBallotColorModeForPrinting).not.toHaveBeenCalled();
 
   const electionPackagePath = join(
@@ -156,7 +157,9 @@ test('renders the election package and the official, sample and test ballot zips
   expect(electionPackage.registeredVoterCountsByParty).toEqual({
     [precinctId]: REGISTERED_VOTER_COUNT,
   });
-  expect(Object.keys(electionPackage.uiStringAudioIds)).not.toHaveLength(0);
+  expect(electionPackage.uiStringAudioIds).toEqual({
+    en: { electionTitle: ['clip-1'] },
+  });
 
   const electionPackageEntryNames =
     await readZipEntryNames(electionPackagePath);
@@ -177,8 +180,20 @@ test('renders the election package and the official, sample and test ballot zips
     ElectionPackageFileName.BALLOT_POSITIONS
   );
 
+  const electionPackageEntries = getEntries(
+    await openZip(await readFile(electionPackagePath))
+  );
+  const audioClipsEntry = assertDefined(
+    electionPackageEntries.find(
+      (entry) => entry.name === ElectionPackageFileName.AUDIO_CLIPS
+    )
+  );
+  expect((await readEntry(audioClipsEntry)).toString('utf-8')).toEqual(
+    audioClips
+  );
+
   const ballotsEntry = assertDefined(
-    getEntries(await openZip(await readFile(electionPackagePath))).find(
+    electionPackageEntries.find(
       (entry) => entry.name === ElectionPackageFileName.BALLOTS
     )
   );

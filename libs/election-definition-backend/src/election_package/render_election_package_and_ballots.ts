@@ -23,7 +23,7 @@ import {
   mergeUiStrings,
   type SoftwareVersion,
   type SystemSettings,
-  type TtsEditEntry,
+  type UiStringAudioIdsPackage,
 } from '@votingworks/types';
 import {
   ballotTemplates,
@@ -38,9 +38,7 @@ import {
 } from '@votingworks/hmpb';
 import {
   type ElectionPackageStrings,
-  generateAudioIdsAndClips,
   HashingPassthrough,
-  type SpeechSynthesizer,
 } from '@votingworks/backend';
 import { find, iter, range, throwIllegalValue } from '@votingworks/basics';
 import {
@@ -70,8 +68,8 @@ export interface ElectionPackageAndBallotsInput {
   softwareVersion: SoftwareVersion;
   electionSerializationFormat: ElectionSerializationFormat;
   audio?: {
-    speechSynthesizer: SpeechSynthesizer;
-    electionTtsEdits: TtsEditEntry[];
+    uiStringAudioIds: UiStringAudioIdsPackage;
+    uiStringAudioClips: Readable;
   };
   shouldExportSampleBallots?: boolean;
   shouldExportTestBallots?: boolean;
@@ -298,18 +296,11 @@ async function generate(
   );
 
   if (audio) {
-    const { uiStringAudioIds, uiStringAudioClips } = generateAudioIdsAndClips({
-      appStrings,
-      electionStrings,
-      electionTtsEdits: audio.electionTtsEdits,
-      speechSynthesizer: audio.speechSynthesizer,
-      emitProgress: (progress, total) =>
-        emitProgress('Generating audio', progress, total),
-    });
-    electionPackageZip.addEntry(JSON.stringify(uiStringAudioIds, null, 2), {
-      name: ElectionPackageFileName.AUDIO_IDS,
-    });
-    electionPackageZip.addEntry(uiStringAudioClips, {
+    electionPackageZip.addEntry(
+      JSON.stringify(audio.uiStringAudioIds, null, 2),
+      { name: ElectionPackageFileName.AUDIO_IDS }
+    );
+    electionPackageZip.addEntry(audio.uiStringAudioClips, {
       compress: systemSettings.splitElectionDefinition,
       name: ElectionPackageFileName.AUDIO_CLIPS,
     });
