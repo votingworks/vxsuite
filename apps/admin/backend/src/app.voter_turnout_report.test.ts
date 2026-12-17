@@ -538,7 +538,7 @@ test('updating registered voter counts replaces the counts of the listed precinc
     })
   ).toEqual(ok());
   expect(logger.logAsCurrentRole).toHaveBeenLastCalledWith(
-    LogEventId.ElectionDefinitionPrecinctUpdated,
+    LogEventId.RegisteredVoterCountsUpdated,
     {
       message:
         'Updated registered voter counts for precincts precinct-1 in the configured election.',
@@ -634,7 +634,7 @@ test('updating registered voter counts rejects parties that are not in the elect
     })
   ).toEqual(err('invalid-registered-voter-count-party'));
   expect(logger.logAsCurrentRole).toHaveBeenLastCalledWith(
-    LogEventId.ElectionDefinitionPrecinctUpdated,
+    LogEventId.RegisteredVoterCountsUpdated,
     {
       message:
         'Error updating registered voter counts for precincts precinct-1 in the configured election: registered voter counts include a party that is not in the election.',

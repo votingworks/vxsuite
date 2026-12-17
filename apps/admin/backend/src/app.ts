@@ -797,23 +797,17 @@ function buildApi({
             hasOnlyElectionParties(registeredVoterCounts, election.parties)
         )
       ) {
-        await logger.logAsCurrentRole(
-          LogEventId.ElectionDefinitionPrecinctUpdated,
-          {
-            message: `Error updating registered voter counts for precincts ${precinctIds} in the configured election: registered voter counts include a party that is not in the election.`,
-            disposition: 'failure',
-          }
-        );
+        await logger.logAsCurrentRole(LogEventId.RegisteredVoterCountsUpdated, {
+          message: `Error updating registered voter counts for precincts ${precinctIds} in the configured election: registered voter counts include a party that is not in the election.`,
+          disposition: 'failure',
+        });
         return err('invalid-registered-voter-count-party');
       }
       store.updateRegisteredVoterCounts(electionId, updates);
-      await logger.logAsCurrentRole(
-        LogEventId.ElectionDefinitionPrecinctUpdated,
-        {
-          message: `Updated registered voter counts for precincts ${precinctIds} in the configured election.`,
-          disposition: 'success',
-        }
-      );
+      await logger.logAsCurrentRole(LogEventId.RegisteredVoterCountsUpdated, {
+        message: `Updated registered voter counts for precincts ${precinctIds} in the configured election.`,
+        disposition: 'success',
+      });
       return ok();
     },
 

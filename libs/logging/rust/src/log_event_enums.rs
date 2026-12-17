@@ -545,5 +545,7 @@ pub enum EventId {
     ElectionDefinitionElectionPackageBuilt,
     #[serde(rename = "election-definition-discarded")]
     ElectionDefinitionDiscarded,
+    #[serde(rename = "registered-voter-counts-updated")]
+    RegisteredVoterCountsUpdated,
 }
 derive_display!(EventId);
