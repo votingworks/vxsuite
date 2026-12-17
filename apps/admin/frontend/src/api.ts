@@ -1218,6 +1218,23 @@ export const getRegisteredVoterCounts = {
   },
 } as const;
 
+export const updateRegisteredVoterCountsAfterConfiguration = {
+  useMutation() {
+    const apiClient = useApiClient();
+    const queryClient = useQueryClient();
+    return useMutation(
+      apiClient.updateRegisteredVoterCountsAfterConfiguration,
+      {
+        async onSuccess() {
+          await queryClient.invalidateQueries(
+            getRegisteredVoterCounts.queryKey()
+          );
+        },
+      }
+    );
+  },
+} as const;
+
 export const getVoterTurnoutReportPreview = {
   queryKey(): QueryKey {
     return ['getVoterTurnoutReportPreview'];

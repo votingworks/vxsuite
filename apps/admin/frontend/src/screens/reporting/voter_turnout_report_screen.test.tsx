@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
+import { createMemoryHistory } from 'history';
 import { readElectionTwoPartyPrimaryDefinition } from '@votingworks/fixtures';
 import { userEvent } from '@testing-library/user-event';
 import { ok } from '@votingworks/basics';
@@ -108,4 +109,23 @@ test('shows warning and disables actions when PDF is too large', async () => {
   for (const buttonLabel of ['Print Report', 'Export Report PDF']) {
     expect(screen.getButton(buttonLabel)).toBeDisabled();
   }
+});
+
+test('links to editing registered voters', async () => {
+  apiMock.expectGetCastVoteRecordFileMode('official');
+  apiMock.setPrinterStatus({ connected: true });
+  apiMock.expectGetVoterTurnoutReportPreview('Mock Voter Turnout Report');
+  const history = createMemoryHistory({
+    initialEntries: ['/reports/voter-turnout'],
+  });
+  renderInAppContext(<VoterTurnoutReportScreen />, {
+    electionDefinition,
+    apiMock,
+    history,
+    usbDriveStatus: mockUsbDriveStatus('mounted'),
+  });
+
+  await screen.findByText('Mock Voter Turnout Report');
+  await userEvent.click(screen.getButton('Edit Registered Voters'));
+  expect(history.location.pathname).toEqual('/reports/voter-turnout/edit');
 });

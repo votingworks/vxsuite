@@ -1,4 +1,6 @@
+import { LinkButton } from '@votingworks/ui';
 import { NavigationScreen } from '../../components/navigation_screen.tsx';
+import { routerPaths } from '../../router_paths.ts';
 import {
   exportVoterTurnoutReportPdf,
   getVoterTurnoutReportPreview,
@@ -55,6 +57,9 @@ export function VoterTurnoutReportScreen(): JSX.Element {
               fileTypeTitle="Voter Turnout Report"
               disabled={isPreviewLoading || disablePdfExport}
             />
+            <LinkButton icon="Edit" to={routerPaths.editRegisteredVoterCounts}>
+              Edit Registered Voters
+            </LinkButton>
           </ExportActions>
           {previewQuery.data?.warning && (
             <ReportWarning>This report is too large to export.</ReportWarning>

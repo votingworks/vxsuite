@@ -74,6 +74,7 @@ export const routerPaths = {
   tallyWriteInReport: '/reports/tally-reports/writein',
   writeInImageReport: '/reports/write-in-image',
   voterTurnoutReport: '/reports/voter-turnout',
+  editRegisteredVoterCounts: '/reports/voter-turnout/edit',
   sendTallyReports: '/reports/send-tally',
   adjudication: '/adjudication',
   adjudicationCandidates: '/adjudication/candidates',

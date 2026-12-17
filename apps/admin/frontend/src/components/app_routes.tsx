@@ -24,6 +24,7 @@ import { TallyScreen } from '../screens/tally/tally_screen.tsx';
 import { TallyWriteInReportScreen } from '../screens/reporting/write_in_adjudication_report_screen.tsx';
 import { WriteInImageReportScreen } from '../screens/reporting/write_in_image_report_screen.tsx';
 import { VoterTurnoutReportScreen } from '../screens/reporting/voter_turnout_report_screen.tsx';
+import { EditRegisteredVoterCountsScreen } from '../screens/reporting/edit_registered_voter_counts_screen.tsx';
 import { SendTallyReportsScreen } from '../screens/reporting/send_tally_reports_screen.tsx';
 import { ManualTalliesFormScreen } from '../screens/tally/manual_tallies_form_screen.tsx';
 import { SmartCardsScreen } from '../screens/smart_cards_screen.tsx';
@@ -265,6 +266,9 @@ export function AppRoutes(): JSX.Element | null {
         </Route>
         <Route exact path={routerPaths.voterTurnoutReport}>
           <VoterTurnoutReportScreen />
+        </Route>
+        <Route exact path={routerPaths.editRegisteredVoterCounts}>
+          <EditRegisteredVoterCountsScreen />
         </Route>
         <Route exact path={routerPaths.sendTallyReports}>
           <SendTallyReportsScreen />
