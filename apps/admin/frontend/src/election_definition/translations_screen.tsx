@@ -1,4 +1,4 @@
-import React, { useMemo, useRef, useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import type {
   TranslatedString,
   TranslationsImportError,
@@ -7,24 +7,16 @@ import type {
 import { assertDefined, groupBy, throwIllegalValue } from '@votingworks/basics';
 import { Link, Redirect, Route, Switch, useParams } from 'react-router-dom';
 import type { ElectionInfo } from '@votingworks/election-definition-backend';
-import {
-  Column,
-  EntityList,
-  FixedViewport,
-} from '@votingworks/election-definition-ui';
+import { EntityList, FixedViewport } from '@votingworks/election-definition-ui';
 import {
   type ElectionId,
-  ElectionStringKey,
   LanguageCode,
   type NonEnglishLanguageCode,
 } from '@votingworks/types';
 import {
   Button,
   Callout,
-  Caption,
   cssThemedScrollbars,
-  RichText,
-  sanitizeRichText,
   Modal,
   P,
   SearchSelect,
@@ -53,6 +45,21 @@ import {
 import { SaveBackendFileModal } from '../components/save_backend_file_modal.tsx';
 import { routerPaths } from '../router_paths.ts';
 import { ElectionDefinitionNavigationScreen } from './election_definition_navigation_screen.tsx';
+import {
+  Container,
+  DetailHeading,
+  DetailPanel,
+  ItemLabel,
+  ItemText,
+  ListBox,
+  ListColumn,
+  plainText,
+  StatusLine,
+  StringKey,
+  StringSearch,
+  StringText,
+  TextCardLabel,
+} from './string_viewer.tsx';
 
 const TopRow = styled.div`
   align-items: center;
@@ -345,129 +352,6 @@ function LoadTranslationsButton({
   );
 }
 
-const Container = styled.div`
-  border-top: ${(p) => p.theme.sizes.bordersRem.hairline}rem solid
-    ${(p) => p.theme.colors.outline};
-  display: flex;
-  flex: 1;
-  min-height: 0;
-  overflow: hidden;
-`;
-
-const ListColumn = styled(Column)`
-  border-right: ${(p) => p.theme.sizes.bordersRem.hairline}rem solid
-    ${(p) => p.theme.colors.outline};
-  flex-shrink: 0;
-  height: 100%;
-  overflow: hidden;
-  width: min(40%, 32rem);
-`;
-
-const SearchRow = styled.div`
-  background: ${(p) => p.theme.colors.containerLow};
-  border-bottom: ${(p) => p.theme.sizes.bordersRem.hairline}rem solid
-    ${(p) => p.theme.colors.outline};
-  padding: 0.5rem;
-`;
-
-const SearchField = styled.div`
-  position: relative;
-`;
-
-const SearchIcon = styled.span`
-  color: ${(p) => p.theme.colors.onBackgroundMuted};
-  left: 0.75rem;
-  pointer-events: none;
-  position: absolute;
-  top: 50%;
-  transform: translateY(-50%);
-`;
-
-const SearchInput = styled.input`
-  background: ${(p) => p.theme.colors.background};
-  padding-left: 2.25rem;
-  padding-right: 2.25rem;
-  width: 100%;
-`;
-
-const ClearSearchButton = styled(Button)`
-  padding: 0.5rem;
-  position: absolute;
-  right: 0.125rem;
-  top: 50%;
-  transform: translateY(-50%);
-`;
-
-const StatusLine = styled.div`
-  align-items: center;
-  display: flex;
-  gap: 0.5rem;
-  min-width: 0;
-`;
-
-const ListBox = styled(EntityList.Box)`
-  flex: 1;
-  height: auto;
-  min-height: 0;
-  padding-right: 0;
-`;
-
-const ItemText = styled(Column)`
-  flex: 1;
-  min-width: 0;
-`;
-
-const ItemLabel = styled(EntityList.Label)`
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-`;
-
-const DetailPanel = styled.div`
-  flex-grow: 1;
-  height: 100%;
-  overflow-y: auto;
-  padding: 1rem;
-  display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
-
-  ${cssThemedScrollbars}
-`;
-
-const DetailHeading = styled.h3`
-  font-size: 1rem;
-  font-weight: ${(p) => p.theme.sizes.fontWeight.semiBold};
-  margin: 0 0 0.25rem;
-`;
-
-const StringKey = styled(Caption)`
-  display: block;
-  font-family: monospace;
-  overflow-wrap: anywhere;
-`;
-
-const TextCardLabel = styled(Caption)`
-  display: block;
-  font-weight: ${(p) => p.theme.sizes.fontWeight.semiBold};
-  margin-bottom: 0.5rem;
-`;
-
-const PlainText = styled.div`
-  overflow-wrap: anywhere;
-  white-space: pre-wrap;
-`;
-
-function isRichText(string: TranslatedString): boolean {
-  return string.key.startsWith(`${ElectionStringKey.CONTEST_DESCRIPTION}:`);
-}
-
-function plainText(string: TranslatedString, text: string): string {
-  if (!isRichText(string)) return text;
-  return new DOMParser().parseFromString(sanitizeRichText(text), 'text/html')
-    .body.textContent;
-}
-
 interface SearchableString {
   string: TranslatedString;
   englishPlainText: string;
@@ -477,8 +361,8 @@ interface SearchableString {
 function toSearchableString(string: TranslatedString): SearchableString {
   return {
     string,
-    englishPlainText: plainText(string, string.englishText),
-    translatedPlainText: plainText(string, string.translatedText ?? ''),
+    englishPlainText: plainText(string.key, string.englishText),
+    translatedPlainText: plainText(string.key, string.translatedText ?? ''),
   };
 }
 
@@ -493,26 +377,6 @@ function matchesSearch(
     englishPlainText.toLowerCase().includes(normalizedSearch) ||
     translatedPlainText.toLowerCase().includes(normalizedSearch)
   );
-}
-
-function StringText({
-  string,
-  text,
-  lang,
-}: {
-  string: TranslatedString;
-  text: string;
-  lang?: LanguageCode;
-}): JSX.Element {
-  if (isRichText(string)) {
-    return (
-      <RichText
-        lang={lang}
-        dangerouslySetInnerHTML={{ __html: sanitizeRichText(text) }}
-      />
-    );
-  }
-  return <PlainText lang={lang}>{text}</PlainText>;
 }
 
 function TranslationsStatus({
@@ -566,7 +430,6 @@ function TranslationsViewer({
   );
   const [selectedKey, setSelectedKey] = useState<string>();
   const [search, setSearch] = useState('');
-  const searchInputRef = useRef<HTMLInputElement>(null);
   const searchableStrings = useMemo(
     () => (getTranslationsQuery.data ?? []).map(toSearchableString),
     [getTranslationsQuery.data]
@@ -586,32 +449,7 @@ function TranslationsViewer({
   return (
     <Container>
       <ListColumn>
-        <SearchRow>
-          <SearchField>
-            <SearchIcon>
-              <Icons.Search />
-            </SearchIcon>
-            <SearchInput
-              ref={searchInputRef}
-              type="text"
-              aria-label="Search strings"
-              placeholder="Search…"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-            />
-            {search && (
-              <ClearSearchButton
-                fill="transparent"
-                icon="X"
-                aria-label="Clear"
-                onPress={() => {
-                  setSearch('');
-                  assertDefined(searchInputRef.current).focus();
-                }}
-              />
-            )}
-          </SearchField>
-        </SearchRow>
+        <StringSearch value={search} onChange={setSearch} />
         <ListBox aria-label="Strings">
           {filteredStrings.length === 0 && (
             <div style={{ padding: '1rem' }}>No matches</div>
@@ -650,7 +488,7 @@ function TranslationsViewer({
           <Card>
             <TextCardLabel>English</TextCardLabel>
             <StringText
-              string={selectedString}
+              stringKey={selectedString.key}
               text={selectedString.englishText}
             />
           </Card>
@@ -658,7 +496,7 @@ function TranslationsViewer({
             <TextCardLabel>Translation</TextCardLabel>
             {selectedString.translatedText ? (
               <StringText
-                string={selectedString}
+                stringKey={selectedString.key}
                 text={selectedString.translatedText}
                 lang={languageCode}
               />
