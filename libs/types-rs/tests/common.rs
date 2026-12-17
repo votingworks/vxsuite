@@ -4,8 +4,8 @@ use types_rs::{
     ballot_card::BallotType,
     election::{
         BallotStyle, BallotStyleGroupId, BallotStyleId, Candidate, CandidateContest, Contest,
-        ContestId, DistrictId, Election, NamedCandidate, OptionId, Precinct, PrecinctId,
-        YesNoContest, YesNoOption,
+        ContestId, DistrictId, Election, ElectionType, NamedCandidate, OptionId, Precinct,
+        PrecinctId, YesNoContest, YesNoOption,
     },
 };
 
@@ -13,6 +13,8 @@ use types_rs::{
 pub fn simple_election() -> Election {
     Election {
         title: "Test Election".to_owned(),
+        election_type: ElectionType::General,
+        primary_type: None,
         ballot_styles: vec![BallotStyle {
             id: BallotStyleId::from("bs-1".to_owned()),
             group_id: BallotStyleGroupId::from("bsg-1".to_owned()),

@@ -292,6 +292,7 @@ mod test {
     fn election_json() -> serde_json::Value {
         serde_json::json!({
             "title": "Test Election",
+            "type": "general",
             "ballotStyles": [
                 { "id": "bs-1", "groupId": "g-1", "precincts": ["p-1"], "districts": [], "ballotPositions": sheet_positions() },
                 { "id": "bs-2", "groupId": "g-2", "precincts": ["p-1"], "districts": [] },

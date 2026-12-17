@@ -3,6 +3,7 @@ import fc from 'fast-check';
 import {
   type Contest,
   BallotType,
+  type BallotStyle,
   type BallotStyleId,
   type Election,
   type VotesDict,
@@ -20,8 +21,12 @@ import {
 import {
   arbitraryBallotId,
   arbitraryElectionDefinition,
+  createElectionDefinition,
 } from '@votingworks/test-utils';
-import { electionCombinedBallotPrimaryFixtures } from '@votingworks/fixtures';
+import {
+  electionCombinedBallotPrimaryFixtures,
+  electionTwoPartyPrimaryFixtures,
+} from '@votingworks/fixtures';
 import { Buffer } from 'node:buffer';
 import { assertDefined, throwIllegalValue } from '@votingworks/basics';
 import { napi } from './bubble-ballot-ts/napi.ts';
@@ -428,4 +433,77 @@ test("combined ballot primary: TS and Rust agree on a party-less ballot style's 
       normalizeTsVotes(votes)
     );
   }
+});
+
+test('matching contests for nonpartisan closed primary ballot style', async () => {
+  const baseElection = electionTwoPartyPrimaryFixtures.readElection();
+
+  const nonpartisanStyle: BallotStyle = {
+    ...baseElection.ballotStyles[0]!,
+    groupId: '1-NP',
+    id: '1-NP_en',
+    languages: ['en'],
+    partyId: undefined,
+  };
+
+  const { ballotHash, election } = createElectionDefinition({
+    ...baseElection,
+    // Placing the nonpartisan style first to assert that the combined primary
+    // detection is overridden by the explicit `primaryType`.
+    ballotStyles: [nonpartisanStyle, ...baseElection.ballotStyles],
+    primaryType: 'closed',
+  });
+
+  const contests = getContests({ ballotStyle: nonpartisanStyle, election });
+  expect(contests.length).toBeGreaterThan(0);
+  expect(contests.filter((c) => c.type === 'candidate' && c.partyId)).toEqual(
+    []
+  );
+
+  const precinctId = assertDefined(nonpartisanStyle.precincts[0]);
+  const votes = generateVotesForContests(contests, true);
+
+  const tsEncoded = encodeSummaryBallotPage(election, {
+    ballotAuditId: 'nonpartisan-primary-audit-id',
+    ballotHash,
+    ballotStyleId: nonpartisanStyle.id,
+    ballotType: BallotType.Precinct,
+    contests: [...contests],
+    isTestMode: false,
+    pageNumber: 1,
+    precinctId,
+    totalPages: 1,
+    votes,
+  });
+
+  const rsDecoded = await napi.decodeBmdBallotData(
+    election,
+    Buffer.from(tsEncoded)
+  );
+
+  expect(rsDecoded.contestIds).toEqual(contests.map((c) => c.id));
+  expect(
+    normalizeRustVotes(rsDecoded.votes, election, nonpartisanStyle.id)
+  ).toEqual(normalizeTsVotes(votes));
+
+  const rsEncoded = await napi.encodeBmdBallotData(election, {
+    ballotAuditId: 'nonpartisan-primary-audit-id',
+    ballotHash: ballotHashToBytes(ballotHash),
+    ballotStyleId: nonpartisanStyle.id,
+    ballotType: BallotType.Precinct,
+    contestIds: contests.map((c) => c.id),
+    isTestMode: false,
+    pageNumber: 1,
+    precinctId,
+    totalPages: 1,
+    votes: tsVotesToRustVotes(votes, contests),
+  });
+
+  const tsDecoded = decodeSummaryBallotPage(
+    { ballotHash, election },
+    new Uint8Array(rsEncoded)
+  );
+
+  expect(tsDecoded.metadata.contestIds).toEqual(contests.map((c) => c.id));
+  expect(normalizeTsVotes(tsDecoded.votes)).toEqual(normalizeTsVotes(votes));
 });

@@ -31,9 +31,47 @@ pub struct Election {
     pub precincts: Vec<Precinct>,
     pub mark_thresholds: Option<MarkThresholds>,
     pub contests: Vec<Contest>,
+
+    #[serde(rename = "type")]
+    pub election_type: ElectionType,
+
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub primary_type: Option<PrimaryElectionType>,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub enum ElectionType {
+    General,
+    Primary,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub enum PrimaryElectionType {
+    Closed,
+    Combined,
 }
 
 impl Election {
+    /// The explicit or inferred primary type, or `None` for general elections.
+    #[must_use]
+    pub fn resolve_primary_type(&self) -> Option<PrimaryElectionType> {
+        match self.election_type {
+            ElectionType::General => None,
+            ElectionType::Primary => Some(self.primary_type.unwrap_or_else(|| {
+                // Older elections infer the primary type from the first
+                // ballot style.
+                match self.ballot_styles.first() {
+                    Some(BallotStyle {
+                        party_id: Some(_), ..
+                    }) => PrimaryElectionType::Closed,
+                    _ => PrimaryElectionType::Combined,
+                }
+            })),
+        }
+    }
+
     /// Finds the index of the precinct with the given ID, returning `None` if
     /// no such precinct is found or if the index cannot be represented in the
     /// number of bits allowed for a [`PrecinctIndex`].
@@ -63,9 +101,10 @@ impl Election {
     /// Gets contests which belong to a ballot style in an election.
     #[must_use]
     pub fn contests_in(&self, ballot_style: &BallotStyle) -> Vec<Contest> {
+        let primary_type = self.resolve_primary_type();
         self.contests
             .iter()
-            .filter(|contest| contest.applies_to_ballot_style(ballot_style))
+            .filter(|contest| contest.applies_to_ballot_style(ballot_style, primary_type))
             .cloned()
             .collect()
     }
@@ -390,22 +429,33 @@ impl Contest {
     }
 
     #[must_use]
-    pub fn applies_to_ballot_style(&self, ballot_style: &BallotStyle) -> bool {
-        // matches the district
-        ballot_style
-            .districts
-            .iter()
-            .any(|district_id| district_id == self.district_id())
-            && match (&ballot_style.party_id, self) {
-                // Party filtering only applies to candidate contests on a ballot
-                // style that has a party of its own, as in a closed primary. A
-                // combined ballot primary uses party-less ballot styles that
-                // carry every party's contests, so we don't filter in that case.
-                (Some(style_party), Contest::Candidate(CandidateContest { party_id, .. })) => {
-                    party_id.is_none() || party_id.as_ref() == Some(style_party)
-                }
-                _ => true,
-            }
+    pub fn applies_to_ballot_style(
+        &self,
+        ballot_style: &BallotStyle,
+        primary_type: Option<PrimaryElectionType>,
+    ) -> bool {
+        if !ballot_style.districts.contains(self.district_id()) {
+            return false;
+        }
+
+        // Party filtering applies only to closed primary elections.
+        if primary_type != Some(PrimaryElectionType::Closed) {
+            return true;
+        }
+
+        match self.primary_party_id() {
+            None => true,
+            Some(id) => ballot_style.party_id.as_ref() == Some(id),
+        }
+    }
+
+    /// The primary election party ID for the contest, if present.
+    #[must_use]
+    fn primary_party_id(&self) -> Option<&PartyId> {
+        match self {
+            Contest::Candidate(c) => c.party_id.as_ref(),
+            Contest::StraightParty(_) | Contest::YesNo(_) => None,
+        }
     }
 }
 
@@ -671,6 +721,150 @@ mod tests {
                 );
             }
         }
+    }
+
+    #[test]
+    fn test_primary_type_is_none_for_general_election() {
+        assert_eq!(
+            read_election("electionGeneral").resolve_primary_type(),
+            None
+        );
+    }
+
+    #[test]
+    fn test_primary_type_inferred_as_combined_for_combined_primary_with_no_primary_type() {
+        let mut election = read_election("electionCombinedBallotPrimary");
+        election.primary_type = None;
+
+        assert_eq!(
+            election.resolve_primary_type(),
+            Some(PrimaryElectionType::Combined)
+        );
+    }
+
+    #[test]
+    fn test_primary_type_inferred_as_closed_for_closed_primary_with_no_primary_type() {
+        let mut election = read_election("electionTwoPartyPrimary");
+        election.primary_type = None;
+
+        assert_eq!(
+            election.resolve_primary_type(),
+            Some(PrimaryElectionType::Closed)
+        );
+    }
+
+    #[test]
+    fn test_primary_type_uses_explicit_value() {
+        let mut election = read_election("electionCombinedBallotPrimary");
+        election.primary_type = Some(PrimaryElectionType::Closed);
+        assert_eq!(
+            election.resolve_primary_type(),
+            Some(PrimaryElectionType::Closed)
+        );
+
+        let mut election = read_election("electionTwoPartyPrimary");
+        election.primary_type = Some(PrimaryElectionType::Combined);
+        assert_eq!(
+            election.resolve_primary_type(),
+            Some(PrimaryElectionType::Combined)
+        );
+    }
+
+    fn is_partisan_contest(contest: &Contest) -> bool {
+        contest.primary_party_id().is_some()
+    }
+
+    #[test]
+    fn test_nonpartisan_closed_primary_ballot_style_excludes_partisan_contests() {
+        let mut election = read_election("electionCombinedBallotPrimary");
+        election.primary_type = Some(PrimaryElectionType::Closed);
+
+        assert!(
+            election.contests.iter().any(is_partisan_contest),
+            "test requires election with partisan contests"
+        );
+
+        let ballot_style = election
+            .ballot_styles
+            .first()
+            .expect("election has a ballot style");
+        assert!(ballot_style.party_id.is_none());
+
+        let contests = election.contests_in(ballot_style);
+        assert!(!contests.is_empty());
+
+        assert!(
+            !contests.iter().any(is_partisan_contest),
+            "partisan contests returned for nonpartisan ballot style"
+        );
+
+        assert_eq!(
+            contests.len(),
+            election
+                .contests
+                .iter()
+                .filter(|c| ballot_style.districts.contains(c.district_id()))
+                .filter(|c| !is_partisan_contest(c))
+                .count(),
+            "nonpartisan ballots match all nonpartisan contests with matching districts"
+        );
+    }
+
+    #[test]
+    fn test_election_type_and_primary_type_serialization() {
+        let mut election = read_election("electionCombinedBallotPrimary");
+        election.primary_type = None;
+
+        let election_json = serde_json::to_value(&election).unwrap();
+        assert_eq!(election_json["type"], "primary");
+        assert!(
+            election_json.get("primaryType").is_none(),
+            "unset primary type should be omitted from JSON"
+        );
+
+        election.primary_type = Some(PrimaryElectionType::Combined);
+        let election_json = serde_json::to_value(&election).unwrap();
+        assert_eq!(election_json["primaryType"], "combined");
+    }
+
+    #[test]
+    fn test_election_type_and_primary_type_deserialization() {
+        let parsed_general: Election = serde_json::from_value(serde_json::json!({
+            "ballotStyles": [],
+            "contests": [],
+            "precincts": [],
+            "title": "Test Election",
+            "type": "general",
+        }))
+        .unwrap();
+        assert_eq!(parsed_general.election_type, ElectionType::General);
+        assert_eq!(parsed_general.primary_type, None);
+
+        let with_primary_type: Election = serde_json::from_value(serde_json::json!({
+            "ballotStyles": [],
+            "contests": [],
+            "precincts": [],
+            "primaryType": "closed",
+            "title": "Test Election",
+            "type": "primary",
+        }))
+        .unwrap();
+        assert_eq!(with_primary_type.election_type, ElectionType::Primary);
+        assert_eq!(
+            with_primary_type.primary_type,
+            Some(PrimaryElectionType::Closed)
+        );
+
+        let with_missing_type = serde_json::from_value::<Election>(serde_json::json!({
+            "ballotStyles": [],
+            "contests": [],
+            "precincts": [],
+            "title": "Test Election",
+        }));
+        assert!(
+            with_missing_type.is_err(),
+            "expected parse error for election with missing `type` field"
+        );
     }
 
     #[test]
