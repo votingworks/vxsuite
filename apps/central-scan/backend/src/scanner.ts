@@ -2,17 +2,17 @@ import { assert, assertDefined, type Result } from '@votingworks/basics';
 import {
   type AdjudicationReasonInfo,
   DEFAULT_MINIMUM_DETECTED_BALLOT_SCALE,
+  type EncodedImage,
   type Id,
   mapSheet,
   type PageInterpretationWithFiles,
-  type RgbaImageData,
   pollingPlaceFromElection,
   pollingPlacePrecinctIds,
   type SheetInterpretation,
   type SheetOf,
 } from '@votingworks/types';
 import makeDebug from 'debug';
-import { mkdir, rm } from 'node:fs/promises';
+import { mkdir, readFile, rm } from 'node:fs/promises';
 import { join } from 'node:path';
 import { randomUUID as uuid } from 'node:crypto';
 import {
@@ -20,7 +20,6 @@ import {
   interpretSheetAndSaveImages,
 } from '@votingworks/ballot-interpreter';
 import { LogEventId, type Logger, type LogLine } from '@votingworks/logging';
-import { loadImageData } from '@votingworks/image-utils';
 import {
   assign,
   createMachine,
@@ -54,15 +53,15 @@ const debug = makeDebug('scan:state-machine');
 
 const RAW_IMAGES_DIRECTORY_NAME = 'raw';
 
-async function loadSheetImageData({
+async function readSheetImages({
   frontPath,
   backPath,
-}: ScannedSheetFiles): Promise<SheetOf<RgbaImageData>> {
+}: ScannedSheetFiles): Promise<SheetOf<EncodedImage>> {
   const [front, back] = await Promise.all([
-    loadImageData(frontPath),
-    loadImageData(backPath),
+    readFile(frontPath),
+    readFile(backPath),
   ]);
-  return [front.unsafeUnwrap(), back.unsafeUnwrap()];
+  return [{ encoded: front }, { encoded: back }];
 }
 
 interface BatchContext {
@@ -254,7 +253,7 @@ function buildMachine({
     const pollingPlaceId = assertDefined(store.getPollingPlaceId());
 
     const images =
-      'images' in sheet ? sheet.images : await loadSheetImageData(sheet);
+      'images' in sheet ? sheet.images : await readSheetImages(sheet);
     let pages: SheetOf<PageInterpretationWithFiles> =
       await interpretSheetAndSaveImages(
         {
