@@ -24,6 +24,7 @@ export type { ElectionImportError } from './election_definition/election_import.
 export type {
   AudioImportError,
   AudioImportResult,
+  AudioString,
   InvalidAudioEntry,
 } from './election_definition/audio.ts';
 export type {
