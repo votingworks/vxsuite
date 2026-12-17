@@ -769,6 +769,40 @@ export class ElectionDefinitionStore {
     });
   }
 
+  /**
+   * Sets each total with a party breakdown to the sum of its remaining party
+   * and nonpartisan counts, e.g. after deleting a party removes its counts.
+   */
+  private recomputeRegisteredVoterCountBreakdownTotals(): void {
+    this.client.run(
+      `
+        update design_precinct_registered_voter_counts
+        set count = (
+          select coalesce(sum(count), 0)
+          from design_precinct_party_registered_voter_counts as party_counts
+          where
+            party_counts.precinct_id =
+              design_precinct_registered_voter_counts.precinct_id
+        )
+        where has_party_breakdown = 1
+      `
+    );
+    this.client.run(
+      `
+        update design_precinct_split_registered_voter_counts
+        set count = (
+          select coalesce(sum(count), 0)
+          from design_precinct_split_party_registered_voter_counts
+            as party_counts
+          where
+            party_counts.split_id =
+              design_precinct_split_registered_voter_counts.split_id
+        )
+        where has_party_breakdown = 1
+      `
+    );
+  }
+
   private clearRegisteredVoterCountBreakdowns(): void {
     this.client.run(
       'delete from design_precinct_party_registered_voter_counts'
@@ -1137,6 +1171,9 @@ export class ElectionDefinitionStore {
             )
           );
           if (result.isErr()) return result;
+        }
+        if (input.deletedPartyIds?.length) {
+          this.recomputeRegisteredVoterCountBreakdownTotals();
         }
 
         for (const p of input.updatedParties ?? []) {

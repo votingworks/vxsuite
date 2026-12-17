@@ -261,7 +261,6 @@ function createReactQueryApi(
     },
     getRegisteredVoterCounts: {
       queryKey: getRegisteredVoterCountsQueryKey,
-      // @coverage-defer: unused until the Registered Voters tab is added
       useQuery(electionId: ElectionId) {
         const apiClient = getApiClient();
         return useQuery(getRegisteredVoterCountsQueryKey(electionId), () =>
@@ -290,6 +289,19 @@ function createReactQueryApi(
         const apiClient = getApiClient();
         const queryClient = useQueryClient();
         return useMutation(apiClient.updatePrecinct, {
+          async onSuccess(result, { electionId }) {
+            if (result.isOk()) {
+              await invalidateElectionQueries(queryClient, electionId);
+            }
+          },
+        });
+      },
+    },
+    updateRegisteredVoterCounts: {
+      useMutation() {
+        const apiClient = getApiClient();
+        const queryClient = useQueryClient();
+        return useMutation(apiClient.updateRegisteredVoterCounts, {
           async onSuccess(result, { electionId }) {
             if (result.isOk()) {
               await invalidateElectionQueries(queryClient, electionId);

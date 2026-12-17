@@ -23,6 +23,8 @@ export const routerPaths = {
     `/election-definition/${electionId}/parties`,
   electionDefinitionContests: (electionId: ElectionId): string =>
     `/election-definition/${electionId}/contests`,
+  electionDefinitionRegisteredVoterCounts: (electionId: ElectionId): string =>
+    `/election-definition/${electionId}/registered-voters`,
   translations: '/translations',
   translationsForElection: (electionId: ElectionId): string =>
     `/translations/${electionId}`,
