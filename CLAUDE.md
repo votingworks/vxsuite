@@ -49,7 +49,7 @@ Each app typically has `frontend/`, `backend/`, and optionally
 - **Type-checking:** tsc (TypeScript 7 native compiler), no emit
 - **Build:** Vite (frontends), napi/cargo (Rust addons); backends run their
   `.ts` sources directly under Node
-- **Node:** 24.22.3
+- **Node:** 24.24.0
 - **Rust:** Used in performance-critical libs (ballot-interpreter, pdi-scanner,
   logging)
 
