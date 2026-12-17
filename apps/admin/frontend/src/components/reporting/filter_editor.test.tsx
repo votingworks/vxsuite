@@ -1,9 +1,16 @@
-import { afterEach, beforeEach, expect, test, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import {
   readElectionCombinedBallotPrimaryDefinition,
   readElectionTwoPartyPrimaryDefinition,
 } from '@votingworks/fixtures';
-import { type Admin, type Election, Tabulation } from '@votingworks/types';
+import {
+  type Admin,
+  type BallotStyle,
+  type District,
+  type Election,
+  type Party,
+  Tabulation,
+} from '@votingworks/types';
 import { userEvent } from '@testing-library/user-event';
 import { expectToHaveBeenLastCalledWith } from '@votingworks/test-utils/expect';
 import { renderInAppContext } from '../../../test/render_in_app_context.tsx';
@@ -467,3 +474,103 @@ test('can cancel adding a filter', async () => {
   screen.getByText('Add Filter');
   expect(onChange).not.toHaveBeenCalled();
 });
+
+describe('ballot style filter', () => {
+  const districts: District[] = [
+    { id: 'd1', name: 'District 1' },
+    { id: 'd2', name: 'District 2' },
+    { id: 'd3', name: 'District 3' },
+  ];
+
+  const parties: Party[] = [
+    { id: 'p1', abbrev: '1', fullName: 'Party 1', name: 'P1' },
+    { id: 'p2', abbrev: '2', fullName: 'Party 2', name: 'P2' },
+    { id: 'p3', abbrev: '3', fullName: 'Party 3', name: 'P3' },
+  ];
+
+  test('general election', async () => {
+    const election = mockElection({
+      ballotStyles: [
+        mockStyle({ districts: ['d1', 'd2'], groupId: '1' }),
+        mockStyle({ districts: ['d3'], groupId: '2' }),
+      ],
+      districts,
+      parties,
+      type: 'general',
+    });
+    expect(await ballotStyleOptionLabels(election)).toEqual([
+      'District 1, District 2',
+      'District 3',
+    ]);
+  });
+
+  test('combined primary', async () => {
+    const election = mockElection({
+      ballotStyles: [
+        mockStyle({ districts: ['d1', 'd2'], groupId: '1' }),
+        mockStyle({ districts: ['d3'], groupId: '2', partyId: 'p1' }),
+      ],
+      districts,
+      parties,
+      primaryType: 'combined',
+      type: 'primary',
+    });
+    expect(await ballotStyleOptionLabels(election)).toEqual([
+      'District 1, District 2',
+      'District 3',
+    ]);
+  });
+
+  test('closed primary', async () => {
+    const election = mockElection({
+      ballotStyles: [
+        mockStyle({ districts: ['d1', 'd2'], groupId: '1', partyId: 'p1' }),
+        mockStyle({ districts: ['d3'], groupId: '2' }),
+        mockStyle({ districts: ['d1', 'd3'], groupId: '3', partyId: 'p2' }),
+      ],
+      districts,
+      parties,
+      type: 'primary',
+      primaryType: 'closed',
+    });
+    expect(await ballotStyleOptionLabels(election)).toEqual([
+      'District 1, District 2 - P1',
+      'District 3 - Nonpartisan',
+      'District 1, District 3 - P2',
+    ]);
+  });
+
+  async function ballotStyleOptionLabels(election: Election) {
+    const onChange = vi.fn();
+    apiMock.expectGetScannerBatches([]);
+    apiMock.expectGetSystemSettings();
+
+    renderInAppContext(
+      <FilterEditor
+        election={election}
+        onChange={onChange}
+        allowedFilters={['ballot-style']}
+      />,
+      { apiMock }
+    );
+
+    await userEvent.click(screen.getButton('Add Filter'));
+    await userEvent.click(screen.getByLabelText('Select New Filter Type'));
+    await userEvent.click(screen.getByText('Ballot Style'));
+    await userEvent.click(screen.getByLabelText('Select Filter Values'));
+
+    return screen.getAllByRole('option').map((o) => o.textContent);
+  }
+
+  function mockStyle(bs: {
+    districts: string[];
+    groupId: string;
+    partyId?: string;
+  }): BallotStyle {
+    return { ...bs, id: `${bs.groupId}_en`, languages: ['en'], precincts: [] };
+  }
+});
+
+function mockElection(partial: Partial<Election>) {
+  return partial as Election;
+}
