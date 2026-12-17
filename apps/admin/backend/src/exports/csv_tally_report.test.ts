@@ -393,9 +393,8 @@ test('only includes nonpartisan contests in nonpartisan closed primary ballot gr
   expect(nonPartisanRow).toBeTruthy();
   expect(nonPartisanRow!['Party']).toEqual('No Party');
 
-  // [TODO] Assert falsy instead, once report generation logic has been updated.
-  expect(findRowWith('best-animal-mammal', nonPartisanGroupId)).toBeTruthy();
-  expect(findRowWith('best-animal-fish', nonPartisanGroupId)).toBeTruthy();
+  expect(findRowWith('best-animal-mammal', nonPartisanGroupId)).toBeFalsy();
+  expect(findRowWith('best-animal-fish', nonPartisanGroupId)).toBeFalsy();
 });
 
 test('does not include results groups when they are excluded by the filter', async () => {

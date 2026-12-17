@@ -61,6 +61,7 @@ import {
   isSplitCounts,
   type UserRole,
   isCombinedBallotPrimary,
+  getPrimaryElectionType,
   type PartyId,
   type BallotCandidateOrderings,
   type CandidateOrderings,
@@ -70,7 +71,7 @@ import {
   ElectionPackageFileName,
   BallotCandidateOrderingsSchema,
   BallotPositionsSchema,
-  getPrimaryElectionType,
+  type PrimaryElectionType,
 } from '@votingworks/types';
 import {
   mkdirSync,
@@ -181,12 +182,6 @@ function asQueryPlaceholders(list: unknown[]): string {
   return `(${questionMarks.join(', ')})`;
 }
 
-function assertFilterDoesNotContainNoPartyId(
-  partyIds: NonNullable<Tabulation.Filter['partyIds']>
-): asserts partyIds is PartyId[] {
-  assert(!partyIds.some(Tabulation.isNoPartyId));
-}
-
 function getTabulationPartyGroupId(p: {
   election: Election;
   // oxlint-disable-next-line vx/gts-use-optionals
@@ -243,6 +238,34 @@ function adjudicationSortKeyExprs(alias: string): string[] {
     `coalesce(${alias}.sheet_number, 0)`,
     `${alias}.id`,
   ];
+}
+
+/**
+ * The SQL query parts corresponding to the given party ID filter, if any.
+ */
+function partyFilterSql(p: {
+  primaryType: Exclude<PrimaryElectionType, 'combined'> | null;
+  partyIds: Array<PartyId | Tabulation.NoPartyId>;
+}): { clause: string; params: PartyId[] } {
+  const realPartyIds = p.partyIds.filter(
+    (id): id is PartyId => !Tabulation.isNoPartyId(id)
+  );
+
+  const includesNoPartyFilter = realPartyIds.length < p.partyIds.length;
+  assert(
+    !includesNoPartyFilter || p.primaryType === 'closed',
+    '"No Party" filter is only supported for closed primaries'
+  );
+
+  const clause = [
+    `ballot_styles.party_id in ${asQueryPlaceholders(realPartyIds)}`,
+  ];
+  if (includesNoPartyFilter) clause.push('ballot_styles.party_id is null');
+
+  return {
+    clause: `(${clause.join(' or ')})`,
+    params: realPartyIds,
+  };
 }
 
 /**
@@ -1368,14 +1391,18 @@ export class Store implements BaseStore {
       );
       params.push(...filter.ballotStyleGroupIds);
     }
-    // Combined ballot primaries handled below
-    if (filter.partyIds && !isCombinedBallotPrimary(election)) {
-      assertFilterDoesNotContainNoPartyId(filter.partyIds);
-      whereParts.push(
-        `ballot_styles.party_id in ${asQueryPlaceholders(filter.partyIds)}`
-      );
-      params.push(...filter.partyIds);
+
+    if (filter.partyIds) {
+      const primaryType = getPrimaryElectionType(election);
+
+      // Combined ballot primaries handled below
+      if (primaryType !== 'combined') {
+        const f = partyFilterSql({ primaryType, partyIds: filter.partyIds });
+        whereParts.push(f.clause);
+        params.push(...f.params);
+      }
     }
+
     const precinctIds = getFilterPrecinctIds(election, filter);
     if (precinctIds) {
       whereParts.push(
@@ -1513,14 +1540,16 @@ export class Store implements BaseStore {
       );
       ballotStyleParams.push(...filter.ballotStyleGroupIds);
     }
+
     if (filter.partyIds) {
-      assert(!isCombinedBallotPrimary(election));
-      assertFilterDoesNotContainNoPartyId(filter.partyIds);
-      whereParts.push(
-        `ballot_styles.party_id in ${asQueryPlaceholders(filter.partyIds)}`
-      );
-      ballotStyleParams.push(...filter.partyIds);
+      const primaryType = getPrimaryElectionType(election);
+      assert(primaryType !== 'combined');
+
+      const f = partyFilterSql({ primaryType, partyIds: filter.partyIds });
+      whereParts.push(f.clause);
+      ballotStyleParams.push(...f.params);
     }
+
     const precinctIds = getFilterPrecinctIds(election, filter);
     if (precinctIds) {
       whereParts.push(
@@ -1531,12 +1560,13 @@ export class Store implements BaseStore {
       ballotStyleParams.push(...precinctIds);
     }
 
-    // Filter by party ID only in closed primaries (generals and combined ballot primaries
-    // don't have party IDs on ballot styles). Nonpartisan contests are always
-    // included.
-    whereParts.push(
-      `(ballot_styles.party_id is null or contests.party_id is null or ballot_styles.party_id = contests.party_id)`
-    );
+    // Closed primary ballot styles only include nonpartisan contests and, for
+    // partisan styles, contests matching their party ID.
+    if (getPrimaryElectionType(election) === 'closed') {
+      whereParts.push(
+        `(contests.party_id is null or ballot_styles.party_id = contests.party_id)`
+      );
+    }
 
     const query = `
       select contests.id as contestId, contests.sort_index as sortIndex
@@ -2404,12 +2434,12 @@ export class Store implements BaseStore {
     }
 
     if (filter.partyIds) {
-      assert(!isCombinedBallotPrimary(election));
-      assertFilterDoesNotContainNoPartyId(filter.partyIds);
-      whereParts.push(
-        `ballot_styles.party_id in ${asQueryPlaceholders(filter.partyIds)}`
-      );
-      params.push(...filter.partyIds);
+      const primaryType = getPrimaryElectionType(election);
+      assert(primaryType !== 'combined');
+
+      const f = partyFilterSql({ primaryType, partyIds: filter.partyIds });
+      whereParts.push(f.clause);
+      params.push(...f.params);
     }
 
     if (filter.precinctIds) {
@@ -4091,12 +4121,14 @@ export class Store implements BaseStore {
       params.push(...precinctIds);
     }
 
-    if (partyIds && !isCombinedBallotPrimary(election)) {
-      assertFilterDoesNotContainNoPartyId(partyIds);
-      whereParts.push(
-        `ballot_styles.party_id in ${asQueryPlaceholders(partyIds)}`
-      );
-      params.push(...partyIds);
+    if (partyIds) {
+      const primaryType = getPrimaryElectionType(election);
+
+      if (primaryType !== 'combined') {
+        const f = partyFilterSql({ primaryType, partyIds });
+        whereParts.push(f.clause);
+        params.push(...f.params);
+      }
     }
 
     if (ballotStyleGroupIds) {
