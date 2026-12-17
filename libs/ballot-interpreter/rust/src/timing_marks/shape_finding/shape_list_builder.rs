@@ -6,10 +6,27 @@ use crate::ballot_card::Geometry;
 
 use super::TimingMarkShape;
 
+/// Tracks shapes that can still match incoming slices when `add_slice` is
+/// called in non-decreasing `x` order (the common case in `find_timing_mark_shapes`).
+/// Falls back to full-list scans automatically if slices arrive out of order.
+enum SortedColumnState {
+    Empty,
+    Sorted {
+        cur_x: u32,
+        /// Indices into `shapes` whose rightmost column is `cur_x - 1`, kept in
+        /// ascending index order to match `self.shapes.iter().find_position(...)`.
+        prev: Vec<usize>,
+        /// Indices into `shapes` created or extended at `cur_x`.
+        cur: Vec<usize>,
+    },
+    Unsorted,
+}
+
 /// Builds `TimingMarkShape`s by joining vertical slices of timing marks.
 pub struct ShapeListBuilder {
     geometry: Geometry,
     shapes: Vec<TimingMarkShape>,
+    sorted_state: SortedColumnState,
 }
 
 impl ShapeListBuilder {
@@ -17,6 +34,7 @@ impl ShapeListBuilder {
         Self {
             geometry,
             shapes: vec![],
+            sorted_state: SortedColumnState::Empty,
         }
     }
 
@@ -70,6 +88,64 @@ impl ShapeListBuilder {
     /// including an essentially random order, and will stitch shapes together
     /// as they become adjacent.
     pub fn add_slice(&mut self, x: u32, y_range: RangeInclusive<u32>) {
+        match &mut self.sorted_state {
+            SortedColumnState::Empty => {
+                self.shapes.push(TimingMarkShape {
+                    x,
+                    y_ranges: vec![y_range],
+                });
+                self.sorted_state = SortedColumnState::Sorted {
+                    cur_x: x,
+                    prev: vec![],
+                    cur: vec![0],
+                };
+                return;
+            }
+            SortedColumnState::Sorted { cur_x, prev, cur } => {
+                if x < *cur_x {
+                    self.sorted_state = SortedColumnState::Unsorted;
+                } else {
+                    if Some(x) == cur_x.checked_add(1) {
+                        cur.sort_unstable();
+                        std::mem::swap(prev, cur);
+                        cur.clear();
+                        *cur_x = x;
+                    } else if x > *cur_x {
+                        prev.clear();
+                        cur.clear();
+                        *cur_x = x;
+                    }
+
+                    let shape_to_the_left_index = prev.iter().copied().find(|&idx| {
+                        let shape = &self.shapes[idx];
+                        shape.x + shape.y_ranges.len() as u32 == x
+                            && shape
+                                .y_ranges
+                                .last()
+                                .is_some_and(|r| ranges_overlap(r, &y_range))
+                    });
+
+                    if let Some(idx) = shape_to_the_left_index {
+                        self.shapes[idx].y_ranges.push(y_range);
+                        cur.push(idx);
+                    } else {
+                        let idx = self.shapes.len();
+                        self.shapes.push(TimingMarkShape {
+                            x,
+                            y_ranges: vec![y_range],
+                        });
+                        cur.push(idx);
+                    }
+                    return;
+                }
+            }
+            SortedColumnState::Unsorted => {}
+        }
+
+        self.add_slice_unsorted(x, y_range);
+    }
+
+    fn add_slice_unsorted(&mut self, x: u32, y_range: RangeInclusive<u32>) {
         let shape_to_the_right = self.shapes.iter().find_position(|shape| {
             shape.x == x + 1
                 && shape
@@ -119,47 +195,83 @@ impl ShapeListBuilder {
     /// combined if the resulting shape is closer to the expected timing mark
     /// width than either of the original shapes.
     pub fn combine_adjacent_shapes(&mut self, max_x_gap: usize, max_y_offset: usize) {
+        struct CombinedShape {
+            shape: TimingMarkShape,
+            medians: Option<(u32, u32)>,
+        }
+
+        impl CombinedShape {
+            fn medians(&mut self) -> (u32, u32) {
+                *self
+                    .medians
+                    .get_or_insert_with(|| (self.shape.median_top(), self.shape.median_bottom()))
+            }
+        }
+
         let mut shapes = vec![];
         std::mem::swap(&mut shapes, &mut self.shapes);
+        self.sorted_state = SortedColumnState::Unsorted;
 
         // Sort shapes by x coordinate to ensure left-to-right processing.
         shapes.sort_by_key(|shape| shape.x);
 
         let expected_timing_mark_width = self.geometry.timing_mark_width_pixels() as u32;
-        let mut combined_shapes: Vec<TimingMarkShape> = vec![];
+        let mut combined_shapes: Vec<CombinedShape> = Vec::with_capacity(shapes.len());
+        // Indices into `combined_shapes` whose `right()` is still close enough
+        // to match the current or any future shape (since `shapes` is sorted by
+        // ascending `x`). Preserves ascending index order so tie-breaking matches
+        // a full left-to-right scan.
+        let mut active_indices: Vec<usize> = Vec::new();
 
         for shape in shapes {
-            let shape_median_top = shape.median_top();
-            let shape_median_bottom = shape.median_bottom();
+            let shape_left = shape.left();
+            active_indices.retain(|&idx| {
+                let s_right = combined_shapes[idx].shape.right();
+                shape_left <= s_right
+                    || (shape_left.saturating_sub(s_right.saturating_add(1)) as usize) <= max_x_gap
+            });
 
-            // Find the best matching shape to the left within the given gaps.
-            if let Some(left_shape) = combined_shapes
-                .iter_mut()
-                .filter_map(|s| {
-                    let x_gap = shape.left().saturating_sub(s.right() + 1);
-                    let top_offset = shape_median_top.abs_diff(s.median_top());
-                    let bottom_offset = shape_median_bottom.abs_diff(s.median_bottom());
-                    // Only select shapes to the left, within max_x_gap, and within max_y_offset
-                    if shape.left() > s.right()
-                        && (x_gap as usize) <= max_x_gap
-                        && (top_offset as usize) <= max_y_offset
-                        && (bottom_offset as usize) <= max_y_offset
-                    {
-                        Some((s, x_gap, top_offset, bottom_offset))
-                    } else {
-                        None
+            let mut shape_medians: Option<(u32, u32)> = None;
+            let mut best: Option<(usize, u32, u32, u32)> = None;
+
+            for &idx in &active_indices {
+                let s = &mut combined_shapes[idx];
+                let s_right = s.shape.right();
+                if shape_left <= s_right {
+                    continue;
+                }
+                let x_gap = shape_left - s_right - 1;
+                if (x_gap as usize) > max_x_gap {
+                    continue;
+                }
+
+                let (shape_median_top, shape_median_bottom) = *shape_medians
+                    .get_or_insert_with(|| (shape.median_top(), shape.median_bottom()));
+                let (s_median_top, s_median_bottom) = s.medians();
+                let top_offset = shape_median_top.abs_diff(s_median_top);
+                let bottom_offset = shape_median_bottom.abs_diff(s_median_bottom);
+
+                if (top_offset as usize) <= max_y_offset && (bottom_offset as usize) <= max_y_offset
+                {
+                    let is_better = match best {
+                        None => true,
+                        Some((_, best_x_gap, best_top_offset, best_bottom_offset)) => x_gap
+                            .cmp(&best_x_gap)
+                            .then_with(|| {
+                                (top_offset + bottom_offset)
+                                    .cmp(&(best_top_offset + best_bottom_offset))
+                            })
+                            .is_lt(),
+                    };
+                    if is_better {
+                        best = Some((idx, x_gap, top_offset, bottom_offset));
                     }
-                })
-                .min_by(
-                    |(_, a_x_gap, a_top_offset, a_bottom_offset),
-                     (_, b_x_gap, b_top_offset, b_bottom_offset)| {
-                        a_x_gap.cmp(b_x_gap).then_with(|| {
-                            (a_top_offset + a_bottom_offset).cmp(&(b_top_offset + b_bottom_offset))
-                        })
-                    },
-                )
-                .map(|(s, _, _, _)| s)
-            {
+                }
+            }
+
+            if let Some((left_idx, _, _, _)) = best {
+                let left_entry = &mut combined_shapes[left_idx];
+                let left_shape = &mut left_entry.shape;
                 let merged_shape_width = shape.right() - left_shape.left() + 1;
                 let shape_width_error = shape.width().abs_diff(expected_timing_mark_width);
                 let left_shape_width_error =
@@ -186,16 +298,22 @@ impl ShapeListBuilder {
                         );
                     }
                     left_shape.y_ranges.extend(shape.y_ranges);
+                    left_entry.medians = None;
                     debug_assert_eq!(left_shape.width(), merged_shape_width);
                     continue;
                 }
             }
 
             // No suitable left shape found, just add this shape as-is.
-            combined_shapes.push(shape);
+            let idx = combined_shapes.len();
+            combined_shapes.push(CombinedShape {
+                shape,
+                medians: shape_medians,
+            });
+            active_indices.push(idx);
         }
 
-        self.shapes = combined_shapes;
+        self.shapes = combined_shapes.into_iter().map(|c| c.shape).collect();
     }
 
     /// Destroys the container and extracts the built list of shapes.
@@ -596,5 +714,175 @@ mod tests {
         // All three should combine due to being within vertical tolerance
         let shapes = builder.into_shapes();
         assert!(shapes.len() <= 2); // At least some combination should happen
+    }
+
+    /// Reference implementation of the original `ShapeListBuilder` logic,
+    /// used to verify the optimized `add_slice` and `combine_adjacent_shapes`
+    /// produce identical results on arbitrary inputs.
+    #[allow(clippy::too_many_lines)]
+    fn reference_build_and_combine(
+        geometry: &Geometry,
+        slices: &[(u32, RangeInclusive<u32>)],
+        max_x_gap: usize,
+        max_y_offset: usize,
+    ) -> (Vec<TimingMarkShape>, Vec<TimingMarkShape>) {
+        let mut shapes: Vec<TimingMarkShape> = vec![];
+        for (x, y_range) in slices {
+            let x = *x;
+            let y_range = y_range.clone();
+            let shape_to_the_right = shapes.iter().find_position(|shape| {
+                shape.x == x + 1
+                    && shape
+                        .y_ranges
+                        .first()
+                        .is_some_and(|r| ranges_overlap(r, &y_range))
+            });
+            let shape_to_the_left = shapes.iter().find_position(|shape| {
+                shape.x + shape.y_ranges.len() as u32 == x
+                    && shape
+                        .y_ranges
+                        .last()
+                        .is_some_and(|r| ranges_overlap(r, &y_range))
+            });
+            match (shape_to_the_left, shape_to_the_right) {
+                (Some((left_idx, _)), Some((right_idx, _))) => {
+                    let shape_right = shapes.remove(right_idx);
+                    if let Some(shape_left) = shapes.get_mut(left_idx) {
+                        shape_left.y_ranges.push(y_range);
+                        shape_left.y_ranges.extend(shape_right.y_ranges);
+                    }
+                }
+                (Some((left_idx, _)), None) => {
+                    if let Some(shape) = shapes.get_mut(left_idx) {
+                        shape.y_ranges.push(y_range);
+                    }
+                }
+                (None, Some((right_idx, _))) => {
+                    if let Some(shape) = shapes.get_mut(right_idx) {
+                        shape.x = x;
+                        shape.y_ranges.insert(0, y_range);
+                    }
+                }
+                (None, None) => {
+                    shapes.push(TimingMarkShape {
+                        x,
+                        y_ranges: vec![y_range],
+                    });
+                }
+            }
+        }
+        let before_combine = shapes.clone();
+
+        shapes.sort_by_key(|shape| shape.x);
+        let expected_width = geometry.timing_mark_width_pixels() as u32;
+        let mut combined_shapes: Vec<TimingMarkShape> = vec![];
+        for shape in shapes {
+            let shape_median_top = shape.median_top();
+            let shape_median_bottom = shape.median_bottom();
+            if let Some(left_shape) = combined_shapes
+                .iter_mut()
+                .filter_map(|s| {
+                    let x_gap = shape.left().saturating_sub(s.right() + 1);
+                    let top_offset = shape_median_top.abs_diff(s.median_top());
+                    let bottom_offset = shape_median_bottom.abs_diff(s.median_bottom());
+                    if shape.left() > s.right()
+                        && (x_gap as usize) <= max_x_gap
+                        && (top_offset as usize) <= max_y_offset
+                        && (bottom_offset as usize) <= max_y_offset
+                    {
+                        Some((s, x_gap, top_offset, bottom_offset))
+                    } else {
+                        None
+                    }
+                })
+                .min_by(
+                    |(_, a_x_gap, a_top_offset, a_bottom_offset),
+                     (_, b_x_gap, b_top_offset, b_bottom_offset)| {
+                        a_x_gap.cmp(b_x_gap).then_with(|| {
+                            (a_top_offset + a_bottom_offset).cmp(&(b_top_offset + b_bottom_offset))
+                        })
+                    },
+                )
+                .map(|(s, _, _, _)| s)
+            {
+                let merged_shape_width = shape.right() - left_shape.left() + 1;
+                let shape_width_error = shape.width().abs_diff(expected_width);
+                let left_shape_width_error = left_shape.width().abs_diff(expected_width);
+                let merged_shape_width_error = merged_shape_width.abs_diff(expected_width);
+                if merged_shape_width_error < shape_width_error
+                    && merged_shape_width_error < left_shape_width_error
+                {
+                    let gap_start = left_shape.right() + 1;
+                    let gap_end = shape.left() - 1;
+                    for _ in gap_start..=gap_end {
+                        left_shape.y_ranges.push(
+                            left_shape
+                                .y_ranges
+                                .last()
+                                .cloned()
+                                .expect("there is at least one range"),
+                        );
+                    }
+                    left_shape.y_ranges.extend(shape.y_ranges);
+                    continue;
+                }
+            }
+            combined_shapes.push(shape);
+        }
+
+        (before_combine, combined_shapes)
+    }
+
+    proptest! {
+        #[test]
+        fn test_sorted_add_slice_and_combine_match_reference(
+            raw_slices in proptest::collection::vec((0u32..40, 0u32..30, 1u32..15), 0..120),
+            max_x_gap in 0usize..8,
+            max_y_offset in 0usize..6,
+        ) {
+            let mut slices: Vec<(u32, RangeInclusive<u32>)> = raw_slices
+                .into_iter()
+                .map(|(x, y, h)| (x, y..=(y + h)))
+                .collect();
+            slices.sort_unstable_by_key(|(x, range)| (*x, *range.start()));
+
+            let geometry = PaperInfo::scanned_letter().compute_geometry();
+            let (expected_before, expected_after) =
+                reference_build_and_combine(&geometry, &slices, max_x_gap, max_y_offset);
+
+            let mut builder = ShapeListBuilder::new(geometry);
+            for (x, range) in &slices {
+                builder.add_slice(*x, range.clone());
+            }
+            assert_eq!(builder.shapes, expected_before);
+
+            builder.combine_adjacent_shapes(max_x_gap, max_y_offset);
+            assert_eq!(builder.into_shapes(), expected_after);
+        }
+
+        #[test]
+        fn test_unsorted_add_slice_and_combine_match_reference(
+            raw_slices in proptest::collection::vec((0u32..30, 0u32..25, 1u32..12), 0..80),
+            max_x_gap in 0usize..8,
+            max_y_offset in 0usize..6,
+        ) {
+            let slices: Vec<(u32, RangeInclusive<u32>)> = raw_slices
+                .into_iter()
+                .map(|(x, y, h)| (x, y..=(y + h)))
+                .collect();
+
+            let geometry = PaperInfo::scanned_letter().compute_geometry();
+            let (expected_before, expected_after) =
+                reference_build_and_combine(&geometry, &slices, max_x_gap, max_y_offset);
+
+            let mut builder = ShapeListBuilder::new(geometry);
+            for (x, range) in &slices {
+                builder.add_slice(*x, range.clone());
+            }
+            assert_eq!(builder.shapes, expected_before);
+
+            builder.combine_adjacent_shapes(max_x_gap, max_y_offset);
+            assert_eq!(builder.into_shapes(), expected_after);
+        }
     }
 }
