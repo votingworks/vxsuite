@@ -1,9 +1,11 @@
 import React, { useState } from 'react';
 import { useHistory } from 'react-router-dom';
-import { assertDefined, iter } from '@votingworks/basics';
+import { assertDefined, iter, type Result } from '@votingworks/basics';
 import { Button, Callout, Icons, styled } from '@votingworks/ui';
 import type {
   ElectionInfo,
+  PrecinctRegisteredVoterCounts,
+  RegisteredVoterCountsUpdateError,
   StateFeaturesConfig,
 } from '@votingworks/election-definition-backend';
 import {
@@ -215,7 +217,7 @@ export function RegisteredVoterCountsEditor({
   });
 
   return (
-    <RegisteredVoterCountsGrid
+    <RegisteredVoterCountsEditorGrid
       electionId={electionId}
       isLocked={Boolean(isLocked)}
       breakOutByParty={breakOutByParty}
@@ -227,29 +229,68 @@ export function RegisteredVoterCountsEditor({
   );
 }
 
-function RegisteredVoterCountsGrid({
+function RegisteredVoterCountsEditorGrid({
   electionId,
+  ...gridProps
+}: Omit<
+  RegisteredVoterCountsGridProps,
+  'editing' | 'onEditingChange' | 'onSave'
+> & { electionId: ElectionId }): JSX.Element {
+  const api = useElectionDefinitionApi();
+  const history = useHistory();
+  const editModeRoutes = useEditModeRoutes();
+  const updateRegisteredVoterCountsMutation =
+    api.updateRegisteredVoterCounts.useMutation();
+  return (
+    <RegisteredVoterCountsGrid
+      {...gridProps}
+      editing={editModeRoutes.isEditing}
+      onEditingChange={(switchToEdit) =>
+        history.replace(
+          switchToEdit ? editModeRoutes.editUrl : editModeRoutes.viewUrl
+        )
+      }
+      onSave={(precincts) =>
+        updateRegisteredVoterCountsMutation.mutateAsync({
+          electionId,
+          precincts,
+        })
+      }
+    />
+  );
+}
+
+export interface RegisteredVoterCountsGridProps {
+  readonly isLocked: boolean;
+  readonly editing: boolean;
+  readonly onEditingChange: (editing: boolean) => void;
+  readonly breakOutByParty: boolean;
+  readonly parties: readonly Party[];
+  readonly withNonpartisan: boolean;
+  readonly precincts: readonly Precinct[];
+  readonly savedCounts: ElectionRegisteredVoterCountsByParty;
+  readonly onSave: (
+    precincts: PrecinctRegisteredVoterCounts[]
+  ) => Promise<Result<void, RegisteredVoterCountsUpdateError>>;
+}
+
+/**
+ * Grid of registered voter counts for every precinct and split, saved together
+ * through `onSave` when the user saves their edits.
+ */
+export function RegisteredVoterCountsGrid({
   isLocked,
+  editing,
+  onEditingChange,
   breakOutByParty,
   parties,
   withNonpartisan,
   precincts,
   savedCounts,
-}: {
-  electionId: ElectionId;
-  isLocked: boolean;
-  breakOutByParty: boolean;
-  parties: readonly Party[];
-  withNonpartisan: boolean;
-  precincts: readonly Precinct[];
-  savedCounts: ElectionRegisteredVoterCountsByParty;
-}): JSX.Element {
-  const api = useElectionDefinitionApi();
-  const history = useHistory();
-  const editModeRoutes = useEditModeRoutes();
-  const editing = editModeRoutes.isEditing;
-  const updateRegisteredVoterCountsMutation =
-    api.updateRegisteredVoterCounts.useMutation();
+  onSave,
+}: RegisteredVoterCountsGridProps): JSX.Element {
+  const [updating, setUpdating] = useState(false);
+  const [error, setError] = useState<RegisteredVoterCountsUpdateError>();
   const columns = breakOutByParty
     ? [
         ...parties.map((party) => party.id),
@@ -269,18 +310,10 @@ function RegisteredVoterCountsGrid({
 
   function reset() {
     setEditedDrafts({});
-    updateRegisteredVoterCountsMutation.reset();
+    setError(undefined);
   }
 
-  const updating = updateRegisteredVoterCountsMutation.isLoading;
-  const error = updateRegisteredVoterCountsMutation.data?.err();
   const disabled = isLocked || !editing || updating;
-
-  function setEditing(switchToEdit: boolean) {
-    history.replace(
-      switchToEdit ? editModeRoutes.editUrl : editModeRoutes.viewUrl
-    );
-  }
 
   function draftFor(row: GridRow): RowDraft {
     return (
@@ -340,31 +373,29 @@ function RegisteredVoterCountsGrid({
       : undefined;
   }
 
-  function onSubmit() {
+  async function onSubmit() {
     const editedPrecinctIds = new Set<PrecinctId>(
       rows
         .filter((row) => editedDrafts[row.key] !== undefined)
         .map((row) => row.precinct.id)
     );
-    updateRegisteredVoterCountsMutation.mutate(
-      {
-        electionId,
-        precincts: precincts
-          .filter((precinct) => editedPrecinctIds.has(precinct.id))
-          .map((precinct) => ({
-            precinctId: precinct.id,
-            registeredVoterCounts: precinctCounts(precinct),
-          })),
-      },
-      {
-        onSuccess: (result) => {
-          if (result.isOk()) {
-            setEditedDrafts({});
-            setEditing(false);
-          }
-        },
-      }
+    setUpdating(true);
+    const result = await onSave(
+      precincts
+        .filter((precinct) => editedPrecinctIds.has(precinct.id))
+        .map((precinct) => ({
+          precinctId: precinct.id,
+          registeredVoterCounts: precinctCounts(precinct),
+        }))
     );
+    setUpdating(false);
+    if (result.isOk()) {
+      setEditedDrafts({});
+      setError(undefined);
+      onEditingChange(false);
+    } else {
+      setError(result.err());
+    }
   }
 
   return (
@@ -373,12 +404,12 @@ function RegisteredVoterCountsGrid({
         editing={editing}
         onSubmit={(e) => {
           e.preventDefault();
-          onSubmit();
+          void onSubmit();
         }}
         onReset={(e) => {
           e.preventDefault();
           reset();
-          setEditing(!editing);
+          onEditingChange(!editing);
         }}
       >
         <FormBody>
