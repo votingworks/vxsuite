@@ -48,7 +48,8 @@ import {
 export interface AudioString {
   key: string;
   context: string;
-  text: string;
+  text?: string;
+  englishText: string;
   hasAudioClip: boolean;
 }
 
@@ -120,20 +121,28 @@ export function loadStringsAndAudio(
   );
   const savedClipTexts = new Map(
     store
-      .getAudioClipTexts(election.id, languageCode)
+      .getAudioClipsWithText(election.id, languageCode)
       .map((clip) => [clip.key, clip.text])
   );
 
   const audioStrings: AudioString[] = [];
-  function addAudioString(key: string, context: string, text?: string): void {
-    if (!text) return;
+  function addAudioString(
+    key: string,
+    context: string,
+    englishText: string,
+    text?: string
+  ): void {
+    if (!englishText) return;
+    const currentText = text || undefined;
     audioStrings.push({
       key,
       context,
-      text,
+      englishText,
+      text: currentText,
       // If the source text has changed since the audio clip was saved, omit the
       // outdated audio clip.
-      hasAudioClip: savedClipTexts.get(key) === text,
+      hasAudioClip:
+        currentText !== undefined && savedClipTexts.get(key) === currentText,
     });
   }
 
@@ -144,17 +153,21 @@ export function loadStringsAndAudio(
       addAudioString(
         serializeStringKey(stringKey),
         electionStringContext(election, stringKey),
+        stringInEnglish,
         stringInEnglish
       );
     }
     for (const [key, englishText] of Object.entries(appStringsCatalog)) {
-      addAudioString(key, APP_STRING_CONTEXT, englishText);
+      addAudioString(key, APP_STRING_CONTEXT, englishText, englishText);
     }
   } else {
     const { electionStrings, appStrings } = loadStringsAndTranslations(
       store,
       election,
       languageCode
+    );
+    const translatableElectionStringKeys = new Set(
+      electionStrings.map((string) => string.key)
     );
     const translatedElectionTexts = new Map(
       electionStrings.map((string) => [string.key, string.translatedText])
@@ -163,24 +176,38 @@ export function loadStringsAndAudio(
       const { stringKey, stringInEnglish } = electionString;
       const key = serializeStringKey(stringKey);
       const config = getElectionStringConfig(electionString);
-      addAudioString(
-        key,
-        electionStringContext(election, stringKey),
-        config.customTranslationMethod
+      // Skip non-translatable strings, like candidate names when
+      // transliteration is turned off
+      const isTranslatable =
+        config.customTranslationMethod ||
+        translatableElectionStringKeys.has(key);
+      if (isTranslatable) {
+        const translatedText = config.customTranslationMethod
           ? config.customTranslationMethod({
               stringKey,
               stringInEnglish,
               election,
               languageCode,
             })
-          : translatedElectionTexts.get(key)
-      );
+          : translatedElectionTexts.get(key);
+        addAudioString(
+          key,
+          electionStringContext(election, stringKey),
+          stringInEnglish,
+          translatedText
+        );
+      }
     }
     const translatedAppTexts = new Map(
       appStrings.map((string) => [string.key, string.translatedText])
     );
-    for (const key of Object.keys(appStringsCatalog)) {
-      addAudioString(key, APP_STRING_CONTEXT, translatedAppTexts.get(key));
+    for (const [key, englishText] of Object.entries(appStringsCatalog)) {
+      addAudioString(
+        key,
+        APP_STRING_CONTEXT,
+        englishText,
+        translatedAppTexts.get(key)
+      );
     }
   }
 
@@ -209,7 +236,11 @@ export async function exportAudioFiles(
   filename: string
 ): Promise<ExportDataResult> {
   const { election } = assertDefined(store.getElection(electionId));
-  const audioStrings = loadStringsAndAudio(store, election, languageCode);
+  const audioStrings = loadStringsAndAudio(
+    store,
+    election,
+    languageCode
+  ).filter((audioString) => audioString.text !== undefined);
 
   const manifestRows = audioStrings.map((audioString) => ({
     ID: audioString.key,
@@ -228,7 +259,7 @@ export async function exportAudioFiles(
       .filter((audioString) => audioString.hasAudioClip)
       .map((audioString) => audioString.key)
   );
-  for (const clip of store.getAudioClipData(electionId, languageCode)) {
+  for (const clip of store.getAudioClipsWithData(electionId, languageCode)) {
     if (!keysWithAudio.has(clip.key)) continue;
     files[audioFileName(clip.key)] = clip.audioData;
   }
@@ -309,14 +340,14 @@ export async function importAudioFiles(
       continue;
     }
 
-    const audioString = audioStringsByKey.get(key);
-    if (!audioString) {
+    const text = audioStringsByKey.get(key)?.text;
+    if (text === undefined) {
       invalidEntries.push({ key, reason: 'InvalidKey' });
       continue;
     }
 
     seenKeys.add(key);
-    if (row['text'] !== audioString.text) {
+    if (row['text'] !== text) {
       invalidEntries.push({ key, reason: 'TextMismatch' });
       continue;
     }
@@ -331,7 +362,7 @@ export async function importAudioFiles(
       continue;
     }
 
-    clips.push({ key, text: audioString.text, audioData });
+    clips.push({ key, text, audioData });
   }
 
   const fileNamesInManifest = new Set([...seenKeys].map(audioFileName));

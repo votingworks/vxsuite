@@ -104,8 +104,10 @@ import {
 } from './election_import.ts';
 import {
   type AudioImportResult,
+  type AudioString,
   exportAudioFiles,
   importAudioFiles,
+  loadStringsAndAudio,
 } from './audio.ts';
 import { getMachineState, isElectionDefinitionEnabled } from './state.ts';
 import type { ElectionDefinitionPackage } from './store.ts';
@@ -1102,6 +1104,31 @@ function createElectionDefinitionApiMethods({
             }
       );
       return result;
+    },
+
+    getAudioStrings(
+      input: ElectionInput & { languageCode: LanguageCode }
+    ): AudioString[] {
+      loadInProgressElectionInfo(input);
+      const { election } = assertDefined(
+        store.electionDefinition.getElection(input.electionId)
+      );
+      return loadStringsAndAudio(
+        store.electionDefinition,
+        election,
+        input.languageCode
+      );
+    },
+
+    getAudioClip(
+      input: ElectionInput & { languageCode: LanguageCode; key: string }
+    ): Buffer | undefined {
+      loadInProgressElectionInfo(input);
+      return store.electionDefinition.getAudioClipData(
+        input.electionId,
+        input.languageCode,
+        input.key
+      );
     },
 
     async saveAudioFiles(

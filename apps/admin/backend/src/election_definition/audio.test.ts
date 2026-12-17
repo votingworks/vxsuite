@@ -263,60 +263,70 @@ describe('loadStringsAndAudio', () => {
       {
         key: 'ballotLanguage:en',
         context: 'Ballot Language',
+        englishText: 'English',
         text: 'English',
         hasAudioClip: false,
       },
       {
         key: 'jurisdictionName',
         context: 'Jurisdiction Name',
+        englishText: 'Franklin County',
         text: 'Franklin County',
         hasAudioClip: false,
       },
       {
         key: 'districtName:district-1',
         context: 'District Name',
+        englishText: 'District 1',
         text: 'District 1',
         hasAudioClip: false,
       },
       {
         key: 'electionDate',
         context: 'Election Date',
+        englishText: 'November 3, 2026',
         text: 'November 3, 2026',
         hasAudioClip: false,
       },
       {
         key: 'electionTitle',
         context: 'Election Title',
+        englishText: 'General Election',
         text: 'General Election',
         hasAudioClip: false,
       },
       {
         key: 'partyFullName:party-1',
         context: 'Party Full Name',
+        englishText: 'Federalist Party',
         text: 'Federalist Party',
         hasAudioClip: false,
       },
       {
         key: 'partyName:party-1',
         context: 'Party Short Name',
+        englishText: 'Federalist',
         text: 'Federalist',
         hasAudioClip: false,
       },
       {
         key: 'precinctName:precinct-1',
         context: 'Precinct Name',
+        englishText: 'Precinct 1',
         text: 'Precinct 1',
         hasAudioClip: false,
       },
       {
         key: 'stateName',
         context: 'State Name',
+        englishText: 'State of Hamilton',
         text: 'State of Hamilton',
         hasAudioClip: false,
       },
       {
         key: 'audioFeedbackRate75Percent',
         context: 'VxSuite Interface',
+        englishText: '75% speech rate',
         text: '75% speech rate',
         hasAudioClip: false,
       },
@@ -337,12 +347,14 @@ describe('loadStringsAndAudio', () => {
     expect(findAudioString(audioStrings, 'electionDate')).toEqual({
       key: 'electionDate',
       context: 'Election Date',
+      englishText: 'November 3, 2026',
       text: '3 de noviembre de 2026',
       hasAudioClip: false,
     });
     expect(findAudioString(audioStrings, 'electionTitle')).toEqual({
       key: 'electionTitle',
       context: 'Election Title',
+      englishText: 'General Election',
       text: 'es: General Election',
       hasAudioClip: false,
     });
@@ -350,6 +362,7 @@ describe('loadStringsAndAudio', () => {
       {
         key: 'audioFeedbackRate75Percent',
         context: 'VxSuite Interface',
+        englishText: '75% speech rate',
         text: 'es: 75% speech rate',
         hasAudioClip: false,
       }
@@ -369,6 +382,7 @@ describe('loadStringsAndAudio', () => {
       {
         key: 'candidateName:candidate-1',
         context: 'Candidate Name: Mayor',
+        englishText: 'Ada Lovelace',
         text: 'Ada Lovelace',
         hasAudioClip: false,
       },
@@ -380,44 +394,6 @@ describe('loadStringsAndAudio', () => {
     ).map((audioString) => audioString.key);
     expect(spanishKeys).toContain('contestTitle:mayor');
     expect(spanishKeys).not.toContain('candidateName:candidate-1');
-  });
-
-  test('leaves out strings that are missing a translation', async () => {
-    const store = setupStore();
-    translateAllStrings(store);
-    (
-      await importAudioFiles(
-        store,
-        ELECTION_ID,
-        await writeZip(
-          [
-            { ...TITLE_ROW, Text: 'es: General Election' },
-            { ...STATE_ROW, Text: 'es: State of Hamilton' },
-          ],
-          {
-            'electionTitle.mp3': MP3_WITH_ID3_TAG,
-            'stateName.mp3': MP3_WITH_ID3_TAG,
-          }
-        ),
-        SPANISH
-      )
-    ).unsafeUnwrap();
-    translateAllStrings(store, ['electionTitle', 'number0']);
-
-    const audioStrings = loadStringsAndAudio(
-      store,
-      loadElection(store),
-      SPANISH
-    );
-    const keys = audioStrings.map((audioString) => audioString.key);
-    expect(keys).not.toContain('electionTitle');
-    expect(keys).not.toContain('number0');
-    expect(findAudioString(audioStrings, 'stateName')).toEqual({
-      key: 'stateName',
-      context: 'State Name',
-      text: 'es: State of Hamilton',
-      hasAudioClip: true,
-    });
   });
 
   test('treats a clip as missing once its text changes', async () => {
@@ -486,6 +462,85 @@ describe('loadStringsAndAudio', () => {
       expect(audioStrings.toSorted()).toEqual(packageStrings.toSorted());
     }
   );
+
+  test('keeps strings that are missing a translation, without text or audio', async () => {
+    const store = setupStore();
+    translateAllStrings(store);
+    (
+      await importAudioFiles(
+        store,
+        ELECTION_ID,
+        await writeZip(
+          [
+            { ...TITLE_ROW, Text: 'es: General Election' },
+            { ...STATE_ROW, Text: 'es: State of Hamilton' },
+          ],
+          {
+            'electionTitle.mp3': MP3_WITH_ID3_TAG,
+            'stateName.mp3': MP3_WITH_ID3_TAG,
+          }
+        ),
+        SPANISH
+      )
+    ).unsafeUnwrap();
+    translateAllStrings(store, ['electionTitle', 'number0']);
+
+    const entries = loadStringsAndAudio(store, loadElection(store), SPANISH);
+    expect(findAudioString(entries, 'electionTitle')).toEqual({
+      key: 'electionTitle',
+      context: 'Election Title',
+      englishText: 'General Election',
+      text: undefined,
+      hasAudioClip: false,
+    });
+    expect(findAudioString(entries, 'number0')).toEqual({
+      key: 'number0',
+      context: 'VxSuite Interface',
+      englishText: '0',
+      text: undefined,
+      hasAudioClip: false,
+    });
+    expect(findAudioString(entries, 'stateName')).toEqual({
+      key: 'stateName',
+      context: 'State Name',
+      englishText: 'State of Hamilton',
+      text: 'es: State of Hamilton',
+      hasAudioClip: true,
+    });
+  });
+
+  test('omits strings with no English text', () => {
+    const store = setupStore();
+    store.updateInProgressElectionInfo({ ...ELECTION_INFO, state: '' });
+
+    const englishEntries = loadStringsAndAudio(
+      store,
+      loadElection(store),
+      ENGLISH
+    );
+    expect(findAudioString(englishEntries, 'stateName')).toBeUndefined();
+    expect(findAudioString(englishEntries, 'electionTitle')).toEqual({
+      key: 'electionTitle',
+      context: 'Election Title',
+      englishText: 'General Election',
+      text: 'General Election',
+      hasAudioClip: false,
+    });
+
+    const spanishEntries = loadStringsAndAudio(
+      store,
+      loadElection(store),
+      SPANISH
+    );
+    expect(findAudioString(spanishEntries, 'stateName')).toBeUndefined();
+    expect(findAudioString(spanishEntries, 'electionTitle')).toEqual({
+      key: 'electionTitle',
+      context: 'Election Title',
+      englishText: 'General Election',
+      text: undefined,
+      hasAudioClip: false,
+    });
+  });
 });
 
 describe('exportAudioFiles', () => {
@@ -516,6 +571,19 @@ describe('exportAudioFiles', () => {
       Context: 'Election Title',
       Text: 'es: General Election',
       File: 'electionTitle.mp3',
+    });
+  });
+
+  test('leaves out strings that are missing a translation', async () => {
+    const store = setupStore();
+    translateAllStrings(store, ['electionTitle']);
+    const { rows } = await exportZip(store, SPANISH);
+    expect(findRow(rows, 'electionTitle')).toBeUndefined();
+    expect(findRow(rows, 'stateName')).toEqual({
+      ID: 'stateName',
+      Context: 'State Name',
+      Text: 'es: State of Hamilton',
+      File: 'stateName.mp3',
     });
   });
 });
@@ -630,7 +698,7 @@ describe('importAudioFiles', () => {
       numRemoved: 2,
     });
 
-    expect(store.getAudioClipTexts(ELECTION_ID, ENGLISH)).toEqual([
+    expect(store.getAudioClipsWithText(ELECTION_ID, ENGLISH)).toEqual([
       { key: 'stateName', text: 'State of Hamilton' },
     ]);
     const { files } = await exportZip(store);
@@ -667,7 +735,7 @@ describe('importAudioFiles', () => {
         )
       ).ok()
     ).toEqual({ numLoaded: 0, numRemoved: 1 });
-    expect(store.getAudioClipTexts(ELECTION_ID, ENGLISH)).toEqual([]);
+    expect(store.getAudioClipsWithText(ELECTION_ID, ENGLISH)).toEqual([]);
   });
 
   test('finds clips by the file name for the ID without a File column', async () => {
@@ -682,7 +750,7 @@ describe('importAudioFiles', () => {
     expect(
       (await importAudioFiles(store, ELECTION_ID, filePath, ENGLISH)).ok()
     ).toEqual({ numLoaded: 1, numRemoved: 0 });
-    expect(store.getAudioClipTexts(ELECTION_ID, ENGLISH)).toEqual([
+    expect(store.getAudioClipsWithText(ELECTION_ID, ENGLISH)).toEqual([
       { key: 'electionTitle', text: 'General Election' },
     ]);
   });
@@ -720,7 +788,7 @@ describe('importAudioFiles', () => {
         ],
       })
     );
-    expect(store.getAudioClipTexts(ELECTION_ID, ENGLISH)).toEqual([
+    expect(store.getAudioClipsWithText(ELECTION_ID, ENGLISH)).toEqual([
       { key: 'stateName', text: 'State of Hamilton' },
     ]);
   });
@@ -802,7 +870,7 @@ describe('importAudioFiles', () => {
         ],
       })
     );
-    expect(store.getAudioClipTexts(ELECTION_ID, ENGLISH)).toEqual([
+    expect(store.getAudioClipsWithText(ELECTION_ID, ENGLISH)).toEqual([
       { key: 'stateName', text: 'State of Hamilton' },
     ]);
   });
@@ -834,7 +902,7 @@ describe('importAudioFiles', () => {
         ],
       })
     );
-    expect(store.getAudioClipTexts(ELECTION_ID, SPANISH)).toEqual([]);
+    expect(store.getAudioClipsWithText(ELECTION_ID, SPANISH)).toEqual([]);
   });
 
   test('deleting the election deletes its clips', async () => {
@@ -847,9 +915,9 @@ describe('importAudioFiles', () => {
         ENGLISH
       )
     ).unsafeUnwrap();
-    expect(store.getAudioClipTexts(ELECTION_ID, ENGLISH)).toHaveLength(1);
+    expect(store.getAudioClipsWithText(ELECTION_ID, ENGLISH)).toHaveLength(1);
     store.deleteInProgressElection();
-    expect(store.getAudioClipTexts(ELECTION_ID, ENGLISH)).toHaveLength(0);
+    expect(store.getAudioClipsWithText(ELECTION_ID, ENGLISH)).toHaveLength(0);
   });
 
   const MANIFEST_ERROR_CASES: Array<{
@@ -893,7 +961,7 @@ describe('importAudioFiles', () => {
         ENGLISH
       );
       expect(result.err()).toMatchObject(expected);
-      expect(store.getAudioClipTexts(ELECTION_ID, ENGLISH)).toEqual([]);
+      expect(store.getAudioClipsWithText(ELECTION_ID, ENGLISH)).toEqual([]);
     }
   );
 
@@ -953,6 +1021,6 @@ describe('importAudioFiles', () => {
         ],
       })
     );
-    expect(store.getAudioClipTexts(ELECTION_ID, ENGLISH)).toEqual([]);
+    expect(store.getAudioClipsWithText(ELECTION_ID, ENGLISH)).toEqual([]);
   });
 });

@@ -2257,7 +2257,7 @@ export class ElectionDefinitionStore {
     });
   }
 
-  getAudioClipTexts(
+  getAudioClipsWithText(
     electionId: ElectionId,
     languageCode: LanguageCode
   ): Array<Omit<AudioClip, 'audioData'>> {
@@ -2279,7 +2279,7 @@ export class ElectionDefinitionStore {
    * `audio.loadStringsAndAudio` to get a listing of strings with current audio
    * clips.
    */
-  getAudioClipData(
+  getAudioClipsWithData(
     electionId: ElectionId,
     languageCode: LanguageCode
   ): Array<Omit<AudioClip, 'text'>> {
@@ -2292,6 +2292,24 @@ export class ElectionDefinitionStore {
       electionId,
       languageCode
     ) as Array<Omit<AudioClip, 'text'>>;
+  }
+
+  getAudioClipData(
+    electionId: ElectionId,
+    languageCode: LanguageCode,
+    key: string
+  ): Buffer | undefined {
+    const row = this.client.one(
+      `
+      select audio_data as "audioData"
+      from design_audio_clips
+      where election_id = ? and language_code = ? and key = ?
+      `,
+      electionId,
+      languageCode,
+      key
+    ) as { audioData: Buffer } | undefined;
+    return row?.audioData;
   }
 
   updateAudioClips(

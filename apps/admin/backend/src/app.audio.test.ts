@@ -123,6 +123,44 @@ test('saves and loads audio files', async () => {
     }
   );
 
+  const audioStrings = await electionDefinitionApiClient.getAudioStrings({
+    electionId,
+    languageCode: ENGLISH,
+  });
+  expect(audioStrings.find((string) => string.key === 'electionTitle')).toEqual(
+    {
+      key: 'electionTitle',
+      context: 'Election Title',
+      englishText: 'General Election',
+      text: 'General Election',
+      hasAudioClip: true,
+    }
+  );
+  expect(
+    audioStrings.find((string) => string.key === 'stateName')?.hasAudioClip
+  ).toEqual(false);
+  expect(
+    await electionDefinitionApiClient.getAudioClip({
+      electionId,
+      languageCode: ENGLISH,
+      key: 'electionTitle',
+    })
+  ).toEqual(MP3);
+  expect(
+    await electionDefinitionApiClient.getAudioClip({
+      electionId,
+      languageCode: ENGLISH,
+      key: 'stateName',
+    })
+  ).toBeUndefined();
+  expect(
+    await electionDefinitionApiClient.getAudioClip({
+      electionId,
+      languageCode: LanguageCode.SPANISH,
+      key: 'electionTitle',
+    })
+  ).toBeUndefined();
+
   const [resavedPath] = (
     await electionDefinitionApiClient.saveAudioFiles({
       electionId,

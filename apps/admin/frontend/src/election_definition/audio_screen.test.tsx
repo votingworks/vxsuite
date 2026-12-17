@@ -1,3 +1,4 @@
+import { Buffer } from 'node:buffer';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import React from 'react';
 import { userEvent } from '@testing-library/user-event';
@@ -5,6 +6,7 @@ import { createMemoryHistory } from 'history';
 import type {
   AudioImportError,
   AudioImportResult,
+  AudioString,
   ElectionPackageRenderingStatus,
 } from '@votingworks/admin-backend';
 import { DateWithoutTime, deferred, err, ok } from '@votingworks/basics';
@@ -18,7 +20,7 @@ import {
 import { type DippedSmartCardAuth, LanguageCode } from '@votingworks/types';
 import { mockUsbDriveStatus } from '@votingworks/ui';
 import type { UsbDriveStatus } from '@votingworks/usb-drive';
-import { screen, within } from '../../test/react_testing_library.tsx';
+import { act, screen, within } from '../../test/react_testing_library.tsx';
 import { renderInAppContext } from '../../test/render_in_app_context.tsx';
 import {
   type ApiMock,
@@ -67,6 +69,15 @@ function UsbDriveStatusProbe(): JSX.Element {
   return <div>USB drive: {getUsbDriveStatus.useQuery().data?.status}</div>;
 }
 
+function expectGetAudioStrings(
+  languageCode: LanguageCode,
+  strings: AudioString[] = []
+) {
+  apiMock.electionDefinitionApiClient.getAudioStrings
+    .expectRepeatedCallsWith({ electionId, languageCode })
+    .resolves(strings);
+}
+
 function renderScreen(
   languageCodes: LanguageCode[],
   usbDriveStatus: UsbDriveStatus = mockUsbDriveStatus('no_drive'),
@@ -98,6 +109,7 @@ function renderScreen(
     }
   );
   return {
+    queryClient,
     async changeUsbDriveStatus(status: UsbDriveStatus['status']) {
       apiMock.expectGetUsbDriveStatus(status);
       await queryClient.invalidateQueries(getUsbDriveStatus.queryKey());
@@ -107,6 +119,7 @@ function renderScreen(
 }
 
 test('defaults to English and switches between languages', async () => {
+  expectGetAudioStrings(LanguageCode.ENGLISH);
   renderScreen([
     LanguageCode.SPANISH,
     LanguageCode.ENGLISH,
@@ -123,12 +136,14 @@ test('defaults to English and switches between languages', async () => {
     'Simplified Chinese',
     'Spanish (US)',
   ]);
+  expectGetAudioStrings(LanguageCode.SPANISH);
   await userEvent.click(screen.getByRole('option', { name: 'Spanish (US)' }));
   screen.getByText('Spanish (US)');
   expect(screen.queryByText('English')).not.toBeInTheDocument();
 });
 
 test('offers English for an election with only English', async () => {
+  expectGetAudioStrings(LanguageCode.ENGLISH);
   renderScreen([LanguageCode.ENGLISH]);
 
   await userEvent.click(await screen.findByLabelText('Language'));
@@ -138,6 +153,7 @@ test('offers English for an election with only English', async () => {
 });
 
 test('offers only the languages of an election without English', async () => {
+  expectGetAudioStrings(LanguageCode.CHINESE_SIMPLIFIED);
   renderScreen([LanguageCode.SPANISH, LanguageCode.CHINESE_SIMPLIFIED]);
 
   const select = await screen.findByLabelText('Language');
@@ -155,12 +171,14 @@ test('saves audio files for the selected language to a USB drive', async () => {
     shouldAdvanceTime: true,
     now: new Date('2026-11-05T12:30:15'),
   });
+  expectGetAudioStrings(LanguageCode.ENGLISH);
   renderScreen(
     [LanguageCode.ENGLISH, LanguageCode.SPANISH],
     mockUsbDriveStatus('mounted')
   );
 
   await userEvent.click(await screen.findByLabelText('Language'));
+  expectGetAudioStrings(LanguageCode.SPANISH);
   await userEvent.click(screen.getByRole('option', { name: 'Spanish (US)' }));
 
   await userEvent.click(screen.getButton('Save Audio Files'));
@@ -202,12 +220,14 @@ function expectLoadAudioFiles(languageCode: LanguageCode) {
 }
 
 test('loads audio files for the selected language', async () => {
+  expectGetAudioStrings(LanguageCode.ENGLISH);
   renderScreen(
     [LanguageCode.ENGLISH, LanguageCode.SPANISH],
     mockUsbDriveStatus('mounted')
   );
 
   await userEvent.click(await screen.findByLabelText('Language'));
+  expectGetAudioStrings(LanguageCode.SPANISH);
   await userEvent.click(screen.getByRole('option', { name: 'Spanish (US)' }));
 
   kiosk.showOpenDialog.mockResolvedValueOnce({ canceled: true, filePaths: [] });
@@ -234,6 +254,7 @@ test('loads audio files for the selected language', async () => {
 });
 
 test('says so when a file has no audio files to load', async () => {
+  expectGetAudioStrings(LanguageCode.ENGLISH);
   renderScreen([LanguageCode.ENGLISH], mockUsbDriveStatus('mounted'));
 
   expectLoadAudioFiles(LanguageCode.ENGLISH).resolves(
@@ -249,6 +270,7 @@ test('says so when a file has no audio files to load', async () => {
 });
 
 test('says how many existing audio files a load removed', async () => {
+  expectGetAudioStrings(LanguageCode.ENGLISH);
   renderScreen([LanguageCode.ENGLISH], mockUsbDriveStatus('mounted'));
 
   expectLoadAudioFiles(LanguageCode.ENGLISH).resolves(
@@ -277,6 +299,7 @@ test('says how many existing audio files a load removed', async () => {
 });
 
 test('shows why audio files could not be loaded', async () => {
+  expectGetAudioStrings(LanguageCode.ENGLISH);
   renderScreen([LanguageCode.ENGLISH], mockUsbDriveStatus('mounted'));
 
   const errors: Array<[AudioImportError, string]> = [
@@ -325,6 +348,7 @@ test('shows why audio files could not be loaded', async () => {
 });
 
 test('lists every invalid entry grouped by reason', async () => {
+  expectGetAudioStrings(LanguageCode.ENGLISH);
   renderScreen([LanguageCode.ENGLISH], mockUsbDriveStatus('mounted'));
 
   expectLoadAudioFiles(LanguageCode.ENGLISH).resolves(
@@ -374,6 +398,7 @@ test('lists every invalid entry grouped by reason', async () => {
 });
 
 test('shows a loading modal while audio files are loading', async () => {
+  expectGetAudioStrings(LanguageCode.ENGLISH);
   renderScreen([LanguageCode.ENGLISH], mockUsbDriveStatus('mounted'));
 
   const loading = deferred<AudioImportResult>();
@@ -389,6 +414,7 @@ test('shows a loading modal while audio files are loading', async () => {
 });
 
 test('allows saving but not loading audio files once the election is finalized', async () => {
+  expectGetAudioStrings(LanguageCode.ENGLISH);
   renderScreen([LanguageCode.ENGLISH], mockUsbDriveStatus('mounted'), {
     status: 'building',
   });
@@ -398,6 +424,7 @@ test('allows saving but not loading audio files once the election is finalized',
 });
 
 test('allows loading audio files after finalizing fails', async () => {
+  expectGetAudioStrings(LanguageCode.ENGLISH);
   renderScreen([LanguageCode.ENGLISH], mockUsbDriveStatus('mounted'), {
     status: 'failed',
     error: 'Something went wrong',
@@ -407,6 +434,7 @@ test('allows loading audio files after finalizing fails', async () => {
 });
 
 test('opens the file picker once a USB drive is inserted', async () => {
+  expectGetAudioStrings(LanguageCode.ENGLISH);
   const { changeUsbDriveStatus } = renderScreen([LanguageCode.ENGLISH]);
 
   await userEvent.click(await screen.findButton('Load Audio Files'));
@@ -435,6 +463,7 @@ test('opens the file picker once a USB drive is inserted', async () => {
 });
 
 test('does not open the file picker for a USB drive inserted after cancelling', async () => {
+  expectGetAudioStrings(LanguageCode.ENGLISH);
   const { changeUsbDriveStatus } = renderScreen([LanguageCode.ENGLISH]);
 
   await userEvent.click(await screen.findButton('Load Audio Files'));
@@ -443,4 +472,306 @@ test('does not open the file picker for a USB drive inserted after cancelling', 
 
   expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument();
   expect(kiosk.showOpenDialog).not.toHaveBeenCalled();
+});
+
+const electionTitle: AudioString = {
+  key: 'electionTitle',
+  context: 'Election Title',
+  englishText: 'General Election',
+  text: 'General Election',
+  hasAudioClip: true,
+};
+const mayorTitle: AudioString = {
+  key: 'contestTitle:mayor',
+  context: 'Contest Title',
+  englishText: 'Mayor',
+  text: 'Mayor',
+  hasAudioClip: false,
+};
+const measureDescription: AudioString = {
+  key: 'contestDescription:measure-1',
+  context: 'Contest Description',
+  englishText:
+    '<p>Shall the <strong>city</strong> build a park?</p><script>alert(1)</script>',
+  text: '<p>Shall the <strong>city</strong> build a park?</p><script>alert(1)</script>',
+  hasAudioClip: true,
+};
+
+function expectGetAudioClip(
+  languageCode: LanguageCode,
+  key: string,
+  clip?: Buffer
+) {
+  apiMock.electionDefinitionApiClient.getAudioClip
+    .expectCallWith({ electionId, languageCode, key })
+    .resolves(clip);
+}
+
+async function expectPlayerFor(src: string) {
+  await vi.waitFor(() =>
+    expect(document.querySelector('audio')).toHaveAttribute('src', src)
+  );
+}
+
+function getStringOptions(): HTMLElement[] {
+  return within(
+    screen.getByRole('listbox', { name: 'Strings' })
+  ).queryAllByRole('option');
+}
+
+function getStringOptionTexts(): Array<string | null> {
+  return getStringOptions().map((option) => option.textContent);
+}
+
+test('lists the strings for a language and plays audio for the selected string', async () => {
+  const titleClip = Buffer.from('ID3 title clip');
+  const measureClip = Buffer.from('ID3 measure clip');
+  expectGetAudioStrings(LanguageCode.ENGLISH, [
+    electionTitle,
+    mayorTitle,
+    measureDescription,
+  ]);
+  expectGetAudioClip(LanguageCode.ENGLISH, 'electionTitle', titleClip);
+  renderScreen([LanguageCode.ENGLISH]);
+
+  await screen.findByText('2/3 loaded');
+  expect(getStringOptionTexts()).toEqual([
+    'Election TitleGeneral Election',
+    'Contest TitleMayor',
+    'Contest DescriptionShall the city build a park?',
+  ]);
+  const [electionTitleOption, mayorOption, measureOption] = getStringOptions();
+  expect(
+    within(electionTitleOption!).queryByRole('img', { hidden: true })
+  ).not.toBeInTheDocument();
+  within(mayorOption!).getByRole('img', { hidden: true });
+  expect(
+    within(measureOption!).queryByRole('img', { hidden: true })
+  ).not.toBeInTheDocument();
+
+  expect(electionTitleOption).toHaveAttribute('aria-selected', 'true');
+  screen.getByRole('heading', { name: 'Election Title' });
+  screen.getByText(hasTextAcrossElements('TextGeneral Election'));
+  await expectPlayerFor('data:audio/mpeg;base64,SUQzIHRpdGxlIGNsaXA=');
+  expect(screen.queryByText('Audio missing')).not.toBeInTheDocument();
+
+  await userEvent.click(mayorOption!);
+  expect(mayorOption).toHaveAttribute('aria-selected', 'true');
+  screen.getByRole('heading', { name: 'Contest Title' });
+  screen.getByText('contestTitle:mayor');
+  screen.getByText('Audio missing');
+  screen.getByText(hasTextAcrossElements('Audio-'));
+  expect(document.querySelector('audio')).not.toBeInTheDocument();
+
+  expectGetAudioClip(
+    LanguageCode.ENGLISH,
+    'contestDescription:measure-1',
+    measureClip
+  );
+  await userEvent.click(measureOption!);
+  await expectPlayerFor('data:audio/mpeg;base64,SUQzIG1lYXN1cmUgY2xpcA==');
+  expect(screen.getByText('city').tagName).toEqual('STRONG');
+  expect(screen.queryByText('alert(1)')).not.toBeInTheDocument();
+});
+
+test('switching languages switches the displayed strings', async () => {
+  const clip = Buffer.from('ID3 clip en español');
+  expectGetAudioStrings(LanguageCode.ENGLISH, [
+    { ...electionTitle, hasAudioClip: false },
+  ]);
+  renderScreen([LanguageCode.ENGLISH, LanguageCode.SPANISH]);
+  await screen.findByText('No audio loaded');
+
+  expectGetAudioStrings(LanguageCode.SPANISH, [
+    { ...electionTitle, text: 'Elección General' },
+  ]);
+  expectGetAudioClip(LanguageCode.SPANISH, 'electionTitle', clip);
+  await userEvent.click(screen.getByLabelText('Language'));
+  await userEvent.click(screen.getByRole('option', { name: 'Spanish (US)' }));
+
+  await screen.findByText('1/1 loaded');
+  expect(getStringOptionTexts()).toEqual(['Election TitleGeneral Election']);
+  expect(
+    screen.getByText('Elección General', { selector: '[lang]' })
+  ).toHaveAttribute('lang', LanguageCode.SPANISH);
+  await expectPlayerFor('data:audio/mpeg;base64,SUQzIGNsaXAgZW4gZXNwYcOxb2w=');
+});
+
+test('hides warnings when no audio is loaded at all', async () => {
+  expectGetAudioStrings(LanguageCode.ENGLISH, [
+    { ...electionTitle, hasAudioClip: false },
+    mayorTitle,
+  ]);
+  renderScreen([LanguageCode.ENGLISH]);
+
+  await screen.findByText('No audio loaded');
+  expect(getStringOptionTexts()).toEqual([
+    'Election TitleGeneral Election',
+    'Contest TitleMayor',
+  ]);
+  expect(
+    within(screen.getByRole('listbox', { name: 'Strings' })).queryByRole(
+      'img',
+      { hidden: true }
+    )
+  ).not.toBeInTheDocument();
+  screen.getByText(hasTextAcrossElements('Audio-'));
+  expect(screen.queryByText('Audio missing')).not.toBeInTheDocument();
+});
+
+test('shows a disabled player while the audio for a string is loading', async () => {
+  const loading = deferred<Buffer>();
+  expectGetAudioStrings(LanguageCode.ENGLISH, [electionTitle]);
+  apiMock.electionDefinitionApiClient.getAudioClip
+    .expectCallWith({
+      electionId,
+      languageCode: LanguageCode.ENGLISH,
+      key: 'electionTitle',
+    })
+    .returns(loading.promise);
+  renderScreen([LanguageCode.ENGLISH]);
+
+  await screen.findByText('1/1 loaded');
+  expect(screen.getButton('Play')).toBeDisabled();
+
+  loading.resolve(Buffer.from('ID3 title clip'));
+  await expectPlayerFor('data:audio/mpeg;base64,SUQzIHRpdGxlIGNsaXA=');
+  expect(screen.getButton('Play')).toBeEnabled();
+});
+
+test('disables player if loaded audio clip data is null', async () => {
+  expectGetAudioStrings(LanguageCode.ENGLISH, [electionTitle]);
+  expectGetAudioClip(LanguageCode.ENGLISH, 'electionTitle');
+  const { queryClient } = renderScreen([LanguageCode.ENGLISH]);
+
+  await screen.findByText('1/1 loaded');
+  await vi.waitFor(() => {
+    apiMock.electionDefinitionApiClient.getAudioClip.assertComplete();
+    expect(queryClient.isFetching()).toEqual(0);
+  });
+  await act(async () => {});
+  expect(document.querySelector('audio')).not.toHaveAttribute('src');
+  expect(screen.getButton('Play')).toBeDisabled();
+});
+
+test('searches strings by ID, context, and text', async () => {
+  expectGetAudioStrings(LanguageCode.ENGLISH, [
+    { ...electionTitle, hasAudioClip: false },
+    mayorTitle,
+    { ...measureDescription, hasAudioClip: false },
+  ]);
+  renderScreen([LanguageCode.ENGLISH]);
+
+  const search = await screen.findByRole('textbox', {
+    name: 'Search strings',
+  });
+
+  await userEvent.type(search, ' MAYOR ');
+  expect(getStringOptionTexts()).toEqual(['Contest TitleMayor']);
+  await userEvent.click(screen.getByRole('option', { name: /Mayor/ }));
+  screen.getByRole('heading', { name: 'Contest Title' });
+
+  await userEvent.clear(search);
+  await userEvent.type(search, 'measure-1');
+  expect(getStringOptionTexts()).toEqual([
+    'Contest DescriptionShall the city build a park?',
+  ]);
+
+  await userEvent.clear(search);
+  await userEvent.type(search, 'contest t');
+  expect(getStringOptionTexts()).toEqual(['Contest TitleMayor']);
+
+  await userEvent.clear(search);
+  await userEvent.type(search, 'the city');
+  expect(getStringOptionTexts()).toEqual([
+    'Contest DescriptionShall the city build a park?',
+  ]);
+
+  expect(screen.queryByText('No matches')).not.toBeInTheDocument();
+  await userEvent.clear(search);
+  await userEvent.type(search, 'strong');
+  expect(getStringOptionTexts()).toEqual([]);
+  screen.getByText('No matches');
+  screen.getByRole('heading', { name: 'Contest Title' });
+
+  await userEvent.click(screen.getButton('Clear'));
+  expect(search).toHaveValue('');
+  expect(search).toHaveFocus();
+  expect(getStringOptionTexts()).toHaveLength(3);
+});
+
+test('refreshes the strings and the selected audio after loading audio files', async () => {
+  const oldClip = Buffer.from('ID3 old clip');
+  const newClip = Buffer.from('ID3 new clip');
+  expectGetAudioStrings(LanguageCode.ENGLISH, [electionTitle, mayorTitle]);
+  expectGetAudioClip(LanguageCode.ENGLISH, 'electionTitle', oldClip);
+  renderScreen([LanguageCode.ENGLISH], mockUsbDriveStatus('mounted'));
+  await screen.findByText('1/2 loaded');
+  await expectPlayerFor('data:audio/mpeg;base64,SUQzIG9sZCBjbGlw');
+
+  expectLoadAudioFiles(LanguageCode.ENGLISH).resolves(
+    ok({ numLoaded: 2, numRemoved: 0 })
+  );
+  apiMock.electionDefinitionApiClient.getAudioStrings
+    .expectCallWith({ electionId, languageCode: LanguageCode.ENGLISH })
+    .resolves([electionTitle, { ...mayorTitle, hasAudioClip: true }]);
+  expectGetAudioClip(LanguageCode.ENGLISH, 'electionTitle', newClip);
+  await userEvent.click(screen.getButton('Load Audio Files'));
+
+  await screen.findByText('2/2 loaded');
+  await expectPlayerFor('data:audio/mpeg;base64,SUQzIG5ldyBjbGlw');
+});
+
+test('flags strings with a missing translation', async () => {
+  expectGetAudioStrings(LanguageCode.SPANISH, [
+    { ...electionTitle, text: undefined, hasAudioClip: false },
+    { ...mayorTitle, text: 'Alcalde' },
+    {
+      ...measureDescription,
+      text: undefined,
+      hasAudioClip: false,
+    },
+  ]);
+  renderScreen([LanguageCode.SPANISH]);
+
+  await screen.findByText('No audio loaded');
+  expect(getStringOptionTexts()).toEqual([
+    'Election TitleGeneral Election',
+    'Contest TitleMayor',
+    'Contest DescriptionShall the city build a park?',
+  ]);
+  const [electionTitleOption, mayorOption, measureOption] = getStringOptions();
+  within(electionTitleOption!).getByRole('img', { hidden: true });
+  expect(
+    within(mayorOption!).queryByRole('img', { hidden: true })
+  ).not.toBeInTheDocument();
+  within(measureOption!).getByRole('img', { hidden: true });
+
+  screen.getByText('Translation missing');
+  screen.getByText(hasTextAcrossElements('Text-'));
+  screen.getByText(hasTextAcrossElements('Audio-'));
+  expect(screen.queryByText('Audio missing')).not.toBeInTheDocument();
+
+  await userEvent.click(mayorOption!);
+  expect(screen.queryByText('Translation missing')).not.toBeInTheDocument();
+  screen.getByText(hasTextAcrossElements('TextAlcalde'));
+
+  const search = screen.getByRole('textbox', { name: 'Search strings' });
+  await userEvent.type(search, 'general');
+  expect(getStringOptionTexts()).toEqual(['Election TitleGeneral Election']);
+  await userEvent.clear(search);
+  await userEvent.type(search, 'alcalde');
+  expect(getStringOptionTexts()).toEqual(['Contest TitleMayor']);
+});
+
+test('shows only the missing translation for a string that is also missing audio', async () => {
+  expectGetAudioStrings(LanguageCode.SPANISH, [
+    { ...electionTitle, text: undefined, hasAudioClip: false },
+    { ...mayorTitle, text: 'Alcalde', hasAudioClip: true },
+  ]);
+  renderScreen([LanguageCode.SPANISH]);
+
+  await screen.findByText('1/2 loaded');
+  screen.getByText('Translation missing');
+  expect(screen.queryByText('Audio missing')).not.toBeInTheDocument();
 });
