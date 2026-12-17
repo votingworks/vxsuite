@@ -1491,6 +1491,13 @@ export const saveTranslationsFile = {
   },
 } as const;
 
+export const saveAudioFiles = {
+  useMutation() {
+    const apiClient = useElectionDefinitionApiClient();
+    return useMutation(apiClient.saveAudioFiles);
+  },
+} as const;
+
 export const loadTranslationsFile = {
   useMutation() {
     const apiClient = useElectionDefinitionApiClient();
