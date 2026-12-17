@@ -13,14 +13,9 @@ import {
   type ElectionId,
   type District,
   ElectionStringKey,
-  safeParseInt,
   hasSplits,
-  isPrecinctCount,
-  isSplitCounts,
   type Precinct,
   type PrecinctSplit,
-  type PrecinctRegisteredVoterCountByPartyEntry,
-  type RegisteredVoterCount,
 } from '@votingworks/types';
 
 import { assert, assertDefined, throwIllegalValue } from '@votingworks/basics';
@@ -63,31 +58,6 @@ export interface PrecinctFormProps {
 }
 
 export function PrecinctForm(props: PrecinctFormProps): JSX.Element | null {
-  const { electionId, savedPrecinct } = props;
-  const getRegisteredVoterCountsQuery =
-    useElectionDefinitionApi().getRegisteredVoterCounts.useQuery(electionId);
-
-  if (!getRegisteredVoterCountsQuery.isSuccess) {
-    return null;
-  }
-
-  return (
-    <PrecinctFormContents
-      {...props}
-      savedRegisteredVoterCounts={
-        savedPrecinct
-          ? getRegisteredVoterCountsQuery.data?.[savedPrecinct.id]
-          : undefined
-      }
-    />
-  );
-}
-
-function PrecinctFormContents(
-  props: PrecinctFormProps & {
-    savedRegisteredVoterCounts?: PrecinctRegisteredVoterCountByPartyEntry;
-  }
-): JSX.Element | null {
   const {
     audioUrl,
     editing,
@@ -95,7 +65,6 @@ function PrecinctFormContents(
     isLocked,
     precinctRoutes,
     savedPrecinct,
-    savedRegisteredVoterCounts,
     title,
   } = props;
 
@@ -110,9 +79,6 @@ function PrecinctFormContents(
       // so it will only be called on initial render.
       createBlankPrecinct
   );
-  const [registeredVoterCounts, setRegisteredVoterCounts] = useState<
-    PrecinctRegisteredVoterCountByPartyEntry | undefined
-  >(savedRegisteredVoterCounts);
 
   const createPrecinctMutation = api.createPrecinct.useMutation();
   const updatePrecinctMutation = api.updatePrecinct.useMutation();
@@ -150,11 +116,9 @@ function PrecinctFormContents(
   }
 
   function onSubmit() {
-    const registeredVoterCountsArg =
-      registeredVoterCounts === undefined ? {} : { registeredVoterCounts };
     if (savedPrecinct) {
       updatePrecinctMutation.mutate(
-        { electionId, updatedPrecinct: precinct, ...registeredVoterCountsArg },
+        { electionId, updatedPrecinct: precinct },
         {
           onSuccess: (result) => {
             if (result.isErr()) return;
@@ -164,7 +128,7 @@ function PrecinctFormContents(
       );
     } else {
       createPrecinctMutation.mutate(
-        { electionId, newPrecinct: precinct, ...registeredVoterCountsArg },
+        { electionId, newPrecinct: precinct },
         {
           onSuccess: (result) => {
             if (result.isErr()) return;
@@ -213,7 +177,6 @@ function PrecinctFormContents(
           districtIds: [],
         },
       ]);
-      setRegisteredVoterCounts(undefined);
     }
 
     // If adding to an existing precinct in view mode, switch to edit mode:
@@ -223,39 +186,18 @@ function PrecinctFormContents(
   function onRemoveSplitPress(index: number) {
     assert(precinct && hasSplits(precinct));
     const { splits, ...rest } = precinct;
-    // oxlint-disable-next-line @typescript-eslint/no-non-null-assertion
-    const removedSplitId = splits[index]!.id;
     const newSplits = splits.filter((_, i) => i !== index);
     if (newSplits.length > 1) {
       setPrecinct({
         ...rest,
         splits: newSplits,
       });
-      // @coverage-defer
-      if (
-        registeredVoterCounts !== undefined &&
-        isSplitCounts(registeredVoterCounts)
-      ) {
-        const remainingSplits = Object.fromEntries(
-          Object.entries(registeredVoterCounts.splits).filter(
-            ([id]) => id !== removedSplitId
-          )
-        );
-        setRegisteredVoterCounts({ splits: remainingSplits });
-      }
     } else {
       setPrecinct({
         ...rest,
         // oxlint-disable-next-line @typescript-eslint/no-non-null-assertion
         districtIds: newSplits[0]!.districtIds,
       });
-      setRegisteredVoterCounts(
-        registeredVoterCounts !== undefined &&
-          isSplitCounts(registeredVoterCounts)
-          ? // oxlint-disable-next-line @typescript-eslint/no-non-null-assertion
-            registeredVoterCounts.splits[newSplits[0]!.id]
-          : undefined
-      );
     }
   }
 
@@ -304,12 +246,6 @@ function PrecinctFormContents(
               Each precinct split must have a different set of districts.
             </Callout>
           );
-        case 'invalid-registered-voter-count-party':
-          return (
-            <Callout icon="Danger" color="danger">
-              Registered voter counts may only include parties in this election.
-            </Callout>
-          );
         default: {
           throwIllegalValue(error);
         }
@@ -329,7 +265,6 @@ function PrecinctFormContents(
       onReset={(e) => {
         e.preventDefault();
         setPrecinct(savedPrecinct || createBlankPrecinct);
-        setRegisteredVoterCounts(savedRegisteredVoterCounts);
         setIsEditing(!editing);
       }}
     >
@@ -387,53 +322,6 @@ function PrecinctFormContents(
                           required
                         />
                       </InputGroup>
-
-                      {!features.DISABLE_REGISTERED_VOTER_COUNTS && (
-                        <InputGroup label="Registered Voters">
-                          <input
-                            disabled={disabled}
-                            type="number"
-                            step={1}
-                            min={0}
-                            value={
-                              registeredVoterCounts !== undefined &&
-                              isSplitCounts(registeredVoterCounts)
-                                ? (registeredVoterCounts.splits[split.id]
-                                    ?.total ?? '')
-                                : ''
-                            }
-                            onChange={(e) => {
-                              const currentSplits =
-                                registeredVoterCounts !== undefined &&
-                                isSplitCounts(registeredVoterCounts)
-                                  ? registeredVoterCounts.splits
-                                  : {};
-                              const newSplits: Record<
-                                string,
-                                RegisteredVoterCount
-                              > = {
-                                ...currentSplits,
-                              };
-                              if (e.target.value) {
-                                const parseResult = safeParseInt(
-                                  e.target.value
-                                );
-                                // @coverage-defer
-                                if (parseResult.isErr()) {
-                                  return;
-                                }
-                                newSplits[split.id] = {
-                                  total: parseResult.ok(),
-                                };
-                              } else {
-                                delete newSplits[split.id];
-                              }
-                              setRegisteredVoterCounts({ splits: newSplits });
-                            }}
-                            style={{ width: '8rem' }}
-                          />
-                        </InputGroup>
-                      )}
 
                       <DistrictList
                         disabled={disabled || hasExternalSource}
@@ -534,36 +422,6 @@ function PrecinctFormContents(
               </React.Fragment>
             ) : (
               <Column style={{ gap: '1rem' }}>
-                {!features.DISABLE_REGISTERED_VOTER_COUNTS && (
-                  <InputGroup label="Registered Voters">
-                    <input
-                      disabled={disabled}
-                      type="number"
-                      min={0}
-                      step={1}
-                      value={
-                        registeredVoterCounts !== undefined &&
-                        isPrecinctCount(registeredVoterCounts)
-                          ? registeredVoterCounts.total
-                          : ''
-                      }
-                      onChange={(e) => {
-                        const { value } = e.target;
-                        if (value === '') {
-                          setRegisteredVoterCounts(undefined);
-                          return;
-                        }
-                        const parseResult = safeParseInt(value);
-                        // @coverage-defer
-                        if (parseResult.isErr()) {
-                          return;
-                        }
-                        setRegisteredVoterCounts({ total: parseResult.ok() });
-                      }}
-                      style={{ width: '8rem' }}
-                    />
-                  </InputGroup>
-                )}
                 <Row style={{ gap: '1rem' }}>
                   <div style={{ minWidth: '12rem' }}>
                     <FieldName>Districts</FieldName>

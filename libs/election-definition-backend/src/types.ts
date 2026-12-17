@@ -128,13 +128,11 @@ export interface ContestDelete {
 export interface PrecinctCreate {
   readonly electionId: ElectionId;
   readonly newPrecinct: Precinct;
-  readonly registeredVoterCounts?: PrecinctRegisteredVoterCountByPartyEntry;
 }
 
 export interface PrecinctUpdate {
   readonly electionId: ElectionId;
   readonly updatedPrecinct: Precinct;
-  readonly registeredVoterCounts?: PrecinctRegisteredVoterCountByPartyEntry;
 }
 
 export interface PrecinctRegisteredVoterCounts {

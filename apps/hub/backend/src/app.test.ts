@@ -40,6 +40,8 @@ import {
   DistrictIdSchema,
   type ElectionId,
   type Precinct,
+  type PrecinctId,
+  type PrecinctRegisteredVoterCountByPartyEntry,
   hasSplits,
   type District,
   type Party,
@@ -147,6 +149,20 @@ function compareName(a: { name: string }, b: { name: string }) {
 
 // Editing states require absentee polling places to cover every precinct before
 // ballots can be finalized; this adds one covering all precincts.
+async function setRegisteredVoterCounts(
+  apiClient: ApiClient,
+  electionId: ElectionId,
+  precinctId: PrecinctId,
+  registeredVoterCounts: PrecinctRegisteredVoterCountByPartyEntry
+): Promise<void> {
+  (
+    await apiClient.updateRegisteredVoterCounts({
+      electionId,
+      precincts: [{ precinctId, registeredVoterCounts }],
+    })
+  ).unsafeUnwrap();
+}
+
 async function addAbsenteePollingPlaceCoveringAllPrecincts(
   apiClient: ApiClient,
   electionId: ElectionId
@@ -1866,22 +1882,20 @@ test('registered voter counts are stored and retrieved for precincts and splits'
     await apiClient.createPrecinct({
       electionId,
       newPrecinct: precinct1,
-      registeredVoterCounts: { total: 500 },
     })
   ).unsafeUnwrap();
+  await setRegisteredVoterCounts(apiClient, electionId, precinct1.id, {
+    total: 500,
+  });
   // Verify the initial count is written
   expect(await apiClient.getRegisteredVoterCounts({ electionId })).toEqual({
     'precinct-1': { total: 500 },
   });
 
   // Update the registered voter count
-  (
-    await apiClient.updatePrecinct({
-      electionId,
-      updatedPrecinct: precinct1,
-      registeredVoterCounts: { total: 750 },
-    })
-  ).unsafeUnwrap();
+  await setRegisteredVoterCounts(apiClient, electionId, precinct1.id, {
+    total: 750,
+  });
   // Verify getRegisteredVoterCounts reflects the count
   expect(await apiClient.getRegisteredVoterCounts({ electionId })).toEqual({
     'precinct-1': { total: 750 },
@@ -1908,11 +1922,11 @@ test('registered voter counts are stored and retrieved for precincts and splits'
     await apiClient.createPrecinct({
       electionId,
       newPrecinct: precinct2,
-      registeredVoterCounts: {
-        splits: { 'split-1': { total: 200 }, 'split-2': { total: 300 } },
-      },
     })
   ).unsafeUnwrap();
+  await setRegisteredVoterCounts(apiClient, electionId, precinct2.id, {
+    splits: { 'split-1': { total: 200 }, 'split-2': { total: 300 } },
+  });
 
   // Verify getRegisteredVoterCounts for split precincts
   expect(await workspace.store.getRegisteredVoterCounts(electionId)).toEqual({
@@ -1926,7 +1940,7 @@ test('registered voter counts are stored and retrieved for precincts and splits'
   });
 
   // Update registered voter counts and assert update was written
-  await workspace.store.setPrecinctRegisteredVoterCounts(precinct2, {
+  await setRegisteredVoterCounts(apiClient, electionId, precinct2.id, {
     splits: { 'split-1': { total: 250 }, 'split-2': { total: 350 } },
   });
   expect(await workspace.store.getRegisteredVoterCounts(electionId)).toEqual({
@@ -1961,9 +1975,11 @@ test('registered voter counts are stored and retrieved for precincts and splits'
     await apiClient.createPrecinct({
       electionId,
       newPrecinct: precinct3,
-      registeredVoterCounts: { splits: { 'split-3a': { total: 400 } } },
     })
   ).unsafeUnwrap();
+  await setRegisteredVoterCounts(apiClient, electionId, precinct3.id, {
+    splits: { 'split-3a': { total: 400 } },
+  });
   expect(await workspace.store.getRegisteredVoterCounts(electionId)).toEqual({
     'precinct-1': { total: 750 },
     'precinct-2': {
@@ -2054,9 +2070,14 @@ test('registered voter counts are read from a consistent snapshot', async () => 
     await apiClient.createPrecinct({
       electionId,
       newPrecinct: precinct,
-      registeredVoterCounts: originalCount,
     })
   ).unsafeUnwrap();
+  await setRegisteredVoterCounts(
+    apiClient,
+    electionId,
+    precinct.id,
+    originalCount
+  );
 
   // Save new counts right after the totals are read, before the party counts
   // are read
@@ -2075,10 +2096,12 @@ test('registered voter counts are read from a consistent snapshot', async () => 
         sql.includes('left join precinct_registered_voter_counts')
       ) {
         hasUpdatedCounts = true;
-        await workspace.store.setPrecinctRegisteredVoterCounts(precinct, {
-          total: 20,
-          byParty: { [party.id]: 20 },
-        });
+        await workspace.store.updateRegisteredVoterCounts(electionId, [
+          {
+            precinctId: precinct.id,
+            registeredVoterCounts: { total: 20, byParty: { [party.id]: 20 } },
+          },
+        ]);
       }
       return result;
     });
@@ -2122,18 +2145,30 @@ test('registered voter counts may not include a party from another election', as
     })
   ).unsafeUnwrap();
 
+  const precinct: PrecinctWithoutSplits = {
+    id: 'precinct-other-party',
+    name: 'Precinct Other Party',
+    districtIds: [],
+  };
+  (
+    await apiClient.createPrecinct({ electionId, newPrecinct: precinct })
+  ).unsafeUnwrap();
+
   expect(
-    await apiClient.createPrecinct({
+    await apiClient.updateRegisteredVoterCounts({
       electionId,
-      newPrecinct: {
-        id: 'precinct-other-party',
-        name: 'Precinct Other Party',
-        districtIds: [],
-      },
-      registeredVoterCounts: { total: 10, byParty: { [otherParty.id]: 10 } },
+      precincts: [
+        {
+          precinctId: precinct.id,
+          registeredVoterCounts: {
+            total: 10,
+            byParty: { [otherParty.id]: 10 },
+          },
+        },
+      ],
     })
   ).toEqual(err('invalid-registered-voter-count-party'));
-  expect(await apiClient.listPrecincts({ electionId })).toEqual([]);
+  expect(await apiClient.getRegisteredVoterCounts({ electionId })).toEqual({});
 });
 
 test('changing an election to a general clears only its own registered voter count party breakdowns', async () => {
@@ -2198,13 +2233,13 @@ test('changing an election to a general clears only its own registered voter cou
           name: 'Precinct',
           districtIds: [],
         },
-        registeredVoterCounts: {
-          total: 30,
-          byParty: { [party.id]: 20 },
-          nonpartisan: 10,
-        },
       })
     ).unsafeUnwrap();
+    await setRegisteredVoterCounts(apiClient, electionId, `${id}-precinct`, {
+      total: 30,
+      byParty: { [party.id]: 20 },
+      nonpartisan: 10,
+    });
     (
       await apiClient.createPrecinct({
         electionId,
@@ -2224,14 +2259,19 @@ test('changing an election to a general clears only its own registered voter cou
             },
           ],
         },
-        registeredVoterCounts: {
-          splits: {
-            [`${id}-split-1`]: { total: 5, byParty: { [party.id]: 5 } },
-            [`${id}-split-2`]: { total: 7, byParty: {}, nonpartisan: 7 },
-          },
-        },
       })
     ).unsafeUnwrap();
+    await setRegisteredVoterCounts(
+      apiClient,
+      electionId,
+      `${id}-precinct-with-splits`,
+      {
+        splits: {
+          [`${id}-split-1`]: { total: 5, byParty: { [party.id]: 5 } },
+          [`${id}-split-2`]: { total: 7, byParty: {}, nonpartisan: 7 },
+        },
+      }
+    );
     return electionId;
   }
 
@@ -3564,13 +3604,9 @@ test('Finalize ballots - rejects partial registered voter counts', async () => {
   const precincts = await apiClient.listPrecincts({ electionId });
   // Set a count on only one precinct, leaving the rest without counts
   const firstPrecinct = assertDefined(precincts.find((p) => !hasSplits(p)));
-  (
-    await apiClient.updatePrecinct({
-      electionId,
-      updatedPrecinct: firstPrecinct,
-      registeredVoterCounts: { total: 500 },
-    })
-  ).unsafeUnwrap();
+  await setRegisteredVoterCounts(apiClient, electionId, firstPrecinct.id, {
+    total: 500,
+  });
 
   await suppressingConsoleOutput(async () => {
     await expect(apiClient.finalizeBallots({ electionId })).rejects.toThrow(
@@ -3581,13 +3617,9 @@ test('Finalize ballots - rejects partial registered voter counts', async () => {
   // Setting all precincts' counts should allow finalization to proceed
   for (const precinct of precincts) {
     if (!hasSplits(precinct) && precinct.id !== firstPrecinct.id) {
-      (
-        await apiClient.updatePrecinct({
-          electionId,
-          updatedPrecinct: precinct,
-          registeredVoterCounts: { total: 500 },
-        })
-      ).unsafeUnwrap();
+      await setRegisteredVoterCounts(apiClient, electionId, precinct.id, {
+        total: 500,
+      });
     }
   }
 
@@ -3638,19 +3670,18 @@ test('Finalize ballots - validates registered voter counts by party', async () =
 
   async function setAllCounts(count: RegisteredVoterCount) {
     for (const precinct of precincts) {
-      (
-        await apiClient.updatePrecinct({
-          electionId,
-          updatedPrecinct: precinct,
-          registeredVoterCounts: hasSplits(precinct)
-            ? {
-                splits: Object.fromEntries(
-                  precinct.splits.map((split) => [split.id, count])
-                ),
-              }
-            : count,
-        })
-      ).unsafeUnwrap();
+      await setRegisteredVoterCounts(
+        apiClient,
+        electionId,
+        precinct.id,
+        hasSplits(precinct)
+          ? {
+              splits: Object.fromEntries(
+                precinct.splits.map((split) => [split.id, count])
+              ),
+            }
+          : count
+      );
     }
   }
 
