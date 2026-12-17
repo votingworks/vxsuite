@@ -54,7 +54,7 @@ function replaceBallotStyles(
     }));
     const party: Party | undefined = spec.partyName
       ? {
-          id: `${spec.id} - party - ${name}`,
+          id: `${spec.id} - party - ${spec.partyName}`,
           name: spec.partyName.substring(0, 3),
           fullName: spec.partyName,
           abbrev: spec.partyName.substring(0, 2),
@@ -89,6 +89,16 @@ function replaceBallotStyles(
   };
 }
 
+function withPrimaryType(
+  electionDef: ElectionDefinition,
+  primaryType: Election['primaryType']
+): ElectionDefinition {
+  return {
+    ...electionDef,
+    election: { ...electionDef.election, primaryType, type: 'primary' },
+  };
+}
+
 beforeEach(() => {
   vi.resetAllMocks();
 });
@@ -105,14 +115,50 @@ test('renders multiple ballot styles', () => {
   }
 });
 
-test('primary election', () => {
-  const electionDefinition = replaceBallotStyles(electionGeneralDefinition, [
+test.each([undefined, 'closed'] as Array<Election['primaryType']>)(
+  'closed primary with `primaryType: %s` - shows party label',
+  (primaryType) => {
+    const base = withPrimaryType(electionGeneralDefinition, primaryType);
+    const electionDefinition = replaceBallotStyles(base, [
+      {
+        districtNames: ['District 10', 'District 2'],
+        id: 'ballot-style-1',
+        languages: [SPANISH, ENGLISH],
+        partyName: 'Pink Party',
+        precinctNames: ['Precinct 20', 'Precinct 3'],
+      },
+    ]);
+
+    render(
+      <BallotStyleReadinessReport electionDefinition={electionDefinition} />
+    );
+
+    screen.getByText(
+      hasTextAcrossElements(/Districts:.?District 2.?District 10/)
+    );
+    screen.getByText(
+      hasTextAcrossElements(/Precincts:.?Precinct 3.?Precinct 20/)
+    );
+    screen.getByText(hasTextAcrossElements(/Language:.?Spanish/));
+    screen.getByText(hasTextAcrossElements(/Party:.?Pink Party/));
+  }
+);
+
+test('shows "No Party" for nonpartisan closed primary ballot styles', () => {
+  const base = withPrimaryType(electionGeneralDefinition, 'closed');
+  const electionDefinition = replaceBallotStyles(base, [
     {
-      districtNames: ['District 10', 'District 2'],
+      districtNames: ['District 2'],
       id: 'ballot-style-1',
-      languages: [SPANISH, ENGLISH],
+      languages: [ENGLISH],
       partyName: 'Pink Party',
-      precinctNames: ['Precinct 20', 'Precinct 3'],
+      precinctNames: ['Precinct 20'],
+    },
+    {
+      districtNames: ['District 3'],
+      id: 'ballot-style-2',
+      languages: [ENGLISH],
+      precinctNames: ['Precinct 30'],
     },
   ]);
 
@@ -120,15 +166,34 @@ test('primary election', () => {
     <BallotStyleReadinessReport electionDefinition={electionDefinition} />
   );
 
-  screen.getByText(
-    hasTextAcrossElements(/Districts:.?District 2.?District 10/)
-  );
-  screen.getByText(
-    hasTextAcrossElements(/Precincts:.?Precinct 3.?Precinct 20/)
-  );
-  screen.getByText(hasTextAcrossElements(/Language:.?Spanish/));
   screen.getByText(hasTextAcrossElements(/Party:.?Pink Party/));
+  screen.getByText(hasTextAcrossElements(/Party:.?No Party/));
 });
+
+test.each([undefined, 'combined'] as Array<Election['primaryType']>)(
+  'combined primary with `primaryType: %s` - omits party label',
+  (primaryType) => {
+    const base = withPrimaryType(electionGeneralDefinition, primaryType);
+    const electionDefinition = replaceBallotStyles(base, [
+      {
+        districtNames: ['District 2'],
+        id: 'ballot-style-1',
+        languages: [ENGLISH],
+        precinctNames: ['Precinct 20'],
+      },
+    ]);
+
+    render(
+      <BallotStyleReadinessReport electionDefinition={electionDefinition} />
+    );
+
+    screen.getByText(hasTextAcrossElements(/Districts:.?District 2/));
+    screen.getByText(hasTextAcrossElements(/Precincts:.?Precinct 20/));
+    expect(
+      screen.queryByText(hasTextAcrossElements(/Party:/i))
+    ).not.toBeInTheDocument();
+  }
+);
 
 test('general election', () => {
   const electionDefinition = replaceBallotStyles(electionGeneralDefinition, [
