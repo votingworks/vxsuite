@@ -10,6 +10,7 @@ import type {
   BatchScanner,
   BatchScannerError,
   ScannedSheetInfo,
+  ScanOptions,
   StoppedFeed,
 } from '../../src/batch_scanner.ts';
 
@@ -25,7 +26,9 @@ type ScanSessionStep =
 class ScannerSessionPlan {
   private readonly steps: ScanSessionStep[] = [];
   private ended = false;
-  private stopFeedingResult?: Result<StoppedFeed, BatchScannerError>;
+  private finishFeedingResult?: Result<StoppedFeed, BatchScannerError>;
+  private finishFeedingCallCount = 0;
+  private scanOptions?: ScanOptions;
 
   getStep(index: number): Optional<ScanSessionStep> {
     return this.steps[index];
@@ -73,27 +76,47 @@ class ScannerSessionPlan {
   }
 
   /**
-   * Makes the session support `stopFeeding`, reporting this many sheets fed but not returned.
+   * Makes the session support `finishFeeding`, which leaves the remaining steps to scan.
    */
-  stopFeedingLeaves(uncountedSheetCount: number, doubleFed = false): this {
-    this.stopFeedingResult = ok({ uncountedSheetCount, doubleFed });
+  finishFeedingSucceeds(doubleFed = false): this {
+    this.finishFeedingResult = ok({ doubleFed });
     return this;
   }
 
   /**
-   * Makes the session support `stopFeeding`, reporting that the scanner won't stop.
+   * Makes the session support `finishFeeding`, reporting that the scanner won't stop.
    */
-  stopFeedingFails(error: BatchScannerError): this {
-    this.stopFeedingResult = err(error);
+  finishFeedingFails(error: BatchScannerError): this {
+    this.finishFeedingResult = err(error);
     return this;
   }
 
-  getStopFeedingResult(): Optional<Result<StoppedFeed, BatchScannerError>> {
-    return this.stopFeedingResult;
+  /** Records a `finishFeeding` call. */
+  recordFinishFeeding(): void {
+    this.finishFeedingCallCount += 1;
+  }
+
+  /** How many times `finishFeeding` has been called. */
+  get finishFeedingCalls(): number {
+    return this.finishFeedingCallCount;
+  }
+
+  getFinishFeedingResult(): Optional<Result<StoppedFeed, BatchScannerError>> {
+    return this.finishFeedingResult;
   }
 
   end(): void {
     this.ended = true;
+  }
+
+  /** Records the options the batch was started with. */
+  recordScanOptions(options: ScanOptions): void {
+    this.scanOptions = options;
+  }
+
+  /** Acts like the operator pausing the batch on the scanner itself. */
+  pauseOnScanner(): void {
+    this.scanOptions?.onPausedOnScanner?.();
   }
 
   *[Symbol.iterator](): IterableIterator<ScanSessionStep> {
@@ -140,7 +163,7 @@ export function makeMockScanner(): MockScanner {
       return Promise.resolve(false);
     },
 
-    startBatch(): BatchControl {
+    startBatch(scanOptions: ScanOptions = {}): BatchControl {
       const session = nextScannerSession;
       nextScannerSession = undefined;
       let stepIndex = 0;
@@ -151,16 +174,15 @@ export function makeMockScanner(): MockScanner {
         );
       }
 
-      const stopFeedingResult = session.getStopFeedingResult();
+      session.recordScanOptions(scanOptions);
+      const finishFeedingResult = session.getFinishFeedingResult();
       return {
-        ...(stopFeedingResult === undefined
+        ...(finishFeedingResult === undefined
           ? {}
           : {
-              stopFeeding: (): Promise<
-                Result<StoppedFeed, BatchScannerError>
-              > => {
-                stepIndex = Infinity;
-                return Promise.resolve(stopFeedingResult);
+              finishFeeding: () => {
+                session.recordFinishFeeding();
+                return Promise.resolve(finishFeedingResult);
               },
             }),
         scanSheet: async (): Promise<

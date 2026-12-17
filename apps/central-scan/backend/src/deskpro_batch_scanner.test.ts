@@ -283,7 +283,7 @@ function setUpScanner(options: Partial<DeskProBatchScannerOptions> = {}): {
     createClient: daemons.createClient,
     logger: mockBaseLogger({ fn: vi.fn }),
     connectRetryDelayMs: 0,
-    batchEndGraceMs: 0,
+    trailingImagesWaitMs: 0,
     ...options,
   });
   return { scanner, daemons };
@@ -607,7 +607,7 @@ test('an imprinting batch sets the back imprinter text and counter and reports e
   await expectEndWithoutStopping(batch, daemon);
 });
 
-test('stopping an imprinting batch logs the IDs imprinted on the sheets it drops', async () => {
+test('ending an imprinting batch logs the IDs imprinted on the sheets it drops', async () => {
   const logger = mockBaseLogger({ fn: vi.fn });
   const { scanner, daemons } = setUpScanner({ logger });
   const batch = scanner.startBatch({ imprintIdPrefix: 'batch-1_0' });
@@ -646,20 +646,18 @@ test('stopping an imprinting batch logs the IDs imprinted on the sheets it drops
   daemon.sendSide(2, ScanSide.Front, 'batch-1_0_0002');
   daemon.sendSide(2, ScanSide.Back, 'batch-1_0_0002');
 
-  const stopped = batch.stopFeeding?.();
+  const ended = batch.endBatch();
   await daemon.expectCommand({ kind: 'scanStop' });
   daemon.sendSide(3, ScanSide.Front, 'batch-1_0_0003');
   daemon.respondOk();
-  expect(await stopped).toEqual(
-    ok({ uncountedSheetCount: 2, doubleFed: false })
-  );
+  await daemon.expectExit();
+  await ended;
   expect(logger.log).toHaveBeenCalledWith(LogEventId.ScannerEvent, 'system', {
     message:
       'Dropped 2 imprinted sheet(s) the batch will not count; rescanning imprints a new ID.',
     droppedAuditIds: 'batch-1_0_0002,batch-1_0_0003',
   });
-
-  await expectEndWithoutStopping(batch, daemon);
+  daemon.expectNoMoreCommands();
 });
 
 test.each<['setImprinterText' | 'setCounter']>([
@@ -699,7 +697,7 @@ test.each<['setImprinterText' | 'setCounter']>([
   );
 });
 
-test('opens a session for the batch and ends it with the batch', async () => {
+test('opens a session for the batch and ends it once the feed ends', async () => {
   const { scanner, daemons } = setUpScanner();
   const batch = scanner.startBatch();
 
@@ -711,11 +709,9 @@ test('opens a session for the batch and ends it with the batch', async () => {
 
   expect(await batch.scanSheet()).toEqual(NO_MORE_SHEETS);
   expect(daemons.count()).toEqual(1);
-  daemon.expectNoMoreCommands();
-
-  const ended = batch.endBatch();
   await daemon.expectExit();
-  await ended;
+
+  await expectEndOfClosedSession(batch, daemon);
 });
 
 test('each batch gets its own session', async () => {
@@ -1031,6 +1027,14 @@ async function expectEndWithoutStopping(
   daemon.expectNoMoreCommands();
 }
 
+async function expectEndOfClosedSession(
+  batch: BatchControl,
+  daemon: ScriptedDaemon
+): Promise<void> {
+  await batch.endBatch();
+  daemon.expectNoMoreCommands();
+}
+
 async function expectEndAfterStopping(
   batch: BatchControl,
   daemon: ScriptedDaemon
@@ -1079,7 +1083,7 @@ test('waits briefly for trailing images once the batch looks finished', async ()
     vi.useRealTimers();
   });
   const { batch, daemon, firstSheet } = await startFeeding({
-    batchEndGraceMs: 1_000,
+    trailingImagesWaitMs: 1_000,
   });
 
   daemon.sendBatchEnd();
@@ -1089,6 +1093,25 @@ test('waits briefly for trailing images once the batch looks finished', async ()
   const end = batch.scanSheet();
   await vi.advanceTimersByTimeAsync(1_000);
   expect(await end).toEqual(NO_MORE_SHEETS);
+
+  await expectEndWithoutStopping(batch, daemon);
+});
+
+test('logs an image that arrives after the feed has ended', async () => {
+  const logger = mockBaseLogger({ fn: vi.fn });
+  const { batch, daemon, firstSheet } = await startFeeding({ logger });
+  daemon.sendBatchEnd();
+  expect(await firstSheet).toEqual(NO_MORE_SHEETS);
+
+  daemon.sendSide(1, ScanSide.Front, 'X_0001');
+  await vi.waitFor(() => {
+    expect(logger.log).toHaveBeenCalledWith(LogEventId.ScannerEvent, 'system', {
+      message:
+        'DeskPro sent an image of sheet 1 after the feed ended; the batch will not count it.',
+      disposition: 'failure',
+      ballotAuditId: 'X_0001',
+    });
+  }, WAIT_OPTIONS);
 
   await expectEndWithoutStopping(batch, daemon);
 });
@@ -1123,44 +1146,6 @@ test('stops the scan when the batch ends while the scanner is feeding', async ()
   await ended;
 });
 
-test('stopping the feed stops the scanner and counts the sheets not yet returned', async () => {
-  const { batch, daemon, firstSheet } = await startFeeding({
-    batchEndGraceMs: 0,
-  });
-  daemon.sendSheet(1);
-  expect(await firstSheet).toEqual(sheetImages(1));
-  daemon.sendSheet(2);
-
-  const stopped = batch.stopFeeding?.();
-  await daemon.expectCommand({ kind: 'scanStop' });
-  daemon.sendSheet(3);
-  daemon.respondOk();
-  expect(await stopped).toEqual(
-    ok({ uncountedSheetCount: 2, doubleFed: false })
-  );
-
-  await expectEndWithoutStopping(batch, daemon);
-});
-
-test('kills the daemon when the scanner refuses to stop feeding', async () => {
-  const { batch, daemon, firstSheet } = await startFeeding();
-  daemon.sendSheet(1);
-  expect(await firstSheet).toEqual(sheetImages(1));
-
-  const stopped = batch.stopFeeding?.();
-  await daemon.expectCommand({ kind: 'scanStop' });
-  daemon.respondError('other', 'stop failed');
-  expect(await stopped).toEqual(
-    err({
-      code: 'scan_failed',
-      message: 'DeskPro did not stop feeding when asked',
-    })
-  );
-
-  await batch.endBatch();
-  daemon.expectNoMoreCommands();
-});
-
 test('kills the daemon when the scanner does not stop feeding in time', async () => {
   const { batch, daemon, firstSheet } = await startFeeding({
     exitTimeoutMs: 1,
@@ -1168,9 +1153,9 @@ test('kills the daemon when the scanner does not stop feeding in time', async ()
   daemon.sendSheet(1);
   expect(await firstSheet).toEqual(sheetImages(1));
 
-  const stopped = batch.stopFeeding?.();
+  const finished = batch.finishFeeding?.();
   await daemon.expectCommand({ kind: 'scanStop' });
-  expect(await stopped).toEqual(
+  expect(await finished).toEqual(
     err({
       code: 'scan_failed',
       message: 'DeskPro did not stop feeding when asked',
@@ -1181,27 +1166,26 @@ test('kills the daemon when the scanner does not stop feeding in time', async ()
   daemon.expectNoMoreCommands();
 });
 
-test('stopping the feed tolerates a refused stop once the feeder is empty', async () => {
+test('finishing the feed tolerates a refused stop once the feeder is empty', async () => {
   vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
   onTestFinished(() => {
     vi.useRealTimers();
   });
   const { batch, daemon, firstSheet } = await startFeeding({
-    batchEndGraceMs: 1_000,
+    trailingImagesWaitMs: 1_000,
   });
   daemon.sendSheet(1);
   daemon.sendBatchEnd();
   expect(await firstSheet).toEqual(sheetImages(1));
 
-  const stopped = batch.stopFeeding?.();
+  const finished = batch.finishFeeding?.();
   await daemon.expectCommand({ kind: 'scanStop' });
   daemon.respondError('other', 'not scanning');
   await vi.advanceTimersByTimeAsync(1_000);
-  expect(await stopped).toEqual(
-    ok({ uncountedSheetCount: 0, doubleFed: false })
-  );
+  await daemon.expectExit();
+  expect(await finished).toEqual(ok({ doubleFed: false }));
 
-  await expectEndWithoutStopping(batch, daemon);
+  await expectEndOfClosedSession(batch, daemon);
 });
 
 const JAMMED = err({
@@ -1209,18 +1193,33 @@ const JAMMED = err({
   message: `DeskPro reported scan error ${ControlType.ScanErrorPaperJam} (scanner code 237)`,
 });
 
-test('stopping the feed tolerates a refused stop after the feed has failed', async () => {
+test('stops the scanner and ends the session as soon as the feed fails', async () => {
   const { batch, daemon, firstSheet } = await startFeeding();
   daemon.sendSheet(1);
   expect(await firstSheet).toEqual(sheetImages(1));
   daemon.sendEvent(control(ControlType.ScanErrorPaperJam, 0, '237'));
 
-  const stopped = batch.stopFeeding?.();
+  await daemon.expectCommand({ kind: 'scanStop' });
+  daemon.respondOk();
+  await daemon.expectExit();
+  expect(await batch.scanSheet()).toEqual(JAMMED);
+
+  await expectEndOfClosedSession(batch, daemon);
+});
+
+test('finishing the feed tolerates a refused stop after the feed has failed', async () => {
+  const { batch, daemon, firstSheet } = await startFeeding();
+  daemon.sendSheet(1);
+  expect(await firstSheet).toEqual(sheetImages(1));
+  daemon.sendEvent(control(ControlType.ScanErrorPaperJam, 0, '237'));
+
+  const finished = batch.finishFeeding?.();
   await daemon.expectCommand({ kind: 'scanStop' });
   daemon.respondError('other', 'scanner error active');
-  expect(await stopped).toEqual(JAMMED);
+  await daemon.expectExit();
+  expect(await finished).toEqual(JAMMED);
 
-  await expectEndWithoutStopping(batch, daemon);
+  await expectEndOfClosedSession(batch, daemon);
 });
 
 test('kills the daemon when the scanner refuses to stop at the end of the batch', async () => {
@@ -1258,6 +1257,82 @@ test('stops a scanner that starts feeding after the feed has already failed', as
   await expectEndWithoutStopping(batch, daemon);
 });
 
+test('ends normally when the batch ends before the scanner acknowledges starting it', async () => {
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+  onTestFinished(() => {
+    vi.useRealTimers();
+  });
+  const { scanner, daemons } = setUpScanner({ trailingImagesWaitMs: 1_000 });
+  const batch = scanner.startBatch();
+  const firstSheet = batch.scanSheet();
+  const daemon = await daemons.next();
+  await daemon.expectOpenSession();
+  await daemon.expectCommand({ kind: 'getStatus' });
+  daemon.respondFeederStatus(true);
+  await daemon.expectCommand({ kind: 'scanStart' });
+  daemon.sendEvent(control(ControlType.Status, ScannerState.Scanning));
+  daemon.sendBatchEnd();
+  daemon.respondOk();
+  daemon.sendSheet(1);
+  expect(await firstSheet).toEqual(sheetImages(1));
+
+  const end = batch.scanSheet();
+  await vi.advanceTimersByTimeAsync(1_000);
+  expect(await end).toEqual(NO_MORE_SHEETS);
+
+  await expectEndWithoutStopping(batch, daemon);
+});
+
+test('keeps feeding when the scanner resumes before acknowledging starting', async () => {
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+  onTestFinished(() => {
+    vi.useRealTimers();
+  });
+  const { scanner, daemons } = setUpScanner({ trailingImagesWaitMs: 1_000 });
+  const batch = scanner.startBatch();
+  const firstSheet = batch.scanSheet();
+  const daemon = await daemons.next();
+  await daemon.expectOpenSession();
+  await daemon.expectCommand({ kind: 'getStatus' });
+  daemon.respondFeederStatus(true);
+  await daemon.expectCommand({ kind: 'scanStart' });
+  daemon.sendEvent(control(ControlType.Status, ScannerState.Scanning));
+  daemon.sendBatchEnd();
+  daemon.sendEvent(control(ControlType.Status, ScannerState.Scanning));
+  daemon.respondOk();
+  await vi.advanceTimersByTimeAsync(1_000);
+  daemon.sendSheet(1);
+  expect(await firstSheet).toEqual(sheetImages(1));
+
+  const end = batch.scanSheet();
+  daemon.sendBatchEnd();
+  await vi.advanceTimersByTimeAsync(1_000);
+  expect(await end).toEqual(NO_MORE_SHEETS);
+
+  await expectEndWithoutStopping(batch, daemon);
+});
+
+test('fails when the scanner errors at the end of the batch before acknowledging starting it', async () => {
+  const { scanner, daemons } = setUpScanner();
+  const batch = scanner.startBatch();
+  const firstSheet = batch.scanSheet();
+  const daemon = await daemons.next();
+  await daemon.expectOpenSession();
+  await daemon.expectCommand({ kind: 'getStatus' });
+  daemon.respondFeederStatus(true);
+  await daemon.expectCommand({ kind: 'scanStart' });
+  daemon.sendEvent(control(ControlType.Status, ScannerState.Scanning));
+  daemon.sendBatchEnd();
+  daemon.sendEvent(control(ControlType.ScanErrorPaperJam, 0, '237'));
+  await daemon.expectCommand({ kind: 'scanStop' });
+  daemon.respondOk();
+  daemon.respondOk();
+  expect(await firstSheet).toEqual(JAMMED);
+  await daemon.expectExit();
+
+  await expectEndOfClosedSession(batch, daemon);
+});
+
 test('ignores the end of the batch and later images once the feed has failed', async () => {
   const { batch, daemon, firstSheet } = await startFeeding();
   daemon.sendSheet(1);
@@ -1266,52 +1341,215 @@ test('ignores the end of the batch and later images once the feed has failed', a
   daemon.sendBatchEnd();
   daemon.sendSheet(2);
 
-  const stopped = batch.stopFeeding?.();
+  const finished = batch.finishFeeding?.();
   await daemon.expectCommand({ kind: 'scanStop' });
   daemon.respondOk();
-  expect(await stopped).toEqual(JAMMED);
+  await daemon.expectExit();
+  expect(await finished).toEqual(JAMMED);
 
-  await expectEndWithoutStopping(batch, daemon);
+  await expectEndOfClosedSession(batch, daemon);
 });
 
-test('stopping the feed counts sheets the scanner sent only one side of', async () => {
+test('finishing the feed stops the scanner but returns the sheets it already fed', async () => {
   const { batch, daemon, firstSheet } = await startFeeding({
-    batchEndGraceMs: 0,
+    trailingImagesWaitMs: 0,
   });
   daemon.sendSheet(1);
   expect(await firstSheet).toEqual(sheetImages(1));
   daemon.sendSheet(2);
 
-  const stopped = batch.stopFeeding?.();
+  const finished = batch.finishFeeding?.();
   await daemon.expectCommand({ kind: 'scanStop' });
-  daemon.sendSide(3, ScanSide.Front);
+  daemon.sendSheet(3);
   daemon.respondOk();
-  expect(await stopped).toEqual(
-    ok({ uncountedSheetCount: 2, doubleFed: false })
-  );
+  await daemon.expectExit();
+  expect(await finished).toEqual(ok({ doubleFed: false }));
+  expect(batch.finishFeeding?.()).toEqual(finished);
 
-  await expectEndWithoutStopping(batch, daemon);
+  expect(await batch.scanSheet()).toEqual(sheetImages(2));
+  expect(await batch.scanSheet()).toEqual(sheetImages(3));
+  expect(await batch.scanSheet()).toEqual(NO_MORE_SHEETS);
+
+  await expectEndOfClosedSession(batch, daemon);
 });
 
-test('stopping the feed once the scanner has finished only counts the sheets not yet returned', async () => {
+test('finishing the feed fails on a sheet the scanner sent only one side of', async () => {
+  const { batch, daemon, firstSheet } = await startFeeding({
+    trailingImagesWaitMs: 0,
+  });
+  daemon.sendSheet(1);
+  expect(await firstSheet).toEqual(sheetImages(1));
+
+  const finished = batch.finishFeeding?.();
+  await daemon.expectCommand({ kind: 'scanStop' });
+  daemon.sendSide(2, ScanSide.Front);
+  daemon.respondOk();
+  await daemon.expectExit();
+  expect(await finished).toEqual(ok({ doubleFed: false }));
+  expect(await batch.scanSheet()).toEqual(
+    err({
+      code: 'scan_failed',
+      message: 'DeskPro sent only one side of sheet 2',
+    })
+  );
+
+  await expectEndOfClosedSession(batch, daemon);
+});
+
+test('ending a finished feed drops the sheets not yet returned', async () => {
+  const { batch, daemon, firstSheet } = await startFeeding({
+    trailingImagesWaitMs: 0,
+  });
+  daemon.sendSheet(1);
+  expect(await firstSheet).toEqual(sheetImages(1));
+  daemon.sendSheet(2);
+  daemon.sendSheet(3);
+
+  const finished = batch.finishFeeding?.();
+  await daemon.expectCommand({ kind: 'scanStop' });
+  daemon.respondOk();
+  await daemon.expectExit();
+  expect(await finished).toEqual(ok({ doubleFed: false }));
+  expect(await batch.scanSheet()).toEqual(sheetImages(2));
+
+  await expectEndOfClosedSession(batch, daemon);
+});
+
+test('finishing the feed once the scanner has finished still returns the sheets it fed', async () => {
   vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
   onTestFinished(() => {
     vi.useRealTimers();
   });
   const { batch, daemon, firstSheet } = await startFeeding({
-    batchEndGraceMs: 1_000,
+    trailingImagesWaitMs: 1_000,
   });
   daemon.sendSheet(1);
   daemon.sendSheet(2);
   daemon.sendBatchEnd();
   expect(await firstSheet).toEqual(sheetImages(1));
   await vi.advanceTimersByTimeAsync(1_000);
+  await daemon.expectExit();
 
-  expect(await batch.stopFeeding?.()).toEqual(
-    ok({ uncountedSheetCount: 1, doubleFed: false })
+  expect(await batch.finishFeeding?.()).toEqual(ok({ doubleFed: false }));
+  expect(await batch.scanSheet()).toEqual(sheetImages(2));
+  expect(await batch.scanSheet()).toEqual(NO_MORE_SHEETS);
+
+  await expectEndOfClosedSession(batch, daemon);
+});
+
+test('kills the daemon when the scanner refuses to finish feeding', async () => {
+  const { batch, daemon, firstSheet } = await startFeeding();
+  daemon.sendSheet(1);
+  expect(await firstSheet).toEqual(sheetImages(1));
+
+  const finished = batch.finishFeeding?.();
+  await daemon.expectCommand({ kind: 'scanStop' });
+  daemon.respondError('other', 'stop failed');
+  expect(await finished).toEqual(
+    err({
+      code: 'scan_failed',
+      message: 'DeskPro did not stop feeding when asked',
+    })
+  );
+  expect(await batch.scanSheet()).toEqual(NO_MORE_SHEETS);
+
+  await batch.endBatch();
+  daemon.expectNoMoreCommands();
+});
+
+test('finishing the feed returns sheets that start feeding after it', async () => {
+  const { batch, daemon, firstSheet } = await startFeeding({
+    trailingImagesWaitMs: 0,
+  });
+  daemon.sendSheet(1);
+  expect(await firstSheet).toEqual(sheetImages(1));
+  daemon.sendSide(2, ScanSide.Front);
+
+  const finished = batch.finishFeeding?.();
+  await daemon.expectCommand({ kind: 'scanStop' });
+  daemon.sendSide(2, ScanSide.Back);
+  daemon.sendSheet(3);
+  daemon.respondOk();
+  await daemon.expectExit();
+  expect(await finished).toEqual(ok({ doubleFed: false }));
+
+  expect(await batch.scanSheet()).toEqual(sheetImages(2));
+  expect(await batch.scanSheet()).toEqual(sheetImages(3));
+  expect(await batch.scanSheet()).toEqual(NO_MORE_SHEETS);
+
+  await expectEndOfClosedSession(batch, daemon);
+});
+
+test('finishing the feed still counts an ejected double-fed sheet', async () => {
+  const onDoubleFeedEjected = vi.fn();
+  const { batch, daemon, firstSheet } = await startFeeding(
+    { trailingImagesWaitMs: 0 },
+    { ejectDoubleFeeds: true, onDoubleFeedEjected }
+  );
+  daemon.sendSheet(1);
+  expect(await firstSheet).toEqual(sheetImages(1));
+
+  const finished = batch.finishFeeding?.();
+  await daemon.expectCommand({ kind: 'scanStop' });
+  daemon.sendDoubleFedSheet(2);
+  daemon.respondOk();
+  await daemon.expectExit();
+  expect(await finished).toEqual(ok({ doubleFed: false }));
+  expect(onDoubleFeedEjected).toHaveBeenCalledTimes(1);
+  expect(await batch.scanSheet()).toEqual(NO_MORE_SHEETS);
+
+  await expectEndOfClosedSession(batch, daemon);
+});
+
+test('finishing the feed reports a double feed the scanner stopped for', async () => {
+  const { batch, daemon, firstSheet } = await startFeeding({
+    trailingImagesWaitMs: 0,
+  });
+  daemon.sendSheet(1);
+  expect(await firstSheet).toEqual(sheetImages(1));
+  daemon.sendSheet(2);
+  daemon.sendDoubleFedSheet(3);
+  expect(await batch.scanSheet()).toEqual(sheetImages(2));
+  expect(await batch.scanSheet()).toEqual(
+    err({ code: 'double_feed', message: 'DeskPro reported double-fed sheet 3' })
   );
 
-  await expectEndWithoutStopping(batch, daemon);
+  const finished = batch.finishFeeding?.();
+  await daemon.expectCommand({ kind: 'scanStop' });
+  daemon.respondOk();
+  await daemon.expectExit();
+  expect(await finished).toEqual(ok({ doubleFed: true }));
+
+  await expectEndOfClosedSession(batch, daemon);
+});
+
+test('finishing the feed before it starts ends the batch without a session', async () => {
+  const { scanner, daemons } = setUpScanner();
+  const batch = scanner.startBatch();
+
+  expect(await batch.finishFeeding?.()).toEqual(ok({ doubleFed: false }));
+  expect(await batch.scanSheet()).toEqual(NO_MORE_SHEETS);
+  await batch.endBatch();
+  expect(daemons.count()).toEqual(0);
+});
+
+test('finishing the feed after the session failed to open leaves the error to the scan', async () => {
+  const { scanner, daemons } = setUpScanner({ connectAttempts: 1 });
+  const batch = scanner.startBatch();
+  const sheet = batch.scanSheet();
+  const daemon = await daemons.next();
+  await daemon.expectConnect();
+  daemon.respondError('scannerInUse', 'Scanner already connected');
+  await daemon.expectExit();
+
+  expect(await sheet).toEqual(
+    err({
+      code: 'scan_failed',
+      message: 'DeskPro connect failed: Scanner already connected',
+    })
+  );
+  expect(await batch.finishFeeding?.()).toEqual(ok({ doubleFed: false }));
+  await batch.endBatch();
 });
 
 test.each<[string, number, string, BatchScannerError['code']]>([
@@ -1492,25 +1730,6 @@ test('drops both sides of a sheet when only one is flagged as double-fed', async
   await expectEndWithoutStopping(batch, daemon);
 });
 
-test('stopping the feed reports a double feed the scanner stopped for', async () => {
-  const { batch, daemon, firstSheet } = await startFeeding({
-    batchEndGraceMs: 0,
-  });
-  daemon.sendSheet(1);
-  expect(await firstSheet).toEqual(sheetImages(1));
-  daemon.sendSheet(2);
-
-  const stopped = batch.stopFeeding?.();
-  daemon.sendDoubleFedSheet(3);
-  await daemon.expectCommand({ kind: 'scanStop' });
-  daemon.respondOk();
-  expect(await stopped).toEqual(
-    ok({ uncountedSheetCount: 1, doubleFed: true })
-  );
-
-  await expectEndWithoutStopping(batch, daemon);
-});
-
 test('counts a double-fed sheet ejected after the feed has failed', async () => {
   const onDoubleFeedEjected = vi.fn();
   const { batch, daemon, firstSheet } = await startFeeding(
@@ -1530,10 +1749,10 @@ test('counts a double-fed sheet ejected after the feed has failed', async () => 
   await expectEndWithoutStopping(batch, daemon);
 });
 
-test('stopping the feed does not count an ejected double-fed sheet', async () => {
+test('finishing the feed skips an ejected double-fed sheet but returns the rest', async () => {
   const onDoubleFeedEjected = vi.fn();
   const { batch, daemon, firstSheet } = await startFeeding(
-    { batchEndGraceMs: 0 },
+    { trailingImagesWaitMs: 0 },
     { ejectDoubleFeeds: true, onDoubleFeedEjected }
   );
   daemon.sendSheet(1);
@@ -1542,16 +1761,18 @@ test('stopping the feed does not count an ejected double-fed sheet', async () =>
   daemon.sendDoubleFedSheet(3);
   daemon.sendSide(4, ScanSide.Front);
 
-  const stopped = batch.stopFeeding?.();
+  const finished = batch.finishFeeding?.();
   await daemon.expectCommand({ kind: 'scanStop' });
   daemon.sendSide(4, ScanSide.Back);
   daemon.respondOk();
-  expect(await stopped).toEqual(
-    ok({ uncountedSheetCount: 2, doubleFed: false })
-  );
+  await daemon.expectExit();
+  expect(await finished).toEqual(ok({ doubleFed: false }));
   expect(onDoubleFeedEjected).toHaveBeenCalledTimes(1);
+  expect(await batch.scanSheet()).toEqual(sheetImages(2));
+  expect(await batch.scanSheet()).toEqual(sheetImages(4));
+  expect(await batch.scanSheet()).toEqual(NO_MORE_SHEETS);
 
-  await expectEndWithoutStopping(batch, daemon);
+  await expectEndOfClosedSession(batch, daemon);
 });
 
 test('stops the scanner as soon as the feed fails so it feeds no more sheets', async () => {
@@ -1655,7 +1876,7 @@ test('keeps the batch open if scanning resumes during the grace period', async (
     vi.useRealTimers();
   });
   const { batch, daemon, firstSheet } = await startFeeding({
-    batchEndGraceMs: 1_000,
+    trailingImagesWaitMs: 1_000,
   });
 
   daemon.sendBatchEnd();
@@ -1671,6 +1892,213 @@ test('keeps the batch open if scanning resumes during the grace period', async (
   expect(await end).toEqual(NO_MORE_SHEETS);
 
   await expectEndWithoutStopping(batch, daemon);
+});
+
+function useFakeTimeouts(): void {
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+  onTestFinished(() => {
+    vi.useRealTimers();
+  });
+}
+
+test('treats the scanner going ready with paper in the feeder as a pause on the scanner', async () => {
+  useFakeTimeouts();
+  const logger = mockBaseLogger({ fn: vi.fn });
+  const onPausedOnScanner = vi.fn();
+  const { batch, daemon, firstSheet } = await startFeeding(
+    { logger, scannerPauseGraceMs: 1_000 },
+    { onPausedOnScanner }
+  );
+  daemon.sendSheet(1);
+  expect(await firstSheet).toEqual(sheetImages(1));
+
+  daemon.sendEvent(control(ControlType.Status, ScannerState.Ready));
+  await vi.advanceTimersByTimeAsync(500);
+  daemon.sendEvent(control(ControlType.Feeder, 1));
+  await vi.advanceTimersByTimeAsync(499);
+  daemon.expectNoMoreCommands();
+  await vi.advanceTimersByTimeAsync(1);
+  await daemon.expectCommand({ kind: 'setReady', ready: false });
+  daemon.respondOk();
+  await vi.waitFor(() => expect(onPausedOnScanner).toHaveBeenCalledOnce());
+  expect(logger.log).toHaveBeenCalledWith(LogEventId.ScannerEvent, 'system', {
+    message:
+      'DeskPro was paused on the scanner; its resume button is disabled until the batch resumes.',
+  });
+
+  daemon.sendEvent(control(ControlType.Status, ScannerState.NotReady));
+  daemon.sendEvent(control(ControlType.Status, ScannerState.Ready));
+  await vi.advanceTimersByTimeAsync(1_000);
+  expect(onPausedOnScanner).toHaveBeenCalledOnce();
+
+  const finished = batch.finishFeeding?.();
+  await daemon.expectCommand({ kind: 'scanStop' });
+  daemon.respondOk();
+  await vi.advanceTimersByTimeAsync(0);
+  await daemon.expectExit();
+  expect(await finished).toEqual(ok({ doubleFed: false }));
+  expect(await batch.scanSheet()).toEqual(NO_MORE_SHEETS);
+
+  await expectEndOfClosedSession(batch, daemon);
+});
+
+test('keeps images that arrive while stopping a feed that was already draining', async () => {
+  useFakeTimeouts();
+  const { batch, daemon, firstSheet } = await startFeeding({
+    trailingImagesWaitMs: 1_000,
+  });
+  daemon.sendSheet(1);
+  expect(await firstSheet).toEqual(sheetImages(1));
+
+  daemon.sendBatchEnd();
+  await vi.advanceTimersByTimeAsync(500);
+  const finished = batch.finishFeeding?.();
+  await daemon.expectCommand({ kind: 'scanStop' });
+  await vi.advanceTimersByTimeAsync(600);
+  daemon.sendSheet(2);
+  daemon.respondOk();
+  await vi.advanceTimersByTimeAsync(1_000);
+  await daemon.expectExit();
+  expect(await finished).toEqual(ok({ doubleFed: false }));
+  expect(await batch.scanSheet()).toEqual(sheetImages(2));
+  expect(await batch.scanSheet()).toEqual(NO_MORE_SHEETS);
+
+  await expectEndOfClosedSession(batch, daemon);
+});
+
+test('treats paper added after the end of the stack as a pause on the scanner', async () => {
+  useFakeTimeouts();
+  const onPausedOnScanner = vi.fn();
+  const { batch, daemon, firstSheet } = await startFeeding(
+    { trailingImagesWaitMs: 1_000, scannerPauseGraceMs: 1_000 },
+    { onPausedOnScanner }
+  );
+  daemon.sendSheet(1);
+  expect(await firstSheet).toEqual(sheetImages(1));
+
+  daemon.sendBatchEnd();
+  await vi.advanceTimersByTimeAsync(500);
+  daemon.sendEvent(control(ControlType.Feeder, 1));
+  await vi.advanceTimersByTimeAsync(1_000);
+  await daemon.expectCommand({ kind: 'setReady', ready: false });
+  daemon.respondOk();
+  await vi.waitFor(() => expect(onPausedOnScanner).toHaveBeenCalledOnce());
+
+  const finished = batch.finishFeeding?.();
+  await daemon.expectCommand({ kind: 'scanStop' });
+  daemon.respondOk();
+  await vi.advanceTimersByTimeAsync(1_000);
+  await daemon.expectExit();
+  expect(await finished).toEqual(ok({ doubleFed: false }));
+  expect(await batch.scanSheet()).toEqual(NO_MORE_SHEETS);
+
+  await expectEndOfClosedSession(batch, daemon);
+});
+
+test('pauses the batch when the scanner does not answer disabling its resume button', async () => {
+  useFakeTimeouts();
+  const logger = mockBaseLogger({ fn: vi.fn });
+  const onPausedOnScanner = vi.fn();
+  const { batch, daemon } = await startFeeding(
+    { logger, scannerPauseGraceMs: 1_000, exitTimeoutMs: 2_000 },
+    { onPausedOnScanner }
+  );
+
+  daemon.sendEvent(control(ControlType.Status, ScannerState.Ready));
+  await vi.advanceTimersByTimeAsync(1_000);
+  await daemon.expectCommand({ kind: 'setReady', ready: false });
+  await vi.advanceTimersByTimeAsync(2_000);
+  expect(onPausedOnScanner).toHaveBeenCalledOnce();
+  expect(logger.log).toHaveBeenCalledWith(LogEventId.ScannerEvent, 'system', {
+    message:
+      'DeskPro was paused on the scanner, but disabling its resume button failed: DeskPro did not answer within 2000 ms',
+    disposition: 'failure',
+  });
+
+  const ended = batch.endBatch();
+  await daemon.expectCommand({ kind: 'scanStop' });
+  daemon.respondOk();
+  daemon.respondOk();
+  await vi.advanceTimersByTimeAsync(0);
+  await daemon.expectExit();
+  await ended;
+  daemon.expectNoMoreCommands();
+});
+
+test('logs a pause on the scanner that it cannot disable the resume button for', async () => {
+  useFakeTimeouts();
+  const logger = mockBaseLogger({ fn: vi.fn });
+  const { batch, daemon } = await startFeeding({
+    logger,
+    scannerPauseGraceMs: 1_000,
+  });
+
+  daemon.sendEvent(control(ControlType.Status, ScannerState.Ready));
+  await vi.advanceTimersByTimeAsync(1_000);
+  await daemon.expectCommand({ kind: 'setReady', ready: false });
+  daemon.respondError('scannerErrorActive', 'scanner shows an error');
+  await vi.waitFor(() =>
+    expect(logger.log).toHaveBeenCalledWith(LogEventId.ScannerEvent, 'system', {
+      message:
+        'DeskPro was paused on the scanner, but disabling its resume button failed: scanner shows an error',
+      disposition: 'failure',
+    })
+  );
+
+  const ended = batch.endBatch();
+  await daemon.expectCommand({ kind: 'scanStop' });
+  daemon.respondOk();
+  await vi.advanceTimersByTimeAsync(0);
+  await daemon.expectExit();
+  await ended;
+  daemon.expectNoMoreCommands();
+});
+
+test('does not treat the scanner going ready as a pause if it then empties its feeder or scans on', async () => {
+  useFakeTimeouts();
+  const onPausedOnScanner = vi.fn();
+  const { batch, daemon, firstSheet } = await startFeeding(
+    { scannerPauseGraceMs: 1_000, trailingImagesWaitMs: 0 },
+    { onPausedOnScanner }
+  );
+
+  daemon.sendEvent(control(ControlType.Status, ScannerState.Ready));
+  await vi.advanceTimersByTimeAsync(500);
+  daemon.sendEvent(control(ControlType.Status, ScannerState.Scanning));
+  await vi.advanceTimersByTimeAsync(1_000);
+  daemon.sendSheet(1);
+  expect(await firstSheet).toEqual(sheetImages(1));
+
+  daemon.sendEvent(control(ControlType.Status, ScannerState.Ready));
+  await vi.advanceTimersByTimeAsync(500);
+  daemon.sendEvent(control(ControlType.Feeder, 0));
+  const end = batch.scanSheet();
+  await vi.advanceTimersByTimeAsync(1_000);
+  expect(await end).toEqual(NO_MORE_SHEETS);
+  expect(onPausedOnScanner).not.toHaveBeenCalled();
+
+  await expectEndWithoutStopping(batch, daemon);
+});
+
+test('does not treat the scanner going ready after being asked to stop as a pause on the scanner', async () => {
+  useFakeTimeouts();
+  const onPausedOnScanner = vi.fn();
+  const { batch, daemon } = await startFeeding(
+    { scannerPauseGraceMs: 1_000, trailingImagesWaitMs: 0 },
+    { onPausedOnScanner }
+  );
+
+  daemon.sendEvent(control(ControlType.Status, ScannerState.Ready));
+  const finished = batch.finishFeeding?.();
+  await daemon.expectCommand({ kind: 'scanStop' });
+  daemon.sendEvent(control(ControlType.Status, ScannerState.Ready));
+  daemon.respondOk();
+  await vi.advanceTimersByTimeAsync(1_000);
+  await daemon.expectExit();
+  expect(await finished).toEqual(ok({ doubleFed: false }));
+  expect(onPausedOnScanner).not.toHaveBeenCalled();
+
+  await expectEndOfClosedSession(batch, daemon);
 });
 
 test('kills the daemon when starting the scan does not answer', async () => {

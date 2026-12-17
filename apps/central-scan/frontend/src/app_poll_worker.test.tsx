@@ -114,7 +114,10 @@ test('poll worker can adjudicate a sheet that needs review', async () => {
         state: 'needsReview',
         batchId: 'batch-id',
         sheetId: 'sheet-id',
-        uncountedSheetCount: 0,
+        sheetsAboveCount: 0,
+        reviewSheetCount: 1,
+        isScanningRemainingSheets: false,
+        doubleFed: false,
       }
     )
   );
@@ -134,7 +137,7 @@ test('poll worker can adjudicate a sheet that needs review', async () => {
   );
 
   apiMock.expectRejectSheet();
-  await userEvent.click(screen.getButton('Confirm Ballot Removed'));
+  await userEvent.click(screen.getButton('Confirm Sheet Removed'));
   apiMock.setStatus(
     mockStatus(
       { batches: [mockBatch({ id: 'batch-id', endedAt: undefined })] },
@@ -143,14 +146,12 @@ test('poll worker can adjudicate a sheet that needs review', async () => {
         batchId: 'batch-id',
         pauseReason: {
           type: 'review',
-          sheetId: 'sheet-id',
-          uncountedSheetCount: 0,
           doubleFed: false,
         },
       }
     )
   );
-  await screen.findByText('A ballot required review');
+  await screen.findByText('A sheet required review');
 });
 
 test('lock screen and invalid card screen mention poll worker when the poll worker role is enabled', async () => {

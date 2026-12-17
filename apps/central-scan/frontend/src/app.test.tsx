@@ -142,7 +142,10 @@ test('shows the ballot eject screen while a sheet needs review', async () => {
         state: 'needsReview',
         batchId: 'batch-id',
         sheetId: 'sheet-id',
-        uncountedSheetCount: 0,
+        sheetsAboveCount: 0,
+        reviewSheetCount: 1,
+        isScanningRemainingSheets: false,
+        doubleFed: false,
       }
     )
   );
@@ -165,7 +168,10 @@ test('shows the ballot eject screen while a sheet needs review', async () => {
         state: 'needsReview',
         batchId: 'batch-id',
         sheetId: 'sheet-id-2',
-        uncountedSheetCount: 0,
+        sheetsAboveCount: 0,
+        reviewSheetCount: 1,
+        isScanningRemainingSheets: false,
+        doubleFed: false,
       }
     )
   );
@@ -179,7 +185,7 @@ test('shows the ballot eject screen while a sheet needs review', async () => {
   await screen.findByRole('heading', { name: 'Blank Ballot' });
 
   apiMock.expectRejectSheet();
-  await userEvent.click(screen.getButton('Confirm Ballot Removed'));
+  await userEvent.click(screen.getButton('Confirm Sheet Removed'));
   apiMock.setStatus(
     mockStatus(
       { batches: [mockBatch({ id: 'batch-id', endedAt: undefined })] },
@@ -188,14 +194,12 @@ test('shows the ballot eject screen while a sheet needs review', async () => {
         batchId: 'batch-id',
         pauseReason: {
           type: 'review',
-          sheetId: 'sheet-id-2',
-          uncountedSheetCount: 0,
           doubleFed: false,
         },
       }
     )
   );
-  await screen.findByText('A ballot required review');
+  await screen.findByText('A sheet required review');
 });
 
 test('a batch pauses when the tray empties, continues, and is saved', async () => {

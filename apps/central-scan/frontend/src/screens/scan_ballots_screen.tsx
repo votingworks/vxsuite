@@ -10,7 +10,6 @@ import { throwIllegalValue } from '@votingworks/basics';
 import { NavigationScreen } from '../navigation_screen.tsx';
 import { BatchSummaryStats } from '../components/batch_summary_stats.tsx';
 import { EjectedDoubleFeedsNotice } from '../components/ejected_double_feeds_notice.tsx';
-import { UncountedSheetsNotice } from '../components/uncounted_sheets_notice.tsx';
 import { DoubleFeedStopNotice } from '../components/double_feed_stop_notice.tsx';
 import { DiscardedBatchesNotice } from '../components/discarded_batches_notice.tsx';
 import {
@@ -190,35 +189,66 @@ function SheetCount({ count }: { count: number }): JSX.Element {
   );
 }
 
-function scannerErrorSubtitle(
+interface ErrorMessage {
+  readonly title: string;
+  readonly instructions: string;
+}
+
+const DISCARD_AND_RESCAN = 'Then discard this batch and rescan it.';
+
+function scannerErrorMessage(
   code: Extract<BatchErrorReason, { type: 'scanner' }>['code']
-): string {
+): ErrorMessage {
   switch (code) {
     case 'jammed':
-      return `The scanner jammed. Open the scanner and remove any ballots inside. Then clear any error on the scanner’s screen, discard this batch, and rescan the ballots.`;
+      return {
+        title: 'Scanner Jammed',
+        instructions: `Remove any sheets inside the scanner and clear the error on its screen. ${DISCARD_AND_RESCAN}`,
+      };
     case 'double_feed':
-      return `The scanner fed more than one sheet at once. Remove any ballots inside the scanner and separate any sheets stuck together. If the scanner shows an error, clear it. Then discard this batch and rescan the ballots.`;
+      return {
+        title: 'Double Feed',
+        instructions: `Remove any sheets inside the scanner, separate them, and clear any error on its screen. ${DISCARD_AND_RESCAN}`,
+      };
     case 'cover_open':
-      return `The scanner cover is open. Remove any ballots inside and close the cover. Then clear any error on the scanner’s screen, discard this batch, and rescan the ballots.`;
+      return {
+        title: 'Scanner Cover Open',
+        instructions: `Remove any sheets inside the scanner, close the cover, and clear any error on its screen. ${DISCARD_AND_RESCAN}`,
+      };
     case 'staple_detected':
-      return `The scanner detected a staple or paper clip. Open the scanner, remove any ballots inside, and remove the staple or clip. Then clear the error on the scanner’s screen, discard this batch, and rescan the ballots.`;
+      return {
+        title: 'Staple Detected',
+        instructions: `Remove any sheets inside the scanner and remove the staple or paper clip. Clear the error on the scanner’s screen. ${DISCARD_AND_RESCAN}`,
+      };
     case 'stopped_on_scanner':
-      return `Scanning was stopped on the scanner. Open the scanner and remove any ballots inside. Then clear the error on the scanner’s screen, discard this batch, and rescan the ballots.`;
+      return {
+        title: 'Stop Button Pressed',
+        instructions: `Remove any sheets inside the scanner and clear the error on its screen. ${DISCARD_AND_RESCAN}`,
+      };
     case 'error_active':
-      return `The scanner is showing an error. Clear it on the scanner’s screen, discard this batch, then rescan the ballots.`;
+      return {
+        title: 'Scanner Error',
+        instructions: `Clear the error on the scanner’s screen. ${DISCARD_AND_RESCAN}`,
+      };
     case 'scan_failed':
-      return `The scanner failed. Check the scanner, discard this batch, then rescan the ballots.`;
+      return {
+        title: 'Scan Failed',
+        instructions: `Check the scanner. ${DISCARD_AND_RESCAN}`,
+      };
     default:
       throwIllegalValue(code);
   }
 }
 
-function errorSubtitle(errorReason: BatchErrorReason): string {
+function errorMessage(errorReason: BatchErrorReason): ErrorMessage {
   switch (errorReason.type) {
     case 'scanner':
-      return scannerErrorSubtitle(errorReason.code);
+      return scannerErrorMessage(errorReason.code);
     case 'internal':
-      return 'Discard this batch, then rescan the ballots.';
+      return {
+        title: 'Error',
+        instructions: 'Discard this batch and rescan it.',
+      };
     default:
       throwIllegalValue(errorReason, 'type');
   }
@@ -377,7 +407,7 @@ export function ScanBallotsScreen({
               string | undefined
             > = {
               'tray-empty': 'Input tray empty',
-              review: 'A ballot required review',
+              review: 'A sheet required review',
               'double-feed': 'The scanner fed more than one sheet at once',
               manual: undefined,
             };
@@ -414,16 +444,10 @@ export function ScanBallotsScreen({
                   )}
                   {status.isScannerErrorActive && (
                     <Callout color="danger" icon="Danger">
-                      The scanner is showing an error. Clear it on the scanner’s
-                      screen, then continue scanning.
+                      Clear the error on the scanner’s screen, then continue
+                      scanning.
                     </Callout>
                   )}
-                  {status.pauseReason.type === 'review' &&
-                    status.pauseReason.uncountedSheetCount > 0 && (
-                      <UncountedSheetsNotice
-                        count={status.pauseReason.uncountedSheetCount}
-                      />
-                    )}
                   {(status.pauseReason.type === 'double-feed' ||
                     (status.pauseReason.type === 'review' &&
                       status.pauseReason.doubleFed)) && (
@@ -466,7 +490,8 @@ export function ScanBallotsScreen({
             );
           }
 
-          case 'error':
+          case 'error': {
+            const { title, instructions } = errorMessage(status.errorReason);
             return (
               <Container>
                 <IllustrationPanel>
@@ -479,10 +504,10 @@ export function ScanBallotsScreen({
                     title={
                       <React.Fragment>
                         <Icons.Closed color="danger" />
-                        Error
+                        {title}
                       </React.Fragment>
                     }
-                    subtitle={errorSubtitle(status.errorReason)}
+                    subtitle={instructions}
                     batch={batch}
                   />
                   {ejectedDoubleFeedsNotice}
@@ -498,6 +523,7 @@ export function ScanBallotsScreen({
                 </ControlsPanel>
               </Container>
             );
+          }
 
           default:
             throwIllegalValue(status, 'state');

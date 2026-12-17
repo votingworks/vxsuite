@@ -9,8 +9,6 @@ export type BatchPauseReason =
   | { type: 'tray-empty' }
   | {
       type: 'review';
-      sheetId: Id;
-      uncountedSheetCount: number;
       doubleFed: boolean;
     }
   | { type: 'double-feed' }
@@ -27,7 +25,14 @@ export type BatchScannerMachineStatus =
       state: 'needsReview';
       batchId: Id;
       sheetId: Id;
-      uncountedSheetCount: number;
+      /** How many sheets lie above this one in the output tray. */
+      sheetsAboveCount: number;
+      /** How many sheets await review, including this one. */
+      reviewSheetCount: number;
+      /** Whether the scanner is still returning sheets it fed, which may need review too. */
+      isScanningRemainingSheets: boolean;
+      /** Whether the scanner stopped on a double feed, which it holds in its output rollers. */
+      doubleFed: boolean;
     }
   | {
       state: 'paused';

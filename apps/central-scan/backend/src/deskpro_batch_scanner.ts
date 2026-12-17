@@ -1,12 +1,5 @@
 import { readFile } from 'node:fs/promises';
-import {
-  assert,
-  err,
-  ok,
-  type Result,
-  sleep,
-  timeout,
-} from '@votingworks/basics';
+import { err, ok, type Result, sleep, timeout } from '@votingworks/basics';
 import { isDeviceAttached } from '@votingworks/backend';
 import { type BaseLogger, LogEventId } from '@votingworks/logging';
 import {
@@ -25,11 +18,14 @@ import type {
   BatchScanner,
   BatchScannerError,
   ScanOptions,
+  StoppedFeed,
 } from './batch_scanner.ts';
 import {
-  DEFAULT_BATCH_END_GRACE_MS,
+  DEFAULT_TRAILING_IMAGES_WAIT_MS,
+  DEFAULT_SCANNER_PAUSE_GRACE_MS,
   DeskProBatchFeed,
   type DeskProBatchFeedOptions,
+  type DisarmError,
   type ScannerStepError,
 } from './deskpro_batch_feed.ts';
 
@@ -58,7 +54,8 @@ export interface DeskProBatchScannerOptions {
   readonly connectRetryDelayMs?: number;
   readonly setupTimeoutMs?: number;
   readonly exitTimeoutMs?: number;
-  readonly batchEndGraceMs?: number;
+  readonly trailingImagesWaitMs?: number;
+  readonly scannerPauseGraceMs?: number;
   /** How long a check for the imprinter cartridge stays current. */
   readonly imprinterCheckIntervalMs?: number;
 }
@@ -138,6 +135,19 @@ async function endSession(
   }
 }
 
+/** Reports how a feed stopped. */
+function toStoppedFeed(
+  session: Session,
+  stopped: Result<void, BatchScannerError>
+): Result<StoppedFeed, BatchScannerError> {
+  if (stopped.isErr()) {
+    return err(stopped.err());
+  }
+  const failure = session.feed.failedWith();
+  if (failure && failure.code !== 'double_feed') return err(failure);
+  return ok({ doubleFed: failure !== undefined });
+}
+
 /**
  * A {@link BatchScanner} for the InoTec SCAMAX DeskPro. Each batch runs its own `deskproctl`
  * session, since only a fresh process reliably reconnects after the scanner is lost.
@@ -151,7 +161,8 @@ export class DeskProBatchScanner implements BatchScanner {
   private readonly connectRetryDelayMs: number;
   private readonly setupTimeoutMs: number;
   private readonly exitTimeoutMs: number;
-  private readonly batchEndGraceMs: number;
+  private readonly trailingImagesWaitMs: number;
+  private readonly scannerPauseGraceMs: number;
   private readonly imprinterCheckIntervalMs: number;
   private liveConnections = 0;
   private imprinterCheck?: ImprinterCheck;
@@ -166,7 +177,8 @@ export class DeskProBatchScanner implements BatchScanner {
     connectRetryDelayMs = DEFAULT_CONNECT_RETRY_DELAY_MS,
     setupTimeoutMs = DEFAULT_SETUP_TIMEOUT_MS,
     exitTimeoutMs = DEFAULT_EXIT_TIMEOUT_MS,
-    batchEndGraceMs = DEFAULT_BATCH_END_GRACE_MS,
+    trailingImagesWaitMs = DEFAULT_TRAILING_IMAGES_WAIT_MS,
+    scannerPauseGraceMs = DEFAULT_SCANNER_PAUSE_GRACE_MS,
     imprinterCheckIntervalMs = DEFAULT_IMPRINTER_CHECK_INTERVAL_MS,
   }: DeskProBatchScannerOptions) {
     this.createClient = () => {
@@ -190,7 +202,8 @@ export class DeskProBatchScanner implements BatchScanner {
     this.connectRetryDelayMs = connectRetryDelayMs;
     this.setupTimeoutMs = setupTimeoutMs;
     this.exitTimeoutMs = exitTimeoutMs;
-    this.batchEndGraceMs = batchEndGraceMs;
+    this.trailingImagesWaitMs = trailingImagesWaitMs;
+    this.scannerPauseGraceMs = scannerPauseGraceMs;
     this.imprinterCheckIntervalMs = imprinterCheckIntervalMs;
   }
 
@@ -295,6 +308,7 @@ export class DeskProBatchScanner implements BatchScanner {
     imprintIdPrefix,
     ejectDoubleFeeds = false,
     onDoubleFeedEjected,
+    onPausedOnScanner,
   }: ScanOptions = {}): BatchControl {
     let opening: Promise<Result<Session, BatchScannerError>> | undefined;
     const onDoubleFeed = (
@@ -310,17 +324,51 @@ export class DeskProBatchScanner implements BatchScanner {
       });
       if (ejected) onDoubleFeedEjected?.();
     };
+    const onLateImage = ({ seqId, endorserBackText }: ImageHeader) => {
+      this.logger.log(LogEventId.ScannerEvent, 'system', {
+        message: `DeskPro sent an image of sheet ${seqId} after the feed ended; the batch will not count it.`,
+        disposition: 'failure',
+        ...(endorserBackText ? { ballotAuditId: endorserBackText } : {}),
+      });
+    };
+    const onScannerPaused = (disarmed: Result<void, DisarmError>) => {
+      this.logger.log(LogEventId.ScannerEvent, 'system', {
+        message: disarmed.isOk()
+          ? 'DeskPro was paused on the scanner; its resume button is disabled until the batch resumes.'
+          : `DeskPro was paused on the scanner, but disabling its resume button failed: ${disarmed.err().message}`,
+        ...(disarmed.isOk() ? {} : { disposition: 'failure' }),
+      });
+      onPausedOnScanner?.();
+    };
+    let draining: Promise<Result<StoppedFeed, BatchScannerError>> | undefined;
+    let closing: Promise<void> | undefined;
+    const closeSession = (session: Session): Promise<void> => {
+      closing ??= this.closeSession(session);
+      return closing;
+    };
 
     return {
       scanSheet: async () => {
+        if (!opening && draining) {
+          return ok(undefined);
+        }
         opening ??= this.openSession({
           imprintIdPrefix,
           ejectDoubleFeeds,
           onDoubleFeed,
+          onLateImage,
+          onPausedOnScanner: onScannerPaused,
         })
           .then((opened) =>
             opened.isOk() ? this.startFeeding(opened.ok()) : opened
           )
+          .then((opened) => {
+            if (opened.isOk()) {
+              const session = opened.ok();
+              void session.feed.whenEnded().then(() => closeSession(session));
+            }
+            return opened;
+          })
           .then((opened) =>
             opened.isErr() && !this.isAttached()
               ? err({ ...opened.err(), code: 'disconnected' })
@@ -341,64 +389,66 @@ export class DeskProBatchScanner implements BatchScanner {
         return sheet;
       },
 
-      stopFeeding: async () => {
-        const opened = await opening;
-        assert(opened?.isOk());
-        const session = opened.ok();
-        const stopped = await this.stopFeed(session);
-        if (stopped.isErr()) {
-          await killSession(session);
-          return err(stopped.err());
-        }
-        const failure = session.feed.failedWith();
-        if (failure && failure.code !== 'double_feed') return err(failure);
-        return ok({
-          uncountedSheetCount: stopped.unsafeUnwrap(),
-          doubleFed: failure !== undefined,
-        });
+      finishFeeding: () => {
+        draining ??= (async () => {
+          const opened = await opening;
+          if (!opened?.isOk()) {
+            return ok({ doubleFed: false });
+          }
+          const session = opened.ok();
+          const drained = await session.feed.drain();
+          await closeSession(session);
+          return toStoppedFeed(session, drained);
+        })();
+        return draining;
       },
 
-      // TODO: stop the feed at manual pauses too, so a resumed batch doesn't
-      // drop queued sheets.
       endBatch: async () => {
         const opened = await opening;
         if (opened?.isOk()) {
           const session = opened.ok();
-          const stopped = await this.stopFeed(session);
-          if (stopped.isErr()) {
-            await killSession(session);
-          } else {
-            await endSession(session, this.exitTimeoutMs);
-          }
+          await closeSession(session);
+          this.logDroppedAuditIds(session.feed.queuedAuditIds());
         }
       },
     };
   }
 
-  /** Stops the feed, logging the IDs imprinted on sheets it drops, which get a new one when rescanned. */
-  private async stopFeed(
-    session: Session
-  ): Promise<Result<number, BatchScannerError>> {
+  /**
+   * Stops the scanner and ends the session, so neither the scanner's Start button nor its resume
+   * button can feed sheets the batch won't see; kills the session if the scanner won't stop.
+   */
+  private async closeSession(session: Session): Promise<void> {
     const stopped = await session.feed.stop();
-    const droppedAuditIds = session.feed.queuedAuditIds();
+    if (stopped.isErr()) {
+      await killSession(session);
+    } else {
+      await endSession(session, this.exitTimeoutMs);
+    }
+  }
+
+  /** Logs the IDs imprinted on sheets the batch drops, which get a new one when rescanned. */
+  private logDroppedAuditIds(droppedAuditIds: readonly string[]): void {
     if (droppedAuditIds.length > 0) {
       this.logger.log(LogEventId.ScannerEvent, 'system', {
         message: `Dropped ${droppedAuditIds.length} imprinted sheet(s) the batch will not count; rescanning imprints a new ID.`,
         droppedAuditIds: droppedAuditIds.join(','),
       });
     }
-    return stopped;
   }
 
   private async openSession({
     imprintIdPrefix,
     ejectDoubleFeeds,
     onDoubleFeed,
+    onLateImage,
+    onPausedOnScanner,
   }: {
     imprintIdPrefix?: string;
-    ejectDoubleFeeds: boolean;
-    onDoubleFeed: (header: ImageHeader, ejected: boolean) => void;
-  }): Promise<Result<Session, BatchScannerError>> {
+  } & Pick<
+    DeskProBatchFeedOptions,
+    'ejectDoubleFeeds' | 'onDoubleFeed' | 'onLateImage' | 'onPausedOnScanner'
+  >): Promise<Result<Session, BatchScannerError>> {
     const shippedProfile = await readFile(
       imprintIdPrefix === undefined
         ? this.profilePath
@@ -412,10 +462,13 @@ export class DeskProBatchScanner implements BatchScanner {
 
     for (let attempt = 1; ; attempt += 1) {
       const session = startSession(this.createClient(), {
-        batchEndGraceMs: this.batchEndGraceMs,
+        trailingImagesWaitMs: this.trailingImagesWaitMs,
+        scannerPauseGraceMs: this.scannerPauseGraceMs,
         stopTimeoutMs: this.exitTimeoutMs,
         ejectDoubleFeeds,
         onDoubleFeed,
+        onLateImage,
+        onPausedOnScanner,
       });
       const setUpResult = await timeout(
         this.setupTimeoutMs,

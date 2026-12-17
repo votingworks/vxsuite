@@ -119,6 +119,15 @@ test('uses the Fujitsu while it is attached and the DeskPro is not', async () =>
   expect(deskPro.scanner.startBatch).not.toHaveBeenCalled();
 });
 
+test('checks each scanner at most once per attachment check', () => {
+  const { deskPro, fujitsu, scanner } = setUp();
+  fujitsu.state.attached = true;
+
+  expect(scanner.isAttached()).toEqual(true);
+  expect(deskPro.scanner.isAttached).toHaveBeenCalledTimes(1);
+  expect(fujitsu.scanner.isAttached).toHaveBeenCalledTimes(1);
+});
+
 test('uses the Fujitsu when neither scanner has been attached', () => {
   const { fujitsu, scanner } = setUp();
 
