@@ -1,7 +1,10 @@
 import {
+  type BallotStyle,
   type Contest,
   type ElectionDefinition,
   getContests,
+  getPrimaryElectionType,
+  type PartyId,
 } from '@votingworks/types';
 import { assertDefined } from '@votingworks/basics';
 import { format } from '@votingworks/utils';
@@ -101,6 +104,8 @@ export function BallotStyleReadinessReport(
     election.precincts.map((p) => [p.id, p.name])
   );
 
+  const partyLabelVisible = getPrimaryElectionType(election) === 'closed';
+
   return (
     <section>
       <H2>Ballot Styles</H2>
@@ -111,11 +116,10 @@ export function BallotStyleReadinessReport(
               <SuccessIcon /> {b.id}
             </H3>
             <BallotStyleInfoContent>
-              {b.partyId && (
+              {partyLabelVisible && (
                 <BallotStyleDetail
                   label="Party"
-                  // oxlint-disable-next-line @typescript-eslint/no-non-null-assertion
-                  values={partyNames[b.partyId]!}
+                  values={partyLabel(b, partyNames)}
                 />
               )}
               <BallotStyleDetail
@@ -154,5 +158,14 @@ export function BallotStyleReadinessReport(
         ))}
       </BallotStyleInfoList>
     </section>
+  );
+}
+
+function partyLabel(bs: BallotStyle, partyNames: Record<PartyId, string>) {
+  if (!bs.partyId) return 'No Party';
+
+  return assertDefined(
+    partyNames[bs.partyId],
+    `party '${bs.partyId}' not found for ballot style ${bs.id}`
   );
 }
