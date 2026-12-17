@@ -5,7 +5,10 @@ import {
   ElectionSerializationFormatSchema,
   type SoftwareVersion,
 } from '@votingworks/types';
-import { translateAllElectionPackageStrings } from '@votingworks/backend';
+import {
+  generateAudioIdsAndClips,
+  translateAllElectionPackageStrings,
+} from '@votingworks/backend';
 import {
   createPlaywrightRendererPool,
   hmpbStringsCatalog,
@@ -228,10 +231,14 @@ export async function generateElectionPackageAndBallots(
       softwareVersion: jurisdiction.softwareVersion,
       electionSerializationFormat,
       audio: shouldExportAudio
-        ? {
-            speechSynthesizer,
+        ? generateAudioIdsAndClips({
+            appStrings: translatedStrings.appStrings,
+            electionStrings: translatedStrings.electionStrings,
             electionTtsEdits: await store.ttsEditsAll({ jurisdictionId }),
-          }
+            speechSynthesizer,
+            emitProgress: (progress, total) =>
+              emitProgress('Generating audio', progress, total),
+          })
         : undefined,
       shouldExportSampleBallots,
       shouldExportTestBallots,

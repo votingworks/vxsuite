@@ -51,6 +51,7 @@ import {
   type Contest,
   DEFAULT_SYSTEM_SETTINGS,
   type Election,
+  ElectionPackageFileName,
   type ElectionType,
   hasSplits,
   HmpbBallotPaperSize,
@@ -67,7 +68,10 @@ import {
 import { suppressingConsoleOutput } from '@votingworks/test-utils';
 import {
   BooleanEnvironmentVariableName,
+  getEntries,
   getFeatureFlagMock,
+  openZip,
+  readTextEntry,
 } from '@votingworks/utils';
 import {
   attachUsbDrive,
@@ -77,6 +81,7 @@ import {
   mockSystemAdministratorAuth,
   saveTmpFile,
 } from '../test/app.ts';
+import { loadStringsAndAudio } from './election_definition/audio.ts';
 
 const featureFlagMock = getFeatureFlagMock();
 vi.mock(import('@votingworks/utils'), async (importActual) => ({
@@ -1961,6 +1966,28 @@ async function createFinalizableElection(
   return spec.electionId;
 }
 
+function saveAudioClipsForAllStrings(
+  workspace: ReturnType<typeof buildTestEnvironment>['workspace'],
+  electionId: string
+): void {
+  const store = workspace.store.electionDefinition;
+  const { election } = assertDefined(store.getElection(electionId));
+  const { languageCodes } = assertDefined(store.getElectionInfo());
+  for (const languageCode of languageCodes) {
+    store.updateAudioClips(
+      electionId,
+      languageCode,
+      loadStringsAndAudio(store, election, languageCode).map(
+        ({ key, text }) => ({
+          key,
+          text: assertDefined(text),
+          audioData: Buffer.from('ID3 clip'),
+        })
+      )
+    );
+  }
+}
+
 async function waitForElectionPackage(
   api: ReturnType<typeof buildTestEnvironment>['electionDefinitionApiClient'],
   electionId: string
@@ -2049,6 +2076,7 @@ test('finalize locks the election definition, builds its election package and co
     null
   );
 
+  saveAudioClipsForAllStrings(workspace, electionId);
   await api.finalizeElection({ electionId });
   expect(logger.logAsCurrentRole).toHaveBeenCalledWith(
     LogEventId.ElectionDefinitionFinalized,
@@ -2300,6 +2328,7 @@ test('a failed build deletes its partial output and returns the election definit
     return Promise.reject(new Error('ENOSPC: no space left on device'));
   });
 
+  saveAudioClipsForAllStrings(workspace, electionId);
   await api.finalizeElection({ electionId });
   expect(await waitForElectionPackage(api, electionId)).toEqual({
     status: 'failed',
@@ -2350,7 +2379,11 @@ test('election package includes a generated straight party contest when the stat
     ...stateFeatureConfigs.DEMO,
     STRAIGHT_PARTY_VOTING: true,
   });
-  const { electionDefinitionApiClient: api, auth } = buildTestEnvironment();
+  const {
+    electionDefinitionApiClient: api,
+    auth,
+    workspace,
+  } = buildTestEnvironment();
   mockSystemAdministratorAuth(auth);
   const electionId = await createFinalizableElection(api);
   (
@@ -2398,6 +2431,7 @@ test('election package includes a generated straight party contest when the stat
   vi.mocked(renderElectionPackageAndBallots).mockRejectedValueOnce(
     new Error('not rendered')
   );
+  saveAudioClipsForAllStrings(workspace, electionId);
   await api.finalizeElection({ electionId });
   await waitForElectionPackage(api, electionId);
   expect(
@@ -2482,6 +2516,7 @@ test('election package uses the saved translations', async () => {
     }))
   );
 
+  saveAudioClipsForAllStrings(workspace, electionId);
   await api.finalizeElection({ electionId });
   const electionPackage = await waitForElectionPackage(api, electionId);
   assert(electionPackage?.status === 'succeeded');
@@ -2499,6 +2534,75 @@ test('election package uses the saved translations', async () => {
     electionTitle: 'Elección General',
     contestTitle: { mayor: 'es: Mayor' },
   });
+}, 60_000);
+
+test('election package includes the saved audio clips', async () => {
+  const {
+    electionDefinitionApiClient: api,
+    auth,
+    workspace,
+  } = buildTestEnvironment();
+  mockSystemAdministratorAuth(auth);
+  const electionId = await createFinalizableElection(api);
+
+  saveAudioClipsForAllStrings(workspace, electionId);
+  await api.finalizeElection({ electionId });
+  const electionPackage = await waitForElectionPackage(api, electionId);
+  assert(electionPackage?.status === 'succeeded');
+
+  const packagePath = assertDefined(
+    workspace.store.getElectionPackageFilePath(
+      assertDefined(workspace.store.getCurrentElectionId())
+    )
+  );
+  const { electionPackage: parsedPackage } = (
+    await readElectionPackageFromFile(packagePath)
+  ).unsafeUnwrap();
+  expect(parsedPackage.uiStringAudioIds).toMatchObject({
+    en: {
+      contestTitle: { mayor: ['contestTitle:mayor'] },
+      electionTitle: ['electionTitle'],
+    },
+  });
+  const audioClipsEntry = find(
+    getEntries(await openZip(readFileSync(packagePath))),
+    (entry) => entry.name === ElectionPackageFileName.AUDIO_CLIPS
+  );
+  expect((await readTextEntry(audioClipsEntry)).split('\n')).toContain(
+    '{"dataBase64":"SUQzIGNsaXA=","id":"contestTitle:mayor","languageCode":"en"}'
+  );
+}, 60_000);
+
+test('election package has no audio when the state does not support audio', async () => {
+  vi.mocked(getStateFeaturesConfig).mockReturnValue({
+    ...stateFeatureConfigs.DEMO,
+    AUDIO_ENABLED: false,
+  });
+  const {
+    electionDefinitionApiClient: api,
+    auth,
+    workspace,
+  } = buildTestEnvironment();
+  mockSystemAdministratorAuth(auth);
+  const electionId = await createFinalizableElection(api);
+
+  await api.finalizeElection({ electionId });
+  const electionPackage = await waitForElectionPackage(api, electionId);
+  assert(electionPackage?.status === 'succeeded');
+
+  const entryNames = getEntries(
+    await openZip(
+      readFileSync(
+        assertDefined(
+          workspace.store.getElectionPackageFilePath(
+            assertDefined(workspace.store.getCurrentElectionId())
+          )
+        )
+      )
+    )
+  ).map((entry) => entry.name);
+  expect(entryNames).not.toContain(ElectionPackageFileName.AUDIO_IDS);
+  expect(entryNames).not.toContain(ElectionPackageFileName.AUDIO_CLIPS);
 }, 60_000);
 
 test('finalize rejects straight party voting when no district covers every precinct', async () => {
@@ -2579,6 +2683,7 @@ test('a failed election package build returns the election definition to editing
     new Error('Contest is too long')
   );
 
+  saveAudioClipsForAllStrings(workspace, electionId);
   await api.finalizeElection({ electionId });
   expect(await waitForElectionPackage(api, electionId)).toEqual({
     status: 'failed',
@@ -2645,6 +2750,7 @@ test('a build that fails after configuring VxAdmin still records the election pa
       : Promise.resolve()
   );
 
+  saveAudioClipsForAllStrings(workspace, electionId);
   await api.finalizeElection({ electionId });
   expect(await waitForElectionPackage(api, electionId)).toEqual(
     expect.objectContaining({ status: 'succeeded' })
@@ -2671,7 +2777,11 @@ test('an election definition cannot be finalized while VxAdmin is configured fro
 });
 
 test('an election definition cannot be discarded while its election package is being built', async () => {
-  const { electionDefinitionApiClient: api, auth } = buildTestEnvironment();
+  const {
+    electionDefinitionApiClient: api,
+    auth,
+    workspace,
+  } = buildTestEnvironment();
   mockSystemAdministratorAuth(auth);
   const electionId = await createFinalizableElection(api);
   const render = deferred<ElectionPackageAndBallotsOutput>();
@@ -2679,6 +2789,7 @@ test('an election definition cannot be discarded while its election package is b
     render.promise
   );
 
+  saveAudioClipsForAllStrings(workspace, electionId);
   await api.finalizeElection({ electionId });
   expect(await api.getElectionPackageRenderingStatus({ electionId })).toEqual({
     status: 'building',
@@ -2701,6 +2812,7 @@ test('VxAdmin cannot be configured from a USB drive while an election definition
     apiClient,
     electionDefinitionApiClient: api,
     auth,
+    workspace,
   } = buildTestEnvironment();
   mockSystemAdministratorAuth(auth);
   const electionId = await createFinalizableElection(api);
@@ -2708,6 +2820,7 @@ test('VxAdmin cannot be configured from a USB drive while an election definition
   vi.mocked(renderElectionPackageAndBallots).mockReturnValueOnce(
     render.promise
   );
+  saveAudioClipsForAllStrings(workspace, electionId);
   await api.finalizeElection({ electionId });
   await vi.waitFor(() =>
     expect(vi.mocked(renderElectionPackageAndBallots)).toHaveBeenCalled()
@@ -2761,6 +2874,7 @@ test('saveElectionPackageBallots saves the built official and test ballot zips t
     })
   ).rejects.toThrow('Election package has not been built');
 
+  saveAudioClipsForAllStrings(workspace, electionId);
   await api.finalizeElection({ electionId });
   const electionPackage = await waitForElectionPackage(api, electionId);
   assert(electionPackage?.status === 'succeeded');
@@ -2846,6 +2960,7 @@ test('saveElectionPackageBallots rejects ballots the election package does not h
     electionPackageScratchPath: packagePath,
     officialBallotsPath: 'official-ballots.zip',
   });
+  saveAudioClipsForAllStrings(workspace, electionId);
   await api.finalizeElection({ electionId });
   await waitForElectionPackage(api, electionId);
 
@@ -2878,6 +2993,7 @@ test('getElectionPackageRenderingStatus reports whether the built ballot files a
     electionPackageScratchPath: packagePath,
     officialBallotsPath: 'official-ballots.zip',
   });
+  saveAudioClipsForAllStrings(workspace, electionId);
   await api.finalizeElection({ electionId });
   await waitForElectionPackage(api, electionId);
 
