@@ -42,6 +42,7 @@ import {
   DateWithoutTime,
   err,
   extractErrorMessage,
+  iter,
   ok,
   type Optional,
   type Result,
@@ -71,7 +72,7 @@ import { readdir, readFile, writeFile } from 'node:fs/promises';
 import { dirSync, tmpNameSync } from 'tmp';
 import {
   authenticateSignedQuickResultsReportingUrl,
-  decryptAes256,
+  decryptAes256Batch,
   decodeQuickResultsMessage,
 } from '@votingworks/auth';
 import {
@@ -195,6 +196,13 @@ export type AuthErrorCode =
    * The user is logged in, but does not have access to the requested resource.
    */
   | 'auth:forbidden';
+
+interface CvrEntry {
+  readonly cvrReport: ReturnType<
+    typeof CastVoteRecordReportWithoutMetadataSchema.parse
+  >;
+  readonly encryptedBallotAuditId: string;
+}
 
 class AuthError extends grout.UserError {
   // oxlint-disable-next-line @typescript-eslint/no-useless-constructor
@@ -1118,39 +1126,58 @@ export function buildApi(ctx: AppContext) {
         const cvrIds = await getExportedCastVoteRecordIds(cvrExportDirectory);
         assert(cvrIds.length > 0, 'No CVR IDs found in the input directory');
 
-        const decryptedFilePaths = [];
-        for (const cvrId of cvrIds) {
-          const cvrContents = await readFile(
-            path.join(
-              cvrExportDirectory,
-              cvrId,
-              CastVoteRecordExportFileName.CAST_VOTE_RECORD_REPORT
-            ),
-            'utf-8'
-          );
-          const cvrReport = safeParseJson(
-            cvrContents,
-            CastVoteRecordReportWithoutMetadataSchema
-          ).unsafeUnwrap();
-          assert(cvrReport.CVR?.length === 1);
-          const cvr = assertDefined(cvrReport.CVR[0]);
-          const decryptedBallotAuditId = await decryptAes256(
+        const BALLOT_AUDIT_ID_DECRYPTION_BATCH_SIZE = 500;
+        const decryptedFilePaths: string[] = [];
+        for (const cvrIdBatch of iter(cvrIds).chunks<number>(
+          BALLOT_AUDIT_ID_DECRYPTION_BATCH_SIZE
+        )) {
+          const cvrEntries: CvrEntry[] = [];
+          for (const cvrId of cvrIdBatch) {
+            const cvrContents = await readFile(
+              path.join(
+                cvrExportDirectory,
+                cvrId,
+                CastVoteRecordExportFileName.CAST_VOTE_RECORD_REPORT
+              ),
+              'utf-8'
+            );
+            const cvrReport = safeParseJson(
+              cvrContents,
+              CastVoteRecordReportWithoutMetadataSchema
+            ).unsafeUnwrap();
+            assert(cvrReport.CVR?.length === 1);
+            const cvr = assertDefined(cvrReport.CVR[0]);
+            cvrEntries.push({
+              cvrReport,
+              encryptedBallotAuditId: assertDefined(
+                cvr.BallotAuditId,
+                `Missing BallotAuditId in CVR: ${cvrId}`
+              ),
+            });
+          }
+
+          const decryptedBallotAuditIds = await decryptAes256Batch(
             input.secretKey,
-            assertDefined(
-              cvr.BallotAuditId,
-              `Missing BallotAuditId in CVR: ${cvrId}`
+            cvrEntries.map(
+              ({ encryptedBallotAuditId }) => encryptedBallotAuditId
             )
           );
-          const decryptedFilePath = path.join(
-            outputDirectory,
-            `${decryptedBallotAuditId}.json`
-          );
-          await writeFile(
-            decryptedFilePath,
-            JSON.stringify(cvrReport, null, 2),
-            'utf-8'
-          );
-          decryptedFilePaths.push(decryptedFilePath);
+
+          for (const [index, { cvrReport }] of cvrEntries.entries()) {
+            const decryptedBallotAuditId = assertDefined(
+              decryptedBallotAuditIds[index]
+            );
+            const decryptedFilePath = path.join(
+              outputDirectory,
+              `${decryptedBallotAuditId}.json`
+            );
+            await writeFile(
+              decryptedFilePath,
+              JSON.stringify(cvrReport, null, 2),
+              'utf-8'
+            );
+            decryptedFilePaths.push(decryptedFilePath);
+          }
         }
 
         await execFile('zip', ['-j', outputZipPath, ...decryptedFilePaths]);

@@ -1,6 +1,6 @@
 import * as fs from 'node:fs';
 import { beforeEach, expect, test, vi } from 'vitest';
-import { readCastVoteRecordExport } from '@votingworks/backend';
+import { readCastVoteRecordExport, type Sheet } from '@votingworks/backend';
 import { getCastVoteRecordExportDirectoryPaths } from '@votingworks/backend/test-utils';
 import { assert, assertDefined, err, find, ok } from '@votingworks/basics';
 import {
@@ -25,7 +25,7 @@ import {
   electionFamousNames2021Fixtures,
   makeTemporaryDirectory,
 } from '@votingworks/fixtures';
-import { decryptAes256 } from '@votingworks/auth';
+import { decryptAes256Batch } from '@votingworks/auth';
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { LogEventId } from '@votingworks/logging';
@@ -40,6 +40,7 @@ import {
   pdfToImageSheet,
 } from '../test/helpers/shared_helpers.ts';
 import { BALLOT_AUDIT_ID_FILE_NAME } from './app.ts';
+import { encryptBallotAuditId, encryptBallotAuditIds } from './export.ts';
 
 vi.setConfig({ testTimeout: 30_000 });
 
@@ -569,11 +570,60 @@ test('audit ballot IDs', async () => {
       const secretKey = await readFile(secretKeyPath, 'utf-8');
 
       expect(
-        await decryptAes256(
-          secretKey,
-          assertDefined(castVoteRecords[0]!.BallotAuditId)
+        await decryptAes256Batch(secretKey, [
+          assertDefined(castVoteRecords[0]!.BallotAuditId),
+        ])
+      ).toEqual([ballotPropsWithAuditId.ballotAuditId]);
+
+      const rejectedSheet: Sheet = {
+        type: 'rejected',
+        id: 'rejected-sheet',
+        frontImagePath: '/tmp/front.jpg',
+        backImagePath: '/tmp/back.jpg',
+      };
+      expect(
+        await encryptBallotAuditId(
+          workspace.store,
+          assertDefined(workspace.store.getSystemSettings()),
+          rejectedSheet
         )
-      ).toEqual(ballotPropsWithAuditId.ballotAuditId);
+      ).toEqual(rejectedSheet);
+
+      // Early exit from encryptBallotAuditIds closes the underlying sheet iterator
+      let iteratorClosed = false;
+      function* twoSheets(): Generator<Sheet> {
+        try {
+          yield { ...rejectedSheet, id: 'sheet-1' };
+          yield { ...rejectedSheet, id: 'sheet-2' };
+        } finally {
+          iteratorClosed = true;
+        }
+      }
+      for await (const sheet of encryptBallotAuditIds(
+        workspace.store,
+        assertDefined(workspace.store.getSystemSettings()),
+        twoSheets(),
+        1
+      )) {
+        expect(sheet.id).toEqual('sheet-1');
+        break;
+      }
+      expect(iteratorClosed).toEqual(true);
+
+      // Exact batch multiple (no trailing partial batch)
+      const exactBatchResults: Sheet[] = [];
+      for await (const sheet of encryptBallotAuditIds(
+        workspace.store,
+        assertDefined(workspace.store.getSystemSettings()),
+        [
+          { ...rejectedSheet, id: 'sheet-1' },
+          { ...rejectedSheet, id: 'sheet-2' },
+        ],
+        2
+      )) {
+        exactBatchResults.push(sheet);
+      }
+      expect(exactBatchResults).toHaveLength(2);
 
       expect(logger.logAsCurrentRole).toHaveBeenCalledWith(
         LogEventId.FileSaved,

@@ -204,12 +204,17 @@ vi.mock(import('@votingworks/hmpb'), async (importActual) => {
 });
 
 // Mock decryption for ballotAuditIds
-vi.mock('@votingworks/auth', async (importActual) => ({
-  ...(await importActual()),
-  decryptAes256: vi
-    .fn()
-    .mockImplementation((_key, data) => `decrypted-${data}`),
-}));
+vi.mock(import('@votingworks/auth'), async (importActual) => {
+  const original = await importActual();
+  return {
+    ...original,
+    decryptAes256Batch: vi
+      .fn(original.decryptAes256Batch)
+      .mockImplementation((_key, data) =>
+        Promise.resolve(data.map((item) => `decrypted-${item}`))
+      ),
+  };
+});
 
 vi.mock(
   import('@votingworks/election-definition-backend'),
@@ -4673,7 +4678,7 @@ test('decryptCvrBallotAuditIds', async () => {
   ).unsafeUnwrap();
   for await (const cvrResult of cvrContents.castVoteRecordIterator) {
     const cvr = cvrResult.unsafeUnwrap();
-    // At the top of this file, we mock implementation for decryptAes256 to
+    // At the top of this file, we mock implementation for decryptAes256Batch to
     // create this expected decrypted value
     const cvrFileName = `decrypted-${cvr.castVoteRecord.BallotAuditId}.json`;
     const cvrFileEntry = getFileByName(decryptedCvrZipEntries, cvrFileName);
