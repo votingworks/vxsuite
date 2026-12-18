@@ -128,6 +128,15 @@ test('signMessage end-to-end', async () => {
     messageSignature,
     publicKey: vxScanPublicKey,
   });
+
+  // Large Buffer stdin when openssl exits early (empty signature) rejects cleanly instead of crashing with EPIPE
+  await expect(
+    verifySignature({
+      message: Buffer.alloc(256 * 1024, 0x61),
+      messageSignature: Buffer.of(),
+      publicKey: vxScanPublicKey,
+    })
+  ).rejects.toThrow();
 });
 
 test('AES encryption/decryption end-to-end', async () => {

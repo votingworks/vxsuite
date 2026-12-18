@@ -1,7 +1,7 @@
 import { Buffer } from 'node:buffer';
 import * as fs from 'node:fs/promises';
 import path from 'node:path';
-import { Readable, type Stream } from 'node:stream';
+import type { Stream } from 'node:stream';
 import { type FileResult, fileSync } from 'tmp';
 import { z } from 'zod/v4';
 import { assert } from '@votingworks/basics';
@@ -76,7 +76,7 @@ type OpensslParam = string | Buffer;
  */
 export async function openssl(
   params: OpensslParam[],
-  { stdin }: { stdin?: Stream } = {}
+  { stdin }: { stdin?: Stream | Buffer } = {}
 ): Promise<Buffer> {
   const processedParams: string[] = [];
   const tempFileResults: FileResult[] = [];
@@ -184,23 +184,25 @@ const VERIFICATION_TIME_MARGIN_MINUTES = 10;
  * Throws an error if signature verification fails.
  */
 export function verifyFirstCertWasSignedBySecondCert(
-  cert1: FilePathOrBuffer,
+  cert1: Buffer,
   cert2: FilePathOrBuffer
 ): Promise<Buffer> {
-  return openssl([
-    'verify',
-    // Setting an -attime in the future allows for verification of certs issued on machines with
-    // clocks slightly ahead of the current machine's. Such certs would otherwise be temporarily
-    // rejected, until the current machine's clock catches up to the cert start time.
-    '-attime',
-    `${Math.floor(Date.now() / 1000) + VERIFICATION_TIME_MARGIN_MINUTES * 60}`,
-    // -partial_chain allows for verification without a full cert chain, i.e., a chain of certs that
-    // ends with a self-signed cert.
-    '-partial_chain',
-    '-CAfile',
-    cert2,
-    cert1,
-  ]);
+  return openssl(
+    [
+      'verify',
+      // Setting an -attime in the future allows for verification of certs issued on machines with
+      // clocks slightly ahead of the current machine's. Such certs would otherwise be temporarily
+      // rejected, until the current machine's clock catches up to the cert start time.
+      '-attime',
+      `${Math.floor(Date.now() / 1000) + VERIFICATION_TIME_MARGIN_MINUTES * 60}`,
+      // -partial_chain allows for verification without a full cert chain, i.e., a chain of certs that
+      // ends with a self-signed cert.
+      '-partial_chain',
+      '-CAfile',
+      cert2,
+    ],
+    { stdin: cert1 }
+  );
 }
 
 /**
@@ -212,23 +214,14 @@ export async function verifySignature({
   messageSignature,
   publicKey,
 }: {
-  message: FilePathOrBuffer | Stream;
+  message: Buffer | Stream;
   messageSignature: FilePathOrBuffer;
   publicKey: FilePathOrBuffer;
 }): Promise<void> {
-  const params = [
-    'dgst',
-    '-sha256',
-    '-verify',
-    publicKey,
-    '-signature',
-    messageSignature,
-  ];
-  if (typeof message === 'string' || Buffer.isBuffer(message)) {
-    await openssl([...params, message]);
-    return;
-  }
-  await openssl(params, { stdin: message });
+  await openssl(
+    ['dgst', '-sha256', '-verify', publicKey, '-signature', messageSignature],
+    { stdin: message }
+  );
 }
 
 //
@@ -514,9 +507,8 @@ export async function signMessageHelper({
       ...opensslKeyParams('-inkey', signingPrivateKey),
     ],
     {
-      // Though small and not a stream, still pass the hash through the standard input to avoid
-      // having to temporarily write it to disk
-      stdin: Readable.from(hash),
+      // Pass the hash through standard input to avoid temporarily writing it to disk
+      stdin: hash,
     }
   );
 

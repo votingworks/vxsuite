@@ -756,3 +756,33 @@ test('encryptAes256 only encrypts data that fits in a single block', async () =>
     )
   ).rejects.toThrow('Input must be 128 bits or less');
 });
+
+test('openssl ignores EPIPE on stdin and rejects with process error', async () => {
+  const epipeError: NodeJS.ErrnoException = Object.assign(
+    new Error('write EPIPE'),
+    { code: 'EPIPE' }
+  );
+  setTimeout(() => {
+    mockChildProcess.stdin.emit('error', epipeError);
+    mockChildProcess.stderr.emit('data', Buffer.from('openssl failed'));
+    mockChildProcess.emit('close', errorExitCode);
+  });
+
+  await expect(
+    openssl(['dgst'], { stdin: Buffer.from('data') })
+  ).rejects.toThrow('openssl failed');
+});
+
+test('openssl rejects on non-EPIPE stdin error', async () => {
+  const stdinError: NodeJS.ErrnoException = Object.assign(
+    new Error('unexpected stdin failure'),
+    { code: 'EINVAL' }
+  );
+  setTimeout(() => {
+    mockChildProcess.stdin.emit('error', stdinError);
+  });
+
+  await expect(
+    openssl(['dgst'], { stdin: Buffer.from('data') })
+  ).rejects.toThrow('unexpected stdin failure');
+});
