@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useHistory } from 'react-router-dom';
 import { assertDefined, iter, type Result } from '@votingworks/basics';
 import { Button, Callout, Icons, styled } from '@votingworks/ui';
@@ -293,6 +293,13 @@ export function RegisteredVoterCountsGrid({
 }: RegisteredVoterCountsGridProps): JSX.Element {
   const [updating, setUpdating] = useState(false);
   const [error, setError] = useState<RegisteredVoterCountsUpdateError>();
+  const isMountedRef = useRef(false);
+  useEffect(() => {
+    isMountedRef.current = true;
+    return () => {
+      isMountedRef.current = false;
+    };
+  }, []);
   const columns = breakOutByParty
     ? [
         ...parties.map((party) => party.id),
@@ -390,6 +397,9 @@ export function RegisteredVoterCountsGrid({
           registeredVoterCounts: precinctCounts(precinct),
         }))
     );
+    if (!isMountedRef.current) {
+      return;
+    }
     setUpdating(false);
     if (result.isOk()) {
       setEditedDrafts({});
