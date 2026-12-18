@@ -21,7 +21,7 @@ import {
 import { TITLE } from './voter_turnout_report_screen.tsx';
 
 export function EditRegisteredVoterCountsScreen(): JSX.Element | null {
-  const { electionDefinition } = useContext(AppContext);
+  const { electionDefinition, isOfficialResults } = useContext(AppContext);
   assert(electionDefinition);
   const { election } = electionDefinition;
   const history = useHistory();
@@ -49,7 +49,7 @@ export function EditRegisteredVoterCountsScreen(): JSX.Element | null {
           </ExportActions>
         </div>
         <RegisteredVoterCountsGrid
-          isLocked={false}
+          isLocked={isOfficialResults}
           editing
           onEditingChange={() => history.push(routerPaths.voterTurnoutReport)}
           breakOutByParty={counts.some(({ count }) => count?.byParty)}

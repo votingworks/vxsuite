@@ -763,9 +763,14 @@ function buildApi({
       precincts: readonly PrecinctRegisteredVoterCounts[];
     }): Promise<Result<void, RegisteredVoterCountsUpdateError>> {
       const electionId = loadCurrentElectionIdOrThrow(workspace);
-      const { election } = assertDefined(
-        store.getElection(electionId)
-      ).electionDefinition;
+      const {
+        electionDefinition: { election },
+        isOfficialResults,
+      } = assertDefined(store.getElection(electionId));
+      assert(
+        !isOfficialResults,
+        'Cannot edit registered voter counts after results are official'
+      );
       const updates = input.precincts.map(
         ({ precinctId, registeredVoterCounts }) => {
           const precinct = assertDefined(

@@ -646,6 +646,27 @@ test('updating registered voter counts rejects parties that are not in the elect
   );
 });
 
+test('updating registered voter counts is rejected once results are official', async () => {
+  const electionDefinition =
+    electionPrimaryPrecinctSplitsFixtures.readElectionDefinition();
+  const { apiClient, auth } = buildTestEnvironment();
+  await configureMachine(apiClient, auth, electionDefinition);
+  mockElectionManagerAuth(auth, electionDefinition.election);
+  await apiClient.markResultsOfficial();
+
+  await suppressingConsoleOutput(async () => {
+    await expect(
+      apiClient.updateRegisteredVoterCountsAfterConfiguration({
+        precincts: [
+          { precinctId: 'precinct-c1-w1', registeredVoterCounts: undefined },
+        ],
+      })
+    ).rejects.toThrow(
+      'Cannot edit registered voter counts after results are official'
+    );
+  });
+});
+
 test('updating registered voter counts rejects counts that do not fit the precinct', async () => {
   const electionDefinition =
     electionPrimaryPrecinctSplitsFixtures.readElectionDefinition();

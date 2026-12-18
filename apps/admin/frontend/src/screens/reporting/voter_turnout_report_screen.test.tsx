@@ -129,3 +129,18 @@ test('links to editing registered voters', async () => {
   await userEvent.click(screen.getButton('Edit Registered Voters'));
   expect(history.location.pathname).toEqual('/reports/voter-turnout/edit');
 });
+
+test('disables editing registered voters once results are official', async () => {
+  apiMock.expectGetCastVoteRecordFileMode('official');
+  apiMock.setPrinterStatus({ connected: true });
+  apiMock.expectGetVoterTurnoutReportPreview('Mock Voter Turnout Report');
+  renderInAppContext(<VoterTurnoutReportScreen />, {
+    electionDefinition,
+    apiMock,
+    isOfficialResults: true,
+    usbDriveStatus: mockUsbDriveStatus('mounted'),
+  });
+
+  await screen.findByText('Mock Voter Turnout Report');
+  expect(screen.getButton('Edit Registered Voters')).toBeDisabled();
+});

@@ -33,7 +33,7 @@ const countsByParty: ElectionRegisteredVoterCountsByParty = {
   'precinct-2': { total: 10, byParty: { 0: 4, 1: 6 }, nonpartisan: 0 },
 };
 
-function renderScreen() {
+function renderScreen({ isOfficialResults = false } = {}) {
   const history = createMemoryHistory({
     initialEntries: ['/reports/voter-turnout/edit'],
   });
@@ -41,6 +41,7 @@ function renderScreen() {
     electionDefinition,
     apiMock,
     history,
+    isOfficialResults,
   });
   return history;
 }
@@ -129,6 +130,16 @@ test('does not save when a row is empty', async () => {
   await userEvent.click(screen.getButton('Save'));
 
   expect(history.location.pathname).toEqual('/reports/voter-turnout/edit');
+});
+
+test('does not allow edits once results are official', async () => {
+  apiMock.expectGetRegisteredVoterCounts(countsByParty);
+  renderScreen({ isOfficialResults: true });
+
+  await screen.findByRole('spinbutton', { name: 'Precinct 1 Mammal' });
+  expect(getCell('Precinct 1', 'Mammal')).toBeDisabled();
+  expect(screen.queryButton('Save')).toBeNull();
+  expect(screen.getButton('Back')).toBeEnabled();
 });
 
 test('back returns to the voter turnout report without saving', async () => {
