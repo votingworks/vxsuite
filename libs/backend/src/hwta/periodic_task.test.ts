@@ -13,7 +13,11 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-function run(task: TaskController<void, string>, step: () => void) {
+function run(
+  task: TaskController<void, string>,
+  step: () => void,
+  onPause?: () => void
+) {
   const logger = mockBaseLogger({ fn: vi.fn });
   const onError = vi.fn();
   const promise = runPeriodicTask({
@@ -23,6 +27,7 @@ function run(task: TaskController<void, string>, step: () => void) {
     logger,
     step,
     onError,
+    onPause,
   });
   return { logger, onError, promise };
 }
@@ -148,4 +153,29 @@ test('exits without sleeping when the step stops the task', async () => {
   const start = Date.now();
   await promise;
   expect(Date.now() - start).toBeLessThan(INTERVAL_MS);
+});
+
+test('calls `onPause` once per pause and reports its errors', async () => {
+  const task = TaskController.started<string>();
+  const step = vi.fn();
+  const error = new Error('pause failed');
+  const onPause = vi.fn().mockImplementationOnce(() => {
+    throw error;
+  });
+  const { onError, promise } = run(task, step, onPause);
+  await vi.waitFor(() => expect(step).toHaveBeenCalledTimes(1));
+
+  task.pause();
+  await vi.advanceTimersByTimeAsync(INTERVAL_MS * 3);
+  expect(onPause).toHaveBeenCalledTimes(1);
+  expect(onError).toHaveBeenCalledWith(error);
+
+  task.resume();
+  await vi.waitFor(() => expect(step).toHaveBeenCalledTimes(2));
+  task.pause();
+  await vi.advanceTimersByTimeAsync(INTERVAL_MS);
+  expect(onPause).toHaveBeenCalledTimes(2);
+
+  task.stop('done');
+  await promise;
 });

@@ -24,11 +24,13 @@ export interface PeriodicTaskOptions<State, Product> {
   readonly logger: BaseLogger;
   readonly step: () => Promise<void> | void;
   readonly onError: (error: unknown) => void;
+  readonly onPause?: () => Promise<void> | void;
 }
 
 /**
  * Runs `step` every `intervalMs` while `task` is running, until it is stopped.
- * Step errors are logged and passed to `onError`.
+ * Calls `onPause` once each time the loop finds the task paused. Errors from
+ * either are logged and passed to `onError`.
  */
 export async function runPeriodicTask<State, Product>({
   name,
@@ -37,6 +39,7 @@ export async function runPeriodicTask<State, Product>({
   logger,
   step,
   onError,
+  onPause,
 }: PeriodicTaskOptions<State, Product>): Promise<void> {
   logger.log(LogEventId.BackgroundTaskStarted, 'system', {
     message: `${name} starting`,
@@ -47,7 +50,23 @@ export async function runPeriodicTask<State, Product>({
   const stopped = new AbortController();
   void task.waitUntilIsStopped().then(() => stopped.abort());
 
+  function handleError(error: unknown) {
+    logger.log(LogEventId.BackgroundTaskFailure, 'system', {
+      disposition: 'failure',
+      message: `${name} failed: ${extractErrorMessage(error)}`,
+    });
+    onError(error);
+  }
+
   while (true) {
+    if (task.isPaused() && onPause) {
+      try {
+        await onPause();
+      } catch (error) {
+        handleError(error);
+      }
+    }
+
     await task.waitUntilIsRunning();
     if (task.isStopped()) break;
     if (!task.isRunning()) continue;
@@ -55,11 +74,7 @@ export async function runPeriodicTask<State, Product>({
     try {
       await step();
     } catch (error) {
-      logger.log(LogEventId.BackgroundTaskFailure, 'system', {
-        disposition: 'failure',
-        message: `${name} failed: ${extractErrorMessage(error)}`,
-      });
-      onError(error);
+      handleError(error);
     }
 
     if (task.isStopped()) break;
