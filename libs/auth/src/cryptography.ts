@@ -550,36 +550,118 @@ export async function generateRandomAes256Key(): Promise<string> {
   return (await openssl(['rand', String(32)])).toString('hex');
 }
 
-/**
- * Encrypts the given utf8-encoded input string using AES-256-ECB with the
- * specified hex-encoded key, returning the encrypted data in base64 encoding.
- * To ensure this encryption is used securely, we want to output no more than a
- * single block of data (128 bits of input).
- */
-export async function encryptAes256(
-  key: string,
-  input: string
-): Promise<string> {
-  assert(Buffer.from(key, 'hex').length === 32, 'Key must be 256 bits');
-  const inputBuffer = Buffer.from(input, 'utf-8');
-  assert(inputBuffer.length <= 16, 'Input must be 128 bits or less');
-  return (
-    await openssl(['enc', '-aes-256-ecb', '-K', key, '-in', inputBuffer])
-  ).toString('base64');
+const AES_BLOCK_SIZE_BYTES = 16;
+
+function pkcs7Pad(input: Buffer): Buffer {
+  assert(
+    input.length < AES_BLOCK_SIZE_BYTES,
+    'Input must be less than 128 bits'
+  );
+  const padLength = AES_BLOCK_SIZE_BYTES - input.length;
+  return Buffer.concat([input, Buffer.alloc(padLength, padLength)]);
+}
+
+function pkcs7Unpad(block: Buffer): Buffer {
+  assert(
+    block.length === AES_BLOCK_SIZE_BYTES,
+    'Expected single AES block to unpad'
+  );
+  // oxlint-disable-next-line @typescript-eslint/no-non-null-assertion
+  const padLength = block[AES_BLOCK_SIZE_BYTES - 1]!;
+  assert(
+    padLength >= 1 && padLength <= AES_BLOCK_SIZE_BYTES,
+    'Invalid PKCS#7 padding'
+  );
+  for (
+    let i = AES_BLOCK_SIZE_BYTES - padLength;
+    i < AES_BLOCK_SIZE_BYTES;
+    i += 1
+  ) {
+    assert(block[i] === padLength, 'Invalid PKCS#7 padding');
+  }
+  return block.subarray(0, AES_BLOCK_SIZE_BYTES - padLength);
 }
 
 /**
- * Decrypts the given base64-encoded input string using AES-256-ECB with the
- * specified hex-encoded key, returning the decrypted data as a utf8-encoded
- * string.
+ * Encrypts a batch of utf8-encoded input strings using AES-256-ECB with the
+ * specified hex-encoded key in a single OpenSSL invocation, returning the
+ * encrypted data in base64 encoding. To ensure this encryption is used
+ * securely, each input must be less than 128 bits so PKCS#7 padding outputs a
+ * single 128-bit block.
  */
-export async function decryptAes256(
+export async function encryptAes256Batch(
   key: string,
-  input: string
-): Promise<string> {
-  const inputBuffer = Buffer.from(input, 'base64');
-  assert(inputBuffer.length === 16, 'Input must be exactly 128 bits');
-  return (
-    await openssl(['enc', '-d', '-aes-256-ecb', '-K', key, '-in', inputBuffer])
-  ).toString('utf-8');
+  inputs: readonly string[]
+): Promise<string[]> {
+  assert(Buffer.from(key, 'hex').length === 32, 'Key must be 256 bits');
+  if (inputs.length === 0) {
+    return [];
+  }
+
+  const paddedBlocks = inputs.map((input) =>
+    pkcs7Pad(Buffer.from(input, 'utf-8'))
+  );
+
+  const encrypted = await openssl(
+    ['enc', '-aes-256-ecb', '-nopad', '-K', key],
+    { stdin: Buffer.concat(paddedBlocks) }
+  );
+  assert(
+    encrypted.length === paddedBlocks.length * AES_BLOCK_SIZE_BYTES,
+    'Unexpected encrypted batch length'
+  );
+
+  const results: string[] = [];
+  for (let i = 0; i < paddedBlocks.length; i += 1) {
+    results.push(
+      encrypted
+        .subarray(i * AES_BLOCK_SIZE_BYTES, (i + 1) * AES_BLOCK_SIZE_BYTES)
+        .toString('base64')
+    );
+  }
+  return results;
+}
+
+/**
+ * Decrypts a batch of base64-encoded 128-bit ciphertexts using AES-256-ECB with
+ * the specified hex-encoded key in a single OpenSSL invocation, returning the
+ * decrypted data as utf8-encoded strings.
+ */
+export async function decryptAes256Batch(
+  key: string,
+  inputs: readonly string[]
+): Promise<string[]> {
+  assert(Buffer.from(key, 'hex').length === 32, 'Key must be 256 bits');
+  if (inputs.length === 0) {
+    return [];
+  }
+
+  const ciphertextBlocks: Buffer[] = [];
+  for (const input of inputs) {
+    const inputBuffer = Buffer.from(input, 'base64');
+    assert(
+      inputBuffer.length === AES_BLOCK_SIZE_BYTES,
+      'Input must be exactly 128 bits'
+    );
+    ciphertextBlocks.push(inputBuffer);
+  }
+
+  const decrypted = await openssl(
+    ['enc', '-d', '-aes-256-ecb', '-nopad', '-K', key],
+    { stdin: Buffer.concat(ciphertextBlocks) }
+  );
+  assert(
+    decrypted.length === ciphertextBlocks.length * AES_BLOCK_SIZE_BYTES,
+    'Unexpected decrypted batch length'
+  );
+
+  const results: string[] = [];
+  for (let i = 0; i < ciphertextBlocks.length; i += 1) {
+    const block = decrypted.subarray(
+      i * AES_BLOCK_SIZE_BYTES,
+      (i + 1) * AES_BLOCK_SIZE_BYTES
+    );
+    results.push(pkcs7Unpad(block).toString('utf-8'));
+  }
+  return results;
 }

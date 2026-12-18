@@ -16,7 +16,7 @@ import {
   createCertHelper,
   type CreateCertInput,
   createCertSigningRequest,
-  encryptAes256,
+  encryptAes256Batch,
   generateRandomAes256Key,
   manageOpensslConfig,
   openssl,
@@ -747,14 +747,13 @@ test('generateRandomAesKey', async () => {
   expect(spawn).toHaveBeenNthCalledWith(1, 'openssl', ['rand', '32']);
 });
 
-test('encryptAes256 only encrypts data that fits in a single block', async () => {
+test('encryptAes256Batch only encrypts data that fits in a single block', async () => {
   const mockRandomKey = Buffer.from(range(0, 32).map((i) => i)).toString('hex');
   await expect(
-    encryptAes256(
-      mockRandomKey,
-      Buffer.from(range(0, 17).map((i) => i)).toString('utf-8')
-    )
-  ).rejects.toThrow('Input must be 128 bits or less');
+    encryptAes256Batch(mockRandomKey, [
+      Buffer.from(range(0, 16).map((i) => i)).toString('utf-8'),
+    ])
+  ).rejects.toThrow('Input must be less than 128 bits');
 });
 
 test('openssl ignores EPIPE on stdin and rejects with process error', async () => {
