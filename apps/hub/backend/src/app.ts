@@ -209,6 +209,15 @@ function requireJurisdictionAccess(user: User, jurisdiction: Jurisdiction) {
   }
 }
 
+function withoutStraightPartyContests(election: Election): Election {
+  return {
+    ...election,
+    contests: election.contests.filter(
+      (contest) => contest.type !== 'straight-party'
+    ),
+  };
+}
+
 async function isQaEnabledForElection(
   store: Store,
   electionId: ElectionId
@@ -381,7 +390,7 @@ export function buildApi(ctx: AppContext) {
                 isMiCombinedBallotPrimary:
                   isCombinedBallotPrimary(sourceElection),
                 election: prepareElectionForEditing({
-                  election: sourceElection,
+                  election: withoutStraightPartyContests(sourceElection),
                   newId: input.newId,
                   stateFeatures,
                 }),
@@ -446,8 +455,9 @@ export function buildApi(ctx: AppContext) {
       },
       context: ApiContext
     ): Promise<ElectionId> {
-      const { election: sourceElection, ballotTemplateId } =
+      const { election: storedSourceElection, ballotTemplateId } =
         await store.getElection(input.electionId);
+      const sourceElection = withoutStraightPartyContests(storedSourceElection);
 
       const destJurisdiction = await store.getJurisdiction(
         input.destJurisdictionId

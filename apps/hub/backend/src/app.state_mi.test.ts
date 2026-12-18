@@ -3,7 +3,12 @@ import { afterAll, expect, test, vi } from 'vitest';
 import { find } from '@votingworks/basics';
 import { electionGeneralFixtures } from '@votingworks/fixtures';
 import { readElectionPackageFromBuffer } from '@votingworks/backend';
-import { BallotType, ElectionIdSchema, unsafeParse } from '@votingworks/types';
+import {
+  BallotType,
+  type Election,
+  ElectionIdSchema,
+  unsafeParse,
+} from '@votingworks/types';
 import {
   exportElectionPackage,
   getExportedFile,
@@ -143,5 +148,100 @@ test('general elections include generated straight party contest', async () => {
   expect(await apiClient.listContests({ electionId })).toEqual([
     straightPartyContest,
     ...reorderedRealContests,
+  ]);
+});
+
+test('cloneElection regenerates straight party contest', async () => {
+  const election = electionGeneralFixtures.readElection();
+  const { apiClient, auth0 } = await setupApp({
+    organizations,
+    jurisdictions,
+    users: [...users, miUser],
+  });
+  auth0.setLoggedInUser(miUser);
+
+  const srcElectionId = (
+    await apiClient.loadElection({
+      newId: 'mi-election-id',
+      jurisdictionId: miJurisdiction.id,
+      upload: {
+        format: 'vxf',
+        electionFileContents: Buffer.from(JSON.stringify(election)),
+      },
+    })
+  ).unsafeUnwrap();
+
+  const destElectionId = await apiClient.cloneElection({
+    electionId: srcElectionId,
+    destElectionId: 'mi-election-clone-id',
+    destJurisdictionId: miJurisdiction.id,
+  });
+
+  const destContests = await apiClient.listContests({
+    electionId: destElectionId,
+  });
+  const destParties = await apiClient.listParties({
+    electionId: destElectionId,
+  });
+  const straightPartyContests = destContests.filter(
+    (contest) => contest.type === 'straight-party'
+  );
+  expect(straightPartyContests).toEqual([
+    expect.objectContaining({
+      id: `${destElectionId}-straight-party-contest`,
+      type: 'straight-party',
+      title: 'Straight Party Ticket',
+      optionIds: destParties.map((party) => party.id),
+    }),
+  ]);
+});
+
+test('loadElection regenerates straight party contest from an election file that includes one', async () => {
+  const election = electionGeneralFixtures.readElection();
+  const electionWithStraightPartyContest: Election = {
+    ...election,
+    contests: [
+      {
+        id: 'uploaded-straight-party-contest',
+        type: 'straight-party',
+        title: 'Uploaded Straight Party Ticket',
+        districtId: election.districts[0]!.id,
+        optionIds: election.parties.map((party) => party.id),
+      },
+      ...election.contests,
+    ],
+  };
+  const { apiClient, auth0 } = await setupApp({
+    organizations,
+    jurisdictions,
+    users: [...users, miUser],
+  });
+  auth0.setLoggedInUser(miUser);
+
+  const electionId = (
+    await apiClient.loadElection({
+      newId: 'mi-election-id',
+      jurisdictionId: miJurisdiction.id,
+      upload: {
+        format: 'vxf',
+        electionFileContents: Buffer.from(
+          JSON.stringify(electionWithStraightPartyContest)
+        ),
+      },
+    })
+  ).unsafeUnwrap();
+
+  const contests = await apiClient.listContests({ electionId });
+  const parties = await apiClient.listParties({ electionId });
+  const straightPartyContests = contests.filter(
+    (contest) => contest.type === 'straight-party'
+  );
+  expect(straightPartyContests).toEqual([
+    expect.objectContaining({
+      id: `${electionId}-straight-party-contest`,
+      type: 'straight-party',
+      title: 'Straight Party Ticket',
+      optionIds: parties.map((party) => party.id),
+    }),
   ]);
 });
