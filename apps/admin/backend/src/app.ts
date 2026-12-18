@@ -19,6 +19,8 @@ import {
   isCombinedBallotPrimary,
   type DippedSmartCardAuth,
   type CandidateOrderings,
+  PrecinctRegisteredVoterCountByPartyEntrySchema,
+  unsafeParse,
 } from '@votingworks/types';
 import {
   assert,
@@ -77,7 +79,13 @@ import {
   findDriveByPurpose,
 } from '@votingworks/usb-drive';
 import ZipStream from 'zip-stream';
-import { isBallotsZipFileName } from '@votingworks/election-definition-backend';
+import {
+  hasOnlyElectionParties,
+  isBallotsZipFileName,
+  type PrecinctRegisteredVoterCounts,
+  registeredVoterCountsMatchPrecinct,
+  type RegisteredVoterCountsUpdateError,
+} from '@votingworks/election-definition-backend';
 import { AvahiService } from '@votingworks/networking';
 import type {
   CastVoteRecordFileRecord,
@@ -749,6 +757,63 @@ function buildApi({
         return null;
       }
       return store.getRegisteredVoterCounts(currentElectionId) ?? null;
+    },
+
+    async updateRegisteredVoterCountsAfterConfiguration(input: {
+      precincts: readonly PrecinctRegisteredVoterCounts[];
+    }): Promise<Result<void, RegisteredVoterCountsUpdateError>> {
+      const electionId = loadCurrentElectionIdOrThrow(workspace);
+      const {
+        electionDefinition: { election },
+        isOfficialResults,
+      } = assertDefined(store.getElection(electionId));
+      assert(
+        !isOfficialResults,
+        'Cannot edit registered voter counts after results are official'
+      );
+      const updates = input.precincts.map(
+        ({ precinctId, registeredVoterCounts }) => {
+          const precinct = assertDefined(
+            election.precincts.find(({ id }) => id === precinctId),
+            'Precinct not found'
+          );
+          const parsed =
+            registeredVoterCounts === undefined
+              ? undefined
+              : unsafeParse(
+                  PrecinctRegisteredVoterCountByPartyEntrySchema,
+                  registeredVoterCounts
+                );
+          assert(
+            parsed === undefined ||
+              registeredVoterCountsMatchPrecinct(precinct, parsed),
+            'Registered voter counts do not match the precinct'
+          );
+          return { precinctId, registeredVoterCounts: parsed };
+        }
+      );
+      const precinctIds = updates
+        .map(({ precinctId }) => precinctId)
+        .join(', ');
+      if (
+        !updates.every(
+          ({ registeredVoterCounts }) =>
+            registeredVoterCounts === undefined ||
+            hasOnlyElectionParties(registeredVoterCounts, election.parties)
+        )
+      ) {
+        await logger.logAsCurrentRole(LogEventId.RegisteredVoterCountsUpdated, {
+          message: `Error updating registered voter counts for precincts ${precinctIds} in the configured election: registered voter counts include a party that is not in the election.`,
+          disposition: 'failure',
+        });
+        return err('invalid-registered-voter-count-party');
+      }
+      store.updateRegisteredVoterCounts(electionId, updates);
+      await logger.logAsCurrentRole(LogEventId.RegisteredVoterCountsUpdated, {
+        message: `Updated registered voter counts for precincts ${precinctIds} in the configured election.`,
+        disposition: 'success',
+      });
+      return ok();
     },
 
     async markResultsOfficial(): Promise<void> {

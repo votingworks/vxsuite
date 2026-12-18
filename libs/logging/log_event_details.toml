@@ -1367,3 +1367,9 @@ eventId = "election-definition-discarded"
 eventType = "user-action"
 documentationMessage = "A user discarded the election definition being designed."
 restrictInDocumentationToApps = ["vx-admin"]
+
+[Events.RegisteredVoterCountsUpdated]
+eventId = "registered-voter-counts-updated"
+eventType = "user-action"
+documentationMessage = "User edited registered voter counts after election configuration."
+restrictInDocumentationToApps = ["vx-admin"]

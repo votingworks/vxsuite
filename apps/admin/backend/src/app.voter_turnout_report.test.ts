@@ -11,7 +11,7 @@ import {
   getFeatureFlagMock,
 } from '@votingworks/utils';
 import { HP_4001_PRINTER_CONFIG, renderToPdf } from '@votingworks/printing';
-import { assertDefined, err } from '@votingworks/basics';
+import { assertDefined, err, ok } from '@votingworks/basics';
 import { pdfToText } from '@votingworks/backend';
 import { LogEventId } from '@votingworks/logging';
 import {
@@ -23,9 +23,10 @@ import {
   type ElectionRegisteredVoterCountsByParty,
   fromTotalRegisteredVoterCounts,
   hasSplits,
+  type PrecinctWithSplitsRegisteredVoterCountsByParty,
   type RegisteredVoterCount,
 } from '@votingworks/types';
-import { zipFile } from '@votingworks/test-utils';
+import { suppressingConsoleOutput, zipFile } from '@votingworks/test-utils';
 import {
   attachUsbDrive,
   buildTestEnvironment,
@@ -495,4 +496,209 @@ test('voter turnout report has no party rows without counts by party', async () 
     assertDefined(mockPrinterHandler.getLastPrintPath())
   );
   expect(text).not.toContain('Mammal');
+});
+
+test('updating registered voter counts replaces the counts of the listed precincts and changes the voter turnout report', async () => {
+  const electionDefinition =
+    electionTwoPartyPrimaryFixtures.readElectionDefinition();
+  const { election } = electionDefinition;
+  const { apiClient, auth, logger, mockPrinterHandler, workspace } =
+    buildTestEnvironment();
+  mockSystemAdministratorAuth(auth);
+  await configureWithRegisteredVoterCountsByParty(
+    apiClient,
+    electionDefinition,
+    {
+      'precinct-1': { total: 16, byParty: { 0: 8, 1: 5 }, nonpartisan: 3 },
+      'precinct-2': { total: 10, byParty: { 0: 4, 1: 6 } },
+    }
+  );
+  mockElectionManagerAuth(auth, election);
+  await apiClient.setManualResults({
+    precinctId: 'precinct-1',
+    ballotStyleGroupId: '1M',
+    votingMethod: 'precinct',
+    manualResults: buildManualResultsFixture({
+      election,
+      ballotCount: 6,
+      contestResultsSummaries: {},
+    }),
+  });
+
+  const updatedCount: RegisteredVoterCount = {
+    total: 24,
+    byParty: { 0: 12, 1: 10 },
+    nonpartisan: 2,
+  };
+  expect(
+    await apiClient.updateRegisteredVoterCountsAfterConfiguration({
+      precincts: [
+        { precinctId: 'precinct-1', registeredVoterCounts: updatedCount },
+      ],
+    })
+  ).toEqual(ok());
+  expect(logger.logAsCurrentRole).toHaveBeenLastCalledWith(
+    LogEventId.RegisteredVoterCountsUpdated,
+    {
+      message:
+        'Updated registered voter counts for precincts precinct-1 in the configured election.',
+      disposition: 'success',
+    }
+  );
+  expect(await apiClient.getRegisteredVoterCounts()).toEqual({
+    'precinct-1': updatedCount,
+    'precinct-2': { total: 10, byParty: { 0: 4, 1: 6 } },
+  });
+
+  mockPrinterHandler.connectPrinter(HP_4001_PRINTER_CONFIG);
+  await apiClient.printVoterTurnoutReport();
+  const text = await pdfToText(
+    assertDefined(mockPrinterHandler.getLastPrintPath())
+  );
+  // Mammal in precinct 1: 6 / 12
+  expect(text).toContain('50.0%');
+  // Precinct 1: 6 / 24
+  expect(text).toContain('25.0%');
+
+  (
+    await apiClient.updateRegisteredVoterCountsAfterConfiguration({
+      precincts: [{ precinctId: 'precinct-2' }],
+    })
+  ).unsafeUnwrap();
+  expect(
+    workspace.store.getRegisteredVoterCounts(
+      assertDefined(workspace.store.getCurrentElectionId())
+    )
+  ).toEqual({ 'precinct-1': updatedCount });
+});
+
+test('updating registered voter counts replaces split counts', async () => {
+  const electionDefinition =
+    electionPrimaryPrecinctSplitsFixtures.readElectionDefinition();
+  const { apiClient, auth } = buildTestEnvironment();
+  mockSystemAdministratorAuth(auth);
+  await configureWithRegisteredVoterCountsByParty(
+    apiClient,
+    electionDefinition,
+    {
+      'precinct-c2': {
+        splits: {
+          'precinct-c2-split-1': { total: 20, byParty: { 0: 20, 1: 0 } },
+          'precinct-c2-split-2': { total: 7, byParty: { 0: 3, 1: 4 } },
+        },
+      },
+    }
+  );
+  mockElectionManagerAuth(auth, electionDefinition.election);
+
+  const precinctC2Counts: PrecinctWithSplitsRegisteredVoterCountsByParty = {
+    splits: {
+      'precinct-c2-split-1': { total: 9, byParty: { 0: 5, 1: 4 } },
+    },
+  };
+  (
+    await apiClient.updateRegisteredVoterCountsAfterConfiguration({
+      precincts: [
+        { precinctId: 'precinct-c2', registeredVoterCounts: precinctC2Counts },
+      ],
+    })
+  ).unsafeUnwrap();
+  expect(await apiClient.getRegisteredVoterCounts()).toEqual({
+    'precinct-c2': precinctC2Counts,
+  });
+});
+
+test('updating registered voter counts rejects parties that are not in the election', async () => {
+  const electionDefinition =
+    electionTwoPartyPrimaryFixtures.readElectionDefinition();
+  const { apiClient, auth, logger } = buildTestEnvironment();
+  mockSystemAdministratorAuth(auth);
+  const registeredVoterCounts: ElectionRegisteredVoterCountsByParty = {
+    'precinct-1': { total: 16, byParty: { 0: 8, 1: 8 } },
+  };
+  await configureWithRegisteredVoterCountsByParty(
+    apiClient,
+    electionDefinition,
+    registeredVoterCounts
+  );
+  mockElectionManagerAuth(auth, electionDefinition.election);
+
+  expect(
+    await apiClient.updateRegisteredVoterCountsAfterConfiguration({
+      precincts: [
+        {
+          precinctId: 'precinct-1',
+          registeredVoterCounts: { total: 5, byParty: { 'not-a-party': 5 } },
+        },
+      ],
+    })
+  ).toEqual(err('invalid-registered-voter-count-party'));
+  expect(logger.logAsCurrentRole).toHaveBeenLastCalledWith(
+    LogEventId.RegisteredVoterCountsUpdated,
+    {
+      message:
+        'Error updating registered voter counts for precincts precinct-1 in the configured election: registered voter counts include a party that is not in the election.',
+      disposition: 'failure',
+    }
+  );
+  expect(await apiClient.getRegisteredVoterCounts()).toEqual(
+    registeredVoterCounts
+  );
+});
+
+test('updating registered voter counts is rejected once results are official', async () => {
+  const electionDefinition =
+    electionPrimaryPrecinctSplitsFixtures.readElectionDefinition();
+  const { apiClient, auth } = buildTestEnvironment();
+  await configureMachine(apiClient, auth, electionDefinition);
+  mockElectionManagerAuth(auth, electionDefinition.election);
+  await apiClient.markResultsOfficial();
+
+  await suppressingConsoleOutput(async () => {
+    await expect(
+      apiClient.updateRegisteredVoterCountsAfterConfiguration({
+        precincts: [
+          { precinctId: 'precinct-c1-w1', registeredVoterCounts: undefined },
+        ],
+      })
+    ).rejects.toThrow(
+      'Cannot edit registered voter counts after results are official'
+    );
+  });
+});
+
+test('updating registered voter counts rejects counts that do not fit the precinct', async () => {
+  const electionDefinition =
+    electionPrimaryPrecinctSplitsFixtures.readElectionDefinition();
+  const { apiClient, auth } = buildTestEnvironment();
+  await configureMachine(apiClient, auth, electionDefinition);
+  mockElectionManagerAuth(auth, electionDefinition.election);
+
+  await suppressingConsoleOutput(async () => {
+    await expect(
+      apiClient.updateRegisteredVoterCountsAfterConfiguration({
+        precincts: [
+          { precinctId: 'precinct-c2', registeredVoterCounts: { total: 5 } },
+        ],
+      })
+    ).rejects.toThrow('Registered voter counts do not match the precinct');
+    await expect(
+      apiClient.updateRegisteredVoterCountsAfterConfiguration({
+        precincts: [
+          { precinctId: 'not-a-precinct', registeredVoterCounts: { total: 5 } },
+        ],
+      })
+    ).rejects.toThrow('Precinct not found');
+    await expect(
+      apiClient.updateRegisteredVoterCountsAfterConfiguration({
+        precincts: [
+          {
+            precinctId: 'precinct-c1-w2',
+            registeredVoterCounts: { total: 5, byParty: { 0: 1 } },
+          },
+        ],
+      })
+    ).rejects.toThrow();
+  });
+  expect(await apiClient.getRegisteredVoterCounts()).toBeNull();
 });
