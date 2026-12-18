@@ -1,4 +1,5 @@
 import { Buffer } from 'node:buffer';
+import crypto from 'node:crypto';
 import * as fs from 'node:fs/promises';
 import path from 'node:path';
 import { Readable, type Stream } from 'node:stream';
@@ -116,36 +117,41 @@ export function getConfigFilePath({ usingTpm }: { usingTpm: boolean }): string {
  */
 type FilePathOrBuffer = string | Buffer;
 
+async function readFileIfPath(input: FilePathOrBuffer): Promise<Buffer> {
+  return typeof input === 'string' ? fs.readFile(input) : input;
+}
+
 /**
  * Converts a cert in DER format to PEM format
  */
-export function certDerToPem(cert: FilePathOrBuffer): Promise<Buffer> {
-  return openssl(['x509', '-inform', 'DER', '-outform', 'PEM', '-in', cert]);
+export async function certDerToPem(cert: FilePathOrBuffer): Promise<Buffer> {
+  const der = await readFileIfPath(cert);
+  assert(der.length > 0 && der[0] === 0x30, 'Expected cert in DER format');
+  return Buffer.from(new crypto.X509Certificate(der).toString(), 'utf-8');
 }
 
 /**
  * Converts a cert in PEM format to DER format
  */
-export function certPemToDer(cert: FilePathOrBuffer): Promise<Buffer> {
-  return openssl(['x509', '-inform', 'PEM', '-outform', 'DER', '-in', cert]);
+export async function certPemToDer(cert: FilePathOrBuffer): Promise<Buffer> {
+  const pem = await readFileIfPath(cert);
+  assert(
+    pem.includes('-----BEGIN CERTIFICATE-----'),
+    'Expected cert in PEM format'
+  );
+  return Buffer.from(new crypto.X509Certificate(pem).raw);
 }
 
 /**
  * Converts an ECC public key in DER format to PEM format
  */
-export function publicKeyDerToPem(
+export async function publicKeyDerToPem(
   publicKey: FilePathOrBuffer
 ): Promise<Buffer> {
-  return openssl([
-    'ec',
-    '-inform',
-    'DER',
-    '-outform',
-    'PEM',
-    '-pubin',
-    '-in',
-    publicKey,
-  ]);
+  const der = await readFileIfPath(publicKey);
+  const key = crypto.createPublicKey({ key: der, format: 'der', type: 'spki' });
+  assert(key.asymmetricKeyType === 'ec', 'Expected EC public key');
+  return Buffer.from(key.export({ format: 'pem', type: 'spki' }));
 }
 
 /**
@@ -153,28 +159,28 @@ export function publicKeyDerToPem(
  */
 // Only used in a script so doesn't get covered by java_card.test.ts
 // @coverage-exclude
-export function publicKeyPemToDer(
+export async function publicKeyPemToDer(
   publicKey: FilePathOrBuffer
 ): Promise<Buffer> {
-  return openssl([
-    'ec',
-    '-inform',
-    'PEM',
-    '-outform',
-    'DER',
-    '-pubin',
-    '-in',
-    publicKey,
-  ]);
+  const pem = await readFileIfPath(publicKey);
+  const key = crypto.createPublicKey({ key: pem, format: 'pem', type: 'spki' });
+  assert(key.asymmetricKeyType === 'ec', 'Expected EC public key');
+  return Buffer.from(key.export({ format: 'der', type: 'spki' }));
 }
 
 /**
  * Extracts a public key (in PEM format) from a cert (also in PEM format)
  */
-export function extractPublicKeyFromCert(
+export async function extractPublicKeyFromCert(
   cert: FilePathOrBuffer
 ): Promise<Buffer> {
-  return openssl(['x509', '-noout', '-pubkey', '-in', cert]);
+  const pem = await readFileIfPath(cert);
+  return Buffer.from(
+    new crypto.X509Certificate(pem).publicKey.export({
+      format: 'pem',
+      type: 'spki',
+    })
+  );
 }
 
 const VERIFICATION_TIME_MARGIN_MINUTES = 10;

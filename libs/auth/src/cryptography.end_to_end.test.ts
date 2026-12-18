@@ -58,7 +58,7 @@ test('createCert end-to-end - machine cert', async () => {
     vxAdminCertAuthorityCert,
     vxCertAuthorityCertPath
   );
-  const certDetails = await parseCert(vxAdminCertAuthorityCert);
+  const certDetails = parseCert(vxAdminCertAuthorityCert);
   expect(certDetails).toEqual({
     component: 'admin',
     machineId: DEV_MACHINE_ID,
@@ -104,7 +104,7 @@ test('createCert end-to-end - card cert', async () => {
     cardIdentityCert,
     vxAdminCertAuthorityCertPath
   );
-  const certDetails = await parseCert(cardIdentityCert);
+  const certDetails = parseCert(cardIdentityCert);
   expect(certDetails).toEqual({
     component: 'card',
     cardType: 'system-administrator',

@@ -112,7 +112,7 @@ export async function generateSignedHashValidationQrCodeValue(
   });
 
   const machineCert = await fs.readFile(config.machineCertPath);
-  const certDetails = await parseCert(machineCert);
+  const certDetails = parseCert(machineCert);
   assert(certDetails.component !== 'card');
   const { machineId } = certDetails;
 
