@@ -460,7 +460,7 @@ export class JavaCard implements Card {
       const programmingMachineCertAuthorityCert = await fs.readFile(
         machineCertAuthorityCertPath
       );
-      const programmingMachineCertAuthorityCertDetails = await parseCert(
+      const programmingMachineCertAuthorityCertDetails = parseCert(
         programmingMachineCertAuthorityCert
       );
       assert(
@@ -604,7 +604,7 @@ export class JavaCard implements Card {
     const cardIdentityCert = await this.retrieveCert(
       CARD_IDENTITY_CERT.OBJECT_ID
     );
-    const cardIdentityCertDetails = await parseCert(cardIdentityCert);
+    const cardIdentityCertDetails = parseCert(cardIdentityCert);
     assert(cardIdentityCertDetails.component === 'card');
     let cardDetails: ProgrammedCardDetails;
 
@@ -630,7 +630,7 @@ export class JavaCard implements Card {
 
       // Verify that the programming machine cert authority cert on the card is a valid VxAdmin or
       // VxPollBook cert, signed by VotingWorks
-      const programmingMachineCertAuthorityCertDetails = await parseCert(
+      const programmingMachineCertAuthorityCertDetails = parseCert(
         programmingMachineCertAuthorityCert
       );
       assert(

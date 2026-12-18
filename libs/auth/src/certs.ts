@@ -1,4 +1,5 @@
 import type { Buffer } from 'node:buffer';
+import crypto from 'node:crypto';
 import { z } from 'zod/v4';
 import {
   assert,
@@ -11,7 +12,6 @@ import {
   arePollWorkerCardDetails,
   type ProgrammedCardDetails,
 } from './card.ts';
-import { openssl } from './cryptography.ts';
 
 /**
  * VotingWorks's IANA-assigned enterprise OID
@@ -262,36 +262,20 @@ export const CERT_EXPIRY_IN_DAYS = {
 } as const;
 
 /**
- * Parses the provided cert and returns the custom cert fields. Throws an error if the cert doesn't
- * follow VotingWorks's cert format.
+ * Parses custom VotingWorks fields from a newline-delimited X.509 subject string
+ * (as returned by `crypto.X509Certificate.prototype.subject`).
  */
-export async function parseCert(cert: Buffer): Promise<CustomCertFields> {
-  const response = await openssl([
-    'x509',
-    '-noout',
-    '-subject',
-    '-nameopt',
-    'oneline',
-    '-in',
-    cert,
-  ]);
-
-  const responseString = response.toString('utf-8');
-  assert(responseString.startsWith('subject='));
-  const certSubject = responseString.replace('subject=', '').trimEnd();
-
-  const certFieldsList = certSubject
-    .split(',')
-    .map((field) => field.trimStart());
+export function parseCertSubject(certSubject: string): CustomCertFields {
   const certFields: { [fieldName: string]: string } = {};
-  for (const certField of certFieldsList) {
-    const [fieldName, fieldValue] = certField.split(' = ');
-    assert(fieldName !== undefined, 'Malformed cert subject line');
-    assert(fieldValue !== undefined, 'Malformed cert subject line');
+  for (const certField of certSubject.split('\n')) {
+    const separatorIndex = certField.indexOf('=');
+    assert(separatorIndex !== -1, 'Malformed cert subject line');
+    const fieldName = certField.slice(0, separatorIndex);
+    const fieldValue = certField.slice(separatorIndex + 1);
     certFields[fieldName] = fieldValue;
   }
 
-  const certDetails = CustomCertFieldsSchema.parse(
+  return CustomCertFieldsSchema.parse(
     // Filter out keys with undefined values before Zod parsing with schema that includes strict
     // objects, i.e., objects that don't allow unspecified keys
     Object.fromEntries(
@@ -305,8 +289,14 @@ export async function parseCert(cert: Buffer): Promise<CustomCertFields> {
       }).filter(([, value]) => value !== undefined)
     )
   );
+}
 
-  return certDetails;
+/**
+ * Parses the provided cert and returns the custom cert fields. Throws an error if the cert doesn't
+ * follow VotingWorks's cert format.
+ */
+export function parseCert(cert: Buffer): CustomCertFields {
+  return parseCertSubject(new crypto.X509Certificate(cert).subject);
 }
 
 function createElectionKey(

@@ -235,7 +235,7 @@ async function validateSigningMachineCert(
     signingMachineCert,
     config.vxCertAuthorityCertPath
   );
-  const signingMachineCertDetails = await parseCert(signingMachineCert);
+  const signingMachineCertDetails = parseCert(signingMachineCert);
   assert(signingMachineCertDetails.component !== 'card');
   return signingMachineCertDetails;
 }
