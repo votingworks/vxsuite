@@ -1,5 +1,6 @@
 import { expect, test } from 'vitest';
-import { assertDefined, iter } from '@votingworks/basics';
+import { iter } from '@votingworks/basics';
+import { isLanguageCode, LanguageCode } from '@votingworks/types';
 import {
   parseVendoredTranslations,
   type VendoredTranslations,
@@ -15,11 +16,13 @@ function interpolationTags(text: string): string[] {
 
 /**
  * Counts sentence-ending punctuation, treating an ellipsis as a single mark and
- * accepting both Latin and CJK terminators. Used to detect translations that
- * silently drop trailing sentences.
+ * accepting Latin, CJK, Arabic-script, Devanagari/Bengali, and Khmer
+ * terminators. Used to detect translations that silently drop trailing
+ * sentences.
  */
 function sentenceCount(text: string): number {
-  return (text.replace(/\.{2,}/g, '…').match(/[.!?。！？…]/g) ?? []).length;
+  return (text.replace(/\.{2,}/g, '…').match(/[.!?。！？…؟۔।॥។៕]/g) ?? [])
+    .length;
 }
 
 function eachTranslation(
@@ -37,33 +40,40 @@ function eachTranslation(
     .toArray();
 }
 
-function areSetsEqual<T>(set1: Set<T>, set2: Set<T>): boolean {
-  if (set1.size !== set2.size) {
-    return false;
-  }
-
-  for (const item of set1) {
-    if (!set2.has(item)) {
-      return false;
-    }
-  }
-
-  return true;
-}
-
-test('vendored_translations.json', () => {
+/**
+ * Spanish is the reference key set. A language may vendor additional strings
+ * that the reference set predates, but may not be missing any reference
+ * strings, so that no language silently falls back to cloud translation for a
+ * string the others vendor.
+ */
+test('every language covers the reference (Spanish) key set', () => {
   const vendoredTranslations = parseVendoredTranslations();
-  const keySetsForEachLanguage: Array<Set<string>> = Object.values(
-    vendoredTranslations
-  )
-    .map(Object.keys)
-    .map((keys) => new Set(keys))
-    // Ignore languages that don't have vendored translations yet.
-    .filter((keySet) => keySet.size > 0);
-  const firstKeySet = keySetsForEachLanguage[0];
-  for (const keySet of keySetsForEachLanguage) {
-    expect(areSetsEqual(assertDefined(firstKeySet), keySet)).toEqual(true);
-  }
+  const referenceKeys = Object.keys(vendoredTranslations[LanguageCode.SPANISH]);
+  expect(referenceKeys.length).toBeGreaterThan(0);
+
+  const languagesMissingReferenceKeys = Object.entries(vendoredTranslations)
+    .map(([languageTag, translations]) => ({
+      languageTag,
+      missing: referenceKeys.filter((key) => !(key in translations)),
+    }))
+    .filter(({ missing }) => missing.length > 0);
+  expect(languagesMissingReferenceKeys).toEqual([]);
+});
+
+test('retains languages that are not yet supported', () => {
+  const unsupportedLanguageTags = Object.keys(
+    parseVendoredTranslations()
+  ).filter((languageTag) => !isLanguageCode(languageTag));
+  expect(unsupportedLanguageTags).toEqual([
+    'fil',
+    'hi',
+    'ja-JP',
+    'km',
+    'ko',
+    'ru',
+    'ur',
+    'vi',
+  ]);
 });
 
 test('interpolation tags match the English source', () => {
