@@ -16,7 +16,7 @@ import {
   createCertHelper,
   type CreateCertInput,
   createCertSigningRequest,
-  encryptAes256,
+  encryptAes256Batch,
   generateRandomAes256Key,
   manageOpensslConfig,
   openssl,
@@ -747,12 +747,41 @@ test('generateRandomAesKey', async () => {
   expect(spawn).toHaveBeenNthCalledWith(1, 'openssl', ['rand', '32']);
 });
 
-test('encryptAes256 only encrypts data that fits in a single block', async () => {
+test('encryptAes256Batch only encrypts data that fits in a single block', async () => {
   const mockRandomKey = Buffer.from(range(0, 32).map((i) => i)).toString('hex');
   await expect(
-    encryptAes256(
-      mockRandomKey,
-      Buffer.from(range(0, 17).map((i) => i)).toString('utf-8')
-    )
-  ).rejects.toThrow('Input must be 128 bits or less');
+    encryptAes256Batch(mockRandomKey, [
+      Buffer.from(range(0, 16).map((i) => i)).toString('utf-8'),
+    ])
+  ).rejects.toThrow('Input must be less than 128 bits');
+});
+
+test('openssl ignores EPIPE on stdin and rejects with process error', async () => {
+  const epipeError: NodeJS.ErrnoException = Object.assign(
+    new Error('write EPIPE'),
+    { code: 'EPIPE' }
+  );
+  setTimeout(() => {
+    mockChildProcess.stdin.emit('error', epipeError);
+    mockChildProcess.stderr.emit('data', Buffer.from('openssl failed'));
+    mockChildProcess.emit('close', errorExitCode);
+  });
+
+  await expect(
+    openssl(['dgst'], { stdin: Buffer.from('data') })
+  ).rejects.toThrow('openssl failed');
+});
+
+test('openssl rejects on non-EPIPE stdin error', async () => {
+  const stdinError: NodeJS.ErrnoException = Object.assign(
+    new Error('unexpected stdin failure'),
+    { code: 'EINVAL' }
+  );
+  setTimeout(() => {
+    mockChildProcess.stdin.emit('error', stdinError);
+  });
+
+  await expect(
+    openssl(['dgst'], { stdin: Buffer.from('data') })
+  ).rejects.toThrow('unexpected stdin failure');
 });
