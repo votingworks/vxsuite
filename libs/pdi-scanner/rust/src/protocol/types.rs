@@ -150,8 +150,10 @@ impl ScanSideMode {
     }
 }
 
+/// Which direction to eject the document, and whether to hold it there.
 #[derive(Debug, Clone, Copy, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
+#[cfg_attr(feature = "ts", derive(ts_rs::TS))]
 pub enum EjectMotion {
     ToRear,
     ToFront,
@@ -211,6 +213,7 @@ impl Version {
 /// Note: bit 7 of each byte is always set to 1.
 #[derive(Debug, PartialEq, Eq, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
+#[cfg_attr(feature = "ts", derive(ts_rs::TS))]
 #[allow(clippy::struct_excessive_bools)]
 pub struct Status {
     /// Byte 0, Bit 0 (0x01)
@@ -364,7 +367,9 @@ impl TryFrom<u16> for CalibrationStatus {
     }
 }
 
+/// Whether double feed calibration uses a single sheet of paper or two.
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq)]
+#[cfg_attr(feature = "ts", derive(ts_rs::TS))]
 pub enum DoubleFeedDetectionCalibrationType {
     #[serde(rename = "single")]
     SingleSheet,
@@ -396,6 +401,7 @@ impl From<DoubleFeedDetectionCalibrationType> for u8 {
 
 /// A percentage value clamped to the range 0..=100.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[cfg_attr(feature = "ts", derive(ts_rs::TS))]
 pub struct ClampedPercentage(u8);
 
 impl ClampedPercentage {

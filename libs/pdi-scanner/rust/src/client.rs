@@ -26,7 +26,9 @@ const DEFAULT_RESOLUTION: Resolution = Resolution::Half;
 const WAIT_UNTIL_READY_REQUEST_TIMEOUT: Duration = Duration::from_millis(100);
 const WAIT_UNTIL_READY_RETRY_DELAY: Duration = Duration::from_millis(75);
 
+/// Internal configuration values set by the double feed detection calibration process.
 #[derive(Debug, Serialize, Deserialize)]
+#[cfg_attr(feature = "ts", derive(ts_rs::TS))]
 #[serde(rename_all = "camelCase")]
 pub struct DoubleFeedDetectionCalibrationConfig {
     led_intensity: u16,

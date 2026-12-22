@@ -13,6 +13,25 @@ import { Buffer } from 'node:buffer';
 import type { GrayImageData, SheetOf } from '@votingworks/types';
 import { createGrayImageData } from '@votingworks/image-utils';
 import makeDebug from 'debug';
+import type {
+  Command as PdictlCommand,
+  DoubleFeedDetectionCalibrationConfig,
+  DoubleFeedDetectionCalibrationType,
+  EjectMotion,
+  ErrorCode,
+  Event as PdictlEvent,
+  Message as PdictlMessage,
+  Response as PdictlResponse,
+  Status,
+} from './pdictl_protocol.ts';
+import { MessageSchema } from './pdictl_schemas.ts';
+
+export type {
+  DoubleFeedDetectionCalibrationConfig,
+  DoubleFeedDetectionCalibrationType,
+  EjectMotion,
+  PdictlEvent,
+};
 
 const debug = makeDebug('pdi-scanner');
 
@@ -71,34 +90,7 @@ const MAX_FRAME_PAYLOAD_LENGTH = 64 * 1024 * 1024;
 /**
  * The status of the PDI scanner.
  */
-export interface ScannerStatus {
-  rearLeftSensorCovered: boolean;
-  rearRightSensorCovered: boolean;
-  branderPositionSensorCovered: boolean;
-  hiSpeedMode: boolean;
-  coverOpen: boolean;
-  scannerEnabled: boolean;
-  frontLeftSensorCovered: boolean;
-  frontM1SensorCovered: boolean;
-  frontM2SensorCovered: boolean;
-  frontM3SensorCovered: boolean;
-  frontM4SensorCovered: boolean;
-  /**
-   * @deprecated Not used by PageScan 6, always false.
-   */
-  frontM5SensorCovered: false;
-  /**
-   * @deprecated Not used by PageScan 6, always false.
-   */
-  frontRightSensorCovered: false;
-  scannerReady: boolean;
-  xmtAborted: boolean;
-  documentJam: boolean;
-  scanArrayPixelError: boolean;
-  inDiagnosticMode: boolean;
-  documentInScanner: boolean;
-  calibrationOfUnitNeeded: boolean;
-}
+export type ScannerStatus = Status;
 
 /**
  * Coded error responses from the scanner client.
@@ -155,91 +147,21 @@ export type ScannerEvent =
  */
 export type Listener = (event: ScannerEvent) => void;
 
-/**
- * Which direction to eject the document, and whether to hold it there.
- */
-export type EjectMotion =
-  | 'toRear'
-  | 'toFront'
-  | 'toFrontAndHold'
-  | 'toFrontAndRescan';
-
-/**
- * Whether the calibration operation will use a single piece of paper or two pieces of paper.
- */
-export type DoubleFeedDetectionCalibrationType = 'single' | 'double';
-
-/**
- * Internal configuration values set by the double feed detection calibration process.
- */
-export interface DoubleFeedDetectionCalibrationConfig {
-  ledIntensity: number;
-  singleSheetCalibrationValue: number;
-  doubleSheetCalibrationValue: number;
-  thresholdValue: number;
-}
-
-/**
- * Internal type to represent the JSON commands sent to `pdictl`
- */
-type PdictlCommand =
-  | { command: 'exit' }
-  | { command: 'connect' }
-  | { command: 'disconnect' }
-  | { command: 'getScannerStatus' }
-  | {
-      command: 'enableScanning';
-      bitonalThreshold: number;
-      doubleFeedDetectionEnabled: boolean;
-      paperLengthInches: number;
-    }
-  | { command: 'disableScanning' }
-  | {
-      command: 'ejectDocument';
-      ejectMotion: EjectMotion;
-    }
-  | {
-      command: 'calibrateDoubleFeedDetection';
-      calibrationType: DoubleFeedDetectionCalibrationType;
-    }
-  | { command: 'getDoubleFeedDetectionCalibrationConfig' }
-  | { command: 'calibrateImageSensors' }
-  | { command: 'reboot' };
-
-/**
- * Internal type to represent the JSON messages received from `pdictl` in
- * response to commands.
- */
-type PdictlResponse =
-  | { response: 'ok' }
-  | ({ response: 'error' } & ScannerError)
-  | { response: 'scannerStatus'; status: ScannerStatus }
-  | {
-      response: 'doubleFeedDetectionCalibrationConfig';
-      config: DoubleFeedDetectionCalibrationConfig;
-    };
-
-/**
- * Internal type to represent the JSON messages received from `pdictl` as
- * unsolicited events (i.e. not in response to a command). Completed scans are
- * not JSON messages — they arrive in their own binary frame (see
- * {@link FRAME_TYPE_SCAN_COMPLETE}).
- */
-export type PdictlEvent =
-  | ({ event: 'error' } & ScannerError)
-  | { event: 'scanStart' }
-  | { event: 'coverOpen' }
-  | { event: 'coverClosed' }
-  | { event: 'ejectPaused' }
-  | { event: 'ejectResumed' }
-  | { event: 'doubleFeedCalibrationComplete' }
-  | { event: 'doubleFeedCalibrationTimedOut' }
-  | { event: 'imageSensorCalibrationComplete' }
-  | { event: 'imageSensorCalibrationFailed'; error: string };
-
-type PdictlMessage = PdictlResponse | PdictlEvent;
-
 type SimpleResult = Result<void, ScannerError>;
+
+type ClientResponse =
+  | PdictlResponse
+  | { response: 'error'; code: 'exited'; message: null };
+
+function toScannerError({
+  code,
+  message,
+}: {
+  code: ErrorCode | 'exited';
+  message: string | null;
+}): ScannerError {
+  return code === 'other' ? { code, message: message ?? '' } : { code };
+}
 
 function isEvent(message: PdictlMessage): message is PdictlEvent {
   return 'event' in message;
@@ -316,8 +238,11 @@ export function createPdiScannerClient() {
 
     assert(isEvent(message));
     switch (message.event) {
+      case 'error': {
+        emit({ event: 'error', ...toScannerError(message) });
+        break;
+      }
       case 'scanStart':
-      case 'error':
       case 'coverOpen':
       case 'coverClosed':
       case 'ejectPaused':
@@ -338,7 +263,9 @@ export function createPdiScannerClient() {
   function handleFrame(frameType: number, payload: Buffer): void {
     switch (frameType) {
       case FRAME_TYPE_JSON: {
-        handleJsonMessage(JSON.parse(payload.toString('utf-8')));
+        handleJsonMessage(
+          MessageSchema.parse(JSON.parse(payload.toString('utf-8')))
+        );
         break;
       }
       case FRAME_TYPE_SCAN_COMPLETE: {
@@ -440,11 +367,12 @@ export function createPdiScannerClient() {
     debug(`pdictl child process exited with code ${code}`);
   });
 
-  async function sendCommand(command: PdictlCommand): Promise<PdictlResponse> {
+  async function sendCommand(command: PdictlCommand): Promise<ClientResponse> {
     if (pdictlIsClosed) {
       return {
         response: 'error',
         code: 'exited',
+        message: null,
       };
     }
     const pendingResponse = pendingResponseQueue.get();
@@ -462,7 +390,7 @@ export function createPdiScannerClient() {
       case 'ok':
         return ok();
       case 'error':
-        return err(result);
+        return err(toScannerError(result));
       default:
         return err({
           code: 'other',
@@ -503,7 +431,7 @@ export function createPdiScannerClient() {
         case 'scannerStatus':
           return ok(result.status);
         case 'error':
-          return err(result);
+          return err(toScannerError(result));
         default:
           return err({
             code: 'other',
@@ -581,7 +509,7 @@ export function createPdiScannerClient() {
         case 'doubleFeedDetectionCalibrationConfig':
           return ok(result.config);
         case 'error':
-          return err(result);
+          return err(toScannerError(result));
         default:
           return err({
             code: 'other',
