@@ -8,20 +8,33 @@ import {
 import vendoredTranslations from './vendored_translations.json' with { type: 'json' };
 
 /**
- * A mapping of non-English language codes to translations of English text.
+ * Translations for one language, keyed by English text.
+ */
+export interface TranslationsByEnglishText {
+  [englishText: string]: string;
+}
+
+/**
+ * A mapping of language tags to translations of English text. Every supported
+ * non-English language is present. Tags outside `LanguageCode` hold
+ * translations for languages that are not yet supported.
  */
 export type VendoredTranslations = Record<
   NonEnglishLanguageCode,
-  { [englishText: string]: string }
->;
+  TranslationsByEnglishText
+> & { [languageTag: string]: TranslationsByEnglishText };
 
-const VendoredTranslationsSchema: z.ZodSchema<VendoredTranslations> = z.object({
-  [LanguageCode.ARABIC]: z.record(z.string(), z.string()),
-  [LanguageCode.BENGALI]: z.record(z.string(), z.string()),
-  [LanguageCode.CHINESE_SIMPLIFIED]: z.record(z.string(), z.string()),
-  [LanguageCode.CHINESE_TRADITIONAL]: z.record(z.string(), z.string()),
-  [LanguageCode.SPANISH]: z.record(z.string(), z.string()),
-});
+const TranslationsByEnglishTextSchema = z.record(z.string(), z.string());
+
+const VendoredTranslationsSchema: z.ZodSchema<VendoredTranslations> = z
+  .object({
+    [LanguageCode.ARABIC]: TranslationsByEnglishTextSchema,
+    [LanguageCode.BENGALI]: TranslationsByEnglishTextSchema,
+    [LanguageCode.CHINESE_SIMPLIFIED]: TranslationsByEnglishTextSchema,
+    [LanguageCode.CHINESE_TRADITIONAL]: TranslationsByEnglishTextSchema,
+    [LanguageCode.SPANISH]: TranslationsByEnglishTextSchema,
+  })
+  .catchall(TranslationsByEnglishTextSchema);
 
 /**
  * Parse the vendored translations from the JSON file.
