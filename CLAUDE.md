@@ -124,7 +124,15 @@ directive check locally from a package directory:
 pnpm test:run --coverage    # or: CI=true pnpm test:run
 ```
 
-VxHub keeps a dedicated `test:ci` for its Postgres/migration CI steps.
+VxHub keeps a dedicated `test:ci` for its Postgres/migration CI steps. Its
+backend tests need a local Postgres; check whether one is already running (e.g.
+`pg_isready`) before skipping them.
+
+`main` is kept green, so never assume a failure is pre-existing. Treat it as
+caused by the branch or the local environment until you've confirmed otherwise.
+
+Don't pipe test output through `tail` or `grep` without `set -o pipefail`: the
+pipeline reports the last command's exit code, which hides failures.
 
 ### Linting & Formatting
 
@@ -184,6 +192,21 @@ API (as `import * as ts from 'typescript'`) for tooling such as
 (including in CI) goes through the TypeScript 7 `tsc` from `@typescript/native`.
 Aliasing to a distinctly-named package (rather than a second `typescript`) keeps
 `import 'typescript'` unambiguous.
+
+### Before Pushing
+
+From the repo root:
+
+```sh
+pnpm type-check
+pnpm format:check
+./script/validate-monorepo    # a script, not a pnpm command
+```
+
+In each package you touched, run `pnpm lint` and `pnpm test:run --coverage`. If
+you changed a library's exports or behavior, also run the tests of the packages
+that depend on it, including app backends and frontends. Leave the
+`integration-testing` packages to CI.
 
 ### Development Servers
 
@@ -390,8 +413,9 @@ fn.assertComplete(); // verify all expected calls were made (usually in afterEac
 
 - **Formatter:** oxfmt (Prettier-compatible; config in `.oxfmtrc.jsonc`): single
   quotes, trailing commas (es5), semicolons, 80 columns, prose wrap always
-- **ESLint:** Airbnb base + @typescript-eslint + custom `eslint-plugin-vx`
-  (based on Google TypeScript Style Guide)
+- **oxlint and ESLint:** `pnpm lint` runs both. ESLint runs only the rules that
+  need the type checker, oxlint the rest; both include custom rules from
+  `eslint-plugin-vx` (based on Google TypeScript Style Guide)
 - **Stylelint:** standard config with styled-components support
 - **Pre-commit hooks:** Husky + lint-staged (auto-formats and lints staged
   files)
@@ -559,8 +583,8 @@ Turbo only knows `package.json` dependencies, so a package tested through
 another one (e.g. integration tests driving their app) must declare it. Packages
 that build against the root Cargo workspace list its `Cargo.toml`/`Cargo.lock`
 as Turbo inputs, which also selects them when those files change. GitHub
-requires only the `ci-passed` status, which waits on every selected job, since
-unselected jobs post no status.
+requires only the `ci-passed` job, which waits on every selected job, since
+unselected jobs post no status. Its status context is `ci/circleci: ci-passed`.
 
 ### Status
 
