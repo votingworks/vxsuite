@@ -413,8 +413,9 @@ fn.assertComplete(); // verify all expected calls were made (usually in afterEac
 
 - **Formatter:** oxfmt (Prettier-compatible; config in `.oxfmtrc.jsonc`): single
   quotes, trailing commas (es5), semicolons, 80 columns, prose wrap always
-- **ESLint:** Airbnb base + @typescript-eslint + custom `eslint-plugin-vx`
-  (based on Google TypeScript Style Guide)
+- **oxlint and ESLint:** `pnpm lint` runs both. ESLint runs only the rules that
+  need the type checker, oxlint the rest; both include custom rules from
+  `eslint-plugin-vx` (based on Google TypeScript Style Guide)
 - **Stylelint:** standard config with styled-components support
 - **Pre-commit hooks:** Husky + lint-staged (auto-formats and lints staged
   files)
@@ -582,8 +583,8 @@ Turbo only knows `package.json` dependencies, so a package tested through
 another one (e.g. integration tests driving their app) must declare it. Packages
 that build against the root Cargo workspace list its `Cargo.toml`/`Cargo.lock`
 as Turbo inputs, which also selects them when those files change. GitHub
-requires only the `ci-passed` status, which waits on every selected job, since
-unselected jobs post no status.
+requires only the `ci-passed` job, which waits on every selected job, since
+unselected jobs post no status. Its status context is `ci/circleci: ci-passed`.
 
 ### Status
 
