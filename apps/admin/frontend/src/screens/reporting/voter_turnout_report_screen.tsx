@@ -1,4 +1,8 @@
+import { useContext } from 'react';
+import { LinkButton } from '@votingworks/ui';
+import { AppContext } from '../../contexts/app_context.ts';
 import { NavigationScreen } from '../../components/navigation_screen.tsx';
+import { routerPaths } from '../../router_paths.ts';
 import {
   exportVoterTurnoutReportPdf,
   getVoterTurnoutReportPreview,
@@ -18,6 +22,7 @@ import { generateReportFilename } from '../../utils/reporting.ts';
 export const TITLE = 'Voter Turnout Report';
 
 export function VoterTurnoutReportScreen(): JSX.Element {
+  const { isOfficialResults } = useContext(AppContext);
   const previewQuery = getVoterTurnoutReportPreview.useQuery();
   const printMutation = printVoterTurnoutReport.useMutation();
   const pdfExportMutation = exportVoterTurnoutReportPdf.useMutation();
@@ -55,6 +60,13 @@ export function VoterTurnoutReportScreen(): JSX.Element {
               fileTypeTitle="Voter Turnout Report"
               disabled={isPreviewLoading || disablePdfExport}
             />
+            <LinkButton
+              icon="Edit"
+              to={routerPaths.editRegisteredVoterCounts}
+              disabled={isOfficialResults}
+            >
+              Edit Registered Voters
+            </LinkButton>
           </ExportActions>
           {previewQuery.data?.warning && (
             <ReportWarning>This report is too large to export.</ReportWarning>

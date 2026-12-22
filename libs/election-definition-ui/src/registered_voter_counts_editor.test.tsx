@@ -1,10 +1,17 @@
 import { afterEach, beforeEach, describe, expect, test } from 'vitest';
 import { userEvent } from '@testing-library/user-event';
 import { createMemoryHistory } from 'history';
-import { DateWithoutTime, err, ok } from '@votingworks/basics';
+import {
+  DateWithoutTime,
+  deferred,
+  err,
+  ok,
+  type Result,
+} from '@votingworks/basics';
 import type {
   ElectionInfo,
   RegisteredVoterCountsUpdate,
+  RegisteredVoterCountsUpdateError,
   StateFeaturesConfig,
 } from '@votingworks/election-definition-backend';
 import {
@@ -20,7 +27,7 @@ import {
   type MockApiClient,
   provideApi,
 } from '../test/api_helpers.tsx';
-import { render, screen } from '../test/react_testing_library.ts';
+import { act, render, screen } from '../test/react_testing_library.ts';
 import { withRoute } from '../test/routing_helpers.tsx';
 import {
   hasRegisteredVoterCountsByParty,
@@ -334,6 +341,38 @@ test('a cleared cell in a row with other counts saves as 0', async () => {
 
   await screen.findButton('Edit Registered Voters');
   expect(getCell('Precinct 1', 'Republican')).toHaveValue(0);
+});
+
+test('leaving during a save stays on the new page when the save finishes', async () => {
+  const history = renderEditor();
+
+  await userEvent.click(await screen.findButton('Edit Registered Voters'));
+  await setCell('Precinct 1', 'Democratic', '12');
+  const save = deferred<Result<void, RegisteredVoterCountsUpdateError>>();
+  expectUpdate({
+    electionId,
+    precincts: [
+      {
+        precinctId: 'precinct-1',
+        registeredVoterCounts: {
+          total: 32,
+          byParty: { [democraticParty.id]: 12, [republicanParty.id]: 15 },
+          nonpartisan: 5,
+        },
+      },
+    ],
+  }).returns(save.promise);
+  await userEvent.click(screen.getButton('Save'));
+
+  const otherPath = `/elections/${electionId}/precincts`;
+  act(() => history.push(otherPath));
+  expect(screen.queryButton('Save')).toBeNull();
+  await act(async () => {
+    save.resolve(ok());
+    (await save.promise).unsafeUnwrap();
+  });
+
+  expect(history.location.pathname).toEqual(otherPath);
 });
 
 test('cancel discards edits', async () => {

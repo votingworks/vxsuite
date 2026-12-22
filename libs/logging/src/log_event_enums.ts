@@ -295,6 +295,7 @@ export const LogEventId = {
   ElectionDefinitionElectionPackageBuilt:
     'election-definition-election-package-built',
   ElectionDefinitionDiscarded: 'election-definition-discarded',
+  RegisteredVoterCountsUpdated: 'registered-voter-counts-updated',
 } as const;
 export type LogEventId = (typeof LogEventId)[keyof typeof LogEventId];
 
@@ -1904,6 +1905,14 @@ const ElectionDefinitionDiscarded: LogDetails = {
   restrictInDocumentationToApps: [AppName.VxAdmin],
 };
 
+const RegisteredVoterCountsUpdated: LogDetails = {
+  eventId: LogEventId.RegisteredVoterCountsUpdated,
+  eventType: LogEventType.UserAction,
+  documentationMessage:
+    'User edited registered voter counts after election configuration.',
+  restrictInDocumentationToApps: [AppName.VxAdmin],
+};
+
 export function getDetailsForEventId(eventId: LogEventId): LogDetails {
   switch (eventId) {
     case LogEventId.ElectionConfigured:
@@ -2334,6 +2343,8 @@ export function getDetailsForEventId(eventId: LogEventId): LogDetails {
       return ElectionDefinitionElectionPackageBuilt;
     case LogEventId.ElectionDefinitionDiscarded:
       return ElectionDefinitionDiscarded;
+    case LogEventId.RegisteredVoterCountsUpdated:
+      return RegisteredVoterCountsUpdated;
     default:
       throwIllegalValue(eventId);
   }

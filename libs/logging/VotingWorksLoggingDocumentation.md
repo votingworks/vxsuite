@@ -870,3 +870,7 @@ IDs are logged with each log to identify the log being written.
 **Type:** [user-action](#user-action)
 **Description:** A user discarded the election definition being designed.
 **Machines:** vx-admin
+### registered-voter-counts-updated
+**Type:** [user-action](#user-action)
+**Description:** User edited registered voter counts after election configuration.
+**Machines:** vx-admin

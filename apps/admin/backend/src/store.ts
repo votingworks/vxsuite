@@ -85,6 +85,7 @@ import {
   buildRegisteredVoterCount,
   groupPartyRegisteredVoterCounts,
   type PartyRegisteredVoterCountRow,
+  type PrecinctRegisteredVoterCounts,
   toPartyRegisteredVoterCountRows,
 } from '@votingworks/election-definition-backend';
 import { dirname, join, sep } from 'node:path';
@@ -829,6 +830,37 @@ export class Store implements BaseStore {
         }
       }
     }
+  }
+
+  /**
+   * Replaces the registered voter counts of each listed precinct, clearing them
+   * where `registeredVoterCounts` is omitted. Unlisted precincts are unchanged.
+   */
+  updateRegisteredVoterCounts(
+    electionId: Id,
+    precincts: readonly PrecinctRegisteredVoterCounts[]
+  ): void {
+    this.client.transaction(() => {
+      for (const { precinctId, registeredVoterCounts } of precincts) {
+        for (const table of [
+          'precinct_registered_voter_counts',
+          'precinct_split_registered_voter_counts',
+          'precinct_party_registered_voter_counts',
+          'precinct_split_party_registered_voter_counts',
+        ]) {
+          this.client.run(
+            `delete from ${table} where election_id = ? and precinct_id = ?`,
+            electionId,
+            precinctId
+          );
+        }
+        if (registeredVoterCounts) {
+          this.setRegisteredVoterCounts(electionId, {
+            [precinctId]: registeredVoterCounts,
+          });
+        }
+      }
+    });
   }
 
   getRegisteredVoterCounts(
