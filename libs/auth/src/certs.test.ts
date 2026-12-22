@@ -1,5 +1,6 @@
 import { Buffer } from 'node:buffer';
-import { expect, test, vi } from 'vitest';
+import * as fs from 'node:fs/promises';
+import { expect, test } from 'vitest';
 import { assert, DateWithoutTime } from '@votingworks/basics';
 import {
   DEV_MACHINE_ID,
@@ -7,6 +8,7 @@ import {
   TEST_JURISDICTION,
 } from '@votingworks/types';
 
+import { getTestFilePath } from '../test/utils.ts';
 import type { ProgrammedCardDetails } from './card.ts';
 import {
   type CardCustomCertFields,
@@ -18,12 +20,9 @@ import {
   type MachineCustomCertFields,
   type MachineType,
   parseCert,
+  parseCertSubject,
 } from './certs.ts';
-import { openssl } from './cryptography.ts';
 
-vi.mock('./cryptography');
-
-const cert = Buffer.of();
 const electionId = 'rhr6fw5qb077';
 const electionDate = '2024-07-10';
 const electionKey: ElectionKey = {
@@ -32,13 +31,31 @@ const electionKey: ElectionKey = {
 };
 const jurisdiction = TEST_JURISDICTION;
 
+test('parseCert parses real PEM certificate', async () => {
+  const cert = await fs.readFile(
+    getTestFilePath({ fileType: 'vx-admin-cert-authority-cert.pem' })
+  );
+  expect(parseCert(cert)).toEqual({
+    component: 'admin',
+    machineId: DEV_MACHINE_ID,
+    jurisdiction: 'jurisdiction',
+  });
+});
+
+test('parseCert rejects invalid certificate bytes', () => {
+  expect(() => parseCert(Buffer.from('not-a-cert'))).toThrow();
+});
+
 test.each<{ subject: string; expectedCustomCertFields: CustomCertFields }>([
   {
-    subject:
-      'subject=C = US, ST = CA, O = VotingWorks, ' +
-      '1.3.6.1.4.1.59817.1 = admin, ' +
-      `1.3.6.1.4.1.59817.6 = ${DEV_MACHINE_ID}, ` +
-      `1.3.6.1.4.1.59817.2 = ${jurisdiction}`,
+    subject: [
+      'C=US',
+      'ST=CA',
+      'O=VotingWorks',
+      '1.3.6.1.4.1.59817.1=admin',
+      `1.3.6.1.4.1.59817.6=${DEV_MACHINE_ID}`,
+      `1.3.6.1.4.1.59817.2=${jurisdiction}`,
+    ].join('\n'),
     expectedCustomCertFields: {
       component: 'admin',
       machineId: DEV_MACHINE_ID,
@@ -46,11 +63,14 @@ test.each<{ subject: string; expectedCustomCertFields: CustomCertFields }>([
     },
   },
   {
-    subject:
-      'subject=C = US, ST = CA, O = VotingWorks, ' +
-      '1.3.6.1.4.1.59817.1 = card, ' +
-      `1.3.6.1.4.1.59817.2 = ${jurisdiction}, ` +
-      '1.3.6.1.4.1.59817.3 = system-administrator',
+    subject: [
+      'C=US',
+      'ST=CA',
+      'O=VotingWorks',
+      '1.3.6.1.4.1.59817.1=card',
+      `1.3.6.1.4.1.59817.2=${jurisdiction}`,
+      '1.3.6.1.4.1.59817.3=system-administrator',
+    ].join('\n'),
     expectedCustomCertFields: {
       component: 'card',
       jurisdiction,
@@ -58,13 +78,16 @@ test.each<{ subject: string; expectedCustomCertFields: CustomCertFields }>([
     },
   },
   {
-    subject:
-      'subject=C = US, ST = CA, O = VotingWorks, ' +
-      '1.3.6.1.4.1.59817.1 = card, ' +
-      `1.3.6.1.4.1.59817.2 = ${jurisdiction}, ` +
-      '1.3.6.1.4.1.59817.3 = election-manager, ' +
-      `1.3.6.1.4.1.59817.4 = ${electionId}, ` +
-      `1.3.6.1.4.1.59817.5 = ${electionDate}`,
+    subject: [
+      'C=US',
+      'ST=CA',
+      'O=VotingWorks',
+      '1.3.6.1.4.1.59817.1=card',
+      `1.3.6.1.4.1.59817.2=${jurisdiction}`,
+      '1.3.6.1.4.1.59817.3=election-manager',
+      `1.3.6.1.4.1.59817.4=${electionId}`,
+      `1.3.6.1.4.1.59817.5=${electionDate}`,
+    ].join('\n'),
     expectedCustomCertFields: {
       component: 'card',
       jurisdiction,
@@ -73,86 +96,111 @@ test.each<{ subject: string; expectedCustomCertFields: CustomCertFields }>([
       electionDate,
     },
   },
-])('parseCert', async ({ subject, expectedCustomCertFields }) => {
-  vi.mocked(openssl).mockImplementationOnce(() =>
-    Promise.resolve(Buffer.from(subject, 'utf-8'))
-  );
-  expect(await parseCert(cert)).toEqual(expectedCustomCertFields);
+])('parseCertSubject', ({ subject, expectedCustomCertFields }) => {
+  expect(parseCertSubject(subject)).toEqual(expectedCustomCertFields);
 });
 
 test.each<{ description: string; subject: string }>([
   {
+    description: 'malformed subject line',
+    subject: 'not-a-key-value-pair',
+  },
+  {
     description: 'invalid component',
-    subject:
-      'subject=C = US, ST = CA, O = VotingWorks, ' +
-      '1.3.6.1.4.1.59817.1 = invalid-component, ' +
-      `1.3.6.1.4.1.59817.2 = ${jurisdiction}`,
+    subject: [
+      'C=US',
+      'ST=CA',
+      'O=VotingWorks',
+      '1.3.6.1.4.1.59817.1=invalid-component',
+      `1.3.6.1.4.1.59817.2=${jurisdiction}`,
+    ].join('\n'),
   },
   {
     description: 'invalid card type',
-    subject:
-      'subject=C = US, ST = CA, O = VotingWorks, ' +
-      '1.3.6.1.4.1.59817.1 = card, ' +
-      `1.3.6.1.4.1.59817.2 = ${jurisdiction}, ` +
-      '1.3.6.1.4.1.59817.3 = invalid-card-type',
+    subject: [
+      'C=US',
+      'ST=CA',
+      'O=VotingWorks',
+      '1.3.6.1.4.1.59817.1=card',
+      `1.3.6.1.4.1.59817.2=${jurisdiction}`,
+      '1.3.6.1.4.1.59817.3=invalid-card-type',
+    ].join('\n'),
   },
   {
     description: 'missing component',
-    subject:
-      'subject=C = US, ST = CA, O = VotingWorks, ' +
-      `1.3.6.1.4.1.59817.2 = ${jurisdiction}`,
+    subject: [
+      'C=US',
+      'ST=CA',
+      'O=VotingWorks',
+      `1.3.6.1.4.1.59817.2=${jurisdiction}`,
+    ].join('\n'),
   },
   {
     description: 'missing jurisdiction on VxAdmin cert',
-    subject:
-      'subject=C = US, ST = CA, O = VotingWorks, ' +
-      `1.3.6.1.4.1.59817.1 = admin, ` +
-      `1.3.6.1.4.1.59817.6 = ${DEV_MACHINE_ID}`,
+    subject: [
+      'C=US',
+      'ST=CA',
+      'O=VotingWorks',
+      '1.3.6.1.4.1.59817.1=admin',
+      `1.3.6.1.4.1.59817.6=${DEV_MACHINE_ID}`,
+    ].join('\n'),
   },
   {
     description: 'missing jurisdiction on card cert',
-    subject:
-      'subject=C = US, ST = CA, O = VotingWorks, ' +
-      '1.3.6.1.4.1.59817.1 = card',
+    subject: [
+      'C=US',
+      'ST=CA',
+      'O=VotingWorks',
+      '1.3.6.1.4.1.59817.1=card',
+    ].join('\n'),
   },
   {
     description: 'missing card type on card cert',
-    subject:
-      'subject=C = US, ST = CA, O = VotingWorks, ' +
-      '1.3.6.1.4.1.59817.1 = card, ' +
-      `1.3.6.1.4.1.59817.2 = ${jurisdiction}`,
+    subject: [
+      'C=US',
+      'ST=CA',
+      'O=VotingWorks',
+      '1.3.6.1.4.1.59817.1=card',
+      `1.3.6.1.4.1.59817.2=${jurisdiction}`,
+    ].join('\n'),
   },
   {
     description: 'missing election id and date on election card cert',
-    subject:
-      'subject=C = US, ST = CA, O = VotingWorks, ' +
-      '1.3.6.1.4.1.59817.1 = card, ' +
-      `1.3.6.1.4.1.59817.2 = ${jurisdiction}, ` +
-      '1.3.6.1.4.1.59817.3 = election-manager',
+    subject: [
+      'C=US',
+      'ST=CA',
+      'O=VotingWorks',
+      '1.3.6.1.4.1.59817.1=card',
+      `1.3.6.1.4.1.59817.2=${jurisdiction}`,
+      '1.3.6.1.4.1.59817.3=election-manager',
+    ].join('\n'),
   },
   {
     description: 'missing election date on election card cert',
-    subject:
-      'subject=C = US, ST = CA, O = VotingWorks, ' +
-      '1.3.6.1.4.1.59817.1 = card, ' +
-      `1.3.6.1.4.1.59817.2 = ${jurisdiction}, ` +
-      '1.3.6.1.4.1.59817.3 = election-manager, ' +
-      `1.3.6.1.4.1.59817.4 = ${electionId}`,
+    subject: [
+      'C=US',
+      'ST=CA',
+      'O=VotingWorks',
+      '1.3.6.1.4.1.59817.1=card',
+      `1.3.6.1.4.1.59817.2=${jurisdiction}`,
+      '1.3.6.1.4.1.59817.3=election-manager',
+      `1.3.6.1.4.1.59817.4=${electionId}`,
+    ].join('\n'),
   },
   {
     description: 'missing election id on election card cert',
-    subject:
-      'subject=C = US, ST = CA, O = VotingWorks, ' +
-      '1.3.6.1.4.1.59817.1 = card, ' +
-      `1.3.6.1.4.1.59817.2 = ${jurisdiction}, ` +
-      '1.3.6.1.4.1.59817.3 = election-manager, ' +
-      `1.3.6.1.4.1.59817.5 = ${electionDate}`,
+    subject: [
+      'C=US',
+      'ST=CA',
+      'O=VotingWorks',
+      '1.3.6.1.4.1.59817.1=card',
+      `1.3.6.1.4.1.59817.2=${jurisdiction}`,
+      '1.3.6.1.4.1.59817.3=election-manager',
+      `1.3.6.1.4.1.59817.5=${electionDate}`,
+    ].join('\n'),
   },
-])('parseCert validation - $description', async ({ subject }) => {
-  vi.mocked(openssl).mockImplementationOnce(() =>
-    Promise.resolve(Buffer.from(subject, 'utf-8'))
-  );
-  await expect(parseCert(cert)).rejects.toThrow();
+])('parseCertSubject validation - $description', ({ subject }) => {
+  expect(() => parseCertSubject(subject)).toThrow();
 });
 
 test.each<{

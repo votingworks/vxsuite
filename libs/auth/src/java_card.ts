@@ -460,7 +460,7 @@ export class JavaCard implements Card {
       const programmingMachineCertAuthorityCert = await fs.readFile(
         machineCertAuthorityCertPath
       );
-      const programmingMachineCertAuthorityCertDetails = await parseCert(
+      const programmingMachineCertAuthorityCertDetails = parseCert(
         programmingMachineCertAuthorityCert
       );
       assert(
@@ -604,7 +604,7 @@ export class JavaCard implements Card {
     const cardIdentityCert = await this.retrieveCert(
       CARD_IDENTITY_CERT.OBJECT_ID
     );
-    const cardIdentityCertDetails = await parseCert(cardIdentityCert);
+    const cardIdentityCertDetails = parseCert(cardIdentityCert);
     assert(cardIdentityCertDetails.component === 'card');
     let cardDetails: ProgrammedCardDetails;
 
@@ -619,27 +619,30 @@ export class JavaCard implements Card {
 
       cardDetails = certDetailsToCardDetails(cardIdentityCertDetails);
     } else {
-      // Verify that the card identity cert was signed by the programming machine
+      // Verify that the card identity cert was signed by the programming machine and that the
+      // programming machine cert authority cert was signed by VotingWorks
       const programmingMachineCertAuthorityCert = await this.retrieveCert(
         PROGRAMMING_MACHINE_CERT_AUTHORITY_CERT.OBJECT_ID
       );
-      await verifyFirstCertWasSignedBySecondCert(
-        cardIdentityCert,
-        programmingMachineCertAuthorityCert
-      );
+      await Promise.all([
+        verifyFirstCertWasSignedBySecondCert(
+          cardIdentityCert,
+          programmingMachineCertAuthorityCert
+        ),
+        verifyFirstCertWasSignedBySecondCert(
+          programmingMachineCertAuthorityCert,
+          this.vxCertAuthorityCertPath
+        ),
+      ]);
 
       // Verify that the programming machine cert authority cert on the card is a valid VxAdmin or
-      // VxPollBook cert, signed by VotingWorks
-      const programmingMachineCertAuthorityCertDetails = await parseCert(
+      // VxPollBook cert
+      const programmingMachineCertAuthorityCertDetails = parseCert(
         programmingMachineCertAuthorityCert
       );
       assert(
         programmingMachineCertAuthorityCertDetails.component === 'admin' ||
           programmingMachineCertAuthorityCertDetails.component === 'poll-book'
-      );
-      await verifyFirstCertWasSignedBySecondCert(
-        programmingMachineCertAuthorityCert,
-        this.vxCertAuthorityCertPath
       );
 
       assert(

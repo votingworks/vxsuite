@@ -244,7 +244,7 @@ async function readMachineCertContent(
   config: SignedQuickResultsReportingConfig
 ): Promise<string> {
   const machineCert = await fs.readFile(config.machineCertPath);
-  const certDetails = await parseCert(machineCert);
+  const certDetails = parseCert(machineCert);
   assert(certDetails.component !== 'card');
 
   // Extract the certificate content, decode from PEM base64 to binary DER, then encode as base64url
