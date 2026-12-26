@@ -60,7 +60,7 @@ fn scan_image_for_qr_codes(
             let bounds = s
                 .bounds()
                 .map_or(crop_bounds, |b| Rect::new(b.x, b.y, b.width, b.height));
-            (s.data().to_vec(), bounds)
+            (s.raw_data().unwrap_or_else(|| s.data()).to_vec(), bounds)
         })
         .collect())
 }
