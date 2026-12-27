@@ -15,7 +15,7 @@ to authenticate with Google Cloud for language and audio file generation.
 
 ### PostgreSQL Version
 
-VxHub expects PostgreSQL version 16.6. Debian 12
+VxHub expects PostgreSQL version 18. Debian 12
 [defaults](https://packages.debian.org/bookworm/postgresql) to PostgreSQL
 version 15.
 
@@ -28,11 +28,23 @@ sudo apt install -y postgresql-common
 sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh
 ```
 
-then install `postgresql-16`:
+then install `postgresql-18`:
 
 ```bash
-sudo apt install postgresql-16 postgresql-client-16
+sudo apt install postgresql-18 postgresql-client-18
 ```
+
+If you already had an older version installed (e.g. 16), the new version will
+listen on port 5433 instead of 5432. Replace the new, empty cluster with an
+upgraded copy of your existing one, which takes over port 5432:
+
+```bash
+sudo pg_dropcluster --stop 18 main
+sudo pg_upgradecluster 16 main
+```
+
+Once you've confirmed the upgraded database works, remove the old cluster with
+`sudo pg_dropcluster 16 main`.
 
 ### Initializing the database
 
@@ -157,25 +169,25 @@ delete your existing local `design` database.
 To run this script you may need to configure your environment to use the same
 version of `pg_restore` as production.
 
-Ensure you have installed Postgres 16 and have `pg_restore`:
+Ensure you have installed Postgres 18 and have `pg_restore`:
 
 ```bash
-$ /usr/lib/postgresql/16/bin/pg_restore --version
-pg_restore (PostgreSQL) 16.6 (Debian 16.6-1.pgdg120+1)
+$ /usr/lib/postgresql/18/bin/pg_restore --version
+pg_restore (PostgreSQL) 18.7 (Debian 18.7-1.pgdg12+5)
 ```
 
-Add `pg_restore` v16 to your PATH in your `.bashrc` or `.bash_profile`:
+Add `pg_restore` v18 to your PATH in your `.bashrc` or `.bash_profile`:
 
 ```
-export PATH=/usr/lib/postgresql/16/bin:$PATH
+export PATH=/usr/lib/postgresql/18/bin:$PATH
 ```
 
-Confirm you're running `pg_restore` v16 by default:
+Confirm you're running `pg_restore` v18 by default:
 
 ```bash
 $ source ~/.bashrc
 $ pg_restore --version
-pg_restore (PostgreSQL) 16.6 (Debian 16.6-1.pgdg120+1)
+pg_restore (PostgreSQL) 18.7 (Debian 18.7-1.pgdg12+5)
 ```
 
 ## Support Tools

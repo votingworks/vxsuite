@@ -452,7 +452,7 @@ executors:
           username: $VX_DOCKER_USERNAME
           password: $VX_DOCKER_PASSWORD
 
-      - image: cimg/postgres:16.6
+      - image: cimg/postgres:18.7
         environment:
           POSTGRES_USER: postgres
 

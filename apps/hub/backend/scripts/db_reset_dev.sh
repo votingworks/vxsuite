@@ -2,7 +2,7 @@
 
 if [[ -z $(which psql) ]]; then
   echo "🔴 [ERROR] psql not found - you may need to run install postgres first:"
-  echo "    > sudo apt install postgresql"
+  echo "    > sudo apt install postgresql-18"
   echo ""
   exit 1
 fi
