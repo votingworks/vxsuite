@@ -136,13 +136,16 @@ impl ShapeListBuilder {
             if let Some(left_shape) = combined_shapes
                 .iter_mut()
                 .filter_map(|s| {
+                    // Only select shapes to the left, within max_x_gap, and within
+                    // max_y_offset. Check x first because medians are costly.
                     let x_gap = shape.left().saturating_sub(s.right() + 1);
+                    if shape.left() <= s.right() || (x_gap as usize) > max_x_gap {
+                        return None;
+                    }
+
                     let top_offset = shape_median_top.abs_diff(s.median_top());
                     let bottom_offset = shape_median_bottom.abs_diff(s.median_bottom());
-                    // Only select shapes to the left, within max_x_gap, and within max_y_offset
-                    if shape.left() > s.right()
-                        && (x_gap as usize) <= max_x_gap
-                        && (top_offset as usize) <= max_y_offset
+                    if (top_offset as usize) <= max_y_offset
                         && (bottom_offset as usize) <= max_y_offset
                     {
                         Some((s, x_gap, top_offset, bottom_offset))

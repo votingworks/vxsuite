@@ -46,7 +46,7 @@ image = { version = "0.25.0", default-features = false, features = [
   "rayon",
 ] }
 log = "0.4.17"
-png = "0.18.1"
+png = { version = "0.18.1", features = ["zlib-rs"] }
 napi = { version = "3.8.0", default-features = false, features = [
   "napi4",
   "async",
