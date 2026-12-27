@@ -14,7 +14,7 @@ pub const DEFAULT_IMAGE_WIDTH: u32 = 1728;
 const CALIBRATION_SCALE_SHIFT: u32 = 16;
 
 /// Computes each column's `255 / (white - black)` calibration factor as a
-/// fixed-point number, rounded up so that [`apply_image_calibration`] matches
+/// fixed-point number, plus one so that [`apply_image_calibration`] matches
 /// integer division exactly for all inputs. The formula used is based on
 /// guidance from PDI.
 fn compute_calibration_scales(white_calibration: &[u8], black_calibration: &[u8]) -> Vec<u32> {
@@ -273,15 +273,21 @@ mod tests {
 
     #[test]
     fn test_calibration_matches_integer_division() {
-        for white in 1..=u8::MAX {
-            let scale = compute_calibration_scales(&[white], &[0])[0];
-            for pixel in 0..=u8::MAX {
-                let expected = (u32::from(pixel) * 255 / u32::from(white)).min(255);
-                assert_eq!(
-                    u32::from(apply_image_calibration(pixel, 0, scale)),
-                    expected,
-                    "pixel={pixel} white={white}"
-                );
+        for black in [0, 1, 20, 128, 254, 255] {
+            for white in 0..=u8::MAX {
+                let scale = compute_calibration_scales(&[white], &[black])[0];
+                for pixel in 0..=u8::MAX {
+                    let numerator = u32::from(pixel.saturating_sub(black));
+                    let denominator = u32::from(white.saturating_sub(black));
+                    let expected = (numerator * 255)
+                        .checked_div(denominator)
+                        .map_or(0, |value| value.min(255));
+                    assert_eq!(
+                        u32::from(apply_image_calibration(pixel, black, scale)),
+                        expected,
+                        "pixel={pixel} white={white} black={black}"
+                    );
+                }
             }
         }
     }
