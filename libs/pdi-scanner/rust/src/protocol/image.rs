@@ -11,19 +11,31 @@ use super::types::ScanSideMode;
 
 pub const DEFAULT_IMAGE_WIDTH: u32 = 1728;
 
-/// Applies image calibration to a single pixel based on the white and black
-/// calibration values for its column (retrieved from the scanner). The
-/// formula used is based on guidance from PDI.
-fn apply_image_calibration(pixel: u8, white_calibration: u8, black_calibration: u8) -> u8 {
-    let denominator = white_calibration.saturating_sub(black_calibration);
-    if denominator == 0 {
-        return 0;
-    }
-    let numerator = pixel.saturating_sub(black_calibration);
+const CALIBRATION_SCALE_SHIFT: u32 = 16;
+
+/// Computes each column's `255 / (white - black)` calibration factor as a
+/// fixed-point number, rounded up so that [`apply_image_calibration`] matches
+/// integer division exactly for all inputs. The formula used is based on
+/// guidance from PDI.
+fn compute_calibration_scales(white_calibration: &[u8], black_calibration: &[u8]) -> Vec<u32> {
+    white_calibration
+        .iter()
+        .zip(black_calibration)
+        .map(|(white, black)| {
+            (u32::from(u8::MAX) << CALIBRATION_SCALE_SHIFT)
+                .checked_div(u32::from(white.saturating_sub(*black)))
+                .map_or(0, |scale| scale + 1)
+        })
+        .collect()
+}
+
+/// Applies image calibration to a single pixel based on the black calibration
+/// value and scale (see [`compute_calibration_scales`]) for its column.
+fn apply_image_calibration(pixel: u8, black_calibration: u8, scale: u32) -> u8 {
+    let numerator = u32::from(pixel.saturating_sub(black_calibration));
     #[allow(clippy::cast_possible_truncation)]
     {
-        ((u32::from(numerator) * u32::from(u8::MAX)) / u32::from(denominator))
-            .min(u32::from(u8::MAX)) as u8
+        ((numerator * scale) >> CALIBRATION_SCALE_SHIFT).min(u32::from(u8::MAX)) as u8
     }
 }
 
@@ -105,6 +117,9 @@ impl RawImageData {
             "Image calibration tables must be the same length as the row"
         );
 
+        let front_scales = compute_calibration_scales(&tables.front_white, &tables.front_black);
+        let back_scales = compute_calibration_scales(&tables.back_white, &tables.back_black);
+
         let mut top = vec![0u8; width * height as usize];
         let mut bottom = vec![0u8; width * height as usize];
         top.par_chunks_exact_mut(width)
@@ -112,17 +127,22 @@ impl RawImageData {
             .enumerate()
             .for_each(|(row_index, (top_row, bottom_row))| {
                 let input_row = &self.data[row_index * 2 * width..(row_index + 1) * 2 * width];
-                for x in 0..width {
-                    top_row[x] = apply_image_calibration(
-                        input_row[2 * (width - 1 - x)],
-                        tables.front_white[x],
-                        tables.front_black[x],
-                    );
-                    bottom_row[x] = apply_image_calibration(
-                        input_row[2 * x + 1],
-                        tables.back_white[x],
-                        tables.back_black[x],
-                    );
+                let (input_pixels, _) = input_row.as_chunks::<2>();
+                for (((output, [pixel, _]), black), scale) in top_row
+                    .iter_mut()
+                    .zip(input_pixels.iter().rev())
+                    .zip(&tables.front_black)
+                    .zip(&front_scales)
+                {
+                    *output = apply_image_calibration(*pixel, *black, *scale);
+                }
+                for (((output, [_, pixel]), black), scale) in bottom_row
+                    .iter_mut()
+                    .zip(input_pixels)
+                    .zip(&tables.back_black)
+                    .zip(&back_scales)
+                {
+                    *output = apply_image_calibration(*pixel, *black, *scale);
                 }
             });
 
@@ -249,6 +269,21 @@ mod tests {
                 GrayImage::from_raw(3, 2, vec![1, 10, 3, 4, 25, 6]).unwrap(),
             )
         );
+    }
+
+    #[test]
+    fn test_calibration_matches_integer_division() {
+        for white in 1..=u8::MAX {
+            let scale = compute_calibration_scales(&[white], &[0])[0];
+            for pixel in 0..=u8::MAX {
+                let expected = (u32::from(pixel) * 255 / u32::from(white)).min(255);
+                assert_eq!(
+                    u32::from(apply_image_calibration(pixel, 0, scale)),
+                    expected,
+                    "pixel={pixel} white={white}"
+                );
+            }
+        }
     }
 
     /// A white calibration value equal to the black value would divide by
