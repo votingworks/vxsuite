@@ -9,6 +9,7 @@ import {
   BallotTypeMaximumValue,
   type Candidate,
   type CandidateContest,
+  type Election,
   getContests,
   type HmpbBallotPageMetadata,
   LATEST_SOFTWARE_VERSION,
@@ -386,6 +387,50 @@ test('encodes & decodes multi-page summary ballot with write-in votes', () => {
     namedCandidate,
     writeIn,
   ]);
+});
+
+test('cannot decode a summary ballot with more write-ins than seats', () => {
+  const electionDefinition = readElectionDefinition();
+  const { election, ballotHash } = electionDefinition;
+  const ballotStyle = election.ballotStyles[0]!;
+  const contestId = 'county-commissioners';
+  function electionWithSeats(seats: number): Election {
+    return {
+      ...election,
+      contests: election.contests.map((contest) =>
+        contest.id === contestId
+          ? { ...(contest as CandidateContest), seats }
+          : contest
+      ),
+    };
+  }
+
+  const encodingElection = electionWithSeats(3);
+  const encoded = encodeSummaryBallotPage(encodingElection, {
+    ballotHash,
+    ballotStyleId: ballotStyle.id,
+    precinctId: election.precincts[0]!.id,
+    isTestMode: false,
+    ballotType: BallotType.Precinct,
+    pageNumber: 1,
+    totalPages: 1,
+    ballotAuditId: 'too-many-write-ins-audit-id',
+    contests: encodingElection.contests.filter((c) => c.id === contestId),
+    votes: {
+      [contestId]: ['A', 'B', 'C'].map((name) => ({
+        id: `write-in-${name}`,
+        name,
+        isWriteIn: true,
+      })),
+    },
+  });
+
+  expect(() =>
+    decodeSummaryBallotPage(
+      { ...electionDefinition, election: electionWithSeats(2) },
+      encoded
+    )
+  ).toThrowError('overflow: 3 must not be greater than 2');
 });
 
 test('encodes & decodes write-in contest with no room for write-ins', () => {

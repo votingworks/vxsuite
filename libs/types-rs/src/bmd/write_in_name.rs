@@ -80,6 +80,12 @@ impl FromBitStream for WriteInName {
         Self: Sized,
     {
         let write_in_length: u32 = r.read_unsigned_var(Self::LENGTH_BITS)?;
+        if write_in_length as usize > Self::MAX_LENGTH {
+            return Err(Error::Coding(coding::Error::InvalidValue(format!(
+                "write-in name length {write_in_length} exceeds the maximum of {}",
+                Self::MAX_LENGTH
+            ))));
+        }
 
         let mut name = String::with_capacity(write_in_length as usize);
 

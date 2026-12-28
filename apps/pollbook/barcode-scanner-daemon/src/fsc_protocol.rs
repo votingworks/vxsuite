@@ -148,6 +148,8 @@ impl<'a> Scanner<'a> {
 
 #[cfg(test)]
 mod tests {
+    use proptest::prelude::*;
+
     use super::*;
 
     #[test]
@@ -461,5 +463,49 @@ mod tests {
                 .any(|w| w == aztec_disable),
             "Should contain Aztec disable sequence"
         );
+    }
+
+    fn unescape(bytes: &[u8]) -> Vec<u8> {
+        const ESCAPED: [u8; 6] = [
+            FSC_PACKET_DELIMITER,
+            FSC_ESCAPE_PREFIX,
+            0x06,
+            0x15,
+            0x11,
+            0x13,
+        ];
+        let mut bytes = bytes.iter();
+        let mut unescaped = vec![];
+        while let Some(&byte) = bytes.next() {
+            unescaped.push(if byte == FSC_ESCAPE_PREFIX {
+                ESCAPED[usize::from(*bytes.next().unwrap())]
+            } else {
+                byte
+            });
+        }
+        unescaped
+    }
+
+    proptest! {
+        #[test]
+        fn build_command_escapes_losslessly(
+            opcode: [u8; 3],
+            status: u8,
+            parameters in prop::collection::vec(any::<u8>(), 0..300),
+        ) {
+            let packet = build_command(opcode, status, &parameters);
+            let escaped = &packet[5..packet.len() - 1];
+            for reserved in [FSC_PACKET_DELIMITER, 0x06, 0x15, 0x11, 0x13] {
+                prop_assert!(!escaped.contains(&reserved));
+            }
+
+            let unescaped = unescape(escaped);
+            let length = u16::try_from(parameters.len()).unwrap();
+            let (body, lrc) = unescaped.split_at(unescaped.len() - 1);
+            prop_assert_eq!(&body[..2], &length.to_be_bytes()[..]);
+            prop_assert_eq!(&body[2..], &parameters[..]);
+            let checksum = opcode.iter().chain([&status]).chain(body).fold(0, |a, b| a ^ b);
+            prop_assert_eq!(lrc, &[checksum][..]);
+        }
     }
 }

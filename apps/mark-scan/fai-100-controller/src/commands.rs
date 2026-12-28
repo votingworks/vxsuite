@@ -210,7 +210,7 @@ impl TryFrom<&[u8]> for VersionResponse {
 
         // Length including 2 bytes of noise we don't need to read
         let response_length =
-            usize::try_from(data_length - 2).expect("Failed to parse data length");
+            usize::try_from(data_length.saturating_sub(2)).expect("Failed to parse data length");
         if response_length != 5 {
             return Err(CommandError::UnexpectedDataLength(response_length));
         }
@@ -240,6 +240,8 @@ mod tests {
     const SIP_SIGNAL_INDEX: usize = 28;
     const PUFF_SIGNAL_INDEX: usize = 29;
     const DEVICE_CONNECTION_STATUS_INDEX: usize = 30;
+
+    use proptest::prelude::*;
 
     use super::*;
 
@@ -333,5 +335,23 @@ mod tests {
 
         let version_response = VersionResponse::try_from(&data[..]).unwrap();
         assert_eq!(version_response.version, 0x0102_0304);
+    }
+
+    proptest! {
+        #[test]
+        fn test_responses_never_panic_on_malformed_packets(
+            command_id in prop_oneof![Just(0x50), Just(0xc1), any::<u8>()],
+            data_length in prop_oneof![0u32..10, any::<u32>()],
+            payload: [u8; 4],
+        ) {
+            let mut data = SENDER_ID.to_le_bytes().to_vec();
+            data.extend([0x00; 16]);
+            data.extend(data_length.to_le_bytes());
+            data.extend([0xFF, 0xFF, command_id]);
+            data.extend(payload);
+            let _ = NotificationStatusResponse::try_from(&data[..]);
+            let version = VersionResponse::try_from(&data[..]);
+            prop_assert_eq!(version.is_ok(), command_id == 0x50 && data_length == 7);
+        }
     }
 }

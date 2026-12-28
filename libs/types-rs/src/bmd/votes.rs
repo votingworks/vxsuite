@@ -141,6 +141,14 @@ impl FromBitStreamWith<'_> for ContestVote {
                     if maximum_write_ins > 0 {
                         let write_in_count: u32 =
                             r.read_unsigned_var(maximum_write_ins.bit_width())?;
+                        if write_in_count > maximum_write_ins {
+                            return Err(Error::InvalidVotes {
+                                message: format!(
+                                    "Contest '{}' has {write_in_count} write-ins but room for only {maximum_write_ins}",
+                                    contest.id()
+                                ),
+                            });
+                        }
 
                         for _ in 0..write_in_count {
                             let name: WriteInName = r.parse()?;

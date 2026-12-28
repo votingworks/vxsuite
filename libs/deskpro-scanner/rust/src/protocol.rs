@@ -314,6 +314,8 @@ impl Hello {
 mod tests {
     use std::fmt::Write as _;
 
+    use proptest::prelude::*;
+
     use super::*;
 
     fn every_command() -> Vec<(&'static str, CommandBody)> {
@@ -721,5 +723,25 @@ mod tests {
             Command::decode(&payload),
             Err(DecodeError::Invalid(message)) if message.contains("selfDestruct")
         ));
+    }
+
+    proptest! {
+        #[test]
+        fn decode_image_never_panics_on_malformed_payloads(
+            header_len in prop_oneof![0u32..64, any::<u32>()],
+            rest in prop::collection::vec(any::<u8>(), 0..64),
+        ) {
+            let payload = [&header_len.to_le_bytes()[..], &rest].concat();
+            for end in 0..=payload.len() {
+                let _ = decode_image(&payload[..end]);
+            }
+        }
+
+        #[test]
+        fn frame_header_length_is_bounded(header: [u8; FRAME_HEADER_LENGTH]) {
+            if let Ok((_, length)) = decode_frame_header(&header) {
+                prop_assert!(length <= MAX_FRAME_PAYLOAD);
+            }
+        }
     }
 }
