@@ -65,8 +65,8 @@ fn score_timing_mark_geometry_match(
             let mut mark_pixel_match_count = 0;
             let mut padding_pixel_match_count = 0;
 
-            for y in search_rect.top()..search_rect.bottom() {
-                for x in search_rect.left()..search_rect.right() {
+            for y in search_rect.top()..=search_rect.bottom() {
+                for x in search_rect.left()..=search_rect.right() {
                     let point = Point::new(x, y);
                     if image_rect.contains(point) {
                         let pixel = ballot_image.get_pixel(x as u32, y as u32);
@@ -157,5 +157,31 @@ impl CandidateTimingMark {
     #[must_use]
     pub const fn rect(&self) -> &Rect {
         &self.rect
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use image::{GrayImage, Luma};
+
+    use crate::ballot_card::PaperInfo;
+
+    use super::*;
+
+    #[test]
+    fn test_blank_padding_scores_100_percent() {
+        let geometry = PaperInfo::scanned_letter().compute_geometry();
+        let mark = Rect::new(
+            100,
+            100,
+            geometry.timing_mark_width_pixels() as PixelUnit,
+            geometry.timing_mark_height_pixels() as PixelUnit,
+        );
+        let blank_image =
+            BallotImage::for_testing(GrayImage::from_pixel(300, 300, Luma([255])), 127);
+
+        let scores = score_timing_mark_geometry_match(&blank_image, &mark, &geometry);
+
+        assert_eq!(scores.padding_score(), UnitIntervalScore(1.0));
     }
 }
