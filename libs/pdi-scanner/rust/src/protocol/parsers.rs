@@ -620,7 +620,10 @@ fn packet_with_crc<
     let mut parse_packet = packet(list);
 
     move |input: &[u8]| {
-        let Some(packet_body) = extract_packet_body(&input[..input.len() - 1]) else {
+        let Some(packet_body) = input
+            .split_last()
+            .and_then(|(_crc, packet)| extract_packet_body(packet))
+        else {
             return Err(nom::Err::Failure(nom::error::Error::new(
                 input,
                 nom::error::ErrorKind::Eof,
@@ -680,16 +683,18 @@ pub fn decimal_digit(input: &[u8]) -> IResult<&[u8], u8> {
 ///
 /// # Errors
 ///
-/// Returns an error if the input does not start with a decimal digit.
+/// Returns an error if the input does not start with a decimal digit, or if the
+/// number does not fit in a `u16`.
 pub fn decimal_number(input: &[u8]) -> IResult<&[u8], u16> {
-    let (input, digits) = many1(decimal_digit).parse(input)?;
-
-    let mut number = 0;
-    for digit in digits {
-        number = number * 10 + u16::from(digit);
-    }
-
-    Ok((input, number))
+    map_res(many1(decimal_digit), |digits| {
+        digits
+            .into_iter()
+            .try_fold(0u16, |number, digit| {
+                number.checked_mul(10)?.checked_add(u16::from(digit))
+            })
+            .ok_or(())
+    })
+    .parse(input)
 }
 
 /// Parses a sequence of decimal digits as a single number, and verifies that
@@ -1525,6 +1530,8 @@ pub fn image_sensor_calibration_unexpected_output(input: &[u8]) -> IResult<&[u8]
 
 #[cfg(test)]
 mod tests {
+    use proptest::prelude::*;
+
     use super::*;
 
     #[test]
@@ -1578,5 +1585,81 @@ mod tests {
         }
         get_current_firmware_build_version_string_response(b"\x02XApr 12 2024/15:04:\x03")
             .expect_err("missing seconds");
+    }
+
+    #[test]
+    fn test_packet_with_crc_empty_input() {
+        any_packet(b"").expect_err("no packet");
+    }
+
+    #[test]
+    fn test_decimal_number_bounds() {
+        assert_eq!(decimal_number(b"65535"), Ok((&b""[..], u16::MAX)));
+        decimal_number(b"65536").expect_err("does not fit in a u16");
+        get_double_feed_detection_led_intensity_response(b"\x02n3a30=65536\x03")
+            .expect_err("does not fit in a u16");
+    }
+
+    fn arbitrary_packet_body() -> impl Strategy<Value = Vec<u8>> {
+        let tag = prop::sample::select(vec![
+            &b""[..],
+            b"#",
+            b"#L0",
+            b"%",
+            b"*",
+            b"<",
+            b">",
+            b"D",
+            b"I",
+            b"Q",
+            b"V",
+            b"W",
+            b"XApr 12 2024/15:04:",
+            b"XB ",
+            b"XT ",
+            b"n1",
+            b"n3A",
+            b"n3B",
+            b"n3a10=",
+            b"n3a30=",
+            b"s",
+            b"\x1b",
+            b"\x1b%",
+            b"\x1bD",
+            b"\x1bj",
+            b"\x1bs",
+        ]);
+        let data = prop_oneof![
+            prop::collection::vec(any::<u8>(), 0..20),
+            prop::collection::vec(prop::sample::select(&b"0123456789abcdefABCDEF"[..]), 0..20),
+        ];
+        (tag, data).prop_map(|(tag, data)| [tag, &data[..]].concat())
+    }
+
+    proptest! {
+        #[test]
+        fn test_any_packet_never_panics_on_malformed_packets(body in arbitrary_packet_body()) {
+            let mut packet = [PACKET_DATA_START, &body, PACKET_DATA_END].concat();
+            packet.push(crc(&body));
+            for end in 0..=packet.len() {
+                let _ = any_packet(&packet[..end]);
+                let _ = any_incoming(&packet[..end]);
+                let _ = any_outgoing(&packet[..end]);
+            }
+        }
+
+        #[test]
+        fn test_decimal_number_matches_the_standard_library(digits in "[0-9]{1,8}") {
+            let parsed = decimal_number(digits.as_bytes()).ok().map(|(_, number)| number);
+            prop_assert_eq!(parsed, digits.parse::<u16>().ok());
+        }
+
+        #[test]
+        fn test_register_data_response_round_trip(index in 0u8..=0xff, value: u32) {
+            let packet = format!("\x02<{index:03x}{value:08x}\x03");
+            let parsed = read_register_data_response(packet.as_bytes()).ok();
+            let expected = RegisterIndex::new(index).map(|index| Register::new(index, value));
+            prop_assert_eq!(parsed.map(|(_, register)| register), expected);
+        }
     }
 }
