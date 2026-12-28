@@ -3098,9 +3098,9 @@ dependencies = [
 
 [[package]]
 name = "zedbar"
-version = "0.7.0"
+version = "0.8.4"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "ef607ff30e8d9a3d67f002635811929e7fbf3ff683e5f76510ae4b221de46a3d"
+checksum = "5b2d242ebdab3bcd1105fc5821ad544e0ff0cd6aa4d6aa8ca6e922296d030392"
 dependencies = [
  "encoding_rs",
  "rand 0.10.3",
