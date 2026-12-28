@@ -2,8 +2,8 @@
 
 use std::collections::HashMap;
 
-use proptest::prelude::Strategy;
-use proptest::proptest;
+use bitstream_io::BitWrite;
+use proptest::prelude::*;
 use types_rs::ballot_card::BallotType;
 use types_rs::bmd::PartialBallotHash;
 use types_rs::bmd::cvr::{CastVoteRecord, PageNumber};
@@ -11,7 +11,9 @@ use types_rs::bmd::encoding::BallotAuditId;
 use types_rs::bmd::votes::{CandidateVote, ContestVote};
 use types_rs::bmd::write_in_name::WriteInName;
 use types_rs::coding;
-use types_rs::election::{Candidate, Contest, ContestId, DistrictId, Election, OptionId};
+use types_rs::election::{
+    Candidate, CandidateContest, Contest, ContestId, DistrictId, Election, NamedCandidate, OptionId,
+};
 
 use crate::common::{arbitrary_ballot_type, arbitrary_contests, simple_election};
 
@@ -286,6 +288,116 @@ proptest! {
             let encoded = coding::encode_with(&record, &election).unwrap();
             let decoded: CastVoteRecord = coding::decode_with(&encoded, &election).unwrap();
             assert_eq!(decoded, record);
+        }
+    }
+}
+
+fn maximum_write_ins(selections: &[bool], seats: u32) -> u32 {
+    selections
+        .iter()
+        .filter(|&&selected| selected)
+        .fold(seats, |remaining, _| remaining.saturating_sub(1))
+}
+
+/// Encodes a candidate contest's vote without checking that it is valid.
+fn encode_unchecked_candidate_vote(
+    selections: &[bool],
+    seats: u32,
+    write_in_count: u32,
+    write_ins: &[Vec<u8>],
+) -> Vec<u8> {
+    coding::collect_writes::<std::io::Error>(|w| {
+        for &selected in selections {
+            w.write_bit(selected)?;
+        }
+        let maximum_write_ins = maximum_write_ins(selections, seats);
+        if maximum_write_ins > 0 {
+            let count_bits = maximum_write_ins.bit_width();
+            let write_in_count = write_in_count % (1 << count_bits);
+            w.write_unsigned_var(count_bits, write_in_count)?;
+            for name in write_ins.iter().take(write_in_count as usize) {
+                w.write_unsigned_var(WriteInName::LENGTH_BITS, u32::try_from(name.len()).unwrap())?;
+                for &char_index in name {
+                    w.write_unsigned_var(WriteInName::CHAR_BITS, char_index)?;
+                }
+            }
+        }
+        Ok(())
+    })
+    .unwrap()
+}
+
+fn candidate_contest(candidate_count: usize, seats: u32) -> Contest {
+    Contest::Candidate(CandidateContest {
+        id: ContestId::from("cc-1".to_owned()),
+        district_id: DistrictId::from("d-1".to_owned()),
+        title: "Contest".to_owned(),
+        seats,
+        candidates: (0..candidate_count)
+            .map(|i| {
+                Candidate::Named(NamedCandidate {
+                    id: OptionId::from(format!("c-{i}")),
+                    name: format!("Candidate {i}"),
+                    party_ids: None,
+                })
+            })
+            .collect(),
+        allow_write_ins: true,
+        party_id: None,
+        term_description: None,
+    })
+}
+
+#[test]
+fn test_decode_rejects_more_write_ins_than_seats() {
+    let write_ins = vec![vec![0], vec![1], vec![2]];
+    let encoded = encode_unchecked_candidate_vote(&[false], 2, 3, &write_ins);
+    let error = coding::decode_with::<ContestVote>(&encoded, &candidate_contest(1, 2)).unwrap_err();
+    assert_eq!(
+        error.to_string(),
+        "Invalid votes: Contest 'cc-1' has 3 write-ins but room for only 2"
+    );
+}
+
+#[test]
+fn test_decode_rejects_write_in_name_over_maximum_length() {
+    let encoded = encode_unchecked_candidate_vote(&[false], 1, 1, &[vec![0; 41]]);
+    let error = coding::decode_with::<ContestVote>(&encoded, &candidate_contest(1, 1)).unwrap_err();
+    assert_eq!(
+        error.to_string(),
+        "Coding error: Invalid value: write-in name length 41 exceeds the maximum of 40"
+    );
+}
+
+proptest! {
+    #[test]
+    fn test_decoded_candidate_votes_are_always_valid(
+        selections in prop::collection::vec(any::<bool>(), 1..5),
+        seats in 1u32..8,
+        write_in_count in 0u32..8,
+        write_ins in prop::collection::vec(prop::collection::vec(0u8..32, 0..64), 8),
+    ) {
+        let maximum_write_ins = maximum_write_ins(&selections, seats);
+        let encoded =
+            encode_unchecked_candidate_vote(&selections, seats, write_in_count, &write_ins);
+        let contest = candidate_contest(selections.len(), seats);
+
+        if let Ok(vote) = coding::decode_with::<ContestVote>(&encoded, &contest) {
+            let ContestVote::Candidate(votes) = &vote else {
+                panic!("expected a candidate vote");
+            };
+            let names: Vec<_> = votes
+                .iter()
+                .filter_map(|vote| match vote {
+                    CandidateVote::WriteInCandidate { name, .. } => Some(name.to_string()),
+                    CandidateVote::NamedCandidate { .. } => None,
+                })
+                .collect();
+            prop_assert!(names.len() <= maximum_write_ins as usize);
+            for name in names {
+                prop_assert!(WriteInName::new(name).is_some());
+            }
+            prop_assert_eq!(coding::encode_with(&vote, &contest).unwrap(), encoded);
         }
     }
 }

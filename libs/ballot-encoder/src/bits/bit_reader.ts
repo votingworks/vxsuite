@@ -52,6 +52,8 @@ export class BitReader {
    * write `max` will be used to write `number`. If `size` is provided, then
    * that is how many bytes will be used.
    *
+   * @throws if the value read is greater than `max`
+   *
    * @example
    *
    * // contains 16 bits
@@ -67,9 +69,20 @@ export class BitReader {
     const sizeofUint =
       // this is kinda ridiculous, but makes TS happy
       'max' in options ? this.sizeofUint(options) : this.sizeofUint(options);
+    const result = this.readBits(sizeofUint);
 
+    if ('max' in options && result > options.max) {
+      throw new Error(
+        `overflow: ${result} must not be greater than ${options.max}`
+      );
+    }
+
+    return result;
+  }
+
+  private readBits(size: number): number {
     // Optimize for the case of reading a byte straight from the underlying buffer.
-    if (sizeofUint === Uint8Size && this.cursor.isByteStart) {
+    if (size === Uint8Size && this.cursor.isByteStart) {
       const result = this.getCurrentByte();
       this.cursor.advance(Uint8Size);
       return result;
@@ -78,7 +91,7 @@ export class BitReader {
     // Fall back to reading bits individually.
     let result = 0;
 
-    for (const mask of makeMasks(sizeofUint)) {
+    for (const mask of makeMasks(size)) {
       const bit = this.readUint1();
       if (bit) {
         result |= mask;
@@ -161,12 +174,7 @@ export class BitReader {
       'max' in options ? this.sizeofUint(options) : this.sizeofUint(options);
 
     for (const uint of uints) {
-      if (
-        !this.canRead(sizeofUint) ||
-        uint !==
-          // this is kinda ridiculous, but makes TS happy
-          ('max' in options ? this.readUint(options) : this.readUint(options))
-      ) {
+      if (!this.canRead(sizeofUint) || uint !== this.readBits(sizeofUint)) {
         this.cursor = originalCursor;
         return false;
       }
