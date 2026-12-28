@@ -88,11 +88,12 @@ impl ShapeListBuilder {
 
         match (shape_to_the_left, shape_to_the_right) {
             (Some((shape_to_the_left_index, _)), Some((shape_to_the_right_index, _))) => {
-                let shape_right = self.shapes.remove(shape_to_the_right_index);
-                if let Some(shape_left) = self.shapes.get_mut(shape_to_the_left_index) {
-                    shape_left.y_ranges.push(y_range);
-                    shape_left.y_ranges.extend(shape_right.y_ranges);
-                }
+                let y_ranges_right =
+                    std::mem::take(&mut self.shapes[shape_to_the_right_index].y_ranges);
+                let shape_left = &mut self.shapes[shape_to_the_left_index];
+                shape_left.y_ranges.push(y_range);
+                shape_left.y_ranges.extend(y_ranges_right);
+                self.shapes.remove(shape_to_the_right_index);
             }
             (Some((shape_to_the_left_index, _)), None) => {
                 if let Some(shape) = self.shapes.get_mut(shape_to_the_left_index) {
@@ -227,13 +228,71 @@ fn ranges_overlap(
 #[cfg(test)]
 #[allow(clippy::single_range_in_vec_init)]
 mod tests {
-    use proptest::proptest;
+    use proptest::prelude::*;
 
     use crate::ballot_card::PaperInfo;
 
     use super::*;
 
+    fn build_shapes(slices: &[(u32, RangeInclusive<u32>)]) -> Vec<TimingMarkShape> {
+        let mut builder = ShapeListBuilder::new(PaperInfo::scanned_letter().compute_geometry());
+        for (x, y_range) in slices {
+            builder.add_slice(*x, y_range.clone());
+        }
+        let mut shapes = builder.into_shapes();
+        shapes.sort_by_key(|shape| (shape.x, *shape.y_ranges[0].start()));
+        shapes
+    }
+
     proptest! {
+        #[test]
+        fn test_add_slice_keeps_every_slice_in_place(
+            slices in prop::collection::vec((0u32..12, 0u32..20, 0u32..10), 0..40),
+        ) {
+            let mut slices = slices
+                .into_iter()
+                .map(|(x, y, height)| (x, y..=y + height))
+                .collect_vec();
+            let shapes = build_shapes(&slices);
+
+            for shape in &shapes {
+                for (a, b) in shape.y_ranges.iter().tuple_windows() {
+                    prop_assert!(ranges_overlap(a, b));
+                }
+            }
+
+            let mut added = shapes
+                .into_iter()
+                .flat_map(|shape| (shape.x..).zip(shape.y_ranges))
+                .collect_vec();
+            let key = |(x, y): &(u32, RangeInclusive<u32>)| (*x, *y.start(), *y.end());
+            added.sort_by_key(key);
+            slices.sort_by_key(key);
+            prop_assert_eq!(added, slices);
+        }
+
+        #[test]
+        fn test_add_slice_order_does_not_matter_for_separate_marks(
+            slices in Just(
+                (0..3)
+                    .cartesian_product((0..5).chain(6..11))
+                    .map(|(row, x)| (x, row * 20..=row * 20 + 10))
+                    .collect_vec(),
+            )
+            .prop_shuffle(),
+        ) {
+            let expected = (0..3)
+                .map(|row| row * 20..=row * 20 + 10)
+                .cartesian_product([0, 6])
+                .map(|(y_range, x)| TimingMarkShape {
+                    x,
+                    y_ranges: vec![y_range; 5],
+                })
+                .sorted_by_key(|shape| (shape.x, *shape.y_ranges[0].start()))
+                .collect_vec();
+            prop_assert_eq!(build_shapes(&slices), expected);
+        }
+
         #[test]
         fn test_ranges_overlap_with_self(n: u32) {
             assert!(ranges_overlap(n..=n, n..=n));
