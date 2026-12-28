@@ -889,7 +889,7 @@ pub fn get_current_firmware_build_version_string_response(input: &[u8]) -> IResu
     .parse(input)
         && let Some(body) = extract_packet_body(input)
     {
-        return from_utf8(&input[b"X".len()..])
+        return from_utf8(&body[b"X".len()..])
             .map(|string| (&[] as &[u8], string))
             .map_err(|_| {
                 nom::Err::Failure(nom::error::Error::new(body, nom::error::ErrorKind::Verify))
@@ -1575,13 +1575,17 @@ mod tests {
 
     #[test]
     fn test_get_current_firmware_build_version_string_response() {
-        for input in [
-            &b"\x02XApr 12 2024/15:04:07\x03"[..],
-            &b"\x02XApr 12 2024/15:04:0\x03"[..],
+        for (input, version) in [
+            (
+                &b"\x02XApr 12 2024/15:04:07\x03"[..],
+                "Apr 12 2024/15:04:07",
+            ),
+            (&b"\x02XApr 12 2024/15:04:0\x03"[..], "Apr 12 2024/15:04:0"),
         ] {
-            let (remainder, _) =
-                get_current_firmware_build_version_string_response(input).expect("valid");
-            assert_eq!(remainder, b"");
+            assert_eq!(
+                get_current_firmware_build_version_string_response(input),
+                Ok((&b""[..], version))
+            );
         }
         get_current_firmware_build_version_string_response(b"\x02XApr 12 2024/15:04:\x03")
             .expect_err("missing seconds");
