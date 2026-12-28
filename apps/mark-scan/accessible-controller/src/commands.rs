@@ -10,7 +10,7 @@ pub enum CommandError {
     #[error("Unexpected command data length: {0}")]
     UnexpectedPacketSize(usize),
     #[error("Unexpected data length reported: {0}")]
-    UnexpectedDataLength(u16),
+    UnexpectedDataLength(usize),
     #[error("Invalid command received: {0}")]
     InvalidCommand(u8),
     #[error("Invalid action received: {0}")]
@@ -21,7 +21,7 @@ pub enum CommandError {
     InvalidCrc { expected: u16, actual: u16 },
 }
 
-#[derive(Debug, num_enum::TryFromPrimitive, Clone, Copy)]
+#[derive(Debug, Clone, Copy)]
 #[repr(u8)]
 enum CommandId {
     Echo = 0x10,
@@ -51,49 +51,41 @@ impl From<EchoCommand<'_>> for Vec<u8> {
     }
 }
 
-const fn validate_payload_length(
-    payload_length: u16,
-    bytes: &[u8],
-    non_payload_bytes: usize,
-) -> Result<(), CommandError> {
-    if payload_length as usize != bytes.len() - non_payload_bytes {
+/// Validates a packet's framing and returns its payload.
+///
+/// 1 byte command ID, 2 bytes payload length (BE), payload, 2 bytes CRC (BE)
+fn parse_payload(bytes: &[u8], command_id: CommandId) -> Result<&[u8], CommandError> {
+    let Some((&[id, length_high, length_low], payload_and_crc)) = bytes.split_first_chunk() else {
+        return Err(CommandError::UnexpectedPacketSize(bytes.len()));
+    };
+    let Some((payload, crc)) = payload_and_crc.split_last_chunk() else {
+        return Err(CommandError::UnexpectedPacketSize(bytes.len()));
+    };
+
+    if id != command_id as u8 {
+        return Err(CommandError::InvalidCommand(id));
+    }
+
+    let payload_length = usize::from(u16::from_be_bytes([length_high, length_low]));
+    if payload_length != payload.len() {
         return Err(CommandError::UnexpectedDataLength(payload_length));
     }
 
-    Ok(())
+    let expected = u16::from_be_bytes(*crc);
+    let actual = CRC.checksum(&bytes[..bytes.len() - crc.len()]);
+    if expected != actual {
+        return Err(CommandError::InvalidCrc { expected, actual });
+    }
+
+    Ok(payload)
 }
 
 impl<'a> TryFrom<&'a [u8]> for EchoCommand<'a> {
     type Error = CommandError;
 
     fn try_from(bytes: &'a [u8]) -> Result<Self, Self::Error> {
-        const NON_PAYLOAD_BYTES: usize = 5;
-        const PAYLOAD_OFFSET: usize = 3;
-
-        if bytes.len() < NON_PAYLOAD_BYTES {
-            return Err(CommandError::UnexpectedPacketSize(bytes.len()));
-        }
-
-        match CommandId::try_from(bytes[0]) {
-            Ok(CommandId::Echo) => (),
-            _ => return Err(CommandError::InvalidCommand(bytes[0])),
-        }
-
-        let payload_length = u16::from_be_bytes([bytes[1], bytes[2]]);
-        validate_payload_length(payload_length, bytes, NON_PAYLOAD_BYTES)?;
-
-        let expected_crc = u16::from_be_bytes([bytes[5], bytes[6]]);
-        let actual_crc = CRC.checksum(&bytes[..PAYLOAD_OFFSET + payload_length as usize]);
-
-        if expected_crc != actual_crc {
-            return Err(CommandError::InvalidCrc {
-                expected: expected_crc,
-                actual: actual_crc,
-            });
-        }
-
         Ok(Self {
-            payload: &bytes[PAYLOAD_OFFSET..PAYLOAD_OFFSET + payload_length as usize],
+            payload: parse_payload(bytes, CommandId::Echo)?,
         })
     }
 }
@@ -126,35 +118,15 @@ impl TryFrom<&[u8]> for ButtonStatusCommand {
     // 1 byte key status
     // 2 bytes CRC validation value
     fn try_from(bytes: &[u8]) -> Result<Self, Self::Error> {
-        const NON_PAYLOAD_BYTES: usize = 5;
-        const PAYLOAD_OFFSET: usize = 3;
-
-        if bytes.len() < NON_PAYLOAD_BYTES {
-            return Err(CommandError::UnexpectedPacketSize(bytes.len()));
-        }
-
-        match CommandId::try_from(bytes[0]) {
-            Ok(CommandId::ButtonStatus) => (),
-            _ => return Err(CommandError::InvalidCommand(bytes[0])),
-        }
-
-        let payload_length = u16::from_be_bytes([bytes[1], bytes[2]]);
-        validate_payload_length(payload_length, bytes, NON_PAYLOAD_BYTES)?;
-
-        let expected_crc = u16::from_be_bytes([bytes[5], bytes[6]]);
-        let actual_crc = CRC.checksum(&bytes[..PAYLOAD_OFFSET + payload_length as usize]);
-
-        if expected_crc != actual_crc {
-            return Err(CommandError::InvalidCrc {
-                expected: expected_crc,
-                actual: actual_crc,
-            });
-        }
+        let payload = parse_payload(bytes, CommandId::ButtonStatus)?;
+        let &[button, action] = payload else {
+            return Err(CommandError::UnexpectedDataLength(payload.len()));
+        };
 
         let button =
-            Button::try_from(bytes[3]).map_err(|err| CommandError::InvalidButton(err.number))?;
+            Button::try_from(button).map_err(|err| CommandError::InvalidButton(err.number))?;
         let action =
-            Action::try_from(bytes[4]).map_err(|err| CommandError::InvalidAction(err.number))?;
+            Action::try_from(action).map_err(|err| CommandError::InvalidAction(err.number))?;
 
         Ok(Self { button, action })
     }
@@ -216,7 +188,17 @@ pub fn handle_command(data: &[u8]) -> Result<Option<(KeyCode, bool)>, CommandErr
 mod tests {
     use core::panic;
 
+    use proptest::prelude::*;
+
     use super::*;
+
+    fn packet(command_id: u8, payload: &[u8]) -> Vec<u8> {
+        let mut bytes = vec![command_id];
+        bytes.extend(u16::try_from(payload.len()).unwrap().to_be_bytes());
+        bytes.extend(payload);
+        bytes.extend(CRC.checksum(&bytes).to_be_bytes());
+        bytes
+    }
 
     #[test]
     fn test_handle_command_packet_length_error() {
@@ -233,7 +215,7 @@ mod tests {
         let bad_data = [0x30, 0x00, bad_data_length, 0x00, 0x00, 0x00, 0x00];
         match handle_command(&bad_data) {
             Err(CommandError::UnexpectedDataLength(length)) => {
-                assert_eq!(length, u16::from(bad_data_length));
+                assert_eq!(length, usize::from(bad_data_length));
             }
             result => panic!("Unexpected result: {result:?}"),
         }
@@ -271,5 +253,52 @@ mod tests {
             handle_command(&data).unwrap().unwrap(),
             (KeyCode::KEY_LEFT, false)
         );
+    }
+
+    #[test]
+    fn test_handle_command_payload_too_short() {
+        for payload in [&[][..], &[Button::Left as u8]] {
+            match handle_command(&packet(CommandId::ButtonStatus as u8, payload)) {
+                Err(CommandError::UnexpectedDataLength(length)) => {
+                    assert_eq!(length, payload.len());
+                }
+                result => panic!("Unexpected result: {result:?}"),
+            }
+        }
+    }
+
+    proptest! {
+        #[test]
+        fn test_handle_command_never_panics_on_malformed_packets(
+            payload_length in 0u16..8,
+            rest in prop::collection::vec(any::<u8>(), 0..10),
+        ) {
+            let mut bytes = vec![CommandId::ButtonStatus as u8];
+            bytes.extend(payload_length.to_be_bytes());
+            bytes.extend(rest);
+            for end in 0..=bytes.len() {
+                let _ = handle_command(&bytes[..end]);
+            }
+        }
+
+        #[test]
+        fn test_handle_command_accepts_only_known_buttons_and_actions(
+            payload in prop::collection::vec(0u8..16, 0..5),
+        ) {
+            let is_valid = matches!(
+                payload[..],
+                [button, action]
+                    if Button::try_from(button).is_ok() && Action::try_from(action).is_ok()
+            );
+            let result = handle_command(&packet(CommandId::ButtonStatus as u8, &payload));
+            prop_assert_eq!(result.is_ok(), is_valid);
+        }
+
+        #[test]
+        fn test_echo_command_round_trip(payload in prop::collection::vec(any::<u8>(), 0..64)) {
+            let bytes: Vec<u8> = EchoCommand::new(&payload).into();
+            let decoded = EchoCommand::try_from(&bytes[..]).unwrap();
+            prop_assert_eq!(decoded.payload, &payload[..]);
+        }
     }
 }
