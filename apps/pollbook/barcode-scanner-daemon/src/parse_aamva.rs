@@ -155,7 +155,7 @@ impl FromStr for AamvaDocument {
 
 #[cfg(test)]
 mod tests {
-    use proptest::proptest;
+    use proptest::prelude::*;
 
     use super::*;
 
@@ -286,6 +286,24 @@ DCSLAST
         #[test]
         fn header_no_panic_on_arbitrary_strings(input: String) {
             let _ = AamvaHeader::from_str(&input);
+        }
+
+        #[test]
+        fn document_fields_never_exceed_maximum_length(
+            elements in prop::collection::vec(("DAC|DAD|DCS|DCU|D|DAÉ", ".{0,45}"), 0..6),
+        ) {
+            let mut blob = "ANSI 636039090001DL".to_owned();
+            for (id, data) in elements {
+                blob.push('\n');
+                blob.push_str(&id);
+                blob.push_str(&data);
+            }
+            if let Ok(document) = AamvaDocument::from_str(&blob) {
+                prop_assert!(document.first_name.len() <= MAX_NAME_LENGTH);
+                prop_assert!(document.middle_name.len() <= MAX_NAME_LENGTH);
+                prop_assert!(document.last_name.len() <= MAX_NAME_LENGTH);
+                prop_assert!(document.name_suffix.len() <= MAX_NAME_SUFFIX_LENGTH);
+            }
         }
 
         #[test]

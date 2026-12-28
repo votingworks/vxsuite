@@ -47,5 +47,8 @@ thiserror = "2.0.21"
 tracing = "0.1.40"
 tracing-subscriber = { version = "0.3.18", features = ["env-filter"] }
 
+[dev-dependencies]
+proptest = "1.0.0"
+
 [lints]
 workspace = true
