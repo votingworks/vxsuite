@@ -582,7 +582,7 @@ mod test {
                 0x00, 0x00, 0x03, 0x00
             ]
         );
-        assert_eq!(qr_code.bounds(), Rect::new(88, 1996, 118, 119));
+        assert_eq!(qr_code.bounds(), Rect::new(88, 1997, 118, 118));
         assert_eq!(qr_code.orientation(), Orientation::Portrait);
     }
 

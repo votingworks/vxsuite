@@ -41,12 +41,13 @@ pub fn detect_in_areas(detection_areas: &[DetectionArea<'_>]) -> Result {
 fn scan_image_for_qr_codes(
     image: &GrayImage,
 ) -> std::result::Result<Vec<(Vec<u8>, Rect)>, zedbar::Error> {
-    // Scan every other row and column rather than every one. The ballot QR
-    // codes are ~118px with ~25px finder patterns at scan resolution, so a
-    // density of 2 still crosses each finder pattern many times; it measured
-    // 41% faster with identical detections across a corpus of real scans.
+    // When the fast search isn't enough, scan every other row and column rather
+    // than every one. The ballot QR codes are ~118px with ~25px finder patterns
+    // at scan resolution, so a density of 2 still crosses each finder pattern
+    // many times.
     let config = DecoderConfig::new()
         .enable(config::QrCode)
+        .qr_scan_mode(config::QrScanMode::FastFirst)
         .scan_density(2, 2);
     let mut scanner = Scanner::with_config(config);
     let mut img = Image::from_gray(image.as_bytes(), image.width(), image.height())?;
