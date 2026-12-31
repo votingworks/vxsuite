@@ -27,8 +27,13 @@ function launchChromium() {
   });
 }
 
+/**
+ * Creates a browser context that runs no page scripts and makes no network
+ * requests, since rendered ballots include user-provided HTML.
+ */
 async function newBrowserContext(browser: Browser): Promise<BrowserContext> {
-  const context = await browser.newContext();
+  const context = await browser.newContext({ javaScriptEnabled: false });
+  await context.route('**', (route) => route.abort('blockedbyclient'));
   await serveBallotFonts(context);
   return context;
 }

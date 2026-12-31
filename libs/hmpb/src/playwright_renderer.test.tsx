@@ -2,6 +2,8 @@ import { test, expect, vi, onTestFinished } from 'vitest';
 import { assertDefined, deferred, range, unique } from '@votingworks/basics';
 import { Buffer } from 'node:buffer';
 import { chromium } from 'playwright';
+import { createServer } from 'node:http';
+import type { AddressInfo } from 'node:net';
 import {
   createPlaywrightRenderer,
   createPlaywrightRendererPool,
@@ -219,4 +221,34 @@ test('RendererPool PDFs embed the Roboto ballot fonts', async () => {
   for (const pdf of pdfs) {
     expect(embeddedFontNames(pdf)).toEqual(ROBOTO_FONT_NAMES);
   }
+});
+
+test('Renderer pages run no scripts and make no network requests', async () => {
+  const requestedUrls: string[] = [];
+  const server = createServer((req, res) => {
+    requestedUrls.push(assertDefined(req.url));
+    res.end();
+  });
+  await new Promise<void>((resolve) => {
+    server.listen(0, '127.0.0.1', resolve);
+  });
+  onTestFinished(() => {
+    server.close();
+  });
+  const { port } = server.address() as AddressInfo;
+  const origin = `http://127.0.0.1:${port}`;
+
+  const rendererPool = await createPlaywrightRendererPool(1);
+  onTestFinished(() => rendererPool.close());
+  const content = await rendererPool.runTask(async (renderer) => {
+    const document = await renderer.documentFromContent(
+      `<img src="${origin}/img" onerror="document.body.append('ran')">` +
+        `<link rel="stylesheet" href="${origin}/style.css">` +
+        `<script>document.body.append('ran'); fetch('${origin}/fetch');</script>`
+    );
+    return document.getContent();
+  });
+
+  expect(content).not.toContain('ran</body>');
+  expect(requestedUrls).toEqual([]);
 });
