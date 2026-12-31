@@ -35,6 +35,7 @@ import {
   CandidatePartyList,
   electionStrings,
   RichText,
+  sanitizeRichText,
 } from '@votingworks/ui';
 import { parse as parseHtml } from 'node-html-parser';
 import type {
@@ -654,7 +655,9 @@ function BallotMeasureContest({
               languages, we'll need to revisit this. */}
               <div
                 className="contestDescription"
-                dangerouslySetInnerHTML={{ __html: contest.description }}
+                dangerouslySetInnerHTML={{
+                  __html: sanitizeRichText(contest.description),
+                }}
               />
             </RichText>
           </DualLanguageText>

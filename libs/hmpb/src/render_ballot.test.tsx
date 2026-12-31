@@ -355,6 +355,43 @@ test('v4.0: ballot measure contests with 3+ options are transformed into candida
   );
 });
 
+test('NH ballot sanitizes contest description HTML', async () => {
+  const ballotProps =
+    nhGeneralElectionFixtures.fixtureSpecs[0]!.allBallotProps[0]!;
+  const { election, ballotStyle } = ballotProps;
+  const unsafeDescription =
+    '<p onmouseover="alert(1)">Safe text</p><script>alert(2)</script><iframe src="https://attacker.example"></iframe>';
+  const content = await rendererPool.runTask(async (renderer) => {
+    const document = (
+      await renderBallotTemplate(
+        renderer,
+        ballotTemplates.NhBallot,
+        ballotStyle.orderedCandidatesByContest,
+        {
+          ...ballotProps,
+          election: {
+            ...election,
+            contests: election.contests.map((contest) =>
+              contest.type === 'yesno'
+                ? { ...contest, description: unsafeDescription }
+                : contest
+            ),
+          },
+        }
+      )
+    ).unsafeUnwrap();
+    return document.getContent();
+  });
+
+  const descriptions = parseHtml(content).querySelectorAll(
+    '.contestDescription'
+  );
+  expect(descriptions.length).toBeGreaterThan(0);
+  for (const description of descriptions) {
+    expect(description.innerHTML).toEqual('<p>Safe text</p>');
+  }
+});
+
 const templateSpecificTestProps: Record<BallotTemplateId, BaseBallotProps[]> = {
   VxDefaultBallot: [
     vxGeneralElectionFixtures.fixtureSpecs[0]!.allBallotProps[0]!,
