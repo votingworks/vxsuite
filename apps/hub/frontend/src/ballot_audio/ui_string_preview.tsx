@@ -2,6 +2,7 @@ import {
   cssThemedScrollbars,
   DesktopPalette,
   richTextStyles,
+  sanitizeRichText,
   styled,
 } from '@votingworks/ui';
 
@@ -60,7 +61,9 @@ export function UiStringPreview(props: UiStringPreviewProps): JSX.Element {
   if (stringKey === ElectionStringKey.CONTEST_DESCRIPTION) {
     return (
       <Container>
-        <ContestDescription dangerouslySetInnerHTML={{ __html: text }} />
+        <ContestDescription
+          dangerouslySetInnerHTML={{ __html: sanitizeRichText(text) }}
+        />
       </Container>
     );
   }

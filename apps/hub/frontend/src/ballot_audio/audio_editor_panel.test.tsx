@@ -55,7 +55,7 @@ test('renders editor, along with a preview of the original text', () => {
 test('renders contest descriptions using original, unstripped HTML', async () => {
   const mockContest: Partial<YesNoContest> = {
     id: 'contest-1',
-    description: '<p data-testid="preview">Do you agree?<p>',
+    description: '<p>Do you <strong>agree</strong>?</p>',
     type: 'yesno',
   };
 
@@ -79,11 +79,46 @@ test('renders contest descriptions using original, unstripped HTML', async () =>
     ttsDefault,
   });
 
-  expect(await screen.findByTestId('preview')).toHaveTextContent(
-    'Do you agree?'
-  );
+  const strong = await screen.findByText('agree');
+  expect(strong.tagName).toEqual('STRONG');
+  expect(strong.parentElement).toHaveTextContent('Do you agree?');
   mockApi.assertComplete();
   screen.getByTestId(EDITOR_TEST_ID);
+});
+
+test('sanitizes contest description HTML', async () => {
+  const mockContest: Partial<YesNoContest> = {
+    id: 'contest-1',
+    description:
+      '<p>Do you agree?</p><img src="https://attacker.example/x" onerror="window.xss = 1"><script>window.xss = 2</script>',
+    type: 'yesno',
+  };
+
+  const mockApi = createMockApiClient();
+  mockApi.listContests
+    .expectCallWith({ electionId })
+    .resolves([mockContest as Contest]);
+
+  const ttsDefault: TtsStringDefault = {
+    key: ElectionStringKey.CONTEST_DESCRIPTION,
+    subkey: mockContest.id,
+    text: 'Do you agree?',
+  };
+  setUpEditorMock({ electionId, languageCode, jurisdictionId, ttsDefault });
+
+  const { container } = renderPanel(mockApi, {
+    electionId,
+    header: null,
+    languageCode,
+    jurisdictionId,
+    ttsDefault,
+  });
+
+  await screen.findByText('Do you agree?');
+  expect(container.querySelector('script')).toBeNull();
+  expect(container.querySelector('[onerror]')).toBeNull();
+  expect(container.querySelector('img')).not.toHaveAttribute('src');
+  mockApi.assertComplete();
 });
 
 function renderPanel(mockApi: MockApiClient, props: AudioEditorPanelProps) {
