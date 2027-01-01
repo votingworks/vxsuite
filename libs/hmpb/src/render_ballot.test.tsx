@@ -392,6 +392,55 @@ test('NH ballot sanitizes contest description HTML', async () => {
   }
 });
 
+test('NH ballot preserves rich formatting, drops remote images, and splits sanitized measures', async () => {
+  const ballotProps =
+    nhGeneralElectionFixtures.fixtureSpecs[0]!.allBallotProps[0]!;
+  const { election, ballotStyle } = ballotProps;
+  const targetMeasure = assertDefined(
+    getContests({ election, ballotStyle }).find(
+      (c): c is YesNoContest => c.type === 'yesno'
+    )
+  );
+  const tinySvgDataUrl =
+    'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxIiBoZWlnaHQ9IjEiLz4=';
+  const richDescription =
+    '<script>alert(1)</script>' +
+    '<img src="https://attacker.example/x.png" onerror="alert(2)">' +
+    '<ol start="3" type="a"><li>Item</li></ol>' +
+    '<table><tbody><tr><th colspan="2">Header</th></tr><tr><td rowspan="2">Cell</td></tr></tbody></table>' +
+    `<img src="${tinySvgDataUrl}" width="10" height="10">` +
+    '<p>Paragraph</p>'.repeat(50);
+
+  const content = await rendererPool.runTask(async (renderer) => {
+    const document = (
+      await renderBallotTemplate(
+        renderer,
+        ballotTemplates.NhBallot,
+        ballotStyle.orderedCandidatesByContest,
+        {
+          ...ballotProps,
+          election: {
+            ...election,
+            contests: election.contests.map((contest) =>
+              contest.id === targetMeasure.id
+                ? { ...contest, description: richDescription }
+                : contest
+            ),
+          },
+        }
+      )
+    ).unsafeUnwrap();
+    return document.getContent();
+  });
+
+  expect(content).toContain('start="3"');
+  expect(content).toContain('colspan="2"');
+  expect(content).toContain('rowspan="2"');
+  expect(content).toContain(tinySvgDataUrl);
+  expect(content).not.toContain('attacker.example');
+  expect(content).not.toContain('<script');
+});
+
 const templateSpecificTestProps: Record<BallotTemplateId, BaseBallotProps[]> = {
   VxDefaultBallot: [
     vxGeneralElectionFixtures.fixtureSpecs[0]!.allBallotProps[0]!,

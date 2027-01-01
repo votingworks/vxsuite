@@ -85,14 +85,14 @@ describe('UiRichTextString', () => {
         bold: 'This is <strong>bold</strong>',
         italic: 'This is <em>italic</em>',
       },
-      image: 'This has an image <img src="test-src">',
+      image: 'This has an image <img src="data:image/png;base64,AAAA">',
     },
     'es-US': {
       richText: {
         bold: 'Esto es <strong>negrita</strong>',
         italic: 'Esto es <em>cursiva</em>',
       },
-      image: 'Esto tiene una imagen <img src="test-src">',
+      image: 'Esto tiene una imagen <img src="data:image/png;base64,AAAA">',
     },
   };
 
@@ -108,7 +108,9 @@ describe('UiRichTextString', () => {
     ),
     image: () => (
       <UiRichTextString uiStringKey="image">
-        {'[Untranslated] This has an image <img src="test-src">'}
+        {
+          '[Untranslated] This has an image <img src="data:image/png;base64,AAAA">'
+        }
       </UiRichTextString>
     ),
   } as const;
@@ -136,13 +138,13 @@ describe('UiRichTextString', () => {
     const { container } = render(testRichTextStrings.image());
     await screen.findByText(/^This has an image/);
     expect(container.firstElementChild?.innerHTML).toEqual(
-      '<div>This has an image <img src="test-src"></div>'
+      '<div>This has an image <img src="data:image/png;base64,AAAA"></div>'
     );
 
     act(() => getLanguageContext()?.setLanguage('es-US'));
     await waitFor(() => screen.findByText(/Esto tiene una imagen/));
     expect(container.firstElementChild?.innerHTML).toEqual(
-      '<div>Esto tiene una imagen <img src="test-src"></div>'
+      '<div>Esto tiene una imagen <img src="data:image/png;base64,AAAA"></div>'
     );
   });
 
@@ -181,4 +183,37 @@ test('sanitizeRichText allows data URLs for images only', () => {
       '<img src="data:image/png;base64,AAAA"><a href="data:text/html,hello">link</a>'
     )
   ).toEqual('<img src="data:image/png;base64,AAAA" /><a>link</a>');
+});
+
+test('sanitizeRichText drops non-image/non-data img tags and strips link attributes', () => {
+  expect(
+    sanitizeRichText(
+      '<p onclick="alert(1)">Hello</p>' +
+        '<img src="//example.com/x" onerror="alert(2)">' +
+        '<img src="https://example.com/x">' +
+        '<img src="/auth/logout">' +
+        '<img src="x" onerror="alert(3)">' +
+        '<img src="data:text/html,hello">' +
+        '<img />' +
+        '<a href="//example.com">link1</a>' +
+        '<a href="/auth/logout" target="_top">link2</a>' +
+        '<script>alert(4)</script>'
+    )
+  ).toEqual('<p>Hello</p><a>link1</a><a>link2</a>');
+});
+
+test('sanitizeRichText preserves table spans, ordered list numbering, and image sizing', () => {
+  expect(
+    sanitizeRichText(
+      '<ol start="3" type="a"><li>Item</li></ol>' +
+        '<table><tbody><tr><th colspan="2" onclick="alert(1)">Header</th></tr>' +
+        '<tr><td rowspan="2" style="color:red">Cell</td></tr></tbody></table>' +
+        '<img src="data:image/png;base64,AAAA" alt="Seal" title="County" width="50" height="40" onerror="alert(1)">'
+    )
+  ).toEqual(
+    '<ol start="3" type="a"><li>Item</li></ol>' +
+      '<table><tbody><tr><th colspan="2">Header</th></tr>' +
+      '<tr><td rowspan="2">Cell</td></tr></tbody></table>' +
+      '<img src="data:image/png;base64,AAAA" alt="Seal" title="County" width="50" height="40" />'
+  );
 });

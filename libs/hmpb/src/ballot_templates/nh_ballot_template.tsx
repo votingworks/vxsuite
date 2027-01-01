@@ -812,7 +812,9 @@ async function splitLongBallotMeasureAcrossPages(
     });
   }
 
-  const descriptionHtmlNode = parseHtml(tooLongContest.description);
+  const descriptionHtmlNode = parseHtml(
+    sanitizeRichText(tooLongContest.description)
+  );
   const descriptionHtmlText = descriptionHtmlNode.toString();
   for (const overflowingChild of descriptionHtmlNode.childNodes.slice(
     firstOverflowingChildIndex

@@ -90,7 +90,11 @@ test('sanitizes contest description HTML', async () => {
   const mockContest: Partial<YesNoContest> = {
     id: 'contest-1',
     description:
-      '<p>Do you agree?</p><img src="https://attacker.example/x" onerror="window.xss = 1"><script>window.xss = 2</script>',
+      '<p>Do you agree?</p>' +
+      '<img src="https://attacker.example/x" onerror="window.xss = 1">' +
+      '<img src="/auth/logout">' +
+      '<a href="/auth/logout" target="_top">More info</a>' +
+      '<script>window.xss = 2</script>',
     type: 'yesno',
   };
 
@@ -117,7 +121,10 @@ test('sanitizes contest description HTML', async () => {
   await screen.findByText('Do you agree?');
   expect(container.querySelector('script')).toBeNull();
   expect(container.querySelector('[onerror]')).toBeNull();
-  expect(container.querySelector('img')).not.toHaveAttribute('src');
+  expect(container.querySelector('img')).toBeNull();
+  const link = container.querySelector('a');
+  expect(link).not.toHaveAttribute('href');
+  expect(link).not.toHaveAttribute('target');
   mockApi.assertComplete();
 });
 
