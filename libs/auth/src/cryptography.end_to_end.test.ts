@@ -1,3 +1,4 @@
+import { Buffer } from 'node:buffer';
 import { expect, test } from 'vitest';
 import { Readable } from 'node:stream';
 import { DEV_MACHINE_ID, TEST_JURISDICTION } from '@votingworks/types';
@@ -11,10 +12,11 @@ import {
 } from './certs.ts';
 import {
   createCert,
-  decryptAes256,
-  encryptAes256,
+  decryptAes256Batch,
+  encryptAes256Batch,
   extractPublicKeyFromCert,
   generateRandomAes256Key,
+  openssl,
   publicKeyDerToPem,
   signMessage,
   verifyFirstCertWasSignedBySecondCert,
@@ -128,13 +130,44 @@ test('signMessage end-to-end', async () => {
     messageSignature,
     publicKey: vxScanPublicKey,
   });
+
+  // Large Buffer stdin when openssl exits early (empty signature) rejects cleanly instead of crashing with EPIPE
+  await expect(
+    verifySignature({
+      message: Buffer.alloc(256 * 1024, 0x61),
+      messageSignature: Buffer.of(),
+      publicKey: vxScanPublicKey,
+    })
+  ).rejects.toThrow();
 });
 
-test('AES encryption/decryption end-to-end', async () => {
-  const message = 'test-message';
+test('AES batch encryption/decryption end-to-end and OpenSSL interop', async () => {
   const key = await generateRandomAes256Key();
-  const encryptedMessage = await encryptAes256(key, message);
-  expect(encryptedMessage).toEqual(await encryptAes256(key, message));
-  expect(encryptedMessage).not.toEqual(message);
-  expect(await decryptAes256(key, encryptedMessage)).toEqual(message);
+  const messages = ['', 'a', 'test-message', 'audit-000001', '123456789012345'];
+
+  expect(await encryptAes256Batch(key, [])).toEqual([]);
+  expect(await decryptAes256Batch(key, [])).toEqual([]);
+
+  const batchEncrypted = await encryptAes256Batch(key, messages);
+  expect(batchEncrypted).toEqual(await encryptAes256Batch(key, messages));
+  expect(batchEncrypted).not.toEqual(messages);
+
+  // Verify PKCS#7 padding matches OpenSSL's default AES-256-ECB encryption byte-for-byte
+  const singleOpensslEncrypted = await Promise.all(
+    messages.map(async (m) =>
+      (
+        await openssl(['enc', '-aes-256-ecb', '-K', key], {
+          stdin: Buffer.from(m, 'utf-8'),
+        })
+      ).toString('base64')
+    )
+  );
+  expect(batchEncrypted).toEqual(singleOpensslEncrypted);
+
+  const batchDecrypted = await decryptAes256Batch(key, batchEncrypted);
+  expect(batchDecrypted).toEqual(messages);
+
+  // Decrypting with a wrong key should fail PKCS#7 padding validation
+  const wrongKey = await generateRandomAes256Key();
+  await expect(decryptAes256Batch(wrongKey, batchEncrypted)).rejects.toThrow();
 });

@@ -12,8 +12,8 @@ export * from './config.ts';
 export {
   manageOpensslConfig,
   generateRandomAes256Key,
-  encryptAes256,
-  decryptAes256,
+  encryptAes256Batch,
+  decryptAes256Batch,
 } from './cryptography.ts';
 export * from './dipped_smart_card_auth_api.ts';
 export * from './dipped_smart_card_auth.ts';

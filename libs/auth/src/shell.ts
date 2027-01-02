@@ -5,7 +5,7 @@ import { assert } from '@votingworks/basics';
 
 interface RunCommandOptions {
   /** Data to pipe to the child process's standard input */
-  stdin?: Stream;
+  stdin?: Stream | Buffer;
 }
 
 /**
@@ -23,22 +23,33 @@ export async function runCommand(
     assert(command[0] !== undefined);
     const childProcess = spawn(command[0], command.slice(1));
 
-    let stdout: Buffer = Buffer.of();
-    childProcess.stdout.on('data', (data) => {
-      stdout = Buffer.concat([stdout, data]);
+    const stdoutChunks: Buffer[] = [];
+    childProcess.stdout.on('data', (data: Buffer) => {
+      stdoutChunks.push(data);
     });
 
-    let stderr: Buffer = Buffer.of();
-    childProcess.stderr.on('data', (data) => {
-      stderr = Buffer.concat([stderr, data]);
+    const stderrChunks: Buffer[] = [];
+    childProcess.stderr.on('data', (data: Buffer) => {
+      stderrChunks.push(data);
     });
 
     if (stdin) {
-      stdin.pipe(childProcess.stdin);
+      childProcess.stdin.on('error', (error: NodeJS.ErrnoException) => {
+        if (error.code !== 'EPIPE') {
+          reject(error);
+        }
+      });
+      if (Buffer.isBuffer(stdin)) {
+        childProcess.stdin.end(stdin);
+      } else {
+        stdin.pipe(childProcess.stdin);
+      }
     }
 
     childProcess.on('close', (code) => {
+      const stdout = Buffer.concat(stdoutChunks);
       if (code !== 0) {
+        const stderr = Buffer.concat(stderrChunks);
         const errorMessage = [stderr, stdout]
           .map((buffer) => buffer.toString('utf-8'))
           .filter(Boolean)

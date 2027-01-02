@@ -128,12 +128,17 @@ vi.mock(import('@votingworks/hmpb'), async (importActual) => {
 });
 
 // Mock decryption for ballotAuditIds
-vi.mock('@votingworks/auth', async (importActual) => ({
-  ...(await importActual()),
-  decryptAes256: vi
-    .fn()
-    .mockImplementation((_key, data) => `decrypted-${data}`),
-}));
+vi.mock(import('@votingworks/auth'), async (importActual) => {
+  const original = await importActual();
+  return {
+    ...original,
+    decryptAes256Batch: vi
+      .fn(original.decryptAes256Batch)
+      .mockImplementation((_key, data) =>
+        Promise.resolve(data.map((item) => `decrypted-${item}`))
+      ),
+  };
+});
 
 // Spy on test deck generation so we can check that it's skipped
 vi.mock(import('./test_decks.ts'), async (importActual) => {
