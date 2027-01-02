@@ -35,7 +35,7 @@ function parseCommandLineArgs(args: readonly string[]): CommandLineArgs {
   };
 }
 
-const BALLOT_AUDIT_ID_DECRYPTION_BATCH_SIZE = 500;
+const BALLOT_AUDIT_ID_DECRYPTION_BATCH_SIZE = 100;
 
 async function decryptCvrBallotAuditIds({
   inputCvrDirectory,

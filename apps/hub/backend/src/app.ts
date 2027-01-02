@@ -1126,7 +1126,7 @@ export function buildApi(ctx: AppContext) {
         const cvrIds = await getExportedCastVoteRecordIds(cvrExportDirectory);
         assert(cvrIds.length > 0, 'No CVR IDs found in the input directory');
 
-        const BALLOT_AUDIT_ID_DECRYPTION_BATCH_SIZE = 500;
+        const BALLOT_AUDIT_ID_DECRYPTION_BATCH_SIZE = 100;
         const decryptedFilePaths: string[] = [];
         for (const cvrIdBatch of iter(cvrIds).chunks<number>(
           BALLOT_AUDIT_ID_DECRYPTION_BATCH_SIZE

@@ -16,6 +16,7 @@ import {
   createCertHelper,
   type CreateCertInput,
   createCertSigningRequest,
+  decryptAes256Batch,
   encryptAes256Batch,
   generateRandomAes256Key,
   manageOpensslConfig,
@@ -754,6 +755,26 @@ test('encryptAes256Batch only encrypts data that fits in a single block', async 
       Buffer.from(range(0, 16).map((i) => i)).toString('utf-8'),
     ])
   ).rejects.toThrow('Input must be less than 128 bits');
+});
+
+test('encryptAes256Batch and decryptAes256Batch require a 64-character hex key', async () => {
+  const validKey = Buffer.from(range(0, 32).map((i) => i)).toString('hex');
+  const invalidKeys = [
+    validKey.slice(0, 62),
+    `${validKey}a`,
+    `${validKey}\n`,
+    `${validKey}garbage`,
+    'z'.repeat(64),
+  ];
+
+  for (const invalidKey of invalidKeys) {
+    await expect(encryptAes256Batch(invalidKey, [])).rejects.toThrow(
+      'Key must be 256 bits'
+    );
+    await expect(decryptAes256Batch(invalidKey, [])).rejects.toThrow(
+      'Key must be 256 bits'
+    );
+  }
 });
 
 test('openssl ignores EPIPE on stdin and rejects with process error', async () => {

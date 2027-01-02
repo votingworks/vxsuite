@@ -35,7 +35,7 @@ export async function encryptBallotAuditId(
   );
 }
 
-const BALLOT_AUDIT_ID_ENCRYPTION_BATCH_SIZE = 500;
+const BALLOT_AUDIT_ID_ENCRYPTION_BATCH_SIZE = 100;
 
 async function encryptSheetBatch(
   key: string,

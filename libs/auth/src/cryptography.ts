@@ -593,7 +593,7 @@ export async function encryptAes256Batch(
   key: string,
   inputs: readonly string[]
 ): Promise<string[]> {
-  assert(Buffer.from(key, 'hex').length === 32, 'Key must be 256 bits');
+  assert(/^[0-9a-f]{64}$/i.test(key), 'Key must be 256 bits');
   if (inputs.length === 0) {
     return [];
   }
@@ -631,7 +631,7 @@ export async function decryptAes256Batch(
   key: string,
   inputs: readonly string[]
 ): Promise<string[]> {
-  assert(Buffer.from(key, 'hex').length === 32, 'Key must be 256 bits');
+  assert(/^[0-9a-f]{64}$/i.test(key), 'Key must be 256 bits');
   if (inputs.length === 0) {
     return [];
   }
