@@ -287,7 +287,7 @@ pub enum Error {
         detection_areas: Vec<Rect>,
         message: String,
     },
-    #[error("no QR code detected (searched {detection_areas:?})")]
+    #[error("no ballot QR code detected (searched {detection_areas:?})")]
     NoQrCodeDetected { detection_areas: Vec<Rect> },
 }
 
@@ -314,34 +314,27 @@ const BALLOT_URL_PREFIX: &[u8] = b"https://ballot.page/vx/";
 /// Accept standard base64 or URL-safe base64.
 const PAYLOAD_ENGINES: [GeneralPurpose; 2] = [STANDARD, URL_SAFE_NO_PAD];
 
-/// The decode is kept only if it produced something with a ballot prelude. A
-/// successful decode on its own proves nothing: the base64 alphabet is a
-/// superset of the alphabets a QR payload can be drawn from, so a payload that
-/// was never base64 can decode without error into garbage. Anything we don't
-/// recognize is passed through unchanged so that the prelude check downstream
-/// reports the error.
-fn unwrap_qr_payload(detected: &Detected) -> Detected {
-    let payload = detected.bytes();
+/// Unwraps a QR code payload to raw ballot data, or `None` if it isn't ballot
+/// data.
+///
+/// The prelude is checked even when the base64 decode succeeds: the base64
+/// alphabet is a superset of the alphabets a QR payload can be drawn from, so a
+/// payload that was never base64 can decode without error into garbage.
+pub(super) fn unwrap_qr_payload(payload: &[u8]) -> Option<Vec<u8>> {
     let stripped = payload.strip_prefix(BALLOT_URL_PREFIX).unwrap_or(payload);
-    let bytes = PAYLOAD_ENGINES
+    PAYLOAD_ENGINES
         .iter()
-        .find_map(|engine| engine.decode(stripped).ok().filter(|d| is_vx_payload(d)))
-        .unwrap_or_else(|| payload.to_vec());
-
-    Detected::new(
-        detected.detector(),
-        detected.detection_areas().to_vec(),
-        bytes,
-        detected.bounds(),
-        detected.orientation(),
-    )
+        .filter_map(|engine| engine.decode(stripped).ok())
+        .find(|decoded| is_vx_payload(decoded))
+        .or_else(|| is_vx_payload(payload).then(|| payload.to_vec()))
 }
 
-/// Detect a QR code using the specified search strategy.
+/// Detect a ballot QR code using the specified search strategy. QR codes that
+/// don't contain ballot data are ignored.
 ///
 /// # Errors
 ///
-/// Returns an `Err` if no QR codes are detected.
+/// Returns an `Err` if no ballot QR codes are detected.
 pub fn detect_with_strategy(
     img: &GrayImage,
     strategy: SearchStrategy,
@@ -366,7 +359,7 @@ pub fn detect_with_strategy(
         debug::draw_qr_code_debug_image_mut(canvas, detect_result.as_ref().ok(), &detection_areas);
     });
 
-    detect_result.map(|detected| unwrap_qr_payload(&detected))
+    detect_result
 }
 
 #[cfg(test)]
@@ -435,85 +428,54 @@ mod test {
         }
     }
 
-    fn detected(bytes: &[u8]) -> Detected {
-        Detected::new(
-            Detector::Zedbar,
-            vec![],
-            bytes.to_vec(),
-            Rect::new(0, 0, 1, 1),
-            Orientation::Portrait,
-        )
-    }
-
     #[test]
     fn test_unwrap_base64_wrapped_payload() {
         let raw = [0x56, 0x53, 0x01, 0xab, 0xcd];
         let wrapped = STANDARD.encode(raw);
-        assert_eq!(
-            unwrap_qr_payload(&detected(wrapped.as_bytes())).bytes(),
-            raw
-        );
+        assert_eq!(unwrap_qr_payload(wrapped.as_bytes()).unwrap(), raw);
     }
 
-    /// Nothing we print is unwrapped bytes, but a payload that isn't base64 at
-    /// all must still reach the prelude check downstream intact rather than
-    /// being replaced by whatever a decode attempt produced.
     #[test]
-    fn test_unwrap_leaves_undecodable_payload_alone() {
+    fn test_unwrap_accepts_raw_ballot_payload() {
         let raw = [0x56, 0x42, 0x01, 0xab, 0xcd];
-        assert_eq!(unwrap_qr_payload(&detected(&raw)).bytes(), raw);
+        assert_eq!(unwrap_qr_payload(&raw).unwrap(), raw);
     }
 
     #[test]
     fn test_unwrap_recognizes_deprecated_v4p0_payload() {
         let raw = [0x56, 0x50, 0x02, 0xab, 0xcd];
         let wrapped = STANDARD.encode(raw);
-        assert_eq!(
-            unwrap_qr_payload(&detected(wrapped.as_bytes())).bytes(),
-            raw
-        );
+        assert_eq!(unwrap_qr_payload(wrapped.as_bytes()).unwrap(), raw);
     }
 
-    /// A payload drawn from the base64 alphabet decodes without error even
-    /// though it was never base64. Decoding it anyway would silently replace it
-    /// with garbage, and only for lengths that happen to be a multiple of 4.
+    /// A payload drawn from the base64 alphabet can decode without error even
+    /// though it was never base64.
     #[test]
-    fn test_unwrap_leaves_incidentally_decodable_payload_alone() {
+    fn test_unwrap_rejects_non_ballot_payloads() {
         for payload in [
+            "",
+            "https://example.com/",
+            "https://ballot.page/vx/",
             "VXBABCDEFGH01234567",
             "VXBABCDEFGH012345678",
             "VXBABCDEFGH0123456789",
             "1234567890123456",
         ] {
-            assert_eq!(
-                unwrap_qr_payload(&detected(payload.as_bytes())).bytes(),
-                payload.as_bytes(),
-                "payload of length {} was modified",
-                payload.len()
-            );
+            assert_eq!(unwrap_qr_payload(payload.as_bytes()), None, "{payload}");
         }
     }
 
     proptest! {
-        /// Whatever a QR code turns out to contain, unwrapping must either
-        /// produce a payload we recognize or leave the bytes untouched.
         #[test]
-        fn test_unwrap_never_produces_unrecognized_bytes(bytes: Vec<u8>) {
-            let unwrapped = unwrap_qr_payload(&detected(&bytes));
-            assert!(is_vx_payload(unwrapped.bytes()) || unwrapped.bytes() == bytes);
+        fn test_unwrap_only_produces_ballot_payloads(bytes: Vec<u8>) {
+            assert!(unwrap_qr_payload(&bytes).is_none_or(|p| is_vx_payload(&p)));
         }
 
-        /// Same property, but over payloads drawn from the base64 alphabet,
-        /// where an unconditional decode succeeds and quietly returns garbage.
-        /// Lengths that are a multiple of 4 are the dangerous ones.
         #[test]
-        fn test_unwrap_never_mangles_base64_alphabet_payload(
+        fn test_unwrap_only_produces_ballot_payloads_from_base64_alphabet(
             payload in "[A-Za-z0-9+/]{0,64}"
         ) {
-            let unwrapped = unwrap_qr_payload(&detected(payload.as_bytes()));
-            assert!(
-                is_vx_payload(unwrapped.bytes()) || unwrapped.bytes() == payload.as_bytes()
-            );
+            assert!(unwrap_qr_payload(payload.as_bytes()).is_none_or(|p| is_vx_payload(&p)));
         }
     }
 
@@ -526,10 +488,7 @@ mod test {
         for encoded in [STANDARD.encode(raw), URL_SAFE_NO_PAD.encode(raw)] {
             for payload in [encoded.clone(), format!("https://ballot.page/vx/{encoded}")] {
                 let expected: &[u8] = &raw;
-                assert_eq!(
-                    unwrap_qr_payload(&detected(payload.as_bytes())).bytes(),
-                    expected,
-                );
+                assert_eq!(unwrap_qr_payload(payload.as_bytes()).unwrap(), expected);
             }
         }
     }
@@ -582,7 +541,7 @@ mod test {
                 0x00, 0x00, 0x03, 0x00
             ]
         );
-        assert_eq!(qr_code.bounds(), Rect::new(88, 1996, 118, 119));
+        assert_eq!(qr_code.bounds(), Rect::new(88, 1997, 118, 118));
         assert_eq!(qr_code.orientation(), Orientation::Portrait);
     }
 
@@ -640,7 +599,7 @@ mod test {
     fn test_rqrr_detects_summary_ballot_qr_code() {
         let image = load_summary_ballot_fixture("summary-page.png");
         let areas = get_broad_detection_areas(&image);
-        let qr_code = unwrap_qr_payload(&rqrr::detect_in_areas(&areas).unwrap());
+        let qr_code = rqrr::detect_in_areas(&areas).unwrap();
         assert_eq!(qr_code.kind(), QrCodeKind::SummaryBallot);
         assert_eq!(qr_code.orientation(), Orientation::Portrait);
     }
@@ -650,6 +609,71 @@ mod test {
         let image = load_summary_ballot_fixture("blank-page.png");
         assert!(matches!(
             detect_with_strategy(&image, SearchStrategy::Broad, &ImageDebugWriter::disabled()),
+            Err(Error::NoQrCodeDetected { .. })
+        ));
+    }
+
+    const BALLOT_PAYLOAD: [u8; 8] = [0x56, 0x42, 0x01, 0xab, 0xcd, 0x80, 0xff, 0x00];
+    const OTHER_PAYLOAD: &[u8] = b"https://example.com/";
+
+    const PAGE_SIZE: (u32, u32) = (1000, 1400);
+    const BOTTOM_AREA_POSITIONS: [(i64, i64); 2] = [(100, 1000), (600, 1000)];
+    const TOP_AREA_POSITION: (i64, i64) = (100, 100);
+
+    fn page_with_qr_codes(qr_codes: &[(&[u8], (i64, i64))]) -> GrayImage {
+        let (width, height) = PAGE_SIZE;
+        let mut page = GrayImage::from_pixel(width, height, image::Luma([255]));
+        for (payload, (x, y)) in qr_codes {
+            let code = qrcode::QrCode::new(payload).unwrap();
+            let modules = code.to_colors();
+            let scale = 5;
+            let size = code.width() as u32 * scale;
+            let image = GrayImage::from_fn(size, size, |px, py| {
+                let index = (py / scale) as usize * code.width() + (px / scale) as usize;
+                image::Luma([modules[index].select(0, 255)])
+            });
+            image::imageops::overlay(&mut page, &image, *x, *y);
+        }
+        page
+    }
+
+    type DetectInAreas = fn(&[DetectionArea<'_>]) -> Result;
+    const DETECTORS: [DetectInAreas; 2] = [zedbar::detect_in_areas, rqrr::detect_in_areas];
+
+    #[test]
+    fn test_ignores_non_ballot_qr_code_in_same_area() {
+        let [left, right] = BOTTOM_AREA_POSITIONS;
+        for (ballot_position, other_position) in [(left, right), (right, left)] {
+            let page = page_with_qr_codes(&[
+                (&BALLOT_PAYLOAD, ballot_position),
+                (OTHER_PAYLOAD, other_position),
+            ]);
+            for detect_in_areas in DETECTORS {
+                let detected = detect_in_areas(&get_broad_detection_areas(&page)).unwrap();
+                assert_eq!(detected.bytes(), BALLOT_PAYLOAD);
+                assert!((i64::from(detected.bounds().left()) - ballot_position.0).abs() < 10);
+            }
+        }
+    }
+
+    #[test]
+    fn test_ignores_non_ballot_qr_code_in_earlier_area() {
+        let page = page_with_qr_codes(&[
+            (OTHER_PAYLOAD, BOTTOM_AREA_POSITIONS[0]),
+            (&BALLOT_PAYLOAD, TOP_AREA_POSITION),
+        ]);
+        for detect_in_areas in DETECTORS {
+            let detected = detect_in_areas(&get_broad_detection_areas(&page)).unwrap();
+            assert_eq!(detected.bytes(), BALLOT_PAYLOAD);
+            assert_eq!(detected.orientation(), Orientation::Portrait);
+        }
+    }
+
+    #[test]
+    fn test_only_non_ballot_qr_code() {
+        let page = page_with_qr_codes(&[(OTHER_PAYLOAD, TOP_AREA_POSITION)]);
+        assert!(matches!(
+            detect_with_strategy(&page, SearchStrategy::Broad, &ImageDebugWriter::disabled()),
             Err(Error::NoQrCodeDetected { .. })
         ));
     }

@@ -62,7 +62,7 @@ sha2 = "0.11.1"
 hex = "0.4.3"
 itertools = "0.15.0"
 rqrr = "0.11.0"
-zedbar = { version = "0.7.0", default-features = false, features = ["qrcode"] }
+zedbar = { version = "0.9.1", default-features = false, features = ["qrcode"] }
 base64 = "0.23.1"
 thiserror = "2.0.21"
 tokio = { version = "1.44.2", features = ["fs", "macros"] }
@@ -76,6 +76,7 @@ napi-build = "2.3.1"
 [dev-dependencies]
 divan = "0.1.15"
 proptest = "1.0.0"
+qrcode = { version = "0.14.1", default-features = false }
 tempfile = "3.3.0"
 
 [lints]

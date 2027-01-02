@@ -2,16 +2,19 @@ use image::{EncodableLayout, GrayImage};
 use types_rs::geometry::{PixelUnit, Point, Rect};
 use zedbar::{DecoderConfig, Image, Scanner, SymbolType, config};
 
-use super::detect::{Detected, DetectionArea, Detector, Error, Result};
+use super::detect::{Detected, DetectionArea, Detector, Error, Result, unwrap_qr_payload};
 
-/// Uses the `zedbar` QR code library to detect a QR code in the given
+/// Uses the `zedbar` QR code library to detect a ballot QR code in the given
 /// detection areas.
 pub fn detect_in_areas(detection_areas: &[DetectionArea<'_>]) -> Result {
     let detection_area_rects = detection_areas.iter().map(DetectionArea::bounds).collect();
     for area in detection_areas {
         match scan_image_for_qr_codes(area.image()) {
             Ok(qr_codes) => {
-                if let Some((data, bounds)) = qr_codes.into_iter().next() {
+                if let Some((data, bounds)) = qr_codes
+                    .into_iter()
+                    .find_map(|(data, bounds)| Some((unwrap_qr_payload(&data)?, bounds)))
+                {
                     let bounds = offset_bounds(area.origin(), &bounds);
                     return Ok(Detected::new(
                         Detector::Zedbar,
@@ -41,12 +44,13 @@ pub fn detect_in_areas(detection_areas: &[DetectionArea<'_>]) -> Result {
 fn scan_image_for_qr_codes(
     image: &GrayImage,
 ) -> std::result::Result<Vec<(Vec<u8>, Rect)>, zedbar::Error> {
-    // Scan every other row and column rather than every one. The ballot QR
-    // codes are ~118px with ~25px finder patterns at scan resolution, so a
-    // density of 2 still crosses each finder pattern many times; it measured
-    // 41% faster with identical detections across a corpus of real scans.
+    // When the fast search isn't enough, scan every other row and column rather
+    // than every one. The ballot QR codes are ~118px with ~25px finder patterns
+    // at scan resolution, so a density of 2 still crosses each finder pattern
+    // many times.
     let config = DecoderConfig::new()
         .enable(config::QrCode)
+        .qr_scan_mode(config::QrScanMode::FastFirst)
         .scan_density(2, 2);
     let mut scanner = Scanner::with_config(config);
     let mut img = Image::from_gray(image.as_bytes(), image.width(), image.height())?;
@@ -59,7 +63,7 @@ fn scan_image_for_qr_codes(
             let bounds = s
                 .bounds()
                 .map_or(crop_bounds, |b| Rect::new(b.x, b.y, b.width, b.height));
-            (s.data().to_vec(), bounds)
+            (s.raw_data().unwrap_or_else(|| s.data()).to_vec(), bounds)
         })
         .collect())
 }

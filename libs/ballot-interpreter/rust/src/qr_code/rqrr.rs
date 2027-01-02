@@ -1,34 +1,41 @@
 use rqrr::PreparedImage;
 use types_rs::geometry::{PixelUnit, Point, Rect};
 
-use super::detect::{Detected, DetectionArea, Detector, Error, Result};
+use super::detect::{Detected, DetectionArea, Detector, Error, Result, unwrap_qr_payload};
 
-/// Uses the `rqrr` QR code library to detect a QR code in the given detection
-/// areas.
+/// Uses the `rqrr` QR code library to detect a ballot QR code in the given
+/// detection areas.
 pub fn detect_in_areas(detection_areas: &[DetectionArea<'_>]) -> Result {
     let detection_area_rects = detection_areas.iter().map(DetectionArea::bounds).collect();
+    let mut decode_error = None;
     for area in detection_areas {
         let mut prepared_img = PreparedImage::prepare(area.image().clone());
-        if let Some(grid) = prepared_img.detect_grids().first() {
+        for grid in prepared_img.detect_grids() {
             let mut bytes = Vec::new();
-            return match grid.decode_to(&mut bytes) {
-                Ok(_) => Ok(Detected::new(
+            if let Err(e) = grid.decode_to(&mut bytes) {
+                decode_error.get_or_insert(e);
+                continue;
+            }
+            if let Some(payload) = unwrap_qr_payload(&bytes) {
+                return Ok(Detected::new(
                     Detector::Rqrr,
                     detection_area_rects,
-                    bytes,
-                    get_original_bounds_rqrr(area.origin(), grid),
+                    payload,
+                    get_original_bounds_rqrr(area.origin(), &grid),
                     area.orientation(),
-                )),
-                Err(e) => Err(Error::DecodeFailed {
-                    detection_areas: detection_area_rects,
-                    message: e.to_string(),
-                }),
-            };
+                ));
+            }
         }
     }
 
-    Err(Error::NoQrCodeDetected {
-        detection_areas: detection_area_rects,
+    Err(match decode_error {
+        Some(e) => Error::DecodeFailed {
+            detection_areas: detection_area_rects,
+            message: e.to_string(),
+        },
+        None => Error::NoQrCodeDetected {
+            detection_areas: detection_area_rects,
+        },
     })
 }
 
