@@ -76,6 +76,7 @@ napi-build = "2.3.1"
 [dev-dependencies]
 divan = "0.1.15"
 proptest = "1.0.0"
+qrcode = { version = "0.14.1", default-features = false }
 tempfile = "3.3.0"
 
 [lints]

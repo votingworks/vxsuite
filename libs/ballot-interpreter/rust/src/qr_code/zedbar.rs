@@ -2,16 +2,19 @@ use image::{EncodableLayout, GrayImage};
 use types_rs::geometry::{PixelUnit, Point, Rect};
 use zedbar::{DecoderConfig, Image, Scanner, SymbolType, config};
 
-use super::detect::{Detected, DetectionArea, Detector, Error, Result};
+use super::detect::{Detected, DetectionArea, Detector, Error, Result, unwrap_qr_payload};
 
-/// Uses the `zedbar` QR code library to detect a QR code in the given
+/// Uses the `zedbar` QR code library to detect a ballot QR code in the given
 /// detection areas.
 pub fn detect_in_areas(detection_areas: &[DetectionArea<'_>]) -> Result {
     let detection_area_rects = detection_areas.iter().map(DetectionArea::bounds).collect();
     for area in detection_areas {
         match scan_image_for_qr_codes(area.image()) {
             Ok(qr_codes) => {
-                if let Some((data, bounds)) = qr_codes.into_iter().next() {
+                if let Some((data, bounds)) = qr_codes
+                    .into_iter()
+                    .find_map(|(data, bounds)| Some((unwrap_qr_payload(&data)?, bounds)))
+                {
                     let bounds = offset_bounds(area.origin(), &bounds);
                     return Ok(Detected::new(
                         Detector::Zedbar,
